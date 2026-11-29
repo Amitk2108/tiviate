@@ -8,9 +8,13 @@ import app.tiviate.data.db.WatchProgressEntity
 import app.tiviate.data.sync.SyncHarness
 import app.tiviate.data.sync.text
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.take
+import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 
@@ -43,7 +47,50 @@ class ContinueWatchingTest {
     private suspend fun watched(pid: Long, key: String, seriesId: Long?, at: Long, position: Long = 0, finished: Boolean = false) =
         h.db.vod().saveProgress(WatchProgressEntity(pid, key, key, null, position, 600_000, at, seriesId, finished))
 
-    private suspend fun cards(pid: Long) = repo.continueWatching(pid, now).first()
+    /** The row once the next episodes are looked up. */
+    private suspend fun cards(pid: Long) = repo.continueWatching(pid, now, early = false).first()
+
+    @Test
+    fun whatIsKnownShowsBeforeTheNextEpisodesAreLookedUp() = runBlocking {
+        val pid = account()
+        series(pid, 9, 3)
+        watched(pid, "movie:2", null, at = now - 2 * day, position = 60_000)
+        watched(pid, "episode:901", 9, at = now - day, finished = true)
+        val shown = withTimeout(10_000) { repo.continueWatching(pid, now).take(2).toList() }
+        assertEquals(listOf(listOf("movie:2"), listOf("episode:901", "movie:2")), shown.map { s -> s.map { it.progress.itemKey } })
+        assertEquals("episode:902", shown[1].first().next?.itemKey)
+    }
+
+    @Test
+    fun aChangedLoginLooksTheNextEpisodeUpAgain() = runBlocking {
+        val pid = account()
+        series(pid, 9, 3)
+        watched(pid, "episode:901", 9, at = now - day, finished = true)
+        assertTrue(cards(pid).single().next!!.url.contains("/series/u/p/"))
+        h.db.playlists().update(h.db.playlists().get(pid)!!.copy(xtreamPass = "q"))
+        h.routes["/player_api.php?username=u&password=q&action=get_series_info&series_id=9"] = h.routes.getValue(seriesInfo + 9)
+        val url = cards(pid).single().next!!.url
+        assertTrue(url, url.contains("/series/u/q/"))
+    }
+
+    @Test
+    fun finishedSeriesWithNoNextEpisodeLeaveRoomForOthers() = runBlocking {
+        val pid = account()
+        for (s in 1L..5L) {
+            series(pid, s, 1)
+            watched(pid, "episode:${s * 100 + 1}", s, at = now - s * 60_000, finished = true)
+        }
+        for (m in 1..30) watched(pid, "movie:$m", null, at = now - day - m * 60_000, position = 60_000)
+        assertEquals(30, cards(pid).size)
+    }
+
+    @Test
+    fun leavingBeforePlaybackStartsKeepsWhereItStopped() = runBlocking {
+        val pid = account()
+        watched(pid, "movie:2", null, at = now - day, position = 60_000)
+        repo.saveProgress(VodPlay(pid, "movie:2", "Film", null, "http://x/2.mp4"), positionMs = 0, durationMs = 600_000, now = now)
+        assertEquals(60_000L, h.db.vod().progress(pid, "movie:2")?.positionMs)
+    }
 
     @Test
     fun aFinishedEpisodeLeavesOneCardForTheNext() = runBlocking {

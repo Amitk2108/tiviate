@@ -80,7 +80,7 @@ class GuideTest {
         rule.waitForIdle()
         Remote.back()
         rule.waitUntil(3_000) { rule.textExists("Press Back again to exit") }
-        assert(rule.onAllNodesWithTagExists("guide_screen")) { "the first Back only asks" }
+        org.junit.Assert.assertTrue("the first Back only asks", rule.onAllNodesWithTagExists("guide_screen"))
         Remote.back()
         rule.waitUntil(5_000) { scenario.state == androidx.lifecycle.Lifecycle.State.DESTROYED }
     }
@@ -93,7 +93,7 @@ class GuideTest {
         rule.waitForIdle()
         Remote.ok()
         rule.waitUntil(5_000) { current() == "Beacon Sports" }
-        assert(!rule.onAllNodesWithTagExists("programme_details")) { "OK plays the channel, no details dialog" }
+        org.junit.Assert.assertTrue("OK plays the channel, no details dialog", !rule.onAllNodesWithTagExists("programme_details"))
         rule.waitUntil(3_000) { rule.textExists("Beacon Sports Show 3") } // focus back on the programme on air
     }
 
@@ -108,11 +108,11 @@ class GuideTest {
         Remote.press(android.view.KeyEvent.KEYCODE_MEDIA_REWIND)
         rule.waitForIdle()
         repeat(4) { if (!focusedOn("Aurora News Show 1") && !focusedOn("Aurora News Show 2")) { Remote.right(); rule.waitForIdle() } }
-        assert(focusedOn("Aurora News Show 1") || focusedOn("Aurora News Show 2")) { "focus on a programme that already aired" }
+        org.junit.Assert.assertTrue("focus on a programme that already aired", focusedOn("Aurora News Show 1") || focusedOn("Aurora News Show 2"))
         Remote.ok()
         rule.waitUntil(5_000) { graph.player.catchup.value != null && !rule.onAllNodesWithTagExists("guide_screen") }
         val url = graph.player.engine.currentUrl.orEmpty()
-        assert(url.contains("archive=")) { "plays the archive link, got $url" }
+        org.junit.Assert.assertTrue("plays the archive link, got $url", url.contains("archive="))
         rule.waitUntil(15_000) { graph.player.engine.state.value.isPlaying }
 
         // Options → Back to live: the channel's own link again.
@@ -156,7 +156,7 @@ class GuideTest {
         Remote.up() // the tabs
         Remote.right()
         rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("guide_channel_programmes") && rule.textExists("Beacon Sports Show 2") }
-        assert(!rule.textExists("Aurora News Show 2")) { "not the top row's channel" }
+        org.junit.Assert.assertTrue("not the top row's channel", !rule.textExists("Aurora News Show 2"))
     }
 
     /** GitHub issue #7: holding OK on any channel offers its programmes. */
@@ -194,8 +194,8 @@ class GuideTest {
                 useUnmergedTree = true,
             ).fetchSemanticsNodes().isNotEmpty()
         }
-        assert(rule.onAllNodesWithTagExists("guide_screen")) { "still in the guide" }
-        assert(!rule.textExists("Press Back again to exit")) { "no exit offer yet" }
+        org.junit.Assert.assertTrue("still in the guide", rule.onAllNodesWithTagExists("guide_screen"))
+        org.junit.Assert.assertTrue("no exit offer yet", !rule.textExists("Press Back again to exit"))
     }
 
     private fun openGuide() {
@@ -238,6 +238,6 @@ class GuideTest {
         rule.waitForIdle()
         Remote.back()
         rule.waitUntil(3_000) { !rule.onAllNodesWithTagExists("guide_groups") }
-        assert(rule.onAllNodesWithTagExists("guide_screen") && !rule.textExists("Press Back again to exit"))
+        org.junit.Assert.assertTrue(rule.onAllNodesWithTagExists("guide_screen") && !rule.textExists("Press Back again to exit"))
     }
 }

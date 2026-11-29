@@ -73,7 +73,7 @@ class ParentalControlTest {
         rule.waitUntil(5_000) { graph.player.current.value?.name == "Aurora News" }
         Remote.press(KeyEvent.KEYCODE_CHANNEL_UP)
         rule.waitUntil(5_000) { graph.player.current.value?.name == "Beacon Sports" }
-        assert(!rule.onAllNodesWithTagExists("pin_dialog"))
+        org.junit.Assert.assertTrue(!rule.onAllNodesWithTagExists("pin_dialog"))
     }
 
     @Test

@@ -15,9 +15,10 @@ import app.tiviate.data.db.SeriesEntity
 import app.tiviate.data.db.TiviateDatabase
 import app.tiviate.data.db.TitlePrefEntity
 import app.tiviate.data.db.VodMarkEntity
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.transformLatest
 import app.tiviate.core.meta.Kind
 import app.tiviate.core.meta.TitleCleaner
 import app.tiviate.core.meta.TmdbTitle
@@ -110,18 +111,21 @@ class LibraryRepository(private val db: TiviateDatabase, private val http: OkHtt
         return episodePlay(p, s.seriesId, s.name, episode, s.cover, at)
     }
 
-    /** Continue watching; a series whose latest episode was finished offers the next one (none: no card). */
-    fun continueWatching(playlistId: Long, now: Long = System.currentTimeMillis()): Flow<List<Resume>> =
-        // shortcut: the row waits for the lookups not cached yet (at most 10 × 5 s if the provider hangs); emit as each one comes if that shows.
-        db.vod().continueWatching(playlistId, now - NEXT_UP_MS).map { rows ->
-            var lookups = 0
-            rows.mapNotNull { p ->
-                when {
-                    !p.finished -> Resume(p)
-                    lookups++ < NEXT_UP_LOOKUPS -> nextUp(p)?.let { Resume(p, it) }
-                    else -> null
-                }
-            }
+    /**
+     * Continue watching; a series whose latest episode was finished offers the next one (none: no card). With [early],
+     * what is known at once (titles in progress, next episodes found before) shows first, the rest once looked up.
+     */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    fun continueWatching(playlistId: Long, now: Long = System.currentTimeMillis(), early: Boolean = true): Flow<List<Resume>> =
+        db.vod().continueWatching(playlistId, now - NEXT_UP_MS).transformLatest { rows ->
+            val next = HashMap<String, VodPlay?>() // itemKey → the episode after it, once known
+            fun cards() = rows.mapNotNull { p -> if (!p.finished) Resume(p) else next[p.itemKey]?.let { Resume(p, it) } }.take(RESUME_CARDS)
+            val asks = rows.filter { it.finished }.take(NEXT_UP_LOOKUPS).mapNotNull { nextUpAsk(it) }
+            nextUpLock.withLock { for (a in asks) if (a.key in nextUpFound) next[a.itemKey] = nextUpFound[a.key] }
+            val left = asks.filter { it.itemKey !in next }
+            if (early && left.isNotEmpty()) emit(cards())
+            for (a in left) next[a.itemKey] = nextUp(a)
+            emit(cards())
         }
 
     // Xtream panels ban addresses that flood them: one series at a time, cut short, asked again only once the series changes.
@@ -129,13 +133,21 @@ class LibraryRepository(private val db: TiviateDatabase, private val http: OkHtt
     private val nextUpFound = HashMap<String, VodPlay?>() // used under nextUpLock only
     private val quick = http.newBuilder().callTimeout(5, TimeUnit.SECONDS).build()
 
-    /** The episode after the finished [p]; null after the last one, or when the provider can't be reached (asked again later). */
-    private suspend fun nextUp(p: WatchProgressEntity): VodPlay? = nextUpLock.withLock {
+    private class NextUpAsk(val playlist: PlaylistEntity, val series: SeriesEntity, val itemKey: String, val key: String)
+
+    /** What looking up the episode after the finished [p] needs; null when its series is gone. */
+    private suspend fun nextUpAsk(p: WatchProgressEntity): NextUpAsk? {
         val playlist = db.playlists().get(p.playlistId) ?: return null
         val series = db.vod().seriesItem(p.playlistId, p.seriesId ?: return null) ?: return null
-        val key = "${p.playlistId}:${series.seriesId}:${p.itemKey}:${series.lastModified}"
-        if (key in nextUpFound) return nextUpFound[key]
-        runCatching { nextEpisode(playlist, series, p.itemKey, quick) }.onSuccess { nextUpFound[key] = it }.getOrNull()
+        // A new login or user agent changes the links: asked again.
+        val key = "${p.playlistId}:${series.seriesId}:${p.itemKey}:${series.lastModified}:${libraryCreds(playlist).hashCode()}:${playlist.userAgent}"
+        return NextUpAsk(playlist, series, p.itemKey, key)
+    }
+
+    /** The episode after [a]'s; null after the last one, or when the provider can't be reached (asked again later). */
+    private suspend fun nextUp(a: NextUpAsk): VodPlay? = nextUpLock.withLock {
+        if (a.key in nextUpFound) return nextUpFound[a.key]
+        runCatching { nextEpisode(a.playlist, a.series, a.itemKey, quick) }.onSuccess { nextUpFound[a.key] = it }.getOrNull()
     }
 
     /** Takes a card off Continue watching (a series: all its episodes) until the viewer watches it again. */
@@ -186,7 +198,7 @@ class LibraryRepository(private val db: TiviateDatabase, private val http: OkHtt
 
     /** Saves where playback is; near the end counts as watched (it then starts from the beginning again). */
     suspend fun saveProgress(item: VodPlay, positionMs: Long, durationMs: Long, now: Long = System.currentTimeMillis()) {
-        if (durationMs <= 0) return
+        if (durationMs <= 0 || positionMs <= 0) return // left before it started: where it stopped last time stays
         val finished = positionMs >= durationMs * 95 / 100 || (durationMs > 20 * 60_000L && positionMs >= durationMs - FINISHED_MARGIN_MS)
         db.vod().saveProgress(
             WatchProgressEntity(item.playlistId, item.itemKey, item.title, item.poster, if (finished) 0 else positionMs, durationMs, now, item.seriesId, finished),
@@ -198,6 +210,7 @@ class LibraryRepository(private val db: TiviateDatabase, private val http: OkHtt
         /** shortcut: a finished series offers its next episode for 60 days, however often the viewer watches; make it a setting if asked. */
         private const val NEXT_UP_MS = 60 * 24 * 3_600_000L
         private const val NEXT_UP_LOOKUPS = 10
+        private const val RESUME_CARDS = 30 // the query reads 40: finished series without a next episode leave room
         fun movieKey(streamId: Long) = "movie:$streamId"
         fun episodeKey(episodeId: Long) = "episode:$episodeId"
         fun seriesKey(seriesId: Long) = "series:$seriesId"

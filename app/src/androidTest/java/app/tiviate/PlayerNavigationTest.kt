@@ -70,7 +70,7 @@ class PlayerNavigationTest {
         rule.waitForIdle()
         Remote.ok()
         rule.waitUntil(3_000) { rule.onAllNodesWithTagExists("channel_panel") }
-        assert(!rule.onAllNodesWithTagExists("options_panel")) { "the list, not the options" }
+        org.junit.Assert.assertTrue("the list, not the options", !rule.onAllNodesWithTagExists("options_panel"))
         Remote.down() // Beacon Sports
         Remote.ok()
         rule.waitUntil(5_000) { current() == "Beacon Sports" }
@@ -158,7 +158,7 @@ class PlayerNavigationTest {
     fun leftOpensTheChannelListThenTheCategories() {
         Remote.left()
         rule.waitUntil(3_000) { rule.onAllNodesWithTagExists("channel_panel") }
-        assert(!rule.onAllNodesWithTagExists("categories_rail")) { "the channel list first" }
+        org.junit.Assert.assertTrue("the channel list first", !rule.onAllNodesWithTagExists("categories_rail"))
         rule.waitForIdle()
         Remote.left()
         rule.waitUntil(3_000) { rule.onAllNodesWithTagExists("categories_rail") }

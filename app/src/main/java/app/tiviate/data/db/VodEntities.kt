@@ -204,7 +204,7 @@ interface VodDao {
            AND ((w.finished = 0 AND w.positionMs > 0) OR (w.finished = 1 AND w.seriesId IS NOT NULL AND w.updatedAt >= :finishedSince))
            AND (w.seriesId IS NULL OR w.itemKey = (SELECT w2.itemKey FROM watch_progress w2 WHERE w2.playlistId = w.playlistId AND w2.seriesId = w.seriesId ORDER BY w2.updatedAt DESC LIMIT 1))
            AND NOT EXISTS (SELECT 1 FROM vod_mark k WHERE k.playlistId = w.playlistId AND k.itemKey = IFNULL('series:' || w.seriesId, w.itemKey) AND k.kind = 3 AND k.addedAt >= w.updatedAt)
-           ORDER BY w.updatedAt DESC LIMIT 30""",
+           ORDER BY w.updatedAt DESC LIMIT 40""",
     )
     fun continueWatching(playlistId: Long, finishedSince: Long): Flow<List<WatchProgressEntity>>
 

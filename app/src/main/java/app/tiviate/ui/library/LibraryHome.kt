@@ -40,6 +40,7 @@ import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
@@ -122,6 +123,7 @@ fun LibraryScreen() {
     var holding by remember { mutableStateOf<Resume?>(null) }
     var held by remember { mutableStateOf(false) }
     LaunchedEffect(holding) { if (holding == null && held) focusSoon(rowsFocus) }
+    var removing by remember { mutableStateOf<String?>(null) } // the card taken off, until it has gone
 
     Box(Modifier.fillMaxSize().testTag("library_screen")) {
         // The highlighted title's picture, behind the top of the screen, fading into the background.
@@ -155,26 +157,31 @@ fun LibraryScreen() {
                         pid, seriesTab, onHeroImage = { heroImage = it }, modifier = Modifier.weight(1f), rowsFocus = rowsFocus,
                         onLeft = if (tv) ({ drawer = true; drawerUsed = true }) else null,
                         onResumeHold = { holding = it; held = true },
+                        removing = removing, onRemoved = { removing = null },
                     )
                 }
             }
             if (phone) PhoneBottomBar(PhoneTab.LIBRARY)
         }
         if (drawer) LibraryDrawer(pid, seriesTab) { drawer = false }
-        holding?.let { ResumeMenu(it) { holding = null } }
+        holding?.let { ResumeMenu(it, onRemove = { removing = it.progress.itemKey }) { holding = null } }
     }
 }
 
 /** A Continue watching card's menu: take it off the row (watching it again brings it back). */
 @Composable
-private fun ResumeMenu(card: Resume, onClose: () -> Unit) {
+private fun ResumeMenu(card: Resume, onRemove: () -> Unit, onClose: () -> Unit) {
     val graph = LocalGraph.current
     androidx.activity.compose.BackHandler(onBack = onClose)
     // The rows behind stay out of reach while it is open.
     Box(Modifier.focusProperties { onExit = { cancelFocusChange() } }.focusGroup()) {
         ChoiceDialog(
             card.next?.title ?: card.progress.title,
-            listOf(Choice(t("Remove from Continue watching"), false) { graph.appScope.launch { graph.library.removeFromContinueWatching(card.progress) }; onClose() }),
+            listOf(Choice(t("Remove from Continue watching"), false) {
+                onRemove()
+                graph.appScope.launch { graph.library.removeFromContinueWatching(card.progress) }
+                onClose()
+            }),
             tag = "library_resume_menu", onDismiss = onClose,
         )
     }
@@ -237,6 +244,9 @@ private fun HomeRows(
     /** Left past the first poster of a row (TV: opens the groups). */
     onLeft: (() -> Unit)? = null,
     onResumeHold: (Resume) -> Unit,
+    /** The Continue watching card being taken off; [onRemoved] once it has gone from the row. */
+    removing: String? = null,
+    onRemoved: () -> Unit = {},
 ) {
     val graph = LocalGraph.current
     val nav = LocalNavigator.current
@@ -296,6 +306,18 @@ private fun HomeRows(
 
     // Up from a row whose row above has scrolled away went to the hero's Watch now (Sam): the row above instead.
     val listState = rememberLazyListState()
+    // Rows that come late (Continue watching's next episodes, Top 10) go above those shown; the list keeps its
+    // first row in place by default, which hid them. At the top, it stays at the top.
+    val topRow = when { phone && shown != null -> "hero"; resumeHere.isNotEmpty() -> "resume"; top10.isNotEmpty() -> "top10"; else -> null }
+    val lastTopRow = remember { arrayOfNulls<String>(1) }
+    SideEffect {
+        if (topRow != lastTopRow[0] && listState.firstVisibleItemIndex == 0) listState.requestScrollToItem(0)
+        lastTopRow[0] = topRow
+    }
+    // The card taken off Continue watching had the focus: once it has gone, back into the rows (not lost with it).
+    LaunchedEffect(removing, resumeHere) {
+        if (removing != null && resumeHere.none { it.progress.itemKey == removing }) { onRemoved(); focusSoon(rowsFocus) }
+    }
     val scope = rememberCoroutineScope()
     val focusManager = LocalFocusManager.current
     val upRetry = remember { booleanArrayOf(false) }

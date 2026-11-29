@@ -62,7 +62,7 @@ class MultiViewTest {
         Remote.ok()
         rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("multiview_screen") }
         rule.waitUntil(15_000) { tilePlaying(0) } // the channel that was on screen
-        assert(!graph.player.engine.state.value.isPlaying) { "the main player rests meanwhile" }
+        org.junit.Assert.assertTrue("the main player rests meanwhile", !graph.player.engine.state.value.isPlaying)
 
         Remote.right() // the tile beside it
         Remote.ok()

@@ -63,10 +63,10 @@ class AddPlaylistFlowTest {
         val link = rule.textOf("phone_address") + "/?code=" + rule.textOf("phone_code")
         rule.onNodeWithTag("phone_qr").assert(androidx.compose.ui.test.hasContentDescription(link))
         val status = rule.sendFromPhone("type" to "xtream", "server" to fixtures.url("/").trimEnd('/'), "username" to "u", "password" to "p", "name" to "From the phone")
-        assert(status == 200) { "status $status" }
+        org.junit.Assert.assertTrue("status $status", status == 200)
         rule.waitUntil(30_000) { rule.onAllNodesWithTagExists("guide_screen") }
         val graph = (rule.activity.application as TiviateApp).graph
-        assert(runBlocking { graph.playlists.playlists.first() }.any { it.name == "From the phone" })
+        org.junit.Assert.assertTrue(runBlocking { graph.playlists.playlists.first() }.any { it.name == "From the phone" })
     }
 
     @Test

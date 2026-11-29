@@ -76,7 +76,7 @@ class SettingsTest {
         rule.onNodeWithTag("apikeys_omdb_input").performTextInput("wrong-key")
         rule.onNodeWithTag("apikeys_check").activate()
         rule.waitUntil(10_000) { rule.textExists("Key works") && rule.textExists("Key not accepted") && rule.textExists("No key") }
-        assert(runBlocking { graph.settings.settings.first() }.let { it.tmdbKey == "good-key" && it.omdbKey == "wrong-key" && it.openSubtitlesKey == null })
+        org.junit.Assert.assertTrue(runBlocking { graph.settings.settings.first() }.let { it.tmdbKey == "good-key" && it.omdbKey == "wrong-key" && it.openSubtitlesKey == null })
         rule.onNodeWithTag("apikeys_guide").activate()
         rule.waitUntil(3_000) { rule.textExists("themoviedb.org") && rule.textExists("omdbapi.com") && rule.textExists("opensubtitles.com") }
     }
@@ -90,7 +90,7 @@ class SettingsTest {
         launchWith(xtream = false)
         rule.onNodeWithTag("section_api_keys").activate()
         rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("phone_code") }
-        assert(rule.sendFromPhone("tmdb" to "good-key", "omdb" to "", "opensubtitles" to "") == 200)
+        org.junit.Assert.assertTrue(rule.sendFromPhone("tmdb" to "good-key", "omdb" to "", "opensubtitles" to "") == 200)
         rule.waitUntil(10_000) { runBlocking { graph.settings.settings.first() }.tmdbKey == "good-key" && rule.textExists("Key works") }
     }
 

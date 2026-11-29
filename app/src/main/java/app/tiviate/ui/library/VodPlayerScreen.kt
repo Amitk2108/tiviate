@@ -190,7 +190,7 @@ fun VodPlayerScreen(item: VodPlay) {
     var rootFocused by remember { mutableStateOf(false) }
     LaunchedEffect(controls) { if (!controls && stillWatching == null) focusSoon(root) }
     LaunchedEffect(toButtons) { if (toButtons > 0) focusSoon(pause) }
-    LaunchedEffect(Unit) { focusSoon(root) }
+    LaunchedEffect(item) { focusSoon(root) } // per item: the next episode comes on in this same screen
     BackHandler(enabled = picker == null) { nav.back() }
 
     Box(

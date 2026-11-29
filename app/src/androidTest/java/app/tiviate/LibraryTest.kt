@@ -91,8 +91,8 @@ class LibraryTest {
         rule.waitUntil(5_000) { rule.textExists("A short test film.") } // details from the provider
         rule.onNodeWithTag("movie_play").activate()
         rule.waitUntil(15_000) { rule.onAllNodesWithTagExists("vod_player") && graph.player.engine.state.value.isPlaying }
-        assert(graph.player.engine.currentUrl.orEmpty().contains("/movie/u/p/501")) { graph.player.engine.currentUrl.orEmpty() }
-        assert(graph.player.current.value == null) { "the live channel stops while a film plays" }
+        org.junit.Assert.assertTrue(graph.player.engine.currentUrl.orEmpty(), graph.player.engine.currentUrl.orEmpty().contains("/movie/u/p/501"))
+        org.junit.Assert.assertTrue("the live channel stops while a film plays", graph.player.current.value == null)
         Thread.sleep(3_000)
 
         Remote.back() // leaves the film: where it stopped is kept
@@ -227,7 +227,7 @@ class LibraryTest {
             fun playThePilotToItsEnd() {
                 rule.onNodeWithTag("series_episode_0").activate()
                 rule.waitUntil(15_000) { rule.onAllNodesWithTagExists("vod_player") && graph.player.engine.state.value.isPlaying }
-                assert(graph.player.engine.currentUrl.orEmpty().contains("/series/u/p/701")) { graph.player.engine.currentUrl.orEmpty() }
+                org.junit.Assert.assertTrue(graph.player.engine.currentUrl.orEmpty(), graph.player.engine.currentUrl.orEmpty().contains("/series/u/p/701"))
                 graph.player.vodEnded.value = true // the end of the episode, as the player reports it
             }
             // Off: back to the episodes.
@@ -254,6 +254,6 @@ class LibraryTest {
         rule.waitUntil(5_000) { rule.textExists("Pilot") && rule.textExists("Second") }
         rule.onNodeWithTag("series_episode_1").activate()
         rule.waitUntil(15_000) { rule.onAllNodesWithTagExists("vod_player") && graph.player.engine.state.value.isPlaying }
-        assert(graph.player.engine.currentUrl.orEmpty().contains("/series/u/p/702")) { graph.player.engine.currentUrl.orEmpty() }
+        org.junit.Assert.assertTrue(graph.player.engine.currentUrl.orEmpty(), graph.player.engine.currentUrl.orEmpty().contains("/series/u/p/702"))
     }
 }

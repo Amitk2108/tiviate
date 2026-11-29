@@ -136,7 +136,7 @@ class MoviesSeriesTest {
     fun aFilmWithoutExtrasHidesThem() {
         openTitle("Elephants Dream")
         rule.waitUntil(5_000) { rule.textExists("Two men wander") }
-        assert(!rule.onAllNodesWithTagExists("details_trailer"))
+        org.junit.Assert.assertTrue(!rule.onAllNodesWithTagExists("details_trailer"))
     }
 
     @Test
@@ -240,8 +240,8 @@ class MoviesSeriesTest {
         openTitle("Sintel")
         rule.waitUntil(5_000) { rule.textExists("Colin Levy") }
         Thread.sleep(1_500)
-        assert(fixtures.onlineRequests.get() == 0) { "online requests: ${fixtures.onlineRequests.get()}" }
-        assert(!rule.onAllNodesWithTagExists("details_imdb"))
+        org.junit.Assert.assertTrue("online requests: ${fixtures.onlineRequests.get()}", fixtures.onlineRequests.get() == 0)
+        org.junit.Assert.assertTrue(!rule.onAllNodesWithTagExists("details_imdb"))
     }
 
     @Test
@@ -290,9 +290,9 @@ class MoviesSeriesTest {
     @Test
     fun theOpenFilmLibraryLoads() {
         val sintel = runBlocking { graph.db.vod().movie(playlistId, 512) }
-        assert(sintel?.name == "Sintel") { sintel.toString() }
-        assert(sintel?.addedAt == 1_709_251_200_000L) { "added: ${sintel?.addedAt}" }
-        assert(runBlocking { graph.db.vod().seriesItem(playlistId, 21) }?.name == "Agent 327")
+        org.junit.Assert.assertTrue(sintel.toString(), sintel?.name == "Sintel")
+        org.junit.Assert.assertTrue("added: ${sintel?.addedAt}", sintel?.addedAt == 1_709_251_200_000L)
+        org.junit.Assert.assertTrue(runBlocking { graph.db.vod().seriesItem(playlistId, 21) }?.name == "Agent 327")
         openLibrary()
         rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("library_rows") }
     }
@@ -403,8 +403,8 @@ class MoviesSeriesTest {
         Remote.hold(KeyEvent.KEYCODE_DPAD_CENTER)
         rule.waitUntil(3_000) { rule.onAllNodesWithTagExists("library_resume_menu") }
         Thread.sleep(1_000)
-        assert(rule.onAllNodesWithTagExists("library_resume_menu")) { "the menu closed when OK was let go" }
-        assert(!isMarked("movie:512", LibraryRepository.REMOVED_FROM_RESUME)) { "letting go of OK picked Remove" }
+        org.junit.Assert.assertTrue("the menu closed when OK was let go", rule.onAllNodesWithTagExists("library_resume_menu"))
+        org.junit.Assert.assertTrue("letting go of OK picked Remove", !isMarked("movie:512", LibraryRepository.REMOVED_FROM_RESUME))
         Remote.ok()
         rule.waitUntil(5_000) { isMarked("movie:512", LibraryRepository.REMOVED_FROM_RESUME) && !rule.onAllNodesWithTagExists("library_resume_menu") }
         rule.waitUntil(5_000) { !rule.onAllNodesWithTagExists("library_resume_0") }
@@ -422,7 +422,7 @@ class MoviesSeriesTest {
             graph.player.vodEnded.value = true // its end, as the player reports it
         }
         rule.waitUntil(10_000) { rule.onAllNodesWithTagExists("vod_still_watching") && focused("choice_Next episode") }
-        assert(graph.player.engine.currentUrl.orEmpty().contains("/series/u/p/2103")) { "it played on: ${graph.player.engine.currentUrl}" }
+        org.junit.Assert.assertTrue("it played on: ${graph.player.engine.currentUrl}", graph.player.engine.currentUrl.orEmpty().contains("/series/u/p/2103"))
         Remote.ok() // Next episode
         rule.waitUntil(15_000) { on(2201) && !rule.onAllNodesWithTagExists("vod_still_watching") }
     }
@@ -447,7 +447,7 @@ class MoviesSeriesTest {
         Remote.back()
         rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("library_rows") }
         scrollToRow("c:Open Films")
-        assert(!hasRow("c:Films")) { "the hidden group still has its row" }
+        org.junit.Assert.assertTrue("the hidden group still has its row", !hasRow("c:Films"))
         manageFromTheDrawer()
         rule.onNodeWithTag("library_groups_show_all").activate()
         rule.waitUntil(5_000) { !shows("library_group_row_0", "Hidden") }
