@@ -38,15 +38,27 @@ object SportsDetector {
      * True for sport. A placeholder title ("No event", "TBA"…) never is, nor anything a category calls a film or series.
      * Without a sport category: a matchup or a league in the title, on a channel whose name or group is a sports one.
      */
-    fun isSport(title: String, categories: List<String>, channelName: String?, groupName: String?): Boolean {
-        val words = fold(title)
-        if (FILLERS.foundIn(words)) return false
-        val folded = categories.map(::fold)
-        if (folded.any(::saysFilm)) return false
-        if (folded.any(::namesSport)) return true
-        return SPORTS_CHANNELS.foundIn(fold("${channelName.orEmpty()} ${groupName.orEmpty()}")) &&
-            (isMatchup(title, sportsChannel = true) || LEAGUES.foundIn(words))
+    fun isSport(title: String, categories: List<String>, channelName: String?, groupName: String?): Boolean = when (verdict(title, categories)) {
+        Verdict.NO -> false
+        Verdict.YES -> true
+        Verdict.ON_SPORTS_CHANNEL -> isSportsChannel(channelName, groupName)
     }
+
+    /** What a programme says by itself, read once for all the channels it is on ([isSport] in two steps). */
+    enum class Verdict { NO, YES, ON_SPORTS_CHANNEL }
+
+    fun verdict(title: String, categories: List<String>): Verdict {
+        val words = fold(title)
+        if (FILLERS.foundIn(words)) return Verdict.NO
+        val folded = categories.map(::fold)
+        if (folded.any(::saysFilm)) return Verdict.NO
+        if (folded.any(::namesSport)) return Verdict.YES
+        return if (isMatchup(title, sportsChannel = true) || LEAGUES.foundIn(words)) Verdict.ON_SPORTS_CHANNEL else Verdict.NO
+    }
+
+    /** A sports channel by its name or group ("Sky Sports", "ESPN2", a "beIN" group). */
+    fun isSportsChannel(channelName: String?, groupName: String?): Boolean =
+        SPORTS_CHANNELS.foundIn(fold("${channelName.orEmpty()} ${groupName.orEmpty()}"))
 
     /** True when one programme's [categories] name a sport and none says film or series. */
     fun isSportCategory(categories: List<String>): Boolean = categories.map(::fold).let { c -> c.none(::saysFilm) && c.any(::namesSport) }

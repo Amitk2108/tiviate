@@ -261,12 +261,13 @@ class ChannelRepositoryTest {
                 game("$src:d", "Inter - Milan", start = at + 4 * hour),
                 game("$src:d", "Roma - Lazio", start = at - 3 * hour), // ended an hour ago
                 game("$src:d", "Napoli - Juventus", start = at + 13 * hour), // after the next 12 hours
-                game("$src:d", "Formula 1: Qualifying", start = at + 2 * hour), // a league, no category: after the games
+                game("$src:d", "Formula 1: Qualifying", start = at + 2 * hour), // a league, no category
+                game("$src:d", "Darts", start = at + 4 * hour, category = "Sports"), // at the same time as a game: after it
             ),
         )
         val found = sports.sports(pid)
         assertEquals(emptyList<SportsGame>(), found.onNow)
-        assertEquals(listOf("Inter - Milan", "Formula 1: Qualifying"), found.later.map { it.programme.title })
+        assertEquals("in time order", listOf("Formula 1: Qualifying", "Inter - Milan", "Darts"), found.later.map { it.programme.title })
     }
 
     @Test
