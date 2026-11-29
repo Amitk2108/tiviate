@@ -124,8 +124,9 @@ fun AppRoot() {
             app.tiviate.ui.player.VideoHost(graph.player.engine)
             val playing by graph.player.engine.state.collectAsState()
             app.tiviate.ui.player.KeepScreenOn((playing.channelKey != null && !playing.isPaused) || nav.current == Screen.MultiView)
-            // Only the player, the guide and search let the video show through; every other screen is opaque.
-            val opaque = nav.current != Screen.Player && nav.current != Screen.Guide && nav.current != Screen.Search && nav.current !is Screen.VodPlayer
+            // Only the player, the guide, search and sports let the video show through; every other screen is opaque.
+            val opaque = nav.current != Screen.Player && nav.current != Screen.Guide && nav.current != Screen.Search && nav.current != Screen.Sports &&
+                nav.current !is Screen.VodPlayer
             // Live TV stops on screens without the video (Settings, Movies & Series…) and plays again on the way back.
             // Films and multi-view play video of their own.
             LaunchedEffect(nav.current) {
@@ -174,6 +175,7 @@ fun AppRoot() {
                 Screen.Player -> if (phoneLayout && portrait) app.tiviate.ui.phone.PhoneHome() else PlayerScreen()
                 Screen.Guide -> if (phoneLayout) app.tiviate.ui.phone.PhoneGuide() else GuideScreen()
                 Screen.Search -> SearchScreen()
+                Screen.Sports -> SearchScreen(sports = true)
                 is Screen.ManageChannels -> app.tiviate.ui.organise.ManageChannelsScreen(screen.playlistId, screen.category, screen.reorder)
                 is Screen.ManageGroups -> app.tiviate.ui.organise.ManageGroupsScreen(screen.playlistId)
                 Screen.OptionCards -> app.tiviate.ui.organise.OptionCardsScreen()

@@ -255,6 +255,11 @@ class ChannelRepository(
         .map { sources -> sources.map { Triple(it.id, it.activeGeneration, it.timeOffsetMin) }.hashCode().toLong() }
         .distinctUntilChanged()
 
+    private val sportsFinder = SportsFinder(db, clock) { guideVersion().first() }
+
+    /** Sport on now and in the next 12 hours on the playlist's visible channels, from its guide. */
+    suspend fun sports(playlistId: Long): SportsNow = sportsFinder.find(playlistId)
+
     /** Current and next programme for each guide reference. */
     suspend fun nowNext(refs: List<String>): Map<String, NowNext> {
         val now = clock()
@@ -279,8 +284,8 @@ class ChannelRepository(
         val past = db.epg().searchProgrammes(q, now - 7 * day, now, limit = 120).filter { it.stopMs <= now }
         val byRef = chunkedIn((programmes + later + past).map { it.epgRef }.distinct()) { db.channels().byEpgRefs(playlistId, it) }
             .groupBy { it.epgRef }
-        // Hidden channels stay out of search, as they do everywhere else.
-        fun hits(list: List<ProgrammeEntity>) = list.mapNotNull { p -> byRef[p.epgRef]?.firstOrNull { !it.hidden }?.let { ProgrammeHit(p, it) } }
+        // Hidden channels and hidden groups stay out of search, as they do everywhere else (byEpgRefs has visible ones only).
+        fun hits(list: List<ProgrammeEntity>) = list.mapNotNull { p -> byRef[p.epgRef]?.firstOrNull()?.let { ProgrammeHit(p, it) } }
         val archive = hits(past).filter { h ->
             app.tiviate.core.catchup.Catchup.available(h.channel.catchupType, h.channel.catchupSource, h.channel.catchupDays, h.programme.startMs, h.programme.stopMs, now)
         }.sortedByDescending { it.programme.startMs }.take(40)

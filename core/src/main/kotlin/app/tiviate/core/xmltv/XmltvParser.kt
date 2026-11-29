@@ -63,7 +63,7 @@ class XmltvParser(
         var title: String? = null
         var subtitle: String? = null
         var desc: String? = null
-        var category: String? = null
+        val categories = ArrayList<String>(2)
         var icon: String? = null
         var episode: String? = null
         var episodeIsOnscreen = false
@@ -76,7 +76,7 @@ class XmltvParser(
                 "title" -> if (title == null) title = readText(p)
                 "sub-title" -> if (subtitle == null) subtitle = readText(p).ifEmpty { null }
                 "desc" -> if (desc == null) desc = readText(p).ifEmpty { null }
-                "category" -> if (category == null) category = readText(p).ifEmpty { null }
+                "category" -> readText(p).takeIf { it.isNotEmpty() }?.let { categories += it }
                 "icon" -> if (icon == null) icon = p.getAttributeValue(null, "src")?.trim()?.ifEmpty { null }
                 "episode-num" -> {
                     val onscreen = p.getAttributeValue(null, "system") == "onscreen"
@@ -101,7 +101,7 @@ class XmltvParser(
             title = title.orEmpty(),
             subtitle = subtitle,
             description = desc,
-            category = category,
+            category = categories.joinToString(XmltvProgramme.CATEGORY_SEPARATOR).ifEmpty { null },
             iconUrl = icon,
             episode = episode,
         )

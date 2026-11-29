@@ -250,9 +250,11 @@ class FixtureServer {
             appendLine("""<?xml version="1.0" encoding="UTF-8"?><tv>""")
             channels.forEach { (id, name) -> appendLine("""<channel id="$id"><display-name>$name</display-name></channel>""") }
             channels.forEach { (id, name) ->
+                // Beacon Sports' shows are sport (Sports on now lists them); the titles stay the same for the other tests.
+                val category = if (name == "Beacon Sports") "<category>Sports</category>" else ""
                 for (k in 0 until 16) {
                     val s = start + k * slot
-                    appendLine("""<programme start="${fmt(s)}" stop="${fmt(s + slot)}" channel="$id"><title>$name Show ${k + 1}</title><desc>Episode ${k + 1} of $name.</desc></programme>""")
+                    appendLine("""<programme start="${fmt(s)}" stop="${fmt(s + slot)}" channel="$id"><title>$name Show ${k + 1}</title>$category<desc>Episode ${k + 1} of $name.</desc></programme>""")
                 }
             }
             appendLine("</tv>")

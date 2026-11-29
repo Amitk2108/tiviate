@@ -3,6 +3,7 @@ package app.tiviate.data
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import app.tiviate.core.xmltv.XmltvProgramme
 import app.tiviate.data.db.ChannelEntity
 import app.tiviate.data.db.PlaylistEntity
 import app.tiviate.data.db.PlaylistType
@@ -191,5 +192,127 @@ class ChannelRepositoryTest {
         val before = repo.guideVersion().first()
         db.epg().swapGeneration(src, 1)
         assertNotEquals(before, repo.guideVersion().first())
+    }
+
+    // ---------------------------------------------------------------- sports on now
+
+    private val hour = 3_600_000L
+    private val at = 10 * 86_400_000L
+    private var time = at
+    private val sports = ChannelRepository(db, clock = { time })
+
+    private suspend fun sportsPlaylist(): Pair<Long, Long> =
+        db.playlists().insert(PlaylistEntity(name = "P", type = PlaylistType.M3U_URL, url = "u")) to
+            db.epg().insertSource(EpgSourceEntity(url = "e", name = "E", origin = EpgOrigin.MANUAL))
+
+    private fun channel(pid: Long, name: String, ref: String, group: String = "Sports", sort: Int = 1, hidden: Boolean = false) = ChannelEntity(
+        playlistId = pid, stableKey = name, number = sort, name = name, groupName = group, logoUrl = null, streamUrl = "s$name",
+        tvgId = null, tvgName = null, userAgent = null, referrer = null, epgRef = ref, logoFallback = null,
+        catchupDays = null, sortIndex = sort, syncStamp = 1, hidden = hidden,
+    )
+
+    /** Two hours from [start] (by default one hour ago: on now). */
+    private fun game(ref: String, title: String, start: Long = at - hour, category: String? = null) = ProgrammeEntity(
+        sourceId = ref.substringBefore(':').toLong(), epgRef = ref, startMs = start, stopMs = start + 2 * hour, title = title,
+        category = category, generation = 0,
+    )
+
+    @Test
+    fun oneGameOnTwoChannelsIsOneGameWithTwoChoicesFavouriteFirst() = runBlocking {
+        val (pid, src) = sportsPlaylist()
+        db.channels().insertAll(
+            listOf(
+                channel(pid, "Sky Sports Main Event", "$src:main", sort = 1),
+                channel(pid, "Sky Sports Main Event HD", "$src:main", sort = 2), // the same guide channel: one choice
+                channel(pid, "Sky Sports Premier League", "$src:pl", sort = 3),
+            ),
+        )
+        db.favorites().toggle(pid, "Sky Sports Premier League", nowMs = 1)
+        db.epg().insertProgrammes(listOf(game("$src:main", "Arsenal v Chelsea"), game("$src:pl", "Arsenal v Chelsea", category = "Football")))
+        val found = sports.sports(pid)
+        assertEquals(listOf("Sky Sports Premier League", "Sky Sports Main Event"), found.onNow.single().channels.map { it.name })
+        assertEquals(emptyList<SportsGame>(), found.later)
+    }
+
+    @Test
+    fun hiddenChannelsAndChannelsInHiddenGroupsStayOutOfSportsAndSearch() = runBlocking {
+        val (pid, src) = sportsPlaylist()
+        db.channels().insertAll(
+            listOf(
+                channel(pid, "Alpha Sports", "$src:a", sort = 1),
+                channel(pid, "Bravo Sports", "$src:b", sort = 2, hidden = true),
+                channel(pid, "Charlie Sports", "$src:c", group = "Hidden Sports", sort = 3),
+            ),
+        )
+        sports.setGroupHidden(pid, "Hidden Sports", true)
+        db.epg().insertProgrammes(listOf("a", "b", "c").map { game("$src:$it", "Lakers at Celtics") })
+        assertEquals(listOf("Alpha Sports"), sports.sports(pid).onNow.single().channels.map { it.name })
+        assertEquals(listOf("Alpha Sports"), sports.search(pid, "Lakers").programmes.map { it.channel.name })
+        assertEquals(emptyList<String>(), sports.search(pid, "Charlie").channels.map { it.name })
+    }
+
+    @Test
+    fun aGameInFourHoursIsForLaterAndOneThatEndedIsGone() = runBlocking {
+        val (pid, src) = sportsPlaylist()
+        db.channels().insertAll(listOf(channel(pid, "Delta Sports", "$src:d")))
+        db.epg().insertProgrammes(
+            listOf(
+                game("$src:d", "Inter - Milan", start = at + 4 * hour),
+                game("$src:d", "Roma - Lazio", start = at - 3 * hour), // ended an hour ago
+                game("$src:d", "Napoli - Juventus", start = at + 13 * hour), // after the next 12 hours
+                game("$src:d", "Formula 1: Qualifying", start = at + 2 * hour), // a league, no category: after the games
+            ),
+        )
+        val found = sports.sports(pid)
+        assertEquals(emptyList<SportsGame>(), found.onNow)
+        assertEquals(listOf("Inter - Milan", "Formula 1: Qualifying"), found.later.map { it.programme.title })
+    }
+
+    @Test
+    fun anotherPlaylistsChannelsNeverAppear() = runBlocking {
+        val (pid, src) = sportsPlaylist()
+        val other = db.playlists().insert(PlaylistEntity(name = "Other", type = PlaylistType.M3U_URL, url = "o"))
+        db.channels().insertAll(
+            listOf(
+                channel(pid, "Alpha Sports", "$src:a"),
+                channel(other, "Other Alpha Sports", "$src:a"), // the same guide channel in the other playlist
+                channel(other, "Other Sports", "$src:o"),
+            ),
+        )
+        db.epg().insertProgrammes(listOf(game("$src:a", "Lakers at Celtics"), game("$src:o", "Bulls at Knicks")))
+        val game = sports.sports(pid).onNow.single()
+        assertEquals("Lakers at Celtics", game.programme.title)
+        assertEquals(listOf("Alpha Sports"), game.channels.map { it.name })
+    }
+
+    @Test
+    fun aFilmIsNotListed() = runBlocking {
+        val (pid, src) = sportsPlaylist()
+        db.channels().insertAll(listOf(channel(pid, "Alpha Sports", "$src:a"), channel(pid, "Cobalt Movies", "$src:m", group = "Entertainment", sort = 2)))
+        db.epg().insertProgrammes(
+            listOf(
+                game("$src:a", "Kramer vs. Kramer", category = "Movie"),
+                game("$src:m", "Arsenal v Chelsea"), // no sport category, and not a sports channel
+                game("$src:a", "Golf", start = at + hour, category = "Sports${XmltvProgramme.CATEGORY_SEPARATOR}Golf"),
+            ),
+        )
+        val found = sports.sports(pid)
+        assertEquals(emptyList<SportsGame>(), found.onNow)
+        assertEquals(listOf("Golf"), found.later.map { it.programme.title })
+    }
+
+    @Test
+    fun sportsAreKeptFiveMinutesOrUntilTheGuideChanges() = runBlocking {
+        val (pid, src) = sportsPlaylist()
+        db.channels().insertAll(listOf(channel(pid, "Alpha Sports", "$src:a")))
+        db.epg().insertProgrammes(listOf(game("$src:a", "Lakers at Celtics")))
+        assertEquals(1, sports.sports(pid).onNow.size)
+        db.epg().insertProgrammes(listOf(game("$src:a", "Bulls at Knicks", start = at - 10 * 60_000L)))
+        assertEquals("kept", 1, sports.sports(pid).onNow.size)
+        time += 6 * 60_000L
+        assertEquals("five minutes later", 2, sports.sports(pid).onNow.size)
+        db.epg().insertProgrammes(listOf(game("$src:a", "Heat at Magic", start = at - 5 * 60_000L)))
+        sports.setEpgOffset(src, 1) // a new guide version
+        assertEquals("the guide changed", 3, sports.sports(pid).onNow.size)
     }
 }

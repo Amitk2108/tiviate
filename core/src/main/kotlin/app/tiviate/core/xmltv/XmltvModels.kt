@@ -9,10 +9,13 @@ data class XmltvProgramme(
     val title: String,
     val subtitle: String?,
     val description: String?,
+    /** Every `<category>`, joined with [CATEGORY_SEPARATOR]. */
     val category: String?,
     val iconUrl: String?,
     val episode: String?,
-)
+) {
+    companion object { const val CATEGORY_SEPARATOR = "\u001F" }
+}
 
 /** Receives parse results. [wantsChannel] lets the consumer skip programmes for channels it doesn't have. */
 interface XmltvHandler {

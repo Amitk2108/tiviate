@@ -15,6 +15,7 @@ import androidx.compose.material.icons.rounded.Movie
 import androidx.compose.material.icons.rounded.FiberManualRecord
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.SportsSoccer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.tv.material3.Icon
 import androidx.compose.foundation.layout.Row
@@ -220,9 +221,12 @@ fun GroupsColumn(
     }
 }
 
-/** The side menu: Search, TV (this screen) and Settings at the bottom. */
+/** The side menu: Search, TV (this screen), Sports (with a guide) and Settings at the bottom. */
 @Composable
-fun NavRail(onSearch: () -> Unit, onTv: () -> Unit, onSettings: () -> Unit, onLibrary: (() -> Unit)? = null, onRecordings: () -> Unit = {}) {
+fun NavRail(
+    onSearch: () -> Unit, onTv: () -> Unit, onSettings: () -> Unit, onLibrary: (() -> Unit)? = null, onRecordings: () -> Unit = {},
+    onSports: (() -> Unit)? = null,
+) {
     val search = remember { FocusRequester() }
     val tv = remember { FocusRequester() }
     val settings = remember { FocusRequester() }
@@ -240,15 +244,21 @@ fun NavRail(onSearch: () -> Unit, onTv: () -> Unit, onSettings: () -> Unit, onLi
         Text(t("Tiviate"), modifier = Modifier.padding(start = 14.dp, bottom = 20.dp), style = TextStyle(brush = Tokens.BrandGradient, fontSize = Tokens.TitleSize, fontWeight = FontWeight.Bold))
         // Up/Down stay inside the menu (the groups column beside it would otherwise be "closer").
         RailRow(Icons.Rounded.Search, t("Search"), "rail_search", onSearch, Modifier.focusRequester(search).focusProperties { up = FocusRequester.Cancel; down = tv })
+        val sports = remember { FocusRequester() }
         val library = remember { FocusRequester() }
         val recordings = remember { FocusRequester() }
-        RailRow(Icons.Rounded.LiveTv, "TV", "rail_tv", onTv, Modifier.focusRequester(tv).focusProperties { up = search; down = if (onLibrary != null) library else recordings }, selected = true)
+        val belowSports = if (onLibrary != null) library else recordings
+        val aboveLibrary = if (onSports != null) sports else tv
+        RailRow(Icons.Rounded.LiveTv, "TV", "rail_tv", onTv, Modifier.focusRequester(tv).focusProperties { up = search; down = if (onSports != null) sports else belowSports }, selected = true)
+        onSports?.let {
+            RailRow(Icons.Rounded.SportsSoccer, t("Sports"), "rail_sports", it, Modifier.focusRequester(sports).focusProperties { up = tv; down = belowSports })
+        }
         onLibrary?.let {
-            RailRow(Icons.Rounded.Movie, t("Movies & Series"), "rail_library", it, Modifier.focusRequester(library).focusProperties { up = tv; down = recordings })
+            RailRow(Icons.Rounded.Movie, t("Movies & Series"), "rail_library", it, Modifier.focusRequester(library).focusProperties { up = aboveLibrary; down = recordings })
         }
         RailRow(
             Icons.Rounded.FiberManualRecord, t("Recordings"), "rail_recordings", onRecordings,
-            Modifier.focusRequester(recordings).focusProperties { up = if (onLibrary != null) library else tv; down = settings },
+            Modifier.focusRequester(recordings).focusProperties { up = if (onLibrary != null) library else aboveLibrary; down = settings },
         )
         Spacer(Modifier.weight(1f))
         RailRow(Icons.Rounded.Settings, t("Settings"), "rail_settings", onSettings, Modifier.focusRequester(settings).focusProperties { up = recordings; down = FocusRequester.Cancel })
