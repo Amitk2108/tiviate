@@ -65,6 +65,7 @@ import app.tiviate.core.xtream.XtreamDetails
 import app.tiviate.data.AppSettings
 import app.tiviate.data.LibraryRepository
 import app.tiviate.data.MetaRepository
+import app.tiviate.data.Resume
 import app.tiviate.core.meta.Kind
 import androidx.compose.runtime.produceState
 import app.tiviate.data.db.MovieEntity
@@ -82,6 +83,8 @@ import app.tiviate.ui.components.ProgressLine
 import app.tiviate.ui.components.RemoteImage
 import app.tiviate.ui.phone.PhoneBottomBar
 import app.tiviate.ui.phone.PhoneTab
+import app.tiviate.ui.player.Choice
+import app.tiviate.ui.player.ChoiceDialog
 import app.tiviate.ui.player.clock
 import app.tiviate.ui.player.focusSoon
 import app.tiviate.ui.t
@@ -115,6 +118,10 @@ fun LibraryScreen() {
     var drawerUsed by remember { mutableStateOf(false) }
     val rowsFocus = remember { FocusRequester() }
     LaunchedEffect(drawer) { if (!drawer && drawerUsed) focusSoon(rowsFocus) }
+    // Hold OK on a Continue watching card: its menu; closing it goes back to the rows.
+    var holding by remember { mutableStateOf<Resume?>(null) }
+    var held by remember { mutableStateOf(false) }
+    LaunchedEffect(holding) { if (holding == null && held) focusSoon(rowsFocus) }
 
     Box(Modifier.fillMaxSize().testTag("library_screen")) {
         // The highlighted title's picture, behind the top of the screen, fading into the background.
@@ -147,12 +154,29 @@ fun LibraryScreen() {
                     HomeRows(
                         pid, seriesTab, onHeroImage = { heroImage = it }, modifier = Modifier.weight(1f), rowsFocus = rowsFocus,
                         onLeft = if (tv) ({ drawer = true; drawerUsed = true }) else null,
+                        onResumeHold = { holding = it; held = true },
                     )
                 }
             }
             if (phone) PhoneBottomBar(PhoneTab.LIBRARY)
         }
         if (drawer) LibraryDrawer(pid, seriesTab) { drawer = false }
+        holding?.let { ResumeMenu(it) { holding = null } }
+    }
+}
+
+/** A Continue watching card's menu: take it off the row (watching it again brings it back). */
+@Composable
+private fun ResumeMenu(card: Resume, onClose: () -> Unit) {
+    val graph = LocalGraph.current
+    androidx.activity.compose.BackHandler(onBack = onClose)
+    // The rows behind stay out of reach while it is open.
+    Box(Modifier.focusProperties { onExit = { cancelFocusChange() } }.focusGroup()) {
+        ChoiceDialog(
+            card.next?.title ?: card.progress.title,
+            listOf(Choice(t("Remove from Continue watching"), false) { graph.appScope.launch { graph.library.removeFromContinueWatching(card.progress) }; onClose() }),
+            tag = "library_resume_menu", onDismiss = onClose,
+        )
     }
 }
 
@@ -187,6 +211,9 @@ private fun LibraryDrawer(pid: Long, series: Boolean, onClose: () -> Unit) {
         ) {
             Text(if (series) t("Series") else t("Movies"), modifier = Modifier.padding(horizontal = 14.dp), style = TextStyle(color = Tokens.Text, fontSize = Tokens.HeadingSize, fontWeight = FontWeight.SemiBold))
             LazyColumn(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                item(key = "manage") {
+                    Entry(t("Manage groups"), null, "library_drawer_manage") { onClose(); nav.push(Screen.ManageLibraryGroups(pid, series)) }
+                }
                 if (!series) item(key = "recent") {
                     Entry(t("Recently added"), null, "library_drawer_recent", Modifier.focusRequester(first)) {
                         onClose(); nav.push(Screen.LibraryAll(series = false, category = null, all = true, newest = true))
@@ -209,6 +236,7 @@ private fun HomeRows(
     rowsFocus: FocusRequester = remember { FocusRequester() },
     /** Left past the first poster of a row (TV: opens the groups). */
     onLeft: (() -> Unit)? = null,
+    onResumeHold: (Resume) -> Unit,
 ) {
     val graph = LocalGraph.current
     val nav = LocalNavigator.current
@@ -221,7 +249,7 @@ private fun HomeRows(
     val categories by remember(pid, series) { if (series) vod.seriesCategories(pid) else vod.movieCategories(pid) }.collectAsStateWithLifecycle(null)
     val heroSeries by remember(pid, series) { if (series) vod.heroSeries(pid, 6) else flowOf(emptyList()) }.collectAsStateWithLifecycle(emptyList())
     val newEpisodes by remember(pid) { vod.seriesWithNewEpisodes(pid) }.collectAsStateWithLifecycle(emptyList())
-    val resumeHere = remember(resume, series) { resume.filter { (it.seriesId != null) == series } }
+    val resumeHere = remember(resume, series) { resume.filter { (it.progress.seriesId != null) == series } }
     // With a TMDB key: today's most watched that this playlist has, and more like the title watched last.
     val services by remember { graph.meta.services }.collectAsStateWithLifecycle(emptySet())
     val online = MetaRepository.Service.TMDB in services
@@ -229,7 +257,7 @@ private fun HomeRows(
     val top10 by produceState(emptyList<Any>(), pid, series, online) {
         value = if (online) graph.library.findInLibrary(pid, graph.meta.trending().filter { it.kind == kind }).take(10) else emptyList()
     }
-    val lastWatched = resumeHere.firstOrNull()
+    val lastWatched = resumeHere.firstOrNull()?.progress
     val because by produceState<Pair<String, List<Any>>?>(null, pid, series, online, lastWatched?.itemKey) {
         value = null
         val w = lastWatched ?: return@produceState
@@ -319,7 +347,7 @@ private fun HomeRows(
                     .focusGroup(),
                 verticalArrangement = Arrangement.spacedBy(16.dp), contentPadding = PaddingValues(bottom = 24.dp)) {
                 if (phone && shown != null) item(key = "hero") { Hero(pid, shown, filmDetails, Modifier.fillMaxWidth(), full = true) }
-                if (resumeHere.isNotEmpty()) item(key = "resume") { Box(Modifier.homeRow("resume")) { ResumeRow(pid, resumeHere, if (phone) 200.dp else card * 2.2f) } }
+                if (resumeHere.isNotEmpty()) item(key = "resume") { Box(Modifier.homeRow("resume")) { ResumeRow(pid, resumeHere, if (phone) 200.dp else card * 2.2f, onResumeHold) } }
                 if (top10.isNotEmpty()) item(key = "top10") { Box(Modifier.homeRow("top10")) { TitleRow(t("Top 10 today"), "top10", top10, card, newEpisodes, highlight, ranked = true, showAll = null) } }
                 because?.let { (name, titles) ->
                     item(key = "because") { Box(Modifier.homeRow("because")) { TitleRow(tf("Because you watched %s", name), "because", titles, card, newEpisodes, highlight, showAll = null) } }
@@ -355,6 +383,17 @@ private fun HomeRows(
 @Composable
 private fun EmptyLibrary(pid: Long, series: Boolean) {
     val graph = LocalGraph.current
+    val nav = LocalNavigator.current
+    // Titles there, but every group of the tab hidden.
+    val groups by remember(pid, series) { graph.library.groups(pid, series) }.collectAsStateWithLifecycle(null)
+    if (groups == null) return
+    if (groups?.isNotEmpty() == true) {
+        Column(Modifier.fillMaxWidth().padding(vertical = 24.dp).testTag("library_groups_hidden"), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(t("Every group is hidden."), style = TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold))
+            ActionButton(t("Manage groups"), { nav.push(Screen.ManageLibraryGroups(pid, series)) }, tag = "library_groups_hidden_manage")
+        }
+        return
+    }
     val problems by graph.playlists.libraryProblems.collectAsStateWithLifecycle()
     var loading by remember { mutableStateOf(false) }
     LaunchedEffect(loading) { if (loading) { delay(8_000); loading = false } }
@@ -462,9 +501,9 @@ private fun TitleRow(
     }
 }
 
-/** Continue watching: wide cards with the picture, the title and how much is left. */
+/** Continue watching: wide cards with the picture, the title and how much is left, or a series' next episode. Hold OK: [onHold]. */
 @Composable
-private fun ResumeRow(pid: Long, resume: List<WatchProgressEntity>, cardWidth: Dp) {
+private fun ResumeRow(pid: Long, resume: List<Resume>, cardWidth: Dp, onHold: (Resume) -> Unit) {
     val graph = LocalGraph.current
     val nav = LocalNavigator.current
     val scope = rememberCoroutineScope()
@@ -481,14 +520,24 @@ private fun ResumeRow(pid: Long, resume: List<WatchProgressEntity>, cardWidth: D
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(t("Continue watching"), style = TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold))
         LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            itemsIndexed(resume, key = { _, p -> p.itemKey }) { i, p ->
-                FocusSurface(onClick = { open(p) }, modifier = Modifier.width(cardWidth).testTag("library_resume_$i"), shape = Tokens.SmallShape) {
+            itemsIndexed(resume, key = { _, r -> r.progress.itemKey }) { i, r ->
+                val p = r.progress
+                val next = r.next
+                FocusSurface(
+                    onClick = { if (next != null) nav.push(Screen.VodPlayer(next)) else open(p) },
+                    modifier = Modifier.width(cardWidth).testTag(if (next != null) "library_next_$i" else "library_resume_$i"),
+                    onLongClick = { onHold(r) },
+                    shape = Tokens.SmallShape,
+                ) {
                     Column {
-                        Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).background(Tokens.Raised)) { RemoteImage(p.poster, Modifier.fillMaxSize()) }
-                        ProgressLine((p.positionMs.toFloat() / p.durationMs.coerceAtLeast(1)).coerceIn(0f, 1f))
+                        Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).background(Tokens.Raised)) { RemoteImage(next?.poster ?: p.poster, Modifier.fillMaxSize()) }
+                        if (next == null) ProgressLine((p.positionMs.toFloat() / p.durationMs.coerceAtLeast(1)).coerceIn(0f, 1f))
                         Column(Modifier.padding(horizontal = 10.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                            Text(p.title, maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Text, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.Medium))
-                            Text(tf("%s left", clock(p.durationMs - p.positionMs)), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
+                            Text(next?.title ?: p.title, maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Text, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.Medium))
+                            Text(
+                                if (next != null) t("Next episode") else tf("%s left", clock(p.durationMs - p.positionMs)),
+                                style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize),
+                            )
                         }
                     }
                 }

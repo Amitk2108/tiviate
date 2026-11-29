@@ -190,6 +190,40 @@ fun ManageGroupsScreen(playlistId: Long) {
     }
 }
 
+/** Groups of Movies or of Series ([series]): hidden ones leave the rows, the grid and search. */
+@Composable
+fun ManageLibraryGroupsScreen(playlistId: Long, series: Boolean) {
+    val graph = LocalGraph.current
+    val scope = rememberCoroutineScope()
+    val groups by remember(playlistId, series) { graph.library.groups(playlistId, series) }.collectAsState(initial = emptyList())
+    val first = remember { FocusRequester() }
+    LaunchedEffect(groups.isNotEmpty()) { if (groups.isNotEmpty()) focusSoon(first) }
+    fun setHidden(names: List<String?>, hidden: Boolean) { scope.launch { graph.library.setGroupsHidden(playlistId, series, names, hidden) } }
+    ManagerFrame(
+        t("Manage groups"), t("OK shows or hides a group."), "manage_library_groups",
+        actions = {
+            ActionButton(t("Hide all"), { setHidden(groups.map { it.name }, true) }, tag = "library_groups_hide_all")
+            ActionButton(t("Show all"), { setHidden(groups.map { it.name }, false) }, tag = "library_groups_show_all")
+        },
+    ) {
+        LazyColumn(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            itemsIndexed(groups, key = { _, g -> g.name?.let { "g:$it" } ?: "other" }) { i, g ->
+                FocusSurface(
+                    onClick = { setHidden(listOf(g.name), !g.hidden) },
+                    modifier = (if (i == 0) Modifier.focusRequester(first) else Modifier).fillMaxWidth().testTag("library_group_row_$i"),
+                    container = Color.Transparent,
+                    scale = 1.01f,
+                ) {
+                    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text((g.name ?: t("Other")) + "  ·  ${g.count}", modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = if (g.hidden) Tokens.TextSecondary else Tokens.Text, fontSize = Tokens.BodySize))
+                        Text(if (g.hidden) t("Hidden") else t("Shown"), style = TextStyle(color = if (g.hidden) Tokens.TextSecondary else Tokens.Cyan, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold))
+                    }
+                }
+            }
+        }
+    }
+}
+
 /**
  * A list you put in order with the remote: OK picks a row, Up/Down move it, Left/Right send it to
  * the top/bottom, OK again drops it and [onDrop] gets the new order. Items are (key, label).

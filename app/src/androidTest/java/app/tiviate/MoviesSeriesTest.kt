@@ -1,6 +1,8 @@
 package app.tiviate
 
+import android.view.KeyEvent
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
@@ -365,5 +367,92 @@ class MoviesSeriesTest {
         rule.waitUntil(5_000) { shows("library_row_mylist", "Sintel") }
         scrollToRow("favorites")
         rule.waitUntil(5_000) { shows("library_row_favorites", "Big Buck Bunny") }
+    }
+
+    private fun focused(tag: String) = rule.onAllNodes(hasTestTag(tag) and isFocused(), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
+
+    private fun focusedIn(tag: String) = rule.onAllNodes(isFocused() and hasAnyAncestor(hasTestTag(tag)), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
+
+    /** The episode watched last was finished: Continue watching offers the next one, and OK plays it. */
+    @Test
+    fun aFinishedEpisodeLeavesItsNextOnContinueWatching() {
+        runBlocking {
+            graph.db.vod().saveProgress(
+                app.tiviate.data.db.WatchProgressEntity(
+                    playlistId, "episode:2101", "Agent 327 · S1 E1 · The Barbershop", null, 0, 601_000, System.currentTimeMillis(), seriesId = 21, finished = true,
+                ),
+            )
+        }
+        openLibrary()
+        rule.onNodeWithTag("library_tab_series").activate()
+        rule.waitUntil(10_000) { shows("library_next_0", "Operation Lisbon") && shows("library_next_0", "Next episode") }
+        rule.onNodeWithTag("library_next_0").activate()
+        rule.waitUntil(15_000) { playing() && graph.player.engine.currentUrl.orEmpty().contains("/series/u/p/2102") }
+    }
+
+    /** Holding OK on a Continue watching card offers to take it off; letting go of OK mustn't choose for the viewer. */
+    @Test
+    fun holdingOkOnACardOffersToRemoveIt() {
+        runBlocking {
+            graph.db.vod().saveProgress(app.tiviate.data.db.WatchProgressEntity(playlistId, "movie:512", "Sintel", null, 60_000, 888_000, System.currentTimeMillis()))
+        }
+        openLibrary()
+        // Down from the tabs: the hero's buttons, then the first row (Continue watching).
+        repeat(4) { if (!focused("library_resume_0")) { Remote.down(); runCatching { rule.waitUntil(2_000) { focused("library_resume_0") } } } }
+        rule.waitUntil(3_000) { focused("library_resume_0") }
+        Remote.hold(KeyEvent.KEYCODE_DPAD_CENTER)
+        rule.waitUntil(3_000) { rule.onAllNodesWithTagExists("library_resume_menu") }
+        Thread.sleep(1_000)
+        assert(rule.onAllNodesWithTagExists("library_resume_menu")) { "the menu closed when OK was let go" }
+        assert(!isMarked("movie:512", LibraryRepository.REMOVED_FROM_RESUME)) { "letting go of OK picked Remove" }
+        Remote.ok()
+        rule.waitUntil(5_000) { isMarked("movie:512", LibraryRepository.REMOVED_FROM_RESUME) && !rule.onAllNodesWithTagExists("library_resume_menu") }
+        rule.waitUntil(5_000) { !rule.onAllNodesWithTagExists("library_resume_0") }
+    }
+
+    /** Three episodes in a row with no key pressed: the next one waits for an answer to "Still watching?". */
+    @Test
+    fun stillWatchingAsksAfterThreeEpisodesWithoutAKey() {
+        openTitle("Agent 327", series = true)
+        rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("series_episode_0") }
+        rule.onNodeWithTag("series_episode_0").activate() // a click, not a key: nothing tells the player someone is there
+        fun on(episode: Int) = playing() && graph.player.engine.currentUrl.orEmpty().contains("/series/u/p/$episode")
+        for (episode in listOf(2101, 2102, 2103)) {
+            rule.waitUntil(15_000) { on(episode) }
+            graph.player.vodEnded.value = true // its end, as the player reports it
+        }
+        rule.waitUntil(10_000) { rule.onAllNodesWithTagExists("vod_still_watching") && focused("choice_Next episode") }
+        assert(graph.player.engine.currentUrl.orEmpty().contains("/series/u/p/2103")) { "it played on: ${graph.player.engine.currentUrl}" }
+        Remote.ok() // Next episode
+        rule.waitUntil(15_000) { on(2201) && !rule.onAllNodesWithTagExists("vod_still_watching") }
+    }
+
+    /** Groups hidden from the drawer's Manage groups leave the home; Show all brings them back. */
+    @Test
+    fun manageGroupsFromTheDrawerHidesAndShowsThem() {
+        fun manageFromTheDrawer() {
+            repeat(10) { if (!focusedIn("library_rows")) { Remote.down(); rule.waitForIdle() } }
+            repeat(6) { if (!rule.onAllNodesWithTagExists("library_drawer")) { Remote.left(); rule.waitForIdle() } }
+            rule.waitUntil(3_000) { focused("library_drawer_recent") }
+            Remote.up() // the first entry
+            rule.waitUntil(3_000) { focused("library_drawer_manage") }
+            Remote.ok()
+            rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("manage_library_groups") && shows("library_group_row_0", "Films") }
+        }
+        fun hasRow(key: String) = runCatching { rule.onNodeWithTag("library_rows").performScrollToKey(key) }.isSuccess
+        openLibrary()
+        manageFromTheDrawer()
+        rule.onNodeWithTag("library_group_row_0").activate() // Films
+        rule.waitUntil(5_000) { shows("library_group_row_0", "Hidden") }
+        Remote.back()
+        rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("library_rows") }
+        scrollToRow("c:Open Films")
+        assert(!hasRow("c:Films")) { "the hidden group still has its row" }
+        manageFromTheDrawer()
+        rule.onNodeWithTag("library_groups_show_all").activate()
+        rule.waitUntil(5_000) { !shows("library_group_row_0", "Hidden") }
+        Remote.back()
+        rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("library_rows") }
+        scrollToRow("c:Films")
     }
 }
