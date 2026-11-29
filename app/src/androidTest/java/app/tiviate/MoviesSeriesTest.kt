@@ -408,6 +408,8 @@ class MoviesSeriesTest {
         Remote.ok()
         rule.waitUntil(5_000) { isMarked("movie:512", LibraryRepository.REMOVED_FROM_RESUME) && !rule.onAllNodesWithTagExists("library_resume_menu") }
         rule.waitUntil(5_000) { !rule.onAllNodesWithTagExists("library_resume_0") }
+        // The removed card had the focus: it goes back into the rows instead of being lost with it.
+        rule.waitUntil(5_000) { focusedIn("library_rows") }
     }
 
     /** Three episodes in a row with no key pressed: the next one waits for an answer to "Still watching?". */
