@@ -228,6 +228,31 @@ class SportsScoresTest {
         assertEquals("not matched by a made-up time", emptyList<GameChannel>(), game.channels)
     }
 
+    /** Review: a tournament is "in" all week, with nothing to update by the minute: its day keeps the usual 15 minutes. */
+    @Test
+    fun aTennisTournamentIsNotAskedAgainEveryMinute() = runBlocking {
+        scoresOn("tennis/atp")
+        answers["tennis/atp|20261129"] = day(tournament("339", from = now - 3 * 24 * HOUR, state = "in"))
+        assertEquals(GameState.LIVE, scores.board(null, SportsDay.TODAY)!!.leagues.single().second.single().game.state)
+        val first = asked.size
+        now += 2 * MIN
+        scores.board(null, SportsDay.TODAY)
+        assertEquals("not again after a minute", first, asked.size)
+    }
+
+    /** Review: a tournament starts on a date (midnight in New York), which west of New York is still that day, not the evening before. */
+    @Test
+    fun aTournamentStartingTomorrowIsTomorrowsWestOfNewYork() = runBlocking {
+        zone = TimeZone.getTimeZone("America/Los_Angeles") // 07:00 on Sunday
+        scoresOn("tennis/atp")
+        answers["tennis/atp|20261130"] = day(tournament("8013", from = now + 14 * HOUR)) // Monday 05:00Z: Sunday 21:00 here
+        assertEquals(emptyList<String>(), scores.board(null, SportsDay.TODAY)!!.leagues.flatMap { it.second }.map { it.game.id })
+        assertEquals(listOf("8013"), scores.board(null, SportsDay.TOMORROW)!!.leagues.single().second.map { it.game.id })
+    }
+
+    private fun tournament(id: String, from: Long, state: String = "pre") =
+        """{"id":"$id","date":"${iso(from)}","endDate":"${iso(from + 6 * 24 * HOUR)}","name":"ATP Finals","status":{"type":{"state":"$state"}}}"""
+
     private suspend fun scoresOn(vararg leagues: String) = store.update { it.copy(sportsScores = true, sportsLeagues = leagues.toSet()) }
 
     private suspend fun playlist(): Pair<Long, Long> =

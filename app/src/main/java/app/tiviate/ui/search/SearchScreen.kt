@@ -187,7 +187,9 @@ fun SearchScreen(sports: Boolean = false) {
         val best = g.channels.firstOrNull()
         when {
             best == null -> toast = t("None of your channels lists this game yet")
-            game.state == GameState.LIVE || game.startMs - System.currentTimeMillis() <= 10 * 60_000L -> choose(g.channels.map { channelLabel(it) to it.channel })
+            // A tournament's start is only a date: no reminder at midnight in New York, its channels play.
+            game.state == GameState.LIVE || game.allDay || game.startMs - System.currentTimeMillis() <= 10 * 60_000L ->
+                choose(g.channels.map { channelLabel(it) to it.channel })
             else -> remindOf(best.channel, gameName(g), game.startMs)
         }
     }

@@ -78,6 +78,8 @@ object EspnJson {
         return out
     }
 
+    private val LOWER_TIERS = Regex("""\bITF\b|\b125\b|Challenger""", RegexOption.IGNORE_CASE)
+
     private fun games(e: Event, league: String, nowMs: Long, classes: Set<String>?): List<Game> {
         val name = e.name ?: return emptyList()
         if (league.startsWith("racing/")) {
@@ -85,6 +87,8 @@ object EspnJson {
                 game(c.id, league, c.date, null, c.status, c.timeValid, listOfNotNull(name, session(c.session)).joinToString(" · "), null, null, c.networks, nowMs)
             }
         }
+        // The tours' feeds also list WTA 125, ITF and Challenger events, which TV guides don't show.
+        if (league.startsWith("tennis/") && LOWER_TIERS.containsMatchIn(name)) return emptyList()
         val first = e.competitions.firstOrNull()
         if (classes != null && (first?.classCard !in classes || listOfNotNull(first?.home, first?.away).none { it.name in Leagues.CRICKET_NATIONS })) return emptyList()
         // A fight card's bouts each have a state; the card's is the event's. Tennis has no competitions.

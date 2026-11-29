@@ -120,6 +120,19 @@ class EspnJsonTest {
         assertEquals(GameState.POST, after.state)
     }
 
+    /** Review: the tours' feeds also list WTA 125, ITF and Challenger events, which no guide shows. */
+    @Test
+    fun lowerTennisTiersAreLeftOut() {
+        val json = """{"events":[
+            {"id":"1","date":"2026-11-15T05:00Z","endDate":"2026-11-22T05:00Z","name":"WTA Finals"},
+            {"id":"2","date":"2026-11-15T05:00Z","endDate":"2026-11-22T05:00Z","name":"WTA 125 Montevideo"},
+            {"id":"3","date":"2026-11-15T05:00Z","endDate":"2026-11-22T05:00Z","name":"ITF W100 Tokyo"},
+            {"id":"4","date":"2026-11-15T05:00Z","endDate":"2026-11-22T05:00Z","name":"Yokkaichi Challenger"},
+            {"id":"5","date":"2026-11-15T05:00Z","endDate":"2026-11-22T05:00Z","name":"WTA 1000 Beijing"}]}"""
+        val ids = EspnJson.games(okio.Buffer().writeUtf8(json), "tennis/wta", ms("2026-11-18T14:00:00Z")).map { it.id }
+        assertEquals(listOf("1", "5"), ids)
+    }
+
     @Test
     fun theCricketPanelKeepsOnlyInternationals() {
         val games = games("cricket_panel", Leagues.CRICKET_INTL, now = "2026-11-29T06:00:00Z", classes = Leagues.CRICKET_CLASSES)

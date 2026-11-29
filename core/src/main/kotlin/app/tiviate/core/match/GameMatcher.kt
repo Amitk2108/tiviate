@@ -26,7 +26,7 @@ object GameMatcher {
         val sure: Boolean
         val oneSide: Boolean
         if (home != null && away != null) {
-            val (h, a) = named(text, home, away)
+            val (h, a) = named(text, home, away, league)
             sure = h && a
             oneSide = h || a
         } else {
@@ -45,7 +45,8 @@ object GameMatcher {
         val home = game.home ?: return false
         val away = game.away ?: return false
         val text = fold(channelName)
-        return !elsewhere(text, game, Leagues.byId(game.league)) && named(text, home, away).let { (h, a) -> h && a }
+        val league = Leagues.byId(game.league)
+        return !elsewhere(text, game, league) && named(text, home, away, league).let { (h, a) -> h && a }
     }
 
     /** True when [channelName] is [network]'s own channel: "FOX 5 New York" for FOX, but not "Fox News", "ESPN 2" or "CBS Sports Network". */
@@ -72,7 +73,7 @@ object GameMatcher {
      */
     fun terms(game: Game, league: League): List<String> {
         val sides = listOfNotNull(game.home, game.away)
-        val texts = sides.flatMap(::names) + if (league.event || sides.size < 2) league.words else emptyList()
+        val texts = sides.flatMap { names(it, league) } + if (league.event || sides.size < 2) league.words else emptyList()
         val patterns = texts.flatMap { listOf(like(it.lowercase()), like(plain(it))) }.distinct()
         // "%afc%bournemouth%" finds nothing that "%bournemouth%" doesn't.
         return patterns.filter { p -> patterns.none { q -> q != p && q.trim('%') in p } }
@@ -158,14 +159,15 @@ object GameMatcher {
         return !sport.foundIn(text) && SPORT_NAMES.values.any { it.foundIn(text) }
     }
 
-    private fun own(game: Game) = fold((listOf(game.title) + listOfNotNull(game.home, game.away).flatMap(::names)).joinToString(" "))
+    private fun own(game: Game) =
+        fold((listOf(game.title) + listOfNotNull(game.home, game.away).flatMap { names(it, Leagues.byId(game.league)) }).joinToString(" "))
 
     /** Which sides [text] names. Longer names go first and are blanked out, so "Michigan" isn't found inside "Michigan State". */
-    private fun named(text: String, home: Side, away: Side): Pair<Boolean, Boolean> {
+    private fun named(text: String, home: Side, away: Side, league: League?): Pair<Boolean, Boolean> {
         var rest = text
         var h = false
         var a = false
-        val all = names(home).map { fold(it) to true } + names(away).map { fold(it) to false }
+        val all = names(home, league).map { fold(it) to true } + names(away, league).map { fold(it) to false }
         for ((name, isHome) in all.sortedByDescending { it.first.length }) {
             if (name !in rest) continue
             rest = rest.replace(name, " ")
@@ -174,9 +176,12 @@ object GameMatcher {
         return h to a
     }
 
-    /** A side's names of 3+ letters: the feed's, the same without club letters ("AFC Bournemouth" → "Bournemouth"), and [ALIASES]. */
-    private fun names(side: Side): List<String> {
-        val feed = (listOf(side.name, side.short) + side.names).distinct()
+    /**
+     * A side's names of 3+ letters: the feed's, the same without club letters ("AFC Bournemouth" → "Bournemouth"), and
+     * [ALIASES]. College teams leave out the bare mascot ("Bulldogs"): many schools share one.
+     */
+    private fun names(side: Side, league: League?): List<String> {
+        val feed = (listOf(side.name, side.short) + if (league?.guesses == false) emptyList() else side.names).distinct()
         val bare = feed.map { name -> name.split(' ').dropWhile { fold(it).trim() in CLUB }.dropLastWhile { fold(it).trim() in CLUB }.joinToString(" ") }
         val all = (feed + bare).distinct()
         return (all + all.flatMap { ALIASES[fold(it)].orEmpty() }).filter { fold(it).count(Char::isLetter) >= 3 }.distinct()

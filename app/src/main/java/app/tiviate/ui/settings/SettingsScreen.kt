@@ -735,6 +735,7 @@ private fun SportsSection() {
         Heading(t("Sports"))
         ToggleRow(t("Scores and fixtures from the internet"), settings.sportsScores, { update { it.copy(sportsScores = !it.sportsScores) } }, tag = "setting_sports_scores")
         Caption(t("Downloads public scores and schedules from ESPN for the leagues below, only while Sports is open. ESPN sees your IP address, the app and Android versions, and which leagues and days are asked for. Nothing about your channels or playlists is sent."))
+        Caption(t("On phones, Sports is at the top of Search, so scores load there too."))
         if (settings.sportsScores) {
             Heading(t("Leagues"))
             val picked = app.tiviate.data.SportsScores.leagues(settings, country)

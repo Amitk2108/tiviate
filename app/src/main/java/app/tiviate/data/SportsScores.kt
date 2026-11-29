@@ -135,8 +135,8 @@ class SportsScores(
 
         val local = SimpleDateFormat("yyyyMMdd", Locale.US).apply { timeZone = tz }
         val days = SportsDay.entries.associateWith { local.format(Date(midnight(it.offset))) }
-        // A game with no set time is dated midnight in New York: its day is that date wherever the viewer is.
-        fun dayOf(g: Game) = if (g.timeValid) local.format(Date(g.startMs)) else EspnDays.covering(g.startMs, g.startMs + 1).first()
+        // A game with no set time, or a tournament, is dated midnight in New York: its day is that date wherever the viewer is.
+        fun dayOf(g: Game) = if (g.timeValid && !g.allDay) local.format(Date(g.startMs)) else EspnDays.covering(g.startMs, g.startMs + 1).first()
         fun on(g: Game, d: SportsDay) = dayOf(g) == days[d] || (d == SportsDay.TODAY && g.state == GameState.LIVE)
         // A Test or a race weekend comes back for every date it spans: once, as last told.
         fun games(league: String, dates: List<String>) =
@@ -177,11 +177,11 @@ class SportsScores(
 
     /**
      * A league's day is asked again after a minute when its last request failed or a game is on (or about to start),
-     * after 6 hours once past, else after 15 minutes.
+     * after 6 hours once past, else after 15 minutes. A tournament on all week has nothing to update by the minute.
      */
     private fun ttl(f: Fetched, date: String, today: String, now: Long): Long = when {
         !f.ok -> MIN
-        f.games.any { it.state == GameState.LIVE || (it.state == GameState.PRE && it.timeValid && it.startMs - now <= 15 * MIN) } -> MIN
+        f.games.any { (it.state == GameState.LIVE && !it.allDay) || (it.state == GameState.PRE && it.timeValid && it.startMs - now <= 15 * MIN) } -> MIN
         date < today -> 6 * HOUR
         else -> 15 * MIN
     }
@@ -245,7 +245,9 @@ class SportsScores(
         for (g in games) {
             if (g.state != GameState.LIVE && g.startMs - now > 6 * HOUR) continue
             for (side in listOfNotNull(g.home, g.away)) {
-                val fts = side.names.filter { n -> n.count(Char::isLetter) >= 3 }.minByOrNull { it.length }?.let(ChannelRepository::ftsQuery) ?: continue
+                // A college team's shortest name is its mascot ("Bulldogs"), which other schools share: its own name instead.
+                val pool = if (league(g).guesses) side.names else listOf(side.short)
+                val fts = pool.filter { n -> n.count(Char::isLetter) >= 3 }.minByOrNull { it.length }?.let(ChannelRepository::ftsQuery) ?: continue
                 db.channels().search(playlistId, fts, limit = 50).filter { GameMatcher.channelNamesGame(g, it.name) }.forEach { add(g, it, Seen.SURE) }
             }
         }

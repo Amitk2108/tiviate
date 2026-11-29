@@ -76,6 +76,21 @@ class GameMatcherTest {
         assertNull("one college name is never a guess", seen(georgiaKentucky, "College Football: Georgia Tech at Clemson"))
     }
 
+    /** Review: the feed's names include the bare mascot, which many schools share. */
+    @Test
+    fun aCollegeMascotSharedByOtherSchoolsIsNotTheGame() {
+        fun school(display: String, short: String, mascot: String) = Side(null, display, short, listOf(display, short, mascot), null, false)
+        val georgiaAuburn = game("football/college-football", school("Auburn Tigers", "Auburn", "Tigers"), school("Georgia Bulldogs", "Georgia", "Bulldogs"))
+        assertNull(seen(georgiaAuburn, "College Football: Mississippi State Bulldogs at Missouri Tigers"))
+        assertFalse(GameMatcher.channelNamesGame(georgiaAuburn, "NCAAF 07: Mississippi State Bulldogs @ Missouri Tigers"))
+        assertEquals(Seen.SURE, seen(georgiaAuburn, "College Football: Georgia Bulldogs at Auburn Tigers"))
+        assertTrue(GameMatcher.terms(georgiaAuburn, Leagues.byId("football/college-football")!!).none { it == "%bulldogs%" || it == "%tigers%" })
+        // A professional team's nickname is how guides name it ("Chiefs at Bills").
+        val chiefsBills = game("football/nfl", Side(null, "Buffalo Bills", "Bills", listOf("Buffalo Bills", "Bills"), null, false),
+            Side(null, "Kansas City Chiefs", "Chiefs", listOf("Kansas City Chiefs", "Chiefs"), null, false))
+        assertEquals(Seen.SURE, seen(chiefsBills, "NFL Football", "Chiefs at Bills"))
+    }
+
     @Test
     fun aRaceNeedsTheSeriesAndTheGrandPrix() {
         assertEquals(Seen.SURE, seen(race, "Formula 1: Abu Dhabi Grand Prix"))

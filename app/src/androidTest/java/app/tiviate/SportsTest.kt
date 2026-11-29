@@ -96,7 +96,11 @@ class SportsTest {
         rule.waitUntil(10_000) { rule.onAllNodesWithTagExists("sports_now_0") && rule.onAllNodesWithTagExists("sports_scores_hint") }
         rule.waitForIdle()
         rule.onNodeWithTag("sports_now_0").assertIsFocused()
-        assertEquals("ESPN is never asked", 0, fixtures.espnRequests.get())
+        // The board would ask a moment after the rows appear (off the main thread): give it the time to.
+        repeat(6) {
+            Thread.sleep(500)
+            assertEquals("ESPN is never asked", 0, fixtures.espnRequests.get())
+        }
     }
 
     @Test
