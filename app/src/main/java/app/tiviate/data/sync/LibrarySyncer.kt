@@ -5,9 +5,9 @@ import app.tiviate.core.xtream.XtreamCredentials
 import app.tiviate.core.xtream.XtreamJson
 import app.tiviate.core.xtream.XtreamUrls
 import app.tiviate.core.xtream.XtreamVodJson
+import app.tiviate.data.LibraryRepository
 import app.tiviate.data.db.MovieEntity
 import app.tiviate.data.db.PlaylistEntity
-import app.tiviate.data.db.PlaylistType
 import app.tiviate.data.db.SeriesEntity
 import app.tiviate.data.db.TiviateDatabase
 import java.util.concurrent.TimeUnit
@@ -36,13 +36,17 @@ class LibrarySyncer(
     private val slow = http.newBuilder().readTimeout(90, TimeUnit.SECONDS).build()
 
     /**
-     * Returns how many films and series were loaded (0 for M3U playlists). Films and series load on their own:
+     * Returns how many films and series were loaded (0 for playlists without an Xtream login). Films and series load on their own:
      * one failing keeps that list as it was and still loads the other; it then throws the first failure.
      */
     suspend fun sync(playlistId: Long): Int = withContext(Dispatchers.IO) {
         val p = db.playlists().get(playlistId) ?: return@withContext 0
-        if (p.type != PlaylistType.XTREAM) return@withContext 0
-        val creds = credentials(p)
+        val creds = LibraryRepository.libraryCreds(p) ?: run {
+            // An M3U link edited away from a panel's: what the old one loaded can't be played any more.
+            db.vod().deleteMovies(p.id)
+            db.vod().deleteSeries(p.id)
+            return@withContext 0
+        }
         val stamp = clock()
         val movies = runCatching { syncMovies(p, creds, stamp) }
         val series = runCatching { syncSeries(p, creds, stamp) }
@@ -102,9 +106,5 @@ class LibrarySyncer(
 
         fun sortIndex(rank: Int, position: Int): Int =
             (rank.toLong() * BAND + position % BAND).coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
-
-        fun credentials(p: PlaylistEntity) = XtreamCredentials(
-            XtreamUrls.normalizeServer(requireNotNull(p.xtreamServer)), requireNotNull(p.xtreamUser), requireNotNull(p.xtreamPass),
-        )
     }
 }

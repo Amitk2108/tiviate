@@ -6,8 +6,10 @@ import app.tiviate.core.xtream.XtreamEpisode
 import app.tiviate.core.xtream.XtreamSeriesInfo
 import app.tiviate.core.xtream.XtreamUrls
 import app.tiviate.core.xtream.XtreamVodJson
+import app.tiviate.core.xtream.xtreamCredentialsFromM3uUrl
 import app.tiviate.data.db.MovieEntity
 import app.tiviate.data.db.PlaylistEntity
+import app.tiviate.data.db.PlaylistType
 import app.tiviate.data.db.TiviateDatabase
 import app.tiviate.data.db.TitlePrefEntity
 import app.tiviate.data.db.VodMarkEntity
@@ -145,8 +147,18 @@ class LibraryRepository(private val db: TiviateDatabase, private val http: OkHtt
         const val MY_LIST = 0
         const val FAVORITE = 1
 
-        fun creds(p: PlaylistEntity) = XtreamCredentials(
-            XtreamUrls.normalizeServer(requireNotNull(p.xtreamServer)), requireNotNull(p.xtreamUser), requireNotNull(p.xtreamPass),
-        )
+        fun creds(p: PlaylistEntity) = requireNotNull(libraryCreds(p))
+
+        /**
+         * The Xtream login behind Movies & Series: the account's, or the one in an Xtream panel's M3U link
+         * (…/get.php?username=…&password=…; that playlist stays M3U). Null when the playlist has none.
+         */
+        fun libraryCreds(p: PlaylistEntity): XtreamCredentials? = when (p.type) {
+            PlaylistType.XTREAM -> XtreamCredentials(
+                XtreamUrls.normalizeServer(requireNotNull(p.xtreamServer)), requireNotNull(p.xtreamUser), requireNotNull(p.xtreamPass),
+            )
+            PlaylistType.M3U_URL -> p.url?.let(::xtreamCredentialsFromM3uUrl)
+            PlaylistType.M3U_FILE -> null
+        }
     }
 }
