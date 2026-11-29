@@ -146,6 +146,22 @@ class PlaylistRepositoryTest {
         assertEquals("favorites survive the edit", 1, h.db.favorites().observeKeys(id).first().size)
     }
 
+    /** A get.php link's films can only play with its login: a link edited to something else takes them away. */
+    @Test
+    fun editingAPanelLinkToAnotherLinkDropsItsFilmsAndSeries() = runBlocking {
+        val repo = repo()
+        val id = repo.addM3uUrl("Panel", "http://panel.example/get.php?username=u&password=p&type=m3u", null, null)
+        h.db.vod().upsertMoviesBlocking(listOf(app.tiviate.data.db.MovieEntity(id, 1, "Film", null, null, null, "mp4", null, 0, 1)))
+        h.db.vod().upsertSeriesBlocking(listOf(app.tiviate.data.db.SeriesEntity(id, 9, "Show", null, null, null, null, null, null, 0, 1)))
+
+        repo.updateM3uUrl(id, "Panel", "http://panel2.example/get.php?username=u&password=q", epgUrl = null, userAgent = null)
+        assertTrue("another panel link keeps them until its next update", h.db.vod().movie(id, 1) != null)
+
+        repo.updateM3uUrl(id, "Panel", "http://other.example/list.m3u", epgUrl = null, userAgent = null)
+        assertEquals(null, h.db.vod().movie(id, 1))
+        assertEquals(null, h.db.vod().seriesItem(id, 9))
+    }
+
     @Test
     fun editingAnXtreamLoginStoresTheNewServerAndPassword() = runBlocking {
         val repo = repo()

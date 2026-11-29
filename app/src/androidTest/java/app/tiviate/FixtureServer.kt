@@ -53,6 +53,8 @@ class FixtureServer {
                         if (rest.matches(Regex("""\d+\.m3u8"""))) asset("fixture/hls/master.m3u8") else asset("fixture/hls/$rest")
                     }
                     path == "/list.m3u" -> MockResponse().setBody(playlist())
+                    // The same list as an Xtream panel's M3U link (…/get.php?username=u&password=p): Movies & Series come from player_api.php.
+                    path == "/get.php" -> MockResponse().setBody(playlist())
                     // GitHub issue #4: the reporter's playlist line (Cyrillic, no tvg-id), on a server that answers the
                     // archive- and index- links with a page instead of an error code, as theirs does.
                     path == "/flussonic.m3u" -> MockResponse().setBody(

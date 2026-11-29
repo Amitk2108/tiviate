@@ -6,6 +6,7 @@ import app.tiviate.core.xtream.XtreamAccount
 import app.tiviate.core.xtream.XtreamCredentials
 import app.tiviate.core.xtream.XtreamJson
 import app.tiviate.core.xtream.XtreamUrls
+import app.tiviate.core.xtream.xtreamCredentialsFromM3uUrl
 import app.tiviate.data.db.EpgOrigin
 import app.tiviate.data.db.EpgSourceEntity
 import app.tiviate.data.db.PlaylistEntity
@@ -77,8 +78,11 @@ class PlaylistRepository(
         )
 
     /** Saves edited details; the next sync uses them (favorites and history follow the channels' stable keys). */
-    suspend fun updateM3uUrl(id: Long, name: String, url: String, epgUrl: String?, userAgent: String?) = edit(id) {
-        it.copy(name = name.trim().ifEmpty { it.name }, url = url.trim(), epgUrl = epgUrl.blankToNull(), userAgent = userAgent.blankToNull())
+    suspend fun updateM3uUrl(id: Long, name: String, url: String, epgUrl: String?, userAgent: String?) = db.withTransaction {
+        edit(id) { it.copy(name = name.trim().ifEmpty { it.name }, url = url.trim(), epgUrl = epgUrl.blankToNull(), userAgent = userAgent.blankToNull()) }
+        // A panel link's (get.php) films and series play with its login only. A link without one takes them away now:
+        // the next library update may fail and would leave titles that cannot play.
+        if (xtreamCredentialsFromM3uUrl(url.trim()) == null) { db.vod().deleteMovies(id); db.vod().deleteSeries(id) }
     }
 
     /** Names editor: saves the lists and renames the playlist's channels right away. */

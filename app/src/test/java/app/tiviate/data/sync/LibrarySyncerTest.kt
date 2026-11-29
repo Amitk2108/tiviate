@@ -1,6 +1,7 @@
 package app.tiviate.data.sync
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import app.tiviate.data.LibraryRepository
 import app.tiviate.data.db.PlaylistEntity
 import app.tiviate.data.db.PlaylistType
 import kotlinx.coroutines.flow.first
@@ -59,6 +60,31 @@ class LibrarySyncerTest {
     fun m3uPlaylistsHaveNoLibrary() = runBlocking {
         val id = h.db.playlists().insert(PlaylistEntity(name = "M", type = PlaylistType.M3U_URL, url = "http://x"))
         assertEquals(0, LibrarySyncer(h.db, h.http).sync(id))
+    }
+
+    /** An Xtream panel's M3U link (…/get.php?username=…&password=…) stays M3U, with the account's films and series. */
+    @Test
+    fun anXtreamPanelsM3uLinkLoadsMoviesAndSeries() = runBlocking {
+        val id = h.db.playlists().insert(
+            PlaylistEntity(name = "M", type = PlaylistType.M3U_URL, url = h.url("/get.php?username=u&password=p&type=m3u_plus&output=ts")),
+        )
+        serve("""[{"stream_id":1,"name":"Fast","category_id":"1","container_extension":"mp4"}]""")
+        assertEquals(2, LibrarySyncer(h.db, h.http, clock = { 100 }).sync(id))
+        assertEquals("Dark", h.db.vod().seriesItem(id, 9)?.name)
+        val film = h.db.vod().movie(id, 1)!!
+        val p = h.db.playlists().get(id)!!
+        assertEquals("films play from the panel", h.url("/movie/u/p/1.mp4"), LibraryRepository(h.db, h.http).moviePlay(p, film, 0).url)
+    }
+
+    /** The link was changed to one that isn't a panel's: its films and series can't be played any more, so they go. */
+    @Test
+    fun aLinkThatIsNoLongerAPanelsDropsItsTitles() = runBlocking {
+        val id = h.db.playlists().insert(PlaylistEntity(name = "M", type = PlaylistType.M3U_URL, url = h.url("/get.php?username=u&password=p")))
+        serve("""[{"stream_id":1,"name":"Fast","category_id":"1"}]""")
+        LibrarySyncer(h.db, h.http, clock = { 100 }).sync(id)
+        h.db.playlists().update(h.db.playlists().get(id)!!.copy(url = h.url("/list.m3u")))
+        assertEquals(0, LibrarySyncer(h.db, h.http, clock = { 200 }).sync(id))
+        assertEquals(0, h.db.vod().libraryCount(id).first())
     }
 
     /** Sam: films loaded but Series stayed empty, with nothing to say why. Each list loads on its own, and the reason is kept. */
