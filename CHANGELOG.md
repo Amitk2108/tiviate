@@ -2,6 +2,17 @@
 
 All notable changes to Tiviate. Versions follow `versionName` in `app/build.gradle.kts`.
 
+## 0.6.2 — 2026-11-29
+
+### Fixed
+- **Series stayed empty** with some providers (XUI.one panels, for example), with the message "Expected a name but
+  was STRING at path $[0].release_date". They send a series' year under two names, and Tiviate stopped reading the
+  list at the second one.
+- **Films showed no description, cast or year** with the same providers, which send the plot and the cast under two
+  names each. Series pages and episodes had the same problem.
+- With a TMDB key, films got no details from TMDB either: TMDB sends a film's IMDb id twice.
+- Subtitle search failed when one of the results came in two files (CD1 and CD2).
+
 ## 0.6.1 — 2026-11-29
 
 ### Added
