@@ -120,7 +120,8 @@ object XtreamVodJson {
                 "plot" -> plot = scalar(r)?.trim()?.ifEmpty { null }
                 "rating" -> rating = scalar(r)?.trim()?.ifEmpty { null }
                 "genre" -> genre = scalar(r)?.trim()?.ifEmpty { null }
-                "releaseDate", "release_date", "year" -> year = year ?: scalar(r)?.trim()?.take(4)?.ifEmpty { null }
+                // Always read the value, even when the field is known already: panels send it under several names, and an unread value breaks the rest.
+                "releaseDate", "release_date", "year" -> { val v = scalar(r)?.trim()?.take(4)?.ifEmpty { null }; year = year ?: v }
                 else -> r.skipValue()
             }
         }
@@ -218,9 +219,10 @@ object XtreamVodJson {
             val name = r.nextName()
             if (extra(name, r)) continue
             when (name) {
-                "plot", "description" -> d = d.copy(plot = d.plot ?: scalar(r)?.trim()?.ifEmpty { null })
+                // Always read the value: panels send the plot and the cast under two names each.
+                "plot", "description" -> { val v = scalar(r)?.trim()?.ifEmpty { null }; d = d.copy(plot = d.plot ?: v) }
                 "genre" -> d = d.copy(genre = scalar(r)?.trim()?.ifEmpty { null })
-                "cast", "actors" -> d = d.copy(cast = d.cast ?: scalar(r)?.trim()?.ifEmpty { null })
+                "cast", "actors" -> { val v = scalar(r)?.trim()?.ifEmpty { null }; d = d.copy(cast = d.cast ?: v) }
                 "director" -> d = d.copy(director = scalar(r)?.trim()?.ifEmpty { null })
                 "releasedate", "releaseDate", "release_date", "air_date" -> {
                     val date = scalar(r)?.trim()?.ifEmpty { null }

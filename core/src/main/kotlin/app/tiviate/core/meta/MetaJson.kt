@@ -56,7 +56,8 @@ object TmdbJson {
                 "overview" -> overview = string(r)
                 "backdrop_path" -> backdrop = string(r)
                 "poster_path" -> poster = string(r)
-                "external_ids" -> obj(r) { name -> if (name == "imdb_id") { imdb = imdb ?: string(r); true } else false }
+                // Always read a value before keeping an earlier one: an unread value breaks the rest of the answer.
+                "external_ids" -> obj(r) { name -> if (name == "imdb_id") { val v = string(r); imdb = imdb ?: v; true } else false }
                 "credits" -> obj(r) { name ->
                     if (name == "cast") { array(r) { val o = item(r); cast += TmdbCast(o.id, o.title, o.character, o.profile) }; true } else false
                 }
@@ -112,8 +113,8 @@ object TmdbJson {
         while (r.hasNext()) {
             when (r.nextName()) {
                 "id" -> id = long(r) ?: 0
-                "title", "name" -> title = title.ifEmpty { string(r).orEmpty() }
-                "release_date", "first_air_date" -> date = date ?: string(r)
+                "title", "name" -> { val v = string(r).orEmpty(); title = title.ifEmpty { v } }
+                "release_date", "first_air_date" -> { val v = string(r); date = date ?: v }
                 "poster_path" -> poster = string(r)
                 "media_type" -> kind = when (string(r)) { "movie" -> Kind.MOVIE; "tv" -> Kind.TV; else -> null }
                 "character" -> character = string(r)
@@ -187,7 +188,7 @@ object OpenSubtitlesJson {
                             "release" -> release = string(r).orEmpty()
                             "download_count" -> downloads = long(r)?.toInt() ?: 0
                             "hearing_impaired" -> hi = string(r) == "true"
-                            "files" -> array(r) { obj(r) { f -> if (f == "file_id") { fileId = fileId ?: long(r); true } else false } }
+                            "files" -> array(r) { obj(r) { f -> if (f == "file_id") { val v = long(r); fileId = fileId ?: v; true } else false } }
                             else -> return@obj false
                         }
                         true

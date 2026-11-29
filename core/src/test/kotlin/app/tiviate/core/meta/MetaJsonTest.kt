@@ -98,4 +98,24 @@ class MetaJsonTest {
         assertEquals("https://dl.example/a.srt", OpenSubtitlesJson.downloadLink(src("""{"link":"https://dl.example/a.srt","remaining":4}""")))
         assertNull(OpenSubtitlesJson.downloadLink(src("""{"message":"You have downloaded your allowed 5 subtitles"}""")))
     }
+
+    /** TMDB films carry imdb_id at the top and again in external_ids. */
+    @Test
+    fun aFilmWhoseImdbIdComesTwiceStillHasItsDetails() {
+        val d = TmdbJson.details(
+            src("""{"id":45745,"imdb_id":"tt1727587","title":"Sintel","overview":"A girl.","external_ids":{"imdb_id":"tt1727587","wikidata_id":null},"credits":{"cast":[{"id":1,"name":"Halina"}]}}"""),
+            Kind.MOVIE,
+        )
+        assertEquals("A girl.", d.overview)
+        assertEquals("tt1727587", d.imdbId)
+        assertEquals(listOf("Halina"), d.cast.map { it.name })
+    }
+
+    @Test
+    fun aSubtitleSplitInTwoFilesLeavesTheOtherResults() {
+        val hits = OpenSubtitlesJson.search(
+            src("""{"data":[{"attributes":{"language":"en","files":[{"file_id":1,"cd_number":1},{"file_id":2,"cd_number":2}],"release":"CD"}},{"attributes":{"language":"fr","files":[{"file_id":3}]}}]}"""),
+        )
+        assertEquals(listOf(1L, 3L), hits.map { it.fileId })
+    }
 }

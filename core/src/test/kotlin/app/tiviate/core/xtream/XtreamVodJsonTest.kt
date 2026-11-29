@@ -141,6 +141,26 @@ class XtreamVodJsonTest {
         assertEquals(XtreamDetails(), XtreamVodJson.movieDetails(src("[]")))
     }
 
+    /** XUI.one panels send the same field under two names: "year" with "release_date", "actors" with "cast", "description" with "plot". */
+    @Test
+    fun aSeriesListWithTheYearUnderTwoNamesStillLoads() {
+        val list = mutableListOf<XtreamSeries>()
+        val n = XtreamVodJson.series(
+            src("""[{"series_id":"9","name":"Dark","year":"2017","release_date":"2017-12-01","releaseDate":"2017-12-01","plot":"Time."},{"series_id":"10","name":"Lost"}]"""),
+        ) { list += it }
+        assertEquals(2, n)
+        assertEquals("2017", list[0].year)
+        assertEquals("Time.", list[0].plot)
+    }
+
+    @Test
+    fun aFilmWithThePlotAndCastUnderTwoNamesKeepsItsDetails() {
+        val d = XtreamVodJson.movieDetails(
+            src("""{"info":{"director":"Denis","actors":"Paul","cast":"Paul","description":"Sand.","plot":"Sand.","genre":"Sci-Fi","releasedate":"2021-10-22"}}"""),
+        )
+        assertEquals(XtreamDetails(plot = "Sand.", genre = "Sci-Fi", cast = "Paul", director = "Denis", year = "2021", releaseDate = "2021-10-22"), d)
+    }
+
     @Test
     fun playbackLinks() {
         val c = XtreamCredentials("http://h:8080", "u", "p w")
