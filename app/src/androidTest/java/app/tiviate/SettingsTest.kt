@@ -1,5 +1,6 @@
 package app.tiviate
 
+import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
@@ -95,6 +96,15 @@ class SettingsTest {
     }
 
     /** On a short screen (a TV, a phone turned sideways) the list scrolls to the last section, "About", instead of hiding its name. */
+    /** Settings → About: on the TV a QR code for the maker's PayPal page (Fire TV has no browser); phones get a button. */
+    @Test
+    fun aboutOffersPayPalAsAQrCodeOnTheTv() {
+        launchWith(xtream = false)
+        rule.onNodeWithTag("section_about").activate()
+        rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("support_paypal") }
+        rule.onNodeWithTag("support_paypal").assertContentDescriptionEquals("https://paypal.me/amitoo7")
+    }
+
     @Test
     fun theLastSectionComesIntoViewOnAShortScreen() {
         val automation = androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().uiAutomation

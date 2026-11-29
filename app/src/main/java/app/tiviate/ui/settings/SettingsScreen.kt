@@ -944,6 +944,7 @@ private fun AboutSection() {
             }
         }
         UpdateRows()
+        SupportRows()
         Text(t("Licence: GNU GPL v3.0"), style = TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize))
         Heading(t("Legal"))
         Caption(t("Tiviate is a player only. It does not provide, host or store any channels, playlists or streams."))
@@ -957,6 +958,31 @@ private fun AboutSection() {
         )
     }
 }
+
+/** Support Tiviate: a QR code for the maker's PayPal page on TVs (Fire TV has no browser); on phones a button opens it. */
+@Composable
+private fun SupportRows() {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    Heading(t("Support Tiviate"))
+    if (LocalFormFactor.current == FormFactor.TV) {
+        Row(horizontalArrangement = Arrangement.spacedBy(18.dp), verticalAlignment = Alignment.CenterVertically) {
+            app.tiviate.ui.components.QrImage(DONATE_URL, 120.dp, Modifier.testTag("support_paypal"))
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Caption(t("Tiviate is free. If you like it, you can support it with PayPal."))
+                Text(DONATE_URL.removePrefix("https://"), style = TextStyle(color = Tokens.Cyan, fontSize = Tokens.BodySize, fontWeight = FontWeight.Medium))
+            }
+        }
+    } else {
+        Caption(t("Tiviate is free. If you like it, you can support it with PayPal."))
+        ActionButton(t("Donate with PayPal"), {
+            runCatching {
+                context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(DONATE_URL)).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
+            }
+        }, tag = "support_paypal_open")
+    }
+}
+
+const val DONATE_URL = "https://paypal.me/amitoo7"
 
 /** The maker of Tiviate, shown in Settings → About (and in the README). */
 const val AUTHOR_NAME = "Amit Kumar"
