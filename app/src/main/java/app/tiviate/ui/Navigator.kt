@@ -18,6 +18,8 @@ sealed interface Screen {
     data object Settings : Screen
     data class ManageChannels(val playlistId: Long, val category: app.tiviate.data.Category, val reorder: Boolean) : Screen
     data class ManageGroups(val playlistId: Long) : Screen
+    /** Show or hide the groups of Movies ([series] false) or Series. */
+    data class ManageLibraryGroups(val playlistId: Long, val series: Boolean) : Screen
     data object OptionCards : Screen
     /** Movies & Series (Xtream accounts). */
     data object Library : Screen

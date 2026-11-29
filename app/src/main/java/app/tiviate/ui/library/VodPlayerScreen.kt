@@ -6,6 +6,8 @@ import android.view.KeyEvent as AndroidKeyEvent
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -31,7 +33,9 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -94,6 +98,10 @@ fun VodPlayerScreen(item: VodPlay) {
     val root = remember { FocusRequester() }
     val pause = remember { FocusRequester() }
     fun touched() { touchedAt = android.os.SystemClock.uptimeMillis() }
+    // Still watching?: any key or touch during this episode shows someone is there. Per item: this screen stays
+    // the same composable from one episode to the next.
+    var hadInput by remember(item) { mutableStateOf(false) }
+    var stillWatching by remember(item) { mutableStateOf<VodPlay?>(null) }
 
     // Phones turn sideways for films; the system bars hide (AppRoot).
     if (LocalFormFactor.current == FormFactor.PHONE) {
@@ -126,8 +134,12 @@ fun VodPlayerScreen(item: VodPlay) {
         // A series goes on with its next episode (unless turned off in Settings).
         val next = if (item.seriesId != null && graph.settings.settings.first().autoNextEpisode) runCatching { graph.library.nextEpisode(item) }.getOrNull() else null
         graph.player.vodEnded.value = false // the next screen mustn't see this end as its own
-        nav.back()
-        if (next != null) nav.push(Screen.VodPlayer(next))
+        when {
+            next == null -> nav.back()
+            // Episodes nobody touched came on one after another: ask before playing on all night.
+            stillWatchingDue(item.autoPlays, hadInput) -> stillWatching = next
+            else -> { nav.back(); nav.push(Screen.VodPlayer(next.copy(autoPlays = (if (hadInput) 0 else item.autoPlays) + 1))) }
+        }
     } }
     // Per film or series (episodes share it): the sound and subtitles chosen last time, and where the intro ends.
     val remembers = !item.itemKey.startsWith("recording:")
@@ -176,13 +188,15 @@ fun VodPlayerScreen(item: VodPlay) {
     // Seeking keeps the focus on the picture (so Left/Right go on seeking); OK, Up and Down move it to the buttons.
     var toButtons by remember { mutableIntStateOf(0) }
     var rootFocused by remember { mutableStateOf(false) }
-    LaunchedEffect(controls) { if (!controls) focusSoon(root) }
+    LaunchedEffect(controls) { if (!controls && stillWatching == null) focusSoon(root) }
     LaunchedEffect(toButtons) { if (toButtons > 0) focusSoon(pause) }
     LaunchedEffect(Unit) { focusSoon(root) }
     BackHandler(enabled = picker == null) { nav.back() }
 
     Box(
         Modifier.fillMaxSize().testTag("vod_player")
+            .onPreviewKeyEvent { hadInput = true; false }
+            .pointerInput(item) { awaitEachGesture { awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial); hadInput = true } }
             .focusRequester(root)
             .onFocusChanged { rootFocused = it.isFocused }
             .onKeyEvent { e ->
@@ -239,6 +253,7 @@ fun VodPlayerScreen(item: VodPlay) {
                 primary = true, tag = "vod_skip_intro",
             )
         }
+        stillWatching?.let { next -> StillWatchingDialog(onNext = { nav.back(); nav.push(Screen.VodPlayer(next.copy(autoPlays = 0))) }, onClose = { nav.back() }) }
         when (picker) {
             "online" -> OnlineSubtitles(item, onDone = { picker = null }) { file, hit ->
                 rememberChoice { it.copy(subtitlePath = file.path) }

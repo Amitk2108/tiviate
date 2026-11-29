@@ -70,6 +70,7 @@ import kotlinx.coroutines.delay
 @Composable
 fun LibraryAllScreen(series: Boolean, category: String?, all: Boolean, newestFirst: Boolean = false) {
     val graph = LocalGraph.current
+    val nav = LocalNavigator.current
     val phone = LocalFormFactor.current == FormFactor.PHONE
     val settings by graph.settings.screenSettings.collectAsStateWithLifecycle(AppSettings())
     val pid = settings.activePlaylistId ?: return
@@ -102,6 +103,7 @@ fun LibraryAllScreen(series: Boolean, category: String?, all: Boolean, newestFir
                         everything = true; chosen = null; if (sort == VodSort.NEWEST) sort = VodSort.PROVIDER
                     }
                 }
+                item(key = "manage") { Chip(t("Manage groups"), false, "library_manage_groups") { nav.push(Screen.ManageLibraryGroups(pid, series)) } }
                 if (!series) item(key = "recent") { Chip(t("Recently added"), everything && sort == VodSort.NEWEST, "library_cat_recent") { everything = true; chosen = null; sort = VodSort.NEWEST } }
                 items(categories, key = { "c:" + it.name }) { c ->
                     Chip("${c.name ?: t("Other")}  ${c.count}", !everything && chosen == c.name, "library_cat_${c.name}") { everything = false; chosen = c.name }
