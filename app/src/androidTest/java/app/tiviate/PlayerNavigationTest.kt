@@ -164,7 +164,7 @@ class PlayerNavigationTest {
         rule.waitUntil(3_000) { rule.onAllNodesWithTagExists("categories_rail") }
         rule.waitUntil(3_000) { rule.textExists("Entertainment") }
         rule.onNodeWithText("Entertainment", substring = true, useUnmergedTree = true).assertExistsCompat()
-        // Rail order: Search, All channels, Favorites, Recent, News & Sports, Entertainment, Settings.
+        // Rail order: Search, Sports, All channels, Favorites, Recent, News & Sports, Entertainment, Settings.
         // It opens focused on the current category (All channels).
         Remote.down(4)
         Remote.ok()

@@ -67,6 +67,7 @@ import app.tiviate.ui.tf
 
 sealed interface RailEntry {
     data object Search : RailEntry
+    data object Sports : RailEntry
     data class Pick(val category: Category, val label: String, val count: Int?) : RailEntry
     data class SwitchPlaylist(val playlist: PlaylistEntity) : RailEntry
     data object Settings : RailEntry
@@ -80,8 +81,11 @@ fun railEntries(
     showAll: Boolean = true,
     showFavorites: Boolean = true,
     showRecent: Boolean = true,
+    /** The playlist has a guide: Sports is offered. */
+    sports: Boolean = false,
 ): List<RailEntry> = buildList {
     add(RailEntry.Search)
+    if (sports) add(RailEntry.Sports)
     if (showAll) add(RailEntry.Pick(Category.All, t("All channels"), groups.sumOf { it.count }.takeIf { it > 0 }))
     if (showFavorites) add(RailEntry.Pick(Category.Favorites, t("Favorites"), null))
     if (showRecent) add(RailEntry.Pick(Category.Recent, t("Recent"), null))
@@ -325,8 +329,9 @@ private fun CategoriesRail(entries: List<RailEntry>, selected: Category, onRail:
     ) {
         itemsIndexed(entries, key = { i, e -> "$i-${e.hashCode()}" }) { i, entry ->
             val (label, count, highlight) = when (entry) {
-                RailEntry.Search -> Triple("🔍  Search", null, false)
-                RailEntry.Settings -> Triple("⚙  Settings", null, false)
+                RailEntry.Search -> Triple(t("Search"), null, false)
+                RailEntry.Sports -> Triple(t("Sports"), null, false)
+                RailEntry.Settings -> Triple(t("Settings"), null, false)
                 is RailEntry.SwitchPlaylist -> Triple("⇄  ${entry.playlist.name}", null, false)
                 is RailEntry.Pick -> Triple(entry.label, entry.count, entry.category == selected)
             }

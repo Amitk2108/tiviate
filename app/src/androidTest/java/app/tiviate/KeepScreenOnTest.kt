@@ -59,7 +59,7 @@ class KeepScreenOnTest {
 
         // Search keeps the playing channel in view: the screen stays on there too.
         rule.openCategories()
-        Remote.up()
+        Remote.up(2) // Search, above Sports
         Remote.ok()
         rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("search_screen") }
         rule.waitForIdle()

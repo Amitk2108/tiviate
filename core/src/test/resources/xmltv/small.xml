@@ -28,6 +28,8 @@
   </programme>
   <programme start="20261023100000 +0000" channel="sport.two">
     <title>Last Without Stop</title>
+    <category>Sports</category>
+    <category>Football</category>
   </programme>
   <programme start="20261020100000 +0000" stop="20261020110000 +0000" channel="sport.two">
     <title>Too Old</title>

@@ -145,6 +145,17 @@ class PhoneFeaturesTest {
         assertTrue("still searching", rule.onAllNodesWithTagExists("search_screen"))
     }
 
+    /** Phones reach Sports from the Search tab: with nothing typed it lists the game on now, and a tap plays it. */
+    @Test
+    fun theEmptySearchListsTheGameOnNow() {
+        start(xtream = false)
+        playFirstChannel()
+        rule.onNodeWithTag("tab_search").performClick()
+        rule.waitUntil(10_000) { rule.onAllNodesWithTagExists("sports_now_0") && rule.textExists("Beacon Sports Show") }
+        rule.onNodeWithTag("sports_now_0").performClick()
+        rule.waitUntil(15_000) { graph.player.current.value?.name == "Beacon Sports" }
+    }
+
     /** GitHub issue #8: "Open last channel fullscreen on start" plays it on the phone's Live screen too (in the video on top). */
     @Test
     fun theLastChannelPlaysOnStartWhenTheSettingIsOn() {

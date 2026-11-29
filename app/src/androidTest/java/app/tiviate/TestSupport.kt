@@ -85,10 +85,13 @@ fun androidx.compose.ui.test.junit4.ComposeTestRule.sendFromPhone(vararg fields:
     return http.newCall(okhttp3.Request.Builder().url("http://127.0.0.1:$port/send").post(body).build()).execute().use { it.code }
 }
 
-/** In the guide's side menu: Down until Settings (Movies & Series and Recordings sit above it). */
-fun androidx.compose.ui.test.junit4.ComposeTestRule.downToRailSettings() {
-    repeat(4) {
-        if (runCatching { onNodeWithTag("rail_settings").assertIsFocused() }.isSuccess) return
+/** In the guide's side menu: Down until Settings (Sports, Movies & Series and Recordings sit above it). */
+fun androidx.compose.ui.test.junit4.ComposeTestRule.downToRailSettings() = downToRail("rail_settings")
+
+/** In the guide's side menu: Down until [tag] has the focus (which entries sit above it depends on the playlist). */
+fun androidx.compose.ui.test.junit4.ComposeTestRule.downToRail(tag: String) {
+    repeat(6) {
+        if (runCatching { onNodeWithTag(tag).assertIsFocused() }.isSuccess) return
         Remote.down()
         waitForIdle()
     }

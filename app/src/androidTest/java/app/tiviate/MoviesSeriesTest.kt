@@ -82,7 +82,7 @@ class MoviesSeriesTest {
         Remote.left()
         rule.waitUntil(3_000) { rule.onAllNodesWithTagExists("rail_library") }
         rule.waitForIdle()
-        Remote.down() // TV → Movies & Series
+        rule.downToRail("rail_library") // past Sports when the playlist has a guide
         Remote.ok()
         rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("library_screen") }
     }

@@ -83,6 +83,8 @@ fun PlayerScreen() {
     val pending by vm.pending.collectAsStateWithLifecycle()
     val category by vm.category.collectAsStateWithLifecycle()
     val playlist by vm.playlist.collectAsStateWithLifecycle()
+    val hasGuide by remember(playlist?.id) { playlist?.id?.let { graph.db.channels().hasGuide(it) } ?: kotlinx.coroutines.flow.flowOf(false) }
+        .collectAsStateWithLifecycle(false)
     val playlists by vm.playlists.collectAsStateWithLifecycle()
     val groups by vm.groups.collectAsStateWithLifecycle()
     val favorites by vm.favoriteKeys.collectAsStateWithLifecycle()
@@ -337,10 +339,10 @@ fun PlayerScreen() {
                     category = category,
                     current = current,
                     categoriesFocused = o.categoriesFocused,
-                    railEntries = remember(groups, playlists, playlist?.id, customGroups, settings.showAllChannels, settings.showFavoritesGroup, settings.showRecentGroup) {
+                    railEntries = remember(groups, playlists, playlist?.id, customGroups, settings.showAllChannels, settings.showFavoritesGroup, settings.showRecentGroup, hasGuide) {
                         railEntries(
                             groups, playlists, playlist?.id, customGroups,
-                            settings.showAllChannels, settings.showFavoritesGroup, settings.showRecentGroup,
+                            settings.showAllChannels, settings.showFavoritesGroup, settings.showRecentGroup, sports = hasGuide,
                         )
                     },
                     onRowMenu = { ch -> sheet = SheetTarget(ch.playlistId, ch, category) },
@@ -364,6 +366,7 @@ fun PlayerScreen() {
                     onRail = { entry ->
                         when (entry) {
                             RailEntry.Search -> { vm.close(); nav.push(Screen.Search) }
+                            RailEntry.Sports -> { vm.close(); nav.push(Screen.Sports) }
                             RailEntry.Settings -> { vm.close(); nav.push(Screen.Settings) }
                             is RailEntry.SwitchPlaylist -> { vm.close(); vm.switchPlaylist(entry.playlist.id) }
                             is RailEntry.Pick -> {

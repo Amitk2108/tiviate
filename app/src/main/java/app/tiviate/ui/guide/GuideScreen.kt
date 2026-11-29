@@ -111,6 +111,8 @@ fun GuideScreen() {
     LaunchedEffect(settings.epgPastDays, archiveDays) { state.pastDays = maxOf(settings.epgPastDays, archiveDays) }
     val libraryCount by remember(playlist?.id) { playlist?.id?.let { graph.library.count(it) } ?: kotlinx.coroutines.flow.flowOf(0) }
         .collectAsStateWithLifecycle(0)
+    val hasGuide by remember(playlist?.id) { playlist?.id?.let { graph.db.channels().hasGuide(it) } ?: kotlinx.coroutines.flow.flowOf(false) }
+        .collectAsStateWithLifecycle(false)
     val leftPress = remember { LongPressDetector() }
     val okPress = remember { LongPressDetector() }
     // "This channel" (GitHub issue #5): the tabs above the guide (Up from the top row) and one channel's programmes.
@@ -403,6 +405,7 @@ fun GuideScreen() {
                     onSettings = { side = SideNav.GRID; nav.push(Screen.Settings) },
                     onLibrary = if (libraryCount > 0) ({ side = SideNav.GRID; nav.push(Screen.Library) }) else null,
                     onRecordings = { side = SideNav.GRID; nav.push(Screen.Recordings) },
+                    onSports = if (hasGuide) ({ side = SideNav.GRID; nav.push(Screen.Sports) }) else null,
                 )
             }
             GroupsColumn(

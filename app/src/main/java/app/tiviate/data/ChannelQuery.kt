@@ -8,8 +8,8 @@ import androidx.sqlite.db.SimpleSQLiteQuery
  */
 object ChannelQuery {
 
-    /** Channels the viewer hasn't hidden, in groups they haven't hidden. */
-    private const val VISIBLE =
+    /** Channels the viewer hasn't hidden, in groups they haven't hidden (the channel table as `c`). */
+    const val VISIBLE =
         "c.hidden = 0 AND (c.groupName IS NULL OR c.groupName NOT IN " +
             "(SELECT gp.name FROM group_pref gp WHERE gp.playlistId = c.playlistId AND gp.hidden = 1))"
 

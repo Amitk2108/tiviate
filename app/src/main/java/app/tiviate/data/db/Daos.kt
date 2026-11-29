@@ -9,6 +9,7 @@ import androidx.room.RawQuery
 import androidx.sqlite.db.SupportSQLiteQuery
 import androidx.room.Transaction
 import androidx.room.Update
+import app.tiviate.data.ChannelQuery
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -198,9 +199,9 @@ interface ChannelDao {
     suspend fun byNumber(playlistId: Long, number: Int): ChannelEntity?
 
     @Query(
-        """SELECT channel.* FROM channel JOIN channel_fts ON channel.id = channel_fts.rowid
-           WHERE channel_fts MATCH :ftsQuery AND channel.playlistId = :playlistId AND channel.hidden = 0
-           ORDER BY channel.sortIndex LIMIT :limit""",
+        """SELECT c.* FROM channel c JOIN channel_fts ON c.id = channel_fts.rowid
+           WHERE channel_fts MATCH :ftsQuery AND c.playlistId = :playlistId AND ${ChannelQuery.VISIBLE}
+           ORDER BY c.sortIndex LIMIT :limit""",
     )
     suspend fun search(playlistId: Long, ftsQuery: String, limit: Int = 50): List<ChannelEntity>
 
@@ -210,11 +211,16 @@ interface ChannelDao {
     @Query("UPDATE channel SET epgRef = :epgRef, logoFallback = :logoFallback WHERE id = :id")
     suspend fun setEpg(id: Long, epgRef: String?, logoFallback: String?)
 
-    @Query("SELECT * FROM channel WHERE playlistId = :playlistId AND epgRef IN (:refs) ORDER BY sortIndex")
+    /** The visible channels ([ChannelQuery.VISIBLE]) on these guide channels. */
+    @Query("SELECT c.* FROM channel c WHERE c.playlistId = :playlistId AND c.epgRef IN (:refs) AND ${ChannelQuery.VISIBLE} ORDER BY c.sortIndex")
     suspend fun byEpgRefs(playlistId: Long, refs: List<String>): List<ChannelEntity>
 
     @Query("SELECT DISTINCT epgRef FROM channel WHERE playlistId = :playlistId AND epgRef IS NOT NULL")
     suspend fun epgRefs(playlistId: Long): List<String>
+
+    /** True once a channel of the playlist has a guide (Sports is offered then). */
+    @Query("SELECT EXISTS(SELECT 1 FROM channel WHERE playlistId = :playlistId AND epgRef IS NOT NULL)")
+    fun hasGuide(playlistId: Long): Flow<Boolean>
 }
 
 @Dao
@@ -372,6 +378,17 @@ interface EpgDao {
            WHERE p.title LIKE '%' || :text || '%' AND p.stopMs > :fromMs AND p.startMs < :toMs ORDER BY p.startMs LIMIT :limit""",
     )
     suspend fun searchProgrammes(text: String, fromMs: Long, toMs: Long, limit: Int = 50): List<ProgrammeEntity>
+
+    /** Sports, step 1: the categories of what starts in [fromMs, toMs) on the playlist's visible channels and runs past [nowMs]. */
+    @Query(
+        """SELECT DISTINCT p.category FROM programme p JOIN epg_source s ON s.id = p.sourceId AND p.generation = s.activeGeneration
+           WHERE p.category IS NOT NULL AND p.startMs >= :fromMs AND p.startMs < :toMs AND p.stopMs > :nowMs
+             AND p.epgRef IN (SELECT c.epgRef FROM channel c WHERE c.playlistId = :playlistId AND ${ChannelQuery.VISIBLE})""",
+    )
+    suspend fun categoriesBetween(playlistId: Long, fromMs: Long, toMs: Long, nowMs: Long): List<String>
+
+    /** Sports, step 2 (built in SportsFinder: Room's compile-time check of its many LIKEs never finishes). */
+    @RawQuery suspend fun programmesRaw(query: SupportSQLiteQuery): List<ProgrammeEntity>
 
     @Query("SELECT COUNT(*) FROM programme WHERE sourceId = :sourceId") suspend fun countProgrammes(sourceId: Long): Int
 

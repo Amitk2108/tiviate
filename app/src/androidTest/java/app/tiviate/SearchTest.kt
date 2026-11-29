@@ -47,7 +47,7 @@ class SearchTest {
 
     private fun openSearch() {
         rule.openCategories() // categories rail, focused on "All channels"
-        Remote.up() // "Search"
+        Remote.up(2) // "Sports", then "Search" (the fixture has a guide)
         Remote.ok()
         rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("search_screen") }
         rule.waitForIdle()

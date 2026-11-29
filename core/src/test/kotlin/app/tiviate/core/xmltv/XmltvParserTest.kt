@@ -53,6 +53,13 @@ class XmltvParserTest {
     }
 
     @Test
+    fun everyCategoryIsKeptJoinedAndASingleOneUnchanged() {
+        val p = parse().programmes
+        assertEquals("Sports\u001FFootball", p.first { it.title == "Last Without Stop" }.category)
+        assertEquals("News", p.first { it.title == "Morning & News" }.category)
+    }
+
+    @Test
     fun missingStopUsesNextStartForSameChannel() {
         val p = parse().programmes.first { it.title == "Midday" }
         assertEquals(ms("2026-10-23T12:00:00Z"), p.stopMs)
