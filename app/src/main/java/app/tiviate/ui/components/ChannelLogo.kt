@@ -52,6 +52,7 @@ object LogoUrls {
         val p = context.getSharedPreferences("logo_urls", android.content.Context.MODE_PRIVATE)
         prefs = p
         good += p.getStringSet("good", emptySet()).orEmpty()
+        ImageHosts.shared.load(p)
     }
 
     private var unsaved = 0
@@ -75,6 +76,52 @@ object LogoUrls {
     }
 }
 
+/**
+ * Per server (host and port): whether its images load over http once https failed, as with http-only providers.
+ * Their images then try http first, so posters don't each wait for a dead https attempt. Only a working http load
+ * after a failed https one counts: a missing image (404) never turns a server to http.
+ */
+class ImageHosts {
+    private val httpFirst = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
+    private val httpsWorks = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
+    private val httpsFailed = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
+    private var prefs: android.content.SharedPreferences? = null
+
+    /** The servers learnt on earlier runs. */
+    fun load(p: android.content.SharedPreferences) {
+        prefs = p
+        httpFirst += p.getStringSet(KEY, emptySet()).orEmpty()
+    }
+
+    fun order(candidates: List<String>): List<String> {
+        val server = candidates.firstOrNull()?.let(::server) ?: return candidates
+        return if (server in httpFirst && server !in httpsWorks) candidates.sortedBy { !it.startsWith("http://") } else candidates
+    }
+
+    fun failed(url: String) {
+        if (url.startsWith("https://")) httpsFailed += server(url)
+    }
+
+    fun worked(url: String) {
+        val server = server(url)
+        if (url.startsWith("https://")) {
+            httpsWorks += server
+            if (httpFirst.remove(server)) save()
+        } else if (server in httpsFailed && server !in httpsWorks && httpFirst.add(server)) {
+            save()
+        }
+    }
+
+    private fun save() { prefs?.edit()?.putStringSet(KEY, HashSet(httpFirst))?.apply() }
+
+    private fun server(url: String) = url.substringAfter("://").substringBefore('/').lowercase()
+
+    companion object {
+        private const val KEY = "http_first_hosts"
+        val shared = ImageHosts()
+    }
+}
+
 fun imageCandidates(vararg urls: String?): List<String> =
     urls.filterNotNull()
         .map { it.trim() }
@@ -85,10 +132,14 @@ fun imageCandidates(vararg urls: String?): List<String> =
 /** An image that tries each candidate URL in turn and shows nothing (just its background) if all fail. */
 @Composable
 fun RemoteImage(url: String?, modifier: Modifier = Modifier, contentScale: ContentScale = ContentScale.Crop) {
-    val candidates = remember(url) { imageCandidates(url) }
+    val candidates = remember(url) { ImageHosts.shared.order(imageCandidates(url)) }
     var index by remember(candidates) { mutableIntStateOf(0) }
     val current = candidates.getOrNull(index) ?: return
-    AsyncImage(model = current, contentDescription = null, contentScale = contentScale, modifier = modifier, onError = { index++ })
+    AsyncImage(
+        model = current, contentDescription = null, contentScale = contentScale, modifier = modifier,
+        onError = { ImageHosts.shared.failed(current); index++ },
+        onSuccess = { ImageHosts.shared.worked(current) },
+    )
 }
 
 fun monogramInitials(name: String): String {
