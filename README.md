@@ -125,7 +125,8 @@ phones and tablets that change when you turn the device.
 1. On the TV: *Settings → My Fire TV → Developer options* → turn on **Apps from unknown sources** (for
    Downloader). If Developer options is missing: *Settings → My Fire TV → About* → press OK on the device
    name 7 times.
-2. Install **Downloader** from the Amazon Appstore, open it and enter the APK link from the Releases page.
+2. Install **Downloader** from the Amazon Appstore, open it and enter **`amitk2108.github.io/tiviate/apk`**
+   (it always downloads the newest Tiviate).
 3. Install, then open **Tiviate** from your apps.
 
 **With a computer (adb):**
@@ -305,8 +306,9 @@ cd tiviate
 1. Bump `versionCode` and `versionName` in `app/build.gradle.kts` and add a section to [CHANGELOG.md](CHANGELOG.md).
 2. Run the unit and emulator tests, then `./gradlew :app:assembleRelease`.
 3. Rename `app/build/outputs/apk/release/app-release.apk` to `Tiviate-<version>.apk`.
-4. Create a GitHub Release tagged `v<version>` and attach the APK
-   (`gh release create v<version> Tiviate-<version>.apk --notes-file <notes>`).
+4. Create a GitHub Release tagged `v<version>` and attach the APK twice: as `Tiviate-<version>.apk` and as
+   `Tiviate.apk` (`gh release create v<version> Tiviate-<version>.apk Tiviate.apk --notes-file <notes>`). The
+   unversioned copy keeps the Downloader address working (`docs/apk/` sends it to `releases/latest/download/Tiviate.apk`).
 
 ### Project layout
 
