@@ -118,7 +118,7 @@ class SportsTest {
         // Hold OK on the game: following its home side adds it to My teams.
         rule.waitUntil(3_000) { !rule.onAllNodesWithTagExists("sports_channels") }
         rule.waitForIdle()
-        rule.onNodeWithTag("sports_game_9001").assertIsFocused()
+        rule.waitUntil(3_000) { runCatching { rule.onNodeWithTag("sports_game_9001").assertIsFocused() }.isSuccess } // back on the card
         Remote.longOk()
         rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("sports_game_menu") }
         rule.waitForIdle()

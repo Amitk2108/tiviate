@@ -13,6 +13,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -43,10 +45,12 @@ import app.tiviate.ui.theme.Tokens
 internal fun SportsBoardRows(
     board: SportsBoard?, day: SportsDay, onDay: (SportsDay) -> Unit, first: FocusRequester?, todayTab: FocusRequester,
     onOk: (BoardGame) -> Unit, onHold: (BoardGame) -> Unit,
+    /** The card that has the focus, to give it back when a dialog it opened closes. */
+    onCardFocused: (FocusRequester) -> Unit = {},
 ) {
     val secondary = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize)
     if (board != null && board.mine.isNotEmpty()) {
-        Section(t("My teams")) { GameRow(board.mine, "sports_mine", mine = true, first, onOk, onHold) }
+        Section(t("My teams")) { GameRow(board.mine, "sports_mine", mine = true, first, onOk, onHold, onCardFocused) }
     }
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         SportsDay.entries.forEach { d -> DayTab(d, d == day, if (d == SportsDay.TODAY) Modifier.focusRequester(todayTab) else Modifier) { onDay(d) } }
@@ -61,7 +65,7 @@ internal fun SportsBoardRows(
     board?.leagues?.forEachIndexed { i, (league, games) ->
         // A row keeps its cards, and the focus, when its league goes live and moves up.
         key(league.id) {
-            Section(t(league.name)) { GameRow(games, "sports_game", mine = false, first.takeIf { i == 0 && board.mine.isEmpty() }, onOk, onHold) }
+            Section(t(league.name)) { GameRow(games, "sports_game", mine = false, first.takeIf { i == 0 && board.mine.isEmpty() }, onOk, onHold, onCardFocused) }
         }
     }
 }
@@ -88,10 +92,19 @@ internal fun gameName(g: BoardGame): String {
 internal fun channelLabel(c: GameChannel): String = (if (c.seen == Seen.SURE) t("SHOWING IT") else t("MAYBE")) + " · " + c.channel.name
 
 @Composable
-private fun GameRow(games: List<BoardGame>, tag: String, mine: Boolean, first: FocusRequester?, onOk: (BoardGame) -> Unit, onHold: (BoardGame) -> Unit) {
+private fun GameRow(
+    games: List<BoardGame>, tag: String, mine: Boolean, first: FocusRequester?, onOk: (BoardGame) -> Unit, onHold: (BoardGame) -> Unit,
+    onCardFocused: (FocusRequester) -> Unit,
+) {
     LazyRow(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
         itemsIndexed(games, key = { _, g -> g.game.id }) { i, g ->
-            GameCard(g, mine, (if (i == 0 && first != null) Modifier.focusRequester(first) else Modifier).testTag("${tag}_${g.game.id}"), { onOk(g) }, { onHold(g) })
+            val self = remember { FocusRequester() }
+            GameCard(
+                g, mine,
+                (if (i == 0 && first != null) Modifier.focusRequester(first) else Modifier).focusRequester(self)
+                    .onFocusChanged { if (it.isFocused) onCardFocused(self) }.testTag("${tag}_${g.game.id}"),
+                { onOk(g) }, { onHold(g) },
+            )
         }
     }
 }

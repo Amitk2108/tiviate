@@ -25,10 +25,14 @@ All notable changes to Tiviate. Versions follow `versionName` in `app/build.grad
 - **App icon**: Settings → Appearance → App icon, eight to choose from (Classic, TV, Retro TV, Play, Satellite,
   Mono, Blue, Dark). The new icon shows once you leave Tiviate.
 - **Movies & Series on the TV: Left opens the groups**, as in Live TV; OK opens one.
+- **Hold OK on a group** (the guide's groups, or the categories in the player) for its menu: rename, hide, lock,
+  sort, Manage groups (#14).
+- **Support Tiviate**: Settings → About shows PayPal and UPI QR codes on the TV (buttons on phones).
 
 ### Fixed
 - **Holding OK** on a channel opened its menu, and letting go picked the menu's first item (Add to favorites), so
-  the menu closed at once. The menu now stays open, and when it closes the channel you held is highlighted again.
+  the menu closed at once (#14). The menu now stays open, and when it closes the channel you held is highlighted
+  again. Holding OK on a film no longer pauses it as the controls appear.
 - **Player options**: after you used a card (Audio, Subtitles, Sleep timer…), the row of cards jumped when you came
   back. It now stays where it was, on the same card.
 - **Switching playlists**: Settings → Playlists has **Use this playlist** on the other playlists. Before, tapping a

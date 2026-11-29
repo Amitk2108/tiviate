@@ -103,6 +103,8 @@ fun SearchScreen(sports: Boolean = false) {
     var reload by remember { mutableIntStateOf(0) }
     // Where the focus starts is decided once: a refresh never takes it back, nor does a board that arrives after a key press.
     var placed by remember { mutableStateOf(false) }
+    val focusedCard = remember { arrayOfNulls<FocusRequester>(1) } // the board card with the focus
+    val opener = remember { arrayOfNulls<FocusRequester>(1) } // the board card whose dialog is open
     var moved by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) { if (!sports) focusSoon(field) }
@@ -157,17 +159,20 @@ fun SearchScreen(sports: Boolean = false) {
         if (rows.size > 1) choosing = rows else play(rows.first().second)
     }
 
-    fun watch(game: SportsGame) = choose(game.channels.map { it.name to it })
+    fun watch(game: SportsGame) { opener[0] = null; choose(game.channels.map { it.name to it }) }
 
-    // The dialog's rows had the focus: it goes back to the card that opened it.
+    // The dialog's rows had the focus: it goes back to the card that opened it (a board card by its own requester:
+    // the body's focusRestorer lost cards inside the board's rows and fell back to the day tabs).
     fun closeChoice() {
         choosing = null
-        scope.launch { focusSoon(body) }
+        val card = opener[0]
+        scope.launch { focusSoon(card ?: body) }
     }
 
     fun closeMenu() {
         menu = null
-        scope.launch { focusSoon(body) }
+        val card = opener[0]
+        scope.launch { focusSoon(card ?: body) }
     }
 
     // Later programmes and games: a press sets (or cancels) a reminder instead of switching now.
@@ -182,6 +187,7 @@ fun SearchScreen(sports: Boolean = false) {
 
     // OK on a card: a game on now (or starting within 10 minutes) plays, a later one gets a reminder, a finished one nothing.
     fun openGame(g: BoardGame) {
+        opener[0] = focusedCard[0]
         val game = g.game
         if (game.state == GameState.POST) return
         val best = g.channels.firstOrNull()
@@ -196,6 +202,7 @@ fun SearchScreen(sports: Boolean = false) {
 
     // Hold OK: follow or unfollow its teams (races, tournaments and fight cards have none).
     fun holdGame(g: BoardGame) {
+        opener[0] = focusedCard[0]
         if (sides(g).any { it.id != null }) menu = g
     }
 
@@ -238,7 +245,7 @@ fun SearchScreen(sports: Boolean = false) {
             val secondary = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize)
             val withBoard = showBoard && scoresOn == true
             if (withBoard) {
-                SportsBoardRows(board, day, { if (it != day) { day = it; board = null } }, firstCard, todayTab, ::openGame, ::holdGame)
+                SportsBoardRows(board, day, { if (it != day) { day = it; board = null } }, firstCard, todayTab, ::openGame, ::holdGame, { focusedCard[0] = it })
             }
             // The guide's own rows are today's; under the board they leave out what it shows as SHOWING IT.
             if (!withBoard || day == SportsDay.TODAY) {
