@@ -3,6 +3,7 @@ package app.tiviate.core.xtream
 import okio.Buffer
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
 import org.junit.Test
 
 class XtreamVodJsonTest {
@@ -101,6 +102,36 @@ class XtreamVodJsonTest {
     fun episodesAsAnArrayOfSeasons() {
         val info = XtreamVodJson.seriesInfo(src("""{"episodes":[[{"id":1,"episode_num":1,"title":"A"}],[{"id":2,"title":"B"}]]}"""))
         assertEquals(listOf(1 to 1, 2 to 1), info.episodes.map { it.season to it.episode })
+    }
+
+    /** Sam's provider: no series and no film descriptions. Older panels print PHP notices or a BOM before the JSON. */
+    @Test
+    fun textBeforeTheJsonIsSkipped() {
+        val notice = "﻿<br />\n<b>Notice</b>:  Undefined index: tmdb in /home/panel/player_api.php on line 312<br />\n"
+        val names = ArrayList<String>()
+        assertEquals(1, XtreamVodJson.series(src(notice + """[{"series_id":"7","name":"Dark"}]""")) { names += it.name })
+        assertEquals(listOf("Dark"), names)
+        assertEquals("A plot.", XtreamVodJson.movieDetails(src(notice + """{"info":{"plot":"A plot."}}""")).plot)
+        assertEquals(2, XtreamVodJson.seriesInfo(src(notice + """{"episodes":{"1":[{"id":"1","episode_num":1},{"id":"2","episode_num":2}]}}""")).episodes.size)
+    }
+
+    /** Some panels send the lists as an object keyed by id instead of an array. */
+    @Test
+    fun listsSentAsAnObjectKeyedById() {
+        val films = ArrayList<Long>()
+        assertEquals(2, XtreamVodJson.movies(src("""{"11":{"stream_id":11,"name":"A"},"12":{"stream_id":"12","name":"B"}}""")) { films += it.streamId })
+        assertEquals(listOf(11L, 12L), films)
+        val shows = ArrayList<Long>()
+        assertEquals(1, XtreamVodJson.series(src("""{"7":{"series_id":7,"name":"Dark"}}""")) { shows += it.seriesId })
+        assertEquals(listOf(7L), shows)
+    }
+
+    /** A refused login (expired account) is a failure, not an empty list: an empty list deletes the stored titles. */
+    @Test
+    fun aLoginErrorIsNotAnEmptyList() {
+        assertThrows(java.io.IOException::class.java) { XtreamVodJson.series(src("""{"user_info":{"auth":0}}""")) { } }
+        assertThrows(java.io.IOException::class.java) { XtreamVodJson.movies(src("""{"user_info":{"auth":0,"status":"Expired"}}""")) { } }
+        assertEquals("an empty list is still just empty", 0, XtreamVodJson.series(src("[]")) { })
     }
 
     @Test

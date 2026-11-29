@@ -202,6 +202,7 @@ Every feature is free. There is no premium version, no account, no activation an
 ### 🎨 Look and feel
 - Modern TV design: accent glow focus, rounded panels, icons, pill switches, info chips
 - **12 accent colours**, 3 backgrounds, **font size**, panel transparency, logo style, two-line names and titles
+- **Choose the app icon**: eight styles (TV, retro TV, play buttons, satellite, mono and the classic one)
 - Clock size, date and position, clock over the video; show or hide *All channels*, *Favorites* and *Recent*
 - Animations on/off (everything stays light on low-memory TV boxes)
 - **41 languages**, following the TV's language or chosen in Settings

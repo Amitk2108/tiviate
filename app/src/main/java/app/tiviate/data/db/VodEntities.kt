@@ -8,7 +8,6 @@ import androidx.room.Index
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
-import androidx.room.Transaction
 import androidx.room.Upsert
 import kotlinx.coroutines.flow.Flow
 
@@ -213,10 +212,4 @@ interface VodDao {
     @Query("DELETE FROM title_pref WHERE playlistId = :playlistId") suspend fun clearPrefs(playlistId: Long)
     @Query("SELECT * FROM meta_cache WHERE kind = :kind AND query = :query") suspend fun cached(kind: String, query: String): MetaCacheEntity?
     @Upsert suspend fun cache(e: MetaCacheEntity)
-
-    @Transaction
-    fun replaceLibraryBlocking(playlistId: Long, keep: Long) {
-        deleteStaleMoviesBlocking(playlistId, keep)
-        deleteStaleSeriesBlocking(playlistId, keep)
-    }
 }

@@ -23,7 +23,10 @@ import app.tiviate.ui.AppRoot
 import app.tiviate.ui.LocalGraph
 import app.tiviate.ui.theme.TiviateTheme
 
-class MainActivity : ComponentActivity() {
+/** Older code and the tests know the activity by this name (it is also the default launcher entry, an alias). */
+typealias MainActivity = TiviateActivity
+
+class TiviateActivity : ComponentActivity() {
 
     private val graph get() = (application as TiviateApp).graph
 
@@ -60,7 +63,7 @@ class MainActivity : ComponentActivity() {
             }
         }
         lifecycleScope.launch(Dispatchers.IO) {
-            SyncScheduler.schedulePeriodic(this@MainActivity, graph.settings.settings.first().updateIntervalHours)
+            SyncScheduler.schedulePeriodic(this@TiviateActivity, graph.settings.settings.first().updateIntervalHours)
         }
         // Sleep timer fired: playback has stopped; leave the app so the TV can go to sleep.
         lifecycleScope.launch {
@@ -139,5 +142,12 @@ class MainActivity : ComponentActivity() {
         app.tiviate.ui.phone.Rotation.release()
         // Free the provider connection (many accounts allow only one) whenever the app leaves the screen.
         if (!isChangingConfigurations) graph.player.onAppHidden()
+        // A new app icon picked in Settings: switched once Tiviate itself leaves the screen (see AppIcons). Not while a
+        // file picker, an external player or the installer runs in Tiviate's task: switching closes the task with them.
+        if (!isChangingConfigurations && tiviateOnTop()) AppIcons.applyPending(this)
     }
+
+    private fun tiviateOnTop(): Boolean = runCatching {
+        getSystemService(android.app.ActivityManager::class.java).appTasks.firstOrNull()?.taskInfo?.topActivity?.packageName == packageName
+    }.getOrDefault(false)
 }

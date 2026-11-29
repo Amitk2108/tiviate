@@ -1,5 +1,19 @@
 package app.tiviate.ui.library
 
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.focus.focusRestorer
+import androidx.compose.foundation.focusGroup
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
@@ -96,6 +110,11 @@ fun LibraryScreen() {
     var heroImage by remember { mutableStateOf<String?>(null) }
     val first = remember { FocusRequester() }
     LaunchedEffect(Unit) { focusSoon(first) }
+    // TV: Left from the rows opens the groups (like Live TV); closing it goes back to the poster.
+    var drawer by remember { mutableStateOf(false) }
+    var drawerUsed by remember { mutableStateOf(false) }
+    val rowsFocus = remember { FocusRequester() }
+    LaunchedEffect(drawer) { if (!drawer && drawerUsed) focusSoon(rowsFocus) }
 
     Box(Modifier.fillMaxSize().testTag("library_screen")) {
         // The highlighted title's picture, behind the top of the screen, fading into the background.
@@ -125,17 +144,72 @@ fun LibraryScreen() {
                 if (search.isNotEmpty()) {
                     LibraryGrid(pid, seriesTab, all = true, category = null, search = search, sort = VodSort.PROVIDER, modifier = Modifier.weight(1f))
                 } else {
-                    HomeRows(pid, seriesTab, onHeroImage = { heroImage = it }, modifier = Modifier.weight(1f))
+                    HomeRows(
+                        pid, seriesTab, onHeroImage = { heroImage = it }, modifier = Modifier.weight(1f), rowsFocus = rowsFocus,
+                        onLeft = if (tv) ({ drawer = true; drawerUsed = true }) else null,
+                    )
                 }
             }
             if (phone) PhoneBottomBar(PhoneTab.LIBRARY)
+        }
+        if (drawer) LibraryDrawer(pid, seriesTab) { drawer = false }
+    }
+}
+
+/** The groups of the Movies or the Series tab, from the left edge (TV); OK opens one. */
+@Composable
+private fun LibraryDrawer(pid: Long, series: Boolean, onClose: () -> Unit) {
+    val graph = LocalGraph.current
+    val nav = LocalNavigator.current
+    val vod = graph.db.vod()
+    val categories by remember(pid, series) { if (series) vod.seriesCategories(pid) else vod.movieCategories(pid) }.collectAsStateWithLifecycle(emptyList())
+    val first = remember { FocusRequester() }
+    LaunchedEffect(categories.isNotEmpty()) { focusSoon(first) }
+    androidx.activity.compose.BackHandler(onBack = onClose)
+    @Composable
+    fun Entry(label: String, count: Int?, tag: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
+        FocusSurface(onClick = onClick, modifier = modifier.fillMaxWidth().testTag(tag), container = Color.Transparent, shape = Tokens.SmallShape, scale = 1.02f) {
+            Row(Modifier.padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(label, Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize))
+                count?.let { Text("$it", style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize)) }
+            }
+        }
+    }
+    Box(Modifier.fillMaxSize().background(Tokens.Scrim)) {
+        Column(
+            Modifier.fillMaxHeight().width(360.dp).background(Tokens.Surface)
+                .padding(horizontal = 16.dp, vertical = Tokens.SafeMargin)
+                // Right (or Back) closes; focus stays in here otherwise.
+                .focusProperties { onExit = { cancelFocusChange(); if (requestedFocusDirection == FocusDirection.Right) onClose() } }
+                .focusGroup()
+                .testTag("library_drawer"),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Text(if (series) t("Series") else t("Movies"), modifier = Modifier.padding(horizontal = 14.dp), style = TextStyle(color = Tokens.Text, fontSize = Tokens.HeadingSize, fontWeight = FontWeight.SemiBold))
+            LazyColumn(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                if (!series) item(key = "recent") {
+                    Entry(t("Recently added"), null, "library_drawer_recent", Modifier.focusRequester(first)) {
+                        onClose(); nav.push(Screen.LibraryAll(series = false, category = null, all = true, newest = true))
+                    }
+                }
+                itemsIndexed(categories, key = { _, c -> "c:" + c.name }) { i, c ->
+                    Entry(c.name ?: t("Other"), c.count, "library_drawer_$i", if (series && i == 0) Modifier.focusRequester(first) else Modifier) {
+                        onClose(); nav.push(Screen.LibraryAll(series = series, category = c.name, all = false))
+                    }
+                }
+            }
         }
     }
 }
 
 /** The hero and the rows of the Movies or the Series tab. */
 @Composable
-private fun HomeRows(pid: Long, series: Boolean, onHeroImage: (String?) -> Unit, modifier: Modifier) {
+private fun HomeRows(
+    pid: Long, series: Boolean, onHeroImage: (String?) -> Unit, modifier: Modifier,
+    rowsFocus: FocusRequester = remember { FocusRequester() },
+    /** Left past the first poster of a row (TV: opens the groups). */
+    onLeft: (() -> Unit)? = null,
+) {
     val graph = LocalGraph.current
     val nav = LocalNavigator.current
     val phone = LocalFormFactor.current == FormFactor.PHONE
@@ -144,7 +218,7 @@ private fun HomeRows(pid: Long, series: Boolean, onHeroImage: (String?) -> Unit,
     val recent by remember(pid, series) { if (series) flowOf(emptyList()) else vod.recentMovies(pid, 20) }.collectAsStateWithLifecycle(emptyList())
     val myList by remember(pid, series) { if (series) vod.markedSeries(pid, LibraryRepository.MY_LIST) else vod.markedMovies(pid, LibraryRepository.MY_LIST) }.collectAsStateWithLifecycle(emptyList())
     val favorites by remember(pid, series) { if (series) vod.markedSeries(pid, LibraryRepository.FAVORITE) else vod.markedMovies(pid, LibraryRepository.FAVORITE) }.collectAsStateWithLifecycle(emptyList())
-    val categories by remember(pid, series) { if (series) vod.seriesCategories(pid) else vod.movieCategories(pid) }.collectAsStateWithLifecycle(emptyList())
+    val categories by remember(pid, series) { if (series) vod.seriesCategories(pid) else vod.movieCategories(pid) }.collectAsStateWithLifecycle(null)
     val heroSeries by remember(pid, series) { if (series) vod.heroSeries(pid, 6) else flowOf(emptyList()) }.collectAsStateWithLifecycle(emptyList())
     val newEpisodes by remember(pid) { vod.seriesWithNewEpisodes(pid) }.collectAsStateWithLifecycle(emptyList())
     val resumeHere = remember(resume, series) { resume.filter { (it.seriesId != null) == series } }
@@ -192,6 +266,17 @@ private fun HomeRows(pid: Long, series: Boolean, onHeroImage: (String?) -> Unit,
     LaunchedEffect(image) { onHeroImage(image) }
     val highlight = { item: Any -> highlighted = item }
 
+    // Up from a row whose row above has scrolled away went to the hero's Watch now (Sam): the row above instead.
+    val listState = rememberLazyListState()
+    val scope = rememberCoroutineScope()
+    val rowFocus = remember { HashMap<Any, FocusRequester>() }
+    val focusManager = LocalFocusManager.current
+    var focusedRow by remember { mutableStateOf<Any?>(null) }
+    fun Modifier.homeRow(key: Any) = onFocusChanged { if (it.hasFocus) focusedRow = key }
+        .focusRequester(rowFocus.getOrPut(key) { FocusRequester() })
+        .focusRestorer()
+        .focusGroup()
+
     BoxWithConstraints(modifier) {
         // Rows stay one poster row high at least; the hero takes what is left (and drops its description first).
         val card: Dp = if (phone) 104.dp else if (maxHeight < 380.dp) 84.dp else 100.dp
@@ -199,31 +284,93 @@ private fun HomeRows(pid: Long, series: Boolean, onHeroImage: (String?) -> Unit,
         val heroHeight = if (phone) 0.dp else (maxHeight - rowHeight - 12.dp).coerceIn(0.dp, 300.dp)
         Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             if (!phone && shown != null && heroHeight >= 110.dp) Hero(pid, shown, filmDetails, Modifier.height(heroHeight), full = heroHeight >= 190.dp)
-            LazyColumn(Modifier.weight(1f).fillMaxWidth().testTag("library_rows"), verticalArrangement = Arrangement.spacedBy(16.dp), contentPadding = PaddingValues(bottom = 24.dp)) {
+            // Two focus groups: this outer one handles leaving the rows (its exit rules would be replaced by the
+            // focusRestorer's if both sat on the list); the list inside remembers the poster for coming back.
+            val leftOpens = onLeft != null && categories?.isNotEmpty() == true
+            Box(
+                Modifier.weight(1f).fillMaxWidth()
+                    // Left with nothing further left: no focus change happens at all, so onExit below never hears of it.
+                    .onPreviewKeyEvent { e ->
+                        if (!leftOpens || e.type != KeyEventType.KeyDown || e.key != Key.DirectionLeft) return@onPreviewKeyEvent false
+                        if (!focusManager.moveFocus(FocusDirection.Left)) onLeft?.invoke()
+                        true
+                    }
+                    .focusProperties {
+                        onExit = {
+                            if (requestedFocusDirection == FocusDirection.Left && leftOpens) { cancelFocusChange(); onLeft?.invoke() }
+                            val at = listState.layoutInfo.visibleItemsInfo.firstOrNull { it.key == focusedRow }?.index
+                            if (requestedFocusDirection == FocusDirection.Up && at != null && at > 0) {
+                                cancelFocusChange()
+                                scope.launch {
+                                    listState.scrollToItem(at - 1)
+                                    withFrameNanos { }
+                                    listState.layoutInfo.visibleItemsInfo.firstOrNull { it.index == at - 1 }?.key?.let { rowFocus[it]?.requestFocus() }
+                                }
+                            }
+                        }
+                    }
+                    .focusGroup(),
+            ) {
+            LazyColumn(
+                state = listState,
+                modifier = Modifier.fillMaxSize().testTag("library_rows")
+                    .focusRequester(rowsFocus)
+                    .focusRestorer()
+                    .focusGroup(),
+                verticalArrangement = Arrangement.spacedBy(16.dp), contentPadding = PaddingValues(bottom = 24.dp)) {
                 if (phone && shown != null) item(key = "hero") { Hero(pid, shown, filmDetails, Modifier.fillMaxWidth(), full = true) }
-                if (resumeHere.isNotEmpty()) item(key = "resume") { ResumeRow(pid, resumeHere, if (phone) 200.dp else card * 2.2f) }
-                if (top10.isNotEmpty()) item(key = "top10") { TitleRow(t("Top 10 today"), "top10", top10, card, newEpisodes, highlight, ranked = true, showAll = null) }
+                if (resumeHere.isNotEmpty()) item(key = "resume") { Box(Modifier.homeRow("resume")) { ResumeRow(pid, resumeHere, if (phone) 200.dp else card * 2.2f) } }
+                if (top10.isNotEmpty()) item(key = "top10") { Box(Modifier.homeRow("top10")) { TitleRow(t("Top 10 today"), "top10", top10, card, newEpisodes, highlight, ranked = true, showAll = null) } }
                 because?.let { (name, titles) ->
-                    item(key = "because") { TitleRow(tf("Because you watched %s", name), "because", titles, card, newEpisodes, highlight, showAll = null) }
+                    item(key = "because") { Box(Modifier.homeRow("because")) { TitleRow(tf("Because you watched %s", name), "because", titles, card, newEpisodes, highlight, showAll = null) } }
                 }
                 if (recent.isNotEmpty()) item(key = "recent") {
-                    TitleRow(t("Recently added"), "recent", recent, card, newEpisodes, highlight) { nav.push(Screen.LibraryAll(series = false, category = null, all = true, newest = true)) }
+                    Box(Modifier.homeRow("recent")) {
+                        TitleRow(t("Recently added"), "recent", recent, card, newEpisodes, highlight) { nav.push(Screen.LibraryAll(series = false, category = null, all = true, newest = true)) }
+                    }
                 }
-                if (myList.isNotEmpty()) item(key = "mylist") { TitleRow(t("My list"), "mylist", myList, card, newEpisodes, highlight, showAll = null) }
-                if (favorites.isNotEmpty()) item(key = "favorites") { TitleRow(t("Favorites"), "favorites", favorites, card, newEpisodes, highlight, showAll = null) }
-                items(categories, key = { "c:" + it.name }) { c ->
+                if (myList.isNotEmpty()) item(key = "mylist") { Box(Modifier.homeRow("mylist")) { TitleRow(t("My list"), "mylist", myList, card, newEpisodes, highlight, showAll = null) } }
+                if (favorites.isNotEmpty()) item(key = "favorites") { Box(Modifier.homeRow("favorites")) { TitleRow(t("Favorites"), "favorites", favorites, card, newEpisodes, highlight, showAll = null) } }
+                if (categories?.isEmpty() == true) item(key = "empty") { EmptyLibrary(pid, series) }
+                items(categories.orEmpty(), key = { "c:" + it.name }) { c ->
                     // Each group's row asks for its own first posters only when it comes into view.
                     val titles by remember(pid, series, c.name) { if (series) vod.seriesIn(pid, c.name, 20) else vod.moviesIn(pid, c.name, 20) }
                         .collectAsStateWithLifecycle(null)
-                    when {
-                        titles == null -> Box(Modifier.fillMaxWidth().height(card * 1.5f + 100.dp)) // loading: the row's room
-                        titles!!.isNotEmpty() -> TitleRow(c.name ?: t("Other"), c.name ?: "other", titles!!, card, newEpisodes, highlight) {
-                            nav.push(Screen.LibraryAll(series = series, category = c.name, all = false))
+                    Box(Modifier.homeRow("c:" + c.name)) {
+                        when {
+                            titles == null -> Box(Modifier.fillMaxWidth().height(card * 1.5f + 100.dp)) // loading: the row's room
+                            titles!!.isNotEmpty() -> TitleRow(c.name ?: t("Other"), c.name ?: "other", titles!!, card, newEpisodes, highlight) {
+                                nav.push(Screen.LibraryAll(series = series, category = c.name, all = false))
+                            }
                         }
                     }
                 }
             }
+            }
         }
+    }
+}
+
+/** A tab with nothing in it: says so, why when the provider's list failed to load, and offers to load it again. */
+@Composable
+private fun EmptyLibrary(pid: Long, series: Boolean) {
+    val graph = LocalGraph.current
+    val problems by graph.playlists.libraryProblems.collectAsStateWithLifecycle()
+    var loading by remember { mutableStateOf(false) }
+    LaunchedEffect(loading) { if (loading) { delay(8_000); loading = false } }
+    Column(Modifier.fillMaxWidth().padding(vertical = 24.dp).testTag("library_empty"), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text(
+            if (series) t("This playlist has no series yet.") else t("This playlist has no films yet."),
+            style = TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold),
+        )
+        problems[pid]?.let {
+            Text(tf("The provider's list could not be loaded: %s", it), modifier = Modifier.testTag("library_problem"), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
+        }
+        app.tiviate.ui.components.ActionButton(
+            if (loading) t("Loading…") else t("Try again"),
+            { if (!loading) { loading = true; graph.playlists.reloadLibrary(pid) } },
+            tag = "library_retry",
+        )
     }
 }
 

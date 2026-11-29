@@ -1,7 +1,10 @@
 package app.tiviate
 
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasAnyDescendant
+import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
@@ -17,6 +20,7 @@ import app.tiviate.data.SyncProgress
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -129,6 +133,48 @@ class LibraryTest {
     }
 
     /** Sam: on the TV, the highlighted title shows what it's about beside the posters. */
+    /** Whether the focused element is inside the node tagged [tag]. */
+    private fun focusedIn(tag: String) =
+        rule.onAllNodes(isFocused() and hasAnyAncestor(hasTestTag(tag)), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
+
+    /** The tag of what has the focus (for failure messages). */
+    private fun focusedTag(): String = rule.onAllNodes(isFocused(), useUnmergedTree = true).fetchSemanticsNodes()
+        .firstNotNullOfOrNull { it.config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.TestTag) } ?: "nothing"
+
+    /** In a group's row: its posters, or its "Show all" below them (groups with few titles). */
+    private fun inRow(name: String) = focusedIn("library_row_$name") || focusedTag() == "library_all_$name"
+
+    /** Sam: Up from a lower row went to Watch now instead of the row above. */
+    @Test
+    fun upFromARowGoesToTheRowAbove() {
+        openLibrary()
+        // From the tabs, Down through the hero and the rows to the last group (Shorts).
+        repeat(12) { if (!focusedIn("library_row_Shorts")) { Remote.down(); rule.waitForIdle() } }
+        assertTrue("Down reached ${focusedTag()}", focusedIn("library_row_Shorts"))
+        Remote.up()
+        runCatching { rule.waitUntil(3_000) { inRow("Open Films") } }
+        assertTrue("Up from Shorts went to ${focusedTag()}", inRow("Open Films"))
+        // Through that row (its Show all, then its posters), then on to the row above it: never the hero.
+        repeat(3) { if (inRow("Open Films")) { Remote.up(); rule.waitForIdle() } }
+        runCatching { rule.waitUntil(3_000) { inRow("Films") } }
+        assertTrue("Up from Open Films went to ${focusedTag()}", inRow("Films"))
+    }
+
+    /** Sam: Left opens the groups, like in Live TV; OK on one opens it. */
+    @Test
+    fun leftFromARowOpensTheGroups() {
+        openLibrary()
+        repeat(10) { if (!focusedIn("library_row_Films")) { Remote.down(); rule.waitForIdle() } }
+        Remote.left()
+        rule.waitUntil(3_000) { rule.onAllNodesWithTagExists("library_drawer") }
+        rule.waitForIdle()
+        // It starts on Recently added; then the groups in the provider's order: Films, Open Films, Shorts.
+        Remote.down(2)
+        Remote.ok()
+        rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("library_all_screen") }
+        rule.waitUntil(5_000) { shows("library_item_0", "Big Buck Bunny") }
+    }
+
     @Test
     fun aHighlightedTitleShowsItsDescription() {
         openLibrary()

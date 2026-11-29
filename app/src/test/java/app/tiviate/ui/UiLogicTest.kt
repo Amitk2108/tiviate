@@ -5,11 +5,14 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.tiviate.data.db.ChannelEntity
 import app.tiviate.ui.components.KeyAction
 import app.tiviate.ui.components.LongPressDetector
+import app.tiviate.ui.components.OkPress
 import app.tiviate.ui.components.logoCandidates
 import app.tiviate.ui.components.logosToFetch
 import app.tiviate.ui.components.monogramInitials
 import app.tiviate.ui.player.optionOrder
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 
@@ -93,6 +96,40 @@ class UiLogicTest {
         assertEquals(KeyAction.Long, d.onKey(down(520, 2)))
         assertEquals(KeyAction.None, d.onKey(down(600, 3)))
         assertEquals(KeyAction.None, d.onKey(up(700)))
+    }
+
+    /** Reddit report (screenshot): the Option cards list showed "option_record" and "option_multiview", untranslated. */
+    @Test
+    fun everyOptionCardHasAName() {
+        val missing = app.tiviate.data.DEFAULT_OPTION_CARDS.filter { it !in app.tiviate.ui.organise.OPTION_CARD_TITLES }
+        assertEquals(emptyList<String>(), missing)
+    }
+
+    /** Reddit report: a held OK opened the channel menu, and letting go picked its first item. */
+    @Test
+    fun okReleaseCountsOnlyOnTheCardThatSawThePress() {
+        val held = OkPress(); val menuItem = OkPress(); var longs = 0
+        assertFalse(held.consume(down(0, 0)) { longs++ })
+        assertTrue(held.consume(down(500, 1)) { longs++ }) // the long press, once
+        assertTrue(held.consume(down(550, 2)) { longs++ })
+        assertEquals(1, longs)
+        // The menu took focus: the rest of the hold and the release land on its first item and are dropped.
+        assertTrue(menuItem.consume(down(600, 3), null))
+        assertTrue(menuItem.consume(up(700), null))
+        // Back on the held card later, a short press still clicks.
+        assertFalse(held.consume(down(2_000, 0)) { longs++ })
+        assertFalse(held.consume(up(2_100)) { longs++ })
+        assertFalse(held.swallowClick)
+        assertEquals(1, longs)
+    }
+
+    @Test
+    fun theReleaseThatEndsALongPressIsNotAClick() {
+        val card = OkPress()
+        card.consume(down(0, 0)) {}
+        card.consume(down(500, 1)) {}
+        assertFalse(card.consume(up(600)) {}) // reaches the TV Surface (ends its pressed look)…
+        assertTrue(card.swallowClick) // …but the click it reports is dropped
     }
 
     @Test

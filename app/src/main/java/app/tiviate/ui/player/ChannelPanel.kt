@@ -126,10 +126,15 @@ fun ChannelPanel(
     onOpenRail: () -> Unit,
     onCloseRail: () -> Unit,
     onBrowse: (Category) -> Unit = {},
+    /** Raised by one when the channel menu closes: the row highlighted last (the one held) gets the focus back. */
+    refocus: Int = 0,
 ) {
     val listState = rememberLazyListState(initialFirstVisibleItemIndex = (initialIndex - 3).coerceAtLeast(0))
     val rowFocus = remember { FocusRequester() }
     var focused by remember { mutableStateOf<ChannelEntity?>(current) }
+    // Each row's focus handle, to give the focus back to the row the channel menu was opened on.
+    val rowHandles = remember(category) { HashMap<Long, FocusRequester>() }
+    LaunchedEffect(refocus) { if (refocus > 0) focusSoon(focused?.let { rowHandles[it.id] } ?: rowFocus) }
     val now = rememberNow()
     val focusManager = LocalFocusManager.current
     // Autoplay: the channel you rest on starts playing after a short pause.
@@ -208,6 +213,7 @@ fun ChannelPanel(
                         now = now,
                         showNumber = showNumbers,
                         modifier = (if (isTarget) Modifier.focusRequester(rowFocus) else Modifier)
+                            .then(if (channel != null) Modifier.focusRequester(rowHandles.getOrPut(channel.id) { FocusRequester() }) else Modifier)
                             .onFocusChanged { if (it.isFocused && channel != null) focused = channel },
                         onClick = { channel?.let(onTune) },
                         onLongClick = { channel?.let(onRowMenu) },

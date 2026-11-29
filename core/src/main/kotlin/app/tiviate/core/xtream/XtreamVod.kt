@@ -2,6 +2,7 @@ package app.tiviate.core.xtream
 
 import com.squareup.moshi.JsonReader
 import okio.BufferedSource
+import okio.ByteString.Companion.encodeUtf8
 
 data class XtreamMovie(
     val streamId: Long,
@@ -130,7 +131,7 @@ object XtreamVodJson {
 
     /** `get_vod_info`: the film's details. */
     fun movieDetails(src: BufferedSource): XtreamDetails {
-        val r = JsonReader.of(src).apply { isLenient = true }
+        val r = xtreamReader(src)
         var details = XtreamDetails()
         if (r.peek() != JsonReader.Token.BEGIN_OBJECT) return details
         r.beginObject()
@@ -143,7 +144,7 @@ object XtreamVodJson {
 
     /** `get_series_info`: the series' details and every episode, in season and episode order. */
     fun seriesInfo(src: BufferedSource): XtreamSeriesInfo {
-        val r = JsonReader.of(src).apply { isLenient = true }
+        val r = xtreamReader(src)
         var details = XtreamDetails()
         val episodes = ArrayList<XtreamEpisode>()
         if (r.peek() != JsonReader.Token.BEGIN_OBJECT) return XtreamSeriesInfo(details, episodes)
@@ -247,21 +248,39 @@ object XtreamVodJson {
         else -> scalar(r)?.trim()?.ifEmpty { null }
     }
 
-    /** Walks a top-level array of objects; [read] reads one object's fields and says whether it counted. */
+    /**
+     * Walks a top-level list of objects — an array, or an object keyed by id (some panels) —;
+     * [read] reads one object's fields and says whether it counted.
+     */
+    private const val ACCOUNT_STATUS_INSTEAD = "the provider sent the account's status instead of the list. Is the subscription still active?"
+
     private fun eachObject(src: BufferedSource, read: (JsonReader) -> Boolean): Int {
-        val r = JsonReader.of(src).apply { isLenient = true }
-        if (r.peek() != JsonReader.Token.BEGIN_ARRAY) return 0
+        val r = xtreamReader(src)
         var count = 0
-        r.beginArray()
-        while (r.hasNext()) {
-            if (r.peek() != JsonReader.Token.BEGIN_OBJECT) { r.skipValue(); continue }
+        fun one() {
+            if (r.peek() != JsonReader.Token.BEGIN_OBJECT) { r.skipValue(); return }
             r.beginObject()
             if (read(r)) count++
             r.endObject()
         }
-        r.endArray()
+        when (r.peek()) {
+            JsonReader.Token.BEGIN_ARRAY -> { r.beginArray(); while (r.hasNext()) one(); r.endArray() }
+            JsonReader.Token.BEGIN_OBJECT -> {
+                r.beginObject()
+                while (r.hasNext()) {
+                    // An expired or refused account answers with its status: a failure, not an empty list (which
+                    // would delete every stored title).
+                    if (r.nextName() == "user_info") throw java.io.IOException(ACCOUNT_STATUS_INSTEAD)
+                    one()
+                }
+                r.endObject()
+            }
+            else -> return 0
+        }
         return count
     }
+
+
 
     private fun scalar(r: JsonReader): String? = when (r.peek()) {
         JsonReader.Token.STRING, JsonReader.Token.NUMBER -> r.nextString()
@@ -272,3 +291,12 @@ object XtreamVodJson {
 
     private fun String.toLongValue(): Long? = trim().toLongOrNull() ?: trim().toDoubleOrNull()?.toLong()
 }
+
+/** A lenient reader from the first `[` or `{`: older panels print PHP notices (or a byte-order mark) before the JSON. */
+internal fun xtreamReader(src: BufferedSource): JsonReader {
+    val start = src.indexOfElement(JSON_START)
+    if (start > 0) src.skip(start)
+    return JsonReader.of(src).apply { isLenient = true }
+}
+
+private val JSON_START = "[{".encodeUtf8()

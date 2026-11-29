@@ -2,6 +2,32 @@
 
 All notable changes to Tiviate. Versions follow `versionName` in `app/build.gradle.kts`.
 
+## 0.5.11 — 2026-11-29
+
+### Fixed
+- **Holding OK** on a channel opened its menu, and letting go picked the menu's first item (Add to favorites), so
+  the menu closed at once. The menu now stays open, and when it closes the channel you held is highlighted again.
+- **Player options**: after you used a card (Audio, Subtitles, Sleep timer…), the row of cards jumped when you came
+  back. It now stays where it was, on the same card.
+- **Switching playlists**: Settings → Playlists has **Use this playlist** on the other playlists. Before, tapping a
+  playlist did nothing and the only way was a chip at the very end of the groups.
+- **Movies & Series**:
+  - Series (and film descriptions) stayed empty with some providers: older panels send a notice before the data,
+    or the list as an object instead of an array. Both now load. Films and series also load separately (one failing
+    no longer stops the other), big lists get more time, and an empty tab says why, with **Try again**.
+  - **Up** on the home went to *Watch now* instead of the row above.
+- Settings → Option cards showed the **Record** and **Multi-view** cards as "option_record" and "option_multiview",
+  in every language.
+
+### Added
+- **App icon**: Settings → Appearance → App icon, eight to choose from (Classic, TV, Retro TV, Play, Satellite,
+  Mono, Blue, Dark). The new icon shows once you leave Tiviate.
+- **Movies & Series on the TV: Left opens the groups**, as in Live TV; OK opens one.
+
+### Changed
+- European Portuguese translation revised (thanks, Ricardo Simões, #13). New text is translated into all 40
+  languages.
+
 ## 0.5.10 — 2026-11-27
 
 ### Changed

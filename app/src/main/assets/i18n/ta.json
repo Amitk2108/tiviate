@@ -562,5 +562,16 @@
 "Watch now": "இப்போது பார்",
 "Wrong code. Check the code on the TV.": "தவறான குறியீடு. டிவியில் உள்ள குறியீட்டைச் சரிபார்க்கவும்.",
 "Today's free downloads are used up": "இன்றைய இலவசப் பதிவிறக்கங்கள் தீர்ந்துவிட்டன",
-"The subtitle couldn't be downloaded.": "வசனத்தைப் பதிவிறக்க முடியவில்லை."
+"The subtitle couldn't be downloaded.": "வசனத்தைப் பதிவிறக்க முடியவில்லை.",
+"App icon": "ஆப் ஐகான்",
+"The new icon appears after you leave Tiviate.": "Tiviate-இலிருந்து வெளியேறிய பிறகு புதிய ஐகான் தோன்றும்.",
+"The provider's list could not be loaded: %s": "வழங்குநரின் பட்டியலை ஏற்ற முடியவில்லை: %s",
+"This playlist has no films yet.": "இந்த பிளேலிஸ்ட்டில் இன்னும் திரைப்படங்கள் இல்லை.",
+"This playlist has no series yet.": "இந்த பிளேலிஸ்ட்டில் இன்னும் தொடர்கள் இல்லை.",
+"Use this playlist": "இந்த பிளேலிஸ்ட்டைப் பயன்படுத்து",
+"Classic": "கிளாசிக்",
+"TV": "டிவி",
+"Retro TV": "ரெட்ரோ டிவி",
+"Satellite": "செயற்கைக்கோள்",
+"Mono": "மோனோ"
 }

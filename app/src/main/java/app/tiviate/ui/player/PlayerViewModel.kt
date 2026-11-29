@@ -61,6 +61,8 @@ class PlayerViewModel(private val graph: AppGraph) : ViewModel() {
 
     /** The options card used last; the panel reopens with it focused. */
     var lastOptionTag: String = "option_playpause"
+    /** The options row's scroll when it last closed: (first visible card, offset). */
+    var optionsScroll: Pair<Int, Int>? = null
     private val repo = graph.channels
 
     private val _playlist = MutableStateFlow<PlaylistEntity?>(null)

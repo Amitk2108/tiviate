@@ -135,6 +135,13 @@ class PlaylistRepository(
         }
     }
 
+    /** Why a playlist's films or series last failed to load, by playlist. */
+    val libraryProblems: kotlinx.coroutines.flow.StateFlow<Map<Long, String>> =
+        librarySyncer?.problems ?: kotlinx.coroutines.flow.MutableStateFlow(emptyMap())
+
+    /** Loads Movies & Series again in the background (the empty tab's Try again). */
+    fun reloadLibrary(playlistId: Long) = syncLibraryLater(playlistId)
+
     private fun syncLibraryLater(playlistId: Long) {
         val syncer = librarySyncer ?: return
         scope?.launch { syncLock.withLock { runCatching { syncer.sync(playlistId) } } }

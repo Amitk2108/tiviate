@@ -13,6 +13,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToKey
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeLeft
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -84,6 +85,23 @@ class PhoneFeaturesTest {
         rule.waitUntil(10_000) { rule.onAllNodesWithTagExists("phone_channel_0") }
         rule.onNodeWithTag("phone_channel_0").performClick()
         rule.waitUntil(15_000) { graph.player.current.value?.name == "Aurora News" && graph.player.engine.state.value.isPlaying }
+    }
+
+    /** Reddit report (Android phone, two playlists, "tapping does nothing"): the other playlist's chip switches to it. */
+    @Test
+    fun theOtherPlaylistsChipSwitchesToIt() {
+        start(xtream = false)
+        val other = runBlocking {
+            graph.playlists.addM3uUrl("Second", fixtures.url("/flussonic.m3u"), null, null).also { id ->
+                graph.playlists.sync(id).first { it is SyncProgress.Done || it is SyncProgress.Failed }
+            }
+        }
+        val chip = hasText("Playlist: Second")
+        rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("phone_group_chips") }
+        repeat(6) { if (rule.onAllNodes(chip).fetchSemanticsNodes().isEmpty()) { rule.onNodeWithTag("phone_group_chips").performTouchInput { swipeLeft() }; rule.waitForIdle() } }
+        rule.onNode(chip).performClick()
+        rule.waitUntil(5_000) { runBlocking { graph.settings.settings.first().activePlaylistId } == other }
+        rule.waitUntil(15_000) { graph.player.current.value?.playlistId == other }
     }
 
     /** GitHub issue #5: the guide opens below the video, which keeps playing; a logo plays that channel there. */

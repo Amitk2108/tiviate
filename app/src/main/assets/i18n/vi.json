@@ -561,5 +561,16 @@
 "Watch now": "Xem ngay",
 "Wrong code. Check the code on the TV.": "Sai mã. Hãy kiểm tra mã trên TV.",
 "Today's free downloads are used up": "Đã hết lượt tải miễn phí hôm nay",
-"The subtitle couldn't be downloaded.": "Không tải được phụ đề."
+"The subtitle couldn't be downloaded.": "Không tải được phụ đề.",
+"App icon": "Biểu tượng ứng dụng",
+"The new icon appears after you leave Tiviate.": "Biểu tượng mới sẽ xuất hiện sau khi bạn thoát Tiviate.",
+"The provider's list could not be loaded: %s": "Không tải được danh sách của nhà cung cấp: %s",
+"This playlist has no films yet.": "Danh sách phát này chưa có phim lẻ nào.",
+"This playlist has no series yet.": "Danh sách phát này chưa có phim bộ nào.",
+"Use this playlist": "Dùng danh sách phát này",
+"Classic": "Cổ điển",
+"TV": "TV",
+"Retro TV": "TV retro",
+"Satellite": "Vệ tinh",
+"Mono": "Đơn sắc"
 }

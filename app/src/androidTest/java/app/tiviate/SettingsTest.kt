@@ -171,6 +171,45 @@ class SettingsTest {
         rule.waitUntil(10_000) { runBlocking { graph.db.epg().observeSources().first().all { it.lastSyncAt != null } } }
     }
 
+    /** Reddit wish: a choice of app icons (TV and player styles); the launcher changes once Tiviate leaves the screen. */
+    @Test
+    fun anAppIconCanBePicked() {
+        launchWith(xtream = false)
+        rule.onNodeWithTag("section_appearance").activate()
+        rule.waitUntil(3_000) { rule.onAllNodesWithTagExists("app_icon_retro") }
+        rule.onNodeWithTag("app_icon_retro").activate()
+        rule.waitUntil(3_000) { rule.textExists("The new icon appears after you leave Tiviate.") }
+        val context = ApplicationProvider.getApplicationContext<TiviateApp>()
+        assertEquals("retro", AppIcons.pending(context)?.key)
+        try {
+            AppIcons.applyPending(context)
+            assertEquals("retro", AppIcons.current(context).key)
+        } finally {
+            AppIcons.choose(context, AppIcons.all.first())
+            AppIcons.applyPending(context)
+        }
+        assertEquals("classic", AppIcons.current(context).key)
+    }
+
+    /** Reddit report: with two playlists there was no way to switch in Settings (tapping a playlist did nothing). */
+    @Test
+    fun anotherPlaylistCanBeMadeActiveFromSettings() {
+        launchWith(xtream = false)
+        // Added once Settings is open (a second playlist adds an entry to the categories the setup walks through).
+        val other = runBlocking {
+            graph.playlists.addM3uUrl("Second", fixtures.url("/flussonic.m3u"), null, null).also { id ->
+                graph.playlists.sync(id).first { it is SyncProgress.Done || it is SyncProgress.Failed }
+            }
+        }
+        rule.onNodeWithTag("section_playlists").activate()
+        rule.waitUntil(3_000) { rule.onAllNodesWithTagExists("playlist_use_0") || rule.onAllNodesWithTagExists("playlist_use_1") }
+        val use = if (rule.onAllNodesWithTagExists("playlist_use_0")) "playlist_use_0" else "playlist_use_1"
+        rule.onNodeWithTag(use).activate()
+        rule.waitUntil(5_000) { runBlocking { graph.settings.settings.first().activePlaylistId } == other }
+        rule.waitUntil(5_000) { !rule.onAllNodesWithTagExists("settings_screen") }
+        rule.waitUntil(10_000) { graph.player.current.value?.playlistId == other }
+    }
+
     @Test
     fun deletePlaylistReturnsToWelcomeWhenNoneLeft() {
         launchWith(xtream = false)

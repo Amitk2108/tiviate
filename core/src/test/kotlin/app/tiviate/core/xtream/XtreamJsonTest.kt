@@ -12,6 +12,12 @@ class XtreamJsonTest {
     private fun src(json: String) = Buffer().writeUtf8(json)
 
     @Test
+    fun categoriesAfterAPhpNotice() {
+        val list = XtreamJson.categories(src("<br />\n<b>Notice</b>: Undefined index<br />\n" + """[{"category_id":"3","category_name":"Drama"}]"""))
+        assertEquals(listOf("3" to "Drama"), list.map { it.id to it.name })
+    }
+
+    @Test
     fun accountParsesUserInfo() {
         val a = XtreamJson.account(
             src(

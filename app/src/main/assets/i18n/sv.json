@@ -556,5 +556,16 @@
 "Watch now": "Titta nu",
 "Wrong code. Check the code on the TV.": "Fel kod. Kontrollera koden på TV:n.",
 "Today's free downloads are used up": "Dagens gratisnedladdningar är slut",
-"The subtitle couldn't be downloaded.": "Undertexten kunde inte laddas ned."
+"The subtitle couldn't be downloaded.": "Undertexten kunde inte laddas ned.",
+"App icon": "Appikon",
+"The new icon appears after you leave Tiviate.": "Den nya ikonen visas när du lämnar Tiviate.",
+"The provider's list could not be loaded: %s": "Leverantörens lista kunde inte läsas in: %s",
+"This playlist has no films yet.": "Den här spellistan har inga filmer ännu.",
+"This playlist has no series yet.": "Den här spellistan har inga serier ännu.",
+"Use this playlist": "Använd den här spellistan",
+"Classic": "Klassisk",
+"TV": "TV",
+"Retro TV": "Retro-TV",
+"Satellite": "Satellit",
+"Mono": "Mono"
 }

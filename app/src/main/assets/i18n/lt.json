@@ -561,5 +561,16 @@
 "Watch now": "Žiūrėti dabar",
 "Wrong code. Check the code on the TV.": "Neteisingas kodas. Patikrinkite kodą televizoriuje.",
 "Today's free downloads are used up": "Šiandienos nemokami atsisiuntimai išnaudoti",
-"The subtitle couldn't be downloaded.": "Nepavyko atsisiųsti subtitrų."
+"The subtitle couldn't be downloaded.": "Nepavyko atsisiųsti subtitrų.",
+"App icon": "Programos piktograma",
+"The new icon appears after you leave Tiviate.": "Nauja piktograma atsiras, kai išeisite iš Tiviate.",
+"The provider's list could not be loaded: %s": "Nepavyko įkelti tiekėjo sąrašo: %s",
+"This playlist has no films yet.": "Šiame grojaraštyje dar nėra filmų.",
+"This playlist has no series yet.": "Šiame grojaraštyje dar nėra serialų.",
+"Use this playlist": "Naudoti šį grojaraštį",
+"Classic": "Klasikinė",
+"TV": "TV",
+"Retro TV": "Retro TV",
+"Satellite": "Palydovas",
+"Mono": "Vienspalvė"
 }

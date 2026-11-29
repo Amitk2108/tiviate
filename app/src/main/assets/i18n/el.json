@@ -562,5 +562,16 @@
 "Watch now": "Δείτε τώρα",
 "Wrong code. Check the code on the TV.": "Λάθος κωδικός. Ελέγξτε τον κωδικό στην τηλεόραση.",
 "Today's free downloads are used up": "Οι δωρεάν λήψεις της ημέρας εξαντλήθηκαν",
-"The subtitle couldn't be downloaded.": "Δεν ήταν δυνατή η λήψη του υποτίτλου."
+"The subtitle couldn't be downloaded.": "Δεν ήταν δυνατή η λήψη του υποτίτλου.",
+"App icon": "Εικονίδιο εφαρμογής",
+"The new icon appears after you leave Tiviate.": "Το νέο εικονίδιο εμφανίζεται αφού βγείτε από το Tiviate.",
+"The provider's list could not be loaded: %s": "Δεν ήταν δυνατή η φόρτωση της λίστας του παρόχου: %s",
+"This playlist has no films yet.": "Αυτή η λίστα αναπαραγωγής δεν έχει ακόμη ταινίες.",
+"This playlist has no series yet.": "Αυτή η λίστα αναπαραγωγής δεν έχει ακόμη σειρές.",
+"Use this playlist": "Χρήση αυτής της λίστας αναπαραγωγής",
+"Classic": "Κλασικό",
+"TV": "Τηλεόραση",
+"Retro TV": "Ρετρό τηλεόραση",
+"Satellite": "Δορυφόρος",
+"Mono": "Μονόχρωμο"
 }

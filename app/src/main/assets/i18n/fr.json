@@ -554,5 +554,16 @@
 "Watch now": "Regarder maintenant",
 "Wrong code. Check the code on the TV.": "Code incorrect. Vérifiez le code sur le téléviseur.",
 "Today's free downloads are used up": "Les téléchargements gratuits du jour sont épuisés",
-"The subtitle couldn't be downloaded.": "Le sous-titre n'a pas pu être téléchargé."
+"The subtitle couldn't be downloaded.": "Le sous-titre n'a pas pu être téléchargé.",
+"App icon": "Icône de l'app",
+"The new icon appears after you leave Tiviate.": "La nouvelle icône apparaît une fois que vous quittez Tiviate.",
+"The provider's list could not be loaded: %s": "La liste du fournisseur n'a pas pu être chargée : %s",
+"This playlist has no films yet.": "Cette playlist n'a pas encore de films.",
+"This playlist has no series yet.": "Cette playlist n'a pas encore de séries.",
+"Use this playlist": "Utiliser cette playlist",
+"Classic": "Classique",
+"TV": "TV",
+"Retro TV": "TV rétro",
+"Satellite": "Satellite",
+"Mono": "Mono"
 }

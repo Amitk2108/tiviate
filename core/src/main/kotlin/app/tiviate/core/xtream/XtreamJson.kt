@@ -10,7 +10,7 @@ import okio.BufferedSource
 object XtreamJson {
 
     fun account(src: BufferedSource): XtreamAccount {
-        val r = JsonReader.of(src).apply { isLenient = true }
+        val r = xtreamReader(src)
         var account = XtreamAccount(null, null, null, null, authorized = false, allowedFormats = emptyList())
         if (r.peek() != JsonReader.Token.BEGIN_OBJECT) return account
         r.beginObject()
@@ -58,7 +58,7 @@ object XtreamJson {
     }
 
     fun categories(src: BufferedSource): List<XtreamCategory> {
-        val r = JsonReader.of(src).apply { isLenient = true }
+        val r = xtreamReader(src)
         val out = ArrayList<XtreamCategory>()
         if (r.peek() != JsonReader.Token.BEGIN_ARRAY) return out
         r.beginArray()
@@ -83,7 +83,7 @@ object XtreamJson {
 
     /** Emits each valid live stream; returns how many were emitted. Malformed items are skipped. */
     fun liveStreams(src: BufferedSource, onStream: (XtreamLiveStream) -> Unit): Int {
-        val r = JsonReader.of(src).apply { isLenient = true }
+        val r = xtreamReader(src)
         if (r.peek() != JsonReader.Token.BEGIN_ARRAY) return 0
         var count = 0
         r.beginArray()

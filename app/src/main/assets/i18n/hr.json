@@ -560,5 +560,16 @@
 "Watch now": "Gledaj sada",
 "Wrong code. Check the code on the TV.": "Pogrešan kôd. Provjerite kôd na TV-u.",
 "Today's free downloads are used up": "Današnja besplatna preuzimanja su potrošena",
-"The subtitle couldn't be downloaded.": "Titl se nije mogao preuzeti."
+"The subtitle couldn't be downloaded.": "Titl se nije mogao preuzeti.",
+"App icon": "Ikona aplikacije",
+"The new icon appears after you leave Tiviate.": "Nova ikona pojavit će se kad izađete iz Tiviatea.",
+"The provider's list could not be loaded: %s": "Popis davatelja usluge nije se mogao učitati: %s",
+"This playlist has no films yet.": "Ova playlista još nema filmova.",
+"This playlist has no series yet.": "Ova playlista još nema serija.",
+"Use this playlist": "Koristi ovu playlistu",
+"Classic": "Klasična",
+"TV": "TV",
+"Retro TV": "Retro TV",
+"Satellite": "Satelit",
+"Mono": "Mono"
 }

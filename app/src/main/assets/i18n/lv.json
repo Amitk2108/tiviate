@@ -559,5 +559,16 @@
 "Watch now": "Skatīties tūlīt",
 "Wrong code. Check the code on the TV.": "Nepareizs kods. Pārbaudiet kodu televizorā.",
 "Today's free downloads are used up": "Šodienas bezmaksas lejupielādes ir izlietotas",
-"The subtitle couldn't be downloaded.": "Subtitrus neizdevās lejupielādēt."
+"The subtitle couldn't be downloaded.": "Subtitrus neizdevās lejupielādēt.",
+"App icon": "Lietotnes ikona",
+"The new icon appears after you leave Tiviate.": "Jaunā ikona parādīsies, kad iziesiet no Tiviate.",
+"The provider's list could not be loaded: %s": "Neizdevās ielādēt pakalpojumu sniedzēja sarakstu: %s",
+"This playlist has no films yet.": "Šajā atskaņošanas sarakstā vēl nav filmu.",
+"This playlist has no series yet.": "Šajā atskaņošanas sarakstā vēl nav seriālu.",
+"Use this playlist": "Izmantot šo atskaņošanas sarakstu",
+"Classic": "Klasiskā",
+"TV": "TV",
+"Retro TV": "Retro TV",
+"Satellite": "Satelīts",
+"Mono": "Vienkrāsas"
 }

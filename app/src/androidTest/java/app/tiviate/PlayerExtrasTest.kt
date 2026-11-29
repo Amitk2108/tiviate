@@ -15,6 +15,7 @@ import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -96,6 +97,31 @@ class PlayerExtrasTest {
             runBlocking { graph.channels.list(playlistId, Category.All).none { it.name == "Aurora News" } }
         }
         assertEquals("hiding keeps the channel playing", "Aurora News", current())
+    }
+
+    /** Reddit report: a real remote's held OK opened the menu, and letting go picked its first item (Add to favourites). */
+    @Test
+    fun holdingOkOnAListRowKeepsTheMenuOpenAndChangesNothing() {
+        launch()
+        Remote.ok()
+        rule.waitUntil(3_000) { rule.onAllNodesWithTagExists("options_panel") }
+        rule.waitForIdle()
+        repeat(20) { if (runCatching { rule.onNodeWithTag("option_channels").assertIsFocused() }.isFailure) { Remote.left(); rule.waitForIdle() } }
+        Remote.ok()
+        rule.waitUntil(3_000) { rule.onAllNodesWithTagExists("channel_panel") }
+        rule.waitForIdle()
+        Remote.hold(KeyEvent.KEYCODE_DPAD_CENTER, 1_200)
+        rule.waitUntil(3_000) { rule.onAllNodesWithTagExists("channel_sheet") }
+        Thread.sleep(800)
+        rule.waitForIdle()
+        assertTrue("the menu stays open after OK is let go", rule.onAllNodesWithTagExists("channel_sheet"))
+        assertTrue("letting go adds no favourite", runBlocking { graph.channels.favoriteKeys(playlistId).first() }.isEmpty())
+        // The row that was held still answers a short OK afterwards.
+        Remote.back()
+        rule.waitUntil(3_000) { !rule.onAllNodesWithTagExists("channel_sheet") }
+        rule.waitForIdle()
+        Remote.ok()
+        rule.waitUntil(3_000) { !rule.onAllNodesWithTagExists("channel_panel") }
     }
 
     @Test

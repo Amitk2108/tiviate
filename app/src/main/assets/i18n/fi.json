@@ -560,5 +560,16 @@
 "Watch now": "Katso nyt",
 "Wrong code. Check the code on the TV.": "Väärä koodi. Tarkista TV:ssä näkyvä koodi.",
 "Today's free downloads are used up": "Tämän päivän ilmaiset lataukset on käytetty",
-"The subtitle couldn't be downloaded.": "Tekstitystä ei voitu ladata."
+"The subtitle couldn't be downloaded.": "Tekstitystä ei voitu ladata.",
+"App icon": "Sovelluksen kuvake",
+"The new icon appears after you leave Tiviate.": "Uusi kuvake näkyy, kun poistut Tiviatesta.",
+"The provider's list could not be loaded: %s": "Palveluntarjoajan luetteloa ei voitu ladata: %s",
+"This playlist has no films yet.": "Tässä soittolistassa ei ole vielä elokuvia.",
+"This playlist has no series yet.": "Tässä soittolistassa ei ole vielä sarjoja.",
+"Use this playlist": "Käytä tätä soittolistaa",
+"Classic": "Klassinen",
+"TV": "TV",
+"Retro TV": "Retro-TV",
+"Satellite": "Satelliitti",
+"Mono": "Mono"
 }

@@ -560,5 +560,16 @@
 "Watch now": "Sledovať teraz",
 "Wrong code. Check the code on the TV.": "Nesprávny kód. Skontrolujte kód na televízore.",
 "Today's free downloads are used up": "Dnešné bezplatné stiahnutia sú vyčerpané",
-"The subtitle couldn't be downloaded.": "Titulky sa nepodarilo stiahnuť."
+"The subtitle couldn't be downloaded.": "Titulky sa nepodarilo stiahnuť.",
+"App icon": "Ikona aplikácie",
+"The new icon appears after you leave Tiviate.": "Nová ikona sa zobrazí, keď Tiviate opustíte.",
+"The provider's list could not be loaded: %s": "Zoznam poskytovateľa sa nepodarilo načítať: %s",
+"This playlist has no films yet.": "Tento playlist zatiaľ nemá žiadne filmy.",
+"This playlist has no series yet.": "Tento playlist zatiaľ nemá žiadne seriály.",
+"Use this playlist": "Použiť tento playlist",
+"Classic": "Klasická",
+"TV": "TV",
+"Retro TV": "Retro TV",
+"Satellite": "Satelit",
+"Mono": "Mono"
 }

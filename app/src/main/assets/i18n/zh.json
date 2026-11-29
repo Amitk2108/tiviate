@@ -562,5 +562,16 @@
 "Watch now": "立即观看",
 "Wrong code. Check the code on the TV.": "验证码错误。请检查电视上的验证码。",
 "Today's free downloads are used up": "今日免费下载次数已用完",
-"The subtitle couldn't be downloaded.": "无法下载字幕。"
+"The subtitle couldn't be downloaded.": "无法下载字幕。",
+"App icon": "应用图标",
+"The new icon appears after you leave Tiviate.": "离开 Tiviate 后会显示新图标。",
+"The provider's list could not be loaded: %s": "无法加载服务商的列表：%s",
+"This playlist has no films yet.": "此播放列表还没有电影。",
+"This playlist has no series yet.": "此播放列表还没有剧集。",
+"Use this playlist": "使用此播放列表",
+"Classic": "经典",
+"TV": "电视",
+"Retro TV": "复古电视",
+"Satellite": "卫星",
+"Mono": "黑白"
 }

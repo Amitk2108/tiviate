@@ -562,5 +562,16 @@
 "Watch now": "צפייה עכשיו",
 "Wrong code. Check the code on the TV.": "קוד שגוי. יש לבדוק את הקוד בטלוויזיה.",
 "Today's free downloads are used up": "ההורדות החינמיות להיום נוצלו",
-"The subtitle couldn't be downloaded.": "לא ניתן היה להוריד את הכתוביות."
+"The subtitle couldn't be downloaded.": "לא ניתן היה להוריד את הכתוביות.",
+"App icon": "סמל האפליקציה",
+"The new icon appears after you leave Tiviate.": "הסמל החדש יופיע אחרי היציאה מ-Tiviate.",
+"The provider's list could not be loaded: %s": "לא ניתן היה לטעון את הרשימה של הספק: %s",
+"This playlist has no films yet.": "ברשימת השמעה זו עדיין אין סרטים.",
+"This playlist has no series yet.": "ברשימת השמעה זו עדיין אין סדרות.",
+"Use this playlist": "שימוש ברשימת השמעה זו",
+"Classic": "קלאסי",
+"TV": "טלוויזיה",
+"Retro TV": "טלוויזיה רטרו",
+"Satellite": "לוויין",
+"Mono": "מונו"
 }

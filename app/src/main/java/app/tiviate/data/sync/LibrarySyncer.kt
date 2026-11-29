@@ -10,7 +10,12 @@ import app.tiviate.data.db.PlaylistEntity
 import app.tiviate.data.db.PlaylistType
 import app.tiviate.data.db.SeriesEntity
 import app.tiviate.data.db.TiviateDatabase
+import java.util.concurrent.TimeUnit
+import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 
@@ -23,13 +28,33 @@ class LibrarySyncer(
     private val http: OkHttpClient,
     private val clock: () -> Long = System::currentTimeMillis,
 ) {
-    /** Returns how many films and series were loaded (0 for M3U playlists). */
+    private val _problems = MutableStateFlow<Map<Long, String>>(emptyMap())
+    /** Why the last load of a playlist's films or series failed (shown on an empty Movies & Series tab). */
+    val problems: StateFlow<Map<Long, String>> = _problems
+
+    /** Big panels take a while to start sending these lists: more patience than for the live channels. */
+    private val slow = http.newBuilder().readTimeout(90, TimeUnit.SECONDS).build()
+
+    /**
+     * Returns how many films and series were loaded (0 for M3U playlists). Films and series load on their own:
+     * one failing keeps that list as it was and still loads the other; it then throws the first failure.
+     */
     suspend fun sync(playlistId: Long): Int = withContext(Dispatchers.IO) {
         val p = db.playlists().get(playlistId) ?: return@withContext 0
         if (p.type != PlaylistType.XTREAM) return@withContext 0
         val creds = credentials(p)
         val stamp = clock()
+        val movies = runCatching { syncMovies(p, creds, stamp) }
+        val series = runCatching { syncSeries(p, creds, stamp) }
+        val failure = movies.exceptionOrNull() ?: series.exceptionOrNull()
+        _problems.update { if (failure == null) it - p.id else it + (p.id to (failure.message ?: failure.javaClass.simpleName)) }
+        if (failure is CancellationException) throw failure
+        failure?.let { throw it }
+        movies.getOrThrow() + series.getOrThrow()
+    }
 
+    private fun syncMovies(p: PlaylistEntity, creds: XtreamCredentials, stamp: Long): Int {
+        val http = slow
         val movieCats = rank(http.getOrThrow(XtreamUrls.api(creds, "get_vod_categories"), p.userAgent, "Movie groups").use { XtreamJson.categories(it.body.source()) })
         val movies = ArrayList<MovieEntity>(BATCH)
         var position = 0
@@ -41,10 +66,16 @@ class LibrarySyncer(
             }
         }
         if (movies.isNotEmpty()) db.vod().upsertMoviesBlocking(movies)
+        // Only after the list arrived in full: what the provider dropped goes.
+        db.vod().deleteStaleMoviesBlocking(p.id, stamp)
+        return movieCount
+    }
 
+    private fun syncSeries(p: PlaylistEntity, creds: XtreamCredentials, stamp: Long): Int {
+        val http = slow
         val seriesCats = rank(http.getOrThrow(XtreamUrls.api(creds, "get_series_categories"), p.userAgent, "Series groups").use { XtreamJson.categories(it.body.source()) })
         val series = ArrayList<SeriesEntity>(BATCH)
-        position = 0
+        var position = 0
         val seriesCount = http.getOrThrow(XtreamUrls.api(creds, "get_series"), p.userAgent, "Series").use { response ->
             XtreamVodJson.series(response.body.source()) { s ->
                 val (category, rank) = seriesCats[s.categoryId] ?: (null to seriesCats.size)
@@ -56,10 +87,8 @@ class LibrarySyncer(
             }
         }
         if (series.isNotEmpty()) db.vod().upsertSeriesBlocking(series)
-
-        // Only after both lists arrived in full: what the provider dropped goes.
-        db.vod().replaceLibraryBlocking(p.id, stamp)
-        movieCount + seriesCount
+        db.vod().deleteStaleSeriesBlocking(p.id, stamp)
+        return seriesCount
     }
 
     /** Category id → (name, position in the provider's order). */

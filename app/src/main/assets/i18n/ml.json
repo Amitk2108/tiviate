@@ -562,5 +562,16 @@
 "Watch now": "ഇപ്പോൾ കാണുക",
 "Wrong code. Check the code on the TV.": "തെറ്റായ കോഡ്. ടിവിയിലെ കോഡ് പരിശോധിക്കുക.",
 "Today's free downloads are used up": "ഇന്നത്തെ സൗജന്യ ഡൗൺലോഡുകൾ തീർന്നു",
-"The subtitle couldn't be downloaded.": "സബ്ടൈറ്റിൽ ഡൗൺലോഡ് ചെയ്യാനായില്ല."
+"The subtitle couldn't be downloaded.": "സബ്ടൈറ്റിൽ ഡൗൺലോഡ് ചെയ്യാനായില്ല.",
+"App icon": "ആപ്പ് ഐക്കൺ",
+"The new icon appears after you leave Tiviate.": "Tiviate-ൽ നിന്ന് പുറത്തുകടന്ന ശേഷം പുതിയ ഐക്കൺ ദൃശ്യമാകും.",
+"The provider's list could not be loaded: %s": "ദാതാവിന്റെ ലിസ്റ്റ് ലോഡ് ചെയ്യാനായില്ല: %s",
+"This playlist has no films yet.": "ഈ പ്ലേലിസ്റ്റിൽ ഇതുവരെ സിനിമകളൊന്നുമില്ല.",
+"This playlist has no series yet.": "ഈ പ്ലേലിസ്റ്റിൽ ഇതുവരെ സീരീസുകളൊന്നുമില്ല.",
+"Use this playlist": "ഈ പ്ലേലിസ്റ്റ് ഉപയോഗിക്കുക",
+"Classic": "ക്ലാസിക്",
+"TV": "ടിവി",
+"Retro TV": "റെട്രോ ടിവി",
+"Satellite": "ഉപഗ്രഹം",
+"Mono": "മോണോ"
 }

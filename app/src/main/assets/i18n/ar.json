@@ -562,5 +562,16 @@
 "Watch now": "شاهد الآن",
 "Wrong code. Check the code on the TV.": "رمز خاطئ. تحقق من الرمز على التلفزيون.",
 "Today's free downloads are used up": "تم استنفاد التنزيلات المجانية لليوم",
-"The subtitle couldn't be downloaded.": "تعذّر تنزيل الترجمة."
+"The subtitle couldn't be downloaded.": "تعذّر تنزيل الترجمة.",
+"App icon": "أيقونة التطبيق",
+"The new icon appears after you leave Tiviate.": "تظهر الأيقونة الجديدة بعد مغادرة Tiviate.",
+"The provider's list could not be loaded: %s": "تعذّر تحميل قائمة المزوّد: %s",
+"This playlist has no films yet.": "لا توجد أفلام في قائمة التشغيل هذه بعد.",
+"This playlist has no series yet.": "لا توجد مسلسلات في قائمة التشغيل هذه بعد.",
+"Use this playlist": "استخدام قائمة التشغيل هذه",
+"Classic": "كلاسيكي",
+"TV": "تلفاز",
+"Retro TV": "تلفاز قديم",
+"Satellite": "قمر صناعي",
+"Mono": "أحادي اللون"
 }

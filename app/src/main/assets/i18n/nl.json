@@ -553,5 +553,16 @@
 "Watch now": "Nu kijken",
 "Wrong code. Check the code on the TV.": "Onjuiste code. Controleer de code op de tv.",
 "Today's free downloads are used up": "De gratis downloads van vandaag zijn op",
-"The subtitle couldn't be downloaded.": "De ondertitel kon niet worden gedownload."
+"The subtitle couldn't be downloaded.": "De ondertitel kon niet worden gedownload.",
+"App icon": "App-pictogram",
+"The new icon appears after you leave Tiviate.": "Het nieuwe pictogram verschijnt zodra je Tiviate verlaat.",
+"The provider's list could not be loaded: %s": "De lijst van de provider kon niet worden geladen: %s",
+"This playlist has no films yet.": "Deze afspeellijst heeft nog geen films.",
+"This playlist has no series yet.": "Deze afspeellijst heeft nog geen series.",
+"Use this playlist": "Deze afspeellijst gebruiken",
+"Classic": "Klassiek",
+"TV": "Tv",
+"Retro TV": "Retro-tv",
+"Satellite": "Satelliet",
+"Mono": "Mono"
 }

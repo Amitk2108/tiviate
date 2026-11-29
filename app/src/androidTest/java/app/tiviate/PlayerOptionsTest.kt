@@ -16,6 +16,7 @@ import app.tiviate.data.SyncProgress
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
+import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -108,6 +109,25 @@ class PlayerOptionsTest {
         rule.waitUntil(3_000) { rule.onAllNodesWithTagExists("zoom_dialog") }
         rule.onNodeWithTag("choice_120%").activate()
         rule.waitUntil(3_000) { settings().zoomPercent == 120 }
+    }
+
+    /** Reddit report: after a picker closed, the cards row jumped (the card used moved to third place). */
+    @Test
+    fun theCardsRowStaysPutAfterAPickerCloses() {
+        Remote.down()
+        rule.waitUntil(3_000) { rule.onAllNodesWithTagExists("options_panel") }
+        rule.waitForIdle()
+        repeat(16) { if (runCatching { rule.onNodeWithTag("option_sleep").assertIsFocused() }.isFailure) { Remote.right(); rule.waitForIdle() } }
+        rule.onNodeWithTag("option_sleep").assertIsFocused()
+        val before = rule.onNodeWithTag("option_sleep").fetchSemanticsNode().boundsInRoot.left
+        Remote.ok()
+        rule.waitUntil(3_000) { rule.onAllNodesWithTagExists("sleep_dialog") }
+        rule.waitForIdle()
+        Remote.back()
+        rule.waitUntil(3_000) { rule.onAllNodesWithTagExists("options_panel") }
+        rule.waitForIdle()
+        rule.onNodeWithTag("option_sleep").assertIsFocused()
+        assertEquals(before, rule.onNodeWithTag("option_sleep").fetchSemanticsNode().boundsInRoot.left, 2f)
     }
 
     @Test

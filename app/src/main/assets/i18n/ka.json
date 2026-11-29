@@ -562,5 +562,16 @@
 "Watch now": "ახლა ყურება",
 "Wrong code. Check the code on the TV.": "არასწორი კოდი. შეამოწმეთ კოდი ტელევიზორზე.",
 "Today's free downloads are used up": "დღევანდელი უფასო ჩამოტვირთვები ამოიწურა",
-"The subtitle couldn't be downloaded.": "სუბტიტრის ჩამოტვირთვა ვერ მოხერხდა."
+"The subtitle couldn't be downloaded.": "სუბტიტრის ჩამოტვირთვა ვერ მოხერხდა.",
+"App icon": "აპის ხატულა",
+"The new icon appears after you leave Tiviate.": "ახალი ხატულა გამოჩნდება Tiviate-დან გასვლის შემდეგ.",
+"The provider's list could not be loaded: %s": "პროვაიდერის სიის ჩატვირთვა ვერ მოხერხდა: %s",
+"This playlist has no films yet.": "ამ პლეილისტში ჯერ ფილმები არ არის.",
+"This playlist has no series yet.": "ამ პლეილისტში ჯერ სერიალები არ არის.",
+"Use this playlist": "ამ პლეილისტის გამოყენება",
+"Classic": "კლასიკური",
+"TV": "ტელევიზორი",
+"Retro TV": "რეტრო ტელევიზორი",
+"Satellite": "თანამგზავრი",
+"Mono": "მონოქრომული"
 }

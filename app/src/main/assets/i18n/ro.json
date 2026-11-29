@@ -555,5 +555,16 @@
 "Watch now": "Vizionați acum",
 "Wrong code. Check the code on the TV.": "Cod greșit. Verificați codul de pe televizor.",
 "Today's free downloads are used up": "Descărcările gratuite de azi s-au epuizat",
-"The subtitle couldn't be downloaded.": "Subtitrarea nu a putut fi descărcată."
+"The subtitle couldn't be downloaded.": "Subtitrarea nu a putut fi descărcată.",
+"App icon": "Pictograma aplicației",
+"The new icon appears after you leave Tiviate.": "Noua pictogramă apare după ce ieși din Tiviate.",
+"The provider's list could not be loaded: %s": "Lista furnizorului nu a putut fi încărcată: %s",
+"This playlist has no films yet.": "Această listă de redare nu are încă filme.",
+"This playlist has no series yet.": "Această listă de redare nu are încă seriale.",
+"Use this playlist": "Folosește această listă de redare",
+"Classic": "Clasică",
+"TV": "TV",
+"Retro TV": "TV retro",
+"Satellite": "Satelit",
+"Mono": "Mono"
 }

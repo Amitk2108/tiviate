@@ -562,5 +562,16 @@
 "Watch now": "Смотреть сейчас",
 "Wrong code. Check the code on the TV.": "Неверный код. Проверьте код на телевизоре.",
 "Today's free downloads are used up": "Бесплатные скачивания на сегодня закончились",
-"The subtitle couldn't be downloaded.": "Не удалось скачать субтитры."
+"The subtitle couldn't be downloaded.": "Не удалось скачать субтитры.",
+"App icon": "Значок приложения",
+"The new icon appears after you leave Tiviate.": "Новый значок появится после выхода из Tiviate.",
+"The provider's list could not be loaded: %s": "Не удалось загрузить список провайдера: %s",
+"This playlist has no films yet.": "В этом плейлисте пока нет фильмов.",
+"This playlist has no series yet.": "В этом плейлисте пока нет сериалов.",
+"Use this playlist": "Использовать этот плейлист",
+"Classic": "Классический",
+"TV": "ТВ",
+"Retro TV": "Ретро-ТВ",
+"Satellite": "Спутник",
+"Mono": "Монохромный"
 }

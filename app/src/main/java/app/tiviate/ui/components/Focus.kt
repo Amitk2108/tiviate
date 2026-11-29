@@ -16,6 +16,8 @@ import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.remember
+import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -42,10 +44,13 @@ fun FocusSurface(
     val click by rememberUpdatedState(onClick)
     val longClick by rememberUpdatedState(onLongClick)
     val haptics = LocalHapticFeedback.current
+    val ok = remember { OkPress() }
     Surface(
-        onClick = onClick,
+        onClick = { if (ok.swallowClick) ok.swallowClick = false else click() },
+        // The remote's long press is handled by [OkPress], which never lets the TV Surface see a held OK; passing it
+        // here keeps the long-click action for TalkBack and Switch Access.
         onLongClick = onLongClick,
-        modifier = modifier.pointerInput(Unit) {
+        modifier = modifier.onPreviewKeyEvent { ok.consume(it.nativeKeyEvent, longClick) }.pointerInput(Unit) {
             detectTapGestures(
                 onTap = { haptics.performHapticFeedback(HapticFeedbackType.VirtualKey); click() },
                 onLongPress = {
@@ -70,4 +75,33 @@ fun FocusSurface(
         glow = ClickableSurfaceDefaults.glow(glow = Glow.None, focusedGlow = Glow.None, pressedGlow = Glow.None),
         content = content,
     )
+}
+
+/**
+ * One card's view of the remote's OK key. A release only counts on the card that saw the press: a held OK that
+ * opened a menu used to "click" the menu's first item (Add to favourites) when it was let go, because the TV
+ * Surface clicks on any release. The long press is detected here too: the TV Surface's own long-press flag stayed
+ * set when the release went to the menu, and the card's next short press was then lost.
+ */
+internal class OkPress {
+    private var down = false
+    private var longFired = false
+    /** The release that ends a long press: the TV Surface reports it as a click, which is dropped. */
+    var swallowClick = false
+
+    /** True when [e] must not reach the TV Surface. */
+    fun consume(e: android.view.KeyEvent, onLong: (() -> Unit)?): Boolean {
+        if (e.keyCode != android.view.KeyEvent.KEYCODE_DPAD_CENTER && e.keyCode != android.view.KeyEvent.KEYCODE_ENTER &&
+            e.keyCode != android.view.KeyEvent.KEYCODE_NUMPAD_ENTER) return false
+        return when (e.action) {
+            android.view.KeyEvent.ACTION_DOWN -> when {
+                e.repeatCount == 0 -> { down = true; longFired = false; swallowClick = false; false }
+                !down -> true // a hold that began on another card
+                onLong != null && !longFired -> { longFired = true; onLong(); true }
+                else -> true
+            }
+            android.view.KeyEvent.ACTION_UP -> if (!down) true else { down = false; swallowClick = longFired; false }
+            else -> false
+        }
+    }
 }

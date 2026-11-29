@@ -562,5 +562,16 @@
 "Watch now": "Дивитися зараз",
 "Wrong code. Check the code on the TV.": "Неправильний код. Перевірте код на телевізорі.",
 "Today's free downloads are used up": "Безкоштовні завантаження на сьогодні вичерпано",
-"The subtitle couldn't be downloaded.": "Не вдалося завантажити субтитри."
+"The subtitle couldn't be downloaded.": "Не вдалося завантажити субтитри.",
+"App icon": "Значок застосунку",
+"The new icon appears after you leave Tiviate.": "Новий значок з'явиться після виходу з Tiviate.",
+"The provider's list could not be loaded: %s": "Не вдалося завантажити список провайдера: %s",
+"This playlist has no films yet.": "У цьому плейлисті ще немає фільмів.",
+"This playlist has no series yet.": "У цьому плейлисті ще немає серіалів.",
+"Use this playlist": "Використовувати цей плейлист",
+"Classic": "Класичний",
+"TV": "ТБ",
+"Retro TV": "Ретро-ТБ",
+"Satellite": "Супутник",
+"Mono": "Монохромний"
 }

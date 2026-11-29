@@ -46,6 +46,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -84,11 +85,19 @@ fun OptionsPanel(
     focusTag: String,
     /** Shown between the channel details and the tiles (the seek bar). */
     top: @Composable () -> Unit = {},
+    /** Where the row was scrolled when the panel last closed (first card, offset), so it reopens unmoved. */
+    savedScroll: Pair<Int, Int>? = null,
+    onLeave: (scroll: Pair<Int, Int>) -> Unit = {},
+    /** A card was used (before its own action). */
+    onUse: (tag: String) -> Unit = {},
 ) {
     val now = rememberNow()
     val focus = remember { FocusRequester() }
     val start = options.indexOfFirst { it.tag == focusTag }.coerceAtLeast(0)
-    val rowState = rememberLazyListState(initialFirstVisibleItemIndex = (start - 2).coerceAtLeast(0))
+    // Back from a picker: the row as it was (only if the focused card is still in that view).
+    val saved = savedScroll?.takeIf { start - it.first in 0..9 }
+    val rowState = rememberLazyListState(saved?.first ?: (start - 2).coerceAtLeast(0), saved?.second ?: 0)
+    DisposableEffect(Unit) { onDispose { onLeave(rowState.firstVisibleItemIndex to rowState.firstVisibleItemScrollOffset) } }
     LaunchedEffect(channel?.epgRef) { channel?.epgRef?.let(requestInfo) }
     LaunchedEffect(Unit) { focusSoon(focus) }
     Box(
@@ -114,7 +123,7 @@ fun OptionsPanel(
             ) {
                 items(options, key = { it.tag }) { o ->
                     FocusSurface(
-                        onClick = o.onClick,
+                        onClick = { onUse(o.tag); o.onClick() },
                         modifier = (if (o.tag == options[start].tag) Modifier.focusRequester(focus) else Modifier).width(tileWidth).height(76.dp).testTag(o.tag),
                         container = Tokens.Raised.copy(alpha = 0.85f),
                         shape = Tokens.SmallShape,

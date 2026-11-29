@@ -562,5 +562,16 @@
 "Watch now": "ఇప్పుడే చూడు",
 "Wrong code. Check the code on the TV.": "తప్పు కోడ్. టీవీలోని కోడ్‌ను చెక్ చేయండి.",
 "Today's free downloads are used up": "ఈరోజు ఉచిత డౌన్‌లోడ్‌లు అయిపోయాయి",
-"The subtitle couldn't be downloaded.": "ఉపశీర్షికను డౌన్‌లోడ్ చేయడం సాధ్యం కాలేదు."
+"The subtitle couldn't be downloaded.": "ఉపశీర్షికను డౌన్‌లోడ్ చేయడం సాధ్యం కాలేదు.",
+"App icon": "యాప్ ఐకాన్",
+"The new icon appears after you leave Tiviate.": "Tiviate నుండి బయటకు వచ్చిన తర్వాత కొత్త ఐకాన్ కనిపిస్తుంది.",
+"The provider's list could not be loaded: %s": "ప్రొవైడర్ జాబితాను లోడ్ చేయడం సాధ్యపడలేదు: %s",
+"This playlist has no films yet.": "ఈ ప్లేలిస్ట్‌లో ఇంకా సినిమాలు లేవు.",
+"This playlist has no series yet.": "ఈ ప్లేలిస్ట్‌లో ఇంకా సిరీస్ లేవు.",
+"Use this playlist": "ఈ ప్లేలిస్ట్‌ను ఉపయోగించండి",
+"Classic": "క్లాసిక్",
+"TV": "టీవీ",
+"Retro TV": "రెట్రో టీవీ",
+"Satellite": "శాటిలైట్",
+"Mono": "మోనో"
 }

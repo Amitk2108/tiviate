@@ -562,5 +562,16 @@
 "Watch now": "Şimdi izle",
 "Wrong code. Check the code on the TV.": "Yanlış kod. TV'deki kodu kontrol edin.",
 "Today's free downloads are used up": "Bugünkü ücretsiz indirmeler tükendi",
-"The subtitle couldn't be downloaded.": "Altyazı indirilemedi."
+"The subtitle couldn't be downloaded.": "Altyazı indirilemedi.",
+"App icon": "Uygulama simgesi",
+"The new icon appears after you leave Tiviate.": "Yeni simge, Tiviate'ten çıktıktan sonra görünür.",
+"The provider's list could not be loaded: %s": "Sağlayıcının listesi yüklenemedi: %s",
+"This playlist has no films yet.": "Bu oynatma listesinde henüz film yok.",
+"This playlist has no series yet.": "Bu oynatma listesinde henüz dizi yok.",
+"Use this playlist": "Bu oynatma listesini kullan",
+"Classic": "Klasik",
+"TV": "TV",
+"Retro TV": "Retro TV",
+"Satellite": "Uydu",
+"Mono": "Mono"
 }

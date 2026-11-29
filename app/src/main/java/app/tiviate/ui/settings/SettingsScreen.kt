@@ -32,6 +32,7 @@ import androidx.compose.material.icons.rounded.FiberManualRecord
 import androidx.compose.material.icons.rounded.MoreHoriz
 import androidx.compose.material.icons.rounded.SettingsRemote
 import androidx.compose.material.icons.rounded.PlayCircle
+import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.PlaylistPlay
@@ -545,7 +546,11 @@ private fun PlaylistsSection() {
             }
         }, tag = "setting_skip_hidden")
         Caption(t("Hidden groups are left out when a playlist loads, guide included: much faster with very big playlists. Showing a group again reloads the playlist."))
-        playlists.forEachIndexed { i, p -> PlaylistCard(i, p, active = p.id == settings.activePlaylistId, onDelete = { confirm = p }) }
+        // The same player model the Live screen uses: switching here plays the new playlist there.
+        val player: app.tiviate.ui.player.PlayerViewModel = androidx.lifecycle.viewmodel.compose.viewModel(factory = app.tiviate.ui.player.PlayerViewModel.factory(graph))
+        playlists.forEachIndexed { i, p ->
+            PlaylistCard(i, p, active = p.id == settings.activePlaylistId, onDelete = { confirm = p }, onUse = { player.switchPlaylist(p.id); nav.replaceAll(Screen.Player) })
+        }
         if (playlists.size > 1) {
             var updatingAll by remember { mutableStateOf(false) }
             ActionButton(if (updatingAll) t("Updating…") else t("Update all playlists"), {
@@ -565,7 +570,7 @@ private fun PlaylistsSection() {
 }
 
 @Composable
-private fun PlaylistCard(index: Int, p: PlaylistEntity, active: Boolean, onDelete: () -> Unit) {
+private fun PlaylistCard(index: Int, p: PlaylistEntity, active: Boolean, onDelete: () -> Unit, onUse: () -> Unit) {
     val graph = LocalGraph.current
     val nav = LocalNavigator.current
     val scope = rememberCoroutineScope()
@@ -626,6 +631,7 @@ private fun PlaylistCard(index: Int, p: PlaylistEntity, active: Boolean, onDelet
         }
         // Wraps onto a second line when the buttons do not fit (long translations, narrow screens).
         FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            if (!active) ActionButton(t("Use this playlist"), onUse, primary = true, tag = "playlist_use_$index", icon = Icons.Rounded.PlayArrow)
             ActionButton(if (syncing) t("Updating…") else t("Update now"), icon = Icons.Rounded.Refresh, onClick = {
                 if (!syncing) {
                     syncing = true
@@ -758,6 +764,35 @@ private fun PlayerSection() {
 
 private fun nextPreset(p: BufferPreset) = BufferPreset.entries[(p.ordinal + 1) % BufferPreset.entries.size]
 
+/** The launcher icon (TV or player styles); the one picked shows once Tiviate leaves the screen (see AppIcons). */
+@Composable
+private fun AppIconPicker() {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val shown = remember { app.tiviate.AppIcons.current(context) }
+    var picked by remember { mutableStateOf(app.tiviate.AppIcons.pending(context) ?: shown) }
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        app.tiviate.AppIcons.all.forEach { c ->
+            val selected = c == picked
+            FocusSurface(
+                onClick = { app.tiviate.AppIcons.choose(context, c); picked = c },
+                modifier = Modifier.testTag("app_icon_${c.key}")
+                    .then(if (selected) Modifier.border(1.5.dp, Tokens.Cyan, Tokens.SmallShape) else Modifier),
+                container = if (selected) Tokens.Selected else Tokens.Surface,
+                shape = Tokens.SmallShape,
+            ) {
+                Column(Modifier.width(96.dp).padding(10.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(c.preview), contentDescription = null, modifier = Modifier.size(64.dp))
+                    Text(
+                        t(c.label), maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        style = TextStyle(color = if (selected) Tokens.Cyan else Tokens.Text, fontSize = Tokens.CaptionSize, fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal),
+                    )
+                }
+            }
+        }
+    }
+    if (picked != shown) Caption(t("The new icon appears after you leave Tiviate."))
+}
+
 @Composable
 private fun AppearanceSection() {
     val graph = LocalGraph.current
@@ -775,6 +810,8 @@ private fun AppearanceSection() {
         ToggleRow(t("Two-line programme titles in the guide"), settings.twoLineTitles, { update { it.copy(twoLineTitles = !it.twoLineTitles) } }, tag = "setting_two_line_titles")
         ToggleRow(t("Show playlist and group name in the info bar"), settings.showPlaylistAndGroup, { update { it.copy(showPlaylistAndGroup = !it.showPlaylistAndGroup) } }, tag = "setting_show_source")
         ToggleRow(t("Animations"), settings.animations, { update { it.copy(animations = !it.animations) } }, tag = "setting_animations")
+        Heading(t("App icon"))
+        AppIconPicker()
         Heading(t("Clock"))
         ValueRow(t("Clock size"), settings.clockSize.label, "setting_clock_size") { update { it.copy(clockSize = app.tiviate.data.ClockSize.entries.after(it.clockSize)) } }
         ToggleRow(t("Show the date"), settings.clockShowDate, { update { it.copy(clockShowDate = !it.clockShowDate) } }, tag = "setting_clock_date")

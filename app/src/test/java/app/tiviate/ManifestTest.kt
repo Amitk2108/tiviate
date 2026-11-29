@@ -21,7 +21,9 @@ class ManifestTest {
             .addCategory(Intent.CATEGORY_LEANBACK_LAUNCHER)
             .setPackage(context.packageName)
         val resolved = context.packageManager.queryIntentActivities(intent, 0)
-        assertEquals(MainActivity::class.java.name, resolved.single().activityInfo.name)
+        // One launcher entry (the app icon chosen); by default it keeps the name older versions had, so shortcuts survive.
+        assertEquals("app.tiviate.MainActivity", resolved.single().activityInfo.name)
+        assertEquals(TiviateActivity::class.java.name, resolved.single().activityInfo.targetActivity)
 
         val appInfo = context.packageManager.getApplicationInfo(context.packageName, PackageManager.GET_META_DATA)
         assertNotEquals("application banner must be set for TV launchers", 0, appInfo.banner)

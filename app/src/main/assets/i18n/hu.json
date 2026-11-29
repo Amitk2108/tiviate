@@ -562,5 +562,16 @@
 "Watch now": "Megtekintés most",
 "Wrong code. Check the code on the TV.": "Hibás kód. Ellenőrizze a kódot a TV-n.",
 "Today's free downloads are used up": "Elfogytak a mai ingyenes letöltések",
-"The subtitle couldn't be downloaded.": "A feliratot nem sikerült letölteni."
+"The subtitle couldn't be downloaded.": "A feliratot nem sikerült letölteni.",
+"App icon": "Alkalmazásikon",
+"The new icon appears after you leave Tiviate.": "Az új ikon azután jelenik meg, hogy kilép a Tiviate-ből.",
+"The provider's list could not be loaded: %s": "A szolgáltató listáját nem sikerült betölteni: %s",
+"This playlist has no films yet.": "Ebben a lejátszási listában még nincsenek filmek.",
+"This playlist has no series yet.": "Ebben a lejátszási listában még nincsenek sorozatok.",
+"Use this playlist": "Váltás erre a lejátszási listára",
+"Classic": "Klasszikus",
+"TV": "TV",
+"Retro TV": "Retró TV",
+"Satellite": "Műhold",
+"Mono": "Mono"
 }

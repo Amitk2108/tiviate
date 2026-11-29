@@ -60,4 +60,36 @@ class LibrarySyncerTest {
         val id = h.db.playlists().insert(PlaylistEntity(name = "M", type = PlaylistType.M3U_URL, url = "http://x"))
         assertEquals(0, LibrarySyncer(h.db, h.http).sync(id))
     }
+
+    /** Sam: films loaded but Series stayed empty, with nothing to say why. Each list loads on its own, and the reason is kept. */
+    @Test
+    fun oneListFailingStillLoadsTheOtherAndSaysWhy() = runBlocking {
+        val id = account()
+        serve("""[{"stream_id":1,"name":"Fast","category_id":"1"}]""")
+        h.routes[api + "get_vod_streams"] = { text("busy", code = 503) }
+        val syncer = LibrarySyncer(h.db, h.http, clock = { 100 })
+        assertTrue(runCatching { syncer.sync(id) }.isFailure)
+        assertEquals("series still load", "Dark", h.db.vod().seriesItem(id, 9)?.name)
+        assertEquals("Movies download failed: HTTP 503", syncer.problems.value[id])
+
+        serve("""[{"stream_id":1,"name":"Fast","category_id":"1"}]""")
+        syncer.sync(id)
+        assertEquals(null, syncer.problems.value[id])
+    }
+
+    /** An expired account answers with its status instead of the list: the titles stay, and the reason is shown. */
+    @Test
+    fun aRefusedLoginKeepsTheTitlesAndSaysWhy() = runBlocking {
+        val id = account()
+        serve("""[{"stream_id":1,"name":"Fast","category_id":"1"}]""")
+        val syncer = LibrarySyncer(h.db, h.http, clock = { 100 })
+        syncer.sync(id)
+        h.routes[api + "get_vod_streams"] = { text("""{"user_info":{"auth":0,"status":"Expired"}}""") }
+        h.routes[api + "get_series"] = { text("""{"user_info":{"auth":0,"status":"Expired"}}""") }
+        val again = LibrarySyncer(h.db, h.http, clock = { 200 })
+        assertTrue(runCatching { again.sync(id) }.isFailure)
+        assertEquals("Fast", h.db.vod().movie(id, 1)?.name)
+        assertEquals("Dark", h.db.vod().seriesItem(id, 9)?.name)
+        assertTrue("the reason is kept", again.problems.value[id].orEmpty().contains("subscription"))
+    }
 }

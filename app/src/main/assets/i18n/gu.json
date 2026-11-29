@@ -562,5 +562,16 @@
 "Watch now": "હમણાં જુઓ",
 "Wrong code. Check the code on the TV.": "ખોટો કોડ. ટીવી પરનો કોડ તપાસો.",
 "Today's free downloads are used up": "આજના મફત ડાઉનલોડ પૂરા થઈ ગયા",
-"The subtitle couldn't be downloaded.": "સબટાઇટલ ડાઉનલોડ થઈ શક્યું નહીં."
+"The subtitle couldn't be downloaded.": "સબટાઇટલ ડાઉનલોડ થઈ શક્યું નહીં.",
+"App icon": "ઍપ આઇકન",
+"The new icon appears after you leave Tiviate.": "Tiviate માંથી બહાર નીકળ્યા પછી નવું આઇકન દેખાશે.",
+"The provider's list could not be loaded: %s": "પ્રદાતાની સૂચિ લોડ થઈ શકી નથી: %s",
+"This playlist has no films yet.": "આ પ્લેલિસ્ટમાં હજુ કોઈ મૂવી નથી.",
+"This playlist has no series yet.": "આ પ્લેલિસ્ટમાં હજુ કોઈ સિરીઝ નથી.",
+"Use this playlist": "આ પ્લેલિસ્ટ વાપરો",
+"Classic": "ક્લાસિક",
+"TV": "ટીવી",
+"Retro TV": "રેટ્રો ટીવી",
+"Satellite": "સેટેલાઇટ",
+"Mono": "મોનો"
 }

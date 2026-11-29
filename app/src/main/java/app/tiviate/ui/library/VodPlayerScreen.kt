@@ -109,25 +109,26 @@ fun VodPlayerScreen(item: VodPlay) {
         val info = engine.seekInfo() ?: return
         graph.appScope.launch { graph.library.saveProgress(item, info.positionMs, info.durationMs) }
     }
-    LaunchedEffect(item) {
+    // The player lives on the main thread; the lookup below may resume elsewhere (it did in tests).
+    LaunchedEffect(item) { kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main.immediate) {
         // A subtitle chosen from the internet for this title comes back with it.
         val saved = if (item.itemKey.startsWith("recording:")) null
             else graph.library.pref(item.playlistId, LibraryRepository.titleKey(item))?.subtitlePath?.let(::File)?.takeIf { it.exists() }
         graph.player.playVod(item.url, item.itemKey, item.startAtMs, item.userAgent, saved?.let { ExternalSubtitle(it.path, null, ONLINE_LABEL) })
         while (true) { delay(10_000); save() }
-    }
+    } }
     DisposableEffect(item) {
         onDispose { save(); graph.player.stopVod() }
     }
-    LaunchedEffect(ended) {
-        if (!ended) return@LaunchedEffect
+    LaunchedEffect(ended) { onMain {
+        if (!ended) return@onMain
         if (!item.itemKey.startsWith("recording:")) engine.seekInfo()?.let { graph.library.saveProgress(item, it.durationMs, it.durationMs) }
         // A series goes on with its next episode (unless turned off in Settings).
         val next = if (item.seriesId != null && graph.settings.settings.first().autoNextEpisode) runCatching { graph.library.nextEpisode(item) }.getOrNull() else null
         graph.player.vodEnded.value = false // the next screen mustn't see this end as its own
         nav.back()
         if (next != null) nav.push(Screen.VodPlayer(next))
-    }
+    } }
     // Per film or series (episodes share it): the sound and subtitles chosen last time, and where the intro ends.
     val remembers = !item.itemKey.startsWith("recording:")
     val titleKey = LibraryRepository.titleKey(item)
@@ -136,11 +137,11 @@ fun VodPlayerScreen(item: VodPlay) {
     }
     val services by remember { graph.meta.services }.collectAsStateWithLifecycle(emptySet())
     var introEnd by remember(item) { mutableStateOf<Long?>(null) }
-    LaunchedEffect(item) {
-        if (!remembers) return@LaunchedEffect
-        val pref = graph.library.pref(item.playlistId, titleKey) ?: return@LaunchedEffect
+    LaunchedEffect(item) { onMain {
+        if (!remembers) return@onMain
+        val pref = graph.library.pref(item.playlistId, titleKey) ?: return@onMain
         if (item.seriesId != null) introEnd = pref.introEndMs
-        if (pref.audioLang == null && pref.textLang == null && pref.subtitlePath == null) return@LaunchedEffect
+        if (pref.audioLang == null && pref.textLang == null && pref.subtitlePath == null) return@onMain
         // shortcut: polls until the stream's tracks are known (at most 15 s); a "tracks changed" signal from the engine would be neater.
         withTimeoutOrNull(15_000) { while (engine.audioTracks().isEmpty() && engine.textTracks().isEmpty()) delay(300) }
         pref.audioLang?.let { lang -> engine.audioTracks().firstOrNull { it.language == lang && !it.selected }?.let(engine::selectAudio) }
@@ -152,20 +153,20 @@ fun VodPlayerScreen(item: VodPlay) {
             "off" -> engine.selectText(null)
             else -> engine.textTracks().firstOrNull { it.language == lang && !it.selected }?.let(engine::selectText)
         }
-    }
+    } }
     // Skip intro: shown while an episode is still before where its series' intro ends.
     var inIntro by remember(item) { mutableStateOf(false) }
     var hadSkip by remember(item) { mutableStateOf(false) }
     val skip = remember { FocusRequester() }
-    LaunchedEffect(introEnd) {
-        val end = introEnd ?: return@LaunchedEffect
+    LaunchedEffect(introEnd) { onMain {
+        val end = introEnd ?: return@onMain
         while (true) {
             val at = engine.seekInfo()?.positionMs
             inIntro = at != null && at < end - 1_000
             if (at != null && at >= end - 1_000) break
             delay(500)
         }
-    }
+    } }
     LaunchedEffect(inIntro) {
         if (inIntro) { hadSkip = true; focusSoon(skip) } else if (hadSkip) { hadSkip = false; focusSoon(root) }
     }
@@ -303,3 +304,7 @@ private fun OnlineSubtitles(item: VodPlay, onDone: () -> Unit, onChosen: (File, 
         onDismiss = onDone,
     )
 }
+
+/** The player is used on the main thread only; a database read inside an effect may resume elsewhere (it did in tests). */
+private suspend fun onMain(block: suspend kotlinx.coroutines.CoroutineScope.() -> Unit) =
+    kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main.immediate, block)

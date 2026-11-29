@@ -562,5 +562,16 @@
 "Watch now": "Гледайте сега",
 "Wrong code. Check the code on the TV.": "Грешен код. Проверете кода на телевизора.",
 "Today's free downloads are used up": "Безплатните изтегляния за днес са изчерпани",
-"The subtitle couldn't be downloaded.": "Субтитрите не можаха да се изтеглят."
+"The subtitle couldn't be downloaded.": "Субтитрите не можаха да се изтеглят.",
+"App icon": "Икона на приложението",
+"The new icon appears after you leave Tiviate.": "Новата икона ще се появи, след като излезете от Tiviate.",
+"The provider's list could not be loaded: %s": "Списъкът на доставчика не можа да се зареди: %s",
+"This playlist has no films yet.": "Този плейлист все още няма филми.",
+"This playlist has no series yet.": "Този плейлист все още няма сериали.",
+"Use this playlist": "Използване на този плейлист",
+"Classic": "Класическа",
+"TV": "Телевизор",
+"Retro TV": "Ретро телевизор",
+"Satellite": "Сателит",
+"Mono": "Монохромна"
 }

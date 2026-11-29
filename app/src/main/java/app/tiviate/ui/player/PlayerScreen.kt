@@ -90,6 +90,13 @@ fun PlayerScreen() {
     val customGroups by vm.customGroups.collectAsStateWithLifecycle()
     app.tiviate.ui.guide.FollowCustomGroup(category, customGroups) { vm.selectCategory(it) }
     var sheet by remember { mutableStateOf<SheetTarget?>(null) }
+    // The channel menu closed over the channel list: focus goes back to the row it was opened on (it was lost).
+    var listRefocus by remember { mutableStateOf(0) }
+    var sheetWasOpen by remember { mutableStateOf(false) }
+    LaunchedEffect(sheet == null) {
+        if (sheet != null) sheetWasOpen = true
+        else if (sheetWasOpen) { sheetWasOpen = false; if (overlay is Overlay.Panel) listRefocus++ }
+    }
     val numberText by vm.numberText.collectAsStateWithLifecycle()
     val toast by vm.toast.collectAsStateWithLifecycle()
     val showStats by vm.showStats.collectAsStateWithLifecycle()
@@ -337,6 +344,7 @@ fun PlayerScreen() {
                         )
                     },
                     onRowMenu = { ch -> sheet = SheetTarget(ch.playlistId, ch, category) },
+                    refocus = listRefocus,
                     favorites = favorites,
                     nowNext = vm.nowNext,
                     showNumbers = settings.showChannelNumbers,
@@ -401,6 +409,9 @@ fun PlayerScreen() {
                     showNumber = settings.showChannelNumbers,
                     requestInfo = { ref -> vm.loadNowNext(listOf(ref)) },
                     focusTag = vm.lastOptionTag,
+                    savedScroll = vm.optionsScroll,
+                    onLeave = { vm.optionsScroll = it },
+                    onUse = { vm.lastOptionTag = it },
                     top = { SeekBar(engine, onUse = { lastInputAt = SystemClock.uptimeMillis() }) },
                     options = listOfNotNull(
                         OptionItem("option_channels", t("Channels"), null) { vm.lastOptionTag = "option_channels"; openPanel(categories = false) },
