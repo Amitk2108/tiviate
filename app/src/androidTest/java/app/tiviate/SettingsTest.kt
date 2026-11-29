@@ -250,6 +250,20 @@ class SettingsTest {
         rule.waitUntil(3_000) { rule.textExists("Up and Down: change channel") }
     }
 
+    /** Settings → Sports: nothing is asked of ESPN until the viewer turns scores on; then the leagues can be picked. */
+    @Test
+    fun sportsScoresAreOffUntilTurnedOnAndThenListTheLeagues() {
+        launchWith(xtream = false)
+        rule.onNodeWithTag("section_sports").activate()
+        rule.waitUntil(3_000) { rule.onAllNodesWithTagExists("setting_sports_scores") }
+        org.junit.Assert.assertFalse(rule.onAllNodesWithTagExists("setting_league_soccer/eng.1"))
+        rule.onNodeWithTag("setting_sports_scores").activate()
+        rule.waitUntil(3_000) { runBlocking { graph.settings.settings.first().sportsScores } }
+        rule.waitUntil(3_000) { rule.onAllNodesWithTagExists("setting_league_soccer/eng.1") }
+        rule.onNodeWithTag("setting_league_racing/f1").activate()
+        rule.waitUntil(3_000) { runBlocking { graph.settings.settings.first().sportsLeagues?.contains("racing/f1") == false } }
+    }
+
     @Test
     fun confirmExitCanBeTurnedOff() {
         launchWith(xtream = false)

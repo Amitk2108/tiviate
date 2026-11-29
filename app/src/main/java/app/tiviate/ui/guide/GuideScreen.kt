@@ -405,7 +405,7 @@ fun GuideScreen() {
                     onSettings = { side = SideNav.GRID; nav.push(Screen.Settings) },
                     onLibrary = if (libraryCount > 0) ({ side = SideNav.GRID; nav.push(Screen.Library) }) else null,
                     onRecordings = { side = SideNav.GRID; nav.push(Screen.Recordings) },
-                    onSports = if (hasGuide) ({ side = SideNav.GRID; nav.push(Screen.Sports) }) else null,
+                    onSports = if (hasGuide || settings.sportsScores) ({ side = SideNav.GRID; nav.push(Screen.Sports) }) else null,
                 )
             }
             GroupsColumn(

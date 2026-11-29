@@ -221,7 +221,7 @@ fun GroupsColumn(
     }
 }
 
-/** The side menu: Search, TV (this screen), Sports (with a guide) and Settings at the bottom. */
+/** The side menu: Search, TV (this screen), Sports (with a guide or scores) and Settings at the bottom. */
 @Composable
 fun NavRail(
     onSearch: () -> Unit, onTv: () -> Unit, onSettings: () -> Unit, onLibrary: (() -> Unit)? = null, onRecordings: () -> Unit = {},

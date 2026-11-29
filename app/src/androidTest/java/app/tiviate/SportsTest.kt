@@ -6,17 +6,22 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import app.tiviate.data.SportsEndpoints
 import app.tiviate.data.SyncProgress
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** Sports on now from the viewer's own guide: the fixture lists Beacon Sports' shows as "Sports". */
+/**
+ * Sports on now from the viewer's own guide (the fixture lists Beacon Sports' shows as "Sports"), and with scores on
+ * the fixture's ESPN: Arsenal v Chelsea live, which Beacon Sports' guide names.
+ */
 @RunWith(AndroidJUnit4::class)
 class SportsTest {
 
@@ -26,10 +31,15 @@ class SportsTest {
     private lateinit var fixtures: FixtureServer
     private lateinit var scenario: ActivityScenario<MainActivity>
     private val graph get() = ApplicationProvider.getApplicationContext<TiviateApp>().graph
+    private val espn = SportsEndpoints.espn
+    private val cricket = SportsEndpoints.cricket
 
     @Before
     fun setUp() {
         fixtures = FixtureServer().start()
+        // Never the real ESPN, even by mistake: every test here counts what the fixture is asked.
+        SportsEndpoints.espn = fixtures.url("/espn")
+        SportsEndpoints.cricket = fixtures.url("/espn/cricket/scorepanel")
         runBlocking {
             val id = graph.playlists.addM3uUrl("Fixture", fixtures.url("/list.m3u"), null, null)
             graph.playlists.sync(id).first { it is SyncProgress.Done || it is SyncProgress.Failed }
@@ -42,12 +52,14 @@ class SportsTest {
 
     @After
     fun tearDown() {
+        SportsEndpoints.espn = espn
+        SportsEndpoints.cricket = cricket
         scenario.close()
         fixtures.shutdown()
     }
 
-    @Test
-    fun theSideMenuOpensSportsWhereOkPlaysTheGameOnNow() {
+    /** Fullscreen → the guide → its side menu → Sports. */
+    private fun openSports() {
         Remote.right()
         rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("guide_screen") }
         rule.waitForIdle()
@@ -62,6 +74,11 @@ class SportsTest {
         rule.onNodeWithTag("rail_sports").assertIsFocused()
         Remote.ok()
         rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("sports_screen") }
+    }
+
+    @Test
+    fun theSideMenuOpensSportsWhereOkPlaysTheGameOnNow() {
+        openSports()
         rule.waitUntil(10_000) { rule.onAllNodesWithTagExists("sports_now_0") && rule.textExists("Beacon Sports Show") }
         assertTrue("the video keeps playing beside it", rule.onAllNodesWithTagExists("search_video"))
         rule.waitForIdle()
@@ -71,5 +88,39 @@ class SportsTest {
         assertTrue("Sports stays open", rule.onAllNodesWithTagExists("sports_screen"))
         Remote.back()
         rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("guide_screen") && !rule.onAllNodesWithTagExists("sports_screen") }
+    }
+
+    @Test
+    fun withScoresOffTheScoresServiceIsNeverAsked() {
+        openSports()
+        rule.waitUntil(10_000) { rule.onAllNodesWithTagExists("sports_now_0") && rule.onAllNodesWithTagExists("sports_scores_hint") }
+        rule.waitForIdle()
+        rule.onNodeWithTag("sports_now_0").assertIsFocused()
+        assertEquals("ESPN is never asked", 0, fixtures.espnRequests.get())
+    }
+
+    @Test
+    fun withScoresTheLiveGameShowsItsChannelsAndOkPlaysIt() {
+        runBlocking { graph.settings.update { it.copy(sportsScores = true, sportsLeagues = setOf("soccer/eng.1")) } }
+        openSports()
+        rule.waitUntil(10_000) { rule.onAllNodesWithTagExists("sports_game_9001") && rule.textExists("SHOWING IT") }
+        rule.waitForIdle()
+        rule.onNodeWithTag("sports_game_9001").assertIsFocused()
+        Remote.ok()
+        rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("sports_channels") && rule.textExists("MAYBE · Aurora News") }
+        rule.onNodeWithTag("choice_SHOWING IT · Beacon Sports").activate()
+        rule.waitUntil(5_000) { graph.player.current.value?.name == "Beacon Sports" }
+        assertTrue("Sports stays open", rule.onAllNodesWithTagExists("sports_screen"))
+        // Hold OK on the game: following its home side adds it to My teams.
+        rule.waitUntil(3_000) { !rule.onAllNodesWithTagExists("sports_channels") }
+        rule.waitForIdle()
+        rule.onNodeWithTag("sports_game_9001").assertIsFocused()
+        Remote.longOk()
+        rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("sports_game_menu") }
+        rule.waitForIdle()
+        rule.onNodeWithTag("choice_Follow Arsenal").assertIsFocused()
+        Remote.ok()
+        rule.waitUntil(10_000) { rule.onAllNodesWithTagExists("sports_mine_9001") }
+        assertTrue(runBlocking { graph.settings.settings.first().sportsTeams }.any { it.startsWith("soccer/eng.1\u001F359\u001F") })
     }
 }

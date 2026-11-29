@@ -153,6 +153,28 @@ class SettingsTest {
     }
 
     @Test
+    fun sportsScoresAreOffAndTheLeaguesFollowTheCountryUntilPicked() = runBlocking {
+        val context = ApplicationProvider.getApplicationContext<android.content.Context>()
+        val store = SettingsStore.forFile(File(context.filesDir, "settings-sp-${System.nanoTime()}.preferences_pb"))
+        val d = store.settings.first()
+        assertFalse("nothing is asked of ESPN until turned on", d.sportsScores)
+        assertNull("the country's leagues until the viewer picks", d.sportsLeagues)
+        assertEquals(emptySet<String>(), d.sportsTeams)
+
+        val arsenal = "soccer/eng.1\u001F359\u001FArsenal"
+        store.update { it.copy(sportsScores = true, sportsLeagues = setOf("racing/f1"), sportsTeams = setOf(arsenal)) }
+        val s = store.settings.first()
+        assertTrue(s.sportsScores)
+        assertEquals(setOf("racing/f1"), s.sportsLeagues)
+        assertEquals(setOf(arsenal), s.sportsTeams)
+
+        store.update { it.copy(sportsLeagues = emptySet()) }
+        assertEquals("every league turned off stays off", emptySet<String>(), store.settings.first().sportsLeagues)
+        store.update { it.copy(sportsLeagues = null) }
+        assertNull("back to the country's leagues", store.settings.first().sportsLeagues)
+    }
+
+    @Test
     fun failoverToOtherPlaylistsIsOnByDefaultAndPersists() = runBlocking {
         val context = ApplicationProvider.getApplicationContext<android.content.Context>()
         val store = SettingsStore.forFile(File(context.filesDir, "settings-fo-${System.nanoTime()}.preferences_pb"))

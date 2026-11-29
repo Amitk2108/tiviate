@@ -18,6 +18,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -25,19 +26,28 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.tv.material3.Text
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
 import androidx.compose.foundation.focusGroup
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRestorer
+import app.tiviate.core.sports.GameState
+import app.tiviate.data.BoardGame
 import app.tiviate.data.ProgrammeHit
 import app.tiviate.data.SearchResult
+import app.tiviate.data.SportsBoard
+import app.tiviate.data.SportsDay
 import app.tiviate.data.SportsGame
 import app.tiviate.data.SportsNow
 import app.tiviate.data.db.ChannelEntity
@@ -55,12 +65,14 @@ import androidx.compose.foundation.verticalScroll
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import app.tiviate.ui.t
 import app.tiviate.ui.tf
 
 /**
  * Channels by name and what's on now/next by title. Results update as the viewer types. With nothing typed, and on
  * the Sports screen ([sports]), the sport in the viewer's own guide: OK plays a game on now, or reminds of a later one.
+ * With scores on (Settings → Sports), the Sports screen and a phone's empty Search show the scores board above it.
  */
 @Composable
 fun SearchScreen(sports: Boolean = false) {
@@ -74,25 +86,59 @@ fun SearchScreen(sports: Boolean = false) {
     var toast by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(toast) { if (toast != null) { delay(2_500); toast = null } }
     var games by remember { mutableStateOf<SportsNow?>(null) }
-    var choosing by remember { mutableStateOf<SportsGame?>(null) }
+    // "Choose a channel": each row's label and channel, for a game in the guide or on the board alike.
+    var choosing by remember { mutableStateOf<List<Pair<String, ChannelEntity>>?>(null) }
+    var menu by remember { mutableStateOf<BoardGame?>(null) }
     val firstGame = remember { FocusRequester() }
+    val firstCard = remember { FocusRequester() }
+    val todayTab = remember { FocusRequester() }
     val body = remember { FocusRequester() }
     val scope = androidx.compose.runtime.rememberCoroutineScope()
+    val phone = app.tiviate.ui.components.usesBottomSheets()
+    val scoresOn by remember { graph.settings.screenSettings.map<app.tiviate.data.AppSettings, Boolean?> { it.sportsScores } }.collectAsStateWithLifecycle(null)
+    // A TV's Search never shows (or asks for) scores.
+    val showBoard = sports || (phone && text.isBlank())
+    var day by remember { mutableStateOf(SportsDay.TODAY) }
+    var board by remember { mutableStateOf<SportsBoard?>(null) }
+    var reload by remember { mutableIntStateOf(0) }
+    // Where the focus starts is decided once: a refresh never takes it back, nor does a board that arrives after a key press.
+    var placed by remember { mutableStateOf(false) }
+    var moved by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) { if (!sports) focusSoon(field) }
     LaunchedEffect(Unit) {
         val pid = graph.settings.settings.first().activePlaylistId
         userAgent = pid?.let { graph.playlists.get(it)?.userAgent }
-        games = pid?.let { graph.channels.sports(it) } ?: SportsNow(emptyList(), emptyList())
     }
-    // Keyed on the games so it runs once their cards are laid out (a request before that is ignored).
-    LaunchedEffect(games) {
+    // While on screen (not behind the TV's home screen): the guide's games and the board, again every 30 seconds.
+    LifecycleStartEffect(day, showBoard, reload) {
+        val job = scope.launch {
+            while (true) {
+                val pid = graph.settings.settings.first().activePlaylistId
+                games = pid?.let { graph.channels.sports(it) } ?: SportsNow(emptyList(), emptyList())
+                if (showBoard) board = graph.scores.board(pid, day)
+                delay(30_000)
+            }
+        }
+        onStopOrDispose { job.cancel() }
+    }
+    // Scores off: the first game in the guide. On: the Today tab at once, then the first card if the viewer is still there.
+    LaunchedEffect(scoresOn) { if (sports && scoresOn == true && !placed) focusSoon(todayTab) }
+    // Keyed on the games and the board so it runs once their cards are laid out (a request before that is ignored).
+    LaunchedEffect(games, scoresOn) {
         val found = games ?: return@LaunchedEffect
-        if (sports && (found.onNow.isNotEmpty() || found.later.isNotEmpty())) focusSoon(firstGame)
+        if (!sports || scoresOn != false || placed) return@LaunchedEffect
+        placed = true
+        if (found.onNow.isNotEmpty() || found.later.isNotEmpty()) focusSoon(firstGame)
+    }
+    LaunchedEffect(board) {
+        val b = board ?: return@LaunchedEffect
+        if (!sports || placed) return@LaunchedEffect
+        placed = true
+        if (!moved) focusSoon(if (b.mine.isNotEmpty() || b.leagues.isNotEmpty()) firstCard else todayTab)
     }
     // Watching while searching (GitHub issue #5): the playing channel stays in view, above (phones) or beside the title.
     val current by graph.player.current.collectAsStateWithLifecycle()
-    val phone = app.tiviate.ui.components.usesBottomSheets()
     var videoRect by remember { mutableStateOf<androidx.compose.ui.geometry.Rect?>(null) }
     LaunchedEffect(text) {
         delay(300) // debounce typing
@@ -106,10 +152,12 @@ fun SearchScreen(sports: Boolean = false) {
         if (channel.stableKey == current?.stableKey && channel.playlistId == current?.playlistId) nav.back() else graph.player.tune(channel, userAgent)
     }
 
-    // A game on several guide channels asks which one first.
-    fun watch(game: SportsGame) {
-        if (game.channels.size > 1) choosing = game else play(game.channels.first())
+    // A game on several channels asks which one first.
+    fun choose(rows: List<Pair<String, ChannelEntity>>) {
+        if (rows.size > 1) choosing = rows else play(rows.first().second)
     }
+
+    fun watch(game: SportsGame) = choose(game.channels.map { it.name to it })
 
     // The dialog's rows had the focus: it goes back to the card that opened it.
     fun closeChoice() {
@@ -117,12 +165,36 @@ fun SearchScreen(sports: Boolean = false) {
         scope.launch { focusSoon(body) }
     }
 
-    // Later programmes: a press sets (or cancels) a reminder instead of switching now.
-    fun remind(hit: ProgrammeHit) {
+    fun closeMenu() {
+        menu = null
+        scope.launch { focusSoon(body) }
+    }
+
+    // Later programmes and games: a press sets (or cancels) a reminder instead of switching now.
+    fun remindOf(channel: ChannelEntity, title: String, startMs: Long) {
         graph.appScope.launch {
-            val set = app.tiviate.data.Reminders.toggle(context, graph.settings, hit.channel, hit.programme.title, hit.programme.startMs)
-            toast = if (set) tf("Reminder set for %s", app.tiviate.ui.guide.dayLabel(hit.programme.startMs, System.currentTimeMillis()) + " " + android.text.format.DateFormat.getTimeFormat(context).format(java.util.Date(hit.programme.startMs))) else t("Reminder cancelled")
+            val set = app.tiviate.data.Reminders.toggle(context, graph.settings, channel, title, startMs)
+            toast = if (set) tf("Reminder set for %s", app.tiviate.ui.guide.dayLabel(startMs, System.currentTimeMillis()) + " " + android.text.format.DateFormat.getTimeFormat(context).format(java.util.Date(startMs))) else t("Reminder cancelled")
         }
+    }
+
+    fun remind(hit: ProgrammeHit) = remindOf(hit.channel, hit.programme.title, hit.programme.startMs)
+
+    // OK on a card: a game on now (or starting within 10 minutes) plays, a later one gets a reminder, a finished one nothing.
+    fun openGame(g: BoardGame) {
+        val game = g.game
+        if (game.state == GameState.POST) return
+        val best = g.channels.firstOrNull()
+        when {
+            best == null -> toast = t("None of your channels lists this game yet")
+            game.state == GameState.LIVE || game.startMs - System.currentTimeMillis() <= 10 * 60_000L -> choose(g.channels.map { channelLabel(it) to it.channel })
+            else -> remindOf(best.channel, gameName(g), game.startMs)
+        }
+    }
+
+    // Hold OK: follow or unfollow its teams (races, tournaments and fight cards have none).
+    fun holdGame(g: BoardGame) {
+        if (sides(g).any { it.id != null }) menu = g
     }
 
     fun hits(list: List<SportsGame>) = list.map { ProgrammeHit(it.programme, it.channels.first()) }
@@ -140,8 +212,9 @@ fun SearchScreen(sports: Boolean = false) {
     Box(Modifier.fillMaxSize()) {
     Column(
         Modifier.fillMaxSize().backgroundWithHole(Tokens.Background, { videoRect.takeIf { current != null } }).testTag(if (sports) "sports_screen" else "search_screen")
-            // While "Choose a channel" is open, the cards behind it can't take the focus.
-            .focusProperties { onEnter = { if (choosing != null) cancelFocusChange() } }.focusGroup(),
+            .onPreviewKeyEvent { if (it.type == KeyEventType.KeyDown) moved = true; false }
+            // While a dialog is open, the cards behind it can't take the focus.
+            .focusProperties { onEnter = { if (choosing != null || menu != null) cancelFocusChange() } }.focusGroup(),
     ) {
     if (phone && current != null) {
         VideoSlot(app.tiviate.data.DisplayMode.FIT, 100, Modifier.fillMaxWidth().aspectRatio(16f / 9f).testTag("search_video"), onBounds = { videoRect = it })
@@ -161,19 +234,36 @@ fun SearchScreen(sports: Boolean = false) {
         if (sports || text.isBlank()) {
             val found = games
             val secondary = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize)
-            when {
-                found == null -> if (sports) Text(t("Loading…"), style = secondary)
-                sports && found.onNow.isEmpty() && found.later.isEmpty() ->
-                    Text(t("No sports in your TV guide right now. Games show here when the guide lists them."), style = secondary)
-                else -> {
-                    ProgrammeSection(t("Sports on now"), hits(found.onNow), "sports_now", withDay = false, first = firstGame) { hit ->
-                        watch(found.onNow.first { it.programme.id == hit.programme.id })
+            val withBoard = showBoard && scoresOn == true
+            if (withBoard) {
+                SportsBoardRows(board, day, { if (it != day) { day = it; board = null } }, firstCard, todayTab, ::openGame, ::holdGame)
+            }
+            // The guide's own rows are today's; under the board they leave out what it shows as SHOWING IT.
+            if (!withBoard || day == SportsDay.TODAY) {
+                val seen = if (withBoard) board?.seenProgrammes.orEmpty() else emptySet()
+                when {
+                    found == null -> if (sports && !withBoard) Text(t("Loading…"), style = secondary)
+                    sports && !withBoard && found.onNow.isEmpty() && found.later.isEmpty() ->
+                        Text(t("No sports in your TV guide right now. Games show here when the guide lists them."), style = secondary)
+                    else -> {
+                        val onNow = found.onNow.filter { it.programme.id !in seen }
+                        val later = found.later.filter { it.programme.id !in seen }
+                        ProgrammeSection(t("Sports on now"), hits(onNow), "sports_now", withDay = false, first = firstGame) { hit ->
+                            watch(onNow.first { it.programme.id == hit.programme.id })
+                        }
+                        ProgrammeSection(
+                            t("Sports later today"), hits(later), "sports_later", withDay = false, dayAfterMidnight = true,
+                            first = firstGame.takeIf { onNow.isEmpty() },
+                        ) { hit ->
+                            val game = later.first { it.programme.id == hit.programme.id }
+                            // Started since the list was made: it plays (a reminder now would go off at once).
+                            if (game.programme.startMs <= System.currentTimeMillis()) watch(game) else remind(hit)
+                        }
                     }
-                    ProgrammeSection(
-                        t("Sports later today"), hits(found.later), "sports_later", withDay = false, dayAfterMidnight = true,
-                        first = firstGame.takeIf { found.onNow.isEmpty() }, onClick = ::remind,
-                    )
                 }
+            }
+            if (showBoard && scoresOn == false) {
+                Text(t("For scores and every game of your leagues, turn on Settings → Sports."), modifier = Modifier.testTag("sports_scores_hint"), style = secondary)
             }
         }
 
@@ -197,15 +287,38 @@ fun SearchScreen(sports: Boolean = false) {
         ProgrammeSection(t("On now & next"), result.programmes, "search_programme", withDay = false) { play(it.channel) }
         ProgrammeSection(t("Later this week"), result.later, "search_later", withDay = true, onClick = ::remind)
         ProgrammeSection(t("Catch-up"), result.archive, "search_archive", withDay = true, onClick = ::playArchive)
-        toast?.let { Text(it, modifier = Modifier.testTag("search_toast"), style = TextStyle(color = Tokens.Cyan, fontSize = Tokens.BodySize, fontWeight = FontWeight.Medium)) }
     }
     }
-    choosing?.let { game ->
+    // Over the screen, so it shows however far down the rows go.
+    toast?.let {
+        Text(
+            it, modifier = Modifier.align(Alignment.BottomCenter).padding(24.dp).background(Tokens.Raised, Tokens.PillShape)
+                .padding(horizontal = 20.dp, vertical = 10.dp).testTag("search_toast"),
+            style = TextStyle(color = Tokens.Cyan, fontSize = Tokens.BodySize, fontWeight = FontWeight.Medium),
+        )
+    }
+    choosing?.let { rows ->
         ChoiceDialog(
-            t("Choose a channel"), game.channels.map { c -> Choice(c.name, c.stableKey == current?.stableKey) { closeChoice(); play(c) } },
+            t("Choose a channel"), rows.map { (label, c) -> Choice(label, c.stableKey == current?.stableKey) { closeChoice(); play(c) } },
             tag = "sports_channels", onDismiss = ::closeChoice,
         )
         BackHandler { closeChoice() }
+    }
+    menu?.let { g ->
+        ChoiceDialog(
+            gameName(g),
+            sides(g).filter { it.id != null }.map { side ->
+                Choice(if (side.id in g.followed) tf("Unfollow %s", side.name) else tf("Follow %s", side.name), false) {
+                    closeMenu()
+                    graph.appScope.launch {
+                        toast = if (graph.scores.toggleFollow(g.game, side)) tf("Following %s", side.name) else tf("No longer following %s", side.name)
+                        reload++
+                    }
+                }
+            },
+            tag = "sports_game_menu", onDismiss = ::closeMenu,
+        )
+        BackHandler { closeMenu() }
     }
     }
 }
@@ -246,7 +359,7 @@ private fun ProgrammeSection(
 }
 
 @Composable
-private fun Section(title: String, content: @Composable () -> Unit) {
+internal fun Section(title: String, content: @Composable () -> Unit) {
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(title, style = TextStyle(color = Tokens.Cyan, fontSize = Tokens.HeadingSize, fontWeight = FontWeight.SemiBold))
         content()

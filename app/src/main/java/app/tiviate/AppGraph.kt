@@ -47,6 +47,9 @@ class AppGraph(context: Context) {
         app.tiviate.data.MetaRepository(db, http, settings, "Tiviate v$version")
     }
 
+    /** Scores and fixtures from ESPN, only once the viewer turns them on (Settings → Sports). */
+    val scores: app.tiviate.data.SportsScores by lazy { app.tiviate.data.SportsScores(db, http, settings, guideVersion = { channels.guideVersion().first() }) }
+
     val player: PlayerController by lazy { PlayerController(appContext, http, settings, channels, appScope) }
 
     val playlists: PlaylistRepository by lazy {

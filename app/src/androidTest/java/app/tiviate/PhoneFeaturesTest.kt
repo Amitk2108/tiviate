@@ -10,6 +10,7 @@ import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToKey
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
@@ -20,6 +21,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.work.WorkManager
 import app.tiviate.core.xtream.XtreamCredentials
+import app.tiviate.data.SportsEndpoints
 import app.tiviate.data.SyncProgress
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -46,12 +48,17 @@ class PhoneFeaturesTest {
     private var scenario: ActivityScenario<MainActivity>? = null
     private val context get() = ApplicationProvider.getApplicationContext<TiviateApp>()
     private val graph get() = context.graph
+    private val espn = SportsEndpoints.espn
+    private val cricket = SportsEndpoints.cricket
 
     @Before
     fun setUp() {
         assumeTrue(InstrumentationRegistry.getArguments().getString("phone") == "true")
         InstrumentationRegistry.getInstrumentation().uiAutomation.setRotation(UiAutomation.ROTATION_FREEZE_0)
         fixtures = FixtureServer().start()
+        // The empty Search may ask for scores: the fixture's, never the real ESPN.
+        SportsEndpoints.espn = fixtures.url("/espn")
+        SportsEndpoints.cricket = fixtures.url("/espn/cricket/scorepanel")
     }
 
     @After
@@ -59,6 +66,8 @@ class PhoneFeaturesTest {
         WorkManager.getInstance(context).cancelAllWork()
         runBlocking { graph.settings.update { it.copy(reminders = emptySet(), startFullscreen = false, pipOnHome = false) } }
         InstrumentationRegistry.getInstrumentation().uiAutomation.setRotation(UiAutomation.ROTATION_UNFREEZE)
+        SportsEndpoints.espn = espn
+        SportsEndpoints.cricket = cricket
         scenario?.close()
         if (::fixtures.isInitialized) fixtures.shutdown()
     }
@@ -153,6 +162,19 @@ class PhoneFeaturesTest {
         rule.onNodeWithTag("tab_search").performClick()
         rule.waitUntil(10_000) { rule.onAllNodesWithTagExists("sports_now_0") && rule.textExists("Beacon Sports Show") }
         rule.onNodeWithTag("sports_now_0").performClick()
+        rule.waitUntil(15_000) { graph.player.current.value?.name == "Beacon Sports" }
+    }
+
+    /** With scores on, the empty Search shows the live game above the guide's rows; a tap and a channel play it. */
+    @Test
+    fun withScoresTheEmptySearchListsTheLiveGame() {
+        start(xtream = false) { it.copy(sportsScores = true, sportsLeagues = setOf("soccer/eng.1")) }
+        playFirstChannel()
+        rule.onNodeWithTag("tab_search").performClick()
+        rule.waitUntil(10_000) { rule.onAllNodesWithTagExists("sports_game_9001") && rule.textExists("SHOWING IT") }
+        rule.onNodeWithTag("sports_game_9001").performScrollTo().performClick()
+        rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("sports_channels") }
+        rule.onNodeWithTag("choice_SHOWING IT · Beacon Sports").performClick()
         rule.waitUntil(15_000) { graph.player.current.value?.name == "Beacon Sports" }
     }
 
