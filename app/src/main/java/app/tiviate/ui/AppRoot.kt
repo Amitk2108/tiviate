@@ -188,6 +188,18 @@ fun AppRoot() {
                 Screen.MultiView -> app.tiviate.ui.player.MultiViewScreen()
             }
             }
+            // The channel couldn't play and another playlist's copy took over: said once, when it starts playing
+            // (fullscreen, the guide preview and the phone's Live screen alike).
+            val from by graph.player.playingFrom.collectAsState()
+            var told by remember { mutableStateOf<Long?>(null) }
+            var toast by remember { mutableStateOf<String?>(null) }
+            LaunchedEffect(from?.channel?.id, playing.isPlaying) {
+                val copy = from
+                if (copy == null) told = null
+                else if (playing.isPlaying && told != copy.channel.id) { told = copy.channel.id; toast = tf("Playing from %s", copy.playlist.name) }
+            }
+            LaunchedEffect(toast) { if (toast != null) { kotlinx.coroutines.delay(3_000); toast = null } }
+            toast?.let { app.tiviate.ui.player.Toast(it) }
             app.tiviate.ui.components.UpdatePrompt.release?.let { r -> app.tiviate.ui.components.UpdateDialog(r) { app.tiviate.ui.components.UpdatePrompt.release = null } }
             fun unlock(pin: String): Boolean {
                 if (!app.tiviate.data.Parental.matches(appSettings, pin)) return false

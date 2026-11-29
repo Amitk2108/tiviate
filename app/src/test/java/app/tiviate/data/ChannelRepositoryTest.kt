@@ -4,6 +4,7 @@ import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.tiviate.data.db.ChannelEntity
+import app.tiviate.data.db.GroupPrefEntity
 import app.tiviate.data.db.PlaylistEntity
 import app.tiviate.data.db.PlaylistType
 import app.tiviate.data.db.ProgrammeEntity
@@ -191,5 +192,54 @@ class ChannelRepositoryTest {
         val before = repo.guideVersion().first()
         db.epg().swapGeneration(src, 1)
         assertNotEquals(before, repo.guideVersion().first())
+    }
+
+    private suspend fun playlist(name: String, xtreamServer: String? = null, enabled: Boolean = true) = db.playlists().insert(
+        PlaylistEntity(
+            name = name, type = if (xtreamServer != null) PlaylistType.XTREAM else PlaylistType.M3U_URL, url = "u",
+            xtreamServer = xtreamServer, xtreamUser = xtreamServer?.let { "u" }, enabled = enabled,
+        ),
+    )
+
+    /** A row after the playlist's others (so a wrong pick among equals shows). */
+    private suspend fun channel(pid: Long, name: String, tvgId: String? = null, epgRef: String? = null, group: String? = null, hidden: Boolean = false): ChannelEntity {
+        val n = db.channels().count(pid)
+        db.channels().insertAll(
+            listOf(
+                ChannelEntity(
+                    playlistId = pid, stableKey = "k$n", number = n + 1, name = name, groupName = group, logoUrl = null, streamUrl = "s$pid-$n",
+                    tvgId = tvgId, tvgName = null, userAgent = null, referrer = null, epgRef = epgRef, logoFallback = null,
+                    catchupDays = null, sortIndex = n, syncStamp = 1, hidden = hidden,
+                ),
+            ),
+        )
+        return db.channels().byKey(pid, "k$n")!!
+    }
+
+    @Test
+    fun elsewhereFindsTheBestCopyPerAccountAndSkipsWhatTheViewerHid() = runBlocking {
+        val own = playlist("Own")
+        val viewer = channel(own, "UK: News One FHD", tvgId = "news1.uk")
+        channel(own, "News One")
+        val a1 = playlist("A1", xtreamServer = "http://S:80")
+        channel(a1, "News One +1", tvgId = "news1.uk")
+        channel(a1, "News One HD", tvgId = "NEWS1.UK")
+        channel(playlist("A2", xtreamServer = "http://s:80"), "News One", tvgId = "news1.uk") // A1's login: one account
+        channel(playlist("Guide"), "N1", epgRef = "7:news1.uk")
+        val names = playlist("Names")
+        channel(names, "DE: News One")
+        channel(names, "News One", hidden = true)
+        channel(names, "News One", group = "Secret")
+        db.organise().putGroupPref(GroupPrefEntity(names, "Secret", hidden = true))
+        val shown = channel(names, "News One")
+        channel(playlist("Off", enabled = false), "News One", tvgId = "news1.uk")
+
+        val found = repo.elsewhere(viewer)
+        assertEquals(listOf("A1/News One HD", "Guide/N1", "Names/News One"), found.map { "${it.playlist.name}/${it.channel.name}" })
+        assertEquals("not the hidden ones", shown.id, found.last().channel.id)
+
+        val alpha = channel(own, "Alpha", tvgId = "1346")
+        channel(names, "Beta", tvgId = "1346")
+        assertEquals("numbers are no proof", emptyList<PlaylistChannel>(), repo.elsewhere(alpha))
     }
 }

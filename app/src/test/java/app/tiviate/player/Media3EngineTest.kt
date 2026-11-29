@@ -7,6 +7,7 @@ import app.tiviate.data.BufferPreset
 import app.tiviate.data.sync.HttpClients
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -70,6 +71,37 @@ class Media3EngineTest {
         assertEquals(listOf("en"), p.preferredTextLanguages)
         engine.reconfigure(AppSettings(subtitlesForAll = false))
         assertTrue(androidx.media3.common.C.TRACK_TYPE_TEXT in engine.player.trackSelectionParameters.disabledTrackTypes)
+        engine.release()
+    }
+
+    @Test
+    fun aGiveUpTheCallerTakesOverKeepsTheSpinnerWithoutTheErrorCard() {
+        val engine = Media3Engine(ApplicationProvider.getApplicationContext(), HttpClients.create(), AppSettings())
+        var asked: PlaybackIssue? = null
+        engine.onGiveUp = { i, _ -> asked = i; true }
+        engine.play("http://127.0.0.1:9/x", emptyMap(), "ua", "k")
+        engine.gaveUp(PlaybackIssue.CHANNEL_UNAVAILABLE, "HTTP 404")
+        assertEquals(PlaybackIssue.CHANNEL_UNAVAILABLE, asked)
+        // ExoPlayer reports the idle state after the error that led here; the spinner must outlast it.
+        engine.player.prepare()
+        engine.player.stop()
+        engine.state.value.let {
+            assertNull("no error card while the caller looks for another link", it.issue)
+            assertTrue("the spinner stays", it.isBuffering)
+            assertEquals("k", it.channelKey)
+        }
+
+        engine.showIssue(PlaybackIssue.CHANNEL_UNAVAILABLE, "HTTP 404")
+        engine.state.value.let {
+            assertEquals(PlaybackIssue.CHANNEL_UNAVAILABLE, it.issue)
+            assertEquals("HTTP 404", it.issueDetail)
+            assertFalse(it.isBuffering)
+        }
+
+        engine.onGiveUp = { _, _ -> false }
+        engine.play("http://127.0.0.1:9/x", emptyMap(), "ua", "k")
+        engine.gaveUp(PlaybackIssue.NO_CONNECTION, null)
+        assertEquals(PlaybackIssue.NO_CONNECTION, engine.state.value.issue)
         engine.release()
     }
 }

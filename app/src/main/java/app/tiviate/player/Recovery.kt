@@ -152,6 +152,9 @@ class Reconnector(
         private set
     private var waiting = false
 
+    /** A stand-in link from another playlist: give up at its first failure until it has played once. */
+    var quick = false
+
     /** A (re)connection was opened. */
     fun onStarted() {
         waiting = false
@@ -160,12 +163,14 @@ class Reconnector(
 
     fun onPlaying() {
         attempt = 0
+        quick = false
     }
 
     /** New channel or "Try again": full budget. */
     fun reset() {
         attempt = 0
         waiting = false
+        quick = false
         watchdog.reset()
     }
 
@@ -174,7 +179,7 @@ class Reconnector(
     }
 
     fun onIssue(issue: PlaybackIssue, detail: String?) {
-        val delay = issue.retry.nextDelay(attempt)
+        val delay = if (quick) null else issue.retry.nextDelay(attempt)
         if (delay == null) {
             waiting = false
             giveUp(issue, detail)

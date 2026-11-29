@@ -5,6 +5,7 @@ import android.os.Handler
 import android.os.Looper
 import app.tiviate.data.AppSettings
 import app.tiviate.data.ChannelRepository
+import app.tiviate.data.PlaylistChannel
 import app.tiviate.data.SettingsStore
 import app.tiviate.core.catchup.Catchup
 import app.tiviate.data.db.ChannelEntity
@@ -52,6 +53,18 @@ class PlayerController(
     private val _current = MutableStateFlow<ChannelEntity?>(null)
     val current: StateFlow<ChannelEntity?> = _current
 
+    private val _playingFrom = MutableStateFlow<PlaylistChannel?>(null)
+    /** The stream on screen comes from this other playlist ([current] couldn't play); null = the channel's own link. */
+    val playingFrom: StateFlow<PlaylistChannel?> = _playingFrom
+
+    /** This tune's failover: links tried (with their other format), what failed, the own link's issue, copies played. */
+    private val tried = HashSet<String>()
+    private val attempts = ArrayList<String>()
+    private var ownIssue: PlaybackIssue? = null
+    private var copies = 0
+    /** Channels whose own link failed, and the copy that took over: later tunes go straight to it (until Home or "Try again"). */
+    private val movedTo = HashMap<Long, PlaylistChannel>()
+
     private var historyJob: Job? = null
 
     /** A programme playing from the channel's archive (catch-up). */
@@ -73,6 +86,7 @@ class PlayerController(
         historyJob?.cancel()
         _current.value = null
         _catchup.value = null
+        _playingFrom.value = null
         vodActive = true
         vodEnded.value = false
         engine.play(url, emptyMap(), userAgent ?: settings.defaultUserAgent ?: HttpClients.defaultUserAgent, "vod:$key", startAtMs, subtitle = subtitle)
@@ -116,7 +130,7 @@ class PlayerController(
         get() {
             engineOrNull?.let { return it }
             if (Looper.myLooper() == Looper.getMainLooper()) {
-                return Media3Engine(context, http, settings).also { engineOrNull = it; it.onEnded = ::archiveEnded }
+                return Media3Engine(context, http, settings).also { engineOrNull = it; it.onEnded = ::archiveEnded; it.onGiveUp = ::failover }
             }
             val created = java.util.concurrent.CompletableFuture<Media3Engine>()
             Handler(Looper.getMainLooper()).post { created.complete(engine) }
@@ -144,18 +158,98 @@ class PlayerController(
         lastUserAgent = playlistUserAgent
         if (needsPin(channel) { tune(channel, playlistUserAgent) }) return
         val already = _current.value?.stableKey == channel.stableKey && _current.value?.playlistId == channel.playlistId
-        if (already && engine.state.value.error == null && engine.state.value.channelKey == channel.stableKey) return
+        if (already && engine.state.value.error == null && (engine.state.value.channelKey == channel.stableKey || _playingFrom.value != null)) return
         _current.value?.takeIf { it.stableKey != channel.stableKey }?.let { _previous.value = it }
         _current.value = channel
         _catchup.value = null
         vodActive = false
+        resetChain()
+        val copy = movedTo[channel.id]?.takeIf { settings.failoverToOtherPlaylists && allowed(it.channel) }
+        if (copy != null) playCopy(copy) else playOwn(channel, playlistUserAgent)
+        scope.launch { settingsStore.update { it.copy(lastChannelKey = channel.stableKey) } }
+        trackHistory(channel)
+        followRow(channel)
+    }
+
+    private fun playOwn(channel: ChannelEntity, playlistUserAgent: String?) {
+        _playingFrom.value = null
+        markTried(channel.streamUrl)
         engine.play(
             channel.streamUrl, headers(channel), userAgent(channel, playlistUserAgent), channel.stableKey,
             drm = DrmSupport.of(channel), manifestMime = DrmSupport.mime(channel.manifestType),
         )
-        scope.launch { settingsStore.update { it.copy(lastChannelKey = channel.stableKey) } }
-        trackHistory(channel)
-        followRow(channel)
+    }
+
+    /** Its own engine key: stable keys repeat across playlists, and the viewer's row must never rewrite the copy's link. */
+    private fun playCopy(copy: PlaylistChannel) {
+        val own = _current.value ?: return
+        val c = copy.channel
+        movedTo[own.id] = copy
+        _playingFrom.value = copy
+        markTried(c.streamUrl)
+        copies++
+        engine.play(
+            c.streamUrl, headers(c), userAgent(c, copy.playlist.userAgent), "${c.playlistId}:${c.stableKey}",
+            drm = DrmSupport.of(c), manifestMime = DrmSupport.mime(c.manifestType), quick = true,
+        )
+    }
+
+    private fun markTried(url: String) {
+        tried += url
+        StreamFallback.otherFormat(url)?.let { tried += it }
+    }
+
+    private fun resetChain() {
+        tried.clear()
+        attempts.clear()
+        ownIssue = null
+        copies = 0
+    }
+
+    private fun allowed(c: ChannelEntity) = unlocked.value || !app.tiviate.data.Parental.locked(settings, c)
+
+    /**
+     * The engine gave up on the live channel: the same channel from another playlist plays, or the own link once
+     * more after a remembered copy, or else the error card says what was tried. False = the error card as before.
+     */
+    private fun failover(issue: PlaybackIssue, detail: String?): Boolean {
+        val own = _current.value ?: return false
+        if (vodActive || _catchup.value != null || !settings.failoverToOtherPlaylists) return false
+        val from = _playingFrom.value
+        if (from == null) ownIssue = issue
+        attempts += listOfNotNull(from?.playlist?.name, detail).joinToString(": ")
+        val started = engine.startCount
+        scope.launch {
+            val next = runCatching { channels.elsewhere(own) }.getOrDefault(emptyList())
+                .firstOrNull { it.channel.streamUrl !in tried && allowed(it.channel) }?.takeIf { copies < MAX_COPIES }
+            val e = engineOrNull ?: return@launch
+            if (e.startCount != started || e.state.value.channelKey == null) return@launch // a tune, retry or stop came first
+            when {
+                next != null -> playCopy(next)
+                own.streamUrl !in tried -> { movedTo.remove(own.id); playOwn(own, lastUserAgent) } // came straight to a copy: the own link once more
+                else -> {
+                    movedTo.remove(own.id)
+                    _playingFrom.value = null
+                    e.showIssue(ownIssue ?: issue, attempts.filter { it.isNotEmpty() }.joinToString(" · ").ifEmpty { null })
+                }
+            }
+        }
+        return true
+    }
+
+    /** "Try again" on the error card: starts over from the channel's own link; other playlists follow if it fails again. */
+    fun retry() {
+        val own = _current.value
+        if (own == null || vodActive || _catchup.value != null) return engine.retryNow()
+        resetChain()
+        movedTo.remove(own.id)
+        if (engine.state.value.channelKey == own.stableKey) {
+            _playingFrom.value = null
+            markTried(own.streamUrl)
+            engine.retryNow()
+        } else {
+            playOwn(own, lastUserAgent)
+        }
     }
 
     private fun headers(channel: ChannelEntity) = buildMap { channel.referrer?.let { put("Referer", it) } }
@@ -177,6 +271,7 @@ class PlayerController(
         _current.value?.takeIf { it.stableKey != channel.stableKey }?.let { _previous.value = it }
         _current.value = channel
         _catchup.value = CatchupPlay(title, startMs, stopMs)
+        _playingFrom.value = null
         vodActive = false
         catchupUserAgent = playlist?.userAgent
         engine.play(
@@ -244,6 +339,7 @@ class PlayerController(
         pinRequest.value = null
         setSleepTimer(null)
         consumeSleepDue()
+        movedTo.clear() // the channel's own link gets its chance again next time
         stop()
     }
 
@@ -272,6 +368,7 @@ class PlayerController(
         engineOrNull?.stop()
         _current.value = null
         _catchup.value = null
+        _playingFrom.value = null
     }
 
     fun release() {
@@ -295,4 +392,9 @@ class PlayerController(
     }
 
     suspend fun currentSettings(): AppSettings = settingsStore.settings.first()
+
+    companion object {
+        /** Other playlists tried per tune, at most. */
+        private const val MAX_COPIES = 3
+    }
 }

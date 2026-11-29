@@ -197,6 +197,8 @@ data class AppSettings(
     val pipOnHome: Boolean = false,
     val alwaysExternalPlayer: Boolean = false,
     val blackOnSwitch: Boolean = false,
+    /** A channel that can't play is played from the same channel in another playlist (another provider account). */
+    val failoverToOtherPlaylists: Boolean = true,
     // --- B2: appearance
     val accent: AccentColor = AccentColor.CYAN,
     val backgroundTheme: BackgroundTheme = BackgroundTheme.DARK,
@@ -323,6 +325,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
             p[PIP_ON_HOME] = next.pipOnHome
             p[ALWAYS_EXTERNAL] = next.alwaysExternalPlayer
             p[BLACK_ON_SWITCH] = next.blackOnSwitch
+            p[FAILOVER] = next.failoverToOtherPlaylists
             p[ACCENT] = next.accent.name
             p[BACKGROUND] = next.backgroundTheme.name
             p[FONT_SIZE] = next.fontSize.name
@@ -413,6 +416,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         pipOnHome = p[PIP_ON_HOME] ?: false,
         alwaysExternalPlayer = p[ALWAYS_EXTERNAL] ?: false,
         blackOnSwitch = p[BLACK_ON_SWITCH] ?: false,
+        failoverToOtherPlaylists = p[FAILOVER] ?: true,
         accent = enumOr(p[ACCENT], AccentColor.CYAN),
         backgroundTheme = enumOr(p[BACKGROUND], BackgroundTheme.DARK),
         fontSize = enumOr(p[FONT_SIZE], FontSize.MEDIUM),
@@ -504,6 +508,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         private val PIP_ON_HOME = booleanPreferencesKey("pip_on_home")
         private val ALWAYS_EXTERNAL = booleanPreferencesKey("always_external_player")
         private val BLACK_ON_SWITCH = booleanPreferencesKey("black_on_switch")
+        private val FAILOVER = booleanPreferencesKey("failover_to_other_playlists")
         private val ACCENT = stringPreferencesKey("accent")
         private val BACKGROUND = stringPreferencesKey("background_theme")
         private val FONT_SIZE = stringPreferencesKey("font_size")

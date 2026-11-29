@@ -20,6 +20,15 @@ object NameNormalizer {
     /** The older form, Latin letters and digits only: channel keys keep it so favourites stay attached. */
     fun latinOnly(name: String): String = normalize(name, NON_LATIN_ALNUM)
 
+    /** The name's words as written, without the country prefix and quality tags: "UK: BBC One FHD" → [BBC, One]. */
+    fun words(name: String): List<String> {
+        val all = NON_ALNUM.split(COUNTRY_PREFIX.replace(name, "")).filter { it.isNotEmpty() }
+        return all.filterNot { QUALITY.matches(it.lowercase()) }.ifEmpty { all }
+    }
+
+    /** The country prefix in lower case ("UK | BBC One" → "uk"), or null. */
+    fun country(name: String): String? = COUNTRY_PREFIX.find(name)?.value?.filter(Char::isLetter)?.lowercase()
+
     private fun normalize(name: String, separators: Regex): String {
         val withoutPrefix = COUNTRY_PREFIX.replace(name, "")
         val ascii = MARKS.replace(Normalizer.normalize(withoutPrefix, Normalizer.Form.NFD), "")

@@ -172,6 +172,25 @@ class ReconnectorTest {
         assertNull(gaveUp)
         assertEquals(1_000L, scheduled.last())
     }
+
+    @Test
+    fun aStandInLinkGivesUpAtItsFirstFailureUntilItHasPlayed() {
+        r.quick = true
+        r.onIssue(PlaybackIssue.NO_CONNECTION, null)
+        assertEquals(PlaybackIssue.NO_CONNECTION, gaveUp)
+        assertEquals("no reconnect for a copy that never played", emptyList<Long>(), scheduled)
+
+        gaveUp = null
+        r.quick = true
+        r.onPlaying()
+        r.onIssue(PlaybackIssue.NO_CONNECTION, null)
+        assertNull("once it has played it gets the normal budget", gaveUp)
+        assertEquals(listOf(1_000L), scheduled)
+
+        r.quick = true
+        r.reset()
+        assertFalse(r.quick)
+    }
 }
 
 class FormatFallbackTest {

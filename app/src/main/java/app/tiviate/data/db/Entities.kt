@@ -37,6 +37,10 @@ data class PlaylistEntity(
     val serverTimezone: String? = null,
 )
 
+/** Playlists with the same Xtream login share one provider account (one connection limit). */
+val PlaylistEntity.accountKey: String
+    get() = if (type == PlaylistType.XTREAM && xtreamServer != null && xtreamUser != null) "${xtreamServer.lowercase()}|$xtreamUser" else "playlist:$id"
+
 @Entity(
     tableName = "channel",
     indices = [

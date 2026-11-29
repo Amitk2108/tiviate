@@ -125,6 +125,12 @@ class Media3Engine(
     /** Called when a stream ends; returning true means the caller takes over (no reconnect). */
     var onEnded: (() -> Boolean)? = null
 
+    /** The stream failed for good; true = the caller takes over and calls [showIssue] if nothing else plays. */
+    var onGiveUp: ((PlaybackIssue, String?) -> Boolean)? = null
+
+    /** The caller is finding another link: the spinner stays although the player is idle. */
+    private var handingOver = false
+
     /** The link the next (re)connection will use. */
     val currentUrl: String? get() = request?.url
 
@@ -141,13 +147,26 @@ class Media3Engine(
             _state.update { it.copy(isBuffering = true, retrying = reconnector.attempt, notice = if (issue.longRetry) BUSY_NOTICE else null) }
             main.postDelayed(retryRunnable, delay)
         },
-        giveUp = { issue, detail ->
-            player.stop() // a stalled stream still holds the account's connection
-            _state.update {
-                it.copy(isBuffering = false, isPlaying = false, issue = issue, issueDetail = detail, error = issue.title, notice = null, retrying = 0)
-            }
-        },
+        giveUp = { issue, detail -> gaveUp(issue, detail) },
     )
+
+    internal fun gaveUp(issue: PlaybackIssue, detail: String?) {
+        handingOver = true // set before stop(): its idle event must not hide the spinner
+        player.stop() // a stalled stream still holds the account's connection
+        when {
+            onGiveUp?.invoke(issue, detail) != true -> showIssue(issue, detail)
+            handingOver -> _state.update { it.copy(isBuffering = true, retrying = 0, notice = null) } // not answered at once: still looking
+        }
+    }
+
+    /** The error card for [issue]. */
+    fun showIssue(issue: PlaybackIssue, detail: String?) {
+        handingOver = false
+        _state.update {
+            it.copy(isBuffering = false, isPlaying = false, issue = issue, issueDetail = detail, error = issue.title, notice = null, retrying = 0)
+        }
+    }
+
     private val tick = object : Runnable {
         override fun run() {
             val p = player
@@ -160,7 +179,7 @@ class Media3Engine(
 
     private val listener = object : Player.Listener {
         override fun onPlaybackStateChanged(playbackState: Int) {
-            _state.update { it.copy(isBuffering = playbackState == Player.STATE_BUFFERING) }
+            _state.update { it.copy(isBuffering = playbackState == Player.STATE_BUFFERING || handingOver) }
             // Live TV never "ends": the provider closed the connection (or the HLS list ended), so reconnect
             // instead of leaving a frozen picture with no spinner.
             if (playbackState == Player.STATE_ENDED && request != null && pausedAtMs == null && onEnded?.invoke() != true) {
@@ -297,7 +316,7 @@ class Media3Engine(
 
     override fun play(
         url: String, headers: Map<String, String>, userAgent: String, channelKey: String, startAtMs: Long, drm: DrmSpec?, manifestMime: String?,
-        alternatives: List<String>, subtitle: ExternalSubtitle?,
+        alternatives: List<String>, subtitle: ExternalSubtitle?, quick: Boolean,
     ) {
         main.removeCallbacks(retryRunnable)
         request = Request(
@@ -305,6 +324,7 @@ class Media3Engine(
             originalUrl = url, startAtMs = startAtMs, drm = drm, manifestMime = manifestMime, alternatives = alternatives, subtitle = subtitle,
         )
         reconnector.reset()
+        reconnector.quick = quick
         pausedAtMs = null
         applyPreferences(settings) // a new channel starts from the "for all channels" choices
         surroundChecked = false
@@ -318,6 +338,7 @@ class Media3Engine(
 
     private fun startCurrent(keepPlace: Boolean = false) {
         val r = request ?: return
+        handingOver = false
         // A film reconnecting mid-way carries on where it was (at its end it starts again, as before).
         val place = if (keepPlace && isFilm() && player.playbackState != Player.STATE_ENDED) player.currentPosition
             else r.startAtMs.takeIf { it > 0 && !r.played }
@@ -465,6 +486,7 @@ class Media3Engine(
         main.removeCallbacks(retryRunnable)
         request = null
         pausedAtMs = null
+        handingOver = false
         player.stop()
         player.clearMediaItems()
         _state.value = PlaybackState()

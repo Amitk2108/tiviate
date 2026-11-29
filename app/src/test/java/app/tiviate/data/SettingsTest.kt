@@ -151,4 +151,13 @@ class SettingsTest {
         assertEquals(listOf("channels", "pause", "guide", "audio"), mergeCardOrder(listOf("pause", "guide", "audio"), defaults))
         assertEquals("unknown cards are dropped", listOf("channels", "guide", "pause", "audio"), mergeCardOrder(listOf("audio", "old"), defaults))
     }
+
+    @Test
+    fun failoverToOtherPlaylistsIsOnByDefaultAndPersists() = runBlocking {
+        val context = ApplicationProvider.getApplicationContext<android.content.Context>()
+        val store = SettingsStore.forFile(File(context.filesDir, "settings-fo-${System.nanoTime()}.preferences_pb"))
+        assertTrue(store.settings.first().failoverToOtherPlaylists)
+        store.update { it.copy(failoverToOtherPlaylists = false) }
+        assertFalse(store.settings.first().failoverToOtherPlaylists)
+    }
 }

@@ -26,6 +26,7 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -57,7 +58,13 @@ import androidx.media3.exoplayer.trackselection.DefaultTrackSelector
 import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
 import androidx.tv.material3.Text
+import app.tiviate.AppGraph
+import app.tiviate.data.Parental
+import app.tiviate.data.PlaylistChannel
 import app.tiviate.data.db.ChannelEntity
+import app.tiviate.data.db.PlaylistEntity
+import app.tiviate.data.db.RecordingStatus
+import app.tiviate.data.db.accountKey
 import app.tiviate.data.sync.HttpClients
 import app.tiviate.player.StreamType
 import app.tiviate.ui.FormFactor
@@ -69,6 +76,7 @@ import app.tiviate.ui.tf
 import app.tiviate.ui.theme.Tokens
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import okhttp3.OkHttpClient
 
 private const val TILES = 4
@@ -84,18 +92,26 @@ fun MultiViewScreen() {
     val graph = LocalGraph.current
     val nav = LocalNavigator.current
     val context = LocalContext.current
-    val tiles = remember { mutableStateListOf<ChannelEntity?>(*arrayOfNulls(TILES)) }
+    val tiles = remember { mutableStateListOf<TileChoice?>(*arrayOfNulls(TILES)) }
     var selected by remember { mutableIntStateOf(0) }
     var picking by remember { mutableStateOf(false) }
     val root = remember { FocusRequester() }
+    val scope = rememberCoroutineScope()
+    // Each provider account's max_connections, asked once per visit.
+    val limits = remember { mutableMapOf<String, Int?>() }
     val playlistUa by produceState<String?>(null) {
         value = graph.settings.settings.first().activePlaylistId?.let { graph.playlists.get(it)?.userAgent }
     }
 
-    // The channel on screen starts in the first tile; the main player rests meanwhile.
+    // The channel on screen starts in the first tile (from the playlist it was playing from); the main player rests meanwhile.
     LaunchedEffect(Unit) {
-        if (tiles[0] == null) tiles[0] = graph.player.current.value
+        val current = graph.player.current.value
+        val from = graph.player.playingFrom.value
         graph.player.stop()
+        if (tiles[0] == null && current != null) {
+            val playing = from ?: graph.playlists.get(current.playlistId)?.let { PlaylistChannel(current, it) }
+            tiles[0] = TileChoice(current, playing, from?.let { tf("Playing from %s", it.playlist.name) })
+        }
         focusSoon(root)
     }
     if (LocalFormFactor.current == FormFactor.PHONE) {
@@ -107,7 +123,7 @@ fun MultiViewScreen() {
     }
     // Back: the selected channel fullscreen (the main player takes over).
     fun leave() {
-        val channel = tiles[selected] ?: tiles.firstOrNull { it != null }
+        val channel = (tiles[selected] ?: tiles.firstOrNull { it != null })?.picked
         nav.back()
         channel?.let { graph.player.tune(it, playlistUa) }
     }
@@ -134,8 +150,7 @@ fun MultiViewScreen() {
                 for (col in 0 until 2) {
                     val i = row * 2 + col
                     Tile(
-                        channel = tiles[i], index = i, selected = i == selected, http = graph.http,
-                        userAgent = tiles[i]?.userAgent ?: playlistUa ?: HttpClients.defaultUserAgent,
+                        choice = tiles[i], index = i, selected = i == selected, http = graph.http,
                         modifier = Modifier.weight(1f).fillMaxSize().pointerInput(i) {
                             detectTapGestures { if (selected == i) picking = true else selected = i }
                         },
@@ -158,7 +173,16 @@ fun MultiViewScreen() {
             tf("Tile %d", selected + 1),
             buildList {
                 if (tiles[selected] != null) add(Choice(t("Empty"), false) { tiles[selected] = null; picking = false; root.requestFocusSafely() })
-                channels.forEach { c -> add(Choice(c.name, c.stableKey == tiles[selected]?.stableKey) { tiles[selected] = c; picking = false; root.requestFocusSafely() }) }
+                channels.forEach { c ->
+                    add(
+                        Choice(c.name, c.id == tiles[selected]?.picked?.id) {
+                            val slot = selected
+                            picking = false
+                            root.requestFocusSafely()
+                            scope.launch { tiles[slot] = withinLimit(graph, c, tiles.filterIndexed { i, _ -> i != slot }.filterNotNull(), limits) }
+                        },
+                    )
+                }
             },
             empty = t("Loading channels…"),
             tag = "multiview_picker",
@@ -168,13 +192,43 @@ fun MultiViewScreen() {
     }
 }
 
+/** A tile's channel, the row whose stream it plays (null: none, its account has no free connection) and a note. */
+private data class TileChoice(val picked: ChannelEntity, val playing: PlaylistChannel?, val note: String? = null)
+
+/**
+ * Keeps the tiles within each provider account's connections (other tiles plus running recordings against
+ * max_connections): the channel's own account when it has room, else the same channel from an account that
+ * has (when "Play from another playlist" is on), else no stream. Unknown limits never block.
+ */
+private suspend fun withinLimit(graph: AppGraph, c: ChannelEntity, others: List<TileChoice>, limits: MutableMap<String, Int?>): TileChoice {
+    val playlists = graph.db.playlists().all().associateBy { it.id }
+    val now = System.currentTimeMillis()
+    val recording = graph.db.recordings().observeActive().first().filter { it.status == RecordingStatus.RECORDING && it.stopMs > now }
+    val open = others.mapNotNull { it.playing?.playlist?.accountKey } + recording.mapNotNull { playlists[it.playlistId]?.accountKey }
+    suspend fun limit(p: PlaylistEntity): Int? =
+        if (p.accountKey in limits) limits[p.accountKey]
+        else graph.playlists.xtreamAccount(p.id)?.maxConnections?.takeIf { it > 0 }.also { limits[p.accountKey] = it }
+    suspend fun free(p: PlaylistEntity) = limit(p)?.let { max -> open.count { it == p.accountKey } < max } ?: true
+    val own = playlists[c.playlistId] ?: return TileChoice(c, null)
+    if (free(own)) return TileChoice(c, PlaylistChannel(c, own))
+    val s = graph.settings.settings.first()
+    val copy = if (!s.failoverToOtherPlaylists) null else graph.channels.elsewhere(c)
+        .firstOrNull { (graph.player.unlocked.value || !Parental.locked(s, it.channel)) && free(it.playlist) }
+    return copy?.let { TileChoice(c, it, tf("Playing from %s", it.playlist.name)) }
+        ?: TileChoice(c, null, tf("Connections: %d/%d", open.count { it == own.accountKey }, limit(own) ?: 0))
+}
+
 @OptIn(UnstableApi::class)
 @Composable
-private fun Tile(channel: ChannelEntity?, index: Int, selected: Boolean, http: OkHttpClient, userAgent: String, modifier: Modifier) {
+private fun Tile(choice: TileChoice?, index: Int, selected: Boolean, http: OkHttpClient, modifier: Modifier) {
     val context = LocalContext.current
+    val stream = choice?.playing
     var playing by remember { mutableStateOf(false) }
-    var failed by remember(channel?.stableKey) { mutableStateOf(false) }
-    val player = remember(channel?.stableKey) { channel?.let { tilePlayer(context, http, userAgent, it) } }
+    // Keyed by row: the same stable key from another account is another stream.
+    var failed by remember(stream?.channel?.id) { mutableStateOf(false) }
+    val player = remember(stream?.channel?.id) {
+        stream?.let { tilePlayer(context, http, it.channel.userAgent ?: it.playlist.userAgent ?: HttpClients.defaultUserAgent, it.channel) }
+    }
     DisposableEffect(player) {
         val listener = object : Player.Listener {
             override fun onIsPlayingChanged(isPlaying: Boolean) { playing = isPlaying; if (isPlaying) failed = false }
@@ -207,12 +261,12 @@ private fun Tile(channel: ChannelEntity?, index: Int, selected: Boolean, http: O
         }
         Text(
             when {
-                channel == null -> t("Empty · OK to choose a channel")
-                failed -> tf("%s · can't play (connection limit?)", channel.name)
-                else -> channel.name
+                choice == null -> t("Empty · OK to choose a channel")
+                failed -> tf("%s · can't play (connection limit?)", choice.picked.name)
+                else -> listOfNotNull(choice.picked.name, choice.note).joinToString(" · ")
             },
             maxLines = 1, overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.align(if (channel == null) Alignment.Center else Alignment.TopStart).padding(8.dp)
+            modifier = Modifier.align(if (choice == null) Alignment.Center else Alignment.TopStart).padding(8.dp)
                 .background(Tokens.Scrim, Tokens.SmallShape).padding(horizontal = 8.dp, vertical = 4.dp),
             style = TextStyle(color = if (selected) Tokens.Selector else Tokens.Text, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.Medium),
         )

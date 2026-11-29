@@ -103,8 +103,13 @@ fun PlayerScreen() {
     val sleepMinutes by graph.player.sleepMinutes.collectAsStateWithLifecycle()
     // A recording of the channel on screen (REC badge, and "Stop recording" in the options).
     val activeRecordings by remember { graph.db.recordings().observeActive() }.collectAsStateWithLifecycle(emptyList())
+    // The channel couldn't play and plays from another playlist: record and "Other player" use the link that works.
+    val playingFrom by graph.player.playingFrom.collectAsStateWithLifecycle()
+    val served = playingFrom?.channel
     val recordingNow = current?.let { c ->
-        activeRecordings.firstOrNull { it.status == app.tiviate.data.db.RecordingStatus.RECORDING && it.playlistId == c.playlistId && it.stableKey == c.stableKey }
+        activeRecordings.firstOrNull { r ->
+            r.status == app.tiviate.data.db.RecordingStatus.RECORDING && listOfNotNull(c, served).any { r.playlistId == it.playlistId && r.stableKey == it.stableKey }
+        }
     }
     val settings by graph.settings.screenSettings.collectAsStateWithLifecycle(AppSettings())
 
@@ -326,7 +331,8 @@ fun PlayerScreen() {
                     SeekBar(engine, Modifier.padding(horizontal = Tokens.SafeMargin), interactive = false)
                     ZapBanner(
                         it, it.epgRef?.let(vm.nowNext::get), playback, settings.showChannelNumbers, requestInfo = { ref -> vm.loadNowNext(listOf(ref)) },
-                        source = if (settings.showPlaylistAndGroup) listOfNotNull(playlist?.name, it.groupName).joinToString("  ·  ") else null,
+                        source = playingFrom?.takeIf { pending == null }?.let { from -> tf("Playing from %s", from.playlist.name) }
+                            ?: if (settings.showPlaylistAndGroup) listOfNotNull(playlist?.name, it.groupName).joinToString("  ·  ") else null,
                     )
                 }
             }
@@ -457,7 +463,7 @@ fun PlayerScreen() {
                                     val now = System.currentTimeMillis()
                                     val programme = c.epgRef?.let(vm.nowNext::get)?.now
                                     val until = programme?.stopMs?.takeIf { it > now + 5 * 60_000 }?.plus(app.tiviate.data.record.Recordings.LATE_MS) ?: (now + 60 * 60_000)
-                                    graph.appScope.launch { app.tiviate.data.record.Recordings.schedule(context, c, programme?.title ?: c.name, now, until) }
+                                    graph.appScope.launch { app.tiviate.data.record.Recordings.schedule(context, served ?: c, programme?.title ?: c.name, now, until) }
                                     vm.showToast(tf("Recording until %s", android.text.format.DateFormat.getTimeFormat(context).format(java.util.Date(until))))
                                 }
                             }
@@ -470,7 +476,7 @@ fun PlayerScreen() {
                         },
                         ch?.let {
                             OptionItem("option_external", t("Other player"), null) {
-                                if (!ExternalPlayer.open(context, it.streamUrl, it.name)) vm.showToast(t("No other video player is installed"))
+                                if (!ExternalPlayer.open(context, (served ?: it).streamUrl, it.name)) vm.showToast(t("No other video player is installed"))
                             }
                         },
                         ch?.let { OptionItem("option_channel", t("Channel options"), null) { vm.lastOptionTag = "option_channel"; vm.close(); sheet = SheetTarget(it.playlistId, it, category, vm.nowNext[it.epgRef]?.now?.title) } },
@@ -599,7 +605,7 @@ fun PlayerScreen() {
                 issue = issue,
                 detail = playback.issueDetail,
                 channel = current,
-                onRetry = { engine.retryNow() },
+                onRetry = { graph.player.retry() },
                 onNext = { vm.zap(forward = true) },
                 onExternal = { current?.let { if (!ExternalPlayer.open(context, it.streamUrl, it.name)) vm.showToast(t("No other video player is installed")) } },
             )

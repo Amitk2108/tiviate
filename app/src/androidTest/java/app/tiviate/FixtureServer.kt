@@ -18,6 +18,9 @@ class FixtureServer {
     /** When true every stream answers 404, so tests can bring up the error card. */
     @Volatile var failStreams = false
 
+    /** When true the Xtream live links answer 404 too. */
+    @Volatile var failLive = false
+
     /** When true the guide answers 404, so tests can deliver it later. */
     @Volatile var failGuide = false
 
@@ -48,6 +51,7 @@ class FixtureServer {
                         """{"user_info":{"auth":1,"status":"Active","exp_date":"1924992000","max_connections":"2","active_cons":"0","allowed_output_formats":["m3u8"]}}""",
                     )
                     path == "/xmltv.php" -> MockResponse().setBody(guide())
+                    failLive && path.startsWith("/live/") -> MockResponse().setResponseCode(404)
                     path.startsWith("/live/u/p/") || path.startsWith("/movie/u/p/") || path.startsWith("/series/u/p/") -> {
                         val rest = path.substringAfter("/u/p/")
                         if (rest.matches(Regex("""\d+\.m3u8"""))) asset("fixture/hls/master.m3u8") else asset("fixture/hls/$rest")

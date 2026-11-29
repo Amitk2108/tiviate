@@ -127,8 +127,9 @@ class EpgSyncer(
         handler.flush()
         if (handler.channels.isEmpty()) throw failure ?: SyncException("Guide has no channels — is this an XMLTV file?")
 
-        db.epg().replaceChannels(source.id, handler.channels)
-        db.epg().swapGeneration(source.id, generation, now, now - pastMs, now - archiveMs)
+        // A link that failed this time keeps its guide channels (so channels stay linked) and their programmes.
+        if (failure == null) db.epg().replaceChannels(source.id, handler.channels) else handler.channels.chunked(500).forEach { db.epg().insertChannels(it) }
+        db.epg().swapGeneration(source.id, generation, now, now - pastMs, now - archiveMs, keepMissing = failure != null)
         db.epg().source(source.id)?.let { db.epg().updateSource(it.copy(lastSyncAt = now, lastError = null)) }
         return handler.count
     }

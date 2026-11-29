@@ -59,6 +59,8 @@ interface PlaybackEngine {
         alternatives: List<String> = emptyList(),
         /** A subtitle file shown with a film (downloaded from the internet). */
         subtitle: ExternalSubtitle? = null,
+        /** A stand-in link from another playlist: no reconnects until it has played once. */
+        quick: Boolean = false,
     )
     fun togglePause()
     fun retryNow()

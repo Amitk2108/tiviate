@@ -33,6 +33,41 @@ class NameNormalizerTest {
         assertEquals("abc", NameNormalizer.normalize("ABC"))
         assertEquals("tv 5", NameNormalizer.normalize("TV-5"))
     }
+
+    @Test
+    fun wordsAndCountryKeepTheNameAsWritten() {
+        assertEquals(listOf("BBC", "One"), NameNormalizer.words("UK: BBC One FHD"))
+        assertEquals(listOf("Ça", "Va"), NameNormalizer.words("Ça Va HD"))
+        assertEquals("nothing but a quality tag: keep it", listOf("HD"), NameNormalizer.words("HD"))
+        assertEquals(emptyList<String>(), NameNormalizer.words("---"))
+        assertEquals("uk", NameNormalizer.country("UK | BBC One"))
+        assertEquals("usa", NameNormalizer.country("USA - CNN"))
+        assertNull(NameNormalizer.country("BBC One"))
+    }
+}
+
+class ChannelMatchTest {
+
+    private fun ids(tvgId: String?, guideId: String?, name: String) = ChannelMatch.Ids(tvgId, guideId, name)
+
+    @Test
+    fun sameTvgIdThenGuideChannelThenName() {
+        assertEquals(0, ChannelMatch.rank(ids("BBC1.uk", null, "BBC One"), ids(" bbc1.UK ", null, "BBC 1")))
+        assertEquals(1, ChannelMatch.rank(ids(null, "bbc1.uk", "X"), ids("BBC1.UK", null, "Y")))
+        assertEquals(2, ChannelMatch.rank(ids(null, null, "UK: BBC One FHD"), ids(null, null, "BBC One")))
+    }
+
+    @Test
+    fun otherCountriesNumbersPlaceholdersAndVariantsAreNotTheSame() {
+        assertNull(ChannelMatch.rank(ids(null, null, "UK: Eurosport 1"), ids(null, null, "DE: Eurosport 1")))
+        assertNull("numeric ids repeat across providers", ChannelMatch.rank(ids("1346", null, "Alpha"), ids("1346", null, "Beta")))
+        assertNull(ChannelMatch.rank(ids("none", null, "Alpha"), ids("none", null, "Beta")))
+        assertNull(ChannelMatch.rank(ids("N/A", null, "Alpha"), ids("N/A", null, "Beta")))
+        assertNull(ChannelMatch.rank(ids(null, null, "BBC One"), ids(null, null, "BBC One Scotland")))
+        assertNull(ChannelMatch.rank(ids(null, null, "BBC One"), ids(null, null, "BBC One +1")))
+        assertNull(ChannelMatch.usable("  "))
+        assertEquals("bbc1.uk", ChannelMatch.usable(" BBC1.uk "))
+    }
 }
 
 class EpgMatcherTest {
