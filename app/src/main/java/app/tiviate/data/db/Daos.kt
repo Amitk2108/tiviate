@@ -221,6 +221,24 @@ interface ChannelDao {
     /** True once a channel of the playlist has a guide (Sports is offered then). */
     @Query("SELECT EXISTS(SELECT 1 FROM channel WHERE playlistId = :playlistId AND epgRef IS NOT NULL)")
     fun hasGuide(playlistId: Long): Flow<Boolean>
+
+    /**
+     * Rows of [playlistIds] that may be the same channel: tvg-id or guide id in [ids] (lower case), or the
+     * provider's name fits [namePattern]; id hits first, then short names. Leaves out what the viewer hid.
+     * shortcut: scans the other playlists' rows (no tvgId/name index); add a matchName column + indexes in a
+     * 5->6 migration if big lists make the lookup slow. LIKE folds ASCII case only, so accent/Cyrillic case
+     * variants miss the name stage.
+     */
+    @Query(
+        """SELECT c.* FROM channel c LEFT JOIN group_pref gp ON gp.playlistId = c.playlistId AND gp.name = c.groupName
+           WHERE c.playlistId IN (:playlistIds) AND c.hidden = 0 AND COALESCE(gp.hidden, 0) = 0
+             AND (lower(trim(c.tvgId)) IN (:ids) OR lower(substr(c.epgRef, instr(c.epgRef, ':') + 1)) IN (:ids)
+                  OR COALESCE(c.originalName, c.name) LIKE :namePattern)
+           ORDER BY CASE WHEN lower(trim(c.tvgId)) IN (:ids) OR lower(substr(c.epgRef, instr(c.epgRef, ':') + 1)) IN (:ids) THEN 0 ELSE 1 END,
+             length(COALESCE(c.originalName, c.name))
+           LIMIT 200""",
+    )
+    suspend fun sameChannelCandidates(playlistIds: List<Long>, ids: List<String>, namePattern: String?): List<ChannelEntity>
 }
 
 @Dao
@@ -424,10 +442,22 @@ interface EpgDao {
     )
     suspend fun deleteRepeats(sourceId: Long, generation: Int)
 
-    /** Makes [newGeneration] visible (with what already aired) and drops every other generation of the source atomically. */
+    /** Guide links that failed this refresh: their channels keep the programmes they had. */
+    @Query(
+        """UPDATE programme SET generation = :newGeneration WHERE sourceId = :sourceId
+           AND generation = (SELECT activeGeneration FROM epg_source WHERE id = :sourceId)
+           AND epgRef NOT IN (SELECT DISTINCT epgRef FROM programme WHERE sourceId = :sourceId AND generation = :newGeneration)""",
+    )
+    suspend fun carryOverMissing(sourceId: Long, newGeneration: Int)
+
+    /**
+     * Makes [newGeneration] visible (with what already aired) and drops every other generation of the source atomically.
+     * [keepMissing]: some of the source's links failed, so channels the new generation lacks keep what they had.
+     */
     @Transaction
-    suspend fun swapGeneration(sourceId: Long, newGeneration: Int, nowMs: Long = 0, keepFromMs: Long = 0, archiveFromMs: Long = 0) {
+    suspend fun swapGeneration(sourceId: Long, newGeneration: Int, nowMs: Long = 0, keepFromMs: Long = 0, archiveFromMs: Long = 0, keepMissing: Boolean = false) {
         deleteRepeats(sourceId, newGeneration)
+        if (keepMissing) carryOverMissing(sourceId, newGeneration)
         carryOverPast(sourceId, newGeneration, nowMs, keepFromMs, archiveFromMs)
         setActiveGeneration(sourceId, newGeneration)
         deleteOtherGenerations(sourceId, newGeneration)

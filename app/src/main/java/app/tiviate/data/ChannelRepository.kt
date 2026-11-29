@@ -4,7 +4,9 @@ import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.PagingData
 import androidx.room.withTransaction
+import app.tiviate.core.match.ChannelMatch
 import app.tiviate.core.match.NameEditor
+import app.tiviate.core.match.NameNormalizer
 import app.tiviate.data.db.CategoryRow
 import app.tiviate.data.db.CustomGroupEntity
 import app.tiviate.data.db.CustomGroupMemberEntity
@@ -12,8 +14,10 @@ import app.tiviate.data.db.EpgChannelEntity
 import app.tiviate.data.db.GroupPrefEntity
 import app.tiviate.data.db.GroupRow
 import app.tiviate.data.db.ChannelEntity
+import app.tiviate.data.db.PlaylistEntity
 import app.tiviate.data.db.ProgrammeEntity
 import app.tiviate.data.db.TiviateDatabase
+import app.tiviate.data.db.accountKey
 import app.tiviate.data.db.chunkedIn
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -63,6 +67,9 @@ data class NowNext(val now: ProgrammeEntity?, val next: ProgrammeEntity?) {
 }
 
 data class ProgrammeHit(val programme: ProgrammeEntity, val channel: ChannelEntity)
+
+/** A channel row with the playlist it belongs to. */
+data class PlaylistChannel(val channel: ChannelEntity, val playlist: PlaylistEntity)
 
 /** A guide channel offered by "Assign guide". */
 data class GuideChoice(val ref: String, val name: String, val xmltvId: String, val sourceName: String)
@@ -240,6 +247,30 @@ class ChannelRepository(
 
         private val NON_WORD = Regex("""[^\p{L}\p{N}]+""")
     }
+
+    /** The same channel in the viewer's other playlists: the best copy per provider account, best first; never the channel's own account. */
+    suspend fun elsewhere(channel: ChannelEntity): List<PlaylistChannel> {
+        val playlists = db.playlists().all()
+        val account = playlists.firstOrNull { it.id == channel.playlistId }?.accountKey
+        val others = playlists.filter { it.enabled && it.accountKey != account }.associateBy { it.id }
+        val own = matchIds(channel)
+        val ids = listOfNotNull(ChannelMatch.usable(own.tvgId), ChannelMatch.usable(own.guideId)).distinct()
+        val pattern = NameNormalizer.words(own.name).takeIf { it.isNotEmpty() }?.joinToString("%", prefix = "%", postfix = "%")
+        if (others.isEmpty() || (ids.isEmpty() && pattern == null)) return emptyList()
+        return db.channels().sameChannelCandidates(others.keys.toList(), ids, pattern)
+            .mapNotNull { c -> ChannelMatch.rank(own, matchIds(c))?.let { it to PlaylistChannel(c, others.getValue(c.playlistId)) } }
+            .sortedWith(
+                compareBy(
+                    { it.first }, { !ChannelMatch.sameName(own.name, matchIds(it.second.channel).name) },
+                    { it.second.playlist.sortIndex }, { it.second.playlist.id }, { it.second.channel.sortIndex },
+                ),
+            )
+            .map { it.second }
+            .distinctBy { it.playlist.accountKey }
+    }
+
+    /** The provider's own ids and name ([ChannelEntity.name] may be the viewer's). */
+    private fun matchIds(c: ChannelEntity) = ChannelMatch.Ids(c.tvgId, c.epgRef?.substringAfter(':'), c.originalName ?: c.name)
 
     suspend fun byKey(playlistId: Long, key: String) = db.channels().byKey(playlistId, key)
     fun observe(playlistId: Long, key: String): Flow<ChannelEntity?> = db.channels().observeByKey(playlistId, key)

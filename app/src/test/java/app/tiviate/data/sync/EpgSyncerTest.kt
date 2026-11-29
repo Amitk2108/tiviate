@@ -9,6 +9,7 @@ import java.util.concurrent.CountDownLatch
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -87,6 +88,43 @@ class EpgSyncerTest {
         }
         assertEquals("once, from the first link that has it", listOf("From A"), titles("News One HD"))
         assertEquals("the third link is read too", listOf("From B"), titles("UK: Sport Two FHD"))
+    }
+
+    @Test
+    fun aGuideLinkThatFailsKeepsItsChannelsProgrammesUntilItLoadsAgain() = runBlocking {
+        val hour = 3_600_000L
+        fun fmt(ms: Long) = java.text.SimpleDateFormat("yyyyMMddHHmmss Z", java.util.Locale.US).apply { timeZone = java.util.TimeZone.getTimeZone("UTC") }.format(java.util.Date(ms))
+        fun guide(id: String, name: String, vararg titles: String) = gzipOctet(
+            "<tv><channel id=\"$id\"><display-name>$name</display-name></channel>" + titles.withIndex().joinToString("") { (i, t) ->
+                "<programme start=\"${fmt(h.now + i * hour)}\" stop=\"${fmt(h.now + (i + 1) * hour)}\" channel=\"$id\"><title>$t</title></programme>"
+            } + "</tv>",
+        )
+        h.routes["/a.xml.gz"] = { guide("news.one", "News One", "From A") }
+        h.routes["/b.xml.gz"] = { guide("9001", "Sport Two", "From B", "Later B") }
+        h.routes["/list.m3u"] = {
+            text(
+                "#EXTM3U x-tvg-url=\"${h.url("/a.xml.gz")}, ${h.url("/b.xml.gz")}\"\n" +
+                    "#EXTINF:-1 tvg-id=\"news.one\",News One HD\nhttp://h/1.m3u8\n#EXTINF:-1,UK: Sport Two FHD\nhttp://h/2.m3u8\n",
+            )
+        }
+        val id = h.db.playlists().insert(PlaylistEntity(name = "P", type = PlaylistType.M3U_URL, url = h.url("/list.m3u")))
+        h.playlistSyncer().sync(id)
+        h.epgSyncer().syncForPlaylist(id)
+        suspend fun ref(name: String) = h.db.channels().allInPlaylist(id).first { it.name == name }.epgRef
+        suspend fun titles(name: String): List<String> =
+            ref(name)?.let { r -> h.db.epg().programmesFor(listOf(r), 0, Long.MAX_VALUE).map { it.title } } ?: emptyList()
+        assertEquals(listOf("From B", "Later B"), titles("UK: Sport Two FHD"))
+
+        h.routes["/a.xml.gz"] = { guide("news.one", "News One", "New A") }
+        h.routes.remove("/b.xml.gz") // this refresh it answers 404
+        h.epgSyncer().syncForPlaylist(id)
+        assertEquals(listOf("New A"), titles("News One HD"))
+        assertNotNull("the channel keeps its guide link", ref("UK: Sport Two FHD"))
+        assertEquals("and its programmes", listOf("From B", "Later B"), titles("UK: Sport Two FHD"))
+
+        h.routes["/b.xml.gz"] = { guide("9001", "Sport Two", "New B") }
+        h.epgSyncer().syncForPlaylist(id)
+        assertEquals(listOf("New B"), titles("UK: Sport Two FHD"))
     }
 
     /** GitHub issue #7: some guides list every programme twice (once with a "." added): it is shown once. */

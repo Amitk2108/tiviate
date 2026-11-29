@@ -5,6 +5,7 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.tiviate.core.xmltv.XmltvProgramme
 import app.tiviate.data.db.ChannelEntity
+import app.tiviate.data.db.GroupPrefEntity
 import app.tiviate.data.db.PlaylistEntity
 import app.tiviate.data.db.PlaylistType
 import app.tiviate.data.db.ProgrammeEntity
@@ -205,7 +206,7 @@ class ChannelRepositoryTest {
         db.playlists().insert(PlaylistEntity(name = "P", type = PlaylistType.M3U_URL, url = "u")) to
             db.epg().insertSource(EpgSourceEntity(url = "e", name = "E", origin = EpgOrigin.MANUAL))
 
-    private fun channel(pid: Long, name: String, ref: String, group: String = "Sports", sort: Int = 1, hidden: Boolean = false) = ChannelEntity(
+    private fun sportsChannel(pid: Long, name: String, ref: String, group: String = "Sports", sort: Int = 1, hidden: Boolean = false) = ChannelEntity(
         playlistId = pid, stableKey = name, number = sort, name = name, groupName = group, logoUrl = null, streamUrl = "s$name",
         tvgId = null, tvgName = null, userAgent = null, referrer = null, epgRef = ref, logoFallback = null,
         catchupDays = null, sortIndex = sort, syncStamp = 1, hidden = hidden,
@@ -222,9 +223,9 @@ class ChannelRepositoryTest {
         val (pid, src) = sportsPlaylist()
         db.channels().insertAll(
             listOf(
-                channel(pid, "Sky Sports Main Event", "$src:main", sort = 1),
-                channel(pid, "Sky Sports Main Event HD", "$src:main", sort = 2), // the same guide channel: one choice
-                channel(pid, "Sky Sports Premier League", "$src:pl", sort = 3),
+                sportsChannel(pid, "Sky Sports Main Event", "$src:main", sort = 1),
+                sportsChannel(pid, "Sky Sports Main Event HD", "$src:main", sort = 2), // the same guide channel: one choice
+                sportsChannel(pid, "Sky Sports Premier League", "$src:pl", sort = 3),
             ),
         )
         db.favorites().toggle(pid, "Sky Sports Premier League", nowMs = 1)
@@ -239,9 +240,9 @@ class ChannelRepositoryTest {
         val (pid, src) = sportsPlaylist()
         db.channels().insertAll(
             listOf(
-                channel(pid, "Alpha Sports", "$src:a", sort = 1),
-                channel(pid, "Bravo Sports", "$src:b", sort = 2, hidden = true),
-                channel(pid, "Charlie Sports", "$src:c", group = "Hidden Sports", sort = 3),
+                sportsChannel(pid, "Alpha Sports", "$src:a", sort = 1),
+                sportsChannel(pid, "Bravo Sports", "$src:b", sort = 2, hidden = true),
+                sportsChannel(pid, "Charlie Sports", "$src:c", group = "Hidden Sports", sort = 3),
             ),
         )
         sports.setGroupHidden(pid, "Hidden Sports", true)
@@ -254,7 +255,7 @@ class ChannelRepositoryTest {
     @Test
     fun aGameInFourHoursIsForLaterAndOneThatEndedIsGone() = runBlocking {
         val (pid, src) = sportsPlaylist()
-        db.channels().insertAll(listOf(channel(pid, "Delta Sports", "$src:d")))
+        db.channels().insertAll(listOf(sportsChannel(pid, "Delta Sports", "$src:d")))
         db.epg().insertProgrammes(
             listOf(
                 game("$src:d", "Inter - Milan", start = at + 4 * hour),
@@ -274,9 +275,9 @@ class ChannelRepositoryTest {
         val other = db.playlists().insert(PlaylistEntity(name = "Other", type = PlaylistType.M3U_URL, url = "o"))
         db.channels().insertAll(
             listOf(
-                channel(pid, "Alpha Sports", "$src:a"),
-                channel(other, "Other Alpha Sports", "$src:a"), // the same guide channel in the other playlist
-                channel(other, "Other Sports", "$src:o"),
+                sportsChannel(pid, "Alpha Sports", "$src:a"),
+                sportsChannel(other, "Other Alpha Sports", "$src:a"), // the same guide channel in the other playlist
+                sportsChannel(other, "Other Sports", "$src:o"),
             ),
         )
         db.epg().insertProgrammes(listOf(game("$src:a", "Lakers at Celtics"), game("$src:o", "Bulls at Knicks")))
@@ -288,7 +289,7 @@ class ChannelRepositoryTest {
     @Test
     fun aFilmIsNotListed() = runBlocking {
         val (pid, src) = sportsPlaylist()
-        db.channels().insertAll(listOf(channel(pid, "Alpha Sports", "$src:a"), channel(pid, "Cobalt Movies", "$src:m", group = "Entertainment", sort = 2)))
+        db.channels().insertAll(listOf(sportsChannel(pid, "Alpha Sports", "$src:a"), sportsChannel(pid, "Cobalt Movies", "$src:m", group = "Entertainment", sort = 2)))
         db.epg().insertProgrammes(
             listOf(
                 game("$src:a", "Kramer vs. Kramer", category = "Movie"),
@@ -304,7 +305,7 @@ class ChannelRepositoryTest {
     @Test
     fun sportsAreKeptFiveMinutesOrUntilTheGuideChanges() = runBlocking {
         val (pid, src) = sportsPlaylist()
-        db.channels().insertAll(listOf(channel(pid, "Alpha Sports", "$src:a")))
+        db.channels().insertAll(listOf(sportsChannel(pid, "Alpha Sports", "$src:a")))
         db.epg().insertProgrammes(listOf(game("$src:a", "Lakers at Celtics")))
         assertEquals(1, sports.sports(pid).onNow.size)
         db.epg().insertProgrammes(listOf(game("$src:a", "Bulls at Knicks", start = at - 10 * 60_000L)))
@@ -314,5 +315,54 @@ class ChannelRepositoryTest {
         db.epg().insertProgrammes(listOf(game("$src:a", "Heat at Magic", start = at - 5 * 60_000L)))
         sports.setEpgOffset(src, 1) // a new guide version
         assertEquals("the guide changed", 3, sports.sports(pid).onNow.size)
+    }
+
+    private suspend fun playlist(name: String, xtreamServer: String? = null, enabled: Boolean = true) = db.playlists().insert(
+        PlaylistEntity(
+            name = name, type = if (xtreamServer != null) PlaylistType.XTREAM else PlaylistType.M3U_URL, url = "u",
+            xtreamServer = xtreamServer, xtreamUser = xtreamServer?.let { "u" }, enabled = enabled,
+        ),
+    )
+
+    /** A row after the playlist's others (so a wrong pick among equals shows). */
+    private suspend fun channel(pid: Long, name: String, tvgId: String? = null, epgRef: String? = null, group: String? = null, hidden: Boolean = false): ChannelEntity {
+        val n = db.channels().count(pid)
+        db.channels().insertAll(
+            listOf(
+                ChannelEntity(
+                    playlistId = pid, stableKey = "k$n", number = n + 1, name = name, groupName = group, logoUrl = null, streamUrl = "s$pid-$n",
+                    tvgId = tvgId, tvgName = null, userAgent = null, referrer = null, epgRef = epgRef, logoFallback = null,
+                    catchupDays = null, sortIndex = n, syncStamp = 1, hidden = hidden,
+                ),
+            ),
+        )
+        return db.channels().byKey(pid, "k$n")!!
+    }
+
+    @Test
+    fun elsewhereFindsTheBestCopyPerAccountAndSkipsWhatTheViewerHid() = runBlocking {
+        val own = playlist("Own")
+        val viewer = channel(own, "UK: News One FHD", tvgId = "news1.uk")
+        channel(own, "News One")
+        val a1 = playlist("A1", xtreamServer = "http://S:80")
+        channel(a1, "News One +1", tvgId = "news1.uk")
+        channel(a1, "News One HD", tvgId = "NEWS1.UK")
+        channel(playlist("A2", xtreamServer = "http://s:80"), "News One", tvgId = "news1.uk") // A1's login: one account
+        channel(playlist("Guide"), "N1", epgRef = "7:news1.uk")
+        val names = playlist("Names")
+        channel(names, "DE: News One")
+        channel(names, "News One", hidden = true)
+        channel(names, "News One", group = "Secret")
+        db.organise().putGroupPref(GroupPrefEntity(names, "Secret", hidden = true))
+        val shown = channel(names, "News One")
+        channel(playlist("Off", enabled = false), "News One", tvgId = "news1.uk")
+
+        val found = repo.elsewhere(viewer)
+        assertEquals(listOf("A1/News One HD", "Guide/N1", "Names/News One"), found.map { "${it.playlist.name}/${it.channel.name}" })
+        assertEquals("not the hidden ones", shown.id, found.last().channel.id)
+
+        val alpha = channel(own, "Alpha", tvgId = "1346")
+        channel(names, "Beta", tvgId = "1346")
+        assertEquals("numbers are no proof", emptyList<PlaylistChannel>(), repo.elsewhere(alpha))
     }
 }
