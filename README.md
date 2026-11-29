@@ -47,19 +47,18 @@ Sports a made-up scoreboard.
 <table>
   <tr>
     <td align="center"><img src="docs/screenshots/18-sports.png" alt="Sports with scores"><br><sub><b>Sports</b> (new) — live scores, your teams first, the channels that show each game</sub></td>
-    <td align="center"><img src="docs/screenshots/13-movies-series.png" alt="Movies & Series"><br><sub><b>Movies &amp; Series</b> — the highlighted title, Continue watching</sub></td>
-  </tr>
-  <tr>
-    <td align="center"><img src="docs/screenshots/15-film-page.png" alt="A film's page"><br><sub><b>Film page</b> — ratings, cast, Resume, Trailer, My list</sub></td>
-    <td align="center"><img src="docs/screenshots/16-series-page.png" alt="A series' page"><br><sub><b>Series page</b> — seasons and episodes with pictures</sub></td>
-  </tr>
-  <tr>
-    <td align="center"><img src="docs/screenshots/14-movies-posters.png" alt="Rows of posters"><br><sub><b>Rows</b> — Recently added, My list, Favorites, one per group</sub></td>
     <td align="center"><img src="docs/screenshots/20-settings-sports.png" alt="Settings, Sports"><br><sub><b>Settings → Sports</b> (new) — scores on or off, your leagues and teams</sub></td>
   </tr>
   <tr>
+    <td align="center"><img src="docs/screenshots/13-movies-series.png" alt="Movies & Series"><br><sub><b>Movies &amp; Series</b> — the highlighted title, Continue watching</sub></td>
+    <td align="center"><img src="docs/screenshots/15-film-page.png" alt="A film's page"><br><sub><b>Film page</b> — ratings, cast, Resume, Trailer, My list</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/16-series-page.png" alt="A series' page"><br><sub><b>Series page</b> — seasons and episodes with pictures</sub></td>
     <td align="center"><img src="docs/screenshots/17-library-groups.png" alt="Manage groups"><br><sub><b>Manage groups</b> (new) — hide the films and series groups you don't want</sub></td>
-    <td align="center"><img src="docs/screenshots/19-app-icon.png" alt="App icon"><br><sub><b>App icon</b> (new) — eight to choose from, and PayPal / UPI support codes in About</sub></td>
+  </tr>
+  <tr>
+    <td align="center" colspan="2"><img src="docs/screenshots/19-app-icon.png" width="50%" alt="App icon"><br><sub><b>App icon</b> (new) — eight to choose from</sub></td>
   </tr>
 </table>
 

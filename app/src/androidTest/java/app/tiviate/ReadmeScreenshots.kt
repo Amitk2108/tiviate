@@ -243,6 +243,7 @@ class ReadmeScreenshots {
         shot("phone-library")
         rule.onNodeWithTag("tab_search").activate()
         rule.waitUntil(10_000) { rule.onAllNodesWithTagExists("sports_game_9001") && rule.textExists("SHOWING IT") }
+        androidx.test.espresso.Espresso.closeSoftKeyboard() // Search puts the cursor in its field
         Thread.sleep(2_000)
         shot("phone-sports")
     }
