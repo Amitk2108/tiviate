@@ -71,7 +71,7 @@
     { "@type": "Question", "name": "Is Tiviate an alternative to TiviMate?",
       "acceptedAnswer": { "@type": "Answer", "text": "Yes. Tiviate is an independent, open-source IPTV player for the same kind of use: live TV with a TV guide on Android TV and Fire TV. All of its features are free. It is not affiliated with TiviMate." } },
     { "@type": "Question", "name": "How do I install Tiviate on a Fire TV Stick?",
-      "acceptedAnswer": { "@type": "Answer", "text": "Install Downloader from the Amazon Appstore, allow it under Settings, My Fire TV, Developer options, Install unknown apps, then open github.com/Amitk2108/tiviate/releases/latest in Downloader and install the APK." } },
+      "acceptedAnswer": { "@type": "Answer", "text": "Install Downloader from the Amazon Appstore, allow it under Settings, My Fire TV, Developer options, Install unknown apps, then enter the code 5556077 in Downloader and install the APK." } },
     { "@type": "Question", "name": "Does Tiviate work with Xtream Codes and M3U?",
       "acceptedAnswer": { "@type": "Answer", "text": "Yes. Add an Xtream Codes login (server, username and password), an M3U or M3U8 link, or a local M3U file. Tiviate loads the channels, groups and TV guide from it." } },
     { "@type": "Question", "name": "Can I add my own EPG or TV guide link?",
@@ -708,7 +708,7 @@ footer p { max-width: 95ch; }
       <ol class="install">
         <li class="reveal"><div class="card"><span class="n">STEP 1</span><h3>Get Downloader</h3><p>Install the free <b>Downloader</b> app from the Amazon Appstore.</p></div></li>
         <li class="reveal"><div class="card"><span class="n">STEP 2</span><h3>Allow the install</h3><p>Settings → My Fire TV → Developer options → Install unknown apps → turn on Downloader. No Developer options? Open My Fire TV → About and press the device name 7 times.</p></div></li>
-        <li class="reveal"><div class="card"><span class="n">STEP 3</span><h3>Download Tiviate</h3><p>In Downloader, enter <code id="dl-url">github.com/Amitk2108/tiviate/releases/latest</code> and install the <code>.apk</code>.</p><button class="copy" type="button" data-copy="dl-url">Copy address</button></div></li>
+        <li class="reveal"><div class="card"><span class="n">STEP 3</span><h3>Download Tiviate</h3><p>In Downloader, enter the code <code id="dl-url">5556077</code> (or <code>amitk2108.github.io/tiviate/apk</code>) and install. It always gets the newest Tiviate.</p><button class="copy" type="button" data-copy="dl-url">Copy code</button></div></li>
         <li class="reveal"><div class="card"><span class="n">STEP 4</span><h3>Add your playlist</h3><p>Open Tiviate and add your M3U link, Xtream Codes login or M3U file.</p></div></li>
       </ol>
       <div class="two" style="margin-top:16px">
@@ -728,7 +728,7 @@ footer p { max-width: 95ch; }
         <details><summary>Is Tiviate free?</summary><p>Yes. Every feature is free. There is no premium version, no account, no ads and no tracking. The source code is open under the GPL-3.0 licence.</p></details>
         <details><summary>Does Tiviate include channels?</summary><p>No. Tiviate is a player only. You add the M3U link, Xtream Codes login or M3U file you already have from your own provider.</p></details>
         <details><summary>Is Tiviate an alternative to TiviMate?</summary><p>Yes. Tiviate is an independent, open-source IPTV player for the same kind of use: live TV with a TV guide on Android TV and Fire TV. All of its features are free. It is not affiliated with TiviMate.</p></details>
-        <details><summary>How do I install Tiviate on a Fire TV Stick?</summary><p>Install Downloader from the Amazon Appstore, allow it under Settings, My Fire TV, Developer options, Install unknown apps, then open github.com/Amitk2108/tiviate/releases/latest in Downloader and install the APK.</p></details>
+        <details><summary>How do I install Tiviate on a Fire TV Stick?</summary><p>Install Downloader from the Amazon Appstore, allow it under Settings, My Fire TV, Developer options, Install unknown apps, then enter the code 5556077 in Downloader and install the APK.</p></details>
         <details><summary>Does Tiviate work with Xtream Codes and M3U?</summary><p>Yes. Add an Xtream Codes login (server, username and password), an M3U or M3U8 link, or a local M3U file. Tiviate loads the channels, groups and TV guide from it.</p></details>
         <details><summary>Can I add my own EPG or TV guide link?</summary><p>Yes. Tiviate finds the XMLTV guide from your playlist automatically, and you can add your own guide links in Settings. Plain, .gz and .xz files work.</p></details>
         <details><summary>Can the Left and Right buttons change channel?</summary><p>Yes. Turn on Settings, Remote control, Left / Right change channel. You can also turn off the TV guide so Tiviate always opens fullscreen.</p></details>
@@ -816,11 +816,12 @@ footer p { max-width: 95ch; }
       c.style.setProperty('--my', (e.clientY - r.top) + 'px');
     });
   });
-  // Copy the download address for Downloader.
+  // Copy the Downloader code.
   document.querySelectorAll('[data-copy]').forEach(function (b) {
+    var label = b.textContent;
     b.addEventListener('click', function () {
       var t = document.getElementById(b.getAttribute('data-copy')).textContent;
-      var done = function (s) { b.textContent = s; setTimeout(function () { b.textContent = 'Copy address'; }, 1800); };
+      var done = function (s) { b.textContent = s; setTimeout(function () { b.textContent = label; }, 1800); };
       if (navigator.clipboard) navigator.clipboard.writeText(t).then(function () { done('Copied'); }, function () { done('Select and copy'); });
       else done('Select and copy');
     });
