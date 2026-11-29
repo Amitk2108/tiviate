@@ -144,7 +144,8 @@ class TiviateActivity : ComponentActivity() {
         if (!isChangingConfigurations) graph.player.onAppHidden()
         // A new app icon picked in Settings: switched once Tiviate itself leaves the screen (see AppIcons). Not while a
         // file picker, an external player or the installer runs in Tiviate's task: switching closes the task with them.
-        if (!isChangingConfigurations && tiviateOnTop()) AppIcons.applyPending(this)
+        // The pending check first: it is a local read, while asking the system about the task can wait on it.
+        if (!isChangingConfigurations && AppIcons.pending(this) != null && tiviateOnTop()) AppIcons.applyPending(this)
     }
 
     private fun tiviateOnTop(): Boolean = runCatching {

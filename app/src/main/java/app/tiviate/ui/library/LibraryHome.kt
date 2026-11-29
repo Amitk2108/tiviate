@@ -297,12 +297,11 @@ private fun HomeRows(
     // Up from a row whose row above has scrolled away went to the hero's Watch now (Sam): the row above instead.
     val listState = rememberLazyListState()
     val scope = rememberCoroutineScope()
-    val rowFocus = remember { HashMap<Any, FocusRequester>() }
     val focusManager = LocalFocusManager.current
+    val upRetry = remember { booleanArrayOf(false) }
     var focusedRow by remember { mutableStateOf<Any?>(null) }
+    // No focusRestorer per row: it refused focus to a row that never had it, so Up could not enter the row above.
     fun Modifier.homeRow(key: Any) = onFocusChanged { if (it.hasFocus) focusedRow = key }
-        .focusRequester(rowFocus.getOrPut(key) { FocusRequester() })
-        .focusRestorer()
         .focusGroup()
 
     BoxWithConstraints(modifier) {
@@ -329,10 +328,18 @@ private fun HomeRows(
                             val at = listState.layoutInfo.visibleItemsInfo.firstOrNull { it.key == focusedRow }?.index
                             if (requestedFocusDirection == FocusDirection.Up && at != null && at > 0) {
                                 cancelFocusChange()
-                                scope.launch {
+                                // Bring the row above into view, then move Up again: it is now the nearest thing above.
+                                // (A row group that never had the focus refuses requestFocus.) If the row above has
+                                // nothing to focus yet (still loading), the focus stays where it is.
+                                if (!upRetry[0]) scope.launch {
                                     listState.scrollToItem(at - 1)
-                                    withFrameNanos { }
-                                    listState.layoutInfo.visibleItemsInfo.firstOrNull { it.index == at - 1 }?.key?.let { rowFocus[it]?.requestFocus() }
+                                    // A row coming into view needs a frame or two before it has a size (its titles load).
+                                    kotlinx.coroutines.withTimeoutOrNull(1_000) {
+                                        while ((listState.layoutInfo.visibleItemsInfo.firstOrNull { it.index == at - 1 }?.size ?: 0) <= 0) withFrameNanos { }
+                                    }
+                                    upRetry[0] = true
+                                    focusManager.moveFocus(FocusDirection.Up)
+                                    upRetry[0] = false
                                 }
                             }
                         }
@@ -348,17 +355,17 @@ private fun HomeRows(
                 verticalArrangement = Arrangement.spacedBy(16.dp), contentPadding = PaddingValues(bottom = 24.dp)) {
                 if (phone && shown != null) item(key = "hero") { Hero(pid, shown, filmDetails, Modifier.fillMaxWidth(), full = true) }
                 if (resumeHere.isNotEmpty()) item(key = "resume") { Box(Modifier.homeRow("resume")) { ResumeRow(pid, resumeHere, if (phone) 200.dp else card * 2.2f, onResumeHold) } }
-                if (top10.isNotEmpty()) item(key = "top10") { Box(Modifier.homeRow("top10")) { TitleRow(t("Top 10 today"), "top10", top10, card, newEpisodes, highlight, ranked = true, showAll = null) } }
+                if (top10.isNotEmpty()) item(key = "top10") { Box(Modifier.homeRow("top10")) { TitleRow(pid, t("Top 10 today"), "top10", top10, card, newEpisodes, highlight, ranked = true, showAll = null) } }
                 because?.let { (name, titles) ->
-                    item(key = "because") { Box(Modifier.homeRow("because")) { TitleRow(tf("Because you watched %s", name), "because", titles, card, newEpisodes, highlight, showAll = null) } }
+                    item(key = "because") { Box(Modifier.homeRow("because")) { TitleRow(pid, tf("Because you watched %s", name), "because", titles, card, newEpisodes, highlight, showAll = null) } }
                 }
                 if (recent.isNotEmpty()) item(key = "recent") {
                     Box(Modifier.homeRow("recent")) {
-                        TitleRow(t("Recently added"), "recent", recent, card, newEpisodes, highlight) { nav.push(Screen.LibraryAll(series = false, category = null, all = true, newest = true)) }
+                        TitleRow(pid, t("Recently added"), "recent", recent, card, newEpisodes, highlight) { nav.push(Screen.LibraryAll(series = false, category = null, all = true, newest = true)) }
                     }
                 }
-                if (myList.isNotEmpty()) item(key = "mylist") { Box(Modifier.homeRow("mylist")) { TitleRow(t("My list"), "mylist", myList, card, newEpisodes, highlight, showAll = null) } }
-                if (favorites.isNotEmpty()) item(key = "favorites") { Box(Modifier.homeRow("favorites")) { TitleRow(t("Favorites"), "favorites", favorites, card, newEpisodes, highlight, showAll = null) } }
+                if (myList.isNotEmpty()) item(key = "mylist") { Box(Modifier.homeRow("mylist")) { TitleRow(pid, t("My list"), "mylist", myList, card, newEpisodes, highlight, showAll = null) } }
+                if (favorites.isNotEmpty()) item(key = "favorites") { Box(Modifier.homeRow("favorites")) { TitleRow(pid, t("Favorites"), "favorites", favorites, card, newEpisodes, highlight, showAll = null) } }
                 if (categories?.isEmpty() == true) item(key = "empty") { EmptyLibrary(pid, series) }
                 items(categories.orEmpty(), key = { "c:" + it.name }) { c ->
                     // Each group's row asks for its own first posters only when it comes into view.
@@ -367,7 +374,7 @@ private fun HomeRows(
                     Box(Modifier.homeRow("c:" + c.name)) {
                         when {
                             titles == null -> Box(Modifier.fillMaxWidth().height(card * 1.5f + 100.dp)) // loading: the row's room
-                            titles!!.isNotEmpty() -> TitleRow(c.name ?: t("Other"), c.name ?: "other", titles!!, card, newEpisodes, highlight) {
+                            titles!!.isNotEmpty() -> TitleRow(pid, c.name ?: t("Other"), c.name ?: "other", titles!!, card, newEpisodes, highlight) {
                                 nav.push(Screen.LibraryAll(series = series, category = c.name, all = false))
                             }
                         }
@@ -463,12 +470,10 @@ private fun Hero(pid: Long, shown: Any, filmDetails: Map<Long, XtreamDetails>, m
 /** A row of posters with its name; the last card opens all of them ([showAll], when there are more). */
 @Composable
 private fun TitleRow(
-    name: String, key: String, titles: List<Any>, card: Dp, newEpisodes: List<Long>, onHighlight: (Any) -> Unit, ranked: Boolean = false,
+    pid: Long, name: String, key: String, titles: List<Any>, card: Dp, newEpisodes: List<Long>, onHighlight: (Any) -> Unit, ranked: Boolean = false,
     showAll: (() -> Unit)?,
 ) {
     val nav = LocalNavigator.current
-    val settings by LocalGraph.current.settings.screenSettings.collectAsStateWithLifecycle(AppSettings())
-    val pid = settings.activePlaylistId ?: return
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(name, style = TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold))
         LazyRow(Modifier.testTag("library_row_$key"), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
