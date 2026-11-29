@@ -428,6 +428,7 @@ fun GuideScreen() {
                 onLeft = { side = SideNav.RAIL },
                 onRight = { commitBrowse(); side = SideNav.GRID },
                 onBrowse = { browsing = it },
+                onHold = { c -> playlist?.id?.let { sheet = SheetTarget(it, null, c) } },
                 active = side == SideNav.GROUPS,
             )
         }

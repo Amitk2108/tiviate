@@ -352,6 +352,7 @@ fun PlayerScreen() {
                         )
                     },
                     onRowMenu = { ch -> sheet = SheetTarget(ch.playlistId, ch, category) },
+                    onGroupMenu = { c -> playlist?.id?.let { sheet = SheetTarget(it, null, c) } },
                     refocus = listRefocus,
                     favorites = favorites,
                     nowNext = vm.nowNext,

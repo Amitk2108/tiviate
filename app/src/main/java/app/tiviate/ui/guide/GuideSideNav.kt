@@ -129,6 +129,8 @@ fun GroupsColumn(
     onBrowse: (Category) -> Unit = {},
     /** False while the side menu (Left again) has the focus; coming back puts it on the current group. */
     active: Boolean = true,
+    /** Hold OK on a group (GitHub #14: its rename / hide / lock menu). */
+    onHold: (Category) -> Unit = {},
 ) {
     val first = remember { FocusRequester() }
     // Focus starts on the group the column opened on; moving through the groups then shows each one's
@@ -181,6 +183,7 @@ fun GroupsColumn(
                 val count = (e as? GroupEntry.Pick)?.count
                 FocusSurface(
                     onClick = { when (e) { is GroupEntry.Pick -> onPick(e.category); is GroupEntry.SwitchPlaylist -> onSwitch(e.playlist) } },
+                    onLongClick = (e as? GroupEntry.Pick)?.let { p -> { onHold(p.category) } },
                     modifier = (if (i == selectedIndex) Modifier.focusRequester(first) else Modifier)
                         .fillMaxWidth()
                         .onFocusChanged { if (it.isFocused && e is GroupEntry.Pick) onBrowse(e.category) }

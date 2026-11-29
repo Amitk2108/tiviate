@@ -603,5 +603,10 @@
 "Sports on now": "სპორტი ახლა ეთერში",
 "Still watching?": "ისევ უყურებთ?",
 "Teams you follow": "გამოწერილი გუნდები",
-"Unfollow %s": "გამოწერის გაუქმება: %s"
+"Unfollow %s": "გამოწერის გაუქმება: %s",
+"Support Tiviate": "Tiviate-ის მხარდაჭერა",
+"Tiviate is free. If you like it, you can support it with PayPal or UPI.": "Tiviate უფასოა. თუ მოგწონთ, შეგიძლიათ მხარი დაუჭიროთ PayPal-ით ან UPI-ით.",
+"Donate with PayPal": "შემოწირულობა PayPal-ით",
+"Pay with UPI": "გადახდა UPI-ით",
+"On phones, Sports is at the top of Search, so scores load there too.": "ტელეფონებზე სპორტი ძიების ზედა ნაწილშია, ამიტომ შედეგები იქაც იტვირთება."
 }

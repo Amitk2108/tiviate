@@ -960,30 +960,44 @@ private fun AboutSection() {
     }
 }
 
-/** Support Tiviate: a QR code for the maker's PayPal page on TVs (Fire TV has no browser); on phones a button opens it. */
+/**
+ * Support Tiviate: QR codes for the maker's PayPal page and UPI ID on TVs (Fire TV has no browser); on phones, buttons
+ * that open PayPal and the phone's UPI app.
+ */
 @Composable
 private fun SupportRows() {
     val context = androidx.compose.ui.platform.LocalContext.current
+    fun open(uri: String) = runCatching {
+        context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(uri)).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
+    }
     Heading(t("Support Tiviate"))
+    Caption(t("Tiviate is free. If you like it, you can support it with PayPal or UPI."))
     if (LocalFormFactor.current == FormFactor.TV) {
-        Row(horizontalArrangement = Arrangement.spacedBy(18.dp), verticalAlignment = Alignment.CenterVertically) {
-            app.tiviate.ui.components.QrImage(DONATE_URL, 120.dp, Modifier.testTag("support_paypal"))
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Caption(t("Tiviate is free. If you like it, you can support it with PayPal."))
-                Text(DONATE_URL.removePrefix("https://"), style = TextStyle(color = Tokens.Cyan, fontSize = Tokens.BodySize, fontWeight = FontWeight.Medium))
+        Row(horizontalArrangement = Arrangement.spacedBy(32.dp)) {
+            for ((label, uri, shown, tag) in listOf(
+                listOf("PayPal", DONATE_URL, DONATE_URL.removePrefix("https://"), "support_paypal"),
+                listOf("UPI", UPI_URI, UPI_ID, "support_upi"),
+            )) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    app.tiviate.ui.components.QrImage(uri, 120.dp, Modifier.testTag(tag))
+                    Text(label, style = TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold))
+                    Text(shown, style = TextStyle(color = Tokens.Cyan, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.Medium))
+                }
             }
         }
     } else {
-        Caption(t("Tiviate is free. If you like it, you can support it with PayPal."))
-        ActionButton(t("Donate with PayPal"), {
-            runCatching {
-                context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(DONATE_URL)).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
-            }
-        }, tag = "support_paypal_open")
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            ActionButton(t("Donate with PayPal"), { open(DONATE_URL) }, tag = "support_paypal_open")
+            ActionButton(t("Pay with UPI"), { open(UPI_URI) }, tag = "support_upi_open")
+        }
+        Caption("UPI: $UPI_ID")
     }
 }
 
 const val DONATE_URL = "https://paypal.me/amitoo7"
+const val UPI_ID = "amitk2108@ptyes"
+/** A UPI payment link any UPI app opens (or scans as a QR code): the amount is the payer's to choose. */
+const val UPI_URI = "upi://pay?pa=$UPI_ID&pn=Amit%20Kumar&cu=INR"
 
 /** The maker of Tiviate, shown in Settings → About (and in the README). */
 const val AUTHOR_NAME = "Amit Kumar"

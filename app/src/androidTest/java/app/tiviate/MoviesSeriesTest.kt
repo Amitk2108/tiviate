@@ -159,6 +159,19 @@ class MoviesSeriesTest {
         rule.waitUntil(5_000) { rule.onAllNodes(hasTestTag("series_episode_36") and (isFocused() or hasAnyDescendant(isFocused())), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
     }
 
+    /** GitHub #14 (TCL C6K): holding OK on a film moved the focus to Pause, and letting go paused it. */
+    @Test
+    fun holdingOkOnAFilmShowsTheControlsWithoutPausingIt() {
+        openTitle("Sintel")
+        rule.onNodeWithTag("movie_play").activate()
+        rule.waitUntil(15_000) { playing() }
+        rule.waitUntil(8_000) { !rule.onAllNodesWithTagExists("vod_pause") } // the controls hide after a few seconds
+        Remote.longOk()
+        rule.waitUntil(3_000) { focused("vod_pause") }
+        Thread.sleep(1_000)
+        org.junit.Assert.assertTrue("still playing after OK was let go", graph.player.engine.state.value.isPlaying)
+    }
+
     @Test
     fun theChosenSoundTrackIsKeptForTheTitle() {
         openTitle("Sintel")

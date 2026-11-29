@@ -124,6 +124,8 @@ fun ChannelPanel(
     requestNowNext: (Collection<String>) -> Unit,
     onTune: (ChannelEntity) -> Unit,
     onRowMenu: (ChannelEntity) -> Unit = {},
+    /** Hold OK on a group in the categories (GitHub #14: its rename / hide / lock menu). */
+    onGroupMenu: (Category) -> Unit = {},
     autoplayDelaySec: Int = 0,
     onAutoplay: (ChannelEntity) -> Unit = {},
     onRail: (RailEntry) -> Unit,
@@ -174,7 +176,7 @@ fun ChannelPanel(
     }
 
     Row(Modifier.fillMaxSize()) {
-        if (categoriesFocused) CategoriesRail(railEntries, category, onRail, onCloseRail, onBrowse)
+        if (categoriesFocused) CategoriesRail(railEntries, category, onRail, onCloseRail, onBrowse, onGroupMenu)
         Column(
             Modifier
                 .width(400.dp)
@@ -304,7 +306,10 @@ private fun DetailsCard(channel: ChannelEntity, info: NowNext?, now: Long, showD
 }
 
 @Composable
-private fun CategoriesRail(entries: List<RailEntry>, selected: Category, onRail: (RailEntry) -> Unit, onClose: () -> Unit, onBrowse: (Category) -> Unit) {
+private fun CategoriesRail(
+    entries: List<RailEntry>, selected: Category, onRail: (RailEntry) -> Unit, onClose: () -> Unit, onBrowse: (Category) -> Unit,
+    onHold: (Category) -> Unit,
+) {
     val first = remember { FocusRequester() }
     // Focus starts on the group the rail opened on; moving through the groups shows their channels.
     val openedOn = remember { selected }
@@ -337,6 +342,7 @@ private fun CategoriesRail(entries: List<RailEntry>, selected: Category, onRail:
             }
             FocusSurface(
                 onClick = { onRail(entry) },
+                onLongClick = (entry as? RailEntry.Pick)?.let { p -> { onHold(p.category) } },
                 modifier = (if (i == selectedIndex) Modifier.focusRequester(first) else Modifier).fillMaxWidth()
                     .onFocusChanged { if (it.isFocused && entry is RailEntry.Pick) onBrowse(entry.category) },
                 container = androidx.compose.ui.graphics.Color.Transparent,

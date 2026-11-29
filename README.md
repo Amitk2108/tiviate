@@ -25,7 +25,7 @@ others find it.
 
 **▶ [Watch Tiviate in 60 seconds](https://amitk2108.github.io/tiviate/video/tiviate-launch.mp4)**
 
-[Website](https://amitk2108.github.io/tiviate/) · [Download](#-download) · [Features](#-features) · [Screenshots](#-screenshots) · [Remote control](#-remote-control) · [Build](#-building-from-source) · [Community](#-community) · [Contributing](CONTRIBUTING.md) · [Legal](#%EF%B8%8F-legal)
+[Website](https://amitk2108.github.io/tiviate/) · [Download](#-download) · [Features](#-features) · [Screenshots](#-screenshots) · [Remote control](#-remote-control) · [Build](#-building-from-source) · [Community](#-community) · [Support](#-support-tiviate) · [Contributing](CONTRIBUTING.md) · [Legal](#%EF%B8%8F-legal)
 
 </div>
 
@@ -309,6 +309,20 @@ or join **[r/Tiviate](https://www.reddit.com/r/Tiviate/)** on Reddit.
 Found a bug? Open a [GitHub issue](https://github.com/Amitk2108/tiviate/issues), or post it on r/Tiviate with the
 *Bug* flair. Please don't share playlists, links or logins in either place.
 
+## ☕ Support Tiviate
+
+Tiviate is free, with every feature, and stays that way. If it makes your TV evenings better, you can support
+its development (also in the app: *Settings → About → Support Tiviate*):
+
+- **PayPal**: [paypal.me/amitoo7](https://paypal.me/amitoo7)
+- **UPI** (India): `amitk2108@ptyes`, or scan the code with any UPI app
+
+<img src="docs/img/upi-qr.png" width="160" alt="UPI QR code for amitk2108@ptyes">
+
+A ⭐ on GitHub and telling a friend help just as much. Thank you!
+
+[![Donate with PayPal](https://img.shields.io/badge/Donate-PayPal-00457C?logo=paypal&logoColor=white)](https://paypal.me/amitoo7)
+
 ## 🤝 Contributing
 
 Bug reports, ideas, translations and pull requests are welcome — see **[CONTRIBUTING.md](CONTRIBUTING.md)**.
@@ -342,8 +356,9 @@ Bug reports, ideas, translations and pull requests are welcome — see **[CONTRI
   nothing about you. Only if you enter your own keys for TMDB, OMDb or OpenSubtitles (*Settings → API keys*),
   the names of titles you open are sent to those services to look them up. Only if you turn on *Settings → Sports →
   Scores and fixtures from the internet*, Tiviate asks ESPN's public website for the scores and schedules of the
-  leagues you picked, while Sports is open. ESPN then sees your IP address, Tiviate's version and which leagues
-  and days you look at; nothing about your playlists or channels is sent. **Easier with your phone** serves a
+  leagues you picked, while Sports is on screen (on phones, the Search screen). ESPN then sees your IP address,
+  Tiviate's and Android's versions and which leagues and days you look at; nothing about your playlists or
+  channels is sent. **Easier with your phone** serves a
   page on your home network only while its screen is open, and accepts nothing without the code shown on the TV.
   Backup files contain your playlist logins: keep them private.
 - **No warranty.** Tiviate is provided "as is", without warranty of any kind (see sections 15–16 of the GPL).

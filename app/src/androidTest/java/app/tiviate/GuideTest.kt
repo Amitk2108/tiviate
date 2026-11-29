@@ -216,6 +216,22 @@ class GuideTest {
         rule.waitUntil(5_000) { !rule.onAllNodesWithTagExists("guide_groups") && rule.textExists("Cobalt Movies") && !rule.textExists("Beacon Sports") }
     }
 
+    /** GitHub #14: holding OK on a group opens its menu (rename, hide, lock…), which stays open when OK is let go. */
+    @Test
+    fun holdingOkOnAGroupOpensItsMenu() {
+        openGuide()
+        Remote.left()
+        rule.waitUntil(3_000) { rule.onAllNodesWithTagExists("guide_groups") }
+        rule.waitForIdle()
+        Remote.down(2) // All channels → Recent → News & Sports
+        rule.waitForIdle()
+        Remote.longOk()
+        rule.waitUntil(3_000) { rule.onAllNodesWithTagExists("sheet_rename_group") }
+        Thread.sleep(800)
+        org.junit.Assert.assertTrue("the menu stays open after OK is let go", rule.onAllNodesWithTagExists("sheet_rename_group"))
+        org.junit.Assert.assertTrue("about the group held", rule.textExists("News & Sports"))
+    }
+
     @Test
     fun leftTwiceReachesSettings() {
         openGuide()

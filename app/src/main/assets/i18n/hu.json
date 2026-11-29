@@ -603,5 +603,10 @@
 "Sports on now": "Sportközvetítések most",
 "Still watching?": "Még nézi?",
 "Teams you follow": "Követett csapatok",
-"Unfollow %s": "%s követésének megszüntetése"
+"Unfollow %s": "%s követésének megszüntetése",
+"Support Tiviate": "Tiviate támogatása",
+"Tiviate is free. If you like it, you can support it with PayPal or UPI.": "A Tiviate ingyenes. Ha tetszik, PayPallal vagy UPI-val támogathatja.",
+"Donate with PayPal": "Adományozás PayPallal",
+"Pay with UPI": "Fizetés UPI-val",
+"On phones, Sports is at the top of Search, so scores load there too.": "Telefonon a Sport a Keresés tetején található, így az eredmények ott is betöltődnek."
 }

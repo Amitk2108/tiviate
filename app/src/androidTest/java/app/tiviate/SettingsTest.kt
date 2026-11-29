@@ -96,13 +96,14 @@ class SettingsTest {
     }
 
     /** On a short screen (a TV, a phone turned sideways) the list scrolls to the last section, "About", instead of hiding its name. */
-    /** Settings → About: on the TV a QR code for the maker's PayPal page (Fire TV has no browser); phones get a button. */
+    /** Settings → About: on the TV, QR codes for the maker's PayPal page and UPI ID (Fire TV has no browser); phones get buttons. */
     @Test
-    fun aboutOffersPayPalAsAQrCodeOnTheTv() {
+    fun aboutOffersPayPalAndUpiAsQrCodesOnTheTv() {
         launchWith(xtream = false)
         rule.onNodeWithTag("section_about").activate()
-        rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("support_paypal") }
+        rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("support_paypal") && rule.onAllNodesWithTagExists("support_upi") }
         rule.onNodeWithTag("support_paypal").assertContentDescriptionEquals("https://paypal.me/amitoo7")
+        rule.onNodeWithTag("support_upi").assertContentDescriptionEquals("upi://pay?pa=amitk2108@ptyes&pn=Amit%20Kumar&cu=INR")
     }
 
     @Test
