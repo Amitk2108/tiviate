@@ -64,7 +64,7 @@ object SportsDetector {
     private fun saysFilm(category: String) = FILMS.foundIn(category.replace(SERIE_A, " "))
 
     /** " espn 2 fussball ": lower case, no accents, ß as ss, digits apart from letters, spaced for whole-word checks. */
-    private fun fold(text: String): String {
+    internal fun fold(text: String): String {
         val plain = MARKS.replace(Normalizer.normalize(text.lowercase().replace("ß", "ss"), Normalizer.Form.NFD), "")
         return " " + LETTER_DIGIT.replace(NON_WORD.replace(plain, " ").trim(), " ") + " "
     }

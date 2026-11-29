@@ -1,0 +1,10 @@
+{"events":[
+ {"id":"600062700","date":"2026-12-05T15:00Z","name":"UFC Fight Night: Adesanya vs Magomedov","shortName":"Adesanya vs Magomedov",
+  "status":{"type":{"state":"pre","completed":false,"shortDetail":"Sat, December 5th at 10:00 AM EST"}},
+  "competitions":[
+   {"id":"401850001","date":"2026-12-05T15:00Z","status":{"type":{"state":"pre"}},"broadcasts":[{"market":"national","names":["ESPN+"]}]},
+   {"id":"401850014","date":"2026-12-05T18:00Z","status":{"type":{"state":"pre"}},"broadcasts":[{"market":"national","names":["ESPN+","ESPN"]}]}]},
+ {"id":"600062800","date":"2026-12-13T01:00Z","name":"UFC 335: Oliveira vs. Lopes","shortName":"Oliveira vs. Lopes",
+  "status":{"type":{"state":"pre","completed":false}},
+  "competitions":[{"id":"401851001","date":"2026-12-13T03:00Z","status":{"type":{"state":"pre"}},"broadcasts":[{"market":"national","names":["PPV"]}]}]}
+]}

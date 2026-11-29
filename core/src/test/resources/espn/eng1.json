@@ -1,0 +1,19 @@
+{"leagues":[{"id":"700","abbreviation":"ENG.1","name":"English Premier League"}],
+ "events":[
+  {"id":"401878753","date":"2026-11-29T16:30Z","name":"Manchester City at Arsenal","shortName":"MNC @ ARS",
+   "competitions":[{"id":"401878753","date":"2026-11-29T16:30Z","timeValid":true,
+     "status":{"clock":0.0,"displayClock":"0'","period":0,
+       "type":{"id":"1","name":"STATUS_SCHEDULED","state":"pre","completed":false,"description":"Scheduled","detail":"Sun, November 29th at 11:30 AM EST","shortDetail":"Scheduled"}},
+     "competitors":[
+       {"id":"359","homeAway":"home","winner":false,"score":"0","team":{"id":"359","abbreviation":"ARS","displayName":"Arsenal","shortDisplayName":"Arsenal","name":"Arsenal"}},
+       {"id":"382","homeAway":"away","winner":false,"score":"0","team":{"id":"382","abbreviation":"MNC","displayName":"Manchester City","shortDisplayName":"Man City","name":"Manchester City"}}],
+     "broadcasts":[{"market":"national","names":["USA Net","Tele"]}]}],
+   "status":{"type":{"state":"pre","completed":false,"shortDetail":"Scheduled"}}},
+  {"id":"401878750","date":"2026-11-29T14:00Z","name":"AFC Bournemouth at Chelsea","shortName":"BOU @ CHE",
+   "competitions":[{"id":"401878750","date":"2026-11-29T14:00Z","timeValid":true,
+     "status":{"displayClock":"34'","period":1,"type":{"state":"in","completed":false,"detail":"34'","shortDetail":"34'"}},
+     "competitors":[
+       {"homeAway":"home","winner":false,"score":{"value":1.0,"displayValue":"1"},"team":{"id":"363","displayName":"Chelsea","shortDisplayName":"Chelsea","name":"Chelsea"}},
+       {"homeAway":"away","winner":false,"score":{"value":0.0,"displayValue":"0"},"team":{"id":"349","displayName":"AFC Bournemouth","shortDisplayName":"Bournemouth","name":"AFC Bournemouth"}}],
+     "broadcasts":[{"market":"national","names":["Peacock"]}]}]}
+ ]}
