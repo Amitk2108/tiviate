@@ -205,6 +205,14 @@ interface ChannelDao {
     )
     suspend fun search(playlistId: Long, ftsQuery: String, limit: Int = 50): List<ChannelEntity>
 
+    /** [search] with the shortest names first, so a network's own channels ("FOX 5") aren't cut off by its many others in a big list. */
+    @Query(
+        """SELECT c.* FROM channel c JOIN channel_fts ON c.id = channel_fts.rowid
+           WHERE channel_fts MATCH :ftsQuery AND c.playlistId = :playlistId AND ${ChannelQuery.VISIBLE}
+           ORDER BY length(c.name), c.sortIndex LIMIT :limit""",
+    )
+    suspend fun searchShortest(playlistId: Long, ftsQuery: String, limit: Int = 200): List<ChannelEntity>
+
     @Query("SELECT * FROM channel WHERE playlistId = :playlistId ORDER BY sortIndex")
     suspend fun allInPlaylist(playlistId: Long): List<ChannelEntity>
 

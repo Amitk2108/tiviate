@@ -1,0 +1,7 @@
+{"events":[
+ {"id":"339-2026","date":"2026-11-15T05:00Z","endDate":"2026-11-22T05:00Z","name":"Nitto ATP Finals","shortName":"ATP Finals",
+  "status":{"type":{"state":"in","completed":false,"detail":"Retired","shortDetail":"Retired"}},
+  "groupings":[{"grouping":{"id":"1","slug":"mens-singles","displayName":"Men's Singles"},
+    "competitions":[{"id":"176001","date":"2026-11-18T13:00Z","status":{"type":{"state":"post","shortDetail":"Final"}}}]}]},
+ {"id":"8013-2026","date":"2026-12-16T05:00Z","endDate":"2026-12-20T05:00Z","name":"Next Gen ATP Finals","shortName":"Next Gen ATP Finals"}
+]}

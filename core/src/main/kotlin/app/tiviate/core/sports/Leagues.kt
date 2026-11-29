@@ -1,0 +1,96 @@
+package app.tiviate.core.sports
+
+/**
+ * A competition on ESPN's scoreboards. [words] name it in TV guides, [notWords] name look-alikes that rule a programme
+ * out; [onIn] holds the countries where it is on by default (null: everywhere, empty: nowhere); [query] goes on its
+ * scoreboard request; [event] leagues have no teams (F1, UFC, tennis); [lateMin] is how long after the start a
+ * programme showing it may begin; without [guesses] the guide only ever gives SHOWING IT, never MAYBE.
+ */
+data class League(
+    val id: String,
+    val name: String,
+    val group: String,
+    val words: List<String>,
+    val onIn: Set<String>?,
+    val query: String = "",
+    val homeFirst: Boolean = false,
+    val event: Boolean = false,
+    val lateMin: Int = 45,
+    val notWords: List<String> = emptyList(),
+    val guesses: Boolean = true,
+)
+
+/** The leagues Sports can show, in Settings' order. Names and groups in plain English are keys for t(). */
+object Leagues {
+    /** Men's internationals, read from ESPN's cricket score panel rather than a scoreboard. */
+    const val CRICKET_INTL = "cricket/intl"
+    val CRICKET_CLASSES = setOf("Test", "ODI", "T20I")
+    /** Test-playing nations: a panel game needs one, so associates' qualifiers (Mali v Gambia) don't fill the row. */
+    val CRICKET_NATIONS = setOf(
+        "Afghanistan", "Australia", "Bangladesh", "England", "India", "Ireland", "New Zealand", "Pakistan", "South Africa",
+        "Sri Lanka", "West Indies", "Zimbabwe",
+    )
+
+    val ALL: List<League> = listOf(
+        football("soccer/eng.1", "Premier League", null, "premier league", "epl"),
+        football("soccer/uefa.champions", "Champions League", null, "champions league", "ucl"),
+        football("soccer/uefa.europa", "Europa League", setOf("GB", "IE", "ES", "IT", "DE", "FR", "PT", "NL"), "europa league"),
+        football("soccer/eng.2", "Championship", setOf("GB", "IE"), "championship", "efl"),
+        football("soccer/eng.fa", "FA Cup", setOf("GB", "IE"), "fa cup"),
+        football("soccer/eng.league_cup", "Carabao Cup", setOf("GB", "IE"), "carabao cup", "league cup"),
+        football("soccer/sco.1", "Scottish Premiership", setOf("GB"), "premiership", "spfl"),
+        football("soccer/esp.1", "LaLiga", setOf("ES", "MX", "AR", "CO"), "laliga", "la liga"),
+        football("soccer/ita.1", "Serie A", setOf("IT"), "serie a"),
+        football("soccer/ger.1", "Bundesliga", setOf("DE", "AT", "CH"), "bundesliga"),
+        football("soccer/fra.1", "Ligue 1", setOf("FR", "BE", "CH"), "ligue 1"),
+        football("soccer/por.1", "Liga Portugal", setOf("PT"), "liga portugal", "primeira liga"),
+        football("soccer/usa.1", "MLS", setOf("US", "CA"), "mls"),
+        football("soccer/mex.1", "Liga MX", setOf("MX"), "liga mx"),
+        football("soccer/bra.1", "Brasileirão", setOf("BR"), "brasileirao"),
+        football("soccer/aus.1", "A-League Men", setOf("AU", "NZ"), "a league"),
+        football("soccer/ind.1", "Indian Super League", setOf("IN"), "indian super league", "isl"),
+        League("football/nfl", "NFL", US, listOf("nfl"), setOf("US", "CA")),
+        // College names nest ("Georgia" in "Georgia Tech", "Ohio" in "Ohio State"), so one name is never a guess.
+        League(
+            "football/college-football", "College football", US, listOf("college football", "ncaa football", "ncaaf"), setOf("US"),
+            query = "&groups=80", guesses = false,
+        ),
+        League("basketball/nba", "NBA", US, listOf("nba"), setOf("US", "CA", "PH")),
+        // A whole day of college basketball is 1.5 MB, so nobody gets it unasked.
+        League(
+            "basketball/mens-college-basketball", "College basketball", US, listOf("college basketball", "ncaa basketball", "ncaab"),
+            emptySet(), query = "&groups=50", guesses = false,
+        ),
+        League("hockey/nhl", "NHL", US, listOf("nhl"), setOf("US", "CA")),
+        League("baseball/mlb", "MLB", US, listOf("mlb"), setOf("US", "CA", "DO")),
+        cricket(CRICKET_INTL, "International cricket", setOf("GB", "IE", "AU", "NZ", "IN", "PK", "BD", "LK", "ZA"), "cricket", "test match", "odi", "t20"),
+        cricket("cricket/8048", "IPL", setOf("IN", "PK", "BD", "LK"), "ipl", "indian premier league"),
+        cricket("cricket/8044", "Big Bash League", setOf("AU", "NZ"), "big bash", "bbl"),
+        League(
+            "racing/f1", "Formula 1", "Motorsport", listOf("formula 1", "f1", "grand prix"), null, event = true,
+            notWords = listOf("motogp", "moto2", "moto3", "indycar", "formula 2", "formula 3", "formula e", "f2", "f3", "f1 academy"),
+        ),
+        League("mma/ufc", "UFC", "Fighting", listOf("ufc"), null, event = true, lateMin = 300),
+        // Both tours play the Grand Slams, so "tennis" stays in both; each rules out the other's own name.
+        League("tennis/atp", "ATP", "Tennis", listOf("atp", "tennis"), null, event = true, notWords = listOf("wta")),
+        League("tennis/wta", "WTA", "Tennis", listOf("wta", "tennis"), null, event = true, notWords = listOf("atp")),
+    )
+
+    private val BY_ID = ALL.associateBy { it.id }
+
+    fun byId(id: String): League? = BY_ID[id]
+
+    /** The leagues on by default for [country], an ISO code as `Locale.getDefault().country` gives it ("" when unknown). */
+    fun defaults(country: String): Set<String> = ALL.filter { it.onIn == null || country in it.onIn }.mapTo(LinkedHashSet()) { it.id }
+
+    /** What a followed team is keyed on: ESPN keeps a club's id in every football competition, so "soccer" covers them all. */
+    fun family(leagueId: String): String = if (leagueId.startsWith("soccer/")) "soccer" else leagueId
+
+    private const val US = "US sports"
+
+    private fun football(id: String, name: String, onIn: Set<String>?, vararg words: String) =
+        League(id, name, "Football", words.toList(), onIn, homeFirst = true)
+
+    private fun cricket(id: String, name: String, onIn: Set<String>?, vararg words: String) =
+        League(id, name, "Cricket", words.toList(), onIn, homeFirst = true)
+}

@@ -199,6 +199,13 @@ data class AppSettings(
     val blackOnSwitch: Boolean = false,
     /** A channel that can't play is played from the same channel in another playlist (another provider account). */
     val failoverToOtherPlaylists: Boolean = true,
+    // --- Sports
+    /** Scores and fixtures from ESPN (Settings → Sports); off = nothing is asked of it. */
+    val sportsScores: Boolean = false,
+    /** The leagues picked (ids from [app.tiviate.core.sports.Leagues]); null = the device country's, empty = none. */
+    val sportsLeagues: Set<String>? = null,
+    /** Followed teams, each "league␟teamId␟name" (␟ = \u001F). */
+    val sportsTeams: Set<String> = emptySet(),
     // --- B2: appearance
     val accent: AccentColor = AccentColor.CYAN,
     val backgroundTheme: BackgroundTheme = BackgroundTheme.DARK,
@@ -326,6 +333,9 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
             p[ALWAYS_EXTERNAL] = next.alwaysExternalPlayer
             p[BLACK_ON_SWITCH] = next.blackOnSwitch
             p[FAILOVER] = next.failoverToOtherPlaylists
+            p[SPORTS_SCORES] = next.sportsScores
+            p.setOrRemove(SPORTS_LEAGUES, next.sportsLeagues)
+            p[SPORTS_TEAMS] = next.sportsTeams
             p[ACCENT] = next.accent.name
             p[BACKGROUND] = next.backgroundTheme.name
             p[FONT_SIZE] = next.fontSize.name
@@ -417,6 +427,9 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         alwaysExternalPlayer = p[ALWAYS_EXTERNAL] ?: false,
         blackOnSwitch = p[BLACK_ON_SWITCH] ?: false,
         failoverToOtherPlaylists = p[FAILOVER] ?: true,
+        sportsScores = p[SPORTS_SCORES] ?: false,
+        sportsLeagues = p[SPORTS_LEAGUES],
+        sportsTeams = p[SPORTS_TEAMS] ?: emptySet(),
         accent = enumOr(p[ACCENT], AccentColor.CYAN),
         backgroundTheme = enumOr(p[BACKGROUND], BackgroundTheme.DARK),
         fontSize = enumOr(p[FONT_SIZE], FontSize.MEDIUM),
@@ -509,6 +522,9 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         private val ALWAYS_EXTERNAL = booleanPreferencesKey("always_external_player")
         private val BLACK_ON_SWITCH = booleanPreferencesKey("black_on_switch")
         private val FAILOVER = booleanPreferencesKey("failover_to_other_playlists")
+        private val SPORTS_SCORES = booleanPreferencesKey("sports_scores")
+        private val SPORTS_LEAGUES = stringSetPreferencesKey("sports_leagues")
+        private val SPORTS_TEAMS = stringSetPreferencesKey("sports_teams")
         private val ACCENT = stringPreferencesKey("accent")
         private val BACKGROUND = stringPreferencesKey("background_theme")
         private val FONT_SIZE = stringPreferencesKey("font_size")

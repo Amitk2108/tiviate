@@ -345,10 +345,10 @@ fun PlayerScreen() {
                     category = category,
                     current = current,
                     categoriesFocused = o.categoriesFocused,
-                    railEntries = remember(groups, playlists, playlist?.id, customGroups, settings.showAllChannels, settings.showFavoritesGroup, settings.showRecentGroup, hasGuide) {
+                    railEntries = remember(groups, playlists, playlist?.id, customGroups, settings.showAllChannels, settings.showFavoritesGroup, settings.showRecentGroup, hasGuide, settings.sportsScores) {
                         railEntries(
                             groups, playlists, playlist?.id, customGroups,
-                            settings.showAllChannels, settings.showFavoritesGroup, settings.showRecentGroup, sports = hasGuide,
+                            settings.showAllChannels, settings.showFavoritesGroup, settings.showRecentGroup, sports = hasGuide || settings.sportsScores,
                         )
                     },
                     onRowMenu = { ch -> sheet = SheetTarget(ch.playlistId, ch, category) },

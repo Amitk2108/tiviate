@@ -212,17 +212,17 @@ object OpenSubtitlesJson {
     }
 }
 
-private fun reader(src: BufferedSource) = JsonReader.of(src).apply { isLenient = true }
+internal fun reader(src: BufferedSource) = JsonReader.of(src).apply { isLenient = true }
 
-private fun string(r: JsonReader): String? = when (r.peek()) {
+internal fun string(r: JsonReader): String? = when (r.peek()) {
     JsonReader.Token.STRING, JsonReader.Token.NUMBER -> r.nextString().trim().ifEmpty { null }
     JsonReader.Token.BOOLEAN -> r.nextBoolean().toString()
     else -> { r.skipValue(); null }
 }
 
-private fun long(r: JsonReader): Long? = string(r)?.let { it.toLongOrNull() ?: it.toDoubleOrNull()?.toLong() }
+internal fun long(r: JsonReader): Long? = string(r)?.let { it.toLongOrNull() ?: it.toDoubleOrNull()?.toLong() }
 
-private inline fun array(r: JsonReader, each: () -> Unit) {
+internal inline fun array(r: JsonReader, each: () -> Unit) {
     if (r.peek() != JsonReader.Token.BEGIN_ARRAY) { r.skipValue(); return }
     r.beginArray()
     while (r.hasNext()) if (r.peek() == JsonReader.Token.BEGIN_OBJECT) each() else r.skipValue()
@@ -230,7 +230,7 @@ private inline fun array(r: JsonReader, each: () -> Unit) {
 }
 
 /** Reads an object; [field] reads the fields it knows (returns true) and the rest are skipped. */
-private inline fun obj(r: JsonReader, field: (String) -> Boolean) {
+internal inline fun obj(r: JsonReader, field: (String) -> Boolean) {
     if (r.peek() != JsonReader.Token.BEGIN_OBJECT) { r.skipValue(); return }
     r.beginObject()
     while (r.hasNext()) { if (!field(r.nextName())) r.skipValue() }

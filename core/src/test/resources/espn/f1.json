@@ -1,0 +1,6 @@
+{"events":[{"id":"600057451","date":"2026-12-04T09:30Z","endDate":"2026-12-06T13:00Z","name":"Etihad Airways Abu Dhabi Grand Prix","shortName":"Abu Dhabi GP",
+  "status":{"type":{"state":"post","completed":true,"detail":"Final","shortDetail":"Final"}},
+  "competitions":[
+   {"id":"401839144","date":"2026-12-04T09:30Z","timeValid":true,"type":{"id":"1","abbreviation":"FP1"},"status":{"type":{"state":"post","completed":true,"shortDetail":"Final"}},"broadcasts":[]},
+   {"id":"401839146","date":"2026-12-05T14:00Z","timeValid":true,"type":{"id":"3","abbreviation":"Qual"},"status":{"type":{"state":"in","completed":false,"shortDetail":"Q2"}},"broadcasts":[{"market":"national","names":["Apple TV"]}]},
+   {"id":"401839147","date":"2026-12-06T13:00Z","timeValid":true,"type":{"id":"4","abbreviation":"Race"},"status":{"type":{"state":"pre","completed":false,"shortDetail":"Sun, December 6th at 8:00 AM EST"}}}]}]}

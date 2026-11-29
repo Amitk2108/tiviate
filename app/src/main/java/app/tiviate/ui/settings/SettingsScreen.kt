@@ -31,6 +31,7 @@ import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.FiberManualRecord
 import androidx.compose.material.icons.rounded.MoreHoriz
 import androidx.compose.material.icons.rounded.SettingsRemote
+import androidx.compose.material.icons.rounded.SportsSoccer
 import androidx.compose.material.icons.rounded.PlayCircle
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Palette
@@ -109,6 +110,7 @@ private enum class Section(val tag: String, val english: String, val icon: Image
     GENERAL("section_general", "General", Icons.Rounded.Tune),
     PLAYLISTS("section_playlists", "Playlists", Icons.Rounded.PlaylistPlay),
     GUIDE("section_guide", "TV guide", Icons.Rounded.CalendarMonth),
+    SPORTS("section_sports", "Sports", Icons.Rounded.SportsSoccer),
     APPEARANCE("section_appearance", "Appearance", Icons.Rounded.Palette),
     PLAYER("section_player", "Playback", Icons.Rounded.PlayCircle),
     REMOTE("section_remote", "Remote control", Icons.Rounded.SettingsRemote),
@@ -198,6 +200,7 @@ private fun SectionContent(section: Section) {
                 Section.GENERAL -> GeneralSection()
                 Section.PLAYLISTS -> PlaylistsSection()
                 Section.GUIDE -> GuideSection()
+                Section.SPORTS -> SportsSection()
                 Section.APPEARANCE -> AppearanceSection()
                 Section.PLAYER -> PlayerSection()
                 Section.REMOTE -> RemoteSection()
@@ -709,6 +712,48 @@ private fun GuideSection() {
             val next = listOf(6, 12, 24).after(settings.updateIntervalHours)
             scope.launch { graph.settings.update { it.copy(updateIntervalHours = next) } }
             graph.appScope.launch(kotlinx.coroutines.Dispatchers.IO) { SyncScheduler.schedulePeriodic(context, next) }
+        }
+    }
+}
+
+/**
+ * Scores and fixtures from ESPN (off until turned on), the leagues to show and the teams followed. The first league
+ * change keeps the country's leagues as the viewer's own list, with that one changed.
+ */
+@Composable
+private fun SportsSection() {
+    val graph = LocalGraph.current
+    val scope = rememberCoroutineScope()
+    val settings by graph.settings.settings.collectAsStateWithLifecycle(AppSettings())
+    fun update(transform: (AppSettings) -> AppSettings) = scope.launch { graph.settings.update(transform) }
+    val country = remember { java.util.Locale.getDefault().country }
+    val follows = app.tiviate.data.SportsScores.followed(settings)
+    // A team stays listed (shown off) until the section closes: OK on it doesn't take the focus away with the row.
+    var shownTeams by remember { mutableStateOf(emptyList<app.tiviate.data.FollowedTeam>()) }
+    LaunchedEffect(follows) { shownTeams = (shownTeams + follows).distinct() }
+    SectionColumn {
+        Heading(t("Sports"))
+        ToggleRow(t("Scores and fixtures from the internet"), settings.sportsScores, { update { it.copy(sportsScores = !it.sportsScores) } }, tag = "setting_sports_scores")
+        Caption(t("Downloads public scores and schedules from ESPN for the leagues below, only while Sports is open. ESPN sees your IP address, the app and Android versions, and which leagues and days are asked for. Nothing about your channels or playlists is sent."))
+        if (settings.sportsScores) {
+            Heading(t("Leagues"))
+            val picked = app.tiviate.data.SportsScores.leagues(settings, country)
+            app.tiviate.core.sports.Leagues.ALL.groupBy { it.group }.forEach { (group, leagues) ->
+                Caption(t(group))
+                leagues.forEach { l ->
+                    ToggleRow(t(l.name), l.id in picked, {
+                        update { s -> app.tiviate.data.SportsScores.leagues(s, country).let { now -> s.copy(sportsLeagues = if (l.id in now) now - l.id else now + l.id) } }
+                    }, tag = "setting_league_${l.id}")
+                }
+            }
+            Heading(t("Teams you follow"))
+            if (shownTeams.isEmpty()) Caption(t("None yet: in Sports, hold OK on a game to follow a team."))
+            shownTeams.forEach { team ->
+                val league = app.tiviate.core.sports.Leagues.byId(team.league)?.name?.let(::t) ?: team.league
+                ToggleRow("${team.name} · $league", team in follows, {
+                    update { s -> s.copy(sportsTeams = if (team.stored in s.sportsTeams) s.sportsTeams - team.stored else s.sportsTeams + team.stored) }
+                }, tag = "setting_team_${team.league}:${team.teamId}")
+            }
         }
     }
 }

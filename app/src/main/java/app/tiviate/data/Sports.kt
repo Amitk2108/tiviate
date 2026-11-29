@@ -7,12 +7,14 @@ import app.tiviate.data.db.ProgrammeEntity
 import app.tiviate.data.db.TiviateDatabase
 import app.tiviate.data.db.chunkedIn
 import androidx.sqlite.db.SimpleSQLiteQuery
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withContext
 
 /** A game (or other sport) in the guide and the channels showing it: favourites first, then list order, one per guide channel. */
 data class SportsGame(val programme: ProgrammeEntity, val channels: List<ChannelEntity>)
 
-/** Games on now and in the next 12 hours, real matchups first, each by start. */
+/** Games on now and in the next 12 hours, each by start (a real matchup first among those starting together). */
 data class SportsNow(val onNow: List<SportsGame>, val later: List<SportsGame>)
 
 /**
@@ -25,12 +27,13 @@ internal class SportsFinder(private val db: TiviateDatabase, private val clock: 
 
     @Volatile private var cache: Found? = null
 
-    suspend fun find(playlistId: Long): SportsNow {
+    // Callers are screens: the reading and sorting below would hold up the main thread on big lists.
+    suspend fun find(playlistId: Long): SportsNow = withContext(Dispatchers.Default) {
         val now = clock()
         val version = guideVersion()
         val games = cache?.takeIf { it.playlistId == playlistId && it.version == version && now - it.atMs < KEEP_MS }?.games
             ?: load(playlistId, now).also { cache = Found(playlistId, version, now, it) }
-        return SportsNow(
+        SportsNow(
             onNow = games.filter { it.programme.startMs <= now && it.programme.stopMs > now },
             later = games.filter { it.programme.startMs > now && it.programme.startMs < now + WINDOW_MS },
         )
@@ -48,17 +51,23 @@ internal class SportsFinder(private val db: TiviateDatabase, private val clock: 
         val favorites = db.favorites().observeKeys(playlistId).first().toSet()
         val order = compareBy<ChannelEntity>({ it.stableKey !in favorites }, { it.sortIndex })
         val byRef = chunkedIn(rows.map { it.epgRef }.distinct()) { db.channels().byEpgRefs(playlistId, it) }.groupBy { it.epgRef }
-        // A title alone counts on sports channels only, so each programme is checked against each of its channels.
+        // A title alone counts on sports channels only: each programme is read once, each channel's name once.
+        val sportsChannel = HashMap<Long, Boolean>()
         val hits = rows.mapNotNull { p ->
-            val categories = p.category?.split(SEP).orEmpty()
-            byRef[p.epgRef].orEmpty().filter { SportsDetector.isSport(p.title, categories, it.name, it.groupName) }
+            val verdict = SportsDetector.verdict(p.title, p.category?.split(SEP).orEmpty())
+            if (verdict == SportsDetector.Verdict.NO) return@mapNotNull null
+            byRef[p.epgRef].orEmpty()
+                .filter { verdict == SportsDetector.Verdict.YES || sportsChannel.getOrPut(it.id) { SportsDetector.isSportsChannel(it.name, it.groupName) } }
                 .sortedWith(order).takeIf { it.isNotEmpty() }?.let { p to it }
         }
         // The same game on several guide channels is one game; the best placed channel's programme stands for it.
         return hits.sortedWith(compareBy(order) { it.second.first() })
             .groupBy { (p, _) -> SportsDetector.gameKey(p.title) to p.startMs }.values
             .map { same -> SportsGame(same.first().first, same.flatMap { it.second }.sortedWith(order).distinctBy { it.epgRef }) }
-            .sortedWith(compareBy<SportsGame>({ !SportsDetector.isMatchup(it.programme.title, sportsChannel = true) }, { it.programme.startMs }))
+            // By start; at the same start a real matchup ("A v B") comes before the rest.
+            .map { it to SportsDetector.isMatchup(it.programme.title, sportsChannel = true) }
+            .sortedWith(compareBy({ it.first.programme.startMs }, { !it.second }))
+            .map { it.first }
     }
 
     /**

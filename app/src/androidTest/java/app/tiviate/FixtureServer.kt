@@ -49,6 +49,7 @@ class FixtureServer {
                     path == "/player_api.php" && query == "get_series" -> MockResponse().setBody(seriesList())
                     path == "/player_api.php" && query == "get_series_info" -> MockResponse().setBody(seriesInfo(seriesId ?: 0))
                     path.startsWith("/tmdb/3/") || path.startsWith("/omdb/") || path.startsWith("/os/api/v1/") -> online(request, path)
+                    path.startsWith("/espn/") -> espn(path)
                     path.startsWith("/img/") -> MockResponse().setHeader("Content-Type", "image/png").setBody(Buffer().write(image(path)))
                     path == "/player_api.php" -> MockResponse().setBody(
                         """{"user_info":{"auth":1,"status":"Active","exp_date":"1924992000","max_connections":"2","active_cons":"0","allowed_output_formats":["m3u8"]}}""",
@@ -198,6 +199,24 @@ class FixtureServer {
         }
     }
 
+    /** How often the scores service was asked (tests check that nothing is sent while scores are off). */
+    val espnRequests = java.util.concurrent.atomic.AtomicInteger()
+
+    /** ESPN's scoreboards: Arsenal 1–0 Chelsea in the Premier League since this half-hour, listed on Aurora News; no other games. */
+    private fun espn(path: String): MockResponse {
+        espnRequests.incrementAndGet()
+        if (path != "/espn/soccer/eng.1/scoreboard") return MockResponse().setBody("""{"events":[]}""")
+        val now = System.currentTimeMillis()
+        val kickoff = java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm'Z'", java.util.Locale.US)
+            .apply { timeZone = java.util.TimeZone.getTimeZone("UTC") }.format(java.util.Date(now - now % (30 * 60_000L)))
+        fun team(at: String, id: String, name: String) =
+            """{"homeAway":"$at","score":"${if (at == "home") 1 else 0}","team":{"id":"$id","displayName":"$name","shortDisplayName":"$name","name":"$name"}}"""
+        return MockResponse().setBody(
+            """{"events":[{"id":"9001","date":"$kickoff","name":"Chelsea at Arsenal","competitions":[{"status":{"type":{"state":"in","shortDetail":"12'"}},""" +
+                """"competitors":[${team("home", "359", "Arsenal")},${team("away", "363", "Chelsea")}],"broadcasts":[{"market":"national","names":["Aurora News"]}]}]}]}""",
+        )
+    }
+
     /** A small generated picture (a colour from its name), so posters, backdrops and stills load like real ones. */
     /** README screenshots: posters and backdrops drawn like art (a gradient, soft light, the title), not flat colour. */
     @Volatile var pretty = false
@@ -298,7 +317,9 @@ class FixtureServer {
                 val category = if (name == "Beacon Sports") "<category>Sports</category>" else ""
                 for (k in 0 until 16) {
                     val s = start + k * slot
-                    appendLine("""<programme start="${fmt(s)}" stop="${fmt(s + slot)}" channel="$id"><title>$name Show ${k + 1}</title>$category<desc>Episode ${k + 1} of $name.</desc></programme>""")
+                    // The scores tests' live game: on Beacon Sports now and for at least the next hour.
+                    val sub = if (name == "Beacon Sports" && k in 1..4) "<sub-title>Arsenal v Chelsea</sub-title>" else ""
+                    appendLine("""<programme start="${fmt(s)}" stop="${fmt(s + slot)}" channel="$id"><title>$name Show ${k + 1}</title>$sub$category<desc>Episode ${k + 1} of $name.</desc></programme>""")
                 }
             }
             appendLine("</tv>")

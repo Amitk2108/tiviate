@@ -81,7 +81,7 @@ fun railEntries(
     showAll: Boolean = true,
     showFavorites: Boolean = true,
     showRecent: Boolean = true,
-    /** The playlist has a guide: Sports is offered. */
+    /** The playlist has a guide, or scores are on: Sports is offered. */
     sports: Boolean = false,
 ): List<RailEntry> = buildList {
     add(RailEntry.Search)

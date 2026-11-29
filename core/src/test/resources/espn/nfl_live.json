@@ -1,0 +1,23 @@
+{"events":[
+  {"id":"401772940","date":"2026-11-29T18:00Z","name":"New Orleans Saints at Cincinnati Bengals","shortName":"NO @ CIN",
+   "competitions":[{"id":"401772940","date":"2026-11-29T18:00Z","timeValid":true,
+     "status":{"clock":503.0,"displayClock":"8:23","period":2,"type":{"state":"in","completed":false,"detail":"8:23 - 2nd Quarter","shortDetail":"8:23 - 2nd"}},
+     "competitors":[
+       {"homeAway":"home","winner":false,"score":"10","team":{"id":"4","displayName":"Cincinnati Bengals","shortDisplayName":"Bengals","name":"Bengals"}},
+       {"homeAway":"away","winner":false,"score":"7","team":{"id":"18","displayName":"New Orleans Saints","shortDisplayName":"Saints","name":"Saints"}}],
+     "broadcasts":[{"market":"national","names":["FOX"]}]}]},
+  {"id":"401772935","date":"2026-11-29T14:30Z","name":"Miami Dolphins at New York Jets","shortName":"MIA @ NYJ",
+   "competitions":[{"id":"401772935","date":"2026-11-29T14:30Z","timeValid":true,
+     "status":{"type":{"state":"post","completed":true,"detail":"Final","shortDetail":"Final"}},
+     "competitors":[
+       {"homeAway":"home","winner":true,"score":"24","team":{"id":"20","displayName":"New York Jets","shortDisplayName":"Jets","name":"Jets"}},
+       {"homeAway":"away","winner":false,"score":"17","team":{"id":"15","displayName":"Miami Dolphins","shortDisplayName":"Dolphins","name":"Dolphins"}}],
+     "broadcasts":[{"market":"national","names":["NFL Net"]}]}]},
+  {"id":"401773001","date":"2027-01-03T05:00Z","name":"New England Patriots at Los Angeles Chargers","shortName":"NE @ LAC",
+   "competitions":[{"id":"401773001","date":"2027-01-03T05:00Z","timeValid":false,
+     "status":{"type":{"state":"pre","completed":false,"detail":"TBD","shortDetail":"TBD"}},
+     "competitors":[
+       {"homeAway":"home","winner":false,"score":"0","team":{"id":"24","displayName":"Los Angeles Chargers","shortDisplayName":"Chargers","name":"Chargers"}},
+       {"homeAway":"away","winner":false,"score":"0","team":{"id":"17","displayName":"New England Patriots","shortDisplayName":"Patriots","name":"Patriots"}}],
+     "broadcasts":[]}]}
+]}
