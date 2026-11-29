@@ -196,11 +196,46 @@ class FixtureServer {
     }
 
     /** A small generated picture (a colour from its name), so posters, backdrops and stills load like real ones. */
+    /** README screenshots: posters and backdrops drawn like art (a gradient, soft light, the title), not flat colour. */
+    @Volatile var pretty = false
+
     private fun image(path: String): ByteArray {
         val wide = path.contains("back_") || path.contains("ep_")
-        val bitmap = android.graphics.Bitmap.createBitmap(if (wide) 64 else 40, if (wide) 36 else 60, android.graphics.Bitmap.Config.ARGB_8888)
-        bitmap.eraseColor(0xFF000000.toInt() or (path.hashCode() and 0x7F7F7F))
+        val bitmap = if (pretty) prettyImage(path, wide) else
+            android.graphics.Bitmap.createBitmap(if (wide) 64 else 40, if (wide) 36 else 60, android.graphics.Bitmap.Config.ARGB_8888)
+                .apply { eraseColor(0xFF000000.toInt() or (path.hashCode() and 0x7F7F7F)) }
         return java.io.ByteArrayOutputStream().also { bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }.toByteArray()
+    }
+
+    private val posterTitles = mapOf(
+        "511" to "Big Buck Bunny", "512" to "Sintel", "513" to "Tears of Steel", "514" to "Elephants Dream",
+        "s21" to "Agent 327", "s22" to "Long Show",
+    )
+
+    private fun prettyImage(path: String, wide: Boolean): android.graphics.Bitmap {
+        val w = if (wide) 960 else 400
+        val h = if (wide) 540 else 600
+        val bitmap = android.graphics.Bitmap.createBitmap(w, h, android.graphics.Bitmap.Config.ARGB_8888)
+        val canvas = android.graphics.Canvas(bitmap)
+        val hue = ((path.hashCode() and 0x7FFFFFFF) % 360).toFloat()
+        val top = android.graphics.Color.HSVToColor(floatArrayOf(hue, 0.6f, 0.62f))
+        val bottom = android.graphics.Color.HSVToColor(floatArrayOf((hue + 45) % 360, 0.85f, 0.16f))
+        canvas.drawPaint(android.graphics.Paint().apply {
+            shader = android.graphics.LinearGradient(0f, 0f, w * 0.4f, h.toFloat(), top, bottom, android.graphics.Shader.TileMode.CLAMP)
+        })
+        val light = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { color = android.graphics.Color.WHITE; alpha = 26 }
+        repeat(3) { i -> canvas.drawCircle(w * (0.2f + 0.32f * i), h * (0.28f + 0.14f * (i % 2)), h * (0.2f + 0.07f * i), light) }
+        val title = posterTitles[path.substringAfter("poster_").substringBefore(".")]
+        if (!wide && title != null) {
+            val text = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+                color = android.graphics.Color.WHITE; textSize = 50f; typeface = android.graphics.Typeface.DEFAULT_BOLD
+                textAlign = android.graphics.Paint.Align.CENTER; setShadowLayer(8f, 0f, 3f, android.graphics.Color.BLACK)
+            }
+            val words = title.split(' ')
+            val lines = if (words.size > 1 && text.measureText(title) > w * 0.86f) words.chunked((words.size + 1) / 2) { it.joinToString(" ") } else listOf(title)
+            lines.forEachIndexed { i, line -> canvas.drawText(line, w / 2f, h * 0.76f + i * 58f, text) }
+        }
+        return bitmap
     }
 
     fun shutdown() = server.shutdown()
