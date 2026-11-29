@@ -123,22 +123,8 @@ class ReadmeScreenshots {
     @Test
     fun takeNewFeatureScreenshots() {
         assumeTrue(InstrumentationRegistry.getArguments().getString("screenshots") == "true")
-        fixtures.pretty = true
-        app.tiviate.data.MetaEndpoints.tmdb = fixtures.url("/tmdb/3").trimEnd('/')
-        app.tiviate.data.MetaEndpoints.tmdbImages = fixtures.url("/img").trimEnd('/')
-        app.tiviate.data.MetaEndpoints.omdb = fixtures.url("/omdb").trimEnd('/')
-        val pid = runBlocking {
-            val id = graph.playlists.addXtream("My IPTV", app.tiviate.core.xtream.XtreamCredentials(fixtures.url("/").trimEnd('/'), "u", "p"), preferHls = true)
-            graph.playlists.sync(id).first { it is SyncProgress.Done || it is SyncProgress.Failed }
-            graph.settings.update { it.copy(activePlaylistId = id, startFullscreen = true, tmdbKey = "good-key", omdbKey = "good-key") }
-            id
-        }
-        rule.waitUntil(20_000) { runBlocking { graph.library.count(pid).first() } == FixtureServer.LIBRARY_COUNT }
-        runBlocking { // Continue watching: half of Sintel, the start of Tears of Steel
-            fun film(id: Int, name: String) = app.tiviate.data.VodPlay(pid, "movie:$id", name, fixtures.url("/img/poster_$id.png"), fixtures.url("/movie/u/p/$id.m3u8"))
-            graph.library.saveProgress(film(513, "Tears of Steel"), 140_000, 734_000, now = System.currentTimeMillis() - 3_600_000)
-            graph.library.saveProgress(film(512, "Sintel"), 520_000, 888_000)
-        }
+        assumeTrue(InstrumentationRegistry.getArguments().getString("phone") != "true")
+        xtreamLibrary()
         scenario = ActivityScenario.launch(MainActivity::class.java)
         rule.waitUntil(15_000) { graph.player.engine.state.value.isPlaying }
         rule.waitForIdle()
@@ -199,7 +185,8 @@ class ReadmeScreenshots {
         shot("17-library-groups")
         repeat(3) { if (!rule.onAllNodesWithTagExists("guide_screen")) { Remote.back(); rule.waitForIdle() } }
 
-        // Sports from the guide's side menu.
+        // Sports from the guide's side menu, with scores on (the test server's made-up scoreboard) and a team followed.
+        runBlocking { graph.settings.update { it.copy(sportsScores = true, sportsLeagues = setOf("soccer/eng.1")) } }
         rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("guide_screen") }
         rule.waitForIdle()
         Remote.left()
@@ -208,7 +195,15 @@ class ReadmeScreenshots {
         Remote.left()
         rule.waitUntil(3_000) { rule.onAllNodesWithTagExists("rail_sports") }
         rule.onNodeWithTag("rail_sports").activate()
-        rule.waitUntil(10_000) { rule.onAllNodesWithTagExists("sports_now_0") }
+        rule.waitUntil(10_000) { rule.onAllNodesWithTagExists("sports_game_9001") && rule.textExists("SHOWING IT") }
+        rule.waitForIdle()
+        rule.onNodeWithTag("sports_game_9001").requestFocusOnNode()
+        Remote.longOk()
+        rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("sports_game_menu") }
+        rule.waitForIdle()
+        Remote.ok() // Follow Arsenal
+        rule.waitUntil(10_000) { rule.onAllNodesWithTagExists("sports_mine_9001") }
+        rule.onNodeWithTag("sports_mine_9001").requestFocusOnNode()
         Thread.sleep(1_500)
         shot("18-sports")
         Remote.back()
@@ -228,6 +223,53 @@ class ReadmeScreenshots {
         rule.onNodeWithTag("app_icon_dark").performScrollTo() // the whole picker in view
         rule.onNodeWithTag("app_icon_retro").requestFocusOnNode()
         shot("19-app-icon")
+        rule.onNodeWithTag("section_sports").activate()
+        rule.waitForIdle()
+        shot("20-settings-sports")
+    }
+
+    /** Phones: Movies & Series and Sports. Run with -e phone true -e screenshots true, alone, after `pm clear`. */
+    @Test
+    fun takePhoneScreenshots() {
+        val args = InstrumentationRegistry.getArguments()
+        assumeTrue(args.getString("screenshots") == "true" && args.getString("phone") == "true")
+        xtreamLibrary()
+        runBlocking { graph.settings.update { it.copy(sportsScores = true, sportsLeagues = setOf("soccer/eng.1")) } }
+        scenario = ActivityScenario.launch(MainActivity::class.java)
+        rule.waitUntil(15_000) { rule.onAllNodesWithTagExists("phone_home") }
+        rule.onNodeWithTag("tab_library").activate()
+        rule.waitUntil(10_000) { rule.onAllNodesWithTagExists("library_resume_0") }
+        Thread.sleep(6_000)
+        shot("phone-library")
+        rule.onNodeWithTag("tab_search").activate()
+        rule.waitUntil(10_000) { rule.onAllNodesWithTagExists("sports_game_9001") && rule.textExists("SHOWING IT") }
+        Thread.sleep(2_000)
+        shot("phone-sports")
+    }
+
+    /**
+     * The Xtream test library (the Blender Foundation's open films, CC-BY, with drawn posters), the online extras and
+     * the scores pointed at the test server, and two films half watched.
+     */
+    private fun xtreamLibrary() {
+        fixtures.pretty = true
+        app.tiviate.data.MetaEndpoints.tmdb = fixtures.url("/tmdb/3").trimEnd('/')
+        app.tiviate.data.MetaEndpoints.tmdbImages = fixtures.url("/img").trimEnd('/')
+        app.tiviate.data.MetaEndpoints.omdb = fixtures.url("/omdb").trimEnd('/')
+        app.tiviate.data.SportsEndpoints.espn = fixtures.url("/espn")
+        app.tiviate.data.SportsEndpoints.cricket = fixtures.url("/espn/cricket/scorepanel")
+        val pid = runBlocking {
+            val id = graph.playlists.addXtream("My IPTV", app.tiviate.core.xtream.XtreamCredentials(fixtures.url("/").trimEnd('/'), "u", "p"), preferHls = true)
+            graph.playlists.sync(id).first { it is SyncProgress.Done || it is SyncProgress.Failed }
+            graph.settings.update { it.copy(activePlaylistId = id, startFullscreen = true, tmdbKey = "good-key", omdbKey = "good-key") }
+            id
+        }
+        rule.waitUntil(20_000) { runBlocking { graph.library.count(pid).first() } == FixtureServer.LIBRARY_COUNT }
+        runBlocking { // Continue watching: half of Sintel, the start of Tears of Steel
+            fun film(id: Int, name: String) = app.tiviate.data.VodPlay(pid, "movie:$id", name, fixtures.url("/img/poster_$id.png"), fixtures.url("/movie/u/p/$id.m3u8"))
+            graph.library.saveProgress(film(513, "Tears of Steel"), 140_000, 734_000, now = System.currentTimeMillis() - 3_600_000)
+            graph.library.saveProgress(film(512, "Sintel"), 520_000, 888_000)
+        }
     }
 }
 
