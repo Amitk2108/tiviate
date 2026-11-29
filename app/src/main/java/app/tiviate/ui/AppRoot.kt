@@ -80,7 +80,7 @@ fun AppRoot() {
     LaunchedEffect(Unit) {
         val s = graph.settings.settings.first()
         val now = System.currentTimeMillis()
-        if (app.tiviate.data.update.UpdateChecker.dueForCheck(s.checkUpdates, s.lastUpdateCheck, now)) {
+        if (app.tiviate.BuildConfig.SELF_UPDATE && app.tiviate.data.update.UpdateChecker.dueForCheck(s.checkUpdates, s.lastUpdateCheck, now)) {
             graph.settings.update { it.copy(lastUpdateCheck = now) }
             val latest = app.tiviate.data.update.UpdateChecker.latest(graph.http)
             if (latest != null && app.tiviate.data.update.UpdateChecker.shouldOffer(latest.version, app.tiviate.BuildConfig.VERSION_NAME, s.skippedUpdate)) {

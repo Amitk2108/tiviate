@@ -1,0 +1,1 @@
+Fixed: Series stayed empty, and films showed no description, cast or year, with some providers (XUI.one panels, for example). With a TMDB key, films get their TMDB details again. Subtitle search works when a result comes in two files.

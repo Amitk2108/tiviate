@@ -21,6 +21,15 @@ android {
         testInstrumentationRunner = "app.tiviate.TiviateTestRunner"
         // Each instrumented test runs in a fresh process with cleared app data.
         testInstrumentationRunnerArguments["clearPackageData"] = "true"
+        // F-Droid builds (-Pfdroid) leave updates to F-Droid: no GitHub check and no install permission.
+        buildConfigField("boolean", "SELF_UPDATE", (!project.hasProperty("fdroid")).toString())
+    }
+    if (project.hasProperty("fdroid")) sourceSets["release"].manifest.srcFile("src/fdroid/AndroidManifest.xml")
+
+    // No Google-encrypted dependency list in the APK: F-Droid and IzzyOnDroid reject it.
+    dependenciesInfo {
+        includeInApk = false
+        includeInBundle = false
     }
 
     val keystoreProps = Properties().apply {

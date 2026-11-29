@@ -1,0 +1,25 @@
+Tiviate is a fast, modern live-TV player for Android TV, Fire TV, phones and tablets, for the IPTV subscription you already have. Every feature is free: no ads, no account, no trackers.
+
+<b>Your sources</b>
+<ul>
+<li>M3U links and files, Xtream Codes logins and Stalker portals</li>
+<li>Several playlists at once; if a channel fails, Tiviate plays it from another one</li>
+<li>XMLTV guides, matched to your channels automatically</li>
+</ul>
+
+<b>Watching</b>
+<ul>
+<li>Full TV guide with live preview, catch-up, reminders and recording</li>
+<li>Favourites, recent channels, your own groups and a previous-channel key</li>
+<li>Multi-view, sleep timer and a parental PIN</li>
+<li>Movies &amp; Series with Continue watching and the next episode ready</li>
+<li>Sports: today's games from your own guide, with optional live scores</li>
+</ul>
+
+<b>Made for the remote</b>
+Tiviate is built for a TV remote first, with touch layouts for phones and tablets, in 41 languages.
+
+<b>Privacy</b>
+Nothing is sent anywhere without your say-so. The optional online extras stay off until you turn them on: live sports scores (ESPN), and film details from TMDB, OMDb or OpenSubtitles with your own key.
+
+Tiviate is a player only. It does not provide, sell or host any channels, playlists or subscriptions.

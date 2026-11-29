@@ -957,7 +957,7 @@ private fun AboutSection() {
                 Caption(tf("Source code and updates: %s", PROJECT_URL))
             }
         }
-        UpdateRows()
+        if (BuildConfig.SELF_UPDATE) UpdateRows()
         SupportRows()
         Text(t("Licence: GNU GPL v3.0"), style = TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize))
         Heading(t("Legal"))
