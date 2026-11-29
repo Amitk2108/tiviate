@@ -164,4 +164,26 @@ class OtherPlaylistsTest {
         rule.waitUntil(5_000) { rule.textExists("Delta Kids · Connections: 2/2") }
         assertFalse("no stream is opened past the limit", tilePlaying(3))
     }
+
+    /** Review: two picks made while the account's limit was still being asked each counted only the tiles before them. */
+    @Test
+    fun picksMadeWhileTheLimitIsAskedStillCountEachOther() {
+        runBlocking { graph.settings.update { it.copy(failoverToOtherPlaylists = false) } }
+        launch(xtream)
+        Remote.down()
+        rule.waitUntil(3_000) { rule.onAllNodesWithTagExists("options_panel") }
+        rule.waitForIdle()
+        repeat(20) { if (runCatching { rule.onNodeWithTag("option_multiview").assertIsFocused() }.isFailure) { Remote.right(); rule.waitForIdle() } }
+        Remote.ok()
+        rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("multiview_screen") }
+        rule.waitUntil(15_000) { tilePlaying(0) }
+
+        fixtures.slowAccount = true
+        Remote.right()
+        pick("Beacon Sports") // waits 3 s for the account's limit
+        Remote.down()
+        pick("Cobalt Movies") // picked meanwhile: the account is full once Beacon Sports counts
+        rule.waitUntil(15_000) { tilePlaying(1) && rule.textExists("Cobalt Movies · Connections: 2/2") }
+        assertFalse("no third stream on a 2-connection account", tilePlaying(3))
+    }
 }

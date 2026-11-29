@@ -27,6 +27,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -99,6 +103,10 @@ fun MultiViewScreen() {
     val scope = rememberCoroutineScope()
     // Each provider account's max_connections, asked once per visit.
     val limits = remember { mutableMapOf<String, Int?>() }
+    // One pick at a time, each counting the ones before it (asking a limit can take seconds); a newer pick or
+    // Empty for a tile replaces one still waiting.
+    val pickLock = remember { Mutex() }
+    val picks = remember { arrayOfNulls<Job>(TILES) }
     val playlistUa by produceState<String?>(null) {
         value = graph.settings.settings.first().activePlaylistId?.let { graph.playlists.get(it)?.userAgent }
     }
@@ -172,14 +180,24 @@ fun MultiViewScreen() {
         ChoiceDialog(
             tf("Tile %d", selected + 1),
             buildList {
-                if (tiles[selected] != null) add(Choice(t("Empty"), false) { tiles[selected] = null; picking = false; root.requestFocusSafely() })
+                if (tiles[selected] != null) add(Choice(t("Empty"), false) {
+                    picks[selected]?.cancel()
+                    tiles[selected] = null; picking = false; root.requestFocusSafely()
+                })
                 channels.forEach { c ->
                     add(
                         Choice(c.name, c.id == tiles[selected]?.picked?.id) {
                             val slot = selected
                             picking = false
                             root.requestFocusSafely()
-                            scope.launch { tiles[slot] = withinLimit(graph, c, tiles.filterIndexed { i, _ -> i != slot }.filterNotNull(), limits) }
+                            picks[slot]?.cancel()
+                            picks[slot] = scope.launch {
+                                pickLock.withLock {
+                                    val choice = withinLimit(graph, c, tiles.filterIndexed { i, _ -> i != slot }.filterNotNull(), limits)
+                                    ensureActive() // replaced meanwhile
+                                    tiles[slot] = choice
+                                }
+                            }
                         },
                     )
                 }

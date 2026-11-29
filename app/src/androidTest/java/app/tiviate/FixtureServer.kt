@@ -24,6 +24,9 @@ class FixtureServer {
     /** When true the guide answers 404, so tests can deliver it later. */
     @Volatile var failGuide = false
 
+    /** When true the Xtream account's status (max_connections) takes 3 s to answer. */
+    @Volatile var slowAccount = false
+
     fun start(): FixtureServer {
         server.dispatcher = object : Dispatcher() {
             override fun dispatch(request: RecordedRequest): MockResponse {
@@ -49,7 +52,7 @@ class FixtureServer {
                     path.startsWith("/img/") -> MockResponse().setHeader("Content-Type", "image/png").setBody(Buffer().write(image(path)))
                     path == "/player_api.php" -> MockResponse().setBody(
                         """{"user_info":{"auth":1,"status":"Active","exp_date":"1924992000","max_connections":"2","active_cons":"0","allowed_output_formats":["m3u8"]}}""",
-                    )
+                    ).apply { if (slowAccount) setHeadersDelay(3, java.util.concurrent.TimeUnit.SECONDS) }
                     path == "/xmltv.php" -> MockResponse().setBody(guide())
                     failLive && path.startsWith("/live/") -> MockResponse().setResponseCode(404)
                     path.startsWith("/live/u/p/") || path.startsWith("/movie/u/p/") || path.startsWith("/series/u/p/") -> {
