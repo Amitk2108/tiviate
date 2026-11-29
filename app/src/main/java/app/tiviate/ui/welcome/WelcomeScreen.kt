@@ -53,17 +53,18 @@ fun WelcomeScreen() {
             modifier = Modifier.widthIn(max = 560.dp),
         )
         Spacer(Modifier.height(32.dp))
-        // TV and tablets: three cards side by side. Phones: one card per row, full width.
+        // TV and tablets: the four cards side by side. Phones: one card per row, full width.
         val narrow = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp < 720
         val cards: @Composable (Modifier) -> Unit = { m ->
             SourceCard(t("M3U link"), t("Paste a playlist web address"), m.focusRequester(first)) { nav.push(Screen.AddPlaylist(PlaylistType.M3U_URL)) }
             SourceCard(t("Xtream Codes"), t("Server, username and password"), m) { nav.push(Screen.AddPlaylist(PlaylistType.XTREAM)) }
+            SourceCard(t("Stalker portal"), t("Portal address and MAC"), m.testTag("welcome_stalker")) { nav.push(Screen.AddPlaylist(PlaylistType.STALKER)) }
             SourceCard(t("Local file"), t("An .m3u file on this device"), m) { nav.push(Screen.AddPlaylist(PlaylistType.M3U_FILE)) }
         }
         if (narrow) {
             Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) { cards(Modifier.fillMaxWidth().height(96.dp)) }
         } else {
-            Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) { cards(Modifier.width(220.dp).height(118.dp)) }
+            Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) { cards(Modifier.width(196.dp).height(118.dp)) }
         }
     }
     LaunchedEffect(Unit) { runCatching { first.requestFocus() } }

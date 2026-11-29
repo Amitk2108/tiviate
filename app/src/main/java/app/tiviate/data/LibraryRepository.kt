@@ -232,7 +232,7 @@ class LibraryRepository(private val db: TiviateDatabase, private val http: OkHtt
                 XtreamUrls.normalizeServer(requireNotNull(p.xtreamServer)), requireNotNull(p.xtreamUser), requireNotNull(p.xtreamPass),
             )
             PlaylistType.M3U_URL -> p.url?.let(::xtreamCredentialsFromM3uUrl)
-            PlaylistType.M3U_FILE -> null
+            PlaylistType.M3U_FILE, PlaylistType.STALKER -> null
         }
     }
 }

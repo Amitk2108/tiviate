@@ -2,6 +2,17 @@
 
 All notable changes to Tiviate. Versions follow `versionName` in `app/build.gradle.kts`.
 
+## 0.6.1 — 2026-11-29
+
+### Added
+- **Stalker portals**: add a portal with its address and the MAC address your provider registered (Welcome, or
+  Settings → Playlists). Channels load in the portal's groups, and each channel asks the portal for a fresh link
+  when it plays. For the TV guide, add your provider's XMLTV link in Settings → TV guide.
+
+### Fixed
+- Posters and backdrops loaded slowly with providers whose pictures are only on http: each one waited for a
+  secure (https) attempt first. Tiviate now learns which servers answer over http.
+
 ## 0.6.0 — 2026-11-29
 
 ### Added

@@ -606,5 +606,12 @@
 "Tiviate is free. If you like it, you can support it with PayPal or UPI.": "Tiviate je besplatan. Ako vam se sviđa, možete ga podržati putem PayPala ili UPI-ja.",
 "Donate with PayPal": "Donirajte putem PayPala",
 "Pay with UPI": "Platite putem UPI-ja",
-"On phones, Sports is at the top of Search, so scores load there too.": "Na telefonima je Sport na vrhu Pretraživanja, pa se rezultati učitavaju i tamo."
+"On phones, Sports is at the top of Search, so scores load there too.": "Na telefonima je Sport na vrhu Pretraživanja, pa se rezultati učitavaju i tamo.",
+"Stalker portal": "Stalker portal",
+"Portal address and MAC": "Adresa portala i MAC",
+"Portal address": "Adresa portala",
+"MAC address": "MAC adresa",
+"Enter the portal address and the MAC address your provider registered for you. Channels and groups load automatically; for the TV guide, add your provider's XMLTV link in Settings → TV guide.": "Unesite adresu portala i MAC adresu koju je vaš davatelj usluge registrirao za vas. Kanali i grupe učitavaju se automatski; za TV vodič dodajte XMLTV poveznicu svog davatelja u Postavke → TV vodič.",
+"Enter the portal address your provider gave you": "Unesite adresu portala koju vam je dao davatelj usluge",
+"Enter the MAC address, for example 00:1A:79:12:34:56": "Unesite MAC adresu, na primjer 00:1A:79:12:34:56"
 }

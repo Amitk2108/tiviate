@@ -349,7 +349,11 @@ class Media3Engine(
             .setUserAgent(r.userAgent)
             .setDefaultRequestProperties(r.headers)
         // Links go over the network; recordings (file://) and picked files (content://) are read locally.
-        val dataSource = androidx.media3.datasource.DefaultDataSource.Factory(context, network)
+        // Stalker portal channels are stored as stalker:// links: each connect (and reconnect) asks the portal for a fresh one.
+        val dataSource = androidx.media3.datasource.ResolvingDataSource.Factory(androidx.media3.datasource.DefaultDataSource.Factory(context, network)) { spec ->
+            if (spec.uri.scheme != app.tiviate.data.stalker.StalkerLinks.SCHEME) spec
+            else spec.withUri(android.net.Uri.parse(app.tiviate.data.stalker.StalkerLinks.resolve(spec.uri.toString()) ?: throw java.io.IOException("The portal gave no link for this channel")))
+        }
         val item = MediaItem.Builder()
             .setUri(r.url)
             .setMimeType(r.forcedMime ?: r.manifestMime ?: StreamType.mimeFromUrl(r.url))

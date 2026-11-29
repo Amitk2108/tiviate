@@ -608,5 +608,12 @@
 "Tiviate is free. If you like it, you can support it with PayPal or UPI.": "Tiviate უფასოა. თუ მოგწონთ, შეგიძლიათ მხარი დაუჭიროთ PayPal-ით ან UPI-ით.",
 "Donate with PayPal": "შემოწირულობა PayPal-ით",
 "Pay with UPI": "გადახდა UPI-ით",
-"On phones, Sports is at the top of Search, so scores load there too.": "ტელეფონებზე სპორტი ძიების ზედა ნაწილშია, ამიტომ შედეგები იქაც იტვირთება."
+"On phones, Sports is at the top of Search, so scores load there too.": "ტელეფონებზე სპორტი ძიების ზედა ნაწილშია, ამიტომ შედეგები იქაც იტვირთება.",
+"Stalker portal": "Stalker პორტალი",
+"Portal address and MAC": "პორტალის მისამართი და MAC",
+"Portal address": "პორტალის მისამართი",
+"MAC address": "MAC მისამართი",
+"Enter the portal address and the MAC address your provider registered for you. Channels and groups load automatically; for the TV guide, add your provider's XMLTV link in Settings → TV guide.": "შეიყვანეთ პორტალის მისამართი და MAC მისამართი, რომელიც პროვაიდერმა თქვენთვის დაარეგისტრირა. არხები და ჯგუფები ავტომატურად ჩაიტვირთება; ტელეგიდისთვის დაამატეთ პროვაიდერის XMLTV ბმული პარამეტრები → ტელეგიდი.",
+"Enter the portal address your provider gave you": "შეიყვანეთ პროვაიდერისგან მიღებული პორტალის მისამართი",
+"Enter the MAC address, for example 00:1A:79:12:34:56": "შეიყვანეთ MAC მისამართი, მაგალითად 00:1A:79:12:34:56"
 }

@@ -607,5 +607,12 @@
 "Tiviate is free. If you like it, you can support it with PayPal or UPI.": "Tiviate yra nemokama. Jei jums patinka, galite ją paremti per PayPal arba UPI.",
 "Donate with PayPal": "Paaukoti per PayPal",
 "Pay with UPI": "Mokėti per UPI",
-"On phones, Sports is at the top of Search, so scores load there too.": "Telefonuose Sportas yra Paieškos viršuje, todėl rezultatai įkeliami ir ten."
+"On phones, Sports is at the top of Search, so scores load there too.": "Telefonuose Sportas yra Paieškos viršuje, todėl rezultatai įkeliami ir ten.",
+"Stalker portal": "Stalker portalas",
+"Portal address and MAC": "Portalo adresas ir MAC",
+"Portal address": "Portalo adresas",
+"MAC address": "MAC adresas",
+"Enter the portal address and the MAC address your provider registered for you. Channels and groups load automatically; for the TV guide, add your provider's XMLTV link in Settings → TV guide.": "Įveskite portalo adresą ir MAC adresą, kurį jums užregistravo teikėjas. Kanalai ir grupės įkeliami automatiškai; TV programai pridėkite teikėjo XMLTV nuorodą skiltyje Nustatymai → TV programa.",
+"Enter the portal address your provider gave you": "Įveskite iš teikėjo gautą portalo adresą",
+"Enter the MAC address, for example 00:1A:79:12:34:56": "Įveskite MAC adresą, pavyzdžiui, 00:1A:79:12:34:56"
 }

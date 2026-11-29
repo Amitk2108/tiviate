@@ -77,6 +77,16 @@ class PlaylistRepository(
             ),
         )
 
+    /** A Stalker portal: its address (as the provider wrote it) and the MAC address the provider registered. */
+    suspend fun addStalker(name: String, portal: String, mac: String, userAgent: String? = null): Long =
+        db.playlists().insert(
+            PlaylistEntity(name = name, type = PlaylistType.STALKER, url = portal.trim(), xtreamUser = mac, userAgent = userAgent.blankToNull()),
+        )
+
+    suspend fun updateStalker(id: Long, name: String, portal: String, mac: String, userAgent: String?) = edit(id) {
+        it.copy(name = name.trim().ifEmpty { it.name }, url = portal.trim(), xtreamUser = mac, userAgent = userAgent.blankToNull())
+    }
+
     /** Saves edited details; the next sync uses them (favorites and history follow the channels' stable keys). */
     suspend fun updateM3uUrl(id: Long, name: String, url: String, epgUrl: String?, userAgent: String?) = db.withTransaction {
         edit(id) { it.copy(name = name.trim().ifEmpty { it.name }, url = url.trim(), epgUrl = epgUrl.blankToNull(), userAgent = userAgent.blankToNull()) }

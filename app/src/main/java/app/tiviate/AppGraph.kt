@@ -50,13 +50,24 @@ class AppGraph(context: Context) {
     /** Scores and fixtures from ESPN, only once the viewer turns them on (Settings → Sports). */
     val scores: app.tiviate.data.SportsScores by lazy { app.tiviate.data.SportsScores(db, http, settings, guideVersion = { channels.guideVersion().first() }) }
 
-    val player: PlayerController by lazy { PlayerController(appContext, http, settings, channels, appScope) }
+    /** Stalker portals; their channels' links are made at play time, on the player's loading thread. */
+    val stalker: app.tiviate.data.stalker.StalkerPortal by lazy { app.tiviate.data.stalker.StalkerPortal(http) }
+
+    val player: PlayerController by lazy {
+        app.tiviate.data.stalker.StalkerLinks.resolve = { link ->
+            app.tiviate.data.stalker.StalkerLinks.parse(link)?.let { (playlistId, cmd) ->
+                val p = kotlinx.coroutines.runBlocking { db.playlists().get(playlistId) }
+                if (p?.url == null || p.xtreamUser == null) null else stalker.link(p.url, p.xtreamUser, cmd, p.userAgent)
+            }
+        }
+        PlayerController(appContext, http, settings, channels, appScope)
+    }
 
     val playlists: PlaylistRepository by lazy {
         PlaylistRepository(
             db = db,
             http = http,
-            playlistSyncer = PlaylistSyncer(db, http, openLocal = ::openLocal, skipHiddenGroups = { settings.settings.first().skipHiddenGroups }),
+            playlistSyncer = PlaylistSyncer(db, http, openLocal = ::openLocal, skipHiddenGroups = { settings.settings.first().skipHiddenGroups }, stalker = stalker),
             epgSyncer = EpgSyncer(db, http, newPullParser = { Xml.newPullParser() }, pastDays = { settings.settings.first().epgPastDays }),
             librarySyncer = app.tiviate.data.sync.LibrarySyncer(db, http),
             scope = appScope,

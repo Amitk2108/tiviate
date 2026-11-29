@@ -6,7 +6,7 @@
 
 Free and open-source IPTV player · a TiviMate alternative where every feature is free
 
-TV, phone and tablet · remote and touch · M3U links · Xtream Codes · full TV guide · 41 languages · every feature free
+TV, phone and tablet · remote and touch · M3U links · Xtream Codes · Stalker portals · full TV guide · 41 languages · every feature free
 
 [![GitHub stars](https://img.shields.io/github/stars/Amitk2108/tiviate?style=flat&logo=github&label=stars&color=yellow)](https://github.com/Amitk2108/tiviate/stargazers)
 [![Downloads](https://img.shields.io/github/downloads/Amitk2108/tiviate/total?label=downloads&color=brightgreen)](https://github.com/Amitk2108/tiviate/releases)
@@ -221,7 +221,8 @@ Every feature is free. There is no premium version, no account, no activation an
 - **Option cards**: choose which player options show and in what order
 
 ### 📥 Playlists and guide
-- **M3U / M3U8 links**, **Xtream Codes** (account status, expiry with days left, connections), **local `.m3u` files** with a built-in file browser
+- **M3U / M3U8 links**, **Xtream Codes** (account status, expiry with days left, connections), **Stalker portals**
+  (the portal address and the MAC your provider registered), **local `.m3u` files** with a built-in file browser
 - Several playlists; switch between them in Settings → Playlists (*Use this playlist*) or from the groups column
 - **Update playlists** when Tiviate starts, every day, week or month; the guide every 6/12/24 hours
 - **XMLTV guides**: found automatically from the playlist, plus your own links (plain, `.gz`, `.xz`); rename and remove sources

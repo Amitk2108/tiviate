@@ -35,6 +35,7 @@ class FixtureServer {
                 val vodId = request.requestUrl?.queryParameter("vod_id")?.toLongOrNull()
                 val seriesId = request.requestUrl?.queryParameter("series_id")?.toLongOrNull()
                 return when {
+                    path == "/portal.php" -> stalker(request)
                     path == "/player_api.php" && query == "get_live_categories" ->
                         MockResponse().setBody("""[{"category_id":"1","category_name":"News & Sports"},{"category_id":"2","category_name":"Entertainment"}]""")
                     path == "/player_api.php" && query == "get_live_streams" -> MockResponse().setBody(xtreamStreams())
@@ -258,6 +259,36 @@ class FixtureServer {
             lines.forEachIndexed { i, line -> canvas.drawText(line, w / 2f, h * 0.76f + i * 58f, text) }
         }
         return bitmap
+    }
+
+    /** The actions the fake Stalker portal was asked for, in order. */
+    val stalkerActions = java.util.concurrent.CopyOnWriteArrayList<String>()
+
+    /**
+     * A Stalker portal (at /c/, its API at /portal.php) for the MAC 00:1A:79:00:00:01 only: a token, two genres and the
+     * five channels; it answers nothing without the token, and create_link gives the test stream with a fresh token.
+     */
+    private fun stalker(request: RecordedRequest): MockResponse {
+        val q = request.requestUrl!!
+        val action = q.queryParameter("action").orEmpty()
+        stalkerActions += action
+        fun js(body: String) = MockResponse().setBody("""{"js":$body}""")
+        if (request.getHeader("Cookie")?.contains("mac=00:1A:79:00:00:01") != true) return js("[]")
+        if (action != "handshake" && request.getHeader("Authorization") != "Bearer FIXTURE-TOKEN") return js(""""Authorization failed."""")
+        return when (action) {
+            "handshake" -> js("""{"token":"FIXTURE-TOKEN"}""")
+            "get_genres" -> js("""[{"id":"*","title":"All"},{"id":"1","title":"News & Sports"},{"id":"2","title":"Entertainment"}]""")
+            "get_all_channels" -> js(
+                channelNames.mapIndexed { i, name ->
+                    """{"id":"${100 + i}","name":"$name","number":"${i + 1}","cmd":"ffmpeg http://localhost/ch/hls_$i.m3u8","tv_genre_id":"${if (i < 2) 1 else 2}","xmltv_id":"ch$i"}"""
+                }.joinToString(",", """{"total_items":5,"data":[""", "]}"),
+            )
+            "create_link" -> {
+                val i = Regex("hls_([0-9]+)").find(q.queryParameter("cmd").orEmpty())?.groupValues?.get(1) ?: "0"
+                js("""{"cmd":"ffmpeg ${url("/hls/master.m3u8")}?ch=$i&play_token=fresh"}""")
+            }
+            else -> js("{}")
+        }
     }
 
     fun shutdown() = server.shutdown()

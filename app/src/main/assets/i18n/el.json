@@ -608,5 +608,12 @@
 "Tiviate is free. If you like it, you can support it with PayPal or UPI.": "Το Tiviate είναι δωρεάν. Αν σας αρέσει, μπορείτε να το υποστηρίξετε μέσω PayPal ή UPI.",
 "Donate with PayPal": "Δωρεά μέσω PayPal",
 "Pay with UPI": "Πληρωμή μέσω UPI",
-"On phones, Sports is at the top of Search, so scores load there too.": "Στα τηλέφωνα τα Αθλητικά βρίσκονται στην κορυφή της Αναζήτησης, οπότε τα αποτελέσματα φορτώνονται και εκεί."
+"On phones, Sports is at the top of Search, so scores load there too.": "Στα τηλέφωνα τα Αθλητικά βρίσκονται στην κορυφή της Αναζήτησης, οπότε τα αποτελέσματα φορτώνονται και εκεί.",
+"Stalker portal": "Πύλη Stalker",
+"Portal address and MAC": "Διεύθυνση πύλης και MAC",
+"Portal address": "Διεύθυνση πύλης",
+"MAC address": "Διεύθυνση MAC",
+"Enter the portal address and the MAC address your provider registered for you. Channels and groups load automatically; for the TV guide, add your provider's XMLTV link in Settings → TV guide.": "Εισαγάγετε τη διεύθυνση της πύλης και τη διεύθυνση MAC που καταχώρισε ο πάροχός σας. Τα κανάλια και οι ομάδες φορτώνονται αυτόματα· για τον Οδηγό TV προσθέστε τον σύνδεσμο XMLTV του παρόχου σας στις Ρυθμίσεις → Οδηγός TV.",
+"Enter the portal address your provider gave you": "Εισαγάγετε τη διεύθυνση της πύλης που σας έδωσε ο πάροχός σας",
+"Enter the MAC address, for example 00:1A:79:12:34:56": "Εισαγάγετε τη διεύθυνση MAC, π.χ. 00:1A:79:12:34:56"
 }

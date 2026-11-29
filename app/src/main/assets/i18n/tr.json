@@ -608,5 +608,12 @@
 "Tiviate is free. If you like it, you can support it with PayPal or UPI.": "Tiviate ücretsizdir. Beğendiyseniz PayPal veya UPI ile destekleyebilirsiniz.",
 "Donate with PayPal": "PayPal ile bağış yapın",
 "Pay with UPI": "UPI ile ödeyin",
-"On phones, Sports is at the top of Search, so scores load there too.": "Telefonlarda Spor, Ara ekranının en üstündedir; bu yüzden skorlar orada da yüklenir."
+"On phones, Sports is at the top of Search, so scores load there too.": "Telefonlarda Spor, Ara ekranının en üstündedir; bu yüzden skorlar orada da yüklenir.",
+"Stalker portal": "Stalker portalı",
+"Portal address and MAC": "Portal adresi ve MAC",
+"Portal address": "Portal adresi",
+"MAC address": "MAC adresi",
+"Enter the portal address and the MAC address your provider registered for you. Channels and groups load automatically; for the TV guide, add your provider's XMLTV link in Settings → TV guide.": "Portal adresini ve sağlayıcınızın sizin için kaydettiği MAC adresini girin. Kanallar ve gruplar otomatik yüklenir; TV rehberi için sağlayıcınızın XMLTV bağlantısını Ayarlar → TV rehberi bölümüne ekleyin.",
+"Enter the portal address your provider gave you": "Sağlayıcınızın verdiği portal adresini girin",
+"Enter the MAC address, for example 00:1A:79:12:34:56": "MAC adresini girin, örneğin 00:1A:79:12:34:56"
 }

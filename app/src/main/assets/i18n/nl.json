@@ -599,5 +599,12 @@
 "Tiviate is free. If you like it, you can support it with PayPal or UPI.": "Tiviate is gratis. Vind je het goed, dan kun je het steunen met PayPal of UPI.",
 "Donate with PayPal": "Doneren met PayPal",
 "Pay with UPI": "Betalen met UPI",
-"On phones, Sports is at the top of Search, so scores load there too.": "Op telefoons staat Sport bovenaan in Zoeken, dus daar worden de scores ook geladen."
+"On phones, Sports is at the top of Search, so scores load there too.": "Op telefoons staat Sport bovenaan in Zoeken, dus daar worden de scores ook geladen.",
+"Stalker portal": "Stalker-portal",
+"Portal address and MAC": "Portaladres en MAC",
+"Portal address": "Portaladres",
+"MAC address": "MAC-adres",
+"Enter the portal address and the MAC address your provider registered for you. Channels and groups load automatically; for the TV guide, add your provider's XMLTV link in Settings → TV guide.": "Vul het portaladres in en het MAC-adres dat je provider voor je heeft geregistreerd. Zenders en groepen worden automatisch geladen; voeg voor de tv-gids de XMLTV-link van je provider toe bij Instellingen → Tv-gids.",
+"Enter the portal address your provider gave you": "Vul het portaladres in dat je van je provider kreeg",
+"Enter the MAC address, for example 00:1A:79:12:34:56": "Vul het MAC-adres in, bijvoorbeeld 00:1A:79:12:34:56"
 }

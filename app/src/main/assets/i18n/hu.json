@@ -608,5 +608,12 @@
 "Tiviate is free. If you like it, you can support it with PayPal or UPI.": "A Tiviate ingyenes. Ha tetszik, PayPallal vagy UPI-val támogathatja.",
 "Donate with PayPal": "Adományozás PayPallal",
 "Pay with UPI": "Fizetés UPI-val",
-"On phones, Sports is at the top of Search, so scores load there too.": "Telefonon a Sport a Keresés tetején található, így az eredmények ott is betöltődnek."
+"On phones, Sports is at the top of Search, so scores load there too.": "Telefonon a Sport a Keresés tetején található, így az eredmények ott is betöltődnek.",
+"Stalker portal": "Stalker portál",
+"Portal address and MAC": "Portálcím és MAC",
+"Portal address": "Portálcím",
+"MAC address": "MAC-cím",
+"Enter the portal address and the MAC address your provider registered for you. Channels and groups load automatically; for the TV guide, add your provider's XMLTV link in Settings → TV guide.": "Adja meg a portál címét és azt a MAC-címet, amelyet a szolgáltatója regisztrált Önnek. A csatornák és csoportok automatikusan betöltődnek; a műsorújsághoz adja hozzá a szolgáltató XMLTV-linkjét a Beállítások → Műsorújság menüben.",
+"Enter the portal address your provider gave you": "Adja meg a szolgáltatótól kapott portálcímet",
+"Enter the MAC address, for example 00:1A:79:12:34:56": "Adja meg a MAC-címet, például 00:1A:79:12:34:56"
 }

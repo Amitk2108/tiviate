@@ -602,5 +602,12 @@
 "Tiviate is free. If you like it, you can support it with PayPal or UPI.": "Tiviate är gratis. Om du gillar det kan du stödja det med PayPal eller UPI.",
 "Donate with PayPal": "Donera med PayPal",
 "Pay with UPI": "Betala med UPI",
-"On phones, Sports is at the top of Search, so scores load there too.": "På telefoner ligger Sport överst i Sök, så resultaten laddas där också."
+"On phones, Sports is at the top of Search, so scores load there too.": "På telefoner ligger Sport överst i Sök, så resultaten laddas där också.",
+"Stalker portal": "Stalker-portal",
+"Portal address and MAC": "Portaladress och MAC",
+"Portal address": "Portaladress",
+"MAC address": "MAC-adress",
+"Enter the portal address and the MAC address your provider registered for you. Channels and groups load automatically; for the TV guide, add your provider's XMLTV link in Settings → TV guide.": "Ange portaladressen och den MAC-adress som din leverantör har registrerat åt dig. Kanaler och grupper laddas automatiskt; för TV-guiden lägger du till leverantörens XMLTV-länk under Inställningar → TV-guide.",
+"Enter the portal address your provider gave you": "Ange portaladressen du fick av din leverantör",
+"Enter the MAC address, for example 00:1A:79:12:34:56": "Ange MAC-adressen, till exempel 00:1A:79:12:34:56"
 }

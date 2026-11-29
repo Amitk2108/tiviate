@@ -32,6 +32,7 @@ class PlaylistSyncer(
     private val clock: () -> Long = System::currentTimeMillis,
     /** "Don't load hidden groups" (Settings): their channels aren't stored, so they get no guide either. */
     private val skipHiddenGroups: suspend () -> Boolean = { false },
+    private val stalker: app.tiviate.data.stalker.StalkerPortal = app.tiviate.data.stalker.StalkerPortal(http),
 ) {
 
     suspend fun sync(playlistId: Long, onProgress: (Int) -> Unit = {}): PlaylistSyncResult = withContext(Dispatchers.IO) {
@@ -49,6 +50,7 @@ class PlaylistSyncer(
                 }
                 PlaylistType.M3U_FILE -> openLocal(requireNotNull(playlist.url)).use { syncM3u(it, writer) }
                 PlaylistType.XTREAM -> syncXtream(playlist, writer)
+                PlaylistType.STALKER -> syncStalker(playlist, writer)
             }
             writer.flush()
             // An empty answer (expired account page, provider hiccup) must not wipe the viewer's channels
@@ -158,6 +160,39 @@ class PlaylistSyncer(
             }
         }
         return PlaylistSyncResult(count, 0, XtreamUrls.xmltv(creds), account.timezone)
+    }
+
+    /** A Stalker portal's channels, in its genres; each link is made when played (portal links expire). */
+    private fun syncStalker(p: PlaylistEntity, writer: ChannelWriter): PlaylistSyncResult {
+        val portal = requireNotNull(p.url)
+        val lineup = stalker.lineup(portal, requireNotNull(p.xtreamUser), p.userAgent)
+        val root = portal.trim().substringBefore("://", "http") + "://" + portal.trim().substringAfter("://").substringBefore('/')
+        for (c in lineup.channels) {
+            val position = writer.count + 1
+            writer.add(
+                ChannelEntity(
+                    playlistId = writer.playlistId,
+                    stableKey = "k:${c.id}",
+                    number = c.number ?: position,
+                    name = c.name,
+                    groupName = c.genreId?.let(lineup.groups::get),
+                    // Some portals give their logos as paths on the portal itself.
+                    logoUrl = c.logo?.let { if (it.startsWith("/")) root + it else it },
+                    streamUrl = app.tiviate.data.stalker.StalkerLinks.of(p.id, c.cmd),
+                    tvgId = c.xmltvId,
+                    tvgName = null,
+                    userAgent = null,
+                    referrer = null,
+                    epgRef = null,
+                    logoFallback = null,
+                    catchupDays = null,
+                    sortIndex = position,
+                    syncStamp = writer.stamp,
+                ),
+            )
+        }
+        // shortcut: no guide from the portal itself (its get_epg_info); channels match an XMLTV link by their xmltv_id. Read the portal's guide if viewers ask.
+        return PlaylistSyncResult(writer.count, 0, null)
     }
 
     /** Buffers rows and writes them in transactions of [BATCH] to keep memory flat on large playlists. */

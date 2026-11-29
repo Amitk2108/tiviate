@@ -608,5 +608,12 @@
 "Tiviate is free. If you like it, you can support it with PayPal or UPI.": "Tiviate مجاني. إذا أعجبك، يمكنك دعمه عبر PayPal أو UPI.",
 "Donate with PayPal": "تبرّع عبر PayPal",
 "Pay with UPI": "ادفع عبر UPI",
-"On phones, Sports is at the top of Search, so scores load there too.": "على الهواتف، يوجد قسم الرياضة أعلى شاشة البحث، لذا تُحمَّل النتائج هناك أيضًا."
+"On phones, Sports is at the top of Search, so scores load there too.": "على الهواتف، يوجد قسم الرياضة أعلى شاشة البحث، لذا تُحمَّل النتائج هناك أيضًا.",
+"Stalker portal": "بوابة Stalker",
+"Portal address and MAC": "عنوان البوابة وMAC",
+"Portal address": "عنوان البوابة",
+"MAC address": "عنوان MAC",
+"Enter the portal address and the MAC address your provider registered for you. Channels and groups load automatically; for the TV guide, add your provider's XMLTV link in Settings → TV guide.": "أدخل عنوان البوابة وعنوان MAC الذي سجّله مزوّدك لك. تُحمَّل القنوات والمجموعات تلقائيًا؛ ولدليل التلفزيون أضف رابط XMLTV من مزوّدك في الإعدادات → دليل التلفزيون.",
+"Enter the portal address your provider gave you": "أدخل عنوان البوابة الذي أعطاك إياه مزوّدك",
+"Enter the MAC address, for example 00:1A:79:12:34:56": "أدخل عنوان MAC، مثل 00:1A:79:12:34:56"
 }

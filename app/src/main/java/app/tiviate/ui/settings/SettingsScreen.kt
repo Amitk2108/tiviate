@@ -4,6 +4,7 @@ import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import kotlinx.coroutines.flow.first
 import app.tiviate.data.SyncProgress
 import androidx.compose.material.icons.rounded.Restore
+import androidx.compose.material.icons.rounded.Router
 import androidx.compose.material.icons.rounded.Key
 import androidx.compose.material.icons.rounded.Backup
 import androidx.compose.material.icons.rounded.SystemUpdate
@@ -564,9 +565,11 @@ private fun PlaylistsSection() {
             }, tag = "playlist_update_all")
         }
         Caption(t("Add another playlist"))
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+        androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             ActionButton(t("M3U link"), { nav.push(Screen.AddPlaylist(PlaylistType.M3U_URL)) })
             ActionButton(t("Xtream Codes"), { nav.push(Screen.AddPlaylist(PlaylistType.XTREAM)) })
+            ActionButton(t("Stalker portal"), { nav.push(Screen.AddPlaylist(PlaylistType.STALKER)) }, tag = "add_stalker")
             ActionButton(t("Local file"), { nav.push(Screen.AddPlaylist(PlaylistType.M3U_FILE)) })
         }
     }
@@ -587,7 +590,12 @@ private fun PlaylistCard(index: Int, p: PlaylistEntity, active: Boolean, onDelet
         channels = graph.playlists.channelCount(p.id)
         if (p.type == PlaylistType.XTREAM) account = graph.playlists.xtreamAccount(p.id)
     }
-    val typeIcon = when (p.type) { PlaylistType.M3U_URL -> Icons.Rounded.Link; PlaylistType.M3U_FILE -> Icons.Rounded.FolderOpen; PlaylistType.XTREAM -> Icons.Rounded.Dns }
+    val typeIcon = when (p.type) {
+        PlaylistType.M3U_URL -> Icons.Rounded.Link
+        PlaylistType.M3U_FILE -> Icons.Rounded.FolderOpen
+        PlaylistType.XTREAM -> Icons.Rounded.Dns
+        PlaylistType.STALKER -> Icons.Rounded.Router
+    }
     Column(
         Modifier.fillMaxWidth()
             .background(if (active) Tokens.Selected else Tokens.Surface, Tokens.Shape)
@@ -605,7 +613,12 @@ private fun PlaylistCard(index: Int, p: PlaylistEntity, active: Boolean, onDelet
                     if (active) Text(t("Active"), style = TextStyle(color = Tokens.Background, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.Bold), modifier = Modifier.background(Tokens.Cyan, Tokens.PillShape).padding(horizontal = 10.dp, vertical = 2.dp))
                 }
                 Text(
-                    when (p.type) { PlaylistType.M3U_URL -> t("M3U link"); PlaylistType.M3U_FILE -> t("Local file"); PlaylistType.XTREAM -> t("Xtream Codes") },
+                    when (p.type) {
+                        PlaylistType.M3U_URL -> t("M3U link")
+                        PlaylistType.M3U_FILE -> t("Local file")
+                        PlaylistType.XTREAM -> t("Xtream Codes")
+                        PlaylistType.STALKER -> t("Stalker portal")
+                    },
                     style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize),
                 )
             }

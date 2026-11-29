@@ -608,5 +608,12 @@
 "Tiviate is free. If you like it, you can support it with PayPal or UPI.": "Tiviate 是免费的。如果你喜欢，可以通过 PayPal 或 UPI 支持它。",
 "Donate with PayPal": "通过 PayPal 捐赠",
 "Pay with UPI": "通过 UPI 付款",
-"On phones, Sports is at the top of Search, so scores load there too.": "在手机上，体育位于搜索页面顶部，因此比分也会在那里加载。"
+"On phones, Sports is at the top of Search, so scores load there too.": "在手机上，体育位于搜索页面顶部，因此比分也会在那里加载。",
+"Stalker portal": "Stalker 门户",
+"Portal address and MAC": "门户地址和 MAC",
+"Portal address": "门户地址",
+"MAC address": "MAC 地址",
+"Enter the portal address and the MAC address your provider registered for you. Channels and groups load automatically; for the TV guide, add your provider's XMLTV link in Settings → TV guide.": "输入门户地址，以及服务商为你登记的 MAC 地址。频道和分组会自动加载；如需电视节目指南，请在 设置 → 电视节目指南 中添加服务商的 XMLTV 链接。",
+"Enter the portal address your provider gave you": "输入服务商提供的门户地址",
+"Enter the MAC address, for example 00:1A:79:12:34:56": "输入 MAC 地址，例如 00:1A:79:12:34:56"
 }

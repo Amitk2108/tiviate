@@ -608,5 +608,12 @@
 "Tiviate is free. If you like it, you can support it with PayPal or UPI.": "Tiviate বিনামূল্যে। ভালো লাগলে PayPal বা UPI দিয়ে এটিকে সমর্থন করতে পারেন।",
 "Donate with PayPal": "PayPal দিয়ে অনুদান দিন",
 "Pay with UPI": "UPI দিয়ে পেমেন্ট করুন",
-"On phones, Sports is at the top of Search, so scores load there too.": "ফোনে স্পোর্টস ‘খুঁজুন’ স্ক্রিনের উপরে থাকে, তাই সেখানেও স্কোর লোড হয়।"
+"On phones, Sports is at the top of Search, so scores load there too.": "ফোনে স্পোর্টস ‘খুঁজুন’ স্ক্রিনের উপরে থাকে, তাই সেখানেও স্কোর লোড হয়।",
+"Stalker portal": "Stalker পোর্টাল",
+"Portal address and MAC": "পোর্টালের ঠিকানা ও MAC",
+"Portal address": "পোর্টালের ঠিকানা",
+"MAC address": "MAC ঠিকানা",
+"Enter the portal address and the MAC address your provider registered for you. Channels and groups load automatically; for the TV guide, add your provider's XMLTV link in Settings → TV guide.": "পোর্টালের ঠিকানা এবং আপনার প্রোভাইডার যে MAC ঠিকানা নিবন্ধন করেছে তা লিখুন। চ্যানেল ও গ্রুপ নিজে থেকেই লোড হয়; টিভি গাইডের জন্য সেটিংস → টিভি গাইড-এ প্রোভাইডারের XMLTV লিংক যোগ করুন।",
+"Enter the portal address your provider gave you": "আপনার প্রোভাইডারের দেওয়া পোর্টালের ঠিকানা লিখুন",
+"Enter the MAC address, for example 00:1A:79:12:34:56": "MAC ঠিকানা লিখুন, যেমন 00:1A:79:12:34:56"
 }

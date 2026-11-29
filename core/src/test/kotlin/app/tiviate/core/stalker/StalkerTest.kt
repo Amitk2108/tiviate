@@ -1,0 +1,84 @@
+package app.tiviate.core.stalker
+
+import okio.Buffer
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Test
+
+/** A Stalker (Ministra) portal, read the way MAG set-top boxes do: addresses, MAC, and the portal's answers. */
+class StalkerTest {
+
+    private fun src(json: String) = Buffer().writeUtf8(json)
+
+    @Test
+    fun aPortalAddressGivesTheEndpointsToTry() {
+        assertEquals(listOf("http://p.tv:8080/portal.php", "http://p.tv:8080/server/load.php"), StalkerUrls.endpoints("http://p.tv:8080/c/"))
+        assertEquals(listOf("http://p.tv/stalker_portal/server/load.php"), StalkerUrls.endpoints("http://p.tv/stalker_portal/c"))
+        assertEquals(listOf("http://p.tv/portal.php"), StalkerUrls.endpoints("http://p.tv/portal.php"))
+        assertEquals(
+            "no scheme, no path",
+            listOf("http://p.tv/portal.php", "http://p.tv/server/load.php", "http://p.tv/stalker_portal/server/load.php"),
+            StalkerUrls.endpoints(" p.tv/ "),
+        )
+        assertEquals(emptyList<String>(), StalkerUrls.endpoints("  "))
+    }
+
+    @Test
+    fun macAddressesAreReadInAnyCommonWriting() {
+        assertEquals("00:1A:79:AB:CD:EF", StalkerUrls.mac("00:1a:79:ab:cd:ef"))
+        assertEquals("00:1A:79:AB:CD:EF", StalkerUrls.mac("00-1A-79-AB-CD-EF"))
+        assertEquals("00:1A:79:AB:CD:EF", StalkerUrls.mac(" 001A79ABCDEF "))
+        assertNull("too short", StalkerUrls.mac("00:1A:79:AB:CD"))
+        assertNull("not hex", StalkerUrls.mac("00:1A:79:AB:CD:EG"))
+    }
+
+    @Test
+    fun aCommandsAddressIsItsStreamLink() {
+        assertEquals("http://p.tv/play/live.php?mac=x&stream=1&extension=ts", StalkerUrls.streamUrl("ffmpeg http://p.tv/play/live.php?mac=x&stream=1&extension=ts"))
+        assertEquals("http://p.tv/ch/1", StalkerUrls.streamUrl("ffrt  http://p.tv/ch/1"))
+        assertEquals("http://p.tv/ch/1", StalkerUrls.streamUrl("http://p.tv/ch/1"))
+        assertNull(StalkerUrls.streamUrl("ffmpeg"))
+    }
+
+    @Test
+    fun theHandshakeGivesAToken() {
+        assertEquals("ABC123", StalkerJson.token(src("""{"js":{"token":"ABC123","random":"x"}}""")))
+        assertNull(StalkerJson.token(src("""{"js":[]}""")))
+        assertNull("a web page, not the portal", StalkerJson.token(src("<html>Not found</html>")))
+    }
+
+    @Test
+    fun genresNameTheGroupsButAll() {
+        assertEquals(
+            mapOf("1" to "News", "2" to "Sports"),
+            StalkerJson.genres(src("""{"js":[{"id":"*","title":"All"},{"id":"1","title":"News"},{"id":2,"title":"Sports"}]}""")),
+        )
+    }
+
+    @Test
+    fun channelsKeepTheirNumberCommandLogoGroupAndGuideId() {
+        val list = StalkerJson.channels(
+            src(
+                """{"js":{"total_items":3,"max_page_items":3,"data":[
+                {"id":"10","name":"BBC One HD","number":"101","cmd":"ffmpeg http://p.tv/ch/10","logo":"http://p.tv/logo/10.png","tv_genre_id":"1","xmltv_id":"bbc1.uk"},
+                {"id":11,"name":"Sky News","number":102,"cmd":"ffrt http://localhost/ch/11","logo":"","tv_genre_id":1,"xmltv_id":""},
+                {"id":"12","name":"","cmd":"ffmpeg http://p.tv/ch/12"}]}}""",
+            ),
+        )
+        assertEquals("a channel with no name is left out", listOf("10", "11"), list.map { it.id })
+        assertEquals(StalkerChannel("10", "BBC One HD", 101, "ffmpeg http://p.tv/ch/10", "http://p.tv/logo/10.png", "1", "bbc1.uk"), list[0])
+        assertEquals(StalkerChannel("11", "Sky News", 102, "ffrt http://localhost/ch/11", null, "1", null), list[1])
+    }
+
+    @Test
+    fun createLinkGivesThePlayableAddress() {
+        assertEquals("http://p.tv/live/10.ts?play_token=abc", StalkerJson.link(src("""{"js":{"id":"10","cmd":"ffmpeg http://p.tv/live/10.ts?play_token=abc"}}""")))
+        assertNull(StalkerJson.link(src("""{"js":{"error":"nothing_to_play"}}""")))
+    }
+
+    @Test
+    fun brokenAnswersGiveNothing() {
+        assertEquals(emptyList<StalkerChannel>(), StalkerJson.channels(src("""{"js":"Authorization failed."}""")))
+        assertEquals(emptyMap<String, String>(), StalkerJson.genres(src("garbage")))
+    }
+}

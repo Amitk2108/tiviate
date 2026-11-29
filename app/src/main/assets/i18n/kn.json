@@ -608,5 +608,12 @@
 "Tiviate is free. If you like it, you can support it with PayPal or UPI.": "Tiviate ಉಚಿತವಾಗಿದೆ. ನಿಮಗೆ ಇಷ್ಟವಾದರೆ, PayPal ಅಥವಾ UPI ಮೂಲಕ ಇದನ್ನು ಬೆಂಬಲಿಸಬಹುದು.",
 "Donate with PayPal": "PayPal ಮೂಲಕ ದೇಣಿಗೆ ನೀಡಿ",
 "Pay with UPI": "UPI ಮೂಲಕ ಪಾವತಿಸಿ",
-"On phones, Sports is at the top of Search, so scores load there too.": "ಫೋನ್‌ಗಳಲ್ಲಿ ಕ್ರೀಡೆ ‘ಹುಡುಕಿ’ಯ ಮೇಲ್ಭಾಗದಲ್ಲಿದೆ, ಆದ್ದರಿಂದ ಸ್ಕೋರ್‌ಗಳು ಅಲ್ಲಿಯೂ ಲೋಡ್ ಆಗುತ್ತವೆ."
+"On phones, Sports is at the top of Search, so scores load there too.": "ಫೋನ್‌ಗಳಲ್ಲಿ ಕ್ರೀಡೆ ‘ಹುಡುಕಿ’ಯ ಮೇಲ್ಭಾಗದಲ್ಲಿದೆ, ಆದ್ದರಿಂದ ಸ್ಕೋರ್‌ಗಳು ಅಲ್ಲಿಯೂ ಲೋಡ್ ಆಗುತ್ತವೆ.",
+"Stalker portal": "Stalker ಪೋರ್ಟಲ್",
+"Portal address and MAC": "ಪೋರ್ಟಲ್ ವಿಳಾಸ ಮತ್ತು MAC",
+"Portal address": "ಪೋರ್ಟಲ್ ವಿಳಾಸ",
+"MAC address": "MAC ವಿಳಾಸ",
+"Enter the portal address and the MAC address your provider registered for you. Channels and groups load automatically; for the TV guide, add your provider's XMLTV link in Settings → TV guide.": "ಪೋರ್ಟಲ್ ವಿಳಾಸ ಮತ್ತು ನಿಮ್ಮ ಪ್ರೊವೈಡರ್ ನಿಮಗಾಗಿ ನೋಂದಾಯಿಸಿದ MAC ವಿಳಾಸವನ್ನು ನಮೂದಿಸಿ. ಚಾನೆಲ್‌ಗಳು ಮತ್ತು ಗುಂಪುಗಳು ತಾವಾಗಿಯೇ ಲೋಡ್ ಆಗುತ್ತವೆ; ಟಿವಿ ಗೈಡ್‌ಗಾಗಿ ಸೆಟ್ಟಿಂಗ್‌ಗಳು → ಟಿವಿ ಗೈಡ್‌ನಲ್ಲಿ ನಿಮ್ಮ ಪ್ರೊವೈಡರ್‌ನ XMLTV ಲಿಂಕ್ ಸೇರಿಸಿ.",
+"Enter the portal address your provider gave you": "ನಿಮ್ಮ ಪ್ರೊವೈಡರ್ ನೀಡಿದ ಪೋರ್ಟಲ್ ವಿಳಾಸವನ್ನು ನಮೂದಿಸಿ",
+"Enter the MAC address, for example 00:1A:79:12:34:56": "MAC ವಿಳಾಸವನ್ನು ನಮೂದಿಸಿ, ಉದಾಹರಣೆಗೆ 00:1A:79:12:34:56"
 }
