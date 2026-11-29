@@ -131,14 +131,21 @@ Every feature is free. There is no premium version, no account, no activation an
 
 ### 🆕 Watch more
 - **Catch-up**: programmes that already aired play from the provider's archive (↺ in the TV guide)
-- **Movies & Series** for Xtream accounts: a large picture of the highlighted title, rows (Continue watching,
-  Recently added, My list, Favorites, one per group), search, sorting and genres; pages with backdrop, trailer,
-  cast, seasons and episodes with pictures; resume where you stopped, the next episode plays by itself, skip intro,
-  "New episodes" badges, and the sound and subtitles you chose are kept per title
+- **Sports**: the games on now and later today from your TV guide, one OK from playing (or a reminder); turn on
+  **scores and fixtures** (Settings → Sports, off by default) for live scores, yesterday to tomorrow, in the leagues
+  you pick, with the channels that show each game (*SHOWING IT* / *MAYBE*), and follow your teams
+- **Movies & Series** for Xtream accounts and M3U links from Xtream panels: a large picture of the highlighted
+  title, rows (Continue watching, Recently added, My list, Favorites, one per group), search, sorting and genres;
+  pages with backdrop, trailer, cast, seasons and episodes with pictures; resume where you stopped, **Continue
+  watching offers the next episode** (hold OK to remove a card), the next episode plays by itself (with *Still
+  watching?* after three in a row), skip intro, "New episodes" badges, **hide the groups you don't want**, and the
+  sound and subtitles you chose are kept per title
+- **Play from another playlist**: a channel that can't play plays from the same channel in your other playlists
 - **Optional extras with your own free keys** ([how to get them](docs/API_KEYS.md)): IMDb and Rotten Tomatoes
   ratings, cast pages, **Top 10 today**, **Because you watched…** and subtitles from the internet
 - **Recording**: the channel you watch, or programmes from the TV guide, to the device or a **USB drive**
-- **Multi-view**: up to **four channels** at once; the selected one has the sound
+- **Multi-view**: up to **four channels** at once; the selected one has the sound; never more streams than your
+  account allows
 - **Parental control**: a PIN for chosen channels, groups and Settings
 - **Reminders** for programmes still to come; **search** finds later programmes and the archive
 - **TV guide time offset** for guides in the wrong time zone
@@ -192,7 +199,7 @@ Every feature is free. There is no premium version, no account, no activation an
 
 ### 📥 Playlists and guide
 - **M3U / M3U8 links**, **Xtream Codes** (account status, expiry with days left, connections), **local `.m3u` files** with a built-in file browser
-- Several playlists; switch between them from the groups column
+- Several playlists; switch between them in Settings → Playlists (*Use this playlist*) or from the groups column
 - **Update playlists** when Tiviate starts, every day, week or month; the guide every 6/12/24 hours
 - **XMLTV guides**: found automatically from the playlist, plus your own links (plain, `.gz`, `.xz`); rename and remove sources
 - Channel matching by `tvg-id`, then by name
@@ -220,7 +227,7 @@ Every feature is free. There is no premium version, no account, no activation an
   way round) and remembers the one that worked
 - **Quick start-up**: a baseline profile ships with the app, so it opens fast from the first launch
 - No accounts, no ads, no analytics, no tracking — nothing leaves your TV except the requests to your own
-  provider and the update check
+  provider, the update check and what you turn on yourself (your API keys, sports scores)
 
 ---
 
@@ -326,13 +333,17 @@ Bug reports, ideas, translations and pull requests are welcome — see **[CONTRI
   **no code, images, text, icons, colours or other assets** from TiviMate or any other proprietary player;
   its code, design and texts were written for this project. Features common to TV players (a guide, a
   channel list, favorites…) are general ideas, not anyone's property.
-- **Trademarks.** TiviMate, Fire TV, Android TV and other names are trademarks of their respective owners
-  and are used here only to describe compatibility or comparison.
+- **Trademarks.** TiviMate, Fire TV, Android TV, ESPN and other names are trademarks of their respective owners
+  and are used here only to describe compatibility, comparison or where data comes from. Tiviate is not
+  affiliated with or endorsed by ESPN; its optional scores come from ESPN's public website.
 - **Privacy.** No accounts, no analytics, no ads, no tracking. Your playlist logins are stored only on your
   device, and the only network requests go to the addresses you entered (your provider, guide links and
   logo hosts) and, unless you turn it off, a daily update check with GitHub (`api.github.com`) that sends
   nothing about you. Only if you enter your own keys for TMDB, OMDb or OpenSubtitles (*Settings → API keys*),
-  the names of titles you open are sent to those services to look them up. **Easier with your phone** serves a
+  the names of titles you open are sent to those services to look them up. Only if you turn on *Settings → Sports →
+  Scores and fixtures from the internet*, Tiviate asks ESPN's public website for the scores and schedules of the
+  leagues you picked, while Sports is open. ESPN then sees your IP address, Tiviate's version and which leagues
+  and days you look at; nothing about your playlists or channels is sent. **Easier with your phone** serves a
   page on your home network only while its screen is open, and accepts nothing without the code shown on the TV.
   Backup files contain your playlist logins: keep them private.
 - **No warranty.** Tiviate is provided "as is", without warranty of any kind (see sections 15–16 of the GPL).

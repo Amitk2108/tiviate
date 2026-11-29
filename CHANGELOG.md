@@ -2,7 +2,29 @@
 
 All notable changes to Tiviate. Versions follow `versionName` in `app/build.gradle.kts`.
 
-## 0.5.11 — 2026-11-29
+## 0.6.0 — 2026-11-29
+
+### Added
+- **Sports** in the side menu (and in Search on phones): the games on now and later today, found in your own TV
+  guide. OK plays a game (with a choice when several channels show it); OK on a later game sets a reminder.
+  - **Scores and fixtures, if you turn them on** (Settings → Sports, off by default): live scores, kick-off times and
+    results for yesterday, today and tomorrow in the leagues you pick, with the channels that show each game
+    (*SHOWING IT* when your guide names both teams, *MAYBE* otherwise). Hold OK on a game to follow a team: its games
+    come first, under **My teams**.
+- **Play from another playlist**: when a channel can't play, Tiviate plays the same channel from one of your other
+  playlists and says so ("Playing from …"). The channel list stays where it was. Settings → Playback can turn it off.
+- **Multi-view counts your connections**: a tile no longer opens a stream that your provider account has no room
+  for. It plays the channel from another playlist, or says the account is full.
+- **Movies & Series for M3U links** from Xtream panels (…/get.php?username=…&password=…). The playlist stays M3U,
+  with its channels and favorites as they were.
+- **Continue watching keeps your series**: after the last episode you watched, the card offers the next one.
+  **Hold OK** on a card to remove it (watching it again brings it back).
+- **Still watching?** after three episodes in a row with no key pressed, before playing on all night.
+- **Hide Movies & Series groups**: *Manage groups* is first in the groups (Left on the TV), with Hide all and Show
+  all. Hidden groups leave the rows, the lists and search; your lists keep their titles.
+- **App icon**: Settings → Appearance → App icon, eight to choose from (Classic, TV, Retro TV, Play, Satellite,
+  Mono, Blue, Dark). The new icon shows once you leave Tiviate.
+- **Movies & Series on the TV: Left opens the groups**, as in Live TV; OK opens one.
 
 ### Fixed
 - **Holding OK** on a channel opened its menu, and letting go picked the menu's first item (Add to favorites), so
@@ -18,11 +40,11 @@ All notable changes to Tiviate. Versions follow `versionName` in `app/build.grad
   - **Up** on the home went to *Watch now* instead of the row above.
 - Settings → Option cards showed the **Record** and **Multi-view** cards as "option_record" and "option_multiview",
   in every language.
-
-### Added
-- **App icon**: Settings → Appearance → App icon, eight to choose from (Classic, TV, Retro TV, Play, Satellite,
-  Mono, Blue, Dark). The new icon shows once you leave Tiviate.
-- **Movies & Series on the TV: Left opens the groups**, as in Live TV; OK opens one.
+- Continue watching: leaving a film before it had started forgot where you had stopped; the row now shows what it
+  knows at once, stays in view when new rows arrive above, and keeps the focus when you remove a card.
+- A guide link that failed to update emptied its channels' programmes; they now stay until it loads again.
+- Search showed channels (and their programmes) from groups you had hidden; it no longer does. The categories'
+  *Search* and *Settings* are translated.
 
 ### Changed
 - European Portuguese translation revised (thanks, Ricardo Simões, #13). New text is translated into all 40
