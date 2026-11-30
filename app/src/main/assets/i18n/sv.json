@@ -640,5 +640,17 @@
 "Reminders come before the start": "Påminnelser före start",
 "%d min": "%d min",
 "Picture cache cleared": "Bildcachen rensad",
-"Clear picture cache": "Rensa bildcachen"
+"Clear picture cache": "Rensa bildcachen",
+"Remove from Recent": "Ta bort från Senaste",
+"Removed from Recent": "Borttagen från Senaste",
+"watched %s": "sett %s",
+"Your reminders (OK cancels one):": "Dina påminnelser (OK avbryter en):",
+"Clear searches": "Rensa sökningar",
+"Favorites first in search": "Favoriter först i sökningen",
+"Remember recent searches": "Kom ihåg senaste sökningar",
+"Reset order": "Återställ ordning",
+"Prefer software audio decoder": "Föredra mjukvaruavkodare för ljud",
+"Turn on if a channel plays without sound or the sound stutters.": "Slå på om en kanal spelas utan ljud eller ljudet hackar.",
+"Programme descriptions": "Programbeskrivningar",
+"Off keeps only programme titles: the guide loads faster and takes less space. Applies at the next guide update.": "Av sparar bara programtitlar: guiden laddas snabbare och tar mindre plats. Gäller från nästa guideuppdatering."
 }

@@ -638,5 +638,17 @@
 "Reminders come before the start": "Mementouri înainte de început",
 "%d min": "%d min",
 "Picture cache cleared": "Memoria cache a imaginilor a fost golită",
-"Clear picture cache": "Golește memoria cache a imaginilor"
+"Clear picture cache": "Golește memoria cache a imaginilor",
+"Remove from Recent": "Eliminați din Recente",
+"Removed from Recent": "Eliminat din Recente",
+"watched %s": "vizionat %s",
+"Your reminders (OK cancels one):": "Mementourile dvs. (OK anulează unul):",
+"Clear searches": "Ștergeți căutările",
+"Favorites first in search": "Favoritele primele la căutare",
+"Remember recent searches": "Rețineți căutările recente",
+"Reset order": "Resetați ordinea",
+"Prefer software audio decoder": "Preferați decodorul audio software",
+"Turn on if a channel plays without sound or the sound stutters.": "Activați dacă un canal rulează fără sunet sau sunetul se întrerupe.",
+"Programme descriptions": "Descrierile emisiunilor",
+"Off keeps only programme titles: the guide loads faster and takes less space. Applies at the next guide update.": "Dezactivat păstrează doar titlurile emisiunilor: ghidul se încarcă mai repede și ocupă mai puțin spațiu. Se aplică la următoarea actualizare a ghidului."
 }

@@ -36,6 +36,8 @@ class EpgSyncer(
     private val futureMs: Long = 7 * DAY,
     /** "Days of past programmes to keep" (setting): how far back the guide reaches. */
     private val pastDays: suspend () -> Int = { 1 },
+    /** "Programme descriptions" (setting): off saves storage on large guides by keeping only titles. */
+    private val descriptions: suspend () -> Boolean = { true },
 ) {
 
     suspend fun syncForPlaylist(playlistId: Long, onProgress: (Int) -> Unit = {}): EpgSyncResult =
@@ -106,7 +108,7 @@ class EpgSyncer(
         val now = clock()
         // Channels assigned to this guide by hand are always wanted, even when no name or tvg-id matches.
         val assigned = db.channels().overridesForSource(source.id).map { it.substringAfter(':') }.toSet()
-        val handler = Writer(source, generation, wanted, onProgress, assigned)
+        val handler = Writer(source, generation, wanted, onProgress, assigned, descriptions())
         // A playlist may list several guide links (comma-separated): each is read, one that fails doesn't stop the rest.
         val links = source.url.split(',').map { it.trim() }.filter { it.isNotEmpty() }
         var failure: Exception? = null
@@ -140,6 +142,7 @@ class EpgSyncer(
         private val wanted: WantedChannels,
         private val onProgress: (Int) -> Unit,
         assigned: Set<String> = emptySet(),
+        private val keepDescriptions: Boolean = true,
     ) : XmltvHandler {
         val channels = ArrayList<EpgChannelEntity>()
         private val channelIds = HashSet<String>()
@@ -169,7 +172,7 @@ class EpgSyncer(
                 stopMs = p.stopMs + offsetMs,
                 title = p.title,
                 subtitle = p.subtitle,
-                description = p.description,
+                description = p.description.takeIf { keepDescriptions },
                 category = p.category,
                 iconUrl = p.iconUrl,
                 episode = p.episode,

@@ -643,5 +643,17 @@
 "The spinning wheel while a channel opens or changes.": "Besisukantis ratukas, kol kanalas atsidaro ar keičiasi.",
 "Reminders come before the start": "Priminimai prieš pradžią",
 "Picture cache cleared": "Paveikslėlių talpykla išvalyta",
-"Clear picture cache": "Išvalyti paveikslėlių talpyklą"
+"Clear picture cache": "Išvalyti paveikslėlių talpyklą",
+"Remove from Recent": "Pašalinti iš „Neseniai žiūrėti“",
+"Removed from Recent": "Pašalinta iš „Neseniai žiūrėti“",
+"watched %s": "žiūrėta %s",
+"Your reminders (OK cancels one):": "Jūsų priminimai (OK atšaukia vieną):",
+"Clear searches": "Išvalyti paieškas",
+"Favorites first in search": "Mėgstami pirmiau paieškoje",
+"Remember recent searches": "Įsiminti naujausias paieškas",
+"Reset order": "Atkurti tvarką",
+"Prefer software audio decoder": "Teikti pirmenybę programiniam garso dekoderiui",
+"Turn on if a channel plays without sound or the sound stutters.": "Įjunkite, jei kanalas groja be garso arba garsas trūkinėja.",
+"Programme descriptions": "Laidų aprašymai",
+"Off keeps only programme titles: the guide loads faster and takes less space. Applies at the next guide update.": "Išjungus saugomi tik laidų pavadinimai: gidas įkeliamas greičiau ir užima mažiau vietos. Įsigalioja per kitą gido atnaujinimą."
 }

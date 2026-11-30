@@ -644,5 +644,17 @@
 "Reminders come before the start": "Pripomienky pred začiatkom",
 "%d min": "%d min",
 "Picture cache cleared": "Vyrovnávacia pamäť obrázkov vymazaná",
-"Clear picture cache": "Vymazať vyrovnávaciu pamäť obrázkov"
+"Clear picture cache": "Vymazať vyrovnávaciu pamäť obrázkov",
+"Remove from Recent": "Odstrániť z Nedávnych",
+"Removed from Recent": "Odstránené z Nedávnych",
+"watched %s": "pozerané %s",
+"Your reminders (OK cancels one):": "Vaše pripomienky (OK jednu zruší):",
+"Clear searches": "Vymazať hľadania",
+"Favorites first in search": "Obľúbené prvé vo vyhľadávaní",
+"Remember recent searches": "Pamätať si nedávne hľadania",
+"Reset order": "Obnoviť poradie",
+"Prefer software audio decoder": "Uprednostniť softvérový dekodér zvuku",
+"Turn on if a channel plays without sound or the sound stutters.": "Zapnite, ak kanál hrá bez zvuku alebo zvuk zasekáva.",
+"Programme descriptions": "Popisy relácií",
+"Off keeps only programme titles: the guide loads faster and takes less space. Applies at the next guide update.": "Vypnuté uchováva len názvy relácií: sprievodca sa načíta rýchlejšie a zaberá menej miesta. Prejaví sa pri ďalšej aktualizácii sprievodcu."
 }

@@ -151,6 +151,10 @@ interface ChannelDao {
 
     @Query("UPDATE channel SET customSort = :customSort WHERE id = :id") suspend fun setCustomSort(id: Long, customSort: Int?)
 
+    /** "Reset order": the playlist's own order again, for one group or (null) all channels. */
+    @Query("UPDATE channel SET customSort = NULL WHERE playlistId = :playlistId AND (:group IS NULL OR groupName = :group)")
+    suspend fun clearCustomSort(playlistId: Long, group: String?)
+
     @Query("UPDATE channel SET name = :name, renamed = :renamed WHERE id = :id") suspend fun setName(id: Long, name: String, renamed: Boolean)
 
     @Query("UPDATE channel SET epgOverride = :ref, epgRef = :ref, logoFallback = :logo WHERE id = :id")
@@ -254,6 +258,9 @@ interface OrganiseDao {
     @Query("SELECT * FROM group_pref WHERE playlistId = :playlistId AND name = :name")
     suspend fun groupPref(playlistId: Long, name: String): GroupPrefEntity?
 
+    @Query("SELECT * FROM group_pref WHERE playlistId = :playlistId")
+    suspend fun groupPrefs(playlistId: Long): List<GroupPrefEntity>
+
     @Query("SELECT name FROM group_pref WHERE playlistId = :playlistId AND hidden = 1")
     suspend fun hiddenGroupNames(playlistId: Long): List<String>
 
@@ -350,6 +357,9 @@ interface HistoryDao {
     suspend fun lastWatched(playlistId: Long): HistoryEntity?
 
     @Query("DELETE FROM history WHERE playlistId = :playlistId") suspend fun clear(playlistId: Long)
+
+    /** One channel out of Recent (and its watch time). */
+    @Query("DELETE FROM history WHERE playlistId = :playlistId AND stableKey = :key") suspend fun remove(playlistId: Long, key: String)
 }
 
 @Dao

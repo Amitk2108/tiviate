@@ -90,6 +90,8 @@ fun ChannelSheet(
     androidx.activity.compose.BackHandler { if (dialog != null) dialog = null else onClose() }
     val context = androidx.compose.ui.platform.LocalContext.current
     val activeRecordings by remember { graph.db.recordings().observeActive() }.collectAsState(initial = emptyList())
+    // How long this channel has been watched (Recent's watch time), shown by its name.
+    val watchedSec by androidx.compose.runtime.produceState<Int?>(null, ch) { value = ch?.let { graph.db.history().entry(it.playlistId, it.stableKey)?.totalWatchSec } }
 
     // Parental control: locking needs a PIN to exist; unlocking needs the PIN (unless it was just entered).
     fun lockRow(tag: String, key: String, locked: Boolean, lockLabel: String, unlockLabel: String, lockedMessage: String, set: (AppSettings, Boolean) -> AppSettings): SheetItem.Row =
@@ -193,7 +195,7 @@ fun ChannelSheet(
             }
         }
         if (ch != null) {
-            add(SheetItem.Header(ch.name))
+            add(SheetItem.Header(ch.name + (watchedSec?.takeIf { it >= 60 }?.let { "  ·  " + tf("watched %s", watchTimeLabel(it)) } ?: "")))
             if (onProgrammes != null) add(SheetItem.Row("sheet_programmes", t("Programmes")) { onClose(); onProgrammes() })
             val fav = ch.stableKey in favorites
             add(SheetItem.Row("sheet_favorite", if (fav) t("Remove from Favorites") else t("Add to Favorites")) {
@@ -213,6 +215,11 @@ fun ChannelSheet(
             if (cat is Category.Custom) {
                 add(SheetItem.Row("sheet_remove_from_group", tf("Remove from %s", cat.name)) {
                     scope.launch { graph.channels.removeFromCustomGroup(cat.id, listOf(ch.stableKey)); onClose() }
+                })
+            }
+            if (cat == Category.Recent) {
+                add(SheetItem.Row("sheet_remove_recent", t("Remove from Recent")) {
+                    scope.launch { graph.db.history().remove(target.playlistId, ch.stableKey); onMessage(t("Removed from Recent")); onClose() }
                 })
             }
         }
@@ -280,4 +287,10 @@ fun ChannelSheet(
 private sealed interface SheetItem {
     data class Header(val title: String) : SheetItem
     data class Row(val tag: String, val label: String, val onClick: () -> Unit) : SheetItem
+}
+
+/** "45 min", "3 h 12 min": a channel's total watch time. */
+internal fun watchTimeLabel(seconds: Int): String {
+    val minutes = seconds / 60
+    return if (minutes < 60) "$minutes min" else "${minutes / 60} h" + if (minutes % 60 != 0) " ${minutes % 60} min" else ""
 }

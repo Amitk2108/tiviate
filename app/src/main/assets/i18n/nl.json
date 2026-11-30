@@ -637,5 +637,17 @@
 "Reminders come before the start": "Herinneringen vóór de start",
 "%d min": "%d min",
 "Picture cache cleared": "Afbeeldingscache gewist",
-"Clear picture cache": "Afbeeldingscache wissen"
+"Clear picture cache": "Afbeeldingscache wissen",
+"Remove from Recent": "Verwijderen uit Recent",
+"Removed from Recent": "Verwijderd uit Recent",
+"watched %s": "%s bekeken",
+"Your reminders (OK cancels one):": "Je herinneringen (OK annuleert er één):",
+"Clear searches": "Zoekopdrachten wissen",
+"Favorites first in search": "Favorieten eerst bij zoeken",
+"Remember recent searches": "Recente zoekopdrachten onthouden",
+"Reset order": "Volgorde herstellen",
+"Prefer software audio decoder": "Softwarematige audiodecoder verkiezen",
+"Turn on if a channel plays without sound or the sound stutters.": "Zet aan als een zender zonder geluid speelt of het geluid hapert.",
+"Programme descriptions": "Programmabeschrijvingen",
+"Off keeps only programme titles: the guide loads faster and takes less space. Applies at the next guide update.": "Uit bewaart alleen programmatitels: de gids laadt sneller en neemt minder ruimte in. Geldt vanaf de volgende gidsupdate."
 }

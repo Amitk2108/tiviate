@@ -640,5 +640,17 @@
 "The spinning wheel while a channel opens or changes.": "Das drehende Rad, während ein Sender öffnet oder wechselt.",
 "Reminders come before the start": "Erinnerungen vor dem Start",
 "Picture cache cleared": "Bildercache geleert",
-"Clear picture cache": "Bildercache leeren"
+"Clear picture cache": "Bildercache leeren",
+"Remove from Recent": "Aus „Zuletzt gesehen“ entfernen",
+"Removed from Recent": "Aus „Zuletzt gesehen“ entfernt",
+"watched %s": "%s geschaut",
+"Your reminders (OK cancels one):": "Deine Erinnerungen (OK löscht eine):",
+"Clear searches": "Suchverlauf löschen",
+"Favorites first in search": "Favoriten zuerst in der Suche",
+"Remember recent searches": "Letzte Suchen merken",
+"Reset order": "Reihenfolge zurücksetzen",
+"Prefer software audio decoder": "Software-Audiodecoder bevorzugen",
+"Turn on if a channel plays without sound or the sound stutters.": "Einschalten, wenn ein Sender ohne Ton läuft oder der Ton stockt.",
+"Programme descriptions": "Sendungsbeschreibungen",
+"Off keeps only programme titles: the guide loads faster and takes less space. Applies at the next guide update.": "Aus behält nur die Sendungstitel: Der Guide lädt schneller und braucht weniger Platz. Gilt ab der nächsten Guide-Aktualisierung."
 }

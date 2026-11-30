@@ -644,5 +644,17 @@
 "The spinning wheel while a channel opens or changes.": "ਚੈਨਲ ਖੁੱਲ੍ਹਣ ਜਾਂ ਬਦਲਣ ਵੇਲੇ ਘੁੰਮਣ ਵਾਲਾ ਚੱਕਰ।",
 "Reminders come before the start": "ਸ਼ੁਰੂ ਹੋਣ ਤੋਂ ਪਹਿਲਾਂ ਯਾਦ ਦਿਵਾਉਣਾ",
 "Picture cache cleared": "ਤਸਵੀਰਾਂ ਦਾ ਕੈਸ਼ ਸਾਫ਼ ਹੋ ਗਿਆ",
-"Clear picture cache": "ਤਸਵੀਰਾਂ ਦਾ ਕੈਸ਼ ਸਾਫ਼ ਕਰੋ"
+"Clear picture cache": "ਤਸਵੀਰਾਂ ਦਾ ਕੈਸ਼ ਸਾਫ਼ ਕਰੋ",
+"Remove from Recent": "ਹਾਲੀਆ ਵਿੱਚੋਂ ਹਟਾਓ",
+"Removed from Recent": "ਹਾਲੀਆ ਵਿੱਚੋਂ ਹਟਾਇਆ ਗਿਆ",
+"watched %s": "%s ਦੇਖਿਆ",
+"Your reminders (OK cancels one):": "ਤੁਹਾਡੇ ਰਿਮਾਈਂਡਰ (OK ਦਬਾਉਣ ਨਾਲ ਇੱਕ ਰੱਦ ਹੁੰਦਾ ਹੈ):",
+"Clear searches": "ਖੋਜਾਂ ਸਾਫ਼ ਕਰੋ",
+"Favorites first in search": "ਖੋਜ ਵਿੱਚ ਮਨਪਸੰਦ ਪਹਿਲਾਂ",
+"Remember recent searches": "ਹਾਲੀਆ ਖੋਜਾਂ ਯਾਦ ਰੱਖੋ",
+"Reset order": "ਕ੍ਰਮ ਰੀਸੈੱਟ ਕਰੋ",
+"Prefer software audio decoder": "ਸਾਫ਼ਟਵੇਅਰ ਆਡੀਓ ਡੀਕੋਡਰ ਵਰਤੋ",
+"Turn on if a channel plays without sound or the sound stutters.": "ਜੇ ਕੋਈ ਚੈਨਲ ਬਿਨਾਂ ਆਵਾਜ਼ ਦੇ ਚੱਲੇ ਜਾਂ ਆਵਾਜ਼ ਅਟਕੇ ਤਾਂ ਚਾਲੂ ਕਰੋ।",
+"Programme descriptions": "ਪ੍ਰੋਗਰਾਮ ਵੇਰਵੇ",
+"Off keeps only programme titles: the guide loads faster and takes less space. Applies at the next guide update.": "ਬੰਦ ਹੋਣ 'ਤੇ ਸਿਰਫ਼ ਪ੍ਰੋਗਰਾਮਾਂ ਦੇ ਨਾਂ ਰੱਖੇ ਜਾਂਦੇ ਹਨ: ਗਾਈਡ ਤੇਜ਼ੀ ਨਾਲ ਲੋਡ ਹੁੰਦੀ ਹੈ ਅਤੇ ਘੱਟ ਥਾਂ ਲੈਂਦੀ ਹੈ। ਅਗਲੇ ਗਾਈਡ ਅੱਪਡੇਟ ਤੋਂ ਲਾਗੂ ਹੋਵੇਗਾ।"
 }

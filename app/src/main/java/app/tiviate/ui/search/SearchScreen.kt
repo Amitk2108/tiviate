@@ -142,15 +142,21 @@ fun SearchScreen(sports: Boolean = false) {
     // Watching while searching (GitHub issue #5): the playing channel stays in view, above (phones) or beside the title.
     val current by graph.player.current.collectAsStateWithLifecycle()
     var videoRect by remember { mutableStateOf<androidx.compose.ui.geometry.Rect?>(null) }
-    LaunchedEffect(text) {
+    val searchSettings by graph.settings.screenSettings.collectAsStateWithLifecycle(app.tiviate.data.AppSettings())
+    LaunchedEffect(text, searchSettings.searchFavoritesFirst) {
         delay(300) // debounce typing
         val pid = graph.settings.settings.first().activePlaylistId ?: return@LaunchedEffect
         userAgent = graph.playlists.get(pid)?.userAgent
-        result = if (text.isBlank()) SearchResult(emptyList(), emptyList()) else graph.channels.search(pid, text)
+        result = if (text.isBlank()) SearchResult(emptyList(), emptyList()) else graph.channels.search(pid, text, searchSettings.searchFavoritesFirst)
     }
 
     // A result plays in view and the search stays; the channel already playing goes back to watching.
     fun play(channel: ChannelEntity) {
+        // The search led somewhere: it goes into the recent searches (Settings can turn them off).
+        if (searchSettings.searchHistoryOn && text.isNotBlank()) {
+            val q = text
+            graph.appScope.launch { graph.settings.update { it.copy(recentSearches = app.tiviate.data.rememberSearch(it.recentSearches, q)) } }
+        }
         if (channel.stableKey == current?.stableKey && channel.playlistId == current?.playlistId) nav.back() else graph.player.tune(channel, userAgent)
     }
 
@@ -240,6 +246,15 @@ fun SearchScreen(sports: Boolean = false) {
             }
         }
         if (!sports) TvTextField(t("Channel or programme"), text, { text = it }, Modifier.focusRequester(field), tag = "search_field", hint = t("Type a name…"), keyboardType = KeyboardType.Text)
+        // Recent searches under the empty field: OK fills it in.
+        if (!sports && text.isBlank() && searchSettings.searchHistoryOn && searchSettings.recentSearches.isNotEmpty()) {
+            androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                searchSettings.recentSearches.forEachIndexed { i, q -> app.tiviate.ui.components.ActionButton(q, { text = q }, tag = "recent_search_$i") }
+                app.tiviate.ui.components.ActionButton(t("Clear searches"), {
+                    graph.appScope.launch { graph.settings.update { it.copy(recentSearches = emptyList()) } }
+                }, tag = "recent_search_clear")
+            }
+        }
         if (sports || text.isBlank()) {
             val found = games
             val secondary = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize)

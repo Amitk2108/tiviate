@@ -644,5 +644,17 @@
 "The spinning wheel while a channel opens or changes.": "Ο τροχός που γυρίζει όσο ανοίγει ή αλλάζει ένα κανάλι.",
 "Reminders come before the start": "Υπενθυμίσεις πριν την έναρξη",
 "Picture cache cleared": "Η προσωρινή μνήμη εικόνων διαγράφηκε",
-"Clear picture cache": "Διαγραφή προσωρινής μνήμης εικόνων"
+"Clear picture cache": "Διαγραφή προσωρινής μνήμης εικόνων",
+"Remove from Recent": "Αφαίρεση από τα Πρόσφατα",
+"Removed from Recent": "Αφαιρέθηκε από τα Πρόσφατα",
+"watched %s": "παρακολουθήθηκε %s",
+"Your reminders (OK cancels one):": "Οι υπενθυμίσεις σας (το OK ακυρώνει μία):",
+"Clear searches": "Διαγραφή αναζητήσεων",
+"Favorites first in search": "Πρώτα τα αγαπημένα στην αναζήτηση",
+"Remember recent searches": "Απομνημόνευση πρόσφατων αναζητήσεων",
+"Reset order": "Επαναφορά σειράς",
+"Prefer software audio decoder": "Προτίμηση αποκωδικοποιητή ήχου λογισμικού",
+"Turn on if a channel plays without sound or the sound stutters.": "Ενεργοποιήστε το αν ένα κανάλι παίζει χωρίς ήχο ή ο ήχος κολλάει.",
+"Programme descriptions": "Περιγραφές εκπομπών",
+"Off keeps only programme titles: the guide loads faster and takes less space. Applies at the next guide update.": "Όταν είναι απενεργοποιημένο, κρατά μόνο τους τίτλους εκπομπών: ο οδηγός φορτώνει πιο γρήγορα και πιάνει λιγότερο χώρο. Ισχύει από την επόμενη ενημέρωση του οδηγού."
 }

@@ -644,5 +644,17 @@
 "The spinning wheel while a channel opens or changes.": "Bir kanal açılırken veya değişirken dönen çark.",
 "Reminders come before the start": "Başlangıçtan önce hatırlatmalar",
 "Picture cache cleared": "Resim önbelleği temizlendi",
-"Clear picture cache": "Resim önbelleğini temizle"
+"Clear picture cache": "Resim önbelleğini temizle",
+"Remove from Recent": "Son izlenenlerden kaldır",
+"Removed from Recent": "Son izlenenlerden kaldırıldı",
+"watched %s": "%s izlendi",
+"Your reminders (OK cancels one):": "Hatırlatıcıların (OK birini iptal eder):",
+"Clear searches": "Aramaları temizle",
+"Favorites first in search": "Aramada önce favoriler",
+"Remember recent searches": "Son aramaları hatırla",
+"Reset order": "Sıralamayı sıfırla",
+"Prefer software audio decoder": "Yazılım ses kod çözücüyü tercih et",
+"Turn on if a channel plays without sound or the sound stutters.": "Bir kanal sessiz oynuyorsa veya ses takılıyorsa aç.",
+"Programme descriptions": "Program açıklamaları",
+"Off keeps only programme titles: the guide loads faster and takes less space. Applies at the next guide update.": "Kapalıyken yalnızca program adları saklanır: rehber daha hızlı yüklenir ve daha az yer kaplar. Bir sonraki rehber güncellemesinde geçerli olur."
 }

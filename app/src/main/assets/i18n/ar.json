@@ -644,5 +644,17 @@
 "The spinning wheel while a channel opens or changes.": "العجلة الدوارة أثناء فتح القناة أو تغييرها.",
 "Reminders come before the start": "وقت التذكير قبل البداية",
 "Picture cache cleared": "تم مسح ذاكرة الصور المؤقتة",
-"Clear picture cache": "مسح ذاكرة الصور المؤقتة"
+"Clear picture cache": "مسح ذاكرة الصور المؤقتة",
+"Remove from Recent": "إزالة من المشاهدة مؤخرًا",
+"Removed from Recent": "أُزيل من المشاهدة مؤخرًا",
+"watched %s": "شوهد %s",
+"Your reminders (OK cancels one):": "تذكيراتك (OK يلغي واحدًا):",
+"Clear searches": "مسح عمليات البحث",
+"Favorites first in search": "المفضلة أولًا في البحث",
+"Remember recent searches": "تذكّر عمليات البحث الأخيرة",
+"Reset order": "إعادة تعيين الترتيب",
+"Prefer software audio decoder": "تفضيل وحدة فك ترميز الصوت البرمجية",
+"Turn on if a channel plays without sound or the sound stutters.": "شغّله إذا كانت قناة تعمل بلا صوت أو كان الصوت متقطعًا.",
+"Programme descriptions": "أوصاف البرامج",
+"Off keeps only programme titles: the guide loads faster and takes less space. Applies at the next guide update.": "عند الإيقاف تُحفظ عناوين البرامج فقط: يتحمّل الدليل أسرع ويشغل مساحة أقل. يُطبَّق عند تحديث الدليل التالي."
 }

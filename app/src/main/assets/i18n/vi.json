@@ -644,5 +644,17 @@
 "The spinning wheel while a channel opens or changes.": "Vòng quay khi một kênh đang mở hoặc chuyển.",
 "Reminders come before the start": "Nhắc trước khi bắt đầu",
 "Picture cache cleared": "Đã xóa bộ nhớ đệm hình ảnh",
-"Clear picture cache": "Xóa bộ nhớ đệm hình ảnh"
+"Clear picture cache": "Xóa bộ nhớ đệm hình ảnh",
+"Remove from Recent": "Xóa khỏi Gần đây",
+"Removed from Recent": "Đã xóa khỏi Gần đây",
+"watched %s": "đã xem %s",
+"Your reminders (OK cancels one):": "Lời nhắc của bạn (OK hủy một lời nhắc):",
+"Clear searches": "Xóa lịch sử tìm kiếm",
+"Favorites first in search": "Ưu tiên mục yêu thích khi tìm kiếm",
+"Remember recent searches": "Ghi nhớ tìm kiếm gần đây",
+"Reset order": "Đặt lại thứ tự",
+"Prefer software audio decoder": "Ưu tiên bộ giải mã âm thanh phần mềm",
+"Turn on if a channel plays without sound or the sound stutters.": "Bật nếu một kênh phát không có tiếng hoặc tiếng bị giật.",
+"Programme descriptions": "Mô tả chương trình",
+"Off keeps only programme titles: the guide loads faster and takes less space. Applies at the next guide update.": "Khi tắt, chỉ giữ tên chương trình: lịch phát sóng tải nhanh hơn và tốn ít dung lượng hơn. Áp dụng từ lần cập nhật lịch phát sóng tiếp theo."
 }

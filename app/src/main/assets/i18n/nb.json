@@ -639,5 +639,17 @@
 "Reminders come before the start": "Påminnelser før start",
 "%d min": "%d min",
 "Picture cache cleared": "Bildebuffer tømt",
-"Clear picture cache": "Tøm bildebuffer"
+"Clear picture cache": "Tøm bildebuffer",
+"Remove from Recent": "Fjern fra Nylige",
+"Removed from Recent": "Fjernet fra Nylige",
+"watched %s": "sett %s",
+"Your reminders (OK cancels one):": "Påminnelsene dine (OK avbryter én):",
+"Clear searches": "Tøm søk",
+"Favorites first in search": "Favoritter først i søk",
+"Remember recent searches": "Husk nylige søk",
+"Reset order": "Tilbakestill rekkefølge",
+"Prefer software audio decoder": "Foretrekk programvaredekoder for lyd",
+"Turn on if a channel plays without sound or the sound stutters.": "Slå på hvis en kanal spilles uten lyd eller lyden hakker.",
+"Programme descriptions": "Programbeskrivelser",
+"Off keeps only programme titles: the guide loads faster and takes less space. Applies at the next guide update.": "Av beholder bare programtitler: guiden lastes raskere og tar mindre plass. Gjelder fra neste guideoppdatering."
 }

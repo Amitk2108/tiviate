@@ -156,6 +156,20 @@ class ChannelRepository(
         db.organise().putGroupPref(pref.copy(displayName = displayName?.trim()?.takeIf { it.isNotEmpty() }))
     }
 
+    /** "Reset order" in Reorder channels: the playlist's order for [category] (All or a provider group). */
+    suspend fun resetOrder(playlistId: Long, category: Category) {
+        when (category) {
+            Category.All -> db.channels().clearCustomSort(playlistId, null)
+            is Category.Group -> db.channels().clearCustomSort(playlistId, category.name)
+            else -> Unit
+        }
+    }
+
+    /** "Reset order" in Manage groups: the playlist's group order again. */
+    suspend fun resetGroupOrder(playlistId: Long) = db.withTransaction {
+        db.organise().groupPrefs(playlistId).forEach { db.organise().putGroupPref(it.copy(position = null)) }
+    }
+
     /** Groups in the viewer's order (names in the new order). */
     suspend fun reorderGroups(playlistId: Long, orderedNames: List<String>) = db.withTransaction {
         orderedNames.forEachIndexed { i, name ->
@@ -303,9 +317,11 @@ class ChannelRepository(
     }
 
     /** Channels whose name starts with the typed words, and programmes on now or in the next 3 hours. */
-    suspend fun search(playlistId: Long, text: String): SearchResult {
+    suspend fun search(playlistId: Long, text: String, favoritesFirst: Boolean = false): SearchResult {
         val fts = ftsQuery(text) ?: return SearchResult(emptyList(), emptyList())
-        val channels = db.channels().search(playlistId, fts)
+        val found = db.channels().search(playlistId, fts)
+        // "Favorites first in search" (Settings): a stable sort keeps the match order within each part.
+        val channels = if (!favoritesFirst) found else db.favorites().observeKeys(playlistId).first().toSet().let { favs -> found.sortedByDescending { it.stableKey in favs } }
         val now = clock()
         val q = text.trim()
         val soon = now + 3 * 3_600_000L

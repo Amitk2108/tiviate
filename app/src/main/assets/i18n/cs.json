@@ -643,5 +643,17 @@
 "Reminders come before the start": "Připomenutí před začátkem",
 "%d min": "%d min",
 "Picture cache cleared": "Mezipaměť obrázků vymazána",
-"Clear picture cache": "Vymazat mezipaměť obrázků"
+"Clear picture cache": "Vymazat mezipaměť obrázků",
+"Remove from Recent": "Odebrat z Nedávných",
+"Removed from Recent": "Odebráno z Nedávných",
+"watched %s": "sledováno %s",
+"Your reminders (OK cancels one):": "Vaše připomínky (OK jednu zruší):",
+"Clear searches": "Vymazat hledání",
+"Favorites first in search": "Oblíbené první ve výsledcích hledání",
+"Remember recent searches": "Pamatovat si nedávná hledání",
+"Reset order": "Obnovit pořadí",
+"Prefer software audio decoder": "Upřednostnit softwarový dekodér zvuku",
+"Turn on if a channel plays without sound or the sound stutters.": "Zapněte, pokud kanál hraje bez zvuku nebo zvuk zadrhává.",
+"Programme descriptions": "Popisy pořadů",
+"Off keeps only programme titles: the guide loads faster and takes less space. Applies at the next guide update.": "Vypnuto uchovává jen názvy pořadů: průvodce se načítá rychleji a zabírá méně místa. Projeví se při další aktualizaci průvodce."
 }

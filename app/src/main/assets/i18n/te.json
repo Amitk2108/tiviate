@@ -644,5 +644,17 @@
 "The spinning wheel while a channel opens or changes.": "ఛానెల్ తెరుచుకునేటప్పుడు లేదా మారేటప్పుడు తిరిగే చక్రం.",
 "Reminders come before the start": "ప్రారంభానికి ముందు రిమైండర్‌లు",
 "Picture cache cleared": "చిత్రాల కాష్ క్లియర్ అయింది",
-"Clear picture cache": "చిత్రాల కాష్‌ను క్లియర్ చేయండి"
+"Clear picture cache": "చిత్రాల కాష్‌ను క్లియర్ చేయండి",
+"Remove from Recent": "ఇటీవలివి నుండి తీసివేయి",
+"Removed from Recent": "ఇటీవలివి నుండి తీసివేయబడింది",
+"watched %s": "%s చూశారు",
+"Your reminders (OK cancels one):": "మీ రిమైండర్‌లు (OK ఒకదాన్ని రద్దు చేస్తుంది):",
+"Clear searches": "శోధనలను క్లియర్ చేయి",
+"Favorites first in search": "శోధనలో ఇష్టమైనవి ముందు",
+"Remember recent searches": "ఇటీవలి శోధనలను గుర్తుంచుకో",
+"Reset order": "క్రమాన్ని రీసెట్ చేయి",
+"Prefer software audio decoder": "సాఫ్ట్‌వేర్ ఆడియో డీకోడర్‌ను ఉపయోగించు",
+"Turn on if a channel plays without sound or the sound stutters.": "ఏదైనా ఛానెల్ శబ్దం లేకుండా ప్లే అయితే లేదా శబ్దం ఆగిఆగి వస్తే ఆన్ చేయండి.",
+"Programme descriptions": "కార్యక్రమ వివరణలు",
+"Off keeps only programme titles: the guide loads faster and takes less space. Applies at the next guide update.": "ఆఫ్‌లో ఉంటే కార్యక్రమాల పేర్లు మాత్రమే ఉంచబడతాయి: గైడ్ వేగంగా లోడ్ అవుతుంది, తక్కువ స్థలం తీసుకుంటుంది. తదుపరి గైడ్ అప్‌డేట్ నుండి వర్తిస్తుంది."
 }

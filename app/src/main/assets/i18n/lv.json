@@ -642,5 +642,17 @@
 "Reminders come before the start": "Atgādinājumi pirms sākuma",
 "%d min": "%d min",
 "Picture cache cleared": "Attēlu kešatmiņa notīrīta",
-"Clear picture cache": "Notīrīt attēlu kešatmiņu"
+"Clear picture cache": "Notīrīt attēlu kešatmiņu",
+"Remove from Recent": "Noņemt no Nesenajiem",
+"Removed from Recent": "Noņemts no Nesenajiem",
+"watched %s": "skatīts %s",
+"Your reminders (OK cancels one):": "Jūsu atgādinājumi (OK atceļ vienu):",
+"Clear searches": "Notīrīt meklējumus",
+"Favorites first in search": "Izlase pirmā meklēšanā",
+"Remember recent searches": "Atcerēties nesenos meklējumus",
+"Reset order": "Atiestatīt secību",
+"Prefer software audio decoder": "Dot priekšroku programmatūras audio dekoderim",
+"Turn on if a channel plays without sound or the sound stutters.": "Ieslēdziet, ja kanāls skan bez skaņas vai skaņa raustās.",
+"Programme descriptions": "Raidījumu apraksti",
+"Off keeps only programme titles: the guide loads faster and takes less space. Applies at the next guide update.": "Izslēgts saglabā tikai raidījumu nosaukumus: ceļvedis ielādējas ātrāk un aizņem mazāk vietas. Stājas spēkā nākamajā ceļveža atjauninājumā."
 }

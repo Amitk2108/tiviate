@@ -644,5 +644,17 @@
 "Reminders come before the start": "Recordatorios antes del inicio",
 "%d min": "%d min",
 "Picture cache cleared": "Caché de imágenes borrada",
-"Clear picture cache": "Borrar caché de imágenes"
+"Clear picture cache": "Borrar caché de imágenes",
+"Remove from Recent": "Quitar de Recientes",
+"Removed from Recent": "Quitado de Recientes",
+"watched %s": "visto %s",
+"Your reminders (OK cancels one):": "Tus recordatorios (OK cancela uno):",
+"Clear searches": "Borrar búsquedas",
+"Favorites first in search": "Favoritos primero en la búsqueda",
+"Remember recent searches": "Recordar búsquedas recientes",
+"Reset order": "Restablecer orden",
+"Prefer software audio decoder": "Preferir decodificador de audio por software",
+"Turn on if a channel plays without sound or the sound stutters.": "Actívalo si un canal se reproduce sin sonido o el sonido se entrecorta.",
+"Programme descriptions": "Descripciones de programas",
+"Off keeps only programme titles: the guide loads faster and takes less space. Applies at the next guide update.": "Desactivado guarda solo los títulos de los programas: la guía carga más rápido y ocupa menos espacio. Se aplica en la próxima actualización de la guía."
 }

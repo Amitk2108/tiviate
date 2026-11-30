@@ -644,5 +644,17 @@
 "The spinning wheel while a channel opens or changes.": "Точкић који се врти док се канал отвара или мења.",
 "Reminders come before the start": "Подсетници пре почетка",
 "Picture cache cleared": "Кеш слика је обрисан",
-"Clear picture cache": "Обриши кеш слика"
+"Clear picture cache": "Обриши кеш слика",
+"Remove from Recent": "Уклони из Недавно",
+"Removed from Recent": "Уклоњено из Недавно",
+"watched %s": "гледано %s",
+"Your reminders (OK cancels one):": "Ваши подсетници (OK отказује један):",
+"Clear searches": "Обриши претраге",
+"Favorites first in search": "Омиљено прво у претрази",
+"Remember recent searches": "Памти недавне претраге",
+"Reset order": "Врати редослед",
+"Prefer software audio decoder": "Дај предност софтверском аудио декодеру",
+"Turn on if a channel plays without sound or the sound stutters.": "Укључите ако канал ради без звука или звук сецка.",
+"Programme descriptions": "Описи емисија",
+"Off keeps only programme titles: the guide loads faster and takes less space. Applies at the next guide update.": "Искључено чува само наслове емисија: водич се брже учитава и заузима мање простора. Примењује се при следећем ажурирању водича."
 }

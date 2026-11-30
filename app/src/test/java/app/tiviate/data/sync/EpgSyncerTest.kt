@@ -334,4 +334,26 @@ class EpgSyncerTest {
         EpgSyncer(h.db, h.http, newPullParser = { android.util.Xml.newPullParser() }, clock = { h.now }, pastDays = { 1 }).syncForPlaylist(id)
         assertEquals(listOf("Now"), h.db.epg().programmesFor(listOf(ref()), 0, Long.MAX_VALUE).map { it.title })
     }
+
+    @Test
+    fun withDescriptionsOffOnlyTitlesAreKept() = runBlocking {
+        fun xmltvTime(ms: Long) = java.text.SimpleDateFormat("yyyyMMddHHmmss Z", java.util.Locale.US)
+            .apply { timeZone = java.util.TimeZone.getTimeZone("UTC") }.format(java.util.Date(ms))
+        h.routes["/epg.xml.gz"] = {
+            gzipOctet(
+                """<tv><channel id="news.one"><display-name>News One</display-name></channel>""" +
+                    """<programme start="${xmltvTime(h.now - 3_600_000L)}" stop="${xmltvTime(h.now + 3_600_000L)}" channel="news.one">""" +
+                    """<title>Headlines</title><desc>The day's news.</desc></programme></tv>""",
+            )
+        }
+        val id = setUpPlaylist()
+        suspend fun programme() = h.db.epg().programmesFor(listOf(h.db.channels().allInPlaylist(id).first { it.name == "News One HD" }.epgRef!!), 0, Long.MAX_VALUE).single()
+
+        EpgSyncer(h.db, h.http, newPullParser = { android.util.Xml.newPullParser() }, clock = { h.now }).syncForPlaylist(id)
+        assertEquals("The day's news.", programme().description)
+
+        EpgSyncer(h.db, h.http, newPullParser = { android.util.Xml.newPullParser() }, clock = { h.now }, descriptions = { false }).syncForPlaylist(id)
+        assertEquals("Headlines", programme().title)
+        assertNull(programme().description)
+    }
 }

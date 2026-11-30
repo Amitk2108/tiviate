@@ -98,6 +98,16 @@ enum class DisplayMode(override val english: String) : Labelled {
     RATIO_4_3("4:3"),
 }
 
+/** How many recent searches Search keeps. */
+const val MAX_RECENT_SEARCHES = 8
+
+/** [query] first in the recent searches (once, whatever its case); the oldest past [MAX_RECENT_SEARCHES] go. */
+fun rememberSearch(recent: List<String>, query: String): List<String> {
+    val q = query.trim()
+    if (q.isEmpty()) return recent
+    return (listOf(q) + recent.filterNot { it.equals(q, ignoreCase = true) }).take(MAX_RECENT_SEARCHES)
+}
+
 data class AppSettings(
     val activePlaylistId: Long? = null,
     val bufferPreset: BufferPreset = BufferPreset.MEDIUM,
@@ -205,6 +215,16 @@ data class AppSettings(
     val recordingAllowed: Boolean = true,
     /** How many minutes before a programme starts its reminder comes. */
     val reminderLeadMinutes: Int = 1,
+    /** Search: favourite channels above the others. */
+    val searchFavoritesFirst: Boolean = false,
+    /** Search: the last searches show under the empty field. */
+    val searchHistoryOn: Boolean = true,
+    /** Newest first, at most [MAX_RECENT_SEARCHES]. */
+    val recentSearches: List<String> = emptyList(),
+    /** The app's own (FFmpeg) audio decoder first, the device's only as a fallback. */
+    val preferSoftwareAudio: Boolean = false,
+    /** Off: the guide keeps titles and times only (saves space on small devices). */
+    val guideDescriptions: Boolean = true,
     val alwaysExternalPlayer: Boolean = false,
     val blackOnSwitch: Boolean = false,
     /** A channel that can't play is played from the same channel in another playlist (another provider account). */
@@ -345,6 +365,11 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
             p[LOADING_SPINNER] = next.loadingSpinner
             p[RECORDING_ALLOWED] = next.recordingAllowed
             p[REMINDER_LEAD] = next.reminderLeadMinutes
+            p[SEARCH_FAVORITES_FIRST] = next.searchFavoritesFirst
+            p[SEARCH_HISTORY_ON] = next.searchHistoryOn
+            p[RECENT_SEARCHES] = next.recentSearches.joinToString("")
+            p[PREFER_SOFTWARE_AUDIO] = next.preferSoftwareAudio
+            p[GUIDE_DESCRIPTIONS] = next.guideDescriptions
             p[ALWAYS_EXTERNAL] = next.alwaysExternalPlayer
             p[BLACK_ON_SWITCH] = next.blackOnSwitch
             p[FAILOVER] = next.failoverToOtherPlaylists
@@ -444,6 +469,11 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         loadingSpinner = p[LOADING_SPINNER] ?: true,
         recordingAllowed = p[RECORDING_ALLOWED] ?: true,
         reminderLeadMinutes = p[REMINDER_LEAD] ?: 1,
+        searchFavoritesFirst = p[SEARCH_FAVORITES_FIRST] ?: false,
+        searchHistoryOn = p[SEARCH_HISTORY_ON] ?: true,
+        recentSearches = p[RECENT_SEARCHES]?.split('')?.filter { it.isNotBlank() }.orEmpty(),
+        preferSoftwareAudio = p[PREFER_SOFTWARE_AUDIO] ?: false,
+        guideDescriptions = p[GUIDE_DESCRIPTIONS] ?: true,
         alwaysExternalPlayer = p[ALWAYS_EXTERNAL] ?: false,
         blackOnSwitch = p[BLACK_ON_SWITCH] ?: false,
         failoverToOtherPlaylists = p[FAILOVER] ?: true,
@@ -544,6 +574,11 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         private val LOADING_SPINNER = booleanPreferencesKey("loading_spinner")
         private val RECORDING_ALLOWED = booleanPreferencesKey("recording_allowed")
         private val REMINDER_LEAD = intPreferencesKey("reminder_lead_minutes")
+        private val SEARCH_FAVORITES_FIRST = booleanPreferencesKey("search_favorites_first")
+        private val SEARCH_HISTORY_ON = booleanPreferencesKey("search_history_on")
+        private val RECENT_SEARCHES = stringPreferencesKey("recent_searches")
+        private val PREFER_SOFTWARE_AUDIO = booleanPreferencesKey("prefer_software_audio")
+        private val GUIDE_DESCRIPTIONS = booleanPreferencesKey("guide_descriptions")
         private val ALWAYS_EXTERNAL = booleanPreferencesKey("always_external_player")
         private val BLACK_ON_SWITCH = booleanPreferencesKey("black_on_switch")
         private val FAILOVER = booleanPreferencesKey("failover_to_other_playlists")

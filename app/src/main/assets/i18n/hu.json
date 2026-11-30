@@ -644,5 +644,17 @@
 "The spinning wheel while a channel opens or changes.": "A forgó kör, amíg egy csatorna megnyílik vagy vált.",
 "Reminders come before the start": "Emlékeztetők a kezdés előtt",
 "Picture cache cleared": "Képgyorsítótár törölve",
-"Clear picture cache": "Képgyorsítótár törlése"
+"Clear picture cache": "Képgyorsítótár törlése",
+"Remove from Recent": "Eltávolítás a Legutóbbiakból",
+"Removed from Recent": "Eltávolítva a Legutóbbiakból",
+"watched %s": "megnézve: %s",
+"Your reminders (OK cancels one):": "Emlékeztetőid (az OK töröl egyet):",
+"Clear searches": "Keresések törlése",
+"Favorites first in search": "Kedvencek elöl a keresésben",
+"Remember recent searches": "Legutóbbi keresések megjegyzése",
+"Reset order": "Sorrend visszaállítása",
+"Prefer software audio decoder": "Szoftveres hangdekóder előnyben részesítése",
+"Turn on if a channel plays without sound or the sound stutters.": "Kapcsold be, ha egy csatorna hang nélkül szól, vagy akadozik a hang.",
+"Programme descriptions": "Műsorleírások",
+"Off keeps only programme titles: the guide loads faster and takes less space. Applies at the next guide update.": "Kikapcsolva csak a műsorcímek maradnak meg: a műsorújság gyorsabban betölt és kevesebb helyet foglal. A következő műsorújság-frissítéskor lép életbe."
 }

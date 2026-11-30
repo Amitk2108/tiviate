@@ -122,7 +122,8 @@ private fun ReorderChannels(playlistId: Long, category: Category) {
     val graph = LocalGraph.current
     val scope = rememberCoroutineScope()
     val list = remember { mutableStateListOf<Pair<String, String>>() }
-    LaunchedEffect(playlistId, category) {
+    var loads by remember { mutableStateOf(0) }
+    LaunchedEffect(playlistId, category, loads) {
         list.clear()
         list.addAll(graph.channels.list(playlistId, category).map { it.stableKey to "${it.number}  ${it.name}" })
     }
@@ -130,6 +131,12 @@ private fun ReorderChannels(playlistId: Long, category: Category) {
         if (category == Category.Favorites) t("Manage Favorites") else tf("Reorder channels · %s", categoryLabel(category)),
         t("OK picks a channel; Up/Down move it; Left/Right send it to the top or bottom; OK again puts it down."),
         "reorder_channels",
+        actions = {
+            // Back to the playlist's own order (provider groups and All channels).
+            if (category == Category.All || category is Category.Group) {
+                ActionButton(t("Reset order"), { scope.launch { graph.channels.resetOrder(playlistId, category); loads++ } }, tag = "reorder_reset")
+            }
+        },
     ) {
         ReorderList(list, onDrop = { ordered ->
             scope.launch {
@@ -157,6 +164,7 @@ fun ManageGroupsScreen(playlistId: Long) {
         "manage_groups",
         actions = {
             ActionButton(if (reorder) t("Show or hide groups") else t("Reorder groups"), { reorder = !reorder }, tag = "groups_mode")
+            if (reorder) ActionButton(t("Reset order"), { scope.launch { graph.channels.resetGroupOrder(playlistId); reorder = false } }, tag = "groups_reset")
             if (!reorder) {
                 ActionButton(t("Hide all"), { scope.launch { graph.channels.setGroupsHidden(playlistId, groups.map { it.name }, true) } }, tag = "groups_hide_all")
                 ActionButton(t("Show all"), {

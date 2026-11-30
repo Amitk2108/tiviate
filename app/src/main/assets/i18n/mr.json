@@ -644,5 +644,17 @@
 "The spinning wheel while a channel opens or changes.": "चॅनेल उघडताना किंवा बदलताना फिरणारे चक्र.",
 "Reminders come before the start": "सुरू होण्यापूर्वी स्मरणपत्रे",
 "Picture cache cleared": "चित्र कॅशे साफ केला",
-"Clear picture cache": "चित्र कॅशे साफ करा"
+"Clear picture cache": "चित्र कॅशे साफ करा",
+"Remove from Recent": "अलीकडील मधून काढा",
+"Removed from Recent": "अलीकडील मधून काढले",
+"watched %s": "%s पाहिले",
+"Your reminders (OK cancels one):": "तुमची स्मरणपत्रे (OK दाबल्यास एक रद्द होते):",
+"Clear searches": "शोध साफ करा",
+"Favorites first in search": "शोधात आवडते आधी",
+"Remember recent searches": "अलीकडील शोध लक्षात ठेवा",
+"Reset order": "क्रम रीसेट करा",
+"Prefer software audio decoder": "सॉफ्टवेअर ऑडिओ डीकोडर वापरा",
+"Turn on if a channel plays without sound or the sound stutters.": "एखादे चॅनेल आवाजाशिवाय चालत असल्यास किंवा आवाज अडखळत असल्यास चालू करा.",
+"Programme descriptions": "कार्यक्रमांचे वर्णन",
+"Off keeps only programme titles: the guide loads faster and takes less space. Applies at the next guide update.": "बंद असताना फक्त कार्यक्रमांची नावे ठेवली जातात: मार्गदर्शक लवकर लोड होते आणि कमी जागा घेते. पुढील मार्गदर्शक अपडेटपासून लागू होईल."
 }

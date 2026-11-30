@@ -638,5 +638,17 @@
 "The spinning wheel while a channel opens or changes.": "Hjulet, der drejer, mens en kanal åbner eller skifter.",
 "Reminders come before the start": "Påmindelser før start",
 "Picture cache cleared": "Billedcache ryddet",
-"Clear picture cache": "Ryd billedcache"
+"Clear picture cache": "Ryd billedcache",
+"Remove from Recent": "Fjern fra Seneste",
+"Removed from Recent": "Fjernet fra Seneste",
+"watched %s": "set %s",
+"Your reminders (OK cancels one):": "Dine påmindelser (OK annullerer én):",
+"Clear searches": "Ryd søgninger",
+"Favorites first in search": "Favoritter først i søgning",
+"Remember recent searches": "Husk seneste søgninger",
+"Reset order": "Nulstil rækkefølge",
+"Prefer software audio decoder": "Foretræk softwarelyddekoder",
+"Turn on if a channel plays without sound or the sound stutters.": "Slå til, hvis en kanal spiller uden lyd, eller lyden hakker.",
+"Programme descriptions": "Programbeskrivelser",
+"Off keeps only programme titles: the guide loads faster and takes less space. Applies at the next guide update.": "Fra gemmer kun programtitler: guiden indlæses hurtigere og fylder mindre. Gælder fra næste guideopdatering."
 }

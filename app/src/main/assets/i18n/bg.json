@@ -644,5 +644,17 @@
 "The spinning wheel while a channel opens or changes.": "Въртящото се колело, докато каналът се отваря или сменя.",
 "Reminders come before the start": "Напомняне преди началото",
 "Picture cache cleared": "Кешът на изображенията е изчистен",
-"Clear picture cache": "Изчистване на кеша на изображенията"
+"Clear picture cache": "Изчистване на кеша на изображенията",
+"Remove from Recent": "Премахване от Скорошни",
+"Removed from Recent": "Премахнато от Скорошни",
+"watched %s": "гледано %s",
+"Your reminders (OK cancels one):": "Вашите напомняния (OK отменя едно):",
+"Clear searches": "Изчистване на търсенията",
+"Favorites first in search": "Първо любимите при търсене",
+"Remember recent searches": "Запомняне на последните търсения",
+"Reset order": "Нулиране на подредбата",
+"Prefer software audio decoder": "Предпочитане на софтуерен аудиодекодер",
+"Turn on if a channel plays without sound or the sound stutters.": "Включете, ако канал се възпроизвежда без звук или звукът прекъсва.",
+"Programme descriptions": "Описания на предаванията",
+"Off keeps only programme titles: the guide loads faster and takes less space. Applies at the next guide update.": "Изключено пази само заглавията на предаванията: програмата се зарежда по-бързо и заема по-малко място. Важи при следващото обновяване на програмата."
 }

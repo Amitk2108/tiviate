@@ -723,8 +723,23 @@ private fun GuideSection() {
         ValueRow(t("Keep past programmes for"), if (settings.epgPastDays == 1) "1 day" else "${settings.epgPastDays} days", "setting_epg_past_days") {
             scope.launch { graph.settings.update { it.copy(epgPastDays = listOf(1, 2, 3, 7).after(it.epgPastDays)) } }
         }
+        ToggleRow(t("Programme descriptions"), settings.guideDescriptions, { scope.launch { graph.settings.update { it.copy(guideDescriptions = !it.guideDescriptions) } } }, tag = "setting_guide_descriptions")
+        Caption(t("Off keeps only programme titles: the guide loads faster and takes less space. Applies at the next guide update."))
         ValueRow(t("Reminders come before the start"), tf("%d min", settings.reminderLeadMinutes), "setting_reminder_lead") {
             scope.launch { graph.settings.update { it.copy(reminderLeadMinutes = listOf(1, 2, 5, 10, 15).after(it.reminderLeadMinutes)) } }
+        }
+        // My reminders: the ones still to come; OK cancels one.
+        val upcoming = app.tiviate.data.Reminders.all(settings).filter { it.startMs > System.currentTimeMillis() }
+        if (upcoming.isNotEmpty()) {
+            Caption(t("Your reminders (OK cancels one):"))
+            val timeFormat = android.text.format.DateFormat.getTimeFormat(context)
+            val dateFormat = android.text.format.DateFormat.getMediumDateFormat(context)
+            upcoming.forEach { r ->
+                val day = java.util.Date(r.startMs)
+                ActionButton("${dateFormat.format(day)} ${timeFormat.format(day)}  ·  ${r.channelName}  ·  ${r.title}", {
+                    scope.launch { app.tiviate.data.Reminders.cancel(context, graph.settings, r) }
+                }, tag = "reminder_row_${r.startMs}")
+            }
         }
         ToggleRow(t("Update the guide when Tiviate starts"), settings.updateOnStart, { scope.launch { graph.settings.update { it.copy(updateOnStart = !it.updateOnStart) } } }, tag = "setting_update_on_start")
         ValueRow(t("Update the guide every"), tf("%d hours", settings.updateIntervalHours), "setting_update_interval") {
@@ -795,6 +810,8 @@ private fun PlayerSection() {
         }
         Caption(t("A bigger buffer helps if channels often pause to load; a smaller one changes channels faster on a good connection."))
         ToggleRow(t("Prefer software video decoder"), settings.preferSoftwareDecoder, { update { it.copy(preferSoftwareDecoder = !it.preferSoftwareDecoder) } }, tag = "setting_software")
+        ToggleRow(t("Prefer software audio decoder"), settings.preferSoftwareAudio, { update { it.copy(preferSoftwareAudio = !it.preferSoftwareAudio) } }, tag = "setting_software_audio")
+        Caption(t("Turn on if a channel plays without sound or the sound stutters."))
         ToggleRow(t("Always highest quality"), settings.highestQuality, { update { it.copy(highestQuality = !it.highestQuality) } }, tag = "setting_highest_quality")
         Caption(t("Off: automatic — the quality follows your connection."))
         ToggleRow(t("Tunneled playback"), settings.tunneling, { update { it.copy(tunneling = !it.tunneling) } }, tag = "setting_tunneling")
@@ -918,6 +935,10 @@ private fun AppearanceSection() {
         ToggleRow(t("TV guide over the full-screen video"), settings.guideOverlay, { update { it.copy(guideOverlay = !it.guideOverlay) } }, tag = "setting_guide_overlay")
         ToggleRow(t("Channel list with a small video window"), settings.listPreview, { update { it.copy(listPreview = !it.listPreview) } }, tag = "setting_list_preview")
         ToggleRow(t("Stay on the channel list after switching"), settings.stayOnList, { update { it.copy(stayOnList = !it.stayOnList) } }, tag = "setting_stay_on_list")
+        ToggleRow(t("Favorites first in search"), settings.searchFavoritesFirst, { update { it.copy(searchFavoritesFirst = !it.searchFavoritesFirst) } }, tag = "setting_search_favorites_first")
+        ToggleRow(t("Remember recent searches"), settings.searchHistoryOn, {
+            update { it.copy(searchHistoryOn = !it.searchHistoryOn, recentSearches = if (it.searchHistoryOn) emptyList() else it.recentSearches) }
+        }, tag = "setting_search_history")
         ValueRow(t("Play the channel you stop on in the list"), if (settings.autoplayDelaySec == 0) t("Off") else "after ${settings.autoplayDelaySec} s", "setting_autoplay") {
             update { it.copy(autoplayDelaySec = listOf(0, 1, 2, 3).after(it.autoplayDelaySec)) }
         }

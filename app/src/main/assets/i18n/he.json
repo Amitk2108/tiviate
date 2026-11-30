@@ -644,5 +644,17 @@
 "The spinning wheel while a channel opens or changes.": "הגלגל המסתובב בזמן שערוץ נפתח או מתחלף.",
 "Reminders come before the start": "תזכורות לפני ההתחלה",
 "Picture cache cleared": "מטמון התמונות נוקה",
-"Clear picture cache": "ניקוי מטמון התמונות"
+"Clear picture cache": "ניקוי מטמון התמונות",
+"Remove from Recent": "הסרה מ'נצפו לאחרונה'",
+"Removed from Recent": "הוסר מ'נצפו לאחרונה'",
+"watched %s": "נצפה %s",
+"Your reminders (OK cancels one):": "התזכורות שלך (OK מבטל אחת):",
+"Clear searches": "ניקוי חיפושים",
+"Favorites first in search": "מועדפים ראשונים בחיפוש",
+"Remember recent searches": "זכירת חיפושים אחרונים",
+"Reset order": "איפוס הסדר",
+"Prefer software audio decoder": "העדפת מפענח שמע בתוכנה",
+"Turn on if a channel plays without sound or the sound stutters.": "הפעל אם ערוץ מתנגן ללא קול או שהקול מקוטע.",
+"Programme descriptions": "תיאורי תוכניות",
+"Off keeps only programme titles: the guide loads faster and takes less space. Applies at the next guide update.": "כשכבוי נשמרים רק שמות התוכניות: המדריך נטען מהר יותר ותופס פחות מקום. ייכנס לתוקף בעדכון המדריך הבא."
 }

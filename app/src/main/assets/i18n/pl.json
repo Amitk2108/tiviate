@@ -644,5 +644,17 @@
 "Reminders come before the start": "Przypomnienia przed rozpoczęciem",
 "%d min": "%d min",
 "Picture cache cleared": "Pamięć podręczna obrazów wyczyszczona",
-"Clear picture cache": "Wyczyść pamięć podręczną obrazów"
+"Clear picture cache": "Wyczyść pamięć podręczną obrazów",
+"Remove from Recent": "Usuń z Ostatnich",
+"Removed from Recent": "Usunięto z Ostatnich",
+"watched %s": "obejrzano %s",
+"Your reminders (OK cancels one):": "Twoje przypomnienia (OK anuluje jedno):",
+"Clear searches": "Wyczyść wyszukiwania",
+"Favorites first in search": "Ulubione najpierw w wyszukiwaniu",
+"Remember recent searches": "Zapamiętuj ostatnie wyszukiwania",
+"Reset order": "Przywróć kolejność",
+"Prefer software audio decoder": "Preferuj programowy dekoder audio",
+"Turn on if a channel plays without sound or the sound stutters.": "Włącz, jeśli kanał gra bez dźwięku lub dźwięk się zacina.",
+"Programme descriptions": "Opisy programów",
+"Off keeps only programme titles: the guide loads faster and takes less space. Applies at the next guide update.": "Wyłączone zachowuje tylko tytuły programów: przewodnik wczytuje się szybciej i zajmuje mniej miejsca. Działa od następnej aktualizacji przewodnika."
 }

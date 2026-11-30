@@ -644,5 +644,17 @@
 "The spinning wheel while a channel opens or changes.": "მბრუნავი ბორბალი, სანამ არხი იხსნება ან იცვლება.",
 "Reminders come before the start": "შეხსენებები დაწყებამდე",
 "Picture cache cleared": "სურათების ქეში გასუფთავდა",
-"Clear picture cache": "სურათების ქეშის გასუფთავება"
+"Clear picture cache": "სურათების ქეშის გასუფთავება",
+"Remove from Recent": "ბოლოს ნანახიდან ამოშლა",
+"Removed from Recent": "ამოიშალა ბოლოს ნანახიდან",
+"watched %s": "ნანახია %s",
+"Your reminders (OK cancels one):": "თქვენი შეხსენებები (OK აუქმებს ერთს):",
+"Clear searches": "ძიებების გასუფთავება",
+"Favorites first in search": "რჩეულები პირველად ძიებაში",
+"Remember recent searches": "ბოლო ძიებების დამახსოვრება",
+"Reset order": "თანმიმდევრობის აღდგენა",
+"Prefer software audio decoder": "პროგრამული აუდიოდეკოდერის უპირატესობა",
+"Turn on if a channel plays without sound or the sound stutters.": "ჩართეთ, თუ არხი უხმოდ უკრავს ან ხმა წყდება.",
+"Programme descriptions": "გადაცემების აღწერები",
+"Off keeps only programme titles: the guide loads faster and takes less space. Applies at the next guide update.": "გამორთვისას ინახება მხოლოდ გადაცემების სათაურები: გიდი უფრო სწრაფად იტვირთება და ნაკლებ ადგილს იკავებს. ძალაში შედის გიდის შემდეგი განახლებისას."
 }

@@ -644,5 +644,17 @@
 "The spinning wheel while a channel opens or changes.": "சேனல் திறக்கும்போது அல்லது மாறும்போது சுழலும் சக்கரம்.",
 "Reminders come before the start": "தொடங்கும் முன் நினைவூட்டல்கள்",
 "Picture cache cleared": "படத் தற்காலிக சேமிப்பு அழிக்கப்பட்டது",
-"Clear picture cache": "படத் தற்காலிக சேமிப்பை அழி"
+"Clear picture cache": "படத் தற்காலிக சேமிப்பை அழி",
+"Remove from Recent": "சமீபத்தியவையிலிருந்து நீக்கு",
+"Removed from Recent": "சமீபத்தியவையிலிருந்து நீக்கப்பட்டது",
+"watched %s": "%s பார்க்கப்பட்டது",
+"Your reminders (OK cancels one):": "உங்கள் நினைவூட்டல்கள் (OK ஒன்றை ரத்து செய்யும்):",
+"Clear searches": "தேடல்களை அழி",
+"Favorites first in search": "தேடலில் பிடித்தவை முதலில்",
+"Remember recent searches": "சமீபத்திய தேடல்களை நினைவில் வை",
+"Reset order": "வரிசையை மீட்டமை",
+"Prefer software audio decoder": "மென்பொருள் ஆடியோ டிகோடரைப் பயன்படுத்து",
+"Turn on if a channel plays without sound or the sound stutters.": "ஒரு சேனல் ஒலி இல்லாமல் இயங்கினால் அல்லது ஒலி தடைபட்டால் இயக்கவும்.",
+"Programme descriptions": "நிகழ்ச்சி விவரங்கள்",
+"Off keeps only programme titles: the guide loads faster and takes less space. Applies at the next guide update.": "அணைத்திருந்தால் நிகழ்ச்சிகளின் தலைப்புகள் மட்டும் வைக்கப்படும்: வழிகாட்டி வேகமாக ஏறும், குறைந்த இடம் எடுக்கும். அடுத்த வழிகாட்டி புதுப்பிப்பிலிருந்து பொருந்தும்."
 }

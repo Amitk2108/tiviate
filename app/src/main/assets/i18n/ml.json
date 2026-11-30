@@ -644,5 +644,17 @@
 "The spinning wheel while a channel opens or changes.": "ചാനൽ തുറക്കുമ്പോഴോ മാറുമ്പോഴോ കറങ്ങുന്ന ചക്രം.",
 "Reminders come before the start": "ആരംഭിക്കുന്നതിന് മുമ്പുള്ള ഓർമ്മപ്പെടുത്തലുകൾ",
 "Picture cache cleared": "ചിത്ര കാഷെ മായ്ച്ചു",
-"Clear picture cache": "ചിത്ര കാഷെ മായ്ക്കുക"
+"Clear picture cache": "ചിത്ര കാഷെ മായ്ക്കുക",
+"Remove from Recent": "സമീപകാലത്തിൽ നിന്ന് നീക്കുക",
+"Removed from Recent": "സമീപകാലത്തിൽ നിന്ന് നീക്കി",
+"watched %s": "%s കണ്ടു",
+"Your reminders (OK cancels one):": "നിങ്ങളുടെ ഓർമ്മപ്പെടുത്തലുകൾ (OK ഒന്ന് റദ്ദാക്കും):",
+"Clear searches": "തിരയലുകൾ മായ്ക്കുക",
+"Favorites first in search": "തിരയലിൽ പ്രിയപ്പെട്ടവ ആദ്യം",
+"Remember recent searches": "സമീപകാല തിരയലുകൾ ഓർമ്മിക്കുക",
+"Reset order": "ക്രമം പുനഃസജ്ജമാക്കുക",
+"Prefer software audio decoder": "സോഫ്റ്റ്‌വെയർ ഓഡിയോ ഡീകോഡറിന് മുൻഗണന നൽകുക",
+"Turn on if a channel plays without sound or the sound stutters.": "ഒരു ചാനൽ ശബ്ദമില്ലാതെ പ്ലേ ചെയ്യുകയോ ശബ്ദം മുറിയുകയോ ചെയ്താൽ ഓണാക്കുക.",
+"Programme descriptions": "പരിപാടി വിവരണങ്ങൾ",
+"Off keeps only programme titles: the guide loads faster and takes less space. Applies at the next guide update.": "ഓഫാണെങ്കിൽ പരിപാടികളുടെ പേരുകൾ മാത്രം സൂക്ഷിക്കും: ഗൈഡ് വേഗത്തിൽ ലോഡ് ആകുകയും കുറച്ച് സ്ഥലം മാത്രം എടുക്കുകയും ചെയ്യും. അടുത്ത ഗൈഡ് അപ്ഡേറ്റ് മുതൽ ബാധകമാകും."
 }

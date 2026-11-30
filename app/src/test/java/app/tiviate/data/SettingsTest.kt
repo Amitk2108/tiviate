@@ -182,4 +182,30 @@ class SettingsTest {
         store.update { it.copy(failoverToOtherPlaylists = false) }
         assertFalse(store.settings.first().failoverToOtherPlaylists)
     }
+
+    @Test
+    fun recentSearchesPutTheNewestFirstWithoutRepeats() {
+        assertEquals(listOf("bbc"), rememberSearch(emptyList(), "  bbc "))
+        assertEquals(listOf("BBC", "sky"), rememberSearch(listOf("sky", "bbc"), "BBC"))
+        assertEquals(listOf("sky"), rememberSearch(listOf("sky"), "   "))
+        val full = (1..MAX_RECENT_SEARCHES).map { "q$it" }
+        assertEquals(listOf("new") + full.dropLast(1), rememberSearch(full, "new"))
+    }
+
+    @Test
+    fun searchSettingsPersist() = runBlocking {
+        val context = ApplicationProvider.getApplicationContext<android.content.Context>()
+        val store = SettingsStore.forFile(File(context.filesDir, "settings-search-${System.nanoTime()}.preferences_pb"))
+        val defaults = store.settings.first()
+        assertFalse(defaults.searchFavoritesFirst)
+        assertTrue(defaults.searchHistoryOn)
+        assertTrue(defaults.guideDescriptions)
+        assertFalse(defaults.preferSoftwareAudio)
+        store.update { it.copy(searchFavoritesFirst = true, recentSearches = listOf("news", "sport"), guideDescriptions = false, preferSoftwareAudio = true) }
+        val saved = store.settings.first()
+        assertTrue(saved.searchFavoritesFirst)
+        assertEquals(listOf("news", "sport"), saved.recentSearches)
+        assertFalse(saved.guideDescriptions)
+        assertTrue(saved.preferSoftwareAudio)
+    }
 }

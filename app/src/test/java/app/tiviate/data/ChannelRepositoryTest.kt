@@ -366,4 +366,44 @@ class ChannelRepositoryTest {
         channel(names, "Beta", tvgId = "1346")
         assertEquals("numbers are no proof", emptyList<PlaylistChannel>(), repo.elsewhere(alpha))
     }
+
+    @Test
+    fun searchCanPutFavoritesFirst() = runBlocking {
+        val pid = db.playlists().insert(PlaylistEntity(name = "P", type = PlaylistType.M3U_URL, url = "u"))
+        db.channels().insertAll(
+            listOf("News One", "News Two", "News Three").mapIndexed { i, n ->
+                ChannelEntity(
+                    playlistId = pid, stableKey = n, number = i + 1, name = n, groupName = "News", logoUrl = null, streamUrl = "s$i",
+                    tvgId = null, tvgName = null, userAgent = null, referrer = null, epgRef = null, logoFallback = null,
+                    catchupDays = null, sortIndex = i + 1, syncStamp = 1,
+                )
+            },
+        )
+        db.favorites().toggle(pid, "News Three", nowMs = 1)
+        val plain = repo.search(pid, "news").channels.map { it.name }
+        val favFirst = repo.search(pid, "news", favoritesFirst = true).channels.map { it.name }
+        assertEquals("News Three", favFirst.first())
+        assertEquals(plain.filter { it != "News Three" }, favFirst.drop(1))
+    }
+
+    @Test
+    fun resetOrderGoesBackToThePlaylistOrder() = runBlocking {
+        val pid = seed()
+        repo.reorder(pid, Category.Group("News"), listOf("D", "C", "A"))
+        repo.reorder(pid, Category.All, listOf("B", "A", "C", "D"))
+        suspend fun names(c: Category) = db.channels().listRaw(ChannelQuery.select(pid, c, ChannelSort.MANUAL, includeHidden = true)).map { it.name }
+        assertNotEquals(listOf("A", "B", "C", "D"), names(Category.All))
+        repo.resetOrder(pid, Category.Group("News"))
+        assertEquals(listOf("A", "C", "D"), names(Category.Group("News")))
+        repo.resetOrder(pid, Category.All)
+        assertEquals(listOf("A", "B", "C", "D"), names(Category.All))
+    }
+
+    @Test
+    fun resetGroupOrderForgetsTheManualGroupOrder() = runBlocking {
+        val pid = seed()
+        repo.reorderGroups(pid, listOf("Sports", "News"))
+        repo.resetGroupOrder(pid)
+        assertTrue(db.organise().groupPrefs(pid).all { it.position == null })
+    }
 }

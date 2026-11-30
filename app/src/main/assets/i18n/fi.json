@@ -643,5 +643,17 @@
 "Reminders come before the start": "Muistutukset ennen alkua",
 "%d min": "%d min",
 "Picture cache cleared": "Kuvavälimuisti tyhjennetty",
-"Clear picture cache": "Tyhjennä kuvavälimuisti"
+"Clear picture cache": "Tyhjennä kuvavälimuisti",
+"Remove from Recent": "Poista Viimeisimmistä",
+"Removed from Recent": "Poistettu Viimeisimmistä",
+"watched %s": "katsottu %s",
+"Your reminders (OK cancels one):": "Muistutuksesi (OK peruu yhden):",
+"Clear searches": "Tyhjennä haut",
+"Favorites first in search": "Suosikit ensin haussa",
+"Remember recent searches": "Muista viimeisimmät haut",
+"Reset order": "Palauta järjestys",
+"Prefer software audio decoder": "Suosi ohjelmistopohjaista äänidekooderia",
+"Turn on if a channel plays without sound or the sound stutters.": "Ota käyttöön, jos kanava toistuu ilman ääntä tai ääni pätkii.",
+"Programme descriptions": "Ohjelmakuvaukset",
+"Off keeps only programme titles: the guide loads faster and takes less space. Applies at the next guide update.": "Pois päältä säilyttää vain ohjelmien nimet: opas latautuu nopeammin ja vie vähemmän tilaa. Tulee voimaan seuraavassa oppaan päivityksessä."
 }

@@ -643,5 +643,17 @@
 "Reminders come before the start": "Opomniki pred začetkom",
 "%d min": "%d min",
 "Picture cache cleared": "Predpomnilnik slik izpraznjen",
-"Clear picture cache": "Izprazni predpomnilnik slik"
+"Clear picture cache": "Izprazni predpomnilnik slik",
+"Remove from Recent": "Odstrani iz Nedavno",
+"Removed from Recent": "Odstranjeno iz Nedavno",
+"watched %s": "gledano %s",
+"Your reminders (OK cancels one):": "Vaši opomniki (OK prekliče enega):",
+"Clear searches": "Počisti iskanja",
+"Favorites first in search": "Priljubljene najprej pri iskanju",
+"Remember recent searches": "Zapomni si nedavna iskanja",
+"Reset order": "Ponastavi vrstni red",
+"Prefer software audio decoder": "Raje uporabi programski dekodirnik zvoka",
+"Turn on if a channel plays without sound or the sound stutters.": "Vklopite, če kanal predvaja brez zvoka ali zvok zatika.",
+"Programme descriptions": "Opisi oddaj",
+"Off keeps only programme titles: the guide loads faster and takes less space. Applies at the next guide update.": "Izklopljeno hrani samo naslove oddaj: vodnik se naloži hitreje in zasede manj prostora. Velja od naslednje posodobitve vodnika."
 }

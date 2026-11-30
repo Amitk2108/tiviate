@@ -75,6 +75,12 @@ object Reminders {
         return set
     }
 
+    /** Cancels [r] (Settings → TV guide → the reminders list). */
+    suspend fun cancel(context: Context, store: SettingsStore, r: Reminder) {
+        store.update { s -> s.copy(reminders = s.reminders.filterTo(HashSet()) { decode(it)?.key != r.key }) }
+        WorkManager.getInstance(context).cancelUniqueWork(r.key)
+    }
+
     /** The reminder is due: in the app when it's on screen, otherwise as a notification. */
     suspend fun fire(context: Context, r: Reminder) {
         val graph = (context.applicationContext as TiviateApp).graph

@@ -644,5 +644,17 @@
 "The spinning wheel while a channel opens or changes.": "ಚಾನಲ್ ತೆರೆಯುವಾಗ ಅಥವಾ ಬದಲಾಗುವಾಗ ತಿರುಗುವ ಚಕ್ರ.",
 "Reminders come before the start": "ಆರಂಭದ ಮೊದಲು ಜ್ಞಾಪನೆಗಳು",
 "Picture cache cleared": "ಚಿತ್ರ ಕ್ಯಾಶ್ ತೆರವುಗೊಳಿಸಲಾಗಿದೆ",
-"Clear picture cache": "ಚಿತ್ರ ಕ್ಯಾಶ್ ತೆರವುಗೊಳಿಸಿ"
+"Clear picture cache": "ಚಿತ್ರ ಕ್ಯಾಶ್ ತೆರವುಗೊಳಿಸಿ",
+"Remove from Recent": "ಇತ್ತೀಚಿನವುಗಳಿಂದ ತೆಗೆದುಹಾಕಿ",
+"Removed from Recent": "ಇತ್ತೀಚಿನವುಗಳಿಂದ ತೆಗೆದುಹಾಕಲಾಗಿದೆ",
+"watched %s": "%s ವೀಕ್ಷಿಸಲಾಗಿದೆ",
+"Your reminders (OK cancels one):": "ನಿಮ್ಮ ಜ್ಞಾಪನೆಗಳು (OK ಒಂದನ್ನು ರದ್ದುಮಾಡುತ್ತದೆ):",
+"Clear searches": "ಹುಡುಕಾಟಗಳನ್ನು ಅಳಿಸಿ",
+"Favorites first in search": "ಹುಡುಕಾಟದಲ್ಲಿ ಮೆಚ್ಚಿನವು ಮೊದಲು",
+"Remember recent searches": "ಇತ್ತೀಚಿನ ಹುಡುಕಾಟಗಳನ್ನು ನೆನಪಿಡಿ",
+"Reset order": "ಕ್ರಮವನ್ನು ಮರುಹೊಂದಿಸಿ",
+"Prefer software audio decoder": "ಸಾಫ್ಟ್‌ವೇರ್ ಆಡಿಯೊ ಡಿಕೋಡರ್‌ಗೆ ಆದ್ಯತೆ ನೀಡಿ",
+"Turn on if a channel plays without sound or the sound stutters.": "ಚಾನೆಲ್ ಧ್ವನಿಯಿಲ್ಲದೆ ಪ್ಲೇ ಆದರೆ ಅಥವಾ ಧ್ವನಿ ತಡೆತಡೆದು ಬಂದರೆ ಆನ್ ಮಾಡಿ.",
+"Programme descriptions": "ಕಾರ್ಯಕ್ರಮ ವಿವರಣೆಗಳು",
+"Off keeps only programme titles: the guide loads faster and takes less space. Applies at the next guide update.": "ಆಫ್ ಆಗಿದ್ದಾಗ ಕಾರ್ಯಕ್ರಮಗಳ ಶೀರ್ಷಿಕೆಗಳು ಮಾತ್ರ ಉಳಿಯುತ್ತವೆ: ಗೈಡ್ ವೇಗವಾಗಿ ಲೋಡ್ ಆಗುತ್ತದೆ ಮತ್ತು ಕಡಿಮೆ ಜಾಗ ಬಳಸುತ್ತದೆ. ಮುಂದಿನ ಗೈಡ್ ಅಪ್‌ಡೇಟ್‌ನಿಂದ ಅನ್ವಯವಾಗುತ್ತದೆ."
 }

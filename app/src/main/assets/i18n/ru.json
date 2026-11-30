@@ -644,5 +644,17 @@
 "The spinning wheel while a channel opens or changes.": "Вращающееся колесо, пока канал открывается или переключается.",
 "Reminders come before the start": "Напоминания перед началом",
 "Picture cache cleared": "Кэш изображений очищен",
-"Clear picture cache": "Очистить кэш изображений"
+"Clear picture cache": "Очистить кэш изображений",
+"Remove from Recent": "Убрать из недавних",
+"Removed from Recent": "Убрано из недавних",
+"watched %s": "просмотрено %s",
+"Your reminders (OK cancels one):": "Ваши напоминания (OK отменяет одно):",
+"Clear searches": "Очистить поиск",
+"Favorites first in search": "Сначала избранное в поиске",
+"Remember recent searches": "Запоминать недавние поиски",
+"Reset order": "Сбросить порядок",
+"Prefer software audio decoder": "Предпочитать программный аудиодекодер",
+"Turn on if a channel plays without sound or the sound stutters.": "Включите, если канал играет без звука или звук прерывается.",
+"Programme descriptions": "Описания передач",
+"Off keeps only programme titles: the guide loads faster and takes less space. Applies at the next guide update.": "Если выключено, хранятся только названия передач: телегид загружается быстрее и занимает меньше места. Применится при следующем обновлении телегида."
 }
