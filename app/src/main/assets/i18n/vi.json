@@ -614,5 +614,7 @@
 "MAC address": "Địa chỉ MAC",
 "Enter the portal address and the MAC address your provider registered for you. Channels and groups load automatically; for the TV guide, add your provider's XMLTV link in Settings → TV guide.": "Nhập địa chỉ cổng và địa chỉ MAC mà nhà cung cấp đã đăng ký cho bạn. Kênh và nhóm tự động tải; để có lịch phát sóng, hãy thêm liên kết XMLTV của nhà cung cấp trong Cài đặt → Lịch phát sóng.",
 "Enter the portal address your provider gave you": "Nhập địa chỉ cổng nhà cung cấp đã đưa cho bạn",
-"Enter the MAC address, for example 00:1A:79:12:34:56": "Nhập địa chỉ MAC, ví dụ 00:1A:79:12:34:56"
+"Enter the MAC address, for example 00:1A:79:12:34:56": "Nhập địa chỉ MAC, ví dụ 00:1A:79:12:34:56",
+"Move up": "Di chuyển lên",
+"Move down": "Di chuyển xuống"
 }

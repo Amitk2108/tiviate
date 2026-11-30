@@ -613,5 +613,7 @@
 "MAC address": "Adres MAC",
 "Enter the portal address and the MAC address your provider registered for you. Channels and groups load automatically; for the TV guide, add your provider's XMLTV link in Settings → TV guide.": "Wpisz adres portalu i adres MAC, który zarejestrował dla ciebie dostawca. Kanały i grupy wczytają się same; dla przewodnika TV dodaj link XMLTV od dostawcy w Ustawienia → Przewodnik TV.",
 "Enter the portal address your provider gave you": "Wpisz adres portalu otrzymany od dostawcy",
-"Enter the MAC address, for example 00:1A:79:12:34:56": "Wpisz adres MAC, na przykład 00:1A:79:12:34:56"
+"Enter the MAC address, for example 00:1A:79:12:34:56": "Wpisz adres MAC, na przykład 00:1A:79:12:34:56",
+"Move up": "Przenieś w górę",
+"Move down": "Przenieś w dół"
 }

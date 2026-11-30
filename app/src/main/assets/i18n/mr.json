@@ -615,5 +615,7 @@
 "MAC address": "MAC पत्ता",
 "Enter the portal address and the MAC address your provider registered for you. Channels and groups load automatically; for the TV guide, add your provider's XMLTV link in Settings → TV guide.": "पोर्टलचा पत्ता आणि तुमच्या प्रोव्हायडरने तुमच्यासाठी नोंदवलेला MAC पत्ता टाका. चॅनेल आणि गट आपोआप लोड होतात; टीव्ही गाइडसाठी सेटिंग्ज → टीव्ही गाइड मध्ये प्रोव्हायडरची XMLTV लिंक जोडा.",
 "Enter the portal address your provider gave you": "प्रोव्हायडरने दिलेला पोर्टलचा पत्ता टाका",
-"Enter the MAC address, for example 00:1A:79:12:34:56": "MAC पत्ता टाका, उदा. 00:1A:79:12:34:56"
+"Enter the MAC address, for example 00:1A:79:12:34:56": "MAC पत्ता टाका, उदा. 00:1A:79:12:34:56",
+"Move up": "वर हलवा",
+"Move down": "खाली हलवा"
 }

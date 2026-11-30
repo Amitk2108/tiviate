@@ -615,5 +615,7 @@
 "MAC address": "כתובת MAC",
 "Enter the portal address and the MAC address your provider registered for you. Channels and groups load automatically; for the TV guide, add your provider's XMLTV link in Settings → TV guide.": "הזינו את כתובת הפורטל ואת כתובת ה-MAC שהספק רשם עבורכם. הערוצים והקבוצות נטענים אוטומטית; למדריך השידורים הוסיפו את קישור ה-XMLTV של הספק בהגדרות → מדריך שידורים.",
 "Enter the portal address your provider gave you": "הזינו את כתובת הפורטל שקיבלתם מהספק",
-"Enter the MAC address, for example 00:1A:79:12:34:56": "הזינו את כתובת ה-MAC, לדוגמה 00:1A:79:12:34:56"
+"Enter the MAC address, for example 00:1A:79:12:34:56": "הזינו את כתובת ה-MAC, לדוגמה 00:1A:79:12:34:56",
+"Move up": "הזז למעלה",
+"Move down": "הזז למטה"
 }

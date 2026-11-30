@@ -615,5 +615,7 @@
 "MAC address": "MAC చిరునామా",
 "Enter the portal address and the MAC address your provider registered for you. Channels and groups load automatically; for the TV guide, add your provider's XMLTV link in Settings → TV guide.": "పోర్టల్ చిరునామాను, మీ ప్రొవైడర్ మీ కోసం నమోదు చేసిన MAC చిరునామాను నమోదు చేయండి. ఛానెల్‌లు, గ్రూప్‌లు ఆటోమేటిక్‌గా లోడ్ అవుతాయి; టీవీ గైడ్ కోసం సెట్టింగ్‌లు → టీవీ గైడ్‌లో ప్రొవైడర్ XMLTV లింక్‌ను జోడించండి.",
 "Enter the portal address your provider gave you": "మీ ప్రొవైడర్ ఇచ్చిన పోర్టల్ చిరునామాను నమోదు చేయండి",
-"Enter the MAC address, for example 00:1A:79:12:34:56": "MAC చిరునామాను నమోదు చేయండి, ఉదాహరణకు 00:1A:79:12:34:56"
+"Enter the MAC address, for example 00:1A:79:12:34:56": "MAC చిరునామాను నమోదు చేయండి, ఉదాహరణకు 00:1A:79:12:34:56",
+"Move up": "పైకి జరపండి",
+"Move down": "కిందికి జరపండి"
 }

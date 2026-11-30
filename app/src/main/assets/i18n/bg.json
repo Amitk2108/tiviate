@@ -615,5 +615,7 @@
 "MAC address": "MAC адрес",
 "Enter the portal address and the MAC address your provider registered for you. Channels and groups load automatically; for the TV guide, add your provider's XMLTV link in Settings → TV guide.": "Въведете адреса на портала и MAC адреса, който доставчикът ви е регистрирал. Каналите и групите се зареждат автоматично; за ТВ програма добавете XMLTV връзката от доставчика в Настройки → ТВ програма.",
 "Enter the portal address your provider gave you": "Въведете адреса на портала, който ви е дал доставчикът",
-"Enter the MAC address, for example 00:1A:79:12:34:56": "Въведете MAC адреса, например 00:1A:79:12:34:56"
+"Enter the MAC address, for example 00:1A:79:12:34:56": "Въведете MAC адреса, например 00:1A:79:12:34:56",
+"Move up": "Премести нагоре",
+"Move down": "Премести надолу"
 }

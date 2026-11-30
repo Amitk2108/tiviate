@@ -615,5 +615,7 @@
 "MAC address": "MAC ವಿಳಾಸ",
 "Enter the portal address and the MAC address your provider registered for you. Channels and groups load automatically; for the TV guide, add your provider's XMLTV link in Settings → TV guide.": "ಪೋರ್ಟಲ್ ವಿಳಾಸ ಮತ್ತು ನಿಮ್ಮ ಪ್ರೊವೈಡರ್ ನಿಮಗಾಗಿ ನೋಂದಾಯಿಸಿದ MAC ವಿಳಾಸವನ್ನು ನಮೂದಿಸಿ. ಚಾನೆಲ್‌ಗಳು ಮತ್ತು ಗುಂಪುಗಳು ತಾವಾಗಿಯೇ ಲೋಡ್ ಆಗುತ್ತವೆ; ಟಿವಿ ಗೈಡ್‌ಗಾಗಿ ಸೆಟ್ಟಿಂಗ್‌ಗಳು → ಟಿವಿ ಗೈಡ್‌ನಲ್ಲಿ ನಿಮ್ಮ ಪ್ರೊವೈಡರ್‌ನ XMLTV ಲಿಂಕ್ ಸೇರಿಸಿ.",
 "Enter the portal address your provider gave you": "ನಿಮ್ಮ ಪ್ರೊವೈಡರ್ ನೀಡಿದ ಪೋರ್ಟಲ್ ವಿಳಾಸವನ್ನು ನಮೂದಿಸಿ",
-"Enter the MAC address, for example 00:1A:79:12:34:56": "MAC ವಿಳಾಸವನ್ನು ನಮೂದಿಸಿ, ಉದಾಹರಣೆಗೆ 00:1A:79:12:34:56"
+"Enter the MAC address, for example 00:1A:79:12:34:56": "MAC ವಿಳಾಸವನ್ನು ನಮೂದಿಸಿ, ಉದಾಹರಣೆಗೆ 00:1A:79:12:34:56",
+"Move up": "ಮೇಲೆ ಸರಿಸಿ",
+"Move down": "ಕೆಳಗೆ ಸರಿಸಿ"
 }

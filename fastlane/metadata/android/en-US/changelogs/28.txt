@@ -1,1 +1,1 @@
-Fixed: with Animations turned off (Settings → Appearance), screens could stay at about 60% brightness.
+Fixed: with Animations turned off, screens could stay at about 60% brightness. Phones: "Open last channel fullscreen on start" now opens it fullscreen, and Favorites, channels and groups can be reordered by touch (tap an item, then ▲ / ▼).

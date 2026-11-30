@@ -8,6 +8,11 @@ All notable changes to Tiviate. Versions follow `versionName` in `app/build.grad
 - **Screens looked too dark** with Animations turned off (Settings → Appearance): the guide, Movies & Series,
   Settings and other screens could stay at about 60 % brightness, because a screen's fade-in was cut short and
   never finished.
+- **Phones: "Open last channel fullscreen on start"** now really opens it fullscreen (landscape); Back goes to the
+  Live screen with the channel still playing. With "Show the TV guide" off, the Live screen starts on the channels
+  instead of the guide it showed last time.
+- **Phones and tablets: Manage Favorites, Reorder channels, group and option-card order** couldn't be changed
+  without a remote. Tap an item to pick it, then ▲ / ▼ move it; tap it again to put it down.
 
 ### Changed
 - Ready for F-Droid: F-Droid builds leave out the in-app updater (F-Droid installs the updates), and the APK no

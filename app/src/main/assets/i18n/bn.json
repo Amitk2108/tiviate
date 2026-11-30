@@ -615,5 +615,7 @@
 "MAC address": "MAC ঠিকানা",
 "Enter the portal address and the MAC address your provider registered for you. Channels and groups load automatically; for the TV guide, add your provider's XMLTV link in Settings → TV guide.": "পোর্টালের ঠিকানা এবং আপনার প্রোভাইডার যে MAC ঠিকানা নিবন্ধন করেছে তা লিখুন। চ্যানেল ও গ্রুপ নিজে থেকেই লোড হয়; টিভি গাইডের জন্য সেটিংস → টিভি গাইড-এ প্রোভাইডারের XMLTV লিংক যোগ করুন।",
 "Enter the portal address your provider gave you": "আপনার প্রোভাইডারের দেওয়া পোর্টালের ঠিকানা লিখুন",
-"Enter the MAC address, for example 00:1A:79:12:34:56": "MAC ঠিকানা লিখুন, যেমন 00:1A:79:12:34:56"
+"Enter the MAC address, for example 00:1A:79:12:34:56": "MAC ঠিকানা লিখুন, যেমন 00:1A:79:12:34:56",
+"Move up": "উপরে সরান",
+"Move down": "নিচে সরান"
 }

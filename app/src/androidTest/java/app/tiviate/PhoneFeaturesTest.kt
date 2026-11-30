@@ -72,7 +72,7 @@ class PhoneFeaturesTest {
         if (::fixtures.isInitialized) fixtures.shutdown()
     }
 
-    private fun start(xtream: Boolean, configure: (app.tiviate.data.AppSettings) -> app.tiviate.data.AppSettings = { it }) {
+    private fun start(xtream: Boolean, awaitHome: Boolean = true, configure: (app.tiviate.data.AppSettings) -> app.tiviate.data.AppSettings = { it }) {
         runBlocking {
             graph.playlists.playlists.first().forEach { graph.playlists.delete(it.id) }
             val id = if (xtream) {
@@ -87,7 +87,7 @@ class PhoneFeaturesTest {
             }
         }
         scenario = ActivityScenario.launch(MainActivity::class.java)
-        rule.waitUntil(15_000) { rule.onAllNodesWithTagExists("phone_home") }
+        if (awaitHome) rule.waitUntil(15_000) { rule.onAllNodesWithTagExists("phone_home") }
     }
 
     private fun playFirstChannel() {
@@ -178,12 +178,37 @@ class PhoneFeaturesTest {
         rule.waitUntil(15_000) { graph.player.current.value?.name == "Beacon Sports" }
     }
 
-    /** GitHub issue #8: "Open last channel fullscreen on start" plays it on the phone's Live screen too (in the video on top). */
+    /** GitHub issue #8 and a Reddit report: "Open last channel fullscreen on start" plays it fullscreen (landscape) on phones too. */
     @Test
-    fun theLastChannelPlaysOnStartWhenTheSettingIsOn() {
-        start(xtream = false) { it.copy(startFullscreen = true) }
+    fun theLastChannelPlaysFullscreenOnStartWhenTheSettingIsOn() {
+        start(xtream = false, awaitHome = false) { it.copy(startFullscreen = true) }
         rule.waitUntil(15_000) { graph.player.current.value != null && graph.player.engine.state.value.isPlaying }
-        assertTrue("the Live screen, video on top", rule.onAllNodesWithTagExists("phone_home"))
+        var orientation = -1
+        scenario!!.onActivity { orientation = it.requestedOrientation }
+        assertEquals(android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE, orientation)
+    }
+
+    /** Reddit report: with "Show the TV guide" off, the Live screen starts on the channels, not on the guide it showed last time. */
+    @Test
+    fun withTheGuideOffTheLiveScreenStartsOnTheChannels() {
+        app.tiviate.ui.phone.PhoneHomeView.current = app.tiviate.ui.phone.PhoneView.GUIDE // as the last visit left it
+        start(xtream = false) { it.copy(guideScreen = false) }
+        rule.waitUntil(10_000) { rule.onAllNodesWithTagExists("phone_channel_0") }
+        assertTrue("no guide below the video", !rule.onAllNodesWithTagExists("phone_guide"))
+    }
+
+    /** Reddit report: phones have no Up/Down keys, so the picked row of a reorder list gets ▲ / ▼ to tap. */
+    @Test
+    fun aPickedRowMovesWithTheArrowsOnATouchScreen() {
+        start(xtream = false)
+        rule.waitUntil(10_000) { rule.onAllNodesWithTagExists("phone_channel_0") }
+        rule.onNodeWithTag("phone_channel_0").performTouchInput { longClick() }
+        rule.waitUntil(3_000) { rule.onAllNodesWithTagExists("sheet_reorder") }
+        rule.onNodeWithTag("sheet_reorder").performScrollTo().performClick()
+        rule.waitUntil(5_000) { rule.onAllNodes(hasTestTag("reorder_0") and hasText("Aurora News", substring = true)).fetchSemanticsNodes().isNotEmpty() }
+        rule.onNodeWithTag("reorder_0").performClick() // pick it
+        rule.onNodeWithTag("reorder_down").performClick()
+        rule.waitUntil(3_000) { rule.onAllNodes(hasTestTag("reorder_1") and hasText("Aurora News", substring = true)).fetchSemanticsNodes().isNotEmpty() }
     }
 
     /** GitHub issue #8: Home switches to picture-in-picture from the Live screen too. */

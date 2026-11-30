@@ -2,6 +2,13 @@ package app.tiviate.ui.organise
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -234,6 +241,8 @@ fun ReorderList(items: SnapshotStateList<Pair<String, String>>, onDrop: (List<Pa
     val first = remember { FocusRequester() }
     val listState = androidx.compose.foundation.lazy.rememberLazyListState()
     val scope = rememberCoroutineScope()
+    // Phones and tablets have no Up/Down keys: the picked row gets ▲ / ▼ to tap instead.
+    val touch = app.tiviate.ui.LocalFormFactor.current != app.tiviate.ui.FormFactor.TV
     LaunchedEffect(items.isNotEmpty()) { if (items.isNotEmpty()) focusSoon(first) }
     fun move(from: Int, to: Int) {
         if (from == to || from !in items.indices) return
@@ -267,7 +276,19 @@ fun ReorderList(items: SnapshotStateList<Pair<String, String>>, onDrop: (List<Pa
             ) {
                 Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(label, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize))
-                    if (isPicked) Text(t("Moving ↕"), style = TextStyle(color = Tokens.Cyan, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold))
+                    if (isPicked && touch) {
+                        listOf(Triple("▲", t("Move up"), -1), Triple("▼", t("Move down"), 1)).forEach { (arrow, description, step) ->
+                            Box(
+                                Modifier.size(44.dp).clip(CircleShape)
+                                    .clickable { val at = items.indexOfFirst { it.first == key }; move(at, at + step) }
+                                    .semantics { contentDescription = description }
+                                    .testTag(if (step < 0) "reorder_up" else "reorder_down"),
+                                contentAlignment = Alignment.Center,
+                            ) { Text(arrow, style = TextStyle(color = Tokens.Cyan, fontSize = Tokens.HeadingSize)) }
+                        }
+                    } else if (isPicked) {
+                        Text(t("Moving ↕"), style = TextStyle(color = Tokens.Cyan, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold))
+                    }
                 }
             }
         }

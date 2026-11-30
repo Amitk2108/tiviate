@@ -615,5 +615,7 @@
 "MAC address": "MAC 地址",
 "Enter the portal address and the MAC address your provider registered for you. Channels and groups load automatically; for the TV guide, add your provider's XMLTV link in Settings → TV guide.": "输入门户地址，以及服务商为你登记的 MAC 地址。频道和分组会自动加载；如需电视节目指南，请在 设置 → 电视节目指南 中添加服务商的 XMLTV 链接。",
 "Enter the portal address your provider gave you": "输入服务商提供的门户地址",
-"Enter the MAC address, for example 00:1A:79:12:34:56": "输入 MAC 地址，例如 00:1A:79:12:34:56"
+"Enter the MAC address, for example 00:1A:79:12:34:56": "输入 MAC 地址，例如 00:1A:79:12:34:56",
+"Move up": "上移",
+"Move down": "下移"
 }

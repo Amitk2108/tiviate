@@ -608,5 +608,7 @@
 "MAC address": "MAC-adresse",
 "Enter the portal address and the MAC address your provider registered for you. Channels and groups load automatically; for the TV guide, add your provider's XMLTV link in Settings → TV guide.": "Skriv inn portaladressen og MAC-adressen leverandøren har registrert for deg. Kanaler og grupper lastes inn automatisk; for TV-guiden legger du til leverandørens XMLTV-lenke under Innstillinger → TV-guide.",
 "Enter the portal address your provider gave you": "Skriv inn portaladressen du fikk av leverandøren",
-"Enter the MAC address, for example 00:1A:79:12:34:56": "Skriv inn MAC-adressen, for eksempel 00:1A:79:12:34:56"
+"Enter the MAC address, for example 00:1A:79:12:34:56": "Skriv inn MAC-adressen, for eksempel 00:1A:79:12:34:56",
+"Move up": "Flytt opp",
+"Move down": "Flytt ned"
 }

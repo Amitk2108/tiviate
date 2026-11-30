@@ -615,5 +615,7 @@
 "MAC address": "Διεύθυνση MAC",
 "Enter the portal address and the MAC address your provider registered for you. Channels and groups load automatically; for the TV guide, add your provider's XMLTV link in Settings → TV guide.": "Εισαγάγετε τη διεύθυνση της πύλης και τη διεύθυνση MAC που καταχώρισε ο πάροχός σας. Τα κανάλια και οι ομάδες φορτώνονται αυτόματα· για τον Οδηγό TV προσθέστε τον σύνδεσμο XMLTV του παρόχου σας στις Ρυθμίσεις → Οδηγός TV.",
 "Enter the portal address your provider gave you": "Εισαγάγετε τη διεύθυνση της πύλης που σας έδωσε ο πάροχός σας",
-"Enter the MAC address, for example 00:1A:79:12:34:56": "Εισαγάγετε τη διεύθυνση MAC, π.χ. 00:1A:79:12:34:56"
+"Enter the MAC address, for example 00:1A:79:12:34:56": "Εισαγάγετε τη διεύθυνση MAC, π.χ. 00:1A:79:12:34:56",
+"Move up": "Μετακίνηση πάνω",
+"Move down": "Μετακίνηση κάτω"
 }
