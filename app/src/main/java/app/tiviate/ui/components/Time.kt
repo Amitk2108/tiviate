@@ -87,6 +87,7 @@ fun ProgressLine(progress: Float, modifier: Modifier = Modifier, height: Dp = 3.
 /** A light spinner: one arc rotated on the render thread (graphicsLayer), no recomposition per frame. */
 @Composable
 fun Spinner(size: Dp = 44.dp, modifier: Modifier = Modifier) {
+    if (!app.tiviate.ui.theme.ThemeState.loadingSpinner) return // Settings → Appearance: "Loading spinner" off
     val transition = rememberInfiniteTransition(label = "spin")
     val angle by transition.animateFloat(0f, 360f, infiniteRepeatable(tween(900, easing = LinearEasing), RepeatMode.Restart), label = "angle")
     Canvas(modifier.size(size).graphicsLayer { rotationZ = angle }) {

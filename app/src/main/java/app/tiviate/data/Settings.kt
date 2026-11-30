@@ -197,6 +197,14 @@ data class AppSettings(
     val pipOnHome: Boolean = false,
     /** Phones and tablets: leaving Tiviate or turning the screen off keeps the sound playing (notification controls). */
     val backgroundPlayback: Boolean = false,
+    /** Settings → Remote buttons: key code → its own action in fullscreen (see RemoteButtons); absent = as always. */
+    val buttonActions: Map<Int, String> = emptyMap(),
+    /** The spinning wheel while a channel opens or changes (a Reddit request to turn it off). */
+    val loadingSpinner: Boolean = true,
+    /** Off: Record disappears everywhere, so nobody fills the storage by mistake (a Reddit request). */
+    val recordingAllowed: Boolean = true,
+    /** How many minutes before a programme starts its reminder comes. */
+    val reminderLeadMinutes: Int = 1,
     val alwaysExternalPlayer: Boolean = false,
     val blackOnSwitch: Boolean = false,
     /** A channel that can't play is played from the same channel in another playlist (another provider account). */
@@ -333,6 +341,10 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
             p[AUDIO_OFFSET] = next.audioOffsetMs
             p[PIP_ON_HOME] = next.pipOnHome
             p[BACKGROUND_PLAYBACK] = next.backgroundPlayback
+            p[BUTTON_ACTIONS] = app.tiviate.ui.player.RemoteButtons.encode(next.buttonActions)
+            p[LOADING_SPINNER] = next.loadingSpinner
+            p[RECORDING_ALLOWED] = next.recordingAllowed
+            p[REMINDER_LEAD] = next.reminderLeadMinutes
             p[ALWAYS_EXTERNAL] = next.alwaysExternalPlayer
             p[BLACK_ON_SWITCH] = next.blackOnSwitch
             p[FAILOVER] = next.failoverToOtherPlaylists
@@ -428,6 +440,10 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         audioOffsetMs = p[AUDIO_OFFSET] ?: 0,
         pipOnHome = p[PIP_ON_HOME] ?: false,
         backgroundPlayback = p[BACKGROUND_PLAYBACK] ?: false,
+        buttonActions = app.tiviate.ui.player.RemoteButtons.decode(p[BUTTON_ACTIONS].orEmpty()),
+        loadingSpinner = p[LOADING_SPINNER] ?: true,
+        recordingAllowed = p[RECORDING_ALLOWED] ?: true,
+        reminderLeadMinutes = p[REMINDER_LEAD] ?: 1,
         alwaysExternalPlayer = p[ALWAYS_EXTERNAL] ?: false,
         blackOnSwitch = p[BLACK_ON_SWITCH] ?: false,
         failoverToOtherPlaylists = p[FAILOVER] ?: true,
@@ -524,6 +540,10 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         private val AUDIO_OFFSET = intPreferencesKey("audio_offset_ms")
         private val PIP_ON_HOME = booleanPreferencesKey("pip_on_home")
         private val BACKGROUND_PLAYBACK = booleanPreferencesKey("background_playback")
+        private val BUTTON_ACTIONS = stringSetPreferencesKey("button_actions")
+        private val LOADING_SPINNER = booleanPreferencesKey("loading_spinner")
+        private val RECORDING_ALLOWED = booleanPreferencesKey("recording_allowed")
+        private val REMINDER_LEAD = intPreferencesKey("reminder_lead_minutes")
         private val ALWAYS_EXTERNAL = booleanPreferencesKey("always_external_player")
         private val BLACK_ON_SWITCH = booleanPreferencesKey("black_on_switch")
         private val FAILOVER = booleanPreferencesKey("failover_to_other_playlists")

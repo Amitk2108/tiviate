@@ -165,7 +165,7 @@ fun ChannelSheet(
             val start = target.programmeStartMs
             val stop = target.programmeStopMs
             // Record the programme (on air now, or later).
-            if (ch != null && start != null && stop != null && stop > System.currentTimeMillis()) {
+            if (settings.recordingAllowed && ch != null && start != null && stop != null && stop > System.currentTimeMillis()) {
                 val booked = activeRecordings.firstOrNull { it.playlistId == ch.playlistId && it.stableKey == ch.stableKey && it.stopMs >= stop && it.startMs <= maxOf(start, it.startMs) && it.title == target.programmeTitle }
                 add(SheetItem.Row("sheet_record", if (booked != null) t("Cancel recording") else t("Record")) {
                     scope.launch {

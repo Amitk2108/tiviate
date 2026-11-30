@@ -181,6 +181,7 @@ fun AppRoot() {
                 is Screen.ManageGroups -> app.tiviate.ui.organise.ManageGroupsScreen(screen.playlistId)
                 is Screen.ManageLibraryGroups -> app.tiviate.ui.organise.ManageLibraryGroupsScreen(screen.playlistId, screen.series)
                 Screen.OptionCards -> app.tiviate.ui.organise.OptionCardsScreen()
+                Screen.RemoteButtonSettings -> app.tiviate.ui.organise.RemoteButtonsScreen()
                 Screen.Settings -> SettingsScreen()
                 Screen.Library -> app.tiviate.ui.library.LibraryScreen()
                 is Screen.Person -> app.tiviate.ui.library.PersonScreen(screen.playlistId, screen.personId)

@@ -23,6 +23,8 @@ sealed interface Screen {
     /** Show or hide the groups of Movies ([series] false) or Series. */
     data class ManageLibraryGroups(val playlistId: Long, val series: Boolean) : Screen
     data object OptionCards : Screen
+    /** Settings → Remote buttons. */
+    data object RemoteButtonSettings : Screen
     /** Movies & Series (Xtream accounts). */
     data object Library : Screen
     /** A Movies & Series row in full: a group ([category]), every title ([all]) or the newest films first ([newest]). */

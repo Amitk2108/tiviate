@@ -36,8 +36,10 @@ object ThemeState {
     var twoLineTitles by mutableStateOf(false)
     var clockSize by mutableStateOf(ClockSize.MEDIUM)
     var clockShowDate by mutableStateOf(false)
+    var loadingSpinner by mutableStateOf(true)
 
     fun apply(s: AppSettings) {
+        loadingSpinner = s.loadingSpinner
         accent = Color(s.accent.argb)
         background = s.backgroundTheme
         transparency = s.panelTransparency.coerceIn(0, 60)

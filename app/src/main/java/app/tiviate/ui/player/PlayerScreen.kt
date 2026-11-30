@@ -170,8 +170,90 @@ fun PlayerScreen() {
     // The TV guide, or the channel list when the viewer turned the guide off.
     fun openGuide() { if (settings.guideScreen) nav.push(Screen.Guide) else openPanel(categories = false) }
 
+    // The player options: the cards in the options row, and the actions remote buttons can be given (Settings → Remote buttons).
+    fun optionItems(subtitle: String): List<OptionItem> {
+        fun pick(tag: String, kind: PickerKind) { vm.lastOptionTag = tag; vm.open(Overlay.Picker(kind)) }
+        val ch = current
+        return listOfNotNull(
+            OptionItem("option_channels", t("Channels"), null) { vm.lastOptionTag = "option_channels"; openPanel(categories = false) },
+            if (settings.guideScreen) OptionItem("option_guide", t("TV guide"), null) { vm.close(); nav.push(Screen.Guide) } else null,
+            OptionItem("option_playpause", if (playback.isPaused) t("Play") else t("Pause"), if (playback.isPaused) t("Paused") else if (catchup != null) t("Catch-up") else t("Live")) {
+                vm.lastOptionTag = "option_playpause"
+                vm.togglePause()
+            },
+            if (playback.isPaused || catchup != null) OptionItem("option_live", t("Back to live"), null) {
+                vm.lastOptionTag = "option_playpause"
+                // From an archived programme: the channel live again; after a pause: the live edge.
+                if (catchup != null) ch?.let { graph.player.tune(it, playlist?.userAgent) } else engine.goLive()
+            } else null,
+            OptionItem("option_audio", t("Audio"), playback.audioLabel ?: t("Default")) { pick("option_audio", PickerKind.AUDIO) },
+            graph.player.previous.value?.let { prev ->
+                OptionItem("option_previous", t("Previous channel"), prev.name) { vm.lastOptionTag = "option_previous"; vm.close(); vm.previousChannel() }
+            },
+            OptionItem("option_subtitles", t("Subtitles"), subtitle) { pick("option_subtitles", PickerKind.SUBTITLES) },
+            OptionItem("option_audio_sync", t("Audio sync"), audioSyncLabel(settings.audioOffsetMs)) { pick("option_audio_sync", PickerKind.AUDIO_SYNC) },
+            OptionItem("option_pip", t("Picture-in-picture"), null) {
+                vm.lastOptionTag = "option_pip"
+                vm.close()
+                if ((context as? app.tiviate.MainActivity)?.enterPip() != true) vm.showToast(t("This TV doesn't support picture-in-picture"))
+            },
+            OptionItem("option_display", t("Display"), settings.displayModeFor(ch?.let { "${it.playlistId}:${it.stableKey}" }).label) { pick("option_display", PickerKind.DISPLAY) },
+            OptionItem("option_zoom", t("Zoom"), "${settings.zoomPercent}%") { pick("option_zoom", PickerKind.ZOOM) },
+            OptionItem(
+                "option_quality", t("Quality"),
+                if (playback.videoHeight > 0) "${playback.videoWidth} × ${playback.videoHeight}" else t("Automatic"),
+            ) { pick("option_quality", PickerKind.QUALITY) },
+            OptionItem("option_stats", t("Stats"), if (showStats) t("On") else t("Off")) { vm.lastOptionTag = "option_stats"; vm.toggleStats() },
+            OptionItem("option_sleep", t("Sleep timer"), sleepMinutes?.let { tf("%d min left", it) } ?: t("Off")) { pick("option_sleep", PickerKind.SLEEP) },
+            OptionItem("option_multiview", t("Multi-view"), null) { vm.lastOptionTag = "option_multiview"; vm.close(); nav.push(Screen.MultiView) },
+            ch?.takeIf { settings.recordingAllowed }?.let { c ->
+                OptionItem("option_record", if (recordingNow != null) t("Stop recording") else t("Record"), if (recordingNow != null) "REC" else null) {
+                    vm.lastOptionTag = "option_record"
+                    val running = recordingNow
+                    if (running != null) {
+                        graph.appScope.launch { app.tiviate.data.record.Recordings.stop(context, running.id) }
+                        vm.showToast(t("Recording stopped"))
+                    } else {
+                        // The programme on air (to its end), or an hour when the guide doesn't say.
+                        val now = System.currentTimeMillis()
+                        val programme = c.epgRef?.let(vm.nowNext::get)?.now
+                        val until = programme?.stopMs?.takeIf { it > now + 5 * 60_000 }?.plus(app.tiviate.data.record.Recordings.LATE_MS) ?: (now + 60 * 60_000)
+                        graph.appScope.launch { app.tiviate.data.record.Recordings.schedule(context, served ?: c, programme?.title ?: c.name, now, until) }
+                        vm.showToast(tf("Recording until %s", android.text.format.DateFormat.getTimeFormat(context).format(java.util.Date(until))))
+                    }
+                }
+            },
+            ch?.let {
+                OptionItem("option_favorite", t("Favorite"), if (it.stableKey in favorites) t("Added") else t("Not added")) {
+                    vm.lastOptionTag = "option_favorite"
+                    vm.toggleFavorite(it)
+                }
+            },
+            ch?.let {
+                OptionItem("option_external", t("Other player"), null) {
+                    if (!ExternalPlayer.open(context, (served ?: it).streamUrl, it.name)) vm.showToast(t("No other video player is installed"))
+                }
+            },
+            ch?.let { OptionItem("option_channel", t("Channel options"), null) { vm.lastOptionTag = "option_channel"; vm.close(); sheet = SheetTarget(it.playlistId, it, category, vm.nowNext[it.epgRef]?.now?.title) } },
+            OptionItem("option_search", t("Search"), null) { vm.close(); nav.push(Screen.Search) },
+            OptionItem("option_settings", t("Settings"), null) { vm.close(); nav.push(Screen.Settings) },
+        )
+    }
+
     fun handleKey(native: AndroidKeyEvent): Boolean {
         val down = native.action == AndroidKeyEvent.ACTION_DOWN
+        // Settings → Remote buttons: a button given its own action does that instead; the others work as always.
+        settings.buttonActions[native.keyCode]?.let { action ->
+            if (down && native.repeatCount == 0) when (action) {
+                RemoteButtons.NOTHING -> Unit
+                RemoteButtons.OPTIONS -> vm.open(Overlay.Options)
+                RemoteButtons.INFO -> vm.showInfo()
+                RemoteButtons.GROUPS -> openPanel(categories = true)
+                "option_guide" -> openGuide() // the channel list when the guide is turned off
+                else -> optionItems(subtitle = "").firstOrNull { it.tag == action }?.onClick?.invoke()
+            }
+            return true
+        }
         // The error card's buttons sit in a row: Left/Right move between them (Up/Down still zap).
         if (playback.issue != null && (native.keyCode == AndroidKeyEvent.KEYCODE_DPAD_LEFT || native.keyCode == AndroidKeyEvent.KEYCODE_DPAD_RIGHT)) return false
         when (native.keyCode) {
@@ -409,7 +491,6 @@ fun PlayerScreen() {
                 )
             }
             Overlay.Options -> {
-                fun pick(tag: String, kind: PickerKind) { vm.lastOptionTag = tag; vm.open(Overlay.Picker(kind)) }
                 val ch = current
                 val subtitle = remember(playback.channelKey, overlay) { engine.textTracks().firstOrNull { it.selected }?.label ?: t("Off") }
                 OptionsPanel(
@@ -423,70 +504,7 @@ fun PlayerScreen() {
                     onLeave = { vm.optionsScroll = it },
                     onUse = { vm.lastOptionTag = it },
                     top = { SeekBar(engine, onUse = { lastInputAt = SystemClock.uptimeMillis() }) },
-                    options = listOfNotNull(
-                        OptionItem("option_channels", t("Channels"), null) { vm.lastOptionTag = "option_channels"; openPanel(categories = false) },
-                        if (settings.guideScreen) OptionItem("option_guide", t("TV guide"), null) { vm.close(); nav.push(Screen.Guide) } else null,
-                        OptionItem("option_playpause", if (playback.isPaused) t("Play") else t("Pause"), if (playback.isPaused) t("Paused") else if (catchup != null) t("Catch-up") else t("Live")) {
-                            vm.lastOptionTag = "option_playpause"
-                            vm.togglePause()
-                        },
-                        if (playback.isPaused || catchup != null) OptionItem("option_live", t("Back to live"), null) {
-                            vm.lastOptionTag = "option_playpause"
-                            // From an archived programme: the channel live again; after a pause: the live edge.
-                            if (catchup != null) ch?.let { graph.player.tune(it, playlist?.userAgent) } else engine.goLive()
-                        } else null,
-                        OptionItem("option_audio", t("Audio"), playback.audioLabel ?: t("Default")) { pick("option_audio", PickerKind.AUDIO) },
-                        graph.player.previous.value?.let { prev ->
-                            OptionItem("option_previous", t("Previous channel"), prev.name) { vm.lastOptionTag = "option_previous"; vm.close(); vm.previousChannel() }
-                        },
-                        OptionItem("option_subtitles", t("Subtitles"), subtitle) { pick("option_subtitles", PickerKind.SUBTITLES) },
-                        OptionItem("option_audio_sync", t("Audio sync"), audioSyncLabel(settings.audioOffsetMs)) { pick("option_audio_sync", PickerKind.AUDIO_SYNC) },
-                        OptionItem("option_pip", t("Picture-in-picture"), null) {
-                            vm.lastOptionTag = "option_pip"
-                            vm.close()
-                            if ((context as? app.tiviate.MainActivity)?.enterPip() != true) vm.showToast(t("This TV doesn't support picture-in-picture"))
-                        },
-                        OptionItem("option_display", t("Display"), settings.displayModeFor(ch?.let { "${it.playlistId}:${it.stableKey}" }).label) { pick("option_display", PickerKind.DISPLAY) },
-                        OptionItem("option_zoom", t("Zoom"), "${settings.zoomPercent}%") { pick("option_zoom", PickerKind.ZOOM) },
-                        OptionItem(
-                            "option_quality", t("Quality"),
-                            if (playback.videoHeight > 0) "${playback.videoWidth} × ${playback.videoHeight}" else t("Automatic"),
-                        ) { pick("option_quality", PickerKind.QUALITY) },
-                        OptionItem("option_stats", t("Stats"), if (showStats) t("On") else t("Off")) { vm.lastOptionTag = "option_stats"; vm.toggleStats() },
-                        OptionItem("option_sleep", t("Sleep timer"), sleepMinutes?.let { tf("%d min left", it) } ?: t("Off")) { pick("option_sleep", PickerKind.SLEEP) },
-                        OptionItem("option_multiview", t("Multi-view"), null) { vm.lastOptionTag = "option_multiview"; vm.close(); nav.push(Screen.MultiView) },
-                        ch?.let { c ->
-                            OptionItem("option_record", if (recordingNow != null) t("Stop recording") else t("Record"), if (recordingNow != null) "REC" else null) {
-                                vm.lastOptionTag = "option_record"
-                                val running = recordingNow
-                                if (running != null) {
-                                    graph.appScope.launch { app.tiviate.data.record.Recordings.stop(context, running.id) }
-                                    vm.showToast(t("Recording stopped"))
-                                } else {
-                                    // The programme on air (to its end), or an hour when the guide doesn't say.
-                                    val now = System.currentTimeMillis()
-                                    val programme = c.epgRef?.let(vm.nowNext::get)?.now
-                                    val until = programme?.stopMs?.takeIf { it > now + 5 * 60_000 }?.plus(app.tiviate.data.record.Recordings.LATE_MS) ?: (now + 60 * 60_000)
-                                    graph.appScope.launch { app.tiviate.data.record.Recordings.schedule(context, served ?: c, programme?.title ?: c.name, now, until) }
-                                    vm.showToast(tf("Recording until %s", android.text.format.DateFormat.getTimeFormat(context).format(java.util.Date(until))))
-                                }
-                            }
-                        },
-                        ch?.let {
-                            OptionItem("option_favorite", t("Favorite"), if (it.stableKey in favorites) t("Added") else t("Not added")) {
-                                vm.lastOptionTag = "option_favorite"
-                                vm.toggleFavorite(it)
-                            }
-                        },
-                        ch?.let {
-                            OptionItem("option_external", t("Other player"), null) {
-                                if (!ExternalPlayer.open(context, (served ?: it).streamUrl, it.name)) vm.showToast(t("No other video player is installed"))
-                            }
-                        },
-                        ch?.let { OptionItem("option_channel", t("Channel options"), null) { vm.lastOptionTag = "option_channel"; vm.close(); sheet = SheetTarget(it.playlistId, it, category, vm.nowNext[it.epgRef]?.now?.title) } },
-                        OptionItem("option_search", t("Search"), null) { vm.close(); nav.push(Screen.Search) },
-                        OptionItem("option_settings", t("Settings"), null) { vm.close(); nav.push(Screen.Settings) },
-                    ).filter { it.tag !in settings.hiddenOptionCards }
+                    options = optionItems(subtitle).filter { it.tag !in settings.hiddenOptionCards }
                         .sortedBy { optionOrder(settings.optionCards, it.tag) },
                 )
             }

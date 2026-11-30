@@ -220,7 +220,7 @@ internal fun ProgrammeDetails(ch: ChannelEntity, block: FocusBlock, now: Long, o
             haptics.performHapticFeedback(HapticFeedbackType.Confirm)
             scope.launch { app.tiviate.data.Reminders.toggle(context, graph.settings, ch, p.title, p.startMs) }
         },
-        onRecord = { p ->
+        onRecord = if (!settings.recordingAllowed) null else { p ->
             haptics.performHapticFeedback(HapticFeedbackType.Confirm)
             onClose()
             scope.launch {
@@ -234,7 +234,8 @@ internal fun ProgrammeDetails(ch: ChannelEntity, block: FocusBlock, now: Long, o
 private fun ProgrammeSheet(
     channel: ChannelEntity, block: FocusBlock, now: Long, onWatch: () -> Unit, onClose: () -> Unit,
     reminded: Boolean? = null, onRemind: (app.tiviate.data.db.ProgrammeEntity) -> Unit = {},
-    onRecord: (app.tiviate.data.db.ProgrammeEntity) -> Unit = {},
+    /** Null when recording is turned off (Settings → Recording): no Record button. */
+    onRecord: ((app.tiviate.data.db.ProgrammeEntity) -> Unit)? = null,
 ) {
     app.tiviate.ui.components.BottomSheet(onClose, "phone_programme_scrim") {
         Column(Modifier.fillMaxWidth().padding(horizontal = 4.dp).testTag("phone_programme_sheet"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -249,7 +250,7 @@ private fun ProgrammeSheet(
                 if (p != null && p.startMs > System.currentTimeMillis() && reminded != null) {
                     ActionButton(if (reminded) t("Cancel reminder") else t("Remind me"), { onRemind(p) }, tag = "phone_remind")
                 }
-                if (p != null && p.stopMs > System.currentTimeMillis()) ActionButton(t("Record"), { onRecord(p) }, tag = "phone_record")
+                if (p != null && onRecord != null && p.stopMs > System.currentTimeMillis()) ActionButton(t("Record"), { onRecord(p) }, tag = "phone_record")
                 ActionButton(t("Close"), onClose)
             }
         }

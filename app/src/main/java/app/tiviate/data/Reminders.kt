@@ -29,7 +29,7 @@ data class Reminder(val startMs: Long, val playlistId: Long, val stableKey: Stri
 }
 
 object Reminders {
-    /** How long before the start the reminder comes. */
+    /** How long before the start the reminder comes by default (Settings → TV guide changes it). */
     const val AHEAD_MS = 60_000L
     private const val SEP = '\u001F' // never in titles or keys
     private const val CHANNEL_ID = "reminders"
@@ -52,7 +52,9 @@ object Reminders {
     suspend fun toggle(context: Context, store: SettingsStore, channel: ChannelEntity, title: String, startMs: Long): Boolean {
         val r = Reminder(startMs, channel.playlistId, channel.stableKey, title, channel.name)
         var set = false
+        var aheadMs = AHEAD_MS
         store.update { s ->
+            aheadMs = s.reminderLeadMinutes.coerceAtLeast(1) * 60_000L
             val existing = s.reminders.firstOrNull { decode(it)?.key == r.key }
             set = existing == null
             // Ones whose programme already started are dropped on the way.
@@ -61,7 +63,7 @@ object Reminders {
         }
         val work = WorkManager.getInstance(context)
         if (set) {
-            val delay = (startMs - AHEAD_MS - System.currentTimeMillis()).coerceAtLeast(0)
+            val delay = (startMs - aheadMs - System.currentTimeMillis()).coerceAtLeast(0)
             work.enqueueUniqueWork(
                 r.key, ExistingWorkPolicy.REPLACE,
                 OneTimeWorkRequestBuilder<ReminderWorker>().setInitialDelay(delay, TimeUnit.MILLISECONDS)

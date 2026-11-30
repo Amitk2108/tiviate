@@ -343,3 +343,61 @@ fun OptionCardsScreen() {
         }
     }
 }
+
+/** Settings → Remote buttons: the remote's extra buttons, each given its own action in fullscreen (TiviMate-style). */
+@Composable
+fun RemoteButtonsScreen() {
+    val graph = LocalGraph.current
+    val scope = rememberCoroutineScope()
+    val settings by graph.settings.settings.collectAsState(initial = app.tiviate.data.AppSettings())
+    val keys = app.tiviate.ui.player.RemoteButtons.KEYS
+    val rows = remember { keys.associate { it.first to FocusRequester() } }
+    var picking by remember { mutableStateOf<Int?>(null) }
+    LaunchedEffect(Unit) { focusSoon(rows.getValue(keys.first().first)) }
+    fun choose(code: Int, action: String?) {
+        scope.launch { graph.settings.update { it.copy(buttonActions = if (action == null) it.buttonActions - code else it.buttonActions + (code to action)) } }
+        picking = null
+        scope.launch { focusSoon(rows.getValue(code)) }
+    }
+    BackHandler(enabled = picking != null) { picking?.let { scope.launch { focusSoon(rows.getValue(it)) } }; picking = null }
+    Box(Modifier.fillMaxSize()) {
+        ManagerFrame(
+            t("Remote buttons"),
+            t("Give the remote's extra buttons your own action in fullscreen. OK, the arrows, Back, CH± and the numbers keep theirs."),
+            "remote_buttons",
+            actions = {
+                ActionButton(t("Restore defaults"), { scope.launch { graph.settings.update { it.copy(buttonActions = emptyMap()) } } }, tag = "buttons_reset")
+            },
+        ) {
+            LazyColumn(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                itemsIndexed(keys, key = { _, k -> k.first }) { _, (code, label) ->
+                    val action = settings.buttonActions[code]
+                    FocusSurface(
+                        onClick = { picking = code },
+                        modifier = Modifier.focusRequester(rows.getValue(code)).fillMaxWidth().testTag("button_row_$code"),
+                        container = Color.Transparent,
+                        scale = 1.01f,
+                    ) {
+                        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Text(t(label), modifier = Modifier.weight(1f), style = TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize))
+                            Text(
+                                t(app.tiviate.ui.player.RemoteButtons.label(action)),
+                                style = TextStyle(color = if (action == null) Tokens.TextSecondary else Tokens.Cyan, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold),
+                            )
+                        }
+                    }
+                }
+            }
+        }
+        picking?.let { code ->
+            val current = settings.buttonActions[code]
+            app.tiviate.ui.player.ChoiceDialog(
+                title = t(keys.first { it.first == code }.second),
+                choices = listOf(app.tiviate.ui.player.Choice(t("Default"), current == null) { choose(code, null) }) +
+                    app.tiviate.ui.player.RemoteButtons.ACTIONS.map { (a, l) -> app.tiviate.ui.player.Choice(t(l), current == a) { choose(code, a) } },
+                tag = "button_actions",
+                onDismiss = { picking = null },
+            )
+        }
+    }
+}
