@@ -2,12 +2,37 @@
 
 All notable changes to Tiviate. Versions follow `versionName` in `app/build.gradle.kts`.
 
-## Unreleased
+## 0.7.0 — 2026-11-30
 
 ### Added
 - **Keep playing in the background** (phones and tablets; Settings → Playback, off by default): leaving Tiviate or
   turning the screen off keeps the sound playing, with play/pause and stop in a media notification. Opening
   Tiviate brings the picture back. Not on TVs.
+- **Remote buttons** (Settings → Remote buttons): give the remote's extra keys (colour keys, Menu, Info, Guide, Record,
+  Bookmark, Subtitles, Audio and more) your own action in fullscreen; Restore defaults puts them back.
+- **Loading spinner on/off** and **Allow recording on/off** (removes Record from the player options and the guide).
+- **Reminders**: choose how early they come (1–15 min), a countdown in the reminder, and Settings lists your reminders
+  (OK cancels one).
+- **Search**: recent searches under the empty field, Favorites first (setting), Movies & Series results, programmes
+  you watched lately (OK replays one from catch-up when the channel has it), and a voice-search button where the device
+  has a speech recognizer.
+- **Channels and groups**: Remove from Recent, watch time in the channel menu, Reset order (channels and groups),
+  Invert in the visibility and group managers, remove several favourites one after another, Show Favorites only.
+- **Playlists**: turn a playlist off (kept, but not updated, switched to or used as a backup), move playlists up and
+  down, and update a playlist when switching to it (setting).
+- **TV guide**: order of added guide links (the higher one wins), Clear guide data, Channels without a guide (OK picks
+  one by hand), and Programme descriptions off to save space on big guides.
+- **Logos**: prefer the guide's channel logos (setting), and a logos folder whose pictures, named like a channel,
+  replace its logo.
+- **Parental control**: Stay unlocked for 10–120 minutes, and a one-minute pause after 5 wrong PINs.
+- **Playback**: prefer the software audio decoder, an audio passthrough switch (on as before; turn it off if a soundbar
+  gives no sound), and a UDP proxy (udpxy) for udp:// and rtp:// channels.
+- **Send logs** (Settings → About) for bug reports: links are cut down to their server name and logins are taken out.
+- Opening a Tiviate backup from a file manager offers to restore it (the PIN first when Settings are locked).
+- Clear picture cache (Settings → Appearance).
+
+### Changed
+- The loading screen's channel count is translated.
 
 ## 0.6.3 — 2026-11-30
 

@@ -170,8 +170,11 @@ Every feature is free. There is no premium version, no account, no activation an
 - **Recording**: the channel you watch, or programmes from the TV guide, to the device or a **USB drive**
 - **Multi-view**: up to **four channels** at once; the selected one has the sound; never more streams than your
   account allows
-- **Parental control**: a PIN for chosen channels, groups and Settings
-- **Reminders** for programmes still to come; **search** finds later programmes and the archive
+- **Parental control**: a PIN for chosen channels, groups and Settings; stay unlocked for a while, and a pause after
+  five wrong PINs
+- **Reminders** for programmes still to come (1–15 minutes early, with a countdown; Settings lists them); **search**
+  finds later programmes, the archive, films and series, keeps your recent searches and the programmes you watched
+  (replay them from catch-up), with a **voice search** button where the device can listen
 - **TV guide time offset** for guides in the wrong time zone
 - **DRM channels**: Widevine, ClearKey and PlayReady from `#KODIPROP` lines (the provider's licence server or keys
   from your playlist), and **DASH (.mpd)** streams
@@ -190,10 +193,12 @@ Every feature is free. There is no premium version, no account, no activation an
 ### 📺 Playback
 - Media3 (ExoPlayer) engine with **hardware decoding** and automatic software fallback
 - **AC3 / E-AC3 / DTS** sound on TVs that can't decode it, through the bundled FFmpeg audio decoder
+- **Keep playing in the background** on phones and tablets (off by default), with play/pause and stop in the notification
 - **Fast channel start**; the last picture stays on screen while the next channel loads (or a black screen, if you prefer)
 - **One video surface for the whole app** — no black flash between fullscreen and the guide; the picture glides between the two
 - **Auto-reconnect** with backoff, a frozen-stream watchdog and clear error messages (channel down at the provider, account busy elsewhere, access denied, no connection, unsupported format) with *Try again / Next channel / Other player*
-- **Buffer size** (small → very large), software video decoder, tunnelled playback, refresh-rate matching
+- **Buffer size** (small → very large), software video and audio decoders, tunnelled playback, refresh-rate matching,
+  an **audio passthrough** switch and a **UDP proxy** (udpxy) for multicast channels
 - **Pause live TV**, then *Back to live*
 - **Audio tracks**, "use this language for all channels", **surround** preference
 - **Subtitles**: per channel or for all channels, follow the TV's caption style; **English channels get subtitles by default**, Hindi and other channels don't (switchable)
@@ -216,7 +221,8 @@ Every feature is free. There is no premium version, no account, no activation an
 
 ### 🗂️ Organising
 - **Long-press OK** on any channel: hide, rename / restore name, add to favorites, add to your groups, **assign the guide by hand**, see the programme description
-- **Manage visibility**, **reorder** channels and groups, hide or rename groups
+- **Manage visibility** (with *Invert*), **reorder** channels and groups (and *Reset order*), hide or rename groups;
+  **Show Favorites only**; remove several favourites one after another; remove a channel from Recent
 - **Names editor**: strip prefixes and suffixes like `UK:` or `| FHD` from channel names
 - **Sort**: playlist order, name, number, newest, most watched or your own order
 - **Option cards**: choose which player options show and in what order
@@ -224,11 +230,13 @@ Every feature is free. There is no premium version, no account, no activation an
 ### 📥 Playlists and guide
 - **M3U / M3U8 links**, **Xtream Codes** (account status, expiry with days left, connections), **Stalker portals**
   (the portal address and the MAC your provider registered), **local `.m3u` files** with a built-in file browser
-- Several playlists; switch between them in Settings → Playlists (*Use this playlist*) or from the groups column
+- Several playlists; switch between them in Settings → Playlists (*Use this playlist*) or from the groups column;
+  turn a playlist off, put them in your order, and update one when you switch to it
 - **Update playlists** when Tiviate starts, every day, week or month; the guide every 6/12/24 hours
-- **XMLTV guides**: found automatically from the playlist, plus your own links (plain, `.gz`, `.xz`); rename and remove sources
+- **XMLTV guides**: found automatically from the playlist, plus your own links (plain, `.gz`, `.xz`); rename, remove
+  and order sources, **clear guide data**, list the **channels without a guide**, leave out descriptions on big guides
 - Channel matching by `tvg-id`, then by name
-- **Logos**: playlist logo → guide icon → letter tile; saved on the device, remembered links, pre-loaded, crisp on 4K screens
+- **Logos**: playlist logo → guide icon → letter tile (or the guide's first), pictures from your own **logos folder**; saved on the device, remembered links, pre-loaded, crisp on 4K screens
 - Per-playlist and default **User-Agent**
 
 ### 🎨 Look and feel
@@ -241,13 +249,15 @@ Every feature is free. There is no premium version, no account, no activation an
 
 ### ⚙️ System
 - Start Tiviate when the TV turns on, open the last channel fullscreen on start, confirm exit
+- **Remote buttons**: give the colour keys and other extra buttons your own action in fullscreen
 - **Hold Back** on any screen to return to the player
 - **Updates inside the app**: Tiviate checks this project's GitHub Releases once a day (or when you choose
   *Check for updates*), shows what's new, downloads the APK and opens the installer; *Later* skips that
   version, and the check can be turned off
 - **Backup and restore**: playlists (with their logins), favorites, recent channels, your own groups, hidden /
   renamed / reordered channels, guide links and all settings in one file in `Download/Tiviate`; restore from
-  the list or pick any backup file, for example after reinstalling
+  the list, pick any backup file, or open one from a file manager, for example after reinstalling
+- **Send logs** for a bug report (links cut down to their server, logins taken out)
 - **Automatic stream fallback**: when a channel fails as `.ts`, Tiviate tries the `.m3u8` link (or the other
   way round) and remembers the one that worked
 - **Quick start-up**: a baseline profile ships with the app, so it opens fast from the first launch
