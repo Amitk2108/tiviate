@@ -699,5 +699,9 @@
 "Remember watched programmes": "Pamti gledane emisije",
 "Search shows the programmes you watched lately; OK plays one again from catch-up when the channel has it.": "Pretraživanje prikazuje nedavno gledane emisije; OK ponovno pušta jednu iz arhive kad je kanal ima.",
 "Stop using the folder": "Prestani koristiti mapu",
-"This device can't pick a folder.": "Ovaj uređaj ne može odabrati mapu."
+"This device can't pick a folder.": "Ovaj uređaj ne može odabrati mapu.",
+"Ask every time": "Pitaj svaki put",
+"Keep the channel playing in Settings": "Kanal se nastavlja u Postavkama",
+"The same PIN can lock Settings too, so nobody changes them without it (Lock Settings too, once a PIN is set).": "Isti PIN može zaključati i postavke, da ih nitko ne mijenja bez njega (Zaključaj i postavke, kad je PIN postavljen).",
+"To lock Settings with a PIN: Parental control → Lock Settings too.": "Za zaključavanje postavki PIN-om: Roditeljski nadzor → Zaključaj i postavke."
 }

@@ -699,5 +699,9 @@
 "Remember watched programmes": "Muista katsotut ohjelmat",
 "Search shows the programmes you watched lately; OK plays one again from catch-up when the channel has it.": "Haku näyttää äskettäin katsomasi ohjelmat; OK toistaa yhden uudelleen tallenteesta, jos kanavalla on se.",
 "Stop using the folder": "Lopeta kansion käyttö",
-"This device can't pick a folder.": "Tällä laitteella ei voi valita kansiota."
+"This device can't pick a folder.": "Tällä laitteella ei voi valita kansiota.",
+"Ask every time": "Kysy joka kerta",
+"Keep the channel playing in Settings": "Kanava jatkuu asetuksissa",
+"The same PIN can lock Settings too, so nobody changes them without it (Lock Settings too, once a PIN is set).": "Sama PIN voi lukita myös asetukset, jottei kukaan muuta niitä ilman sitä (Lukitse myös asetukset, kun PIN on asetettu).",
+"To lock Settings with a PIN: Parental control → Lock Settings too.": "Asetusten lukitus PIN-koodilla: Lapsilukko → Lukitse myös asetukset."
 }

@@ -698,5 +698,9 @@
 "Remember watched programmes": "Atcerēties skatītos raidījumus",
 "Search shows the programmes you watched lately; OK plays one again from catch-up when the channel has it.": "Meklēšana rāda nesen skatītos raidījumus; OK atskaņo vienu no arhīva, ja kanālam tāds ir.",
 "Stop using the folder": "Pārtraukt mapes izmantošanu",
-"This device can't pick a folder.": "Šī ierīce nevar izvēlēties mapi."
+"This device can't pick a folder.": "Šī ierīce nevar izvēlēties mapi.",
+"Ask every time": "Jautāt katru reizi",
+"Keep the channel playing in Settings": "Kanāls turpina skanēt iestatījumos",
+"The same PIN can lock Settings too, so nobody changes them without it (Lock Settings too, once a PIN is set).": "Tas pats PIN var bloķēt arī iestatījumus, lai neviens tos nemainītu bez tā (Bloķēt arī iestatījumus, kad PIN ir iestatīts).",
+"To lock Settings with a PIN: Parental control → Lock Settings too.": "Lai bloķētu iestatījumus ar PIN: Vecāku kontrole → Bloķēt arī iestatījumus."
 }

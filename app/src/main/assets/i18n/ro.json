@@ -694,5 +694,9 @@
 "Remember watched programmes": "Rețineți emisiunile vizionate",
 "Search shows the programmes you watched lately; OK plays one again from catch-up when the channel has it.": "Căutarea arată emisiunile văzute recent; OK redă una din nou din arhivă când canalul o are.",
 "Stop using the folder": "Nu mai folosiți dosarul",
-"This device can't pick a folder.": "Acest dispozitiv nu poate alege un dosar."
+"This device can't pick a folder.": "Acest dispozitiv nu poate alege un dosar.",
+"Ask every time": "Cere de fiecare dată",
+"Keep the channel playing in Settings": "Canalul continuă în Setări",
+"The same PIN can lock Settings too, so nobody changes them without it (Lock Settings too, once a PIN is set).": "Același PIN poate bloca și Setările, ca nimeni să nu le schimbe fără el (Blochează și Setările, după ce setați un PIN).",
+"To lock Settings with a PIN: Parental control → Lock Settings too.": "Pentru a bloca Setările cu PIN: Control parental → Blochează și Setările."
 }

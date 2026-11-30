@@ -700,5 +700,9 @@
 "Remember watched programmes": "Запам'ятовувати переглянуті передачі",
 "Search shows the programmes you watched lately; OK plays one again from catch-up when the channel has it.": "Пошук показує нещодавно переглянуті передачі; OK знову вмикає одну з архіву, якщо він є в каналу.",
 "Stop using the folder": "Більше не використовувати папку",
-"This device can't pick a folder.": "Цей пристрій не може вибрати папку."
+"This device can't pick a folder.": "Цей пристрій не може вибрати папку.",
+"Ask every time": "Питати щоразу",
+"Keep the channel playing in Settings": "Канал грає й у налаштуваннях",
+"The same PIN can lock Settings too, so nobody changes them without it (Lock Settings too, once a PIN is set).": "Той самий PIN може блокувати й налаштування, щоб ніхто не змінював їх без нього (Блокувати й налаштування, після встановлення PIN).",
+"To lock Settings with a PIN: Parental control → Lock Settings too.": "Щоб заблокувати налаштування PIN-кодом: Батьківський контроль → Блокувати й налаштування."
 }

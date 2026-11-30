@@ -700,5 +700,9 @@
 "Remember watched programmes": "זכירת תוכניות שנצפו",
 "Search shows the programmes you watched lately; OK plays one again from catch-up when the channel has it.": "החיפוש מציג תוכניות שצפית בהן לאחרונה; OK מנגן אחת שוב מהצפייה החוזרת כשלערוץ יש אותה.",
 "Stop using the folder": "הפסקת השימוש בתיקייה",
-"This device can't pick a folder.": "המכשיר הזה לא יכול לבחור תיקייה."
+"This device can't pick a folder.": "המכשיר הזה לא יכול לבחור תיקייה.",
+"Ask every time": "לשאול בכל פעם",
+"Keep the channel playing in Settings": "הערוץ ממשיך לפעול בהגדרות",
+"The same PIN can lock Settings too, so nobody changes them without it (Lock Settings too, once a PIN is set).": "אותו קוד יכול לנעול גם את ההגדרות, כך שאף אחד לא ישנה אותן בלעדיו (נעילה גם של ההגדרות, אחרי שהוגדר קוד).",
+"To lock Settings with a PIN: Parental control → Lock Settings too.": "לנעילת ההגדרות בקוד: בקרת הורים → נעילה גם של ההגדרות."
 }

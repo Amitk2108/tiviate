@@ -699,5 +699,9 @@
 "Remember watched programmes": "Pamatovat si sledované pořady",
 "Search shows the programmes you watched lately; OK plays one again from catch-up when the channel has it.": "Hledání ukazuje nedávno sledované pořady; OK jeden pustí znovu ze záznamu, pokud ho kanál má.",
 "Stop using the folder": "Přestat používat složku",
-"This device can't pick a folder.": "Toto zařízení nemůže vybrat složku."
+"This device can't pick a folder.": "Toto zařízení nemůže vybrat složku.",
+"Ask every time": "Ptát se pokaždé",
+"Keep the channel playing in Settings": "Kanál hraje i v Nastavení",
+"The same PIN can lock Settings too, so nobody changes them without it (Lock Settings too, once a PIN is set).": "Stejný PIN může zamknout i nastavení, aby je nikdo bez něj neměnil (Zamknout i nastavení, jakmile nastavíte PIN).",
+"To lock Settings with a PIN: Parental control → Lock Settings too.": "Zamknutí nastavení PINem: Rodičovská kontrola → Zamknout i nastavení."
 }

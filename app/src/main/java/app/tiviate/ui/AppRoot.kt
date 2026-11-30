@@ -33,6 +33,7 @@ import app.tiviate.ui.welcome.AddPlaylistScreen
 import app.tiviate.ui.welcome.SyncingScreen
 import app.tiviate.ui.welcome.WelcomeScreen
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 
 @Composable
 fun AppRoot() {
@@ -125,9 +126,11 @@ fun AppRoot() {
             app.tiviate.ui.player.VideoHost(graph.player.engine)
             val playing by graph.player.engine.state.collectAsState()
             app.tiviate.ui.player.KeepScreenOn((playing.channelKey != null && !playing.isPaused) || nav.current == Screen.MultiView)
+            // "Keep the channel playing in Settings": Settings then draws its own background around a small picture.
+            val playInSettings by remember { graph.settings.screenSettings.map { it.playInSettings } }.collectAsState(false)
             // Only the player, the guide, search and sports let the video show through; every other screen is opaque.
             val opaque = nav.current != Screen.Player && nav.current != Screen.Guide && nav.current != Screen.Search && nav.current != Screen.Sports &&
-                nav.current !is Screen.VodPlayer
+                nav.current !is Screen.VodPlayer && !(nav.current == Screen.Settings && playInSettings)
             // Live TV stops on screens without the video (Settings, Movies & Series…) and plays again on the way back.
             // Films and multi-view play video of their own.
             LaunchedEffect(nav.current) {
@@ -142,6 +145,10 @@ fun AppRoot() {
             val appSettings by graph.settings.settings.collectAsState(initial = app.tiviate.data.AppSettings())
             val pinRequest by graph.player.pinRequest.collectAsState()
             val unlocked by graph.player.unlocked.collectAsState()
+            // "Stay unlocked: Ask every time": back on the live screens, the PIN is needed again (Settings' own screens keep it).
+            LaunchedEffect(nav.current) {
+                if (appSettings.unlockMinutes == app.tiviate.data.UNLOCK_EVERY_TIME && (nav.current == Screen.Player || nav.current == Screen.Guide)) graph.player.unlocked.value = false
+            }
             // "Stay unlocked" for N minutes: locked again when the time is up.
             LaunchedEffect(unlocked) {
                 val until = graph.player.unlockedUntil

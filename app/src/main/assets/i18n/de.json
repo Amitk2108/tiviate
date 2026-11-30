@@ -696,5 +696,9 @@
 "Remember watched programmes": "Gesehene Sendungen merken",
 "Search shows the programmes you watched lately; OK plays one again from catch-up when the channel has it.": "Die Suche zeigt kürzlich gesehene Sendungen; OK spielt eine aus der Mediathek erneut ab, wenn der Sender das kann.",
 "Stop using the folder": "Ordner nicht mehr nutzen",
-"This device can't pick a folder.": "Dieses Gerät kann keinen Ordner auswählen."
+"This device can't pick a folder.": "Dieses Gerät kann keinen Ordner auswählen.",
+"Ask every time": "Jedes Mal fragen",
+"Keep the channel playing in Settings": "Sender läuft in den Einstellungen weiter",
+"The same PIN can lock Settings too, so nobody changes them without it (Lock Settings too, once a PIN is set).": "Dieselbe PIN kann auch die Einstellungen sperren, damit niemand sie ohne PIN ändert (Auch Einstellungen sperren, sobald eine PIN gesetzt ist).",
+"To lock Settings with a PIN: Parental control → Lock Settings too.": "Einstellungen mit PIN sperren: Kindersicherung → Auch Einstellungen sperren."
 }

@@ -700,5 +700,9 @@
 "Remember watched programmes": "Απομνημόνευση εκπομπών που είδατε",
 "Search shows the programmes you watched lately; OK plays one again from catch-up when the channel has it.": "Η αναζήτηση δείχνει τις εκπομπές που είδατε πρόσφατα· το OK παίζει ξανά μία από την επανάληψη όταν το κανάλι την έχει.",
 "Stop using the folder": "Διακοπή χρήσης του φακέλου",
-"This device can't pick a folder.": "Αυτή η συσκευή δεν μπορεί να επιλέξει φάκελο."
+"This device can't pick a folder.": "Αυτή η συσκευή δεν μπορεί να επιλέξει φάκελο.",
+"Ask every time": "Ερώτηση κάθε φορά",
+"Keep the channel playing in Settings": "Το κανάλι συνεχίζει στις Ρυθμίσεις",
+"The same PIN can lock Settings too, so nobody changes them without it (Lock Settings too, once a PIN is set).": "Το ίδιο PIN μπορεί να κλειδώσει και τις Ρυθμίσεις, ώστε να μην τις αλλάζει κανείς χωρίς αυτό (Κλείδωμα και των Ρυθμίσεων, αφού οριστεί PIN).",
+"To lock Settings with a PIN: Parental control → Lock Settings too.": "Για κλείδωμα των Ρυθμίσεων με PIN: Γονικός έλεγχος → Κλείδωμα και των Ρυθμίσεων."
 }

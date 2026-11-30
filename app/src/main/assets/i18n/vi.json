@@ -700,5 +700,9 @@
 "Remember watched programmes": "Ghi nhớ chương trình đã xem",
 "Search shows the programmes you watched lately; OK plays one again from catch-up when the channel has it.": "Tìm kiếm hiện các chương trình bạn vừa xem; OK phát lại một chương trình từ xem lại khi kênh có hỗ trợ.",
 "Stop using the folder": "Ngừng dùng thư mục",
-"This device can't pick a folder.": "Thiết bị này không chọn được thư mục."
+"This device can't pick a folder.": "Thiết bị này không chọn được thư mục.",
+"Ask every time": "Hỏi mỗi lần",
+"Keep the channel playing in Settings": "Tiếp tục phát kênh trong Cài đặt",
+"The same PIN can lock Settings too, so nobody changes them without it (Lock Settings too, once a PIN is set).": "Cùng mã PIN có thể khóa cả Cài đặt, để không ai đổi được khi không có mã (Khóa cả Cài đặt, sau khi đặt mã PIN).",
+"To lock Settings with a PIN: Parental control → Lock Settings too.": "Để khóa Cài đặt bằng mã PIN: Kiểm soát của phụ huynh → Khóa cả Cài đặt."
 }

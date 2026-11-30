@@ -170,8 +170,8 @@ Every feature is free. There is no premium version, no account, no activation an
 - **Recording**: the channel you watch, or programmes from the TV guide, to the device or a **USB drive**
 - **Multi-view**: up to **four channels** at once; the selected one has the sound; never more streams than your
   account allows
-- **Parental control**: a PIN for chosen channels, groups and Settings; stay unlocked for a while, and a pause after
-  five wrong PINs
+- **Parental control**: a PIN for chosen channels, groups and Settings; stay unlocked for a while or ask every time,
+  and a pause after five wrong PINs
 - **Reminders** for programmes still to come (1–15 minutes early, with a countdown; Settings lists them); **search**
   finds later programmes, the archive, films and series, keeps your recent searches and the programmes you watched
   (replay them from catch-up), with a **voice search** button where the device can listen
@@ -250,6 +250,7 @@ Every feature is free. There is no premium version, no account, no activation an
 ### ⚙️ System
 - Start Tiviate when the TV turns on, open the last channel fullscreen on start, confirm exit
 - **Remote buttons**: give the colour keys and other extra buttons your own action in fullscreen
+- Keep the channel playing while Settings is open (a small picture beside the sections)
 - **Hold Back** on any screen to return to the player
 - **Updates inside the app**: Tiviate checks this project's GitHub Releases once a day (or when you choose
   *Check for updates*), shows what's new, downloads the APK and opens the installer; *Later* skips that

@@ -75,6 +75,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.foundation.layout.aspectRatio
+import app.tiviate.ui.player.backgroundWithHole
+import kotlinx.coroutines.flow.map
 import androidx.tv.material3.Text
 import app.tiviate.BuildConfig
 import app.tiviate.core.xtream.XtreamAccount
@@ -134,13 +137,24 @@ private enum class Section(val tag: String, val english: String, val icon: Image
  */
 @Composable
 fun SettingsScreen() {
-    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
-        if (maxWidth < 600.dp) PhoneSettings() else TwoPaneSettings()
+    val graph = LocalGraph.current
+    val playInSettings by remember { graph.settings.screenSettings.map { it.playInSettings } }.collectAsStateWithLifecycle(false)
+    val current by graph.player.current.collectAsStateWithLifecycle()
+    var videoRect by remember { mutableStateOf<androidx.compose.ui.geometry.Rect?>(null) }
+    val withVideo = playInSettings && current != null
+    androidx.compose.foundation.layout.BoxWithConstraints(
+        // With the channel playing, Settings paints its own background around the picture (AppRoot leaves it see-through).
+        Modifier.fillMaxSize().then(if (playInSettings) Modifier.backgroundWithHole(Tokens.Background, { videoRect.takeIf { withVideo } }) else Modifier),
+    ) {
+        val video: (@Composable (Modifier) -> Unit)? = if (!withVideo) null else { m ->
+            app.tiviate.ui.player.VideoSlot(app.tiviate.data.DisplayMode.FIT, 100, m.testTag("settings_video"), onBounds = { videoRect = it })
+        }
+        if (maxWidth < 600.dp) PhoneSettings() else TwoPaneSettings(video)
     }
 }
 
 @Composable
-private fun TwoPaneSettings() {
+private fun TwoPaneSettings(video: (@Composable (Modifier) -> Unit)? = null) {
     var section by remember { mutableStateOf(Section.GENERAL) }
     val first = remember { FocusRequester() }
     LaunchedEffect(Unit) { focusSoon(first) }
@@ -149,6 +163,7 @@ private fun TwoPaneSettings() {
         Column(Modifier.width(210.dp).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(t("Settings"), style = TextStyle(color = Tokens.Text, fontSize = Tokens.TitleSize, fontWeight = FontWeight.Bold), modifier = Modifier.padding(start = 12.dp, bottom = 14.dp))
             SectionList(section, first, Modifier.weight(1f), spacing = 4.dp) { section = it }
+            video?.invoke(Modifier.fillMaxWidth().aspectRatio(16f / 9f))
         }
         Box(Modifier.weight(1f).fillMaxHeight()) { SectionContent(section) }
     }
@@ -351,6 +366,8 @@ private fun GeneralSection() {
         ToggleRow(t("Show the TV guide"), settings.guideScreen, { update { it.copy(guideScreen = !it.guideScreen) } }, tag = "setting_guide_screen")
         Caption(t("When off, Tiviate opens fullscreen, Right opens the channel list and Back leaves the app."))
         ToggleRow(t("Confirm exit with a second Back"), settings.confirmExit, { update { it.copy(confirmExit = !it.confirmExit) } }, tag = "setting_confirm_exit")
+        ToggleRow(t("Keep the channel playing in Settings"), settings.playInSettings, { update { it.copy(playInSettings = !it.playInSettings) } }, tag = "setting_play_in_settings")
+        Caption(t("To lock Settings with a PIN: Parental control → Lock Settings too."))
         val context = androidx.compose.ui.platform.LocalContext.current
         ToggleRow(t("Start Tiviate when the TV turns on"), settings.autoStartOnBoot, {
             val turningOn = !settings.autoStartOnBoot
@@ -460,6 +477,7 @@ private fun ParentalSection() {
     SectionColumn {
         Heading(t("Parental control"))
         Caption(t("A 4-digit PIN locks the channels and groups you choose. Long-press OK on a channel (or in a group) and pick Lock. Locked channels ask for the PIN before they play."))
+        Caption(t("The same PIN can lock Settings too, so nobody changes them without it (Lock Settings too, once a PIN is set)."))
         if (settings.pinHash == null) {
             ActionButton(t("Set a PIN"), { note = null; step = PinStep.NEW }, tag = "setting_pin_set")
         } else {
@@ -467,8 +485,16 @@ private fun ParentalSection() {
             ToggleRow(t("Lock Settings too"), settings.lockSettings, {
                 scope.launch { graph.settings.update { it.copy(lockSettings = !it.lockSettings) } }
             }, tag = "setting_lock_settings")
-            ValueRow(t("Stay unlocked"), if (settings.unlockMinutes == 0) t("Until you leave Tiviate") else tf("%d min", settings.unlockMinutes), "setting_unlock_minutes") {
-                scope.launch { graph.settings.update { it.copy(unlockMinutes = listOf(0, 10, 30, 60, 120).after(it.unlockMinutes)) } }
+            ValueRow(
+                t("Stay unlocked"),
+                when (settings.unlockMinutes) {
+                    0 -> t("Until you leave Tiviate")
+                    app.tiviate.data.UNLOCK_EVERY_TIME -> t("Ask every time")
+                    else -> tf("%d min", settings.unlockMinutes)
+                },
+                "setting_unlock_minutes",
+            ) {
+                scope.launch { graph.settings.update { it.copy(unlockMinutes = listOf(0, app.tiviate.data.UNLOCK_EVERY_TIME, 10, 30, 60, 120).after(it.unlockMinutes)) } }
             }
             ToggleRow(t("Pause the PIN after 5 wrong tries"), settings.pinLockout, { scope.launch { graph.settings.update { it.copy(pinLockout = !it.pinLockout) } } }, tag = "setting_pin_lockout")
             ActionButton(t("Change PIN"), { note = null; step = PinStep.CHECK_THEN_NEW }, tag = "setting_pin_change")

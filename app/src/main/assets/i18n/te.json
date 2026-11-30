@@ -700,5 +700,9 @@
 "Remember watched programmes": "చూసిన కార్యక్రమాలను గుర్తుంచుకో",
 "Search shows the programmes you watched lately; OK plays one again from catch-up when the channel has it.": "శోధన ఇటీవల చూసిన కార్యక్రమాలను చూపుతుంది; ఛానెల్‌కు క్యాచ్-అప్ ఉంటే OK దాన్ని మళ్లీ ప్లే చేస్తుంది.",
 "Stop using the folder": "ఫోల్డర్ వాడటం ఆపు",
-"This device can't pick a folder.": "ఈ పరికరం ఫోల్డర్‌ను ఎంచుకోలేదు."
+"This device can't pick a folder.": "ఈ పరికరం ఫోల్డర్‌ను ఎంచుకోలేదు.",
+"Ask every time": "ప్రతిసారీ అడుగు",
+"Keep the channel playing in Settings": "సెట్టింగ్‌లలోనూ ఛానెల్ ప్లే అవుతూ ఉండాలి",
+"The same PIN can lock Settings too, so nobody changes them without it (Lock Settings too, once a PIN is set).": "అదే PIN సెట్టింగ్‌లను కూడా లాక్ చేయగలదు, అది లేకుండా ఎవరూ మార్చలేరు (సెట్టింగ్‌లను కూడా లాక్ చేయి, PIN సెట్ చేసిన తర్వాత).",
+"To lock Settings with a PIN: Parental control → Lock Settings too.": "PIN‌తో సెట్టింగ్‌లను లాక్ చేయడానికి: పేరెంటల్ కంట్రోల్ → సెట్టింగ్‌లను కూడా లాక్ చేయి."
 }

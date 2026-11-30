@@ -700,5 +700,9 @@
 "Remember watched programmes": "记住看过的节目",
 "Search shows the programmes you watched lately; OK plays one again from catch-up when the channel has it.": "搜索会显示你最近看过的节目；频道支持回看时，按 OK 可重新播放。",
 "Stop using the folder": "停止使用该文件夹",
-"This device can't pick a folder.": "此设备无法选择文件夹。"
+"This device can't pick a folder.": "此设备无法选择文件夹。",
+"Ask every time": "每次都询问",
+"Keep the channel playing in Settings": "在设置中继续播放频道",
+"The same PIN can lock Settings too, so nobody changes them without it (Lock Settings too, once a PIN is set).": "同一个 PIN 也可以锁定设置，没有它谁也改不了 (同时锁定设置, 设置 PIN 后)。",
+"To lock Settings with a PIN: Parental control → Lock Settings too.": "用 PIN 锁定设置：家长控制 → 同时锁定设置。"
 }

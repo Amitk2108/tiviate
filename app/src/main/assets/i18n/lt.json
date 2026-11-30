@@ -699,5 +699,9 @@
 "Remember watched programmes": "Įsiminti žiūrėtas laidas",
 "Search shows the programmes you watched lately; OK plays one again from catch-up when the channel has it.": "Paieška rodo neseniai žiūrėtas laidas; OK paleidžia vieną iš archyvo, kai kanalas jį turi.",
 "Stop using the folder": "Nebenaudoti aplanko",
-"This device can't pick a folder.": "Šis įrenginys negali pasirinkti aplanko."
+"This device can't pick a folder.": "Šis įrenginys negali pasirinkti aplanko.",
+"Ask every time": "Klausti kaskart",
+"Keep the channel playing in Settings": "Kanalas groja ir nustatymuose",
+"The same PIN can lock Settings too, so nobody changes them without it (Lock Settings too, once a PIN is set).": "Tas pats PIN gali užrakinti ir nustatymus, kad niekas jų nekeistų be jo (Užrakinti ir nustatymus, kai PIN nustatytas).",
+"To lock Settings with a PIN: Parental control → Lock Settings too.": "Kad užrakintumėte nustatymus PIN: Tėvų kontrolė → Užrakinti ir nustatymus."
 }

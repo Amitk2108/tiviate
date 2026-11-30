@@ -700,5 +700,9 @@
 "Remember watched programmes": "देखे गए कार्यक्रम याद रखें",
 "Search shows the programmes you watched lately; OK plays one again from catch-up when the channel has it.": "खोज हाल में देखे कार्यक्रम दिखाती है; चैनल में कैच-अप हो तो OK उसे फिर से चलाता है।",
 "Stop using the folder": "फ़ोल्डर इस्तेमाल करना बंद करें",
-"This device can't pick a folder.": "यह डिवाइस फ़ोल्डर नहीं चुन सकता।"
+"This device can't pick a folder.": "यह डिवाइस फ़ोल्डर नहीं चुन सकता।",
+"Ask every time": "हर बार पूछें",
+"Keep the channel playing in Settings": "सेटिंग्स में चैनल चलता रहे",
+"The same PIN can lock Settings too, so nobody changes them without it (Lock Settings too, once a PIN is set).": "यही PIN सेटिंग्स भी लॉक कर सकता है, ताकि इसके बिना कोई उन्हें न बदले (सेटिंग्स भी लॉक करें, PIN सेट होने के बाद).",
+"To lock Settings with a PIN: Parental control → Lock Settings too.": "PIN से सेटिंग्स लॉक करने के लिए: पैरेंटल कंट्रोल → सेटिंग्स भी लॉक करें."
 }

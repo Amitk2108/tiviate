@@ -24,7 +24,9 @@ All notable changes to Tiviate. Versions follow `versionName` in `app/build.grad
   one by hand), and Programme descriptions off to save space on big guides.
 - **Logos**: prefer the guide's channel logos (setting), and a logos folder whose pictures, named like a channel,
   replace its logo.
-- **Parental control**: Stay unlocked for 10–120 minutes, and a one-minute pause after 5 wrong PINs.
+- **Parental control**: Stay unlocked for 10–120 minutes or ask for the PIN every time, and a one-minute pause after
+  5 wrong PINs. Settings → General and Parental control now say that the PIN can lock Settings too.
+- **Keep the channel playing in Settings** (Settings → General, off by default): a small picture beside the sections.
 - **Playback**: prefer the software audio decoder, an audio passthrough switch (on as before; turn it off if a soundbar
   gives no sound), and a UDP proxy (udpxy) for udp:// and rtp:// channels.
 - **Send logs** (Settings → About) for bug reports: links are cut down to their server name and logins are taken out.

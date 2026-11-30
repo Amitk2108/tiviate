@@ -131,6 +131,33 @@ class FeatureSprintTest {
         assertTrue(rule.onAllNodesWithTagExists("pin_dialog"))
     }
 
+    /** "Stay unlocked: Ask every time" (Reddit): Settings asks for the PIN again after going back to the channel. */
+    @Test
+    fun askEveryTimeLocksSettingsAgainAfterLeavingThem() {
+        val id = addM3u()
+        launch(id) { it.copy(pinHash = Parental.hash("1234"), lockSettings = true, unlockMinutes = app.tiviate.data.UNLOCK_EVERY_TIME) }
+        openSettings()
+        rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("pin_dialog") }
+        "1234".forEach { rule.onNodeWithTag("pin_$it").activate() }
+        rule.waitUntil(5_000) { !rule.onAllNodesWithTagExists("pin_dialog") }
+        Remote.back()
+        rule.waitUntil(5_000) { !rule.onAllNodesWithTagExists("settings_screen") }
+        rule.waitUntil(5_000) { !graph.player.unlocked.value }
+        openSettings()
+        rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("pin_dialog") }
+    }
+
+    /** "Keep the channel playing in Settings" (Reddit): the channel goes on in a small picture beside the sections. */
+    @Test
+    fun theChannelKeepsPlayingInSettings() {
+        val id = addM3u()
+        launch(id) { it.copy(playInSettings = true) }
+        openSettings()
+        rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("settings_video") }
+        Thread.sleep(1_500) // past the moment an opaque screen would have stopped it
+        assertTrue("still playing", graph.player.engine.state.value.isPlaying)
+    }
+
     @Test
     fun theRedButtonCanOpenTheGuide() {
         val id = addM3u()

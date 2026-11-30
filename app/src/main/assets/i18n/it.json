@@ -694,5 +694,9 @@
 "Remember watched programmes": "Ricorda i programmi guardati",
 "Search shows the programmes you watched lately; OK plays one again from catch-up when the channel has it.": "La ricerca mostra i programmi guardati di recente; OK ne riproduce uno dalla replica quando il canale la offre.",
 "Stop using the folder": "Smetti di usare la cartella",
-"This device can't pick a folder.": "Questo dispositivo non può scegliere una cartella."
+"This device can't pick a folder.": "Questo dispositivo non può scegliere una cartella.",
+"Ask every time": "Chiedi ogni volta",
+"Keep the channel playing in Settings": "Il canale continua nelle Impostazioni",
+"The same PIN can lock Settings too, so nobody changes them without it (Lock Settings too, once a PIN is set).": "Lo stesso PIN può bloccare anche le Impostazioni, così nessuno le cambia senza (Blocca anche le Impostazioni, una volta impostato un PIN).",
+"To lock Settings with a PIN: Parental control → Lock Settings too.": "Per bloccare le Impostazioni con un PIN: Controllo genitori → Blocca anche le Impostazioni."
 }

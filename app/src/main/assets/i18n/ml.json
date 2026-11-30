@@ -700,5 +700,9 @@
 "Remember watched programmes": "കണ്ട പരിപാടികൾ ഓർമ്മിക്കുക",
 "Search shows the programmes you watched lately; OK plays one again from catch-up when the channel has it.": "നിങ്ങൾ അടുത്തിടെ കണ്ട പരിപാടികൾ തിരയൽ കാണിക്കും; ചാനലിൽ ക്യാച്ച്-അപ്പ് ഉണ്ടെങ്കിൽ OK അത് വീണ്ടും പ്ലേ ചെയ്യും.",
 "Stop using the folder": "ഫോൾഡർ ഉപയോഗം നിർത്തുക",
-"This device can't pick a folder.": "ഈ ഉപകരണത്തിന് ഫോൾഡർ തിരഞ്ഞെടുക്കാനാകില്ല."
+"This device can't pick a folder.": "ഈ ഉപകരണത്തിന് ഫോൾഡർ തിരഞ്ഞെടുക്കാനാകില്ല.",
+"Ask every time": "ഓരോ തവണയും ചോദിക്കുക",
+"Keep the channel playing in Settings": "ക്രമീകരണത്തിലും ചാനൽ തുടരട്ടെ",
+"The same PIN can lock Settings too, so nobody changes them without it (Lock Settings too, once a PIN is set).": "അതേ PIN ക്രമീകരണവും ലോക്ക് ചെയ്യും, അതില്ലാതെ ആരും മാറ്റില്ല (ക്രമീകരണവും ലോക്ക് ചെയ്യുക, PIN സജ്ജമാക്കിയ ശേഷം).",
+"To lock Settings with a PIN: Parental control → Lock Settings too.": "PIN ഉപയോഗിച്ച് ക്രമീകരണം ലോക്ക് ചെയ്യാൻ: രക്ഷാകർതൃ നിയന്ത്രണം → ക്രമീകരണവും ലോക്ക് ചെയ്യുക."
 }

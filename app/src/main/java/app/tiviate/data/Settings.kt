@@ -101,6 +101,9 @@ enum class DisplayMode(override val english: String) : Labelled {
 /** How many recent searches Search keeps. */
 const val MAX_RECENT_SEARCHES = 8
 
+/** "Stay unlocked": the PIN is asked every time (Settings, a locked channel). */
+const val UNLOCK_EVERY_TIME = -1
+
 /** [query] first in the recent searches (once, whatever its case); the oldest past [MAX_RECENT_SEARCHES] go. */
 fun rememberSearch(recent: List<String>, query: String): List<String> {
     val q = query.trim()
@@ -231,7 +234,7 @@ data class AppSettings(
     val favoritesOnly: Boolean = false,
     /** Search also lists films and series whose name matches. */
     val searchLibrary: Boolean = true,
-    /** After the PIN: 0 = locked again when Tiviate leaves the screen, else unlocked for this many minutes. */
+    /** After the PIN: 0 = locked again when Tiviate leaves the screen, [UNLOCK_EVERY_TIME] = asked each time, else unlocked for this many minutes. */
     val unlockMinutes: Int = 0,
     /** Five wrong PINs in a row pause the PIN pad for a minute. */
     val pinLockout: Boolean = true,
@@ -246,6 +249,8 @@ data class AppSettings(
     /** Programmes watched for a minute or more ([WatchedProgramme] entries), newest first. */
     val programmeHistory: List<String> = emptyList(),
     val programmeHistoryOn: Boolean = true,
+    /** Live TV keeps playing while Settings is open (a small picture on TVs and tablets). */
+    val playInSettings: Boolean = false,
     val alwaysExternalPlayer: Boolean = false,
     val blackOnSwitch: Boolean = false,
     /** A channel that can't play is played from the same channel in another playlist (another provider account). */
@@ -402,6 +407,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
             p.setOrRemove(LOGO_FOLDER, next.logoFolder)
             p[PROGRAMME_HISTORY] = next.programmeHistory.joinToString("")
             p[PROGRAMME_HISTORY_ON] = next.programmeHistoryOn
+            p[PLAY_IN_SETTINGS] = next.playInSettings
             p[ALWAYS_EXTERNAL] = next.alwaysExternalPlayer
             p[BLACK_ON_SWITCH] = next.blackOnSwitch
             p[FAILOVER] = next.failoverToOtherPlaylists
@@ -517,6 +523,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         logoFolder = p[LOGO_FOLDER],
         programmeHistory = p[PROGRAMME_HISTORY]?.split('')?.filter { it.isNotBlank() }.orEmpty(),
         programmeHistoryOn = p[PROGRAMME_HISTORY_ON] ?: true,
+        playInSettings = p[PLAY_IN_SETTINGS] ?: false,
         alwaysExternalPlayer = p[ALWAYS_EXTERNAL] ?: false,
         blackOnSwitch = p[BLACK_ON_SWITCH] ?: false,
         failoverToOtherPlaylists = p[FAILOVER] ?: true,
@@ -633,6 +640,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         private val LOGO_FOLDER = stringPreferencesKey("logo_folder")
         private val PROGRAMME_HISTORY = stringPreferencesKey("programme_history")
         private val PROGRAMME_HISTORY_ON = booleanPreferencesKey("programme_history_on")
+        private val PLAY_IN_SETTINGS = booleanPreferencesKey("play_in_settings")
         private val ALWAYS_EXTERNAL = booleanPreferencesKey("always_external_player")
         private val BLACK_ON_SWITCH = booleanPreferencesKey("black_on_switch")
         private val FAILOVER = booleanPreferencesKey("failover_to_other_playlists")

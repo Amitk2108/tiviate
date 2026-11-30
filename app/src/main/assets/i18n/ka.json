@@ -700,5 +700,9 @@
 "Remember watched programmes": "ნანახი გადაცემების დამახსოვრება",
 "Search shows the programmes you watched lately; OK plays one again from catch-up when the channel has it.": "ძიება აჩვენებს ბოლოს ნანახ გადაცემებს; OK ხელახლა უშვებს ერთს არქივიდან, თუ არხს აქვს.",
 "Stop using the folder": "საქაღალდის გამოყენების შეწყვეტა",
-"This device can't pick a folder.": "ამ მოწყობილობას საქაღალდის არჩევა არ შეუძლია."
+"This device can't pick a folder.": "ამ მოწყობილობას საქაღალდის არჩევა არ შეუძლია.",
+"Ask every time": "ყოველ ჯერზე კითხვა",
+"Keep the channel playing in Settings": "არხი პარამეტრებშიც გაგრძელდეს",
+"The same PIN can lock Settings too, so nobody changes them without it (Lock Settings too, once a PIN is set).": "იგივე PIN-ს შეუძლია პარამეტრების დაბლოკვაც, რომ მის გარეშე ვერავინ შეცვალოს (პარამეტრების დაბლოკვაც, PIN-ის დაყენების შემდეგ).",
+"To lock Settings with a PIN: Parental control → Lock Settings too.": "პარამეტრების PIN-ით დასაბლოკად: მშობლის კონტროლი → პარამეტრების დაბლოკვაც."
 }

@@ -700,5 +700,9 @@
 "Remember watched programmes": "İzlenen programları hatırla",
 "Search shows the programmes you watched lately; OK plays one again from catch-up when the channel has it.": "Arama son izlediğin programları gösterir; kanalda geriye dönük izleme varsa OK birini yeniden oynatır.",
 "Stop using the folder": "Klasörü kullanmayı bırak",
-"This device can't pick a folder.": "Bu cihaz klasör seçemiyor."
+"This device can't pick a folder.": "Bu cihaz klasör seçemiyor.",
+"Ask every time": "Her seferinde sor",
+"Keep the channel playing in Settings": "Kanal Ayarlar'da da oynamaya devam etsin",
+"The same PIN can lock Settings too, so nobody changes them without it (Lock Settings too, once a PIN is set).": "Aynı PIN Ayarları da kilitleyebilir, böylece kimse onsuz değiştiremez (Ayarları da kilitle, PIN belirlendikten sonra).",
+"To lock Settings with a PIN: Parental control → Lock Settings too.": "Ayarları PIN ile kilitlemek için: Ebeveyn denetimi → Ayarları da kilitle."
 }

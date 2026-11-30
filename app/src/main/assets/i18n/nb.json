@@ -695,5 +695,9 @@
 "Remember watched programmes": "Husk sette programmer",
 "Search shows the programmes you watched lately; OK plays one again from catch-up when the channel has it.": "Søk viser programmene du har sett nylig; OK spiller et av dem igjen fra catch-up når kanalen har det.",
 "Stop using the folder": "Slutt å bruke mappen",
-"This device can't pick a folder.": "Denne enheten kan ikke velge en mappe."
+"This device can't pick a folder.": "Denne enheten kan ikke velge en mappe.",
+"Ask every time": "Spør hver gang",
+"Keep the channel playing in Settings": "Kanalen spiller videre i Innstillinger",
+"The same PIN can lock Settings too, so nobody changes them without it (Lock Settings too, once a PIN is set).": "Samme PIN kan også låse Innstillinger, så ingen endrer dem uten den (Lås også Innstillinger, når en PIN er satt).",
+"To lock Settings with a PIN: Parental control → Lock Settings too.": "Lås Innstillinger med en PIN: Foreldrekontroll → Lås også Innstillinger."
 }
