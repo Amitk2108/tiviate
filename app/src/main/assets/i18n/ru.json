@@ -675,5 +675,20 @@
 "Turn off": "Выключить",
 "Turn on": "Включить",
 "Update a playlist when switching to it": "Обновлять плейлист при переключении на него",
-"When two guide links have the same channel, the higher one wins (from the next guide update).": "Если в двух ссылках телегида один и тот же канал, побеждает верхняя (со следующего обновления телегида)."
+"When two guide links have the same channel, the higher one wins (from the next guide update).": "Если в двух ссылках телегида один и тот же канал, побеждает верхняя (со следующего обновления телегида).",
+"Audio passthrough (Dolby, DTS)": "Передача звука без обработки (Dolby, DTS)",
+"For udp:// and rtp:// multicast channels: the address of a udpxy proxy on your network.": "Для мультикаст-каналов udp:// и rtp://: адрес прокси udpxy в вашей сети.",
+"Movies and series in search": "Фильмы и сериалы в поиске",
+"No app on this device can receive the log.": "На устройстве нет приложения, которое может принять журнал.",
+"Pause the PIN after 5 wrong tries": "Пауза PIN после 5 неверных попыток",
+"Save proxy": "Сохранить прокси",
+"Send logs": "Отправить журнал",
+"Shares Tiviate's recent log as a text file for a bug report. Links are cut down to their server name and logins are taken out.": "Отправляет недавний журнал Tiviate текстовым файлом для отчёта об ошибке. Ссылки сокращаются до имени сервера, данные входа удаляются.",
+"Starts in %s": "Начнётся через %s",
+"Stay unlocked": "Оставаться разблокированным",
+"Surround sound goes to the TV, soundbar or receiver as it is, when it can take it. Turn off if one gives no sound: Tiviate then decodes it.": "Объёмный звук уходит как есть на телевизор, саундбар или ресивер, если они его поддерживают. Выключите, если нет звука: тогда Tiviate декодирует его сам.",
+"Too many wrong PINs. Try again in %d s": "Слишком много неверных PIN. Повторите через %d с",
+"UDP proxy (optional)": "UDP-прокси (необязательно)",
+"Until you leave Tiviate": "Пока вы не выйдете из Tiviate",
+"Voice search": "Голосовой поиск"
 }

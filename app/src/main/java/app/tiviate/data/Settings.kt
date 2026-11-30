@@ -229,6 +229,16 @@ data class AppSettings(
     val updateOnSwitch: Boolean = false,
     /** "Show Favorites only": the groups list offers Favorites alone and every playlist opens on it. */
     val favoritesOnly: Boolean = false,
+    /** Search also lists films and series whose name matches. */
+    val searchLibrary: Boolean = true,
+    /** After the PIN: 0 = locked again when Tiviate leaves the screen, else unlocked for this many minutes. */
+    val unlockMinutes: Int = 0,
+    /** Five wrong PINs in a row pause the PIN pad for a minute. */
+    val pinLockout: Boolean = true,
+    /** udpxy-style proxy for udp:// and rtp:// channels ("192.168.1.1:4022"); null = play them directly. */
+    val udpProxy: String? = null,
+    /** Dolby / DTS go to the TV or receiver as they are when it can take them; off = Tiviate decodes them. */
+    val audioPassthrough: Boolean = true,
     val alwaysExternalPlayer: Boolean = false,
     val blackOnSwitch: Boolean = false,
     /** A channel that can't play is played from the same channel in another playlist (another provider account). */
@@ -376,6 +386,11 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
             p[GUIDE_DESCRIPTIONS] = next.guideDescriptions
             p[UPDATE_ON_SWITCH] = next.updateOnSwitch
             p[FAVORITES_ONLY] = next.favoritesOnly
+            p[SEARCH_LIBRARY] = next.searchLibrary
+            p[UNLOCK_MINUTES] = next.unlockMinutes
+            p[PIN_LOCKOUT] = next.pinLockout
+            p.setOrRemove(UDP_PROXY, next.udpProxy)
+            p[AUDIO_PASSTHROUGH] = next.audioPassthrough
             p[ALWAYS_EXTERNAL] = next.alwaysExternalPlayer
             p[BLACK_ON_SWITCH] = next.blackOnSwitch
             p[FAILOVER] = next.failoverToOtherPlaylists
@@ -482,6 +497,11 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         guideDescriptions = p[GUIDE_DESCRIPTIONS] ?: true,
         updateOnSwitch = p[UPDATE_ON_SWITCH] ?: false,
         favoritesOnly = p[FAVORITES_ONLY] ?: false,
+        searchLibrary = p[SEARCH_LIBRARY] ?: true,
+        unlockMinutes = p[UNLOCK_MINUTES] ?: 0,
+        pinLockout = p[PIN_LOCKOUT] ?: true,
+        udpProxy = p[UDP_PROXY],
+        audioPassthrough = p[AUDIO_PASSTHROUGH] ?: true,
         alwaysExternalPlayer = p[ALWAYS_EXTERNAL] ?: false,
         blackOnSwitch = p[BLACK_ON_SWITCH] ?: false,
         failoverToOtherPlaylists = p[FAILOVER] ?: true,
@@ -589,6 +609,11 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         private val GUIDE_DESCRIPTIONS = booleanPreferencesKey("guide_descriptions")
         private val UPDATE_ON_SWITCH = booleanPreferencesKey("update_on_switch")
         private val FAVORITES_ONLY = booleanPreferencesKey("favorites_only")
+        private val SEARCH_LIBRARY = booleanPreferencesKey("search_library")
+        private val UNLOCK_MINUTES = intPreferencesKey("unlock_minutes")
+        private val PIN_LOCKOUT = booleanPreferencesKey("pin_lockout")
+        private val UDP_PROXY = stringPreferencesKey("udp_proxy")
+        private val AUDIO_PASSTHROUGH = booleanPreferencesKey("audio_passthrough")
         private val ALWAYS_EXTERNAL = booleanPreferencesKey("always_external_player")
         private val BLACK_ON_SWITCH = booleanPreferencesKey("black_on_switch")
         private val FAILOVER = booleanPreferencesKey("failover_to_other_playlists")

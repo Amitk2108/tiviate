@@ -675,5 +675,20 @@
 "Turn off": "Kikapcsolás",
 "Turn on": "Bekapcsolás",
 "Update a playlist when switching to it": "Lejátszási lista frissítése, amikor átváltasz rá",
-"When two guide links have the same channel, the higher one wins (from the next guide update).": "Ha két műsorújság-hivatkozásban ugyanaz a csatorna, a felsőé az elsőbbség (a következő frissítéstől)."
+"When two guide links have the same channel, the higher one wins (from the next guide update).": "Ha két műsorújság-hivatkozásban ugyanaz a csatorna, a felsőé az elsőbbség (a következő frissítéstől).",
+"Audio passthrough (Dolby, DTS)": "Hang továbbítása (Dolby, DTS)",
+"For udp:// and rtp:// multicast channels: the address of a udpxy proxy on your network.": "udp:// és rtp:// multicast csatornákhoz: egy udpxy proxy címe a hálózatodon.",
+"Movies and series in search": "Filmek és sorozatok a keresésben",
+"No app on this device can receive the log.": "Az eszközön nincs alkalmazás, amely fogadná a naplót.",
+"Pause the PIN after 5 wrong tries": "PIN szüneteltetése 5 hibás próbálkozás után",
+"Save proxy": "Proxy mentése",
+"Send logs": "Naplók küldése",
+"Shares Tiviate's recent log as a text file for a bug report. Links are cut down to their server name and logins are taken out.": "Megosztja a Tiviate legutóbbi naplóját szövegfájlként hibajelentéshez. A hivatkozások a szerver nevére rövidülnek, a belépési adatok kikerülnek.",
+"Starts in %s": "Kezdés %s múlva",
+"Stay unlocked": "Feloldva marad",
+"Surround sound goes to the TV, soundbar or receiver as it is, when it can take it. Turn off if one gives no sound: Tiviate then decodes it.": "A térhang változatlanul megy a tévére, hangprojektorra vagy erősítőre, ha az fogadni tudja. Kapcsold ki, ha nincs hang: ekkor a Tiviate dekódolja.",
+"Too many wrong PINs. Try again in %d s": "Túl sok hibás PIN. Próbáld újra %d mp múlva",
+"UDP proxy (optional)": "UDP proxy (nem kötelező)",
+"Until you leave Tiviate": "Amíg ki nem lépsz a Tiviate-ből",
+"Voice search": "Hangalapú keresés"
 }

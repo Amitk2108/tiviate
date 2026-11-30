@@ -668,5 +668,20 @@
 "Turn off": "Uitschakelen",
 "Turn on": "Inschakelen",
 "Update a playlist when switching to it": "Playlist bijwerken bij het wisselen ernaar",
-"When two guide links have the same channel, the higher one wins (from the next guide update).": "Als twee gidslinks dezelfde zender hebben, wint de bovenste (vanaf de volgende gidsupdate)."
+"When two guide links have the same channel, the higher one wins (from the next guide update).": "Als twee gidslinks dezelfde zender hebben, wint de bovenste (vanaf de volgende gidsupdate).",
+"Audio passthrough (Dolby, DTS)": "Audio-doorvoer (Dolby, DTS)",
+"For udp:// and rtp:// multicast channels: the address of a udpxy proxy on your network.": "Voor multicast-zenders met udp:// en rtp://: het adres van een udpxy-proxy in je netwerk.",
+"Movies and series in search": "Films en series in zoeken",
+"No app on this device can receive the log.": "Geen app op dit apparaat kan het logboek ontvangen.",
+"Pause the PIN after 5 wrong tries": "PIN pauzeren na 5 foute pogingen",
+"Save proxy": "Proxy opslaan",
+"Send logs": "Logboek versturen",
+"Shares Tiviate's recent log as a text file for a bug report. Links are cut down to their server name and logins are taken out.": "Deelt het recente logboek van Tiviate als tekstbestand voor een foutmelding. Links worden ingekort tot de servernaam en inloggegevens worden weggehaald.",
+"Starts in %s": "Begint over %s",
+"Stay unlocked": "Ontgrendeld blijven",
+"Surround sound goes to the TV, soundbar or receiver as it is, when it can take it. Turn off if one gives no sound: Tiviate then decodes it.": "Surroundgeluid gaat ongewijzigd naar tv, soundbar of receiver als die het aankan. Zet uit als er geen geluid komt: dan decodeert Tiviate het.",
+"Too many wrong PINs. Try again in %d s": "Te veel foute pincodes. Probeer het over %d s opnieuw",
+"UDP proxy (optional)": "UDP-proxy (optioneel)",
+"Until you leave Tiviate": "Tot je Tiviate verlaat",
+"Voice search": "Spraakzoeken"
 }

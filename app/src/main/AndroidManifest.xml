@@ -35,6 +35,13 @@
     <!-- Android 10+: needed to open Tiviate at boot ("Start Tiviate when the TV turns on"). -->
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
 
+    <!-- Voice search: whether this device has a speech recognizer (Android 11+ hides other apps otherwise). -->
+    <queries>
+        <intent>
+            <action android:name="android.speech.action.RECOGNIZE_SPEECH" />
+        </intent>
+    </queries>
+
     <application
         android:name=".TiviateApp"
         android:allowBackup="false"
@@ -58,6 +65,14 @@
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:scheme="tiviate" android:host="play" />
+            </intent-filter>
+            <!-- A Tiviate backup opened from a file manager: Tiviate offers to restore it. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="content" />
+                <data android:scheme="file" />
+                <data android:mimeType="application/json" />
             </intent-filter>
         </activity>
 

@@ -674,5 +674,20 @@
 "Turn off": "Išjungti",
 "Turn on": "Įjungti",
 "Update a playlist when switching to it": "Atnaujinti grojaraštį perjungiant į jį",
-"When two guide links have the same channel, the higher one wins (from the next guide update).": "Kai dvi gido nuorodos turi tą patį kanalą, laimi aukštesnė (nuo kito gido atnaujinimo)."
+"When two guide links have the same channel, the higher one wins (from the next guide update).": "Kai dvi gido nuorodos turi tą patį kanalą, laimi aukštesnė (nuo kito gido atnaujinimo).",
+"Audio passthrough (Dolby, DTS)": "Garso perdavimas (Dolby, DTS)",
+"For udp:// and rtp:// multicast channels: the address of a udpxy proxy on your network.": "udp:// ir rtp:// multicast kanalams: udpxy tarpinio serverio adresas jūsų tinkle.",
+"Movies and series in search": "Filmai ir serialai paieškoje",
+"No app on this device can receive the log.": "Jokia šio įrenginio programa negali priimti žurnalo.",
+"Pause the PIN after 5 wrong tries": "Pristabdyti PIN po 5 klaidingų bandymų",
+"Save proxy": "Išsaugoti tarpinį serverį",
+"Send logs": "Siųsti žurnalus",
+"Shares Tiviate's recent log as a text file for a bug report. Links are cut down to their server name and logins are taken out.": "Bendrina naujausią Tiviate žurnalą kaip tekstinį failą klaidos pranešimui. Nuorodos sutrumpinamos iki serverio vardo, prisijungimo duomenys pašalinami.",
+"Starts in %s": "Prasideda po %s",
+"Stay unlocked": "Likti atrakinta",
+"Surround sound goes to the TV, soundbar or receiver as it is, when it can take it. Turn off if one gives no sound: Tiviate then decodes it.": "Erdvinis garsas siunčiamas toks, koks yra, į televizorių, garso juostą ar imtuvą, kai šie jį palaiko. Išjunkite, jei nėra garso: tada jį iškoduoja Tiviate.",
+"Too many wrong PINs. Try again in %d s": "Per daug klaidingų PIN. Bandykite dar kartą po %d s",
+"UDP proxy (optional)": "UDP tarpinis serveris (nebūtina)",
+"Until you leave Tiviate": "Kol išeisite iš Tiviate",
+"Voice search": "Paieška balsu"
 }

@@ -675,5 +675,20 @@
 "Turn off": "அணை",
 "Turn on": "இயக்கு",
 "Update a playlist when switching to it": "பிளேலிஸ்டுக்கு மாறும்போது அதைப் புதுப்பி",
-"When two guide links have the same channel, the higher one wins (from the next guide update).": "இரண்டு வழிகாட்டி இணைப்புகளில் ஒரே சேனல் இருந்தால் மேலே உள்ளது வெல்லும் (அடுத்த வழிகாட்டி புதுப்பிப்பிலிருந்து)."
+"When two guide links have the same channel, the higher one wins (from the next guide update).": "இரண்டு வழிகாட்டி இணைப்புகளில் ஒரே சேனல் இருந்தால் மேலே உள்ளது வெல்லும் (அடுத்த வழிகாட்டி புதுப்பிப்பிலிருந்து).",
+"Audio passthrough (Dolby, DTS)": "ஆடியோ பாஸ்த்ரூ (Dolby, DTS)",
+"For udp:// and rtp:// multicast channels: the address of a udpxy proxy on your network.": "udp:// மற்றும் rtp:// மல்டிகாஸ்ட் சேனல்களுக்கு: உங்கள் நெட்வொர்க்கில் உள்ள udpxy ப்ராக்ஸியின் முகவரி.",
+"Movies and series in search": "தேடலில் திரைப்படங்கள் மற்றும் தொடர்கள்",
+"No app on this device can receive the log.": "இந்தச் சாதனத்தில் பதிவைப் பெறக்கூடிய ஆப் இல்லை.",
+"Pause the PIN after 5 wrong tries": "5 தவறான முயற்சிகளுக்குப் பிறகு PIN-ஐ நிறுத்து",
+"Save proxy": "ப்ராக்ஸியைச் சேமி",
+"Send logs": "பதிவுகளை அனுப்பு",
+"Shares Tiviate's recent log as a text file for a bug report. Links are cut down to their server name and logins are taken out.": "பிழை அறிக்கைக்காக Tiviate-இன் சமீபத்திய பதிவை உரைக் கோப்பாகப் பகிரும். இணைப்புகள் சர்வர் பெயர் வரை சுருக்கப்படும், உள்நுழைவுத் தகவல் நீக்கப்படும்.",
+"Starts in %s": "%s-இல் தொடங்கும்",
+"Stay unlocked": "திறந்தே இரு",
+"Surround sound goes to the TV, soundbar or receiver as it is, when it can take it. Turn off if one gives no sound: Tiviate then decodes it.": "டிவி, சவுண்ட்பார் அல்லது ரிசீவர் ஏற்கும்போது சரவுண்ட் ஒலி அப்படியே அங்கு செல்லும். ஒலி வரவில்லை என்றால் அணைக்கவும்: அப்போது Tiviate அதை டிகோட் செய்யும்.",
+"Too many wrong PINs. Try again in %d s": "பல தவறான PIN-கள். %d வினாடிகளில் மீண்டும் முயலவும்",
+"UDP proxy (optional)": "UDP ப்ராக்ஸி (விருப்பம்)",
+"Until you leave Tiviate": "Tiviate-ஐ விட்டு வெளியேறும் வரை",
+"Voice search": "குரல் தேடல்"
 }

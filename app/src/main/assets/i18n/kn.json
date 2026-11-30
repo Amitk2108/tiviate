@@ -675,5 +675,20 @@
 "Turn off": "ಆಫ್ ಮಾಡಿ",
 "Turn on": "ಆನ್ ಮಾಡಿ",
 "Update a playlist when switching to it": "ಪ್ಲೇಲಿಸ್ಟ್‌ಗೆ ಬದಲಾಯಿಸುವಾಗ ಅದನ್ನು ಅಪ್‌ಡೇಟ್ ಮಾಡಿ",
-"When two guide links have the same channel, the higher one wins (from the next guide update).": "ಎರಡು ಗೈಡ್ ಲಿಂಕ್‌ಗಳಲ್ಲಿ ಒಂದೇ ಚಾನೆಲ್ ಇದ್ದಾಗ ಮೇಲಿನದು ಗೆಲ್ಲುತ್ತದೆ (ಮುಂದಿನ ಗೈಡ್ ಅಪ್‌ಡೇಟ್‌ನಿಂದ)."
+"When two guide links have the same channel, the higher one wins (from the next guide update).": "ಎರಡು ಗೈಡ್ ಲಿಂಕ್‌ಗಳಲ್ಲಿ ಒಂದೇ ಚಾನೆಲ್ ಇದ್ದಾಗ ಮೇಲಿನದು ಗೆಲ್ಲುತ್ತದೆ (ಮುಂದಿನ ಗೈಡ್ ಅಪ್‌ಡೇಟ್‌ನಿಂದ).",
+"Audio passthrough (Dolby, DTS)": "ಆಡಿಯೊ ಪಾಸ್‌ಥ್ರೂ (Dolby, DTS)",
+"For udp:// and rtp:// multicast channels: the address of a udpxy proxy on your network.": "udp:// ಮತ್ತು rtp:// ಮಲ್ಟಿಕಾಸ್ಟ್ ಚಾನೆಲ್‌ಗಳಿಗೆ: ನಿಮ್ಮ ನೆಟ್‌ವರ್ಕ್‌ನಲ್ಲಿರುವ udpxy ಪ್ರಾಕ್ಸಿಯ ವಿಳಾಸ.",
+"Movies and series in search": "ಹುಡುಕಾಟದಲ್ಲಿ ಚಲನಚಿತ್ರಗಳು ಮತ್ತು ಸರಣಿಗಳು",
+"No app on this device can receive the log.": "ಈ ಸಾಧನದಲ್ಲಿ ಲಾಗ್ ಸ್ವೀಕರಿಸುವ ಯಾವುದೇ ಆಪ್ ಇಲ್ಲ.",
+"Pause the PIN after 5 wrong tries": "5 ತಪ್ಪು ಪ್ರಯತ್ನಗಳ ನಂತರ PIN ನಿಲ್ಲಿಸಿ",
+"Save proxy": "ಪ್ರಾಕ್ಸಿ ಉಳಿಸಿ",
+"Send logs": "ಲಾಗ್ ಕಳುಹಿಸಿ",
+"Shares Tiviate's recent log as a text file for a bug report. Links are cut down to their server name and logins are taken out.": "ಬಗ್ ವರದಿಗಾಗಿ Tiviate ನ ಇತ್ತೀಚಿನ ಲಾಗ್ ಅನ್ನು ಪಠ್ಯ ಫೈಲ್ ಆಗಿ ಹಂಚುತ್ತದೆ. ಲಿಂಕ್‌ಗಳನ್ನು ಸರ್ವರ್ ಹೆಸರಿಗೆ ಮೊಟಕುಗೊಳಿಸಲಾಗುತ್ತದೆ ಮತ್ತು ಲಾಗಿನ್‌ಗಳನ್ನು ತೆಗೆಯಲಾಗುತ್ತದೆ.",
+"Starts in %s": "%s ನಲ್ಲಿ ಆರಂಭ",
+"Stay unlocked": "ಅನ್‌ಲಾಕ್ ಆಗಿರಲಿ",
+"Surround sound goes to the TV, soundbar or receiver as it is, when it can take it. Turn off if one gives no sound: Tiviate then decodes it.": "ಟಿವಿ, ಸೌಂಡ್‌ಬಾರ್ ಅಥವಾ ರಿಸೀವರ್ ಸ್ವೀಕರಿಸಬಲ್ಲಾಗ ಸರೌಂಡ್ ಧ್ವನಿ ಇದ್ದಂತೆಯೇ ಅಲ್ಲಿಗೆ ಹೋಗುತ್ತದೆ. ಧ್ವನಿ ಬರದಿದ್ದರೆ ಆಫ್ ಮಾಡಿ: ಆಗ Tiviate ಅದನ್ನು ಡಿಕೋಡ್ ಮಾಡುತ್ತದೆ.",
+"Too many wrong PINs. Try again in %d s": "ತುಂಬಾ ತಪ್ಪು PIN ಗಳು. %d ಸೆಕೆಂಡ್ ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ",
+"UDP proxy (optional)": "UDP ಪ್ರಾಕ್ಸಿ (ಐಚ್ಛಿಕ)",
+"Until you leave Tiviate": "Tiviate ಬಿಡುವವರೆಗೆ",
+"Voice search": "ಧ್ವನಿ ಹುಡುಕಾಟ"
 }

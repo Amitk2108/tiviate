@@ -675,5 +675,20 @@
 "Turn off": "כיבוי",
 "Turn on": "הפעלה",
 "Update a playlist when switching to it": "עדכון רשימת השמעה במעבר אליה",
-"When two guide links have the same channel, the higher one wins (from the next guide update).": "כששני קישורי מדריך כוללים אותו ערוץ, העליון גובר (מעדכון המדריך הבא)."
+"When two guide links have the same channel, the higher one wins (from the next guide update).": "כששני קישורי מדריך כוללים אותו ערוץ, העליון גובר (מעדכון המדריך הבא).",
+"Audio passthrough (Dolby, DTS)": "העברת שמע ישירה (Dolby, DTS)",
+"For udp:// and rtp:// multicast channels: the address of a udpxy proxy on your network.": "לערוצי multicast של udp:// ו-rtp://: הכתובת של שרת proxy מסוג udpxy ברשת שלך.",
+"Movies and series in search": "סרטים וסדרות בחיפוש",
+"No app on this device can receive the log.": "אין במכשיר הזה אפליקציה שיכולה לקבל את היומן.",
+"Pause the PIN after 5 wrong tries": "השהיית הקוד אחרי 5 ניסיונות שגויים",
+"Save proxy": "שמירת ה-proxy",
+"Send logs": "שליחת יומנים",
+"Shares Tiviate's recent log as a text file for a bug report. Links are cut down to their server name and logins are taken out.": "משתף את היומן האחרון של Tiviate כקובץ טקסט לדיווח על תקלה. הקישורים מקוצרים לשם השרת ופרטי הכניסה מוסרים.",
+"Starts in %s": "מתחיל בעוד %s",
+"Stay unlocked": "להישאר פתוח",
+"Surround sound goes to the TV, soundbar or receiver as it is, when it can take it. Turn off if one gives no sound: Tiviate then decodes it.": "צליל היקפי עובר כמו שהוא לטלוויזיה, למקרן הקול או למקלט כשהם תומכים בו. כבה אם אין צליל: אז Tiviate מפענח אותו.",
+"Too many wrong PINs. Try again in %d s": "יותר מדי קודים שגויים. נסה שוב בעוד %d שנ׳",
+"UDP proxy (optional)": "Proxy של UDP (רשות)",
+"Until you leave Tiviate": "עד שתצא מ-Tiviate",
+"Voice search": "חיפוש קולי"
 }

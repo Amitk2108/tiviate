@@ -675,5 +675,20 @@
 "Turn off": "Απενεργοποίηση",
 "Turn on": "Ενεργοποίηση",
 "Update a playlist when switching to it": "Ενημέρωση λίστας κατά την εναλλαγή σε αυτήν",
-"When two guide links have the same channel, the higher one wins (from the next guide update).": "Όταν δύο σύνδεσμοι οδηγού έχουν το ίδιο κανάλι, κερδίζει ο ψηλότερος (από την επόμενη ενημέρωση του οδηγού)."
+"When two guide links have the same channel, the higher one wins (from the next guide update).": "Όταν δύο σύνδεσμοι οδηγού έχουν το ίδιο κανάλι, κερδίζει ο ψηλότερος (από την επόμενη ενημέρωση του οδηγού).",
+"Audio passthrough (Dolby, DTS)": "Διέλευση ήχου (Dolby, DTS)",
+"For udp:// and rtp:// multicast channels: the address of a udpxy proxy on your network.": "Για κανάλια multicast udp:// και rtp://: η διεύθυνση ενός διακομιστή μεσολάβησης udpxy στο δίκτυό σας.",
+"Movies and series in search": "Ταινίες και σειρές στην αναζήτηση",
+"No app on this device can receive the log.": "Καμία εφαρμογή στη συσκευή δεν μπορεί να λάβει το αρχείο καταγραφής.",
+"Pause the PIN after 5 wrong tries": "Παύση του PIN μετά από 5 λάθος προσπάθειες",
+"Save proxy": "Αποθήκευση διακομιστή",
+"Send logs": "Αποστολή αρχείων καταγραφής",
+"Shares Tiviate's recent log as a text file for a bug report. Links are cut down to their server name and logins are taken out.": "Μοιράζεται το πρόσφατο αρχείο καταγραφής του Tiviate ως αρχείο κειμένου για αναφορά σφάλματος. Οι σύνδεσμοι κόβονται στο όνομα του διακομιστή και τα στοιχεία σύνδεσης αφαιρούνται.",
+"Starts in %s": "Ξεκινά σε %s",
+"Stay unlocked": "Παραμονή ξεκλείδωτο",
+"Surround sound goes to the TV, soundbar or receiver as it is, when it can take it. Turn off if one gives no sound: Tiviate then decodes it.": "Ο ήχος surround πηγαίνει όπως είναι στην τηλεόραση, στο soundbar ή στον δέκτη όταν τον υποστηρίζουν. Απενεργοποιήστε αν δεν βγαίνει ήχος: τότε τον αποκωδικοποιεί το Tiviate.",
+"Too many wrong PINs. Try again in %d s": "Πάρα πολλά λάθος PIN. Δοκιμάστε ξανά σε %d δ",
+"UDP proxy (optional)": "Διακομιστής UDP (προαιρετικό)",
+"Until you leave Tiviate": "Μέχρι να βγείτε από το Tiviate",
+"Voice search": "Φωνητική αναζήτηση"
 }

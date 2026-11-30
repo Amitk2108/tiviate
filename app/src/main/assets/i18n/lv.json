@@ -673,5 +673,20 @@
 "Turn off": "Izslēgt",
 "Turn on": "Ieslēgt",
 "Update a playlist when switching to it": "Atjaunināt sarakstu, pārslēdzoties uz to",
-"When two guide links have the same channel, the higher one wins (from the next guide update).": "Ja divās ceļveža saitēs ir viens kanāls, uzvar augstākā (no nākamā ceļveža atjauninājuma)."
+"When two guide links have the same channel, the higher one wins (from the next guide update).": "Ja divās ceļveža saitēs ir viens kanāls, uzvar augstākā (no nākamā ceļveža atjauninājuma).",
+"Audio passthrough (Dolby, DTS)": "Audio caurlaide (Dolby, DTS)",
+"For udp:// and rtp:// multicast channels: the address of a udpxy proxy on your network.": "udp:// un rtp:// multiraides kanāliem: udpxy starpniekservera adrese jūsu tīklā.",
+"Movies and series in search": "Filmas un seriāli meklēšanā",
+"No app on this device can receive the log.": "Neviena šīs ierīces lietotne nevar saņemt žurnālu.",
+"Pause the PIN after 5 wrong tries": "Apturēt PIN pēc 5 nepareiziem mēģinājumiem",
+"Save proxy": "Saglabāt starpniekserveri",
+"Send logs": "Sūtīt žurnālus",
+"Shares Tiviate's recent log as a text file for a bug report. Links are cut down to their server name and logins are taken out.": "Kopīgo Tiviate jaunāko žurnālu kā teksta failu kļūdas ziņojumam. Saites saīsina līdz servera nosaukumam, un pieteikšanās datus izņem.",
+"Starts in %s": "Sākas pēc %s",
+"Stay unlocked": "Palikt atbloķētam",
+"Surround sound goes to the TV, soundbar or receiver as it is, when it can take it. Turn off if one gives no sound: Tiviate then decodes it.": "Telpiskā skaņa nonāk televizorā, skaņas joslā vai uztvērējā nemainīta, ja tie to atbalsta. Izslēdziet, ja nav skaņas: tad Tiviate to atkodē.",
+"Too many wrong PINs. Try again in %d s": "Pārāk daudz nepareizu PIN. Mēģiniet vēlreiz pēc %d s",
+"UDP proxy (optional)": "UDP starpniekserveris (nav obligāts)",
+"Until you leave Tiviate": "Līdz iziesiet no Tiviate",
+"Voice search": "Balss meklēšana"
 }

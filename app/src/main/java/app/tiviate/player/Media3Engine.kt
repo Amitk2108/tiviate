@@ -254,7 +254,17 @@ class Media3Engine(
         val renderers = object : DefaultRenderersFactory(context) {
             // Audio sync: the picture follows the audio clock, so shifting the reported clock shifts sound against picture.
             override fun buildAudioSink(context: Context, enableFloatOutput: Boolean, enableAudioOutputPlaybackParams: Boolean): AudioSink? {
-                val sink = super.buildAudioSink(context, enableFloatOutput, enableAudioOutputPlaybackParams) ?: return null
+                val sink = if (s.audioPassthrough) {
+                    super.buildAudioSink(context, enableFloatOutput, enableAudioOutputPlaybackParams) ?: return null
+                } else {
+                    // "Audio passthrough" off: the sink claims plain stereo PCM only, so Dolby/DTS are decoded here (FFmpeg if need be).
+                    @Suppress("DEPRECATION")
+                    androidx.media3.exoplayer.audio.DefaultAudioSink.Builder()
+                        .setAudioCapabilities(androidx.media3.exoplayer.audio.AudioCapabilities.DEFAULT_AUDIO_CAPABILITIES)
+                        .setEnableFloatOutput(enableFloatOutput)
+                        .setEnableAudioOutputPlaybackParameters(enableAudioOutputPlaybackParams)
+                        .build()
+                }
                 return object : ForwardingAudioSink(sink) {
                     override fun getCurrentPositionUs(sourceEnded: Boolean): Long {
                         return shiftAudioClock(super.getCurrentPositionUs(sourceEnded), audioOffsetUs)
@@ -296,6 +306,7 @@ class Media3Engine(
         val needsRebuild = newSettings.bufferPreset != settings.bufferPreset ||
             newSettings.preferSoftwareDecoder != settings.preferSoftwareDecoder ||
             newSettings.preferSoftwareAudio != settings.preferSoftwareAudio ||
+            newSettings.audioPassthrough != settings.audioPassthrough ||
             newSettings.tunneling != settings.tunneling
         val prefsChanged = newSettings.preferredAudioLanguage != settings.preferredAudioLanguage ||
             newSettings.subtitlesForAll != settings.subtitlesForAll ||
@@ -352,7 +363,9 @@ class Media3Engine(
         // Links go over the network; recordings (file://) and picked files (content://) are read locally.
         // Stalker portal channels are stored as stalker:// links: each connect (and reconnect) asks the portal for a fresh one.
         val dataSource = androidx.media3.datasource.ResolvingDataSource.Factory(androidx.media3.datasource.DefaultDataSource.Factory(context, network)) { spec ->
-            if (spec.uri.scheme != app.tiviate.data.stalker.StalkerLinks.SCHEME) spec
+            val proxied = UdpProxy.rewrite(spec.uri.toString(), settings.udpProxy)
+            if (proxied != spec.uri.toString()) spec.withUri(android.net.Uri.parse(proxied))
+            else if (spec.uri.scheme != app.tiviate.data.stalker.StalkerLinks.SCHEME) spec
             else spec.withUri(android.net.Uri.parse(app.tiviate.data.stalker.StalkerLinks.resolve(spec.uri.toString()) ?: throw java.io.IOException("The portal gave no link for this channel")))
         }
         val item = MediaItem.Builder()

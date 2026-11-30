@@ -671,5 +671,20 @@
 "Turn off": "Ausschalten",
 "Turn on": "Einschalten",
 "Update a playlist when switching to it": "Playlist beim Wechseln aktualisieren",
-"When two guide links have the same channel, the higher one wins (from the next guide update).": "Haben zwei Guide-Links denselben Sender, gewinnt der obere (ab der nächsten Guide-Aktualisierung)."
+"When two guide links have the same channel, the higher one wins (from the next guide update).": "Haben zwei Guide-Links denselben Sender, gewinnt der obere (ab der nächsten Guide-Aktualisierung).",
+"Audio passthrough (Dolby, DTS)": "Audio-Durchleitung (Dolby, DTS)",
+"For udp:// and rtp:// multicast channels: the address of a udpxy proxy on your network.": "Für Multicast-Sender mit udp:// und rtp://: die Adresse eines udpxy-Proxys in deinem Netzwerk.",
+"Movies and series in search": "Filme und Serien in der Suche",
+"No app on this device can receive the log.": "Keine App auf diesem Gerät kann das Protokoll empfangen.",
+"Pause the PIN after 5 wrong tries": "PIN nach 5 Fehlversuchen pausieren",
+"Save proxy": "Proxy speichern",
+"Send logs": "Protokoll senden",
+"Shares Tiviate's recent log as a text file for a bug report. Links are cut down to their server name and logins are taken out.": "Teilt das aktuelle Tiviate-Protokoll als Textdatei für einen Fehlerbericht. Links werden auf den Servernamen gekürzt, Zugangsdaten entfernt.",
+"Starts in %s": "Beginnt in %s",
+"Stay unlocked": "Entsperrt bleiben",
+"Surround sound goes to the TV, soundbar or receiver as it is, when it can take it. Turn off if one gives no sound: Tiviate then decodes it.": "Surround-Ton geht unverändert an Fernseher, Soundbar oder Receiver, wenn diese ihn verarbeiten. Ausschalten, wenn kein Ton kommt: Dann dekodiert Tiviate ihn.",
+"Too many wrong PINs. Try again in %d s": "Zu viele falsche PINs. Erneut versuchen in %d s",
+"UDP proxy (optional)": "UDP-Proxy (optional)",
+"Until you leave Tiviate": "Bis du Tiviate verlässt",
+"Voice search": "Sprachsuche"
 }

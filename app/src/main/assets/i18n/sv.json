@@ -671,5 +671,20 @@
 "Turn off": "Stäng av",
 "Turn on": "Slå på",
 "Update a playlist when switching to it": "Uppdatera en spellista när du byter till den",
-"When two guide links have the same channel, the higher one wins (from the next guide update).": "När två guidelänkar har samma kanal vinner den översta (från nästa guideuppdatering)."
+"When two guide links have the same channel, the higher one wins (from the next guide update).": "När två guidelänkar har samma kanal vinner den översta (från nästa guideuppdatering).",
+"Audio passthrough (Dolby, DTS)": "Ljudgenomströmning (Dolby, DTS)",
+"For udp:// and rtp:// multicast channels: the address of a udpxy proxy on your network.": "För multicastkanaler med udp:// och rtp://: adressen till en udpxy-proxy i ditt nätverk.",
+"Movies and series in search": "Filmer och serier i sökningen",
+"No app on this device can receive the log.": "Ingen app på enheten kan ta emot loggen.",
+"Pause the PIN after 5 wrong tries": "Pausa PIN efter 5 felaktiga försök",
+"Save proxy": "Spara proxy",
+"Send logs": "Skicka loggar",
+"Shares Tiviate's recent log as a text file for a bug report. Links are cut down to their server name and logins are taken out.": "Delar Tiviates senaste logg som textfil till en felrapport. Länkar kortas till servernamnet och inloggningar tas bort.",
+"Starts in %s": "Börjar om %s",
+"Stay unlocked": "Förbli upplåst",
+"Surround sound goes to the TV, soundbar or receiver as it is, when it can take it. Turn off if one gives no sound: Tiviate then decodes it.": "Surroundljud skickas oförändrat till tv, soundbar eller receiver när de klarar det. Stäng av om det inte blir något ljud: då avkodar Tiviate det.",
+"Too many wrong PINs. Try again in %d s": "För många felaktiga PIN-koder. Försök igen om %d s",
+"UDP proxy (optional)": "UDP-proxy (valfritt)",
+"Until you leave Tiviate": "Tills du lämnar Tiviate",
+"Voice search": "Röstsökning"
 }

@@ -38,6 +38,8 @@ class AppGraph(context: Context) {
     val openChannel = kotlinx.coroutines.flow.MutableStateFlow<Pair<Long, String>?>(null)
     /** A programme reminder that is due while the app is on screen. */
     val reminderDue = kotlinx.coroutines.flow.MutableStateFlow<app.tiviate.data.Reminder?>(null)
+    /** A backup file opened from a file manager: Tiviate asks whether to restore it. */
+    val restoreRequest = kotlinx.coroutines.flow.MutableStateFlow<android.net.Uri?>(null)
     val longBack = kotlinx.coroutines.flow.MutableSharedFlow<Unit>(extraBufferCapacity = 1)
 
     /** Movies & Series (Xtream). */

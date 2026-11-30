@@ -135,6 +135,13 @@ interface VodDao {
     @Query("SELECT category AS name, COUNT(*) AS count, $SERIES_GROUP_HIDDEN AS hidden FROM series WHERE playlistId = :playlistId GROUP BY category ORDER BY MIN(sortIndex)")
     fun seriesGroups(playlistId: Long): Flow<List<LibraryGroup>>
 
+    /** Search (the main one): films outside hidden groups whose name has [query]. */
+    @Query("SELECT * FROM movie WHERE playlistId = :playlistId AND NOT $MOVIE_GROUP_HIDDEN AND name LIKE '%' || :query || '%' ORDER BY sortIndex LIMIT :limit")
+    suspend fun findMovies(playlistId: Long, query: String, limit: Int = 20): List<MovieEntity>
+
+    @Query("SELECT * FROM series WHERE playlistId = :playlistId AND NOT $SERIES_GROUP_HIDDEN AND name LIKE '%' || :query || '%' ORDER BY sortIndex LIMIT :limit")
+    suspend fun findSeries(playlistId: Long, query: String, limit: Int = 20): List<SeriesEntity>
+
     /** [all] = every film outside hidden groups, else [category]'s; [query] "" = no filter; [sort] one of [VodSort] (the provider's order otherwise). */
     @Query(
         """SELECT * FROM movie WHERE playlistId = :playlistId AND (:all OR category IS :category) AND (NOT :all OR NOT $MOVIE_GROUP_HIDDEN)

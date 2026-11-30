@@ -675,5 +675,20 @@
 "Turn off": "Wyłącz",
 "Turn on": "Włącz",
 "Update a playlist when switching to it": "Aktualizuj playlistę przy przełączaniu na nią",
-"When two guide links have the same channel, the higher one wins (from the next guide update).": "Gdy dwa linki przewodnika mają ten sam kanał, wygrywa wyższy (od następnej aktualizacji przewodnika)."
+"When two guide links have the same channel, the higher one wins (from the next guide update).": "Gdy dwa linki przewodnika mają ten sam kanał, wygrywa wyższy (od następnej aktualizacji przewodnika).",
+"Audio passthrough (Dolby, DTS)": "Przekazywanie dźwięku (Dolby, DTS)",
+"For udp:// and rtp:// multicast channels: the address of a udpxy proxy on your network.": "Dla kanałów multicast udp:// i rtp://: adres proxy udpxy w twojej sieci.",
+"Movies and series in search": "Filmy i seriale w wyszukiwaniu",
+"No app on this device can receive the log.": "Żadna aplikacja na tym urządzeniu nie może odebrać dziennika.",
+"Pause the PIN after 5 wrong tries": "Wstrzymaj PIN po 5 błędnych próbach",
+"Save proxy": "Zapisz proxy",
+"Send logs": "Wyślij dzienniki",
+"Shares Tiviate's recent log as a text file for a bug report. Links are cut down to their server name and logins are taken out.": "Udostępnia ostatni dziennik Tiviate jako plik tekstowy do zgłoszenia błędu. Linki są skracane do nazwy serwera, a dane logowania usuwane.",
+"Starts in %s": "Zaczyna się za %s",
+"Stay unlocked": "Pozostań odblokowany",
+"Surround sound goes to the TV, soundbar or receiver as it is, when it can take it. Turn off if one gives no sound: Tiviate then decodes it.": "Dźwięk przestrzenny trafia bez zmian do telewizora, soundbara lub amplitunera, gdy go obsługują. Wyłącz, jeśli nie ma dźwięku: wtedy Tiviate go dekoduje.",
+"Too many wrong PINs. Try again in %d s": "Zbyt wiele błędnych PIN-ów. Spróbuj ponownie za %d s",
+"UDP proxy (optional)": "Proxy UDP (opcjonalnie)",
+"Until you leave Tiviate": "Dopóki nie wyjdziesz z Tiviate",
+"Voice search": "Wyszukiwanie głosowe"
 }

@@ -675,5 +675,20 @@
 "Turn off": "إيقاف",
 "Turn on": "تشغيل",
 "Update a playlist when switching to it": "تحديث قائمة التشغيل عند التبديل إليها",
-"When two guide links have the same channel, the higher one wins (from the next guide update).": "عندما يحتوي رابطا دليل على القناة نفسها، يفوز الأعلى (من تحديث الدليل التالي)."
+"When two guide links have the same channel, the higher one wins (from the next guide update).": "عندما يحتوي رابطا دليل على القناة نفسها، يفوز الأعلى (من تحديث الدليل التالي).",
+"Audio passthrough (Dolby, DTS)": "تمرير الصوت (Dolby وDTS)",
+"For udp:// and rtp:// multicast channels: the address of a udpxy proxy on your network.": "لقنوات البث المتعدد udp:// وrtp://: عنوان وكيل udpxy على شبكتك.",
+"Movies and series in search": "الأفلام والمسلسلات في البحث",
+"No app on this device can receive the log.": "لا يوجد تطبيق على هذا الجهاز يستقبل السجل.",
+"Pause the PIN after 5 wrong tries": "إيقاف الرمز مؤقتًا بعد 5 محاولات خاطئة",
+"Save proxy": "حفظ الوكيل",
+"Send logs": "إرسال السجلات",
+"Shares Tiviate's recent log as a text file for a bug report. Links are cut down to their server name and logins are taken out.": "يشارك سجل Tiviate الأخير كملف نصي لبلاغ عن خطأ. تُختصر الروابط إلى اسم الخادم وتُحذف بيانات الدخول.",
+"Starts in %s": "يبدأ بعد %s",
+"Stay unlocked": "البقاء مفتوحًا",
+"Surround sound goes to the TV, soundbar or receiver as it is, when it can take it. Turn off if one gives no sound: Tiviate then decodes it.": "يذهب الصوت المحيطي إلى التلفاز أو مكبر الصوت أو جهاز الاستقبال كما هو عندما يدعمه. أوقفه إذا لم يصدر صوت: عندها يفك Tiviate ترميزه.",
+"Too many wrong PINs. Try again in %d s": "رموز خاطئة كثيرة. حاول مجددًا بعد %d ث",
+"UDP proxy (optional)": "وكيل UDP (اختياري)",
+"Until you leave Tiviate": "حتى تغادر Tiviate",
+"Voice search": "البحث الصوتي"
 }

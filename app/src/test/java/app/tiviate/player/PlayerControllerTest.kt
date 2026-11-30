@@ -220,4 +220,15 @@ class PlayerControllerTest {
         controller.playVod("$base/film", "f", 0, null)
         assertFalse("films don't fail over", controller.engine.onGiveUp!!(PlaybackIssue.CHANNEL_UNAVAILABLE, null))
     }
+
+    @Test
+    fun aTimedUnlockOutlivesLeavingTheScreen() {
+        controller.unlock()
+        controller.onAppHidden()
+        org.junit.Assert.assertFalse("by default the PIN is asked again", controller.unlocked.value)
+        kotlinx.coroutines.runBlocking { store.update { it.copy(unlockMinutes = 30) } }
+        waitFor { controller.unlock(); controller.unlockedUntil > 0 }
+        controller.onAppHidden()
+        org.junit.Assert.assertTrue(controller.unlocked.value)
+    }
 }

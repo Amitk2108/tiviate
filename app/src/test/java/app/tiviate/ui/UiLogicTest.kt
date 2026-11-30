@@ -158,4 +158,12 @@ class UiLogicTest {
         assertEquals(listOf(app.tiviate.data.Category.Favorites), rail.filterIsInstance<app.tiviate.ui.player.RailEntry.Pick>().map { it.category })
         assertEquals(listOf("Two"), rail.filterIsInstance<app.tiviate.ui.player.RailEntry.SwitchPlaylist>().map { it.playlist.name })
     }
+
+    @Test
+    fun reminderCountdownShowsMinutesAndSecondsUntilTheStart() {
+        assertEquals("5:00", app.tiviate.ui.components.reminderCountdown(300_000))
+        assertEquals("0:01", app.tiviate.ui.components.reminderCountdown(1))
+        assertEquals("1:05", app.tiviate.ui.components.reminderCountdown(64_200))
+        assertEquals(null, app.tiviate.ui.components.reminderCountdown(0))
+    }
 }

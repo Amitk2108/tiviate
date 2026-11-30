@@ -8,6 +8,7 @@ import app.tiviate.ui.player.VideoSlot
 import app.tiviate.ui.player.backgroundWithHole
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -54,6 +55,7 @@ import app.tiviate.data.db.ChannelEntity
 import app.tiviate.ui.player.Choice
 import app.tiviate.ui.player.ChoiceDialog
 import app.tiviate.ui.LocalGraph
+import app.tiviate.ui.Screen
 import app.tiviate.ui.LocalNavigator
 import app.tiviate.ui.components.ChannelLogo
 import app.tiviate.ui.components.FocusSurface
@@ -107,6 +109,14 @@ fun SearchScreen(sports: Boolean = false) {
     val opener = remember { arrayOfNulls<FocusRequester>(1) } // the board card whose dialog is open
     var moved by remember { mutableStateOf(false) }
 
+    val speech = remember {
+        android.content.Intent(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+            .putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_MODEL, android.speech.RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+    }
+    val canSpeak = remember { context.packageManager.resolveActivity(speech, 0) != null }
+    val listen = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()) { r ->
+        r.data?.getStringArrayListExtra(android.speech.RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()?.let { text = it }
+    }
     LaunchedEffect(Unit) { if (!sports) focusSoon(field) }
     LaunchedEffect(Unit) {
         val pid = graph.settings.settings.first().activePlaylistId
@@ -143,11 +153,18 @@ fun SearchScreen(sports: Boolean = false) {
     val current by graph.player.current.collectAsStateWithLifecycle()
     var videoRect by remember { mutableStateOf<androidx.compose.ui.geometry.Rect?>(null) }
     val searchSettings by graph.settings.screenSettings.collectAsStateWithLifecycle(app.tiviate.data.AppSettings())
-    LaunchedEffect(text, searchSettings.searchFavoritesFirst) {
+    // Films and series whose name matches (Settings can leave them out): label, kind, where OK goes.
+    var titles by remember { mutableStateOf<List<Triple<String, String, Screen>>>(emptyList()) }
+    LaunchedEffect(text, searchSettings.searchFavoritesFirst, searchSettings.searchLibrary) {
         delay(300) // debounce typing
         val pid = graph.settings.settings.first().activePlaylistId ?: return@LaunchedEffect
         userAgent = graph.playlists.get(pid)?.userAgent
         result = if (text.isBlank()) SearchResult(emptyList(), emptyList()) else graph.channels.search(pid, text, searchSettings.searchFavoritesFirst)
+        val q = text.trim()
+        titles = if (q.length < 2 || !searchSettings.searchLibrary) emptyList() else {
+            graph.db.vod().findMovies(pid, q).map { Triple(it.name, t("Movies"), Screen.MovieDetails(pid, it.streamId) as Screen) } +
+                graph.db.vod().findSeries(pid, q).map { Triple(it.name, t("Series"), Screen.SeriesDetails(pid, it.seriesId)) }
+        }
     }
 
     // A result plays in view and the search stays; the channel already playing goes back to watching.
@@ -245,7 +262,13 @@ fun SearchScreen(sports: Boolean = false) {
                 VideoSlot(app.tiviate.data.DisplayMode.FIT, 100, Modifier.width(320.dp).aspectRatio(16f / 9f).testTag("search_video"), onBounds = { videoRect = it })
             }
         }
-        if (!sports) TvTextField(t("Channel or programme"), text, { text = it }, Modifier.focusRequester(field), tag = "search_field", hint = t("Type a name…"), keyboardType = KeyboardType.Text)
+        if (!sports) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                TvTextField(t("Channel or programme"), text, { text = it }, Modifier.weight(1f).focusRequester(field), tag = "search_field", hint = t("Type a name…"), keyboardType = KeyboardType.Text)
+                // Voice search, where the device has a speech recognizer (many Fire TVs don't: the button stays away there).
+                if (canSpeak) app.tiviate.ui.components.ActionButton(t("Voice search"), { runCatching { listen.launch(speech) } }, tag = "search_voice", icon = androidx.compose.material.icons.Icons.Rounded.Mic)
+            }
+        }
         // Recent searches under the empty field: OK fills it in.
         if (!sports && text.isBlank() && searchSettings.searchHistoryOn && searchSettings.recentSearches.isNotEmpty()) {
             androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -291,7 +314,7 @@ fun SearchScreen(sports: Boolean = false) {
             }
         }
 
-        if (text.isNotBlank() && result.channels.isEmpty() && result.programmes.isEmpty() && result.later.isEmpty() && result.archive.isEmpty()) {
+        if (text.isNotBlank() && result.channels.isEmpty() && result.programmes.isEmpty() && result.later.isEmpty() && result.archive.isEmpty() && titles.isEmpty()) {
             Text(tf("Nothing found for “%s”", text), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize))
         }
         if (result.channels.isNotEmpty()) {
@@ -311,6 +334,23 @@ fun SearchScreen(sports: Boolean = false) {
         ProgrammeSection(t("On now & next"), result.programmes, "search_programme", withDay = false) { play(it.channel) }
         ProgrammeSection(t("Later this week"), result.later, "search_later", withDay = true, onClick = ::remind)
         ProgrammeSection(t("Catch-up"), result.archive, "search_archive", withDay = true, onClick = ::playArchive)
+        if (titles.isNotEmpty()) {
+            Section(t("Movies & Series")) {
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                    itemsIndexed(titles, key = { i, _ -> i }) { i, (name, kind, screen) ->
+                        FocusSurface(onClick = {
+                            if (searchSettings.searchHistoryOn) { val q = text; graph.appScope.launch { graph.settings.update { it.copy(recentSearches = app.tiviate.data.rememberSearch(it.recentSearches, q)) } } }
+                            nav.push(screen)
+                        }, modifier = Modifier.width(220.dp).testTag("search_title_$i")) {
+                            Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Text(name, maxLines = 2, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize, fontWeight = FontWeight.Medium))
+                                Text(kind, style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
+                            }
+                        }
+                    }
+                }
+            }
+        }
     }
     }
     // Over the screen, so it shows however far down the rows go.

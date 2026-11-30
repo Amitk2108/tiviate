@@ -12,6 +12,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -57,9 +59,21 @@ private fun ReminderBody(reminder: Reminder, watch: FocusRequester, onWatch: () 
             Text(t("Reminder"), style = TextStyle(color = Tokens.Cyan, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold))
             Text(reminder.title, maxLines = 2, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Text, fontSize = Tokens.HeadingSize, fontWeight = FontWeight.SemiBold))
             Text(tf("Starts at %1\$s on %2\$s", formatTime(reminder.startMs), reminder.channelName), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
+            // Counts down to the start (reminders can come up to 15 minutes early).
+            val now by produceState(System.currentTimeMillis()) { while (true) { value = System.currentTimeMillis(); delay(1_000) } }
+            reminderCountdown(reminder.startMs - now)?.let {
+                Text(tf("Starts in %s", it), modifier = Modifier.testTag("reminder_countdown"), style = TextStyle(color = Tokens.Cyan, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold))
+            }
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 ActionButton(t("Watch"), onWatch, Modifier.focusRequester(watch), primary = true, tag = "reminder_watch")
                 ActionButton(t("Dismiss"), onDismiss, tag = "reminder_dismiss")
             }
         }
+}
+
+/** "m:ss" until the start, counting a part-second as a whole one; null once it has started. */
+internal fun reminderCountdown(leftMs: Long): String? {
+    if (leftMs <= 0) return null
+    val s = (leftMs + 999) / 1000
+    return String.format(java.util.Locale.ROOT, "%d:%02d", s / 60, s % 60)
 }

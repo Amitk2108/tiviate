@@ -669,5 +669,20 @@
 "Turn off": "Spegni",
 "Turn on": "Accendi",
 "Update a playlist when switching to it": "Aggiorna una playlist quando passi a essa",
-"When two guide links have the same channel, the higher one wins (from the next guide update).": "Quando due link della guida hanno lo stesso canale, vince quello più in alto (dal prossimo aggiornamento della guida)."
+"When two guide links have the same channel, the higher one wins (from the next guide update).": "Quando due link della guida hanno lo stesso canale, vince quello più in alto (dal prossimo aggiornamento della guida).",
+"Audio passthrough (Dolby, DTS)": "Passthrough audio (Dolby, DTS)",
+"For udp:// and rtp:// multicast channels: the address of a udpxy proxy on your network.": "Per i canali multicast udp:// e rtp://: l'indirizzo di un proxy udpxy nella tua rete.",
+"Movies and series in search": "Film e serie nella ricerca",
+"No app on this device can receive the log.": "Nessuna app di questo dispositivo può ricevere il log.",
+"Pause the PIN after 5 wrong tries": "Pausa del PIN dopo 5 tentativi errati",
+"Save proxy": "Salva proxy",
+"Send logs": "Invia log",
+"Shares Tiviate's recent log as a text file for a bug report. Links are cut down to their server name and logins are taken out.": "Condivide il log recente di Tiviate come file di testo per una segnalazione. I link sono ridotti al nome del server e i dati di accesso vengono tolti.",
+"Starts in %s": "Inizia tra %s",
+"Stay unlocked": "Resta sbloccato",
+"Surround sound goes to the TV, soundbar or receiver as it is, when it can take it. Turn off if one gives no sound: Tiviate then decodes it.": "L'audio surround va così com'è a TV, soundbar o ricevitore quando lo supportano. Spegni se uno non dà audio: allora Tiviate lo decodifica.",
+"Too many wrong PINs. Try again in %d s": "Troppi PIN errati. Riprova tra %d s",
+"UDP proxy (optional)": "Proxy UDP (facoltativo)",
+"Until you leave Tiviate": "Finché non esci da Tiviate",
+"Voice search": "Ricerca vocale"
 }

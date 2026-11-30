@@ -674,5 +674,20 @@
 "Turn off": "Poista käytöstä",
 "Turn on": "Ota käyttöön",
 "Update a playlist when switching to it": "Päivitä soittolista, kun vaihdat siihen",
-"When two guide links have the same channel, the higher one wins (from the next guide update).": "Kun kahdessa opaslinkissä on sama kanava, ylempi voittaa (seuraavasta oppaan päivityksestä alkaen)."
+"When two guide links have the same channel, the higher one wins (from the next guide update).": "Kun kahdessa opaslinkissä on sama kanava, ylempi voittaa (seuraavasta oppaan päivityksestä alkaen).",
+"Audio passthrough (Dolby, DTS)": "Äänen läpivienti (Dolby, DTS)",
+"For udp:// and rtp:// multicast channels: the address of a udpxy proxy on your network.": "udp://- ja rtp://-monilähetyskanaville: verkkosi udpxy-välityspalvelimen osoite.",
+"Movies and series in search": "Elokuvat ja sarjat haussa",
+"No app on this device can receive the log.": "Mikään laitteen sovellus ei voi vastaanottaa lokia.",
+"Pause the PIN after 5 wrong tries": "Tauota PIN 5 väärän yrityksen jälkeen",
+"Save proxy": "Tallenna välityspalvelin",
+"Send logs": "Lähetä lokit",
+"Shares Tiviate's recent log as a text file for a bug report. Links are cut down to their server name and logins are taken out.": "Jakaa Tiviaten viimeisimmän lokin tekstitiedostona vikailmoitusta varten. Linkit lyhennetään palvelimen nimeen ja kirjautumistiedot poistetaan.",
+"Starts in %s": "Alkaa %s kuluttua",
+"Stay unlocked": "Pysy avattuna",
+"Surround sound goes to the TV, soundbar or receiver as it is, when it can take it. Turn off if one gives no sound: Tiviate then decodes it.": "Tilaääni menee sellaisenaan televisioon, soundbariin tai vahvistimeen, kun se tukee sitä. Poista käytöstä, jos ääntä ei kuulu: silloin Tiviate purkaa sen.",
+"Too many wrong PINs. Try again in %d s": "Liian monta väärää PIN-koodia. Yritä uudelleen %d s kuluttua",
+"UDP proxy (optional)": "UDP-välityspalvelin (valinnainen)",
+"Until you leave Tiviate": "Kunnes poistut Tiviatesta",
+"Voice search": "Puhehaku"
 }

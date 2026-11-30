@@ -37,4 +37,21 @@ class ParentalTest {
         assertFalse("the same group name in another playlist", Parental.locked(s, kids.copy(playlistId = 4)))
         assertFalse("no PIN: locks don't apply", Parental.locked(s.copy(pinHash = null), kids))
     }
+
+    @Test
+    fun fiveWrongPinsPauseThePadForAMinute() {
+        var now = 0L
+        val guard = PinGuard(clock = { now })
+        repeat(4) { guard.onResult(false) }
+        assertEquals(0L, guard.waitMs())
+        guard.onResult(true) // a right PIN starts the count again
+        repeat(4) { guard.onResult(false) }
+        assertEquals(0L, guard.waitMs())
+        guard.onResult(false)
+        assertEquals(PinGuard.PAUSE_MS, guard.waitMs())
+        now += 45_000
+        assertEquals(15_000L, guard.waitMs())
+        now += 15_000
+        assertEquals(0L, guard.waitMs())
+    }
 }

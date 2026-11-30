@@ -53,6 +53,7 @@ class TiviateActivity : ComponentActivity() {
             }
         }
         HomeChannels.parse(intent?.dataString)?.let { graph.openChannel.value = it }
+        if (savedInstanceState == null) backupFileIn(intent)?.let { graph.restoreRequest.value = it } // not again after a restore restarts the screen
         HomeChannels.start(this, graph)
         if (Build.VERSION.SDK_INT >= 33) {
             lifecycleScope.launch {
@@ -126,10 +127,15 @@ class TiviateActivity : ComponentActivity() {
         super.onDestroy()
     }
 
+    /** A file opened with Tiviate (a backup from a file manager), not a tiviate:// channel link. */
+    private fun backupFileIn(intent: android.content.Intent?): android.net.Uri? =
+        intent?.takeIf { it.action == android.content.Intent.ACTION_VIEW }?.data?.takeIf { it.scheme == "content" || it.scheme == "file" }
+
     override fun onNewIntent(intent: android.content.Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
         HomeChannels.parse(intent.dataString)?.let { graph.openChannel.value = it }
+        backupFileIn(intent)?.let { graph.restoreRequest.value = it }
     }
 
     /** "Keep playing in the background" took over when Tiviate left the screen (see [onPause]). */

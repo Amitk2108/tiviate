@@ -101,8 +101,16 @@ class PlayerController(
         engineOrNull?.stop()
     }
 
-    /** The parental PIN was entered: locked channels play until the app leaves the screen. */
+    /** The parental PIN was entered: locked channels play until the app leaves the screen (or "Stay unlocked" runs out). */
     val unlocked = MutableStateFlow(false)
+    /** When a timed unlock ("Stay unlocked") ends; 0 = none. */
+    var unlockedUntil = 0L
+        private set
+
+    fun unlock() {
+        unlockedUntil = if (settings.unlockMinutes > 0) System.currentTimeMillis() + settings.unlockMinutes * 60_000L else 0L
+        unlocked.value = true
+    }
     /** A locked channel is waiting for the PIN; runs once the PIN is right. */
     val pinRequest = MutableStateFlow<(() -> Unit)?>(null)
 
@@ -337,7 +345,7 @@ class PlayerController(
     /** The app left the screen: playback stops, and so does the sleep timer (it would close the app next time). */
     fun onAppHidden() {
         foreground = false
-        unlocked.value = false // locked channels ask again next time
+        if (System.currentTimeMillis() >= unlockedUntil) unlocked.value = false // locked channels ask again next time (unless "Stay unlocked" still runs)
         pinRequest.value = null
         setSleepTimer(null)
         consumeSleepDue()

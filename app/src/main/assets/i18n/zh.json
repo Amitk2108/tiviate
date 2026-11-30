@@ -675,5 +675,20 @@
 "Turn off": "关闭",
 "Turn on": "开启",
 "Update a playlist when switching to it": "切换到播放列表时更新它",
-"When two guide links have the same channel, the higher one wins (from the next guide update).": "两个节目指南链接包含同一频道时，排在上面的优先（从下次更新节目指南起）。"
+"When two guide links have the same channel, the higher one wins (from the next guide update).": "两个节目指南链接包含同一频道时，排在上面的优先（从下次更新节目指南起）。",
+"Audio passthrough (Dolby, DTS)": "音频直通（Dolby、DTS）",
+"For udp:// and rtp:// multicast channels: the address of a udpxy proxy on your network.": "用于 udp:// 和 rtp:// 组播频道：你网络中 udpxy 代理的地址。",
+"Movies and series in search": "搜索中包含电影和剧集",
+"No app on this device can receive the log.": "此设备上没有可接收日志的应用。",
+"Pause the PIN after 5 wrong tries": "PIN 错误 5 次后暂停输入",
+"Save proxy": "保存代理",
+"Send logs": "发送日志",
+"Shares Tiviate's recent log as a text file for a bug report. Links are cut down to their server name and logins are taken out.": "将 Tiviate 最近的日志作为文本文件分享，用于报告问题。链接只保留服务器名称，登录信息会被移除。",
+"Starts in %s": "%s 后开始",
+"Stay unlocked": "保持解锁",
+"Surround sound goes to the TV, soundbar or receiver as it is, when it can take it. Turn off if one gives no sound: Tiviate then decodes it.": "电视、条形音箱或功放支持时，环绕声会原样传给它们。若没有声音请关闭：Tiviate 会自行解码。",
+"Too many wrong PINs. Try again in %d s": "PIN 错误次数过多。请在 %d 秒后重试",
+"UDP proxy (optional)": "UDP 代理（可选）",
+"Until you leave Tiviate": "直到你离开 Tiviate",
+"Voice search": "语音搜索"
 }

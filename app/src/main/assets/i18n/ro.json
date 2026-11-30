@@ -669,5 +669,20 @@
 "Turn off": "Opriți",
 "Turn on": "Porniți",
 "Update a playlist when switching to it": "Actualizați o listă când comutați la ea",
-"When two guide links have the same channel, the higher one wins (from the next guide update).": "Când două linkuri de ghid au același canal, câștigă cel de sus (de la următoarea actualizare a ghidului)."
+"When two guide links have the same channel, the higher one wins (from the next guide update).": "Când două linkuri de ghid au același canal, câștigă cel de sus (de la următoarea actualizare a ghidului).",
+"Audio passthrough (Dolby, DTS)": "Transmitere audio directă (Dolby, DTS)",
+"For udp:// and rtp:// multicast channels: the address of a udpxy proxy on your network.": "Pentru canale multicast udp:// și rtp://: adresa unui proxy udpxy din rețeaua dvs.",
+"Movies and series in search": "Filme și seriale în căutare",
+"No app on this device can receive the log.": "Nicio aplicație de pe dispozitiv nu poate primi jurnalul.",
+"Pause the PIN after 5 wrong tries": "Puneți PIN-ul pe pauză după 5 încercări greșite",
+"Save proxy": "Salvați proxy-ul",
+"Send logs": "Trimiteți jurnalele",
+"Shares Tiviate's recent log as a text file for a bug report. Links are cut down to their server name and logins are taken out.": "Partajează jurnalul recent Tiviate ca fișier text pentru un raport de eroare. Linkurile sunt scurtate la numele serverului, iar datele de autentificare eliminate.",
+"Starts in %s": "Începe în %s",
+"Stay unlocked": "Rămâneți deblocat",
+"Surround sound goes to the TV, soundbar or receiver as it is, when it can take it. Turn off if one gives no sound: Tiviate then decodes it.": "Sunetul surround merge neschimbat la TV, soundbar sau receiver când îl acceptă. Opriți dacă nu are sunet: atunci Tiviate îl decodează.",
+"Too many wrong PINs. Try again in %d s": "Prea multe PIN-uri greșite. Încercați din nou în %d s",
+"UDP proxy (optional)": "Proxy UDP (opțional)",
+"Until you leave Tiviate": "Până ieșiți din Tiviate",
+"Voice search": "Căutare vocală"
 }

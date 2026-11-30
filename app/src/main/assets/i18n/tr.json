@@ -675,5 +675,20 @@
 "Turn off": "Kapat",
 "Turn on": "Aç",
 "Update a playlist when switching to it": "Bir oynatma listesine geçerken onu güncelle",
-"When two guide links have the same channel, the higher one wins (from the next guide update).": "İki rehber bağlantısında aynı kanal varsa üstteki kazanır (bir sonraki rehber güncellemesinden itibaren)."
+"When two guide links have the same channel, the higher one wins (from the next guide update).": "İki rehber bağlantısında aynı kanal varsa üstteki kazanır (bir sonraki rehber güncellemesinden itibaren).",
+"Audio passthrough (Dolby, DTS)": "Ses geçişi (Dolby, DTS)",
+"For udp:// and rtp:// multicast channels: the address of a udpxy proxy on your network.": "udp:// ve rtp:// çok noktaya yayın kanalları için: ağındaki bir udpxy proxy'sinin adresi.",
+"Movies and series in search": "Aramada filmler ve diziler",
+"No app on this device can receive the log.": "Bu cihazda günlüğü alabilecek bir uygulama yok.",
+"Pause the PIN after 5 wrong tries": "5 yanlış denemeden sonra PIN'i duraklat",
+"Save proxy": "Proxy'yi kaydet",
+"Send logs": "Günlükleri gönder",
+"Shares Tiviate's recent log as a text file for a bug report. Links are cut down to their server name and logins are taken out.": "Tiviate'in son günlüğünü hata bildirimi için metin dosyası olarak paylaşır. Bağlantılar sunucu adına kısaltılır, giriş bilgileri çıkarılır.",
+"Starts in %s": "%s sonra başlıyor",
+"Stay unlocked": "Kilit açık kalsın",
+"Surround sound goes to the TV, soundbar or receiver as it is, when it can take it. Turn off if one gives no sound: Tiviate then decodes it.": "Çevresel ses, destekliyorlarsa TV'ye, ses çubuğuna veya alıcıya olduğu gibi gider. Ses gelmiyorsa kapat: o zaman Tiviate çözer.",
+"Too many wrong PINs. Try again in %d s": "Çok fazla yanlış PIN. %d sn sonra tekrar dene",
+"UDP proxy (optional)": "UDP proxy (isteğe bağlı)",
+"Until you leave Tiviate": "Tiviate'ten çıkana kadar",
+"Voice search": "Sesli arama"
 }

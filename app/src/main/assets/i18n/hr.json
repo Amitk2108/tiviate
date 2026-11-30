@@ -674,5 +674,20 @@
 "Turn off": "Isključi",
 "Turn on": "Uključi",
 "Update a playlist when switching to it": "Ažuriraj popis pri prebacivanju na njega",
-"When two guide links have the same channel, the higher one wins (from the next guide update).": "Kad dvije poveznice vodiča imaju isti kanal, pobjeđuje viša (od sljedećeg ažuriranja vodiča)."
+"When two guide links have the same channel, the higher one wins (from the next guide update).": "Kad dvije poveznice vodiča imaju isti kanal, pobjeđuje viša (od sljedećeg ažuriranja vodiča).",
+"Audio passthrough (Dolby, DTS)": "Prolaz zvuka (Dolby, DTS)",
+"For udp:// and rtp:// multicast channels: the address of a udpxy proxy on your network.": "Za multicast kanale udp:// i rtp://: adresa udpxy proxyja u vašoj mreži.",
+"Movies and series in search": "Filmovi i serije u pretraživanju",
+"No app on this device can receive the log.": "Nijedna aplikacija na uređaju ne može primiti zapisnik.",
+"Pause the PIN after 5 wrong tries": "Pauziraj PIN nakon 5 pogrešnih pokušaja",
+"Save proxy": "Spremi proxy",
+"Send logs": "Pošalji zapisnike",
+"Shares Tiviate's recent log as a text file for a bug report. Links are cut down to their server name and logins are taken out.": "Dijeli nedavni zapisnik Tiviatea kao tekstnu datoteku za prijavu greške. Poveznice se skraćuju na naziv poslužitelja, a podaci za prijavu uklanjaju.",
+"Starts in %s": "Počinje za %s",
+"Stay unlocked": "Ostani otključano",
+"Surround sound goes to the TV, soundbar or receiver as it is, when it can take it. Turn off if one gives no sound: Tiviate then decodes it.": "Prostorni zvuk ide nepromijenjen na TV, soundbar ili prijemnik kad ga podržavaju. Isključite ako nema zvuka: tada ga Tiviate dekodira.",
+"Too many wrong PINs. Try again in %d s": "Previše pogrešnih PIN-ova. Pokušajte ponovno za %d s",
+"UDP proxy (optional)": "UDP proxy (neobavezno)",
+"Until you leave Tiviate": "Dok ne izađete iz Tiviatea",
+"Voice search": "Glasovno pretraživanje"
 }

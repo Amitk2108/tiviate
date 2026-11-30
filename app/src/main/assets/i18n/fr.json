@@ -670,5 +670,20 @@
 "Turn off": "Désactiver",
 "Turn on": "Activer",
 "Update a playlist when switching to it": "Mettre à jour une playlist quand on y passe",
-"When two guide links have the same channel, the higher one wins (from the next guide update).": "Quand deux liens de guide ont la même chaîne, celui du haut l'emporte (à partir de la prochaine mise à jour du guide)."
+"When two guide links have the same channel, the higher one wins (from the next guide update).": "Quand deux liens de guide ont la même chaîne, celui du haut l'emporte (à partir de la prochaine mise à jour du guide).",
+"Audio passthrough (Dolby, DTS)": "Passthrough audio (Dolby, DTS)",
+"For udp:// and rtp:// multicast channels: the address of a udpxy proxy on your network.": "Pour les chaînes multicast udp:// et rtp:// : l'adresse d'un proxy udpxy sur votre réseau.",
+"Movies and series in search": "Films et séries dans la recherche",
+"No app on this device can receive the log.": "Aucune application de cet appareil ne peut recevoir le journal.",
+"Pause the PIN after 5 wrong tries": "Bloquer le PIN après 5 essais erronés",
+"Save proxy": "Enregistrer le proxy",
+"Send logs": "Envoyer les journaux",
+"Shares Tiviate's recent log as a text file for a bug report. Links are cut down to their server name and logins are taken out.": "Partage le journal récent de Tiviate en fichier texte pour un rapport de bug. Les liens sont réduits au nom du serveur et les identifiants retirés.",
+"Starts in %s": "Commence dans %s",
+"Stay unlocked": "Rester déverrouillé",
+"Surround sound goes to the TV, soundbar or receiver as it is, when it can take it. Turn off if one gives no sound: Tiviate then decodes it.": "Le son surround part tel quel vers la TV, la barre de son ou l'ampli quand ils le prennent en charge. Désactivez si l'un n'a pas de son : Tiviate le décode alors.",
+"Too many wrong PINs. Try again in %d s": "Trop de PIN erronés. Réessayez dans %d s",
+"UDP proxy (optional)": "Proxy UDP (facultatif)",
+"Until you leave Tiviate": "Jusqu'à ce que vous quittiez Tiviate",
+"Voice search": "Recherche vocale"
 }

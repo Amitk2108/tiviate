@@ -675,5 +675,20 @@
 "Turn off": "Tắt",
 "Turn on": "Bật",
 "Update a playlist when switching to it": "Cập nhật danh sách phát khi chuyển sang nó",
-"When two guide links have the same channel, the higher one wins (from the next guide update).": "Khi hai liên kết lịch phát sóng có cùng một kênh, liên kết ở trên được ưu tiên (từ lần cập nhật lịch tiếp theo)."
+"When two guide links have the same channel, the higher one wins (from the next guide update).": "Khi hai liên kết lịch phát sóng có cùng một kênh, liên kết ở trên được ưu tiên (từ lần cập nhật lịch tiếp theo).",
+"Audio passthrough (Dolby, DTS)": "Truyền thẳng âm thanh (Dolby, DTS)",
+"For udp:// and rtp:// multicast channels: the address of a udpxy proxy on your network.": "Cho kênh multicast udp:// và rtp://: địa chỉ proxy udpxy trong mạng của bạn.",
+"Movies and series in search": "Phim và phim bộ trong tìm kiếm",
+"No app on this device can receive the log.": "Không có ứng dụng nào trên thiết bị nhận được nhật ký.",
+"Pause the PIN after 5 wrong tries": "Tạm khóa PIN sau 5 lần nhập sai",
+"Save proxy": "Lưu proxy",
+"Send logs": "Gửi nhật ký",
+"Shares Tiviate's recent log as a text file for a bug report. Links are cut down to their server name and logins are taken out.": "Chia sẻ nhật ký gần đây của Tiviate dưới dạng tệp văn bản để báo lỗi. Liên kết được rút gọn còn tên máy chủ và thông tin đăng nhập bị loại bỏ.",
+"Starts in %s": "Bắt đầu sau %s",
+"Stay unlocked": "Giữ mở khóa",
+"Surround sound goes to the TV, soundbar or receiver as it is, when it can take it. Turn off if one gives no sound: Tiviate then decodes it.": "Âm thanh vòm được gửi nguyên vẹn đến TV, loa thanh hoặc bộ thu khi chúng hỗ trợ. Tắt nếu không có tiếng: khi đó Tiviate tự giải mã.",
+"Too many wrong PINs. Try again in %d s": "Nhập sai PIN quá nhiều. Thử lại sau %d giây",
+"UDP proxy (optional)": "Proxy UDP (tùy chọn)",
+"Until you leave Tiviate": "Cho đến khi bạn rời Tiviate",
+"Voice search": "Tìm kiếm bằng giọng nói"
 }

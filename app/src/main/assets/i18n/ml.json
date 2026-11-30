@@ -675,5 +675,20 @@
 "Turn off": "ഓഫാക്കുക",
 "Turn on": "ഓണാക്കുക",
 "Update a playlist when switching to it": "പ്ലേലിസ്റ്റിലേക്ക് മാറുമ്പോൾ അത് അപ്ഡേറ്റ് ചെയ്യുക",
-"When two guide links have the same channel, the higher one wins (from the next guide update).": "രണ്ട് ഗൈഡ് ലിങ്കുകളിൽ ഒരേ ചാനൽ ഉണ്ടെങ്കിൽ മുകളിലുള്ളത് ജയിക്കും (അടുത്ത ഗൈഡ് അപ്ഡേറ്റ് മുതൽ)."
+"When two guide links have the same channel, the higher one wins (from the next guide update).": "രണ്ട് ഗൈഡ് ലിങ്കുകളിൽ ഒരേ ചാനൽ ഉണ്ടെങ്കിൽ മുകളിലുള്ളത് ജയിക്കും (അടുത്ത ഗൈഡ് അപ്ഡേറ്റ് മുതൽ).",
+"Audio passthrough (Dolby, DTS)": "ഓഡിയോ പാസ്‌ത്രൂ (Dolby, DTS)",
+"For udp:// and rtp:// multicast channels: the address of a udpxy proxy on your network.": "udp://, rtp:// മൾട്ടികാസ്റ്റ് ചാനലുകൾക്ക്: നിങ്ങളുടെ നെറ്റ്‌വർക്കിലെ udpxy പ്രോക്സിയുടെ വിലാസം.",
+"Movies and series in search": "തിരയലിൽ സിനിമകളും സീരീസുകളും",
+"No app on this device can receive the log.": "ഈ ഉപകരണത്തിലെ ഒരു ആപ്പിനും ലോഗ് സ്വീകരിക്കാൻ കഴിയില്ല.",
+"Pause the PIN after 5 wrong tries": "5 തെറ്റായ ശ്രമങ്ങൾക്ക് ശേഷം PIN നിർത്തിവയ്ക്കുക",
+"Save proxy": "പ്രോക്സി സംരക്ഷിക്കുക",
+"Send logs": "ലോഗുകൾ അയയ്ക്കുക",
+"Shares Tiviate's recent log as a text file for a bug report. Links are cut down to their server name and logins are taken out.": "ബഗ് റിപ്പോർട്ടിനായി Tiviate-ന്റെ സമീപകാല ലോഗ് ടെക്സ്റ്റ് ഫയലായി പങ്കിടുന്നു. ലിങ്കുകൾ സെർവർ പേരിലേക്ക് ചുരുക്കുകയും ലോഗിനുകൾ നീക്കുകയും ചെയ്യുന്നു.",
+"Starts in %s": "%s-ൽ ആരംഭിക്കും",
+"Stay unlocked": "അൺലോക്ക് ആയി തുടരുക",
+"Surround sound goes to the TV, soundbar or receiver as it is, when it can take it. Turn off if one gives no sound: Tiviate then decodes it.": "ടിവി, സൗണ്ട്ബാർ അല്ലെങ്കിൽ റിസീവറിന് സ്വീകരിക്കാനാകുമ്പോൾ സറൗണ്ട് ശബ്ദം അതേപടി അവിടേക്ക് പോകും. ശബ്ദം ഇല്ലെങ്കിൽ ഓഫാക്കുക: അപ്പോൾ Tiviate അത് ഡീകോഡ് ചെയ്യും.",
+"Too many wrong PINs. Try again in %d s": "വളരെയധികം തെറ്റായ PIN. %d സെക്കൻഡ് കഴിഞ്ഞ് വീണ്ടും ശ്രമിക്കുക",
+"UDP proxy (optional)": "UDP പ്രോക്സി (ഐച്ഛികം)",
+"Until you leave Tiviate": "Tiviate വിടുന്നത് വരെ",
+"Voice search": "വോയ്സ് തിരയൽ"
 }

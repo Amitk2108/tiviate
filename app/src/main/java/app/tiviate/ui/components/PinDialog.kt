@@ -15,6 +15,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -36,6 +38,7 @@ import androidx.tv.material3.Text
 import app.tiviate.data.Parental
 import app.tiviate.ui.player.focusSoon
 import app.tiviate.ui.t
+import app.tiviate.ui.tf
 import app.tiviate.ui.theme.Tokens
 
 /**
@@ -49,18 +52,28 @@ fun PinDialog(title: String, onPin: (String) -> Boolean, onCancel: () -> Unit) {
     val first = remember { FocusRequester() }
     BackHandler(onBack = onCancel)
     LaunchedEffect(Unit) { focusSoon(first) }
+    // "Pause the PIN after 5 wrong tries" (Settings): the pad waits, and says for how long.
+    val lockout = app.tiviate.ui.LocalGraph.current.settings.screenSettings.collectAsState(app.tiviate.data.AppSettings()).value.pinLockout
+    val wait by produceState(Parental.guard.waitMs()) { while (true) { value = Parental.guard.waitMs(); kotlinx.coroutines.delay(500) } }
     fun add(d: Char) {
+        if (lockout && Parental.guard.waitMs() > 0) return
         if (digits.length >= Parental.PIN_LENGTH) return
         digits += d
         wrong = false
-        if (digits.length == Parental.PIN_LENGTH && !onPin(digits)) {
-            wrong = true
-            digits = ""
+        if (digits.length == Parental.PIN_LENGTH) {
+            val ok = onPin(digits)
+            if (lockout) Parental.guard.onResult(ok)
+            if (!ok) { wrong = true; digits = "" }
         }
+    }
+    val message = when {
+        lockout && wait > 0 -> tf("Too many wrong PINs. Try again in %d s", ((wait + 999) / 1000).toInt())
+        wrong -> t("Wrong PIN")
+        else -> " "
     }
 
     val sheet = usesBottomSheets()
-    val pad = @Composable { PinPad(title, digits.length, wrong, first, onCancel, onDelete = { digits = digits.dropLast(1) }, onDigit = ::add) }
+    val pad = @Composable { PinPad(title, digits.length, message, first, onCancel, onDelete = { digits = digits.dropLast(1) }, onDigit = ::add) }
     if (sheet) {
         BottomSheet(onCancel, "pin_dialog") { Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) { pad() } }
         return
@@ -87,7 +100,7 @@ fun PinDialog(title: String, onPin: (String) -> Boolean, onCancel: () -> Unit) {
 
 /** Title, the dots, and the 3 × 4 keypad. */
 @Composable
-private fun PinPad(title: String, entered: Int, wrong: Boolean, first: FocusRequester, onCancel: () -> Unit, onDelete: () -> Unit, onDigit: (Char) -> Unit) {
+private fun PinPad(title: String, entered: Int, message: String, first: FocusRequester, onCancel: () -> Unit, onDelete: () -> Unit, onDigit: (Char) -> Unit) {
     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Text(title, style = TextStyle(color = Tokens.Text, fontSize = Tokens.HeadingSize, fontWeight = FontWeight.SemiBold))
         Row(horizontalArrangement = Arrangement.spacedBy(14.dp), modifier = Modifier.testTag("pin_dots")) {
@@ -95,7 +108,7 @@ private fun PinPad(title: String, entered: Int, wrong: Boolean, first: FocusRequ
                 Box(Modifier.size(16.dp).background(if (i < entered) Tokens.Cyan else Tokens.Outline, CircleShape))
             }
         }
-        Text(if (wrong) t("Wrong PIN") else " ", style = TextStyle(color = Tokens.Danger, fontSize = Tokens.CaptionSize))
+        Text(message, modifier = Modifier.testTag("pin_message"), style = TextStyle(color = Tokens.Danger, fontSize = Tokens.CaptionSize))
         val keys = listOf("1", "2", "3", "4", "5", "6", "7", "8", "9", "cancel", "0", "delete")
         keys.chunked(3).forEach { row ->
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {

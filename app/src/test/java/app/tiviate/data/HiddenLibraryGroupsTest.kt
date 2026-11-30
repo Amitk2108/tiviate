@@ -107,4 +107,15 @@ class HiddenLibraryGroupsTest {
         assertTrue(runCatching { repo.setGroupsHidden(pid, series = false, names = listOf("Action", "Drama", null), hidden = true) }.isFailure)
         assertEquals(listOf(false, false, false), repo.groups(pid, series = false).first().map { it.hidden })
     }
+
+    @Test
+    fun theMainSearchFindsFilmsAndSeriesOutsideHiddenGroups() = runBlocking {
+        val pid = seed()
+        assertEquals(listOf("Alpha", "Delta", "Omega"), vod.findMovies(pid, "a").map { it.name })
+        assertEquals(listOf("Crime Show", "Comedy Show"), vod.findSeries(pid, "show").map { it.name })
+        repo.setGroupsHidden(pid, series = false, names = listOf("Action"), hidden = true)
+        repo.setGroupsHidden(pid, series = true, names = listOf("Comedy"), hidden = true)
+        assertEquals(listOf("Delta", "Omega"), vod.findMovies(pid, "a").map { it.name })
+        assertEquals(listOf("Crime Show"), vod.findSeries(pid, "show").map { it.name })
+    }
 }

@@ -13,6 +13,9 @@ object Parental {
 
     fun matches(settings: AppSettings, pin: String): Boolean = settings.pinHash != null && settings.pinHash == hash(pin)
 
+    /** Wrong PINs in a row are counted for every PIN pad in the app. */
+    val guard = PinGuard()
+
     fun channelKey(channel: ChannelEntity) = "${channel.playlistId}:${channel.stableKey}"
     fun groupKey(playlistId: Long, group: String) = "$playlistId|$group"
 
@@ -21,5 +24,24 @@ object Parental {
         if (settings.pinHash == null) return false
         return channelKey(channel) in settings.lockedChannels ||
             (channel.groupName != null && groupKey(channel.playlistId, channel.groupName) in settings.lockedGroups)
+    }
+}
+
+/** After [MAX_TRIES] wrong PINs in a row the PIN pad waits [PAUSE_MS] before it takes digits again. */
+class PinGuard(private val clock: () -> Long = System::currentTimeMillis) {
+    private var failures = 0
+    private var blockedUntil = 0L
+
+    /** How long the pad still has to wait; 0 = it takes digits. */
+    fun waitMs(): Long = (blockedUntil - clock()).coerceAtLeast(0)
+
+    fun onResult(ok: Boolean) {
+        if (ok) { failures = 0; return }
+        if (++failures >= MAX_TRIES) { failures = 0; blockedUntil = clock() + PAUSE_MS }
+    }
+
+    companion object {
+        const val MAX_TRIES = 5
+        const val PAUSE_MS = 60_000L
     }
 }

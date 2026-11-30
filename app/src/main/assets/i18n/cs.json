@@ -674,5 +674,20 @@
 "Turn off": "Vypnout",
 "Turn on": "Zapnout",
 "Update a playlist when switching to it": "Aktualizovat playlist při přepnutí na něj",
-"When two guide links have the same channel, the higher one wins (from the next guide update).": "Když mají dva odkazy průvodce stejný kanál, vyhrává ten výš (od příští aktualizace průvodce)."
+"When two guide links have the same channel, the higher one wins (from the next guide update).": "Když mají dva odkazy průvodce stejný kanál, vyhrává ten výš (od příští aktualizace průvodce).",
+"Audio passthrough (Dolby, DTS)": "Průchod zvuku (Dolby, DTS)",
+"For udp:// and rtp:// multicast channels: the address of a udpxy proxy on your network.": "Pro multicastové kanály udp:// a rtp://: adresa proxy udpxy ve vaší síti.",
+"Movies and series in search": "Filmy a seriály ve vyhledávání",
+"No app on this device can receive the log.": "Žádná aplikace v zařízení nemůže záznam přijmout.",
+"Pause the PIN after 5 wrong tries": "Pozastavit PIN po 5 chybných pokusech",
+"Save proxy": "Uložit proxy",
+"Send logs": "Odeslat záznamy",
+"Shares Tiviate's recent log as a text file for a bug report. Links are cut down to their server name and logins are taken out.": "Sdílí nedávný záznam Tiviate jako textový soubor pro hlášení chyby. Odkazy se zkrátí na název serveru a přihlašovací údaje se odstraní.",
+"Starts in %s": "Začíná za %s",
+"Stay unlocked": "Zůstat odemčeno",
+"Surround sound goes to the TV, soundbar or receiver as it is, when it can take it. Turn off if one gives no sound: Tiviate then decodes it.": "Prostorový zvuk jde do televize, soundbaru nebo receiveru tak, jak je, pokud ho umí přijmout. Vypněte, pokud některý nehraje: Tiviate ho pak dekóduje.",
+"Too many wrong PINs. Try again in %d s": "Příliš mnoho chybných PINů. Zkuste to znovu za %d s",
+"UDP proxy (optional)": "UDP proxy (volitelné)",
+"Until you leave Tiviate": "Dokud neopustíte Tiviate",
+"Voice search": "Hlasové vyhledávání"
 }

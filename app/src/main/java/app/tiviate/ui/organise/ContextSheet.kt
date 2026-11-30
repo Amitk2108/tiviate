@@ -107,7 +107,7 @@ fun ChannelSheet(
     when (val d = dialog) {
         is SheetDialog.Pin -> {
             app.tiviate.ui.components.PinDialog(t("Enter the PIN"), onPin = { pin ->
-                app.tiviate.data.Parental.matches(settings, pin).also { if (it) { graph.player.unlocked.value = true; d.then() } }
+                app.tiviate.data.Parental.matches(settings, pin).also { if (it) { graph.player.unlock(); d.then() } }
             }, onCancel = { dialog = null })
             return
         }

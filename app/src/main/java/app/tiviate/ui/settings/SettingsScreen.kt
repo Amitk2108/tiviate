@@ -360,6 +360,10 @@ private fun GeneralSection() {
         Caption(t("On Android 10 and newer, allow \"Display over other apps\" for Tiviate when asked — the TV needs it to open Tiviate at start-up."))
         TvTextField(t("Default User-Agent (optional)"), ua, { ua = it }, tag = "setting_ua", hint = t("Leave empty to use Tiviate's"))
         ActionButton(t("Save User-Agent"), { update { it.copy(defaultUserAgent = ua.trim().ifEmpty { null }) } })
+        var udpProxy by remember(settings.udpProxy) { mutableStateOf(settings.udpProxy.orEmpty()) }
+        TvTextField(t("UDP proxy (optional)"), udpProxy, { udpProxy = it }, tag = "setting_udp_proxy", hint = "192.168.1.1:4022")
+        Caption(t("For udp:// and rtp:// multicast channels: the address of a udpxy proxy on your network."))
+        ActionButton(t("Save proxy"), { update { it.copy(udpProxy = udpProxy.trim().ifEmpty { null }) } }, tag = "setting_udp_proxy_save")
     }
 }
 
@@ -463,6 +467,10 @@ private fun ParentalSection() {
             ToggleRow(t("Lock Settings too"), settings.lockSettings, {
                 scope.launch { graph.settings.update { it.copy(lockSettings = !it.lockSettings) } }
             }, tag = "setting_lock_settings")
+            ValueRow(t("Stay unlocked"), if (settings.unlockMinutes == 0) t("Until you leave Tiviate") else tf("%d min", settings.unlockMinutes), "setting_unlock_minutes") {
+                scope.launch { graph.settings.update { it.copy(unlockMinutes = listOf(0, 10, 30, 60, 120).after(it.unlockMinutes)) } }
+            }
+            ToggleRow(t("Pause the PIN after 5 wrong tries"), settings.pinLockout, { scope.launch { graph.settings.update { it.copy(pinLockout = !it.pinLockout) } } }, tag = "setting_pin_lockout")
             ActionButton(t("Change PIN"), { note = null; step = PinStep.CHECK_THEN_NEW }, tag = "setting_pin_change")
             ActionButton(t("Turn off parental control"), { note = null; step = PinStep.CHECK_THEN_OFF }, tag = "setting_pin_off", danger = true)
         }
@@ -473,7 +481,7 @@ private fun ParentalSection() {
         PinStep.CONFIRM -> PinDialog(t("Enter the same PIN again"), onPin = { pin ->
             if (pin == firstPin) {
                 scope.launch { graph.settings.update { it.copy(pinHash = Parental.hash(pin)) } }
-                graph.player.unlocked.value = true
+                graph.player.unlock()
                 note = t("PIN saved")
             } else {
                 note = t("The PINs didn't match. Try again.")
@@ -864,6 +872,8 @@ private fun PlayerSection() {
         ToggleRow(t("Prefer software video decoder"), settings.preferSoftwareDecoder, { update { it.copy(preferSoftwareDecoder = !it.preferSoftwareDecoder) } }, tag = "setting_software")
         ToggleRow(t("Prefer software audio decoder"), settings.preferSoftwareAudio, { update { it.copy(preferSoftwareAudio = !it.preferSoftwareAudio) } }, tag = "setting_software_audio")
         Caption(t("Turn on if a channel plays without sound or the sound stutters."))
+        ToggleRow(t("Audio passthrough (Dolby, DTS)"), settings.audioPassthrough, { update { it.copy(audioPassthrough = !it.audioPassthrough) } }, tag = "setting_passthrough")
+        Caption(t("Surround sound goes to the TV, soundbar or receiver as it is, when it can take it. Turn off if one gives no sound: Tiviate then decodes it."))
         ToggleRow(t("Always highest quality"), settings.highestQuality, { update { it.copy(highestQuality = !it.highestQuality) } }, tag = "setting_highest_quality")
         Caption(t("Off: automatic — the quality follows your connection."))
         ToggleRow(t("Tunneled playback"), settings.tunneling, { update { it.copy(tunneling = !it.tunneling) } }, tag = "setting_tunneling")
@@ -993,6 +1003,7 @@ private fun AppearanceSection() {
         ToggleRow(t("Remember recent searches"), settings.searchHistoryOn, {
             update { it.copy(searchHistoryOn = !it.searchHistoryOn, recentSearches = if (it.searchHistoryOn) emptyList() else it.recentSearches) }
         }, tag = "setting_search_history")
+        ToggleRow(t("Movies and series in search"), settings.searchLibrary, { update { it.copy(searchLibrary = !it.searchLibrary) } }, tag = "setting_search_library")
         ValueRow(t("Play the channel you stop on in the list"), if (settings.autoplayDelaySec == 0) t("Off") else "after ${settings.autoplayDelaySec} s", "setting_autoplay") {
             update { it.copy(autoplayDelaySec = listOf(0, 1, 2, 3).after(it.autoplayDelaySec)) }
         }
@@ -1064,6 +1075,11 @@ private fun AboutSection() {
         if (BuildConfig.SELF_UPDATE) UpdateRows()
         SupportRows()
         Text(t("Licence: GNU GPL v3.0"), style = TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize))
+        val context = androidx.compose.ui.platform.LocalContext.current
+        val scope = rememberCoroutineScope()
+        var logNote by remember { mutableStateOf<String?>(null) }
+        ActionButton(t("Send logs"), { scope.launch { if (!app.tiviate.data.Logs.share(context)) logNote = t("No app on this device can receive the log.") } }, tag = "about_send_logs")
+        Caption(logNote ?: t("Shares Tiviate's recent log as a text file for a bug report. Links are cut down to their server name and logins are taken out."))
         Heading(t("Legal"))
         Caption(t("Tiviate is a player only. It does not provide, host or store any channels, playlists or streams."))
         Caption(t("You add your own subscription from your own provider, and you are responsible for having the right to watch it."))
@@ -1149,6 +1165,52 @@ private fun UpdateRows() {
     ToggleRow(t("Check for updates automatically"), settings.checkUpdates, { scope.launch { graph.settings.update { it.copy(checkUpdates = !it.checkUpdates) } } }, tag = "setting_check_updates")
 }
 
+/** Restores the backup at [uri] (its playlists load first), then restarts the screens; [done] says whether it worked. */
+internal fun restoreBackup(graph: app.tiviate.AppGraph, activity: android.app.Activity, uri: android.net.Uri, done: (Boolean) -> Unit) {
+    graph.appScope.launch {
+        val ok = runCatching {
+            val json = app.tiviate.data.backup.BackupFiles.read(activity, uri)
+            graph.player.stop()
+            app.tiviate.data.backup.Backup(graph.db, graph.settings, BuildConfig.VERSION_NAME)
+                .restore(json) { id -> graph.playlists.sync(id).first { it is SyncProgress.Done || it is SyncProgress.Failed } }
+        }.isSuccess
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
+            done(ok)
+            if (ok) activity.recreate()
+        }
+    }
+}
+
+/** A backup file opened from a file manager: restore it, or not. */
+@Composable
+internal fun RestoreBackupDialog(uri: android.net.Uri, onClose: () -> Unit) {
+    val graph = LocalGraph.current
+    val activity = androidx.compose.ui.platform.LocalContext.current as? android.app.Activity
+    var busy by remember { mutableStateOf(false) }
+    var failed by remember { mutableStateOf(false) }
+    val first = remember { FocusRequester() }
+    LaunchedEffect(Unit) { focusSoon(first) }
+    app.tiviate.ui.organise.DialogFrame(t("Restore this backup?"), "restore_backup_dialog", onDismiss = { if (!busy) onClose() }) {
+        Caption(
+            when {
+                failed -> t("Couldn't read this backup")
+                busy -> t("Restoring… loading your channels")
+                else -> t("It replaces the playlists, favourites and settings on this TV.")
+            },
+        )
+        if (!busy) {
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                ActionButton(t("Restore"), {
+                    val a = activity ?: return@ActionButton
+                    busy = true
+                    restoreBackup(graph, a, uri) { ok -> busy = false; if (ok) onClose() else failed = true }
+                }, Modifier.focusRequester(first), primary = true, tag = "restore_backup_confirm")
+                ActionButton(t("Cancel"), onClose, tag = "restore_backup_cancel")
+            }
+        }
+    }
+}
+
 @Composable
 private fun BackupRows() {
     val graph = LocalGraph.current
@@ -1165,17 +1227,7 @@ private fun BackupRows() {
     fun restore(uri: android.net.Uri) {
         busy = true
         status = t("Restoring… loading your channels")
-        graph.appScope.launch {
-            val ok = runCatching {
-                val json = app.tiviate.data.backup.BackupFiles.read(context, uri)
-                graph.player.stop()
-                backup.restore(json) { id -> graph.playlists.sync(id).first { it is SyncProgress.Done || it is SyncProgress.Failed } }
-            }.isSuccess
-            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
-                busy = false
-                if (ok) activity?.recreate() else status = t("Couldn't read this backup")
-            }
-        }
+        restoreBackup(graph, activity ?: return, uri) { ok -> busy = false; if (!ok) status = t("Couldn't read this backup") }
     }
     val pick = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) confirm = uri
