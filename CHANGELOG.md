@@ -2,6 +2,17 @@
 
 All notable changes to Tiviate. Versions follow `versionName` in `app/build.gradle.kts`.
 
+## 0.6.3 — 2026-11-30
+
+### Fixed
+- **Screens looked too dark** with Animations turned off (Settings → Appearance): the guide, Movies & Series,
+  Settings and other screens could stay at about 60 % brightness, because a screen's fade-in was cut short and
+  never finished.
+
+### Changed
+- Ready for F-Droid: F-Droid builds leave out the in-app updater (F-Droid installs the updates), and the APK no
+  longer carries Google's encrypted list of dependencies.
+
 ## 0.6.2 — 2026-11-29
 
 ### Fixed

@@ -1,0 +1,1 @@
+Fixed: with Animations turned off (Settings → Appearance), screens could stay at about 60% brightness.
