@@ -113,12 +113,7 @@ fun AppRoot() {
     val videoLayout = remember { app.tiviate.ui.player.VideoLayout() }
     // Each screen fades in quickly; the video under it never moves layers, so this stays cheap.
     val fade = remember { androidx.compose.animation.core.Animatable(1f) }
-    LaunchedEffect(nav.current) {
-        if (app.tiviate.ui.theme.ThemeState.animations) {
-            fade.snapTo(0.6f)
-            fade.animateTo(1f, androidx.compose.animation.core.tween(160, easing = androidx.compose.animation.core.FastOutSlowInEasing))
-        }
-    }
+    LaunchedEffect(nav.current) { fadeInScreen(fade, app.tiviate.ui.theme.ThemeState.animations) }
     CompositionLocalProvider(LocalNavigator provides nav, app.tiviate.ui.player.LocalVideoLayout provides videoLayout, LocalFormFactor provides formFactor) {
         Box(Modifier.fillMaxSize().background(Tokens.Background)) {
             app.tiviate.ui.player.VideoHost(graph.player.engine)
@@ -224,5 +219,16 @@ fun AppRoot() {
                 }
             }
         }
+    }
+}
+
+/** Each new screen fades in from 60 % (or appears at once with Animations off). */
+internal suspend fun fadeInScreen(fade: androidx.compose.animation.core.Animatable<Float, androidx.compose.animation.core.AnimationVector1D>, animate: Boolean) {
+    if (animate) {
+        fade.snapTo(0.6f)
+        fade.animateTo(1f, androidx.compose.animation.core.tween(160, easing = androidx.compose.animation.core.FastOutSlowInEasing))
+    } else {
+        // A fade cut short by the previous screen change must not leave everything dimmed.
+        fade.snapTo(1f)
     }
 }
