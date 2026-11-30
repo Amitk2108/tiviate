@@ -615,5 +615,10 @@
 "Enter the portal address your provider gave you": "Zadajte adresu portálu od poskytovateľa",
 "Enter the MAC address, for example 00:1A:79:12:34:56": "Zadajte MAC adresu, napríklad 00:1A:79:12:34:56",
 "Move up": "Posunúť nahor",
-"Move down": "Posunúť nadol"
+"Move down": "Posunúť nadol",
+"Stop": "Zastaviť",
+"Background playback": "Prehrávanie na pozadí",
+"Playing in the background": "Prehráva sa na pozadí",
+"Keep playing in the background": "Pokračovať v prehrávaní na pozadí",
+"Leaving Tiviate or turning the screen off keeps the sound playing, with play/pause in the notification.": "Po odchode z Tiviate alebo vypnutí obrazovky zvuk hrá ďalej, s prehrávaním/pozastavením v upozornení."
 }

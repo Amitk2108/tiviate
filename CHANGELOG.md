@@ -2,6 +2,13 @@
 
 All notable changes to Tiviate. Versions follow `versionName` in `app/build.gradle.kts`.
 
+## Unreleased
+
+### Added
+- **Keep playing in the background** (phones and tablets; Settings → Playback, off by default): leaving Tiviate or
+  turning the screen off keeps the sound playing, with play/pause and stop in a media notification. Opening
+  Tiviate brings the picture back. Not on TVs.
+
 ## 0.6.3 — 2026-11-30
 
 ### Fixed

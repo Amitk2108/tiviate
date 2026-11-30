@@ -610,5 +610,10 @@
 "Enter the portal address your provider gave you": "Introduceți adresa portalului primită de la furnizor",
 "Enter the MAC address, for example 00:1A:79:12:34:56": "Introduceți adresa MAC, de exemplu 00:1A:79:12:34:56",
 "Move up": "Mută în sus",
-"Move down": "Mută în jos"
+"Move down": "Mută în jos",
+"Stop": "Oprește",
+"Background playback": "Redare în fundal",
+"Playing in the background": "Se redă în fundal",
+"Keep playing in the background": "Continuă redarea în fundal",
+"Leaving Tiviate or turning the screen off keeps the sound playing, with play/pause in the notification.": "Când ieși din Tiviate sau stingi ecranul, sunetul continuă, cu redare/pauză în notificare."
 }

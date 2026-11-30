@@ -50,6 +50,8 @@ class PlayerController(
 
     val pipOnHome: Boolean get() = settings.pipOnHome
 
+    val backgroundPlayback: Boolean get() = settings.backgroundPlayback
+
     private val _current = MutableStateFlow<ChannelEntity?>(null)
     val current: StateFlow<ChannelEntity?> = _current
 

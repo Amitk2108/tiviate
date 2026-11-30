@@ -132,7 +132,34 @@ class TiviateActivity : ComponentActivity() {
         HomeChannels.parse(intent.dataString)?.let { graph.openChannel.value = it }
     }
 
+    /** "Keep playing in the background" took over when Tiviate left the screen (see [onPause]). */
+    private var playingInBackground = false
+
+    private val onTv get() = app.tiviate.ui.forcedFormFactor == app.tiviate.ui.FormFactor.TV || app.tiviate.ui.isTvDevice(this)
+
+    // Started here, while still on screen: Android doesn't let a hidden app start a foreground service.
+    override fun onPause() {
+        super.onPause()
+        val player = graph.player
+        if (!isChangingConfigurations && !app.tiviate.player.ExternalPlayer.handedOff &&
+            app.tiviate.player.BackgroundPlayback.wanted(onTv, player.backgroundPlayback, player.engine.state.value.isPlaying, isInPictureInPictureMode)
+        ) {
+            playingInBackground = runCatching { app.tiviate.player.BackgroundPlayback.start(this) }.isSuccess
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        app.tiviate.player.ExternalPlayer.handedOff = false
+        if (playingInBackground) {
+            playingInBackground = false
+            app.tiviate.player.BackgroundPlayback.stop(this)
+        }
+    }
+
     override fun onStart() {
+        // A sleep timer that ended the sound in the background must not close Tiviate as it comes back.
+        if (playingInBackground) graph.player.consumeSleepDue()
         super.onStart()
         graph.player.foreground = true
     }
@@ -140,8 +167,9 @@ class TiviateActivity : ComponentActivity() {
     override fun onStop() {
         super.onStop()
         app.tiviate.ui.phone.Rotation.release()
-        // Free the provider connection (many accounts allow only one) whenever the app leaves the screen.
-        if (!isChangingConfigurations) graph.player.onAppHidden()
+        // Free the provider connection (many accounts allow only one) whenever the app leaves the screen,
+        // unless "Keep playing in the background" goes on with it.
+        if (!isChangingConfigurations && !playingInBackground) graph.player.onAppHidden()
         // A new app icon picked in Settings: switched once Tiviate itself leaves the screen (see AppIcons). Not while a
         // file picker, an external player or the installer runs in Tiviate's task: switching closes the task with them.
         // The pending check first: it is a local read, while asking the system about the task can wait on it.

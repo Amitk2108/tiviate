@@ -617,5 +617,10 @@
 "Enter the portal address your provider gave you": "మీ ప్రొవైడర్ ఇచ్చిన పోర్టల్ చిరునామాను నమోదు చేయండి",
 "Enter the MAC address, for example 00:1A:79:12:34:56": "MAC చిరునామాను నమోదు చేయండి, ఉదాహరణకు 00:1A:79:12:34:56",
 "Move up": "పైకి జరపండి",
-"Move down": "కిందికి జరపండి"
+"Move down": "కిందికి జరపండి",
+"Stop": "ఆపండి",
+"Background playback": "బ్యాక్‌గ్రౌండ్‌లో ప్లేబ్యాక్",
+"Playing in the background": "బ్యాక్‌గ్రౌండ్‌లో ప్లే అవుతోంది",
+"Keep playing in the background": "బ్యాక్‌గ్రౌండ్‌లో ప్లే చేస్తూ ఉండండి",
+"Leaving Tiviate or turning the screen off keeps the sound playing, with play/pause in the notification.": "Tiviate నుండి బయటకు వెళ్లినా లేదా స్క్రీన్ ఆఫ్ చేసినా శబ్దం కొనసాగుతుంది, నోటిఫికేషన్‌లో ప్లే/పాజ్‌తో."
 }

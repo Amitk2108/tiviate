@@ -608,5 +608,10 @@
 "Enter the portal address your provider gave you": "Vul het portaladres in dat je van je provider kreeg",
 "Enter the MAC address, for example 00:1A:79:12:34:56": "Vul het MAC-adres in, bijvoorbeeld 00:1A:79:12:34:56",
 "Move up": "Omhoog verplaatsen",
-"Move down": "Omlaag verplaatsen"
+"Move down": "Omlaag verplaatsen",
+"Stop": "Stoppen",
+"Background playback": "Afspelen op de achtergrond",
+"Playing in the background": "Speelt op de achtergrond",
+"Keep playing in the background": "Op de achtergrond blijven afspelen",
+"Leaving Tiviate or turning the screen off keeps the sound playing, with play/pause in the notification.": "Als je Tiviate verlaat of het scherm uitzet, speelt het geluid door, met afspelen/pauzeren in de melding."
 }

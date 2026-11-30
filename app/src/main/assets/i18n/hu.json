@@ -617,5 +617,10 @@
 "Enter the portal address your provider gave you": "Adja meg a szolgáltatótól kapott portálcímet",
 "Enter the MAC address, for example 00:1A:79:12:34:56": "Adja meg a MAC-címet, például 00:1A:79:12:34:56",
 "Move up": "Mozgatás fel",
-"Move down": "Mozgatás le"
+"Move down": "Mozgatás le",
+"Stop": "Leállítás",
+"Background playback": "Lejátszás a háttérben",
+"Playing in the background": "Lejátszás a háttérben folyik",
+"Keep playing in the background": "Lejátszás folytatása a háttérben",
+"Leaving Tiviate or turning the screen off keeps the sound playing, with play/pause in the notification.": "Ha kilép a Tiviate-ből vagy kikapcsolja a képernyőt, a hang tovább szól, lejátszás/szünet gombbal az értesítésben."
 }

@@ -616,5 +616,10 @@
 "Enter the portal address your provider gave you": "Įveskite iš teikėjo gautą portalo adresą",
 "Enter the MAC address, for example 00:1A:79:12:34:56": "Įveskite MAC adresą, pavyzdžiui, 00:1A:79:12:34:56",
 "Move up": "Perkelti aukštyn",
-"Move down": "Perkelti žemyn"
+"Move down": "Perkelti žemyn",
+"Stop": "Stabdyti",
+"Background playback": "Atkūrimas fone",
+"Playing in the background": "Groja fone",
+"Keep playing in the background": "Toliau groti fone",
+"Leaving Tiviate or turning the screen off keeps the sound playing, with play/pause in the notification.": "Išėjus iš Tiviate ar išjungus ekraną garsas groja toliau, su paleidimu/pauze pranešime."
 }

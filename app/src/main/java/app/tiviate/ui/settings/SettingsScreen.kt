@@ -802,6 +802,20 @@ private fun PlayerSection() {
         ToggleRow(t("Play from another playlist when a channel can't play"), settings.failoverToOtherPlaylists, { update { it.copy(failoverToOtherPlaylists = !it.failoverToOtherPlaylists) } }, tag = "setting_failover")
         ToggleRow(t("Always open channels in another player"), settings.alwaysExternalPlayer, { update { it.copy(alwaysExternalPlayer = !it.alwaysExternalPlayer) } }, tag = "setting_external")
         ToggleRow(t("Picture-in-picture when Home is pressed"), settings.pipOnHome, { update { it.copy(pipOnHome = !it.pipOnHome) } }, tag = "setting_pip_home")
+        // Phones and tablets only: on TVs it would lag and fail.
+        if (app.tiviate.ui.LocalFormFactor.current != app.tiviate.ui.FormFactor.TV) {
+            val bgContext = androidx.compose.ui.platform.LocalContext.current
+            // Android 13+: the notification with play/pause and stop needs this permission.
+            val askNotifications = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { }
+            ToggleRow(t("Keep playing in the background"), settings.backgroundPlayback, {
+                val turningOn = !settings.backgroundPlayback
+                update { it.copy(backgroundPlayback = !it.backgroundPlayback) }
+                if (turningOn && android.os.Build.VERSION.SDK_INT >= 33 &&
+                    bgContext.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED
+                ) askNotifications.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+            }, tag = "setting_background_playback")
+            Caption(t("Leaving Tiviate or turning the screen off keeps the sound playing, with play/pause in the notification."))
+        }
         ToggleRow(t("Play the next episode automatically"), settings.autoNextEpisode, { update { it.copy(autoNextEpisode = !it.autoNextEpisode) } }, tag = "setting_auto_next")
         val captionContext = androidx.compose.ui.platform.LocalContext.current
         ActionButton(t("Subtitle style (TV settings)"), {

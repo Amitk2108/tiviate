@@ -26,6 +26,8 @@
     <!-- Recordings run as a foreground job, so the system doesn't stop a long one. -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <!-- "Keep playing in the background" (phones and tablets): the sound goes on in a media-playback service. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
     <!-- Android TV home screen rows (Favorites, Recent). -->
     <uses-permission android:name="com.android.providers.tv.permission.WRITE_EPG_DATA" />
     <!-- In-app updates: hand the downloaded release APK to the system installer. -->
@@ -196,5 +198,10 @@
             android:name="androidx.work.impl.foreground.SystemForegroundService"
             android:foregroundServiceType="dataSync"
             tools:node="merge" />
+        <!-- Plays the sound on while Tiviate is out of sight, with controls in a media notification. -->
+        <service
+            android:name=".player.BackgroundPlayback"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
     </application>
 </manifest>

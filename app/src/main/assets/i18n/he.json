@@ -617,5 +617,10 @@
 "Enter the portal address your provider gave you": "הזינו את כתובת הפורטל שקיבלתם מהספק",
 "Enter the MAC address, for example 00:1A:79:12:34:56": "הזינו את כתובת ה-MAC, לדוגמה 00:1A:79:12:34:56",
 "Move up": "הזז למעלה",
-"Move down": "הזז למטה"
+"Move down": "הזז למטה",
+"Stop": "עצירה",
+"Background playback": "ניגון ברקע",
+"Playing in the background": "מתנגן ברקע",
+"Keep playing in the background": "להמשיך לנגן ברקע",
+"Leaving Tiviate or turning the screen off keeps the sound playing, with play/pause in the notification.": "כשיוצאים מ-Tiviate או מכבים את המסך, הצליל ממשיך, עם הפעלה/השהיה בהתראה."
 }

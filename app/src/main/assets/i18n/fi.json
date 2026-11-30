@@ -615,5 +615,10 @@
 "Enter the portal address your provider gave you": "Anna palveluntarjoajaltasi saamasi portaalin osoite",
 "Enter the MAC address, for example 00:1A:79:12:34:56": "Anna MAC-osoite, esimerkiksi 00:1A:79:12:34:56",
 "Move up": "Siirrä ylös",
-"Move down": "Siirrä alas"
+"Move down": "Siirrä alas",
+"Stop": "Pysäytä",
+"Background playback": "Toisto taustalla",
+"Playing in the background": "Toistetaan taustalla",
+"Keep playing in the background": "Jatka toistoa taustalla",
+"Leaving Tiviate or turning the screen off keeps the sound playing, with play/pause in the notification.": "Kun poistut Tiviatesta tai sammutat näytön, ääni jatkuu, ja toista/tauko on ilmoituksessa."
 }

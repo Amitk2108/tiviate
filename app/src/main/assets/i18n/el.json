@@ -617,5 +617,10 @@
 "Enter the portal address your provider gave you": "Εισαγάγετε τη διεύθυνση της πύλης που σας έδωσε ο πάροχός σας",
 "Enter the MAC address, for example 00:1A:79:12:34:56": "Εισαγάγετε τη διεύθυνση MAC, π.χ. 00:1A:79:12:34:56",
 "Move up": "Μετακίνηση πάνω",
-"Move down": "Μετακίνηση κάτω"
+"Move down": "Μετακίνηση κάτω",
+"Stop": "Διακοπή",
+"Background playback": "Αναπαραγωγή στο παρασκήνιο",
+"Playing in the background": "Αναπαράγεται στο παρασκήνιο",
+"Keep playing in the background": "Συνέχιση αναπαραγωγής στο παρασκήνιο",
+"Leaving Tiviate or turning the screen off keeps the sound playing, with play/pause in the notification.": "Όταν βγαίνετε από το Tiviate ή σβήνετε την οθόνη, ο ήχος συνεχίζει, με αναπαραγωγή/παύση στην ειδοποίηση."
 }

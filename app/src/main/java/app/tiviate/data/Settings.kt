@@ -195,6 +195,8 @@ data class AppSettings(
     /** Audio delay against the picture, ms (+ = sound later). */
     val audioOffsetMs: Int = 0,
     val pipOnHome: Boolean = false,
+    /** Phones and tablets: leaving Tiviate or turning the screen off keeps the sound playing (notification controls). */
+    val backgroundPlayback: Boolean = false,
     val alwaysExternalPlayer: Boolean = false,
     val blackOnSwitch: Boolean = false,
     /** A channel that can't play is played from the same channel in another playlist (another provider account). */
@@ -330,6 +332,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
             p.setOrRemove(SKIPPED_UPDATE, next.skippedUpdate)
             p[AUDIO_OFFSET] = next.audioOffsetMs
             p[PIP_ON_HOME] = next.pipOnHome
+            p[BACKGROUND_PLAYBACK] = next.backgroundPlayback
             p[ALWAYS_EXTERNAL] = next.alwaysExternalPlayer
             p[BLACK_ON_SWITCH] = next.blackOnSwitch
             p[FAILOVER] = next.failoverToOtherPlaylists
@@ -424,6 +427,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         skippedUpdate = p[SKIPPED_UPDATE],
         audioOffsetMs = p[AUDIO_OFFSET] ?: 0,
         pipOnHome = p[PIP_ON_HOME] ?: false,
+        backgroundPlayback = p[BACKGROUND_PLAYBACK] ?: false,
         alwaysExternalPlayer = p[ALWAYS_EXTERNAL] ?: false,
         blackOnSwitch = p[BLACK_ON_SWITCH] ?: false,
         failoverToOtherPlaylists = p[FAILOVER] ?: true,
@@ -519,6 +523,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         private val SKIPPED_UPDATE = stringPreferencesKey("skipped_update")
         private val AUDIO_OFFSET = intPreferencesKey("audio_offset_ms")
         private val PIP_ON_HOME = booleanPreferencesKey("pip_on_home")
+        private val BACKGROUND_PLAYBACK = booleanPreferencesKey("background_playback")
         private val ALWAYS_EXTERNAL = booleanPreferencesKey("always_external_player")
         private val BLACK_ON_SWITCH = booleanPreferencesKey("black_on_switch")
         private val FAILOVER = booleanPreferencesKey("failover_to_other_playlists")

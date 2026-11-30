@@ -617,5 +617,10 @@
 "Enter the portal address your provider gave you": "ನಿಮ್ಮ ಪ್ರೊವೈಡರ್ ನೀಡಿದ ಪೋರ್ಟಲ್ ವಿಳಾಸವನ್ನು ನಮೂದಿಸಿ",
 "Enter the MAC address, for example 00:1A:79:12:34:56": "MAC ವಿಳಾಸವನ್ನು ನಮೂದಿಸಿ, ಉದಾಹರಣೆಗೆ 00:1A:79:12:34:56",
 "Move up": "ಮೇಲೆ ಸರಿಸಿ",
-"Move down": "ಕೆಳಗೆ ಸರಿಸಿ"
+"Move down": "ಕೆಳಗೆ ಸರಿಸಿ",
+"Stop": "ನಿಲ್ಲಿಸಿ",
+"Background playback": "ಹಿನ್ನೆಲೆಯಲ್ಲಿ ಪ್ಲೇಬ್ಯಾಕ್",
+"Playing in the background": "ಹಿನ್ನೆಲೆಯಲ್ಲಿ ಪ್ಲೇ ಆಗುತ್ತಿದೆ",
+"Keep playing in the background": "ಹಿನ್ನೆಲೆಯಲ್ಲಿ ಪ್ಲೇ ಮುಂದುವರಿಸಿ",
+"Leaving Tiviate or turning the screen off keeps the sound playing, with play/pause in the notification.": "Tiviate ಬಿಟ್ಟಾಗ ಅಥವಾ ಸ್ಕ್ರೀನ್ ಆಫ್ ಮಾಡಿದಾಗ ಧ್ವನಿ ಮುಂದುವರಿಯುತ್ತದೆ, ಅಧಿಸೂಚನೆಯಲ್ಲಿ ಪ್ಲೇ/ವಿರಾಮದೊಂದಿಗೆ."
 }

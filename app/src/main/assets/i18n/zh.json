@@ -617,5 +617,10 @@
 "Enter the portal address your provider gave you": "输入服务商提供的门户地址",
 "Enter the MAC address, for example 00:1A:79:12:34:56": "输入 MAC 地址，例如 00:1A:79:12:34:56",
 "Move up": "上移",
-"Move down": "下移"
+"Move down": "下移",
+"Stop": "停止",
+"Background playback": "后台播放",
+"Playing in the background": "正在后台播放",
+"Keep playing in the background": "后台继续播放",
+"Leaving Tiviate or turning the screen off keeps the sound playing, with play/pause in the notification.": "离开 Tiviate 或关闭屏幕后，声音会继续播放，可在通知中播放/暂停。"
 }

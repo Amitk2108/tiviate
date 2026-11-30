@@ -211,6 +211,41 @@ class PhoneFeaturesTest {
         rule.waitUntil(3_000) { rule.onAllNodes(hasTestTag("reorder_1") and hasText("Aurora News", substring = true)).fetchSemanticsNodes().isNotEmpty() }
     }
 
+    /** Reddit request: with "Keep playing in the background", Home leaves the sound playing (media notification); coming back ends it. */
+    @Test
+    fun homeKeepsTheSoundPlayingWithBackgroundPlaybackOn() {
+        if (android.os.Build.VERSION.SDK_INT >= 33) {
+            InstrumentationRegistry.getInstrumentation().uiAutomation.grantRuntimePermission(context.packageName, android.Manifest.permission.POST_NOTIFICATIONS)
+        }
+        start(xtream = false) { it.copy(backgroundPlayback = true) }
+        playFirstChannel()
+        val device = androidx.test.uiautomator.UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
+        device.pressHome()
+        rule.waitUntil(10_000) { app.tiviate.player.BackgroundPlayback.running }
+        val notifications = context.getSystemService(android.app.NotificationManager::class.java)
+        rule.waitUntil(5_000) { notifications.activeNotifications.any { it.notification.channelId == "background_playback" } }
+        Thread.sleep(3_000) // out of sight for a while
+        assertTrue("still playing in the background", graph.player.engine.state.value.isPlaying)
+        // Back to Tiviate as a launcher would: the shell may bring an app forward (the app itself may not), reordering the same activity to the front.
+        InstrumentationRegistry.getInstrumentation().uiAutomation
+            .executeShellCommand("am start -n ${context.packageName}/app.tiviate.TiviateActivity -f 0x20000").close()
+        rule.waitUntil(10_000) { !app.tiviate.player.BackgroundPlayback.running }
+        assertTrue("the same channel plays on", graph.player.current.value?.name == "Aurora News" && graph.player.engine.state.value.isPlaying)
+        // The shell's start leaves ActivityScenario unable to close it; end it here (each test runs in a cleared process).
+        scenario = null
+        graph.player.onAppHidden()
+    }
+
+    /** Without the setting, Home still stops playback (the provider connection is freed). */
+    @Test
+    fun homeStopsPlaybackWithBackgroundPlaybackOff() {
+        start(xtream = false)
+        playFirstChannel()
+        androidx.test.uiautomator.UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).pressHome()
+        rule.waitUntil(10_000) { graph.player.current.value == null }
+        assertTrue("no background service", !app.tiviate.player.BackgroundPlayback.running)
+    }
+
     /** GitHub issue #8: Home switches to picture-in-picture from the Live screen too. */
     @Test
     fun homeSwitchesToPictureInPictureFromTheLiveScreen() {

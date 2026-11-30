@@ -617,5 +617,10 @@
 "Enter the portal address your provider gave you": "შეიყვანეთ პროვაიდერისგან მიღებული პორტალის მისამართი",
 "Enter the MAC address, for example 00:1A:79:12:34:56": "შეიყვანეთ MAC მისამართი, მაგალითად 00:1A:79:12:34:56",
 "Move up": "ზემოთ გადატანა",
-"Move down": "ქვემოთ გადატანა"
+"Move down": "ქვემოთ გადატანა",
+"Stop": "შეჩერება",
+"Background playback": "ფონური დაკვრა",
+"Playing in the background": "უკრავს ფონურად",
+"Keep playing in the background": "ფონურად დაკვრის გაგრძელება",
+"Leaving Tiviate or turning the screen off keeps the sound playing, with play/pause in the notification.": "Tiviate-დან გასვლისას ან ეკრანის გამორთვისას ხმა გრძელდება, დაკვრა/პაუზით შეტყობინებაში."
 }

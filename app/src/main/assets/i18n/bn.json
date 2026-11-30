@@ -617,5 +617,10 @@
 "Enter the portal address your provider gave you": "আপনার প্রোভাইডারের দেওয়া পোর্টালের ঠিকানা লিখুন",
 "Enter the MAC address, for example 00:1A:79:12:34:56": "MAC ঠিকানা লিখুন, যেমন 00:1A:79:12:34:56",
 "Move up": "উপরে সরান",
-"Move down": "নিচে সরান"
+"Move down": "নিচে সরান",
+"Stop": "থামান",
+"Background playback": "ব্যাকগ্রাউন্ডে চালানো",
+"Playing in the background": "ব্যাকগ্রাউন্ডে চলছে",
+"Keep playing in the background": "ব্যাকগ্রাউন্ডে চালিয়ে যান",
+"Leaving Tiviate or turning the screen off keeps the sound playing, with play/pause in the notification.": "Tiviate থেকে বেরিয়ে গেলে বা স্ক্রিন বন্ধ করলে শব্দ চলতে থাকে, নোটিফিকেশনে চালান/বিরতি থাকে।"
 }

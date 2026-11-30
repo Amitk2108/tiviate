@@ -609,5 +609,10 @@
 "Enter the portal address your provider gave you": "Saisissez l'adresse du portail donnée par votre fournisseur",
 "Enter the MAC address, for example 00:1A:79:12:34:56": "Saisissez l'adresse MAC, par exemple 00:1A:79:12:34:56",
 "Move up": "Monter",
-"Move down": "Descendre"
+"Move down": "Descendre",
+"Stop": "Arrêter",
+"Background playback": "Lecture en arrière-plan",
+"Playing in the background": "Lecture en arrière-plan en cours",
+"Keep playing in the background": "Continuer la lecture en arrière-plan",
+"Leaving Tiviate or turning the screen off keeps the sound playing, with play/pause in the notification.": "Quand vous quittez Tiviate ou éteignez l'écran, le son continue, avec lecture/pause dans la notification."
 }

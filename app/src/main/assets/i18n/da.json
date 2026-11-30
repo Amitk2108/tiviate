@@ -609,5 +609,10 @@
 "Enter the portal address your provider gave you": "Indtast den portaladresse, du har fået af din udbyder",
 "Enter the MAC address, for example 00:1A:79:12:34:56": "Indtast MAC-adressen, f.eks. 00:1A:79:12:34:56",
 "Move up": "Flyt op",
-"Move down": "Flyt ned"
+"Move down": "Flyt ned",
+"Stop": "Stop",
+"Background playback": "Afspilning i baggrunden",
+"Playing in the background": "Afspiller i baggrunden",
+"Keep playing in the background": "Fortsæt afspilning i baggrunden",
+"Leaving Tiviate or turning the screen off keeps the sound playing, with play/pause in the notification.": "Når du forlader Tiviate eller slukker skærmen, fortsætter lyden, med afspil/pause i notifikationen."
 }
