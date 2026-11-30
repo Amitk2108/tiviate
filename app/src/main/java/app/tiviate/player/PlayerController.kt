@@ -394,9 +394,17 @@ class PlayerController(
             val delaySec = settings.recentDelaySec.coerceIn(1, 120)
             delay(delaySec * 1_000L)
             channels.recordWatch(channel.playlistId, channel.stableKey, delaySec, keep = settings.recentCount)
+            var noted: Long? = null // start of the programme last put in the programme history
             while (isActive) {
                 delay(60_000)
                 channels.recordWatch(channel.playlistId, channel.stableKey, 60, keep = settings.recentCount)
+                // A minute or more of a programme: it goes into "Programmes you watched".
+                val ref = channel.epgRef ?: continue
+                val now = channels.nowNext(listOf(ref))[ref]?.now ?: continue
+                if (!settings.programmeHistoryOn || now.startMs == noted) continue
+                noted = now.startMs
+                val watched = app.tiviate.data.WatchedProgramme(now.startMs, now.stopMs, channel.playlistId, channel.stableKey, channel.name, now.title)
+                settingsStore.update { it.copy(programmeHistory = app.tiviate.data.rememberProgramme(it.programmeHistory, watched)) }
             }
         }
     }

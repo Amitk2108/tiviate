@@ -978,6 +978,23 @@ private fun AppearanceSection() {
         ToggleRow(t("Animations"), settings.animations, { update { it.copy(animations = !it.animations) } }, tag = "setting_animations")
         ToggleRow(t("Loading spinner"), settings.loadingSpinner, { update { it.copy(loadingSpinner = !it.loadingSpinner) } }, tag = "setting_loading_spinner")
         Caption(t("The spinning wheel while a channel opens or changes."))
+        ToggleRow(t("Prefer the guide's channel logos"), settings.guideLogosFirst, { update { it.copy(guideLogosFirst = !it.guideLogosFirst) } }, tag = "setting_guide_logos_first")
+        Caption(t("Off: the playlist's logo comes first and the guide's icon fills in where it has none."))
+        val logoContext = androidx.compose.ui.platform.LocalContext.current
+        var folderNote by remember { mutableStateOf<String?>(null) }
+        val folderPicker = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.OpenDocumentTree()) { uri ->
+            if (uri != null) {
+                runCatching { logoContext.contentResolver.takePersistableUriPermission(uri, android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION) }
+                update { it.copy(logoFolder = uri.toString()) }
+            }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            ActionButton(if (settings.logoFolder == null) t("Choose a logos folder") else t("Change the logos folder"), {
+                runCatching { folderPicker.launch(null) }.onFailure { folderNote = t("This device can't pick a folder.") }
+            }, tag = "setting_logo_folder")
+            if (settings.logoFolder != null) ActionButton(t("Stop using the folder"), { update { it.copy(logoFolder = null) } }, tag = "setting_logo_folder_off")
+        }
+        Caption(folderNote ?: t("Pictures named like a channel (for example \"BBC One.png\") replace its logo."))
         Heading(t("App icon"))
         AppIconPicker()
         Heading(t("Clock"))
@@ -1004,6 +1021,10 @@ private fun AppearanceSection() {
             update { it.copy(searchHistoryOn = !it.searchHistoryOn, recentSearches = if (it.searchHistoryOn) emptyList() else it.recentSearches) }
         }, tag = "setting_search_history")
         ToggleRow(t("Movies and series in search"), settings.searchLibrary, { update { it.copy(searchLibrary = !it.searchLibrary) } }, tag = "setting_search_library")
+        ToggleRow(t("Remember watched programmes"), settings.programmeHistoryOn, {
+            update { it.copy(programmeHistoryOn = !it.programmeHistoryOn, programmeHistory = if (it.programmeHistoryOn) emptyList() else it.programmeHistory) }
+        }, tag = "setting_programme_history")
+        Caption(t("Search shows the programmes you watched lately; OK plays one again from catch-up when the channel has it."))
         ValueRow(t("Play the channel you stop on in the list"), if (settings.autoplayDelaySec == 0) t("Off") else "after ${settings.autoplayDelaySec} s", "setting_autoplay") {
             update { it.copy(autoplayDelaySec = listOf(0, 1, 2, 3).after(it.autoplayDelaySec)) }
         }

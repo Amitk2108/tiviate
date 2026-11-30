@@ -690,5 +690,15 @@
 "Too many wrong PINs. Try again in %d s": "Túl sok hibás PIN. Próbáld újra %d mp múlva",
 "UDP proxy (optional)": "UDP proxy (nem kötelező)",
 "Until you leave Tiviate": "Amíg ki nem lépsz a Tiviate-ből",
-"Voice search": "Hangalapú keresés"
+"Voice search": "Hangalapú keresés",
+"Change the logos folder": "Logómappa módosítása",
+"Choose a logos folder": "Logómappa kiválasztása",
+"Off: the playlist's logo comes first and the guide's icon fills in where it has none.": "Kikapcsolva: először a lejátszási lista logója, a műsorújság ikonja ott pótol, ahol nincs.",
+"Pictures named like a channel (for example \"BBC One.png\") replace its logo.": "A csatorna nevét viselő képek (pl. \"BBC One.png\") lecserélik a logóját.",
+"Prefer the guide's channel logos": "A műsorújság csatornalogóinak előnyben részesítése",
+"Programmes you watched": "Műsorok, amelyeket néztél",
+"Remember watched programmes": "Nézett műsorok megjegyzése",
+"Search shows the programmes you watched lately; OK plays one again from catch-up when the channel has it.": "A keresés mutatja a nemrég nézett műsorokat; az OK visszajátssza az egyiket, ha a csatornán van visszanézés.",
+"Stop using the folder": "Mappa használatának befejezése",
+"This device can't pick a folder.": "Ez az eszköz nem tud mappát választani."
 }

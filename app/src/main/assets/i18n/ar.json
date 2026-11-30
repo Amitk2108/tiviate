@@ -690,5 +690,15 @@
 "Too many wrong PINs. Try again in %d s": "رموز خاطئة كثيرة. حاول مجددًا بعد %d ث",
 "UDP proxy (optional)": "وكيل UDP (اختياري)",
 "Until you leave Tiviate": "حتى تغادر Tiviate",
-"Voice search": "البحث الصوتي"
+"Voice search": "البحث الصوتي",
+"Change the logos folder": "تغيير مجلد الشعارات",
+"Choose a logos folder": "اختيار مجلد للشعارات",
+"Off: the playlist's logo comes first and the guide's icon fills in where it has none.": "عند الإيقاف: شعار قائمة التشغيل أولًا، وأيقونة الدليل تكمل حيث لا يوجد شعار.",
+"Pictures named like a channel (for example \"BBC One.png\") replace its logo.": "الصور المسماة باسم قناة (مثل \"BBC One.png\") تحل محل شعارها.",
+"Prefer the guide's channel logos": "تفضيل شعارات القنوات من الدليل",
+"Programmes you watched": "البرامج التي شاهدتها",
+"Remember watched programmes": "تذكّر البرامج المشاهدة",
+"Search shows the programmes you watched lately; OK plays one again from catch-up when the channel has it.": "يعرض البحث البرامج التي شاهدتها مؤخرًا؛ OK يعيد تشغيل أحدها من الإعادة عندما تدعمها القناة.",
+"Stop using the folder": "إيقاف استخدام المجلد",
+"This device can't pick a folder.": "لا يستطيع هذا الجهاز اختيار مجلد."
 }

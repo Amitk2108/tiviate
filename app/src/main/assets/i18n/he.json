@@ -690,5 +690,15 @@
 "Too many wrong PINs. Try again in %d s": "יותר מדי קודים שגויים. נסה שוב בעוד %d שנ׳",
 "UDP proxy (optional)": "Proxy של UDP (רשות)",
 "Until you leave Tiviate": "עד שתצא מ-Tiviate",
-"Voice search": "חיפוש קולי"
+"Voice search": "חיפוש קולי",
+"Change the logos folder": "החלפת תיקיית הסמלים",
+"Choose a logos folder": "בחירת תיקיית סמלים",
+"Off: the playlist's logo comes first and the guide's icon fills in where it has none.": "כבוי: הסמל מרשימת ההשמעה קודם, וסמל המדריך משלים היכן שחסר.",
+"Pictures named like a channel (for example \"BBC One.png\") replace its logo.": "תמונות בשם של ערוץ (למשל \"BBC One.png\") מחליפות את הסמל שלו.",
+"Prefer the guide's channel logos": "העדפת סמלי הערוצים מהמדריך",
+"Programmes you watched": "תוכניות שצפית בהן",
+"Remember watched programmes": "זכירת תוכניות שנצפו",
+"Search shows the programmes you watched lately; OK plays one again from catch-up when the channel has it.": "החיפוש מציג תוכניות שצפית בהן לאחרונה; OK מנגן אחת שוב מהצפייה החוזרת כשלערוץ יש אותה.",
+"Stop using the folder": "הפסקת השימוש בתיקייה",
+"This device can't pick a folder.": "המכשיר הזה לא יכול לבחור תיקייה."
 }

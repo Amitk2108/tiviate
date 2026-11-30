@@ -689,5 +689,15 @@
 "Too many wrong PINs. Try again in %d s": "Per daug klaidingų PIN. Bandykite dar kartą po %d s",
 "UDP proxy (optional)": "UDP tarpinis serveris (nebūtina)",
 "Until you leave Tiviate": "Kol išeisite iš Tiviate",
-"Voice search": "Paieška balsu"
+"Voice search": "Paieška balsu",
+"Change the logos folder": "Keisti logotipų aplanką",
+"Choose a logos folder": "Pasirinkti logotipų aplanką",
+"Off: the playlist's logo comes first and the guide's icon fills in where it has none.": "Išjungta: pirmiausia grojaraščio logotipas, o gido piktograma užpildo, kur jo nėra.",
+"Pictures named like a channel (for example \"BBC One.png\") replace its logo.": "Paveikslėliai, pavadinti kaip kanalas (pvz., \"BBC One.png\"), pakeičia jo logotipą.",
+"Prefer the guide's channel logos": "Teikti pirmenybę gido logotipams",
+"Programmes you watched": "Laidos, kurias žiūrėjote",
+"Remember watched programmes": "Įsiminti žiūrėtas laidas",
+"Search shows the programmes you watched lately; OK plays one again from catch-up when the channel has it.": "Paieška rodo neseniai žiūrėtas laidas; OK paleidžia vieną iš archyvo, kai kanalas jį turi.",
+"Stop using the folder": "Nebenaudoti aplanko",
+"This device can't pick a folder.": "Šis įrenginys negali pasirinkti aplanko."
 }

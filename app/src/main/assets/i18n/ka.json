@@ -690,5 +690,15 @@
 "Too many wrong PINs. Try again in %d s": "ძალიან ბევრი არასწორი PIN. სცადეთ ისევ %d წამში",
 "UDP proxy (optional)": "UDP პროქსი (არასავალდებულო)",
 "Until you leave Tiviate": "სანამ Tiviate-ს დატოვებთ",
-"Voice search": "ხმოვანი ძიება"
+"Voice search": "ხმოვანი ძიება",
+"Change the logos folder": "ლოგოების საქაღალდის შეცვლა",
+"Choose a logos folder": "ლოგოების საქაღალდის არჩევა",
+"Off: the playlist's logo comes first and the guide's icon fills in where it has none.": "გამორთულია: ჯერ პლეილისტის ლოგო, ხოლო გიდის ხატულა ავსებს, სადაც არ არის.",
+"Pictures named like a channel (for example \"BBC One.png\") replace its logo.": "არხის სახელის მქონე სურათები (მაგ. \"BBC One.png\") მის ლოგოს ცვლის.",
+"Prefer the guide's channel logos": "გიდის ლოგოების უპირატესობა",
+"Programmes you watched": "გადაცემები, რომლებიც ნახეთ",
+"Remember watched programmes": "ნანახი გადაცემების დამახსოვრება",
+"Search shows the programmes you watched lately; OK plays one again from catch-up when the channel has it.": "ძიება აჩვენებს ბოლოს ნანახ გადაცემებს; OK ხელახლა უშვებს ერთს არქივიდან, თუ არხს აქვს.",
+"Stop using the folder": "საქაღალდის გამოყენების შეწყვეტა",
+"This device can't pick a folder.": "ამ მოწყობილობას საქაღალდის არჩევა არ შეუძლია."
 }

@@ -690,5 +690,15 @@
 "Too many wrong PINs. Try again in %d s": "PIN 错误次数过多。请在 %d 秒后重试",
 "UDP proxy (optional)": "UDP 代理（可选）",
 "Until you leave Tiviate": "直到你离开 Tiviate",
-"Voice search": "语音搜索"
+"Voice search": "语音搜索",
+"Change the logos folder": "更换台标文件夹",
+"Choose a logos folder": "选择台标文件夹",
+"Off: the playlist's logo comes first and the guide's icon fills in where it has none.": "关闭时：先用播放列表的台标，缺失时由节目指南的图标补上。",
+"Pictures named like a channel (for example \"BBC One.png\") replace its logo.": "以频道命名的图片（例如 \"BBC One.png\"）会替换它的台标。",
+"Prefer the guide's channel logos": "优先使用节目指南的频道台标",
+"Programmes you watched": "你看过的节目",
+"Remember watched programmes": "记住看过的节目",
+"Search shows the programmes you watched lately; OK plays one again from catch-up when the channel has it.": "搜索会显示你最近看过的节目；频道支持回看时，按 OK 可重新播放。",
+"Stop using the folder": "停止使用该文件夹",
+"This device can't pick a folder.": "此设备无法选择文件夹。"
 }

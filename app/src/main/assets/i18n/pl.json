@@ -690,5 +690,15 @@
 "Too many wrong PINs. Try again in %d s": "Zbyt wiele błędnych PIN-ów. Spróbuj ponownie za %d s",
 "UDP proxy (optional)": "Proxy UDP (opcjonalnie)",
 "Until you leave Tiviate": "Dopóki nie wyjdziesz z Tiviate",
-"Voice search": "Wyszukiwanie głosowe"
+"Voice search": "Wyszukiwanie głosowe",
+"Change the logos folder": "Zmień folder z logo",
+"Choose a logos folder": "Wybierz folder z logo",
+"Off: the playlist's logo comes first and the guide's icon fills in where it has none.": "Wyłączone: najpierw logo z playlisty, ikona z przewodnika uzupełnia braki.",
+"Pictures named like a channel (for example \"BBC One.png\") replace its logo.": "Obrazy nazwane jak kanał (np. \"BBC One.png\") zastępują jego logo.",
+"Prefer the guide's channel logos": "Preferuj logo kanałów z przewodnika",
+"Programmes you watched": "Programy, które oglądałeś",
+"Remember watched programmes": "Zapamiętuj obejrzane programy",
+"Search shows the programmes you watched lately; OK plays one again from catch-up when the channel has it.": "Wyszukiwanie pokazuje ostatnio oglądane programy; OK odtwarza jeden ponownie z archiwum, gdy kanał je ma.",
+"Stop using the folder": "Przestań używać folderu",
+"This device can't pick a folder.": "To urządzenie nie może wybrać folderu."
 }

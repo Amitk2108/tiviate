@@ -690,5 +690,15 @@
 "Too many wrong PINs. Try again in %d s": "ತುಂಬಾ ತಪ್ಪು PIN ಗಳು. %d ಸೆಕೆಂಡ್ ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ",
 "UDP proxy (optional)": "UDP ಪ್ರಾಕ್ಸಿ (ಐಚ್ಛಿಕ)",
 "Until you leave Tiviate": "Tiviate ಬಿಡುವವರೆಗೆ",
-"Voice search": "ಧ್ವನಿ ಹುಡುಕಾಟ"
+"Voice search": "ಧ್ವನಿ ಹುಡುಕಾಟ",
+"Change the logos folder": "ಲೋಗೋ ಫೋಲ್ಡರ್ ಬದಲಿಸಿ",
+"Choose a logos folder": "ಲೋಗೋ ಫೋಲ್ಡರ್ ಆರಿಸಿ",
+"Off: the playlist's logo comes first and the guide's icon fills in where it has none.": "ಆಫ್: ಪ್ಲೇಲಿಸ್ಟ್ ಲೋಗೋ ಮೊದಲು, ಇಲ್ಲದಿದ್ದಲ್ಲಿ ಗೈಡ್ ಐಕಾನ್.",
+"Pictures named like a channel (for example \"BBC One.png\") replace its logo.": "ಚಾನೆಲ್ ಹೆಸರಿನ ಚಿತ್ರಗಳು (ಉದಾ. \"BBC One.png\") ಅದರ ಲೋಗೋವನ್ನು ಬದಲಿಸುತ್ತವೆ.",
+"Prefer the guide's channel logos": "ಗೈಡ್‌ನ ಚಾನೆಲ್ ಲೋಗೋಗಳಿಗೆ ಆದ್ಯತೆ",
+"Programmes you watched": "ನೀವು ನೋಡಿದ ಕಾರ್ಯಕ್ರಮಗಳು",
+"Remember watched programmes": "ನೋಡಿದ ಕಾರ್ಯಕ್ರಮಗಳನ್ನು ನೆನಪಿಡಿ",
+"Search shows the programmes you watched lately; OK plays one again from catch-up when the channel has it.": "ಹುಡುಕಾಟವು ಇತ್ತೀಚೆಗೆ ನೋಡಿದ ಕಾರ್ಯಕ್ರಮಗಳನ್ನು ತೋರಿಸುತ್ತದೆ; ಚಾನೆಲ್‌ನಲ್ಲಿ ಕ್ಯಾಚ್-ಅಪ್ ಇದ್ದರೆ OK ಅದನ್ನು ಮತ್ತೆ ಪ್ಲೇ ಮಾಡುತ್ತದೆ.",
+"Stop using the folder": "ಫೋಲ್ಡರ್ ಬಳಕೆ ನಿಲ್ಲಿಸಿ",
+"This device can't pick a folder.": "ಈ ಸಾಧನವು ಫೋಲ್ಡರ್ ಆರಿಸಲಾಗುವುದಿಲ್ಲ."
 }

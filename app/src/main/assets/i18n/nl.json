@@ -683,5 +683,15 @@
 "Too many wrong PINs. Try again in %d s": "Te veel foute pincodes. Probeer het over %d s opnieuw",
 "UDP proxy (optional)": "UDP-proxy (optioneel)",
 "Until you leave Tiviate": "Tot je Tiviate verlaat",
-"Voice search": "Spraakzoeken"
+"Voice search": "Spraakzoeken",
+"Change the logos folder": "Logomap wijzigen",
+"Choose a logos folder": "Een logomap kiezen",
+"Off: the playlist's logo comes first and the guide's icon fills in where it has none.": "Uit: eerst het logo van de playlist, het gidspictogram vult aan waar het ontbreekt.",
+"Pictures named like a channel (for example \"BBC One.png\") replace its logo.": "Afbeeldingen met de naam van een zender (bijv. \"BBC One.png\") vervangen het logo.",
+"Prefer the guide's channel logos": "Zenderlogo's uit de gids verkiezen",
+"Programmes you watched": "Programma's die je keek",
+"Remember watched programmes": "Bekeken programma's onthouden",
+"Search shows the programmes you watched lately; OK plays one again from catch-up when the channel has it.": "Zoeken toont programma's die je onlangs keek; OK speelt er een opnieuw af via terugkijken als de zender dat heeft.",
+"Stop using the folder": "Map niet meer gebruiken",
+"This device can't pick a folder.": "Dit apparaat kan geen map kiezen."
 }

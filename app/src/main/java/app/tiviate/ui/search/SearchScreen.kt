@@ -278,6 +278,26 @@ fun SearchScreen(sports: Boolean = false) {
                 }, tag = "recent_search_clear")
             }
         }
+        // Programmes watched lately: OK replays one from catch-up when it is over and the channel has it, else plays the channel.
+        val watched = if (!sports && text.isBlank() && searchSettings.programmeHistoryOn) searchSettings.programmeHistory.mapNotNull(app.tiviate.data.WatchedProgramme::decode).take(10) else emptyList()
+        if (watched.isNotEmpty()) {
+            Section(t("Programmes you watched")) {
+                androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    val nowMs = System.currentTimeMillis()
+                    watched.forEachIndexed { i, w ->
+                        app.tiviate.ui.components.ActionButton("${app.tiviate.ui.guide.dayLabel(w.startMs, nowMs)} ${formatTime(w.startMs)}  ·  ${w.channel}  ·  ${w.title}", {
+                            graph.appScope.launch {
+                                val channel = graph.channels.byKey(w.playlistId, w.key) ?: return@launch
+                                val playlist = graph.playlists.get(w.playlistId)
+                                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
+                                    if (w.stopMs < System.currentTimeMillis() && graph.player.playCatchup(channel, playlist, w.title, w.startMs, w.stopMs)) nav.back() else play(channel)
+                                }
+                            }
+                        }, tag = "watched_programme_$i")
+                    }
+                }
+            }
+        }
         if (sports || text.isBlank()) {
             val found = games
             val secondary = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize)

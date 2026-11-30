@@ -690,5 +690,15 @@
 "Too many wrong PINs. Try again in %d s": "Слишком много неверных PIN. Повторите через %d с",
 "UDP proxy (optional)": "UDP-прокси (необязательно)",
 "Until you leave Tiviate": "Пока вы не выйдете из Tiviate",
-"Voice search": "Голосовой поиск"
+"Voice search": "Голосовой поиск",
+"Change the logos folder": "Сменить папку с логотипами",
+"Choose a logos folder": "Выбрать папку с логотипами",
+"Off: the playlist's logo comes first and the guide's icon fills in where it has none.": "Выключено: сначала логотип из плейлиста, значок из телегида дополняет, где его нет.",
+"Pictures named like a channel (for example \"BBC One.png\") replace its logo.": "Картинки с названием канала (например, \"BBC One.png\") заменяют его логотип.",
+"Prefer the guide's channel logos": "Предпочитать логотипы из телегида",
+"Programmes you watched": "Передачи, которые вы смотрели",
+"Remember watched programmes": "Запоминать просмотренные передачи",
+"Search shows the programmes you watched lately; OK plays one again from catch-up when the channel has it.": "Поиск показывает недавно просмотренные передачи; OK снова включает одну из архива, если он есть у канала.",
+"Stop using the folder": "Больше не использовать папку",
+"This device can't pick a folder.": "Это устройство не может выбрать папку."
 }

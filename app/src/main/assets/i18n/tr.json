@@ -690,5 +690,15 @@
 "Too many wrong PINs. Try again in %d s": "Çok fazla yanlış PIN. %d sn sonra tekrar dene",
 "UDP proxy (optional)": "UDP proxy (isteğe bağlı)",
 "Until you leave Tiviate": "Tiviate'ten çıkana kadar",
-"Voice search": "Sesli arama"
+"Voice search": "Sesli arama",
+"Change the logos folder": "Logo klasörünü değiştir",
+"Choose a logos folder": "Bir logo klasörü seç",
+"Off: the playlist's logo comes first and the guide's icon fills in where it has none.": "Kapalı: önce oynatma listesinin logosu, olmadığı yerde rehberin simgesi.",
+"Pictures named like a channel (for example \"BBC One.png\") replace its logo.": "Bir kanalın adını taşıyan resimler (örneğin \"BBC One.png\") logosunun yerine geçer.",
+"Prefer the guide's channel logos": "Rehberin kanal logolarını tercih et",
+"Programmes you watched": "İzlediğin programlar",
+"Remember watched programmes": "İzlenen programları hatırla",
+"Search shows the programmes you watched lately; OK plays one again from catch-up when the channel has it.": "Arama son izlediğin programları gösterir; kanalda geriye dönük izleme varsa OK birini yeniden oynatır.",
+"Stop using the folder": "Klasörü kullanmayı bırak",
+"This device can't pick a folder.": "Bu cihaz klasör seçemiyor."
 }

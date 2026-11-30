@@ -166,4 +166,23 @@ class UiLogicTest {
         assertEquals("1:05", app.tiviate.ui.components.reminderCountdown(64_200))
         assertEquals(null, app.tiviate.ui.components.reminderCountdown(0))
     }
+
+    @Test
+    fun guideLogosCanComeFirst() {
+        val c = channel("https://playlist/a.png", "https://guide/b.png")
+        assertEquals(listOf("https://playlist/a.png", "https://guide/b.png"), logoCandidates(c, guideFirst = false))
+        assertEquals(listOf("https://guide/b.png", "https://playlist/a.png"), logoCandidates(c, guideFirst = true))
+        assertEquals(listOf("https://playlist/a.png"), logoCandidates(channel("https://playlist/a.png", null), guideFirst = true))
+    }
+
+    @Test
+    fun aPictureNamedLikeTheChannelComesFirst() {
+        val pictures = app.tiviate.ui.components.LocalLogos.pictures(
+            listOf("BBC One.png" to "content://f/1", "notes.txt" to "content://f/2", "sky-news.JPG" to "content://f/3"),
+        )
+        assertEquals(mapOf("bbcone" to "content://f/1", "skynews" to "content://f/3"), pictures)
+        val bbc = channel("https://playlist/a.png", null).copy(name = "BBC  ONE")
+        assertEquals(listOf("content://f/1", "https://playlist/a.png"), logoCandidates(bbc, guideFirst = false, local = pictures))
+        assertEquals(listOf("https://playlist/a.png"), logoCandidates(bbc.copy(name = "ITV"), guideFirst = false, local = pictures))
+    }
 }

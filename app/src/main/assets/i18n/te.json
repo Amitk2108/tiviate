@@ -690,5 +690,15 @@
 "Too many wrong PINs. Try again in %d s": "చాలా తప్పు PINలు. %d సెకన్లలో మళ్లీ ప్రయత్నించండి",
 "UDP proxy (optional)": "UDP ప్రాక్సీ (ఐచ్ఛికం)",
 "Until you leave Tiviate": "మీరు Tiviate నుండి బయటకు వెళ్లే వరకు",
-"Voice search": "వాయిస్ శోధన"
+"Voice search": "వాయిస్ శోధన",
+"Change the logos folder": "లోగో ఫోల్డర్ మార్చు",
+"Choose a logos folder": "లోగో ఫోల్డర్ ఎంచుకో",
+"Off: the playlist's logo comes first and the guide's icon fills in where it has none.": "ఆఫ్: ప్లేలిస్ట్ లోగో ముందు, లేని చోట గైడ్ ఐకాన్.",
+"Pictures named like a channel (for example \"BBC One.png\") replace its logo.": "ఛానెల్ పేరుతో ఉన్న చిత్రాలు (ఉదా. \"BBC One.png\") దాని లోగోను భర్తీ చేస్తాయి.",
+"Prefer the guide's channel logos": "గైడ్ ఛానెల్ లోగోలకు ప్రాధాన్యం",
+"Programmes you watched": "మీరు చూసిన కార్యక్రమాలు",
+"Remember watched programmes": "చూసిన కార్యక్రమాలను గుర్తుంచుకో",
+"Search shows the programmes you watched lately; OK plays one again from catch-up when the channel has it.": "శోధన ఇటీవల చూసిన కార్యక్రమాలను చూపుతుంది; ఛానెల్‌కు క్యాచ్-అప్ ఉంటే OK దాన్ని మళ్లీ ప్లే చేస్తుంది.",
+"Stop using the folder": "ఫోల్డర్ వాడటం ఆపు",
+"This device can't pick a folder.": "ఈ పరికరం ఫోల్డర్‌ను ఎంచుకోలేదు."
 }

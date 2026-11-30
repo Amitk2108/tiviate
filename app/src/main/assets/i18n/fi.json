@@ -689,5 +689,15 @@
 "Too many wrong PINs. Try again in %d s": "Liian monta väärää PIN-koodia. Yritä uudelleen %d s kuluttua",
 "UDP proxy (optional)": "UDP-välityspalvelin (valinnainen)",
 "Until you leave Tiviate": "Kunnes poistut Tiviatesta",
-"Voice search": "Puhehaku"
+"Voice search": "Puhehaku",
+"Change the logos folder": "Vaihda logokansio",
+"Choose a logos folder": "Valitse logokansio",
+"Off: the playlist's logo comes first and the guide's icon fills in where it has none.": "Pois päältä: ensin soittolistan logo, oppaan kuvake täydentää puuttuvat.",
+"Pictures named like a channel (for example \"BBC One.png\") replace its logo.": "Kanavan mukaan nimetyt kuvat (esim. \"BBC One.png\") korvaavat sen logon.",
+"Prefer the guide's channel logos": "Suosi oppaan kanavalogoja",
+"Programmes you watched": "Katsomasi ohjelmat",
+"Remember watched programmes": "Muista katsotut ohjelmat",
+"Search shows the programmes you watched lately; OK plays one again from catch-up when the channel has it.": "Haku näyttää äskettäin katsomasi ohjelmat; OK toistaa yhden uudelleen tallenteesta, jos kanavalla on se.",
+"Stop using the folder": "Lopeta kansion käyttö",
+"This device can't pick a folder.": "Tällä laitteella ei voi valita kansiota."
 }

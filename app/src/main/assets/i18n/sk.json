@@ -690,5 +690,15 @@
 "Too many wrong PINs. Try again in %d s": "Priveľa chybných PIN. Skúste znova o %d s",
 "UDP proxy (optional)": "UDP proxy (voliteľné)",
 "Until you leave Tiviate": "Kým neopustíte Tiviate",
-"Voice search": "Hlasové vyhľadávanie"
+"Voice search": "Hlasové vyhľadávanie",
+"Change the logos folder": "Zmeniť priečinok s logami",
+"Choose a logos folder": "Vybrať priečinok s logami",
+"Off: the playlist's logo comes first and the guide's icon fills in where it has none.": "Vypnuté: najprv logo z playlistu, ikona zo sprievodcu doplní, kde chýba.",
+"Pictures named like a channel (for example \"BBC One.png\") replace its logo.": "Obrázky pomenované ako kanál (napr. \"BBC One.png\") nahradia jeho logo.",
+"Prefer the guide's channel logos": "Uprednostniť logá zo sprievodcu",
+"Programmes you watched": "Relácie, ktoré ste pozerali",
+"Remember watched programmes": "Pamätať si pozerané relácie",
+"Search shows the programmes you watched lately; OK plays one again from catch-up when the channel has it.": "Vyhľadávanie ukazuje nedávno pozerané relácie; OK jednu prehrá znova z archívu, ak ho kanál má.",
+"Stop using the folder": "Prestať používať priečinok",
+"This device can't pick a folder.": "Toto zariadenie nemôže vybrať priečinok."
 }

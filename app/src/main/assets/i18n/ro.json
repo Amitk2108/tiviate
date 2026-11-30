@@ -684,5 +684,15 @@
 "Too many wrong PINs. Try again in %d s": "Prea multe PIN-uri greșite. Încercați din nou în %d s",
 "UDP proxy (optional)": "Proxy UDP (opțional)",
 "Until you leave Tiviate": "Până ieșiți din Tiviate",
-"Voice search": "Căutare vocală"
+"Voice search": "Căutare vocală",
+"Change the logos folder": "Schimbați dosarul de logouri",
+"Choose a logos folder": "Alegeți un dosar de logouri",
+"Off: the playlist's logo comes first and the guide's icon fills in where it has none.": "Oprit: întâi logoul din listă, iar pictograma din ghid completează unde lipsește.",
+"Pictures named like a channel (for example \"BBC One.png\") replace its logo.": "Imaginile denumite ca un canal (de exemplu \"BBC One.png\") îi înlocuiesc logoul.",
+"Prefer the guide's channel logos": "Preferați logourile din ghid",
+"Programmes you watched": "Emisiuni pe care le-ați văzut",
+"Remember watched programmes": "Rețineți emisiunile vizionate",
+"Search shows the programmes you watched lately; OK plays one again from catch-up when the channel has it.": "Căutarea arată emisiunile văzute recent; OK redă una din nou din arhivă când canalul o are.",
+"Stop using the folder": "Nu mai folosiți dosarul",
+"This device can't pick a folder.": "Acest dispozitiv nu poate alege un dosar."
 }

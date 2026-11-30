@@ -689,5 +689,15 @@
 "Too many wrong PINs. Try again in %d s": "Previše pogrešnih PIN-ova. Pokušajte ponovno za %d s",
 "UDP proxy (optional)": "UDP proxy (neobavezno)",
 "Until you leave Tiviate": "Dok ne izađete iz Tiviatea",
-"Voice search": "Glasovno pretraživanje"
+"Voice search": "Glasovno pretraživanje",
+"Change the logos folder": "Promijeni mapu s logotipima",
+"Choose a logos folder": "Odaberi mapu s logotipima",
+"Off: the playlist's logo comes first and the guide's icon fills in where it has none.": "Isključeno: prvo logotip s popisa, a ikona iz vodiča popunjava gdje ga nema.",
+"Pictures named like a channel (for example \"BBC One.png\") replace its logo.": "Slike nazvane kao kanal (npr. \"BBC One.png\") zamjenjuju njegov logotip.",
+"Prefer the guide's channel logos": "Preferiraj logotipe iz vodiča",
+"Programmes you watched": "Emisije koje ste gledali",
+"Remember watched programmes": "Pamti gledane emisije",
+"Search shows the programmes you watched lately; OK plays one again from catch-up when the channel has it.": "Pretraživanje prikazuje nedavno gledane emisije; OK ponovno pušta jednu iz arhive kad je kanal ima.",
+"Stop using the folder": "Prestani koristiti mapu",
+"This device can't pick a folder.": "Ovaj uređaj ne može odabrati mapu."
 }

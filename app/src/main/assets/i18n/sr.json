@@ -690,5 +690,15 @@
 "Too many wrong PINs. Try again in %d s": "Превише погрешних PIN-ова. Покушајте поново за %d с",
 "UDP proxy (optional)": "UDP прокси (опционо)",
 "Until you leave Tiviate": "Док не изађете из Tiviate-а",
-"Voice search": "Гласовна претрага"
+"Voice search": "Гласовна претрага",
+"Change the logos folder": "Промени фасциклу с логотипима",
+"Choose a logos folder": "Изабери фасциклу с логотипима",
+"Off: the playlist's logo comes first and the guide's icon fills in where it has none.": "Искључено: прво логотип са листе, а иконица из водича допуњује где га нема.",
+"Pictures named like a channel (for example \"BBC One.png\") replace its logo.": "Слике назване као канал (нпр. \"BBC One.png\") замењују његов логотип.",
+"Prefer the guide's channel logos": "Дај предност логотипима из водича",
+"Programmes you watched": "Емисије које сте гледали",
+"Remember watched programmes": "Памти гледане емисије",
+"Search shows the programmes you watched lately; OK plays one again from catch-up when the channel has it.": "Претрага приказује недавно гледане емисије; OK поново пушта једну из архиве када је канал има.",
+"Stop using the folder": "Престани да користиш фасциклу",
+"This device can't pick a folder.": "Овај уређај не може да изабере фасциклу."
 }

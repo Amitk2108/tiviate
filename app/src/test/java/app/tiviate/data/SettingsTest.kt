@@ -208,4 +208,21 @@ class SettingsTest {
         assertFalse(saved.guideDescriptions)
         assertTrue(saved.preferSoftwareAudio)
     }
+
+    @Test
+    fun watchedProgrammesKeepTheNewestOncePerShowing() = runBlocking {
+        val news = WatchedProgramme(1_000, 2_000, 1, "bbc", "BBC One", "News")
+        var history = rememberProgramme(emptyList(), news)
+        history = rememberProgramme(history, WatchedProgramme(3_000, 4_000, 1, "sky", "Sky", "Football"))
+        history = rememberProgramme(history, news) // watched again: moves to the top, not twice
+        assertEquals(listOf("News", "Football"), history.mapNotNull(WatchedProgramme::decode).map { it.title })
+        assertEquals(news, WatchedProgramme.decode(history.first()))
+        val many = (1..40).fold(emptyList<String>()) { h, i -> rememberProgramme(h, news.copy(startMs = i.toLong())) }
+        assertEquals(MAX_PROGRAMME_HISTORY, many.size)
+
+        val context = ApplicationProvider.getApplicationContext<android.content.Context>()
+        val store = SettingsStore.forFile(File(context.filesDir, "settings-programmes-${System.nanoTime()}.preferences_pb"))
+        store.update { it.copy(programmeHistory = history) }
+        assertEquals(history, store.settings.first().programmeHistory)
+    }
 }

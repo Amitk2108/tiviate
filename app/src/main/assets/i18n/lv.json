@@ -688,5 +688,15 @@
 "Too many wrong PINs. Try again in %d s": "Pārāk daudz nepareizu PIN. Mēģiniet vēlreiz pēc %d s",
 "UDP proxy (optional)": "UDP starpniekserveris (nav obligāts)",
 "Until you leave Tiviate": "Līdz iziesiet no Tiviate",
-"Voice search": "Balss meklēšana"
+"Voice search": "Balss meklēšana",
+"Change the logos folder": "Mainīt logotipu mapi",
+"Choose a logos folder": "Izvēlēties logotipu mapi",
+"Off: the playlist's logo comes first and the guide's icon fills in where it has none.": "Izslēgts: vispirms saraksta logotips, ceļveža ikona aizpilda, kur tā nav.",
+"Pictures named like a channel (for example \"BBC One.png\") replace its logo.": "Attēli ar kanāla nosaukumu (piemēram, \"BBC One.png\") aizstāj tā logotipu.",
+"Prefer the guide's channel logos": "Dot priekšroku ceļveža logotipiem",
+"Programmes you watched": "Raidījumi, ko skatījāties",
+"Remember watched programmes": "Atcerēties skatītos raidījumus",
+"Search shows the programmes you watched lately; OK plays one again from catch-up when the channel has it.": "Meklēšana rāda nesen skatītos raidījumus; OK atskaņo vienu no arhīva, ja kanālam tāds ir.",
+"Stop using the folder": "Pārtraukt mapes izmantošanu",
+"This device can't pick a folder.": "Šī ierīce nevar izvēlēties mapi."
 }

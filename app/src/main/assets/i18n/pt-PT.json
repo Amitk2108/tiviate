@@ -688,5 +688,15 @@
 "Too many wrong PINs. Try again in %d s": "Demasiados PIN errados. Tente novamente dentro de %d s",
 "UDP proxy (optional)": "Proxy UDP (opcional)",
 "Until you leave Tiviate": "Até sair do Tiviate",
-"Voice search": "Pesquisa por voz"
+"Voice search": "Pesquisa por voz",
+"Change the logos folder": "Mudar a pasta de logótipos",
+"Choose a logos folder": "Escolher uma pasta de logótipos",
+"Off: the playlist's logo comes first and the guide's icon fills in where it has none.": "Desligado: primeiro o logótipo da playlist, e o ícone do guia completa onde faltar.",
+"Pictures named like a channel (for example \"BBC One.png\") replace its logo.": "Imagens com o nome de um canal (por exemplo \"BBC One.png\") substituem o seu logótipo.",
+"Prefer the guide's channel logos": "Preferir os logótipos do guia",
+"Programmes you watched": "Programas que viu",
+"Remember watched programmes": "Lembrar programas vistos",
+"Search shows the programmes you watched lately; OK plays one again from catch-up when the channel has it.": "A pesquisa mostra os programas que viu recentemente; OK volta a reproduzir um em diferido quando o canal o tem.",
+"Stop using the folder": "Deixar de usar a pasta",
+"This device can't pick a folder.": "Este dispositivo não consegue escolher uma pasta."
 }

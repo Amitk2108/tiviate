@@ -686,5 +686,15 @@
 "Too many wrong PINs. Try again in %d s": "För många felaktiga PIN-koder. Försök igen om %d s",
 "UDP proxy (optional)": "UDP-proxy (valfritt)",
 "Until you leave Tiviate": "Tills du lämnar Tiviate",
-"Voice search": "Röstsökning"
+"Voice search": "Röstsökning",
+"Change the logos folder": "Byt logotypmapp",
+"Choose a logos folder": "Välj en logotypmapp",
+"Off: the playlist's logo comes first and the guide's icon fills in where it has none.": "Av: spellistans logotyp först, guidens ikon fyller i där den saknas.",
+"Pictures named like a channel (for example \"BBC One.png\") replace its logo.": "Bilder med en kanals namn (t.ex. \"BBC One.png\") ersätter dess logotyp.",
+"Prefer the guide's channel logos": "Föredra guidens kanallogotyper",
+"Programmes you watched": "Program du har sett",
+"Remember watched programmes": "Kom ihåg sedda program",
+"Search shows the programmes you watched lately; OK plays one again from catch-up when the channel has it.": "Sökningen visar program du sett nyligen; OK spelar upp ett igen från catch-up när kanalen har det.",
+"Stop using the folder": "Sluta använda mappen",
+"This device can't pick a folder.": "Den här enheten kan inte välja en mapp."
 }

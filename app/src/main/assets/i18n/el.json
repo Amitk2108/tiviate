@@ -690,5 +690,15 @@
 "Too many wrong PINs. Try again in %d s": "Πάρα πολλά λάθος PIN. Δοκιμάστε ξανά σε %d δ",
 "UDP proxy (optional)": "Διακομιστής UDP (προαιρετικό)",
 "Until you leave Tiviate": "Μέχρι να βγείτε από το Tiviate",
-"Voice search": "Φωνητική αναζήτηση"
+"Voice search": "Φωνητική αναζήτηση",
+"Change the logos folder": "Αλλαγή φακέλου λογοτύπων",
+"Choose a logos folder": "Επιλογή φακέλου λογοτύπων",
+"Off: the playlist's logo comes first and the guide's icon fills in where it has none.": "Απενεργοποιημένο: πρώτα το λογότυπο της λίστας και το εικονίδιο του οδηγού συμπληρώνει όπου λείπει.",
+"Pictures named like a channel (for example \"BBC One.png\") replace its logo.": "Εικόνες με το όνομα ενός καναλιού (π.χ. \"BBC One.png\") αντικαθιστούν το λογότυπό του.",
+"Prefer the guide's channel logos": "Προτίμηση λογοτύπων από τον οδηγό",
+"Programmes you watched": "Εκπομπές που παρακολουθήσατε",
+"Remember watched programmes": "Απομνημόνευση εκπομπών που είδατε",
+"Search shows the programmes you watched lately; OK plays one again from catch-up when the channel has it.": "Η αναζήτηση δείχνει τις εκπομπές που είδατε πρόσφατα· το OK παίζει ξανά μία από την επανάληψη όταν το κανάλι την έχει.",
+"Stop using the folder": "Διακοπή χρήσης του φακέλου",
+"This device can't pick a folder.": "Αυτή η συσκευή δεν μπορεί να επιλέξει φάκελο."
 }

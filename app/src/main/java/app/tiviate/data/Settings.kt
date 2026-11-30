@@ -239,6 +239,13 @@ data class AppSettings(
     val udpProxy: String? = null,
     /** Dolby / DTS go to the TV or receiver as they are when it can take them; off = Tiviate decodes them. */
     val audioPassthrough: Boolean = true,
+    /** Channel logos: the guide's icon before the playlist's logo. */
+    val guideLogosFirst: Boolean = false,
+    /** "Logos folder": a picked folder (document tree link) whose pictures replace channel logos. */
+    val logoFolder: String? = null,
+    /** Programmes watched for a minute or more ([WatchedProgramme] entries), newest first. */
+    val programmeHistory: List<String> = emptyList(),
+    val programmeHistoryOn: Boolean = true,
     val alwaysExternalPlayer: Boolean = false,
     val blackOnSwitch: Boolean = false,
     /** A channel that can't play is played from the same channel in another playlist (another provider account). */
@@ -391,6 +398,10 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
             p[PIN_LOCKOUT] = next.pinLockout
             p.setOrRemove(UDP_PROXY, next.udpProxy)
             p[AUDIO_PASSTHROUGH] = next.audioPassthrough
+            p[GUIDE_LOGOS_FIRST] = next.guideLogosFirst
+            p.setOrRemove(LOGO_FOLDER, next.logoFolder)
+            p[PROGRAMME_HISTORY] = next.programmeHistory.joinToString("")
+            p[PROGRAMME_HISTORY_ON] = next.programmeHistoryOn
             p[ALWAYS_EXTERNAL] = next.alwaysExternalPlayer
             p[BLACK_ON_SWITCH] = next.blackOnSwitch
             p[FAILOVER] = next.failoverToOtherPlaylists
@@ -502,6 +513,10 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         pinLockout = p[PIN_LOCKOUT] ?: true,
         udpProxy = p[UDP_PROXY],
         audioPassthrough = p[AUDIO_PASSTHROUGH] ?: true,
+        guideLogosFirst = p[GUIDE_LOGOS_FIRST] ?: false,
+        logoFolder = p[LOGO_FOLDER],
+        programmeHistory = p[PROGRAMME_HISTORY]?.split('')?.filter { it.isNotBlank() }.orEmpty(),
+        programmeHistoryOn = p[PROGRAMME_HISTORY_ON] ?: true,
         alwaysExternalPlayer = p[ALWAYS_EXTERNAL] ?: false,
         blackOnSwitch = p[BLACK_ON_SWITCH] ?: false,
         failoverToOtherPlaylists = p[FAILOVER] ?: true,
@@ -614,6 +629,10 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         private val PIN_LOCKOUT = booleanPreferencesKey("pin_lockout")
         private val UDP_PROXY = stringPreferencesKey("udp_proxy")
         private val AUDIO_PASSTHROUGH = booleanPreferencesKey("audio_passthrough")
+        private val GUIDE_LOGOS_FIRST = booleanPreferencesKey("guide_logos_first")
+        private val LOGO_FOLDER = stringPreferencesKey("logo_folder")
+        private val PROGRAMME_HISTORY = stringPreferencesKey("programme_history")
+        private val PROGRAMME_HISTORY_ON = booleanPreferencesKey("programme_history_on")
         private val ALWAYS_EXTERNAL = booleanPreferencesKey("always_external_player")
         private val BLACK_ON_SWITCH = booleanPreferencesKey("black_on_switch")
         private val FAILOVER = booleanPreferencesKey("failover_to_other_playlists")

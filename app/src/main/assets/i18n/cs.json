@@ -689,5 +689,15 @@
 "Too many wrong PINs. Try again in %d s": "Příliš mnoho chybných PINů. Zkuste to znovu za %d s",
 "UDP proxy (optional)": "UDP proxy (volitelné)",
 "Until you leave Tiviate": "Dokud neopustíte Tiviate",
-"Voice search": "Hlasové vyhledávání"
+"Voice search": "Hlasové vyhledávání",
+"Change the logos folder": "Změnit složku s logy",
+"Choose a logos folder": "Vybrat složku s logy",
+"Off: the playlist's logo comes first and the guide's icon fills in where it has none.": "Vypnuto: nejdřív logo z playlistu, ikona z průvodce doplní, kde chybí.",
+"Pictures named like a channel (for example \"BBC One.png\") replace its logo.": "Obrázky pojmenované jako kanál (třeba \"BBC One.png\") nahradí jeho logo.",
+"Prefer the guide's channel logos": "Upřednostnit loga z průvodce",
+"Programmes you watched": "Pořady, které jste sledovali",
+"Remember watched programmes": "Pamatovat si sledované pořady",
+"Search shows the programmes you watched lately; OK plays one again from catch-up when the channel has it.": "Hledání ukazuje nedávno sledované pořady; OK jeden pustí znovu ze záznamu, pokud ho kanál má.",
+"Stop using the folder": "Přestat používat složku",
+"This device can't pick a folder.": "Toto zařízení nemůže vybrat složku."
 }

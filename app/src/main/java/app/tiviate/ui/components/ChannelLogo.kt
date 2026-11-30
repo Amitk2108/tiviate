@@ -35,7 +35,14 @@ import coil3.compose.AsyncImage
  * Logo URLs to try, in order: playlist logo, then the guide's channel icon. Plain-http URLs are tried
  * over https first, because some networks/ISP proxies stall plain http to image CDNs.
  */
-fun logoCandidates(channel: ChannelEntity): List<String> = LogoUrls.order(imageCandidates(channel.logoUrl, channel.logoFallback))
+fun logoCandidates(
+    channel: ChannelEntity,
+    guideFirst: Boolean = app.tiviate.ui.theme.ThemeState.guideLogosFirst,
+    local: Map<String, String> = LocalLogos.byName,
+): List<String> = listOfNotNull(LocalLogos.find(channel, local)) + // a picture from the logos folder comes first
+    if (!guideFirst) LogoUrls.order(imageCandidates(channel.logoUrl, channel.logoFallback))
+    // "Prefer the guide's channel logos": each source in turn, so a playlist logo that loaded before doesn't hide the guide's.
+    else (LogoUrls.order(imageCandidates(channel.logoFallback)) + LogoUrls.order(imageCandidates(channel.logoUrl))).distinct()
 
 /**
  * Which logo links work, for this run of the app: the one that loaded is tried first next time and
@@ -157,7 +164,9 @@ fun monogramInitials(name: String): String {
  */
 @Composable
 fun ChannelLogo(channel: ChannelEntity, size: Dp, modifier: Modifier = Modifier) {
-    val candidates = remember(channel.logoUrl, channel.logoFallback) { logoCandidates(channel) }
+    val guideFirst = app.tiviate.ui.theme.ThemeState.guideLogosFirst
+    val local = LocalLogos.byName
+    val candidates = remember(channel.logoUrl, channel.logoFallback, guideFirst, local) { logoCandidates(channel, guideFirst, local) }
     var index by remember(candidates) { mutableIntStateOf(0) }
     val url = candidates.getOrNull(index)
     var loaded by remember(url) { mutableStateOf(false) }

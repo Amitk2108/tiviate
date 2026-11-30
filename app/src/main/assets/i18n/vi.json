@@ -690,5 +690,15 @@
 "Too many wrong PINs. Try again in %d s": "Nhập sai PIN quá nhiều. Thử lại sau %d giây",
 "UDP proxy (optional)": "Proxy UDP (tùy chọn)",
 "Until you leave Tiviate": "Cho đến khi bạn rời Tiviate",
-"Voice search": "Tìm kiếm bằng giọng nói"
+"Voice search": "Tìm kiếm bằng giọng nói",
+"Change the logos folder": "Đổi thư mục logo",
+"Choose a logos folder": "Chọn thư mục logo",
+"Off: the playlist's logo comes first and the guide's icon fills in where it has none.": "Tắt: logo của danh sách phát trước, biểu tượng của lịch phát sóng điền vào chỗ thiếu.",
+"Pictures named like a channel (for example \"BBC One.png\") replace its logo.": "Ảnh đặt tên theo kênh (ví dụ \"BBC One.png\") sẽ thay logo của kênh.",
+"Prefer the guide's channel logos": "Ưu tiên logo kênh từ lịch phát sóng",
+"Programmes you watched": "Chương trình bạn đã xem",
+"Remember watched programmes": "Ghi nhớ chương trình đã xem",
+"Search shows the programmes you watched lately; OK plays one again from catch-up when the channel has it.": "Tìm kiếm hiện các chương trình bạn vừa xem; OK phát lại một chương trình từ xem lại khi kênh có hỗ trợ.",
+"Stop using the folder": "Ngừng dùng thư mục",
+"This device can't pick a folder.": "Thiết bị này không chọn được thư mục."
 }
