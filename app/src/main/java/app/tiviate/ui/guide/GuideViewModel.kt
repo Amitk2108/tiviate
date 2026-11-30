@@ -73,7 +73,7 @@ class GuideViewModel(private val graph: AppGraph) : ViewModel() {
             val settings = graph.settings.settings.first()
             val pid = settings.activePlaylistId ?: return@launch
             val p = graph.playlists.get(pid) ?: return@launch
-            _category.value = Category.restore(settings.lastGroup)
+            _category.value = if (settings.favoritesOnly) Category.Favorites else Category.restore(settings.lastGroup)
             savedGroup = settings.lastGroup
             _playlist.value = p
             // Nothing starts by itself: the guide opens on the playing channel, or the last watched one; OK plays it.
@@ -158,7 +158,7 @@ class GuideViewModel(private val graph: AppGraph) : ViewModel() {
             graph.player.stop()
             graph.settings.update { it.copy(activePlaylistId = id, lastChannelKey = null, lastGroup = null) }
             open()
-            if (graph.settings.settings.first().openPlaylistOn == app.tiviate.data.OpenOn.FAVORITES) selectCategory(Category.Favorites)
+            if (graph.settings.settings.first().let { it.openPlaylistOn == app.tiviate.data.OpenOn.FAVORITES || it.favoritesOnly }) selectCategory(Category.Favorites)
         }
     }
 

@@ -39,6 +39,9 @@ import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.PlaylistPlay
 import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.material.icons.rounded.ArrowDownward
+import androidx.compose.material.icons.rounded.ArrowUpward
+import androidx.compose.material.icons.rounded.PowerSettingsNew
 import androidx.compose.material.icons.Icons
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -525,7 +528,7 @@ private fun PlaylistsSection() {
                             graph.settings.update { it.copy(activePlaylistId = null, lastChannelKey = null, lastGroup = null) }
                             nav.replaceAll(Screen.Welcome)
                         } else if (settings.activePlaylistId == pending.id) {
-                            graph.settings.update { it.copy(activePlaylistId = remaining.first().id, lastChannelKey = null, lastGroup = null) }
+                            graph.settings.update { it.copy(activePlaylistId = (remaining.firstOrNull { p -> p.enabled } ?: remaining.first()).id, lastChannelKey = null, lastGroup = null) }
                         }
                     }
                 }, Modifier.focusRequester(first), primary = true, tag = "confirm_delete")
@@ -552,12 +555,17 @@ private fun PlaylistsSection() {
                 graph.appScope.launch { graph.playlists.syncAll() } // the change shows after a reload
             }
         }, tag = "setting_skip_hidden")
+        ToggleRow(t("Update a playlist when switching to it"), settings.updateOnSwitch, { scope.launch { graph.settings.update { it.copy(updateOnSwitch = !it.updateOnSwitch) } } }, tag = "setting_update_on_switch")
         Caption(t("Hidden groups are left out when a playlist loads, guide included: much faster with very big playlists. Showing a group again reloads the playlist."))
         // The same player model the Live screen uses: switching here plays the new playlist there.
         val player: app.tiviate.ui.player.PlayerViewModel = androidx.lifecycle.viewmodel.compose.viewModel(factory = app.tiviate.ui.player.PlayerViewModel.factory(graph))
         playlists.forEachIndexed { i, p ->
-            PlaylistCard(i, p, active = p.id == settings.activePlaylistId, onDelete = { confirm = p }, onUse = { player.switchPlaylist(p.id); nav.replaceAll(Screen.Player) })
+            // Keyed: after Move up / down the focused button travels with its playlist.
+            androidx.compose.runtime.key(p.id) {
+                PlaylistCard(i, p, active = p.id == settings.activePlaylistId, movable = playlists.size > 1, onDelete = { confirm = p }, onUse = { player.switchPlaylist(p.id); nav.replaceAll(Screen.Player) })
+            }
         }
+        if (playlists.any { !it.enabled }) Caption(t("A playlist that is off keeps its channels but is not updated, not offered when switching and not used as a backup."))
         if (playlists.size > 1) {
             var updatingAll by remember { mutableStateOf(false) }
             ActionButton(if (updatingAll) t("Updating…") else t("Update all playlists"), {
@@ -579,7 +587,7 @@ private fun PlaylistsSection() {
 }
 
 @Composable
-private fun PlaylistCard(index: Int, p: PlaylistEntity, active: Boolean, onDelete: () -> Unit, onUse: () -> Unit) {
+private fun PlaylistCard(index: Int, p: PlaylistEntity, active: Boolean, movable: Boolean, onDelete: () -> Unit, onUse: () -> Unit) {
     val graph = LocalGraph.current
     val nav = LocalNavigator.current
     val scope = rememberCoroutineScope()
@@ -614,6 +622,7 @@ private fun PlaylistCard(index: Int, p: PlaylistEntity, active: Boolean, onDelet
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(p.name, maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Text, fontSize = Tokens.HeadingSize, fontWeight = FontWeight.SemiBold))
                     if (active) Text(t("Active"), style = TextStyle(color = Tokens.Background, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.Bold), modifier = Modifier.background(Tokens.Cyan, Tokens.PillShape).padding(horizontal = 10.dp, vertical = 2.dp))
+                    if (!p.enabled) Text(t("Off"), style = TextStyle(color = Tokens.Text, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.Bold), modifier = Modifier.background(Tokens.TextSecondary.copy(alpha = 0.35f), Tokens.PillShape).padding(horizontal = 10.dp, vertical = 2.dp).testTag("playlist_off_$index"))
                 }
                 Text(
                     when (p.type) {
@@ -650,7 +659,7 @@ private fun PlaylistCard(index: Int, p: PlaylistEntity, active: Boolean, onDelet
         }
         // Wraps onto a second line when the buttons do not fit (long translations, narrow screens).
         FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            if (!active) ActionButton(t("Use this playlist"), onUse, primary = true, tag = "playlist_use_$index", icon = Icons.Rounded.PlayArrow)
+            if (!active && p.enabled) ActionButton(t("Use this playlist"), onUse, primary = true, tag = "playlist_use_$index", icon = Icons.Rounded.PlayArrow)
             ActionButton(if (syncing) t("Updating…") else t("Update now"), icon = Icons.Rounded.Refresh, onClick = {
                 if (!syncing) {
                     syncing = true
@@ -662,6 +671,12 @@ private fun PlaylistCard(index: Int, p: PlaylistEntity, active: Boolean, onDelet
             }, tag = "playlist_refresh_$index")
             ActionButton(t("Edit"), { nav.push(Screen.AddPlaylist(p.type, editId = p.id)) }, tag = "playlist_edit_$index", icon = Icons.Rounded.Edit)
             ActionButton(t("Names editor"), { namesEditor = !namesEditor }, tag = "playlist_names_$index", icon = Icons.Rounded.TextFields)
+            if (!active) ActionButton(if (p.enabled) t("Turn off") else t("Turn on"), { scope.launch { graph.playlists.setEnabled(p.id, !p.enabled) } }, tag = "playlist_enabled_$index", icon = Icons.Rounded.PowerSettingsNew)
+            if (movable) {
+                // Always shown (a no-op at the ends) so the focused button never vanishes on TV.
+                ActionButton(t("Move up"), { scope.launch { graph.playlists.move(p.id, up = true) } }, tag = "playlist_up_$index", icon = Icons.Rounded.ArrowUpward)
+                ActionButton(t("Move down"), { scope.launch { graph.playlists.move(p.id, up = false) } }, tag = "playlist_down_$index", icon = Icons.Rounded.ArrowDownward)
+            }
             ActionButton(t("Delete"), onDelete, tag = "playlist_delete_$index", icon = Icons.Rounded.Delete, danger = true)
         }
     }
@@ -675,6 +690,16 @@ private fun GuideSection() {
     val settings by graph.settings.settings.collectAsStateWithLifecycle(AppSettings())
     var url by remember { mutableStateOf("") }
     var updating by remember { mutableStateOf(false) }
+    var unguided by remember { mutableStateOf<List<app.tiviate.data.db.ChannelEntity>?>(null) }
+    var assigning by remember { mutableStateOf<app.tiviate.data.db.ChannelEntity?>(null) }
+    assigning?.let { ch ->
+        app.tiviate.ui.organise.AssignGuideDialog(ch, onDismiss = { assigning = null }) {
+            assigning = null
+            scope.launch { unguided = graph.db.channels().withoutGuide(ch.playlistId) }
+        }
+        return
+    }
+    val manualSources = sources.count { it.origin == EpgOrigin.MANUAL }
     SectionColumn {
         Heading(t("TV guide sources"))
         Caption(t("The guide from your playlist is added automatically. Add more XMLTV links (plain, .gz or .xz) to fill gaps."))
@@ -699,6 +724,10 @@ private fun GuideSection() {
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     if (!renaming) ActionButton(t("Rename"), { renaming = true }, tag = "epg_rename_${s.id}")
                     if (s.origin == EpgOrigin.MANUAL) ActionButton(t("Remove"), { scope.launch { graph.playlists.deleteEpgSource(s.id) } })
+                    if (s.origin == EpgOrigin.MANUAL && manualSources > 1) {
+                        ActionButton(t("Move up"), { scope.launch { graph.playlists.moveEpgSource(s.id, up = true) } }, tag = "epg_up_${s.id}")
+                        ActionButton(t("Move down"), { scope.launch { graph.playlists.moveEpgSource(s.id, up = false) } }, tag = "epg_down_${s.id}")
+                    }
                 }
             }
         }
@@ -717,6 +746,29 @@ private fun GuideSection() {
                     }
                 }
             }, primary = true, tag = "epg_refresh")
+        }
+        if (manualSources > 1) Caption(t("When two guide links have the same channel, the higher one wins (from the next guide update)."))
+        settings.activePlaylistId?.let { pid ->
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                ActionButton(if (unguided == null) t("Channels without a guide") else t("Hide the list"), {
+                    scope.launch { unguided = if (unguided == null) graph.db.channels().withoutGuide(pid) else null }
+                }, tag = "epg_unguided")
+                ActionButton(t("Clear guide data"), {
+                    if (!updating) {
+                        updating = true
+                        graph.appScope.launch { runCatching { graph.playlists.clearGuide(pid) }; updating = false }
+                    }
+                }, tag = "epg_clear")
+            }
+            Caption(t("Clear guide data removes every programme and loads the guide again: it helps when the guide shows old or wrong programmes."))
+            unguided?.let { list ->
+                Caption(if (list.isEmpty()) t("Every channel has a guide.") else tf("%d channels have no guide. OK picks one by hand.", list.size))
+                @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+                androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    // shortcut: the first 300 only, so a huge unmatched playlist can't freeze Settings; a paged list if anyone needs more.
+                    list.take(300).forEach { ch -> ActionButton(ch.name, { assigning = ch }, tag = "unguided_${ch.id}") }
+                }
+            }
         }
         Heading(t("Updates"))
         val context = androidx.compose.ui.platform.LocalContext.current
@@ -926,6 +978,8 @@ private fun AppearanceSection() {
         ToggleRow(t("Show \"All channels\""), settings.showAllChannels, { update { it.copy(showAllChannels = !it.showAllChannels) } }, tag = "setting_show_all")
         ToggleRow(t("Show \"Favorites\""), settings.showFavoritesGroup, { update { it.copy(showFavoritesGroup = !it.showFavoritesGroup) } }, tag = "setting_show_favorites")
         ToggleRow(t("Show \"Recent\""), settings.showRecentGroup, { update { it.copy(showRecentGroup = !it.showRecentGroup) } }, tag = "setting_show_recent")
+        ToggleRow(t("Show Favorites only"), settings.favoritesOnly, { update { it.copy(favoritesOnly = !it.favoritesOnly) } }, tag = "setting_favorites_only")
+        Caption(t("The groups list offers only your favorites, and every playlist opens on them."))
         // Hide, show and order the playlist's groups (also in a channel's menu): where people coming from other players look.
         settings.activePlaylistId?.let { pid ->
             val nav = LocalNavigator.current

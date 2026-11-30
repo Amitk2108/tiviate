@@ -170,8 +170,8 @@ fun PhoneHome() {
             ThisChannel(vm, PhoneHomeView.programmesOf ?: current, current, playlist, settings, now, Modifier.weight(1f).fillMaxWidth())
         } else {
         GroupChips(
-            entries = remember(groups, playlists, playlist?.id, customGroups, settings.showAllChannels, settings.showFavoritesGroup, settings.showRecentGroup) {
-                groupEntries(groups, playlists, playlist?.id, customGroups, settings.showAllChannels, settings.showFavoritesGroup, settings.showRecentGroup)
+            entries = remember(groups, playlists, playlist?.id, customGroups, settings.showAllChannels, settings.showFavoritesGroup, settings.showRecentGroup, settings.favoritesOnly) {
+                groupEntries(groups, playlists, playlist?.id, customGroups, settings.showAllChannels, settings.showFavoritesGroup, settings.showRecentGroup, settings.favoritesOnly)
             },
             selected = category,
             onPick = { vm.selectCategory(it) },

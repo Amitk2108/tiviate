@@ -28,6 +28,7 @@ import app.tiviate.ui.theme.Tokens
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import app.tiviate.ui.t
+import app.tiviate.ui.tf
 
 /**
  * Loads the channels, then opens the player straight away; the TV guide keeps loading in the
@@ -70,7 +71,7 @@ fun SyncingScreen(playlistId: Long, isEdit: Boolean = false) {
         val f = failure
         if (f == null) {
             Text(t("Loading your channels…"), style = TextStyle(color = Tokens.Text, fontSize = Tokens.TitleSize, fontWeight = FontWeight.SemiBold))
-            Text(if (channels > 0) "$channels channels so far" else t("Connecting to your provider"), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize), modifier = Modifier.padding(top = 10.dp))
+            Text(if (channels > 0) tf("%d channels so far", channels) else t("Connecting to your provider"), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize), modifier = Modifier.padding(top = 10.dp))
         } else {
             Text(t("Couldn't load the playlist"), style = TextStyle(color = Tokens.Text, fontSize = Tokens.TitleSize, fontWeight = FontWeight.SemiBold))
             Text(f, style = TextStyle(color = Tokens.Danger, fontSize = Tokens.BodySize), modifier = Modifier.padding(top = 10.dp, bottom = 24.dp).testTag("sync_error"))

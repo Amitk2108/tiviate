@@ -128,7 +128,7 @@ class PlayerViewModel(private val graph: AppGraph) : ViewModel() {
             _playlist.value = playlist
             // The group last chosen anywhere (guide or channel list), so CH+/CH- zap through what the viewer
             // picked, also after switching playlist in the guide.
-            _category.value = Category.restore(settings.lastGroup)
+            _category.value = if (settings.favoritesOnly) Category.Favorites else Category.restore(settings.lastGroup)
             savedGroup = settings.lastGroup
             if (!(autoplay ?: settings.startFullscreen) || (controller.current.value != null && controller.engine.state.value.channelKey != null)) return@launch
             val channel = settings.lastChannelKey?.let { repo.byKey(pid, it) }
@@ -212,7 +212,8 @@ class PlayerViewModel(private val graph: AppGraph) : ViewModel() {
         viewModelScope.launch {
             savedGroup = null
             graph.settings.update { it.copy(activePlaylistId = id, lastChannelKey = null, lastGroup = null) }
-            _category.value = if (graph.settings.settings.first().openPlaylistOn == app.tiviate.data.OpenOn.FAVORITES) Category.Favorites else Category.All
+            if (graph.settings.settings.first().updateOnSwitch) graph.appScope.launch { graph.playlists.sync(id).collect { } }
+            _category.value = graph.settings.settings.first().let { if (it.openPlaylistOn == app.tiviate.data.OpenOn.FAVORITES || it.favoritesOnly) Category.Favorites else Category.All }
             controller.stop()
             ensurePlaying()
         }

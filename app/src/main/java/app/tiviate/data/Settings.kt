@@ -225,6 +225,10 @@ data class AppSettings(
     val preferSoftwareAudio: Boolean = false,
     /** Off: the guide keeps titles and times only (saves space on small devices). */
     val guideDescriptions: Boolean = true,
+    /** Reload a playlist when switching to it (Settings → Playlists). */
+    val updateOnSwitch: Boolean = false,
+    /** "Show Favorites only": the groups list offers Favorites alone and every playlist opens on it. */
+    val favoritesOnly: Boolean = false,
     val alwaysExternalPlayer: Boolean = false,
     val blackOnSwitch: Boolean = false,
     /** A channel that can't play is played from the same channel in another playlist (another provider account). */
@@ -370,6 +374,8 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
             p[RECENT_SEARCHES] = next.recentSearches.joinToString("")
             p[PREFER_SOFTWARE_AUDIO] = next.preferSoftwareAudio
             p[GUIDE_DESCRIPTIONS] = next.guideDescriptions
+            p[UPDATE_ON_SWITCH] = next.updateOnSwitch
+            p[FAVORITES_ONLY] = next.favoritesOnly
             p[ALWAYS_EXTERNAL] = next.alwaysExternalPlayer
             p[BLACK_ON_SWITCH] = next.blackOnSwitch
             p[FAILOVER] = next.failoverToOtherPlaylists
@@ -474,6 +480,8 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         recentSearches = p[RECENT_SEARCHES]?.split('')?.filter { it.isNotBlank() }.orEmpty(),
         preferSoftwareAudio = p[PREFER_SOFTWARE_AUDIO] ?: false,
         guideDescriptions = p[GUIDE_DESCRIPTIONS] ?: true,
+        updateOnSwitch = p[UPDATE_ON_SWITCH] ?: false,
+        favoritesOnly = p[FAVORITES_ONLY] ?: false,
         alwaysExternalPlayer = p[ALWAYS_EXTERNAL] ?: false,
         blackOnSwitch = p[BLACK_ON_SWITCH] ?: false,
         failoverToOtherPlaylists = p[FAILOVER] ?: true,
@@ -579,6 +587,8 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         private val RECENT_SEARCHES = stringPreferencesKey("recent_searches")
         private val PREFER_SOFTWARE_AUDIO = booleanPreferencesKey("prefer_software_audio")
         private val GUIDE_DESCRIPTIONS = booleanPreferencesKey("guide_descriptions")
+        private val UPDATE_ON_SWITCH = booleanPreferencesKey("update_on_switch")
+        private val FAVORITES_ONLY = booleanPreferencesKey("favorites_only")
         private val ALWAYS_EXTERNAL = booleanPreferencesKey("always_external_player")
         private val BLACK_ON_SWITCH = booleanPreferencesKey("black_on_switch")
         private val FAILOVER = booleanPreferencesKey("failover_to_other_playlists")

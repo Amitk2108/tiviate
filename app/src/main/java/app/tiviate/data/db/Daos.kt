@@ -28,6 +28,9 @@ interface PlaylistDao {
 
     @Query("UPDATE playlist SET lastError = :error WHERE id = :id")
     suspend fun setError(id: Long, error: String?)
+
+    @Query("UPDATE playlist SET enabled = :on WHERE id = :id") suspend fun setEnabled(id: Long, on: Boolean)
+    @Query("UPDATE playlist SET sortIndex = :index WHERE id = :id") suspend fun setSortIndex(id: Long, index: Int)
     @Query("SELECT * FROM playlist ORDER BY sortIndex, id") fun observeAll(): Flow<List<PlaylistEntity>>
     @Query("SELECT * FROM playlist ORDER BY sortIndex, id") suspend fun all(): List<PlaylistEntity>
 }
@@ -97,6 +100,10 @@ interface ChannelDao {
     @Query("DELETE FROM channel WHERE playlistId = :playlistId") suspend fun deleteAll(playlistId: Long)
 
     @Query("SELECT COUNT(*) FROM channel WHERE playlistId = :playlistId") suspend fun count(playlistId: Long): Int
+
+    /** Shown channels the guide could not be matched to ("Channels without a guide"). */
+    @Query("SELECT * FROM channel WHERE playlistId = :playlistId AND epgRef IS NULL AND hidden = 0 ORDER BY sortIndex")
+    suspend fun withoutGuide(playlistId: Long): List<ChannelEntity>
 
     /** Groups shown in the lists: not hidden, in the viewer's order (then playlist order), with own names. */
     @Query(
@@ -370,6 +377,7 @@ interface EpgDao {
     @Insert suspend fun insertSource(s: EpgSourceEntity): Long
     @Update suspend fun updateSource(s: EpgSourceEntity)
     @Query("DELETE FROM epg_source WHERE id = :id") suspend fun deleteSource(id: Long)
+    @Query("UPDATE epg_source SET priority = :priority WHERE id = :id") suspend fun setSourcePriority(id: Long, priority: Int)
     @Query("SELECT * FROM epg_source WHERE id = :id") suspend fun source(id: Long): EpgSourceEntity?
     @Query("SELECT * FROM epg_source ORDER BY origin, priority, id") fun observeSources(): Flow<List<EpgSourceEntity>>
 

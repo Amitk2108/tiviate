@@ -138,4 +138,24 @@ class UiLogicTest {
         assertEquals(KeyAction.None, d.onKey(down(0, 0)))
         assertEquals(KeyAction.Short, d.onKey(up(120)))
     }
+
+    @Test
+    fun favoritesOnlyAndPlaylistsThatAreOffShapeTheGroupLists() {
+        val groups = listOf(app.tiviate.data.db.CategoryRow("News", 3))
+        val on = app.tiviate.data.db.PlaylistEntity(id = 2, name = "Two", type = app.tiviate.data.db.PlaylistType.M3U_URL)
+        val off = app.tiviate.data.db.PlaylistEntity(id = 3, name = "Three", type = app.tiviate.data.db.PlaylistType.M3U_URL, enabled = false)
+        val active = app.tiviate.data.db.PlaylistEntity(id = 1, name = "One", type = app.tiviate.data.db.PlaylistType.M3U_URL)
+        val playlists = listOf(active, on, off)
+
+        val normal = app.tiviate.ui.guide.groupEntries(groups, playlists, activeId = 1)
+        assertEquals(4, normal.count { it is app.tiviate.ui.guide.GroupEntry.Pick })
+        assertEquals(listOf("Two"), normal.filterIsInstance<app.tiviate.ui.guide.GroupEntry.SwitchPlaylist>().map { it.playlist.name })
+
+        val favOnly = app.tiviate.ui.guide.groupEntries(groups, playlists, activeId = 1, showFavorites = false, favoritesOnly = true)
+        assertEquals(listOf(app.tiviate.data.Category.Favorites), favOnly.filterIsInstance<app.tiviate.ui.guide.GroupEntry.Pick>().map { it.category })
+
+        val rail = app.tiviate.ui.player.railEntries(groups, playlists, activeId = 1, favoritesOnly = true)
+        assertEquals(listOf(app.tiviate.data.Category.Favorites), rail.filterIsInstance<app.tiviate.ui.player.RailEntry.Pick>().map { it.category })
+        assertEquals(listOf("Two"), rail.filterIsInstance<app.tiviate.ui.player.RailEntry.SwitchPlaylist>().map { it.playlist.name })
+    }
 }

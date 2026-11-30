@@ -195,6 +195,24 @@ class PlaylistRepository(
         db.epg().source(id)?.let { db.epg().updateSource(it.copy(name = clean)) }
     }
 
+    /** Moves an added guide link one place up or down: when two links have the same channel, the higher one wins. */
+    suspend fun moveEpgSource(id: Long, up: Boolean) {
+        val manual = db.epg().observeSources().first().filter { it.origin == EpgOrigin.MANUAL }.toMutableList()
+        val i = manual.indexOfFirst { it.id == id }
+        val j = if (up) i - 1 else i + 1
+        if (i < 0 || j !in manual.indices) return
+        java.util.Collections.swap(manual, i, j)
+        db.withTransaction { manual.forEachIndexed { k, s -> db.epg().setSourcePriority(s.id, k) } }
+    }
+
+    /** "Clear guide data": every programme goes and the guide loads again from scratch. */
+    suspend fun clearGuide(playlistId: Long) = syncLock.withLock {
+        val sources = db.epg().observeSources().first()
+        db.withTransaction { sources.forEach { db.epg().deleteProgrammes(it.id) } }
+        sources.forEach { s -> db.epg().source(s.id)?.let { db.epg().updateSource(it.copy(lastSyncAt = null)) } }
+        epgSyncer.syncForPlaylist(playlistId)
+    }
+
     suspend fun deleteEpgSource(id: Long) {
         db.withTransaction {
             db.epg().deleteProgrammes(id)
@@ -204,6 +222,20 @@ class PlaylistRepository(
     }
 
     suspend fun channelCount(playlistId: Long): Int = db.channels().count(playlistId)
+
+    /** "Turn off": the playlist stays with its channels but is not updated, offered for switching or used as a backup. */
+    suspend fun setEnabled(playlistId: Long, on: Boolean) = db.playlists().setEnabled(playlistId, on)
+
+    /** Moves a playlist one place up or down in Settings and in the playlist switcher. */
+    suspend fun move(playlistId: Long, up: Boolean) = db.withTransaction {
+        val list = db.playlists().all().toMutableList()
+        val i = list.indexOfFirst { it.id == playlistId }
+        val j = if (up) i - 1 else i + 1
+        if (i < 0 || j !in list.indices) return@withTransaction
+        java.util.Collections.swap(list, i, j)
+        // Negative positions: playlists added later (position 0) still come last.
+        list.forEachIndexed { k, p -> db.playlists().setSortIndex(p.id, k - list.size) }
+    }
 
     suspend fun clearHistory(playlistId: Long) = db.history().clear(playlistId)
 

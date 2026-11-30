@@ -83,15 +83,18 @@ fun railEntries(
     showRecent: Boolean = true,
     /** The playlist has a guide, or scores are on: Sports is offered. */
     sports: Boolean = false,
+    favoritesOnly: Boolean = false,
 ): List<RailEntry> = buildList {
     add(RailEntry.Search)
     if (sports) add(RailEntry.Sports)
-    if (showAll) add(RailEntry.Pick(Category.All, t("All channels"), groups.sumOf { it.count }.takeIf { it > 0 }))
-    if (showFavorites) add(RailEntry.Pick(Category.Favorites, t("Favorites"), null))
-    if (showRecent) add(RailEntry.Pick(Category.Recent, t("Recent"), null))
-    custom.forEach { add(RailEntry.Pick(Category.Custom(it.id, it.name), it.name, null)) }
-    groups.forEach { g -> g.name?.let { add(RailEntry.Pick(Category.Group(it), g.shownName ?: it, g.count)) } }
-    playlists.filter { it.id != activeId }.forEach { add(RailEntry.SwitchPlaylist(it)) }
+    if (showAll && !favoritesOnly) add(RailEntry.Pick(Category.All, t("All channels"), groups.sumOf { it.count }.takeIf { it > 0 }))
+    if (showFavorites || favoritesOnly) add(RailEntry.Pick(Category.Favorites, t("Favorites"), null))
+    if (!favoritesOnly) {
+        if (showRecent) add(RailEntry.Pick(Category.Recent, t("Recent"), null))
+        custom.forEach { add(RailEntry.Pick(Category.Custom(it.id, it.name), it.name, null)) }
+        groups.forEach { g -> g.name?.let { add(RailEntry.Pick(Category.Group(it), g.shownName ?: it, g.count)) } }
+    }
+    playlists.filter { it.id != activeId && it.enabled }.forEach { add(RailEntry.SwitchPlaylist(it)) }
     add(RailEntry.Settings)
 }
 

@@ -195,4 +195,55 @@ class PlaylistRepositoryTest {
         repo.renameEpgSource(src, "   ")
         assertEquals("an empty name is ignored", "My guide", h.db.epg().source(src)!!.name)
     }
+
+    @Test
+    fun movingPlaylistsKeepsNewOnesLastAndTurningOneOffIsSaved() = runBlocking {
+        val repo = repo()
+        suspend fun add(name: String) = h.db.playlists().insert(PlaylistEntity(name = name, type = PlaylistType.M3U_URL, url = name))
+        suspend fun order() = h.db.playlists().all().map { it.name }
+        val a = add("A"); add("B"); val c = add("C")
+        repo.move(c, up = true)
+        assertEquals(listOf("A", "C", "B"), order())
+        repo.move(a, up = true) // already first
+        assertEquals(listOf("A", "C", "B"), order())
+        add("D")
+        assertEquals(listOf("A", "C", "B", "D"), order())
+
+        repo.setEnabled(c, on = false)
+        assertFalse(h.db.playlists().get(c)!!.enabled)
+        repo.setEnabled(c, on = true)
+        assertTrue(h.db.playlists().get(c)!!.enabled)
+    }
+
+    @Test
+    fun clearingTheGuideLoadsItAgainAndUnmatchedChannelsAreListed() = runBlocking {
+        val guideHits = AtomicInteger()
+        h.routes["/list.m3u"] = { text("#EXTM3U url-tvg=\"${h.url("/epg.xml")}\"\n#EXTINF:-1 tvg-id=\"a\",A\nhttp://h/a.m3u8\n#EXTINF:-1,Nothing Matches\nhttp://h/b.m3u8\n") }
+        h.routes["/epg.xml"] = {
+            guideHits.incrementAndGet()
+            text("<tv><channel id=\"a\"><display-name>A</display-name></channel><programme start=\"20261023100000 +0000\" stop=\"20261023110000 +0000\" channel=\"a\"><title>Show</title></programme></tv>")
+        }
+        val id = h.db.playlists().insert(PlaylistEntity(name = "P", type = PlaylistType.M3U_URL, url = h.url("/list.m3u")))
+        val repo = repo()
+        repo.sync(id).collect {}
+        assertEquals(listOf("Nothing Matches"), h.db.channels().withoutGuide(id).map { it.name })
+
+        repo.clearGuide(id)
+        assertEquals(2, guideHits.get())
+        val ref = h.db.channels().allInPlaylist(id).first { it.name == "A" }.epgRef!!
+        assertEquals(listOf("Show"), h.db.epg().programmesFor(listOf(ref), 0, Long.MAX_VALUE).map { it.title })
+    }
+
+    @Test
+    fun addedGuideLinksCanBeMovedUpAndDown() = runBlocking {
+        val repo = repo()
+        val one = repo.addEpgSource("http://one/guide.xml")
+        repo.addEpgSource("http://two/guide.xml")
+        val three = repo.addEpgSource("http://three/guide.xml")
+        suspend fun order() = repo.epgSources.first().map { it.id }
+        repo.moveEpgSource(three, up = true)
+        assertEquals(listOf(one, three, one + 1), order())
+        repo.moveEpgSource(one, up = true) // already first
+        assertEquals(listOf(one, three, one + 1), order())
+    }
 }

@@ -99,13 +99,16 @@ fun groupEntries(
     showAll: Boolean = true,
     showFavorites: Boolean = true,
     showRecent: Boolean = true,
+    favoritesOnly: Boolean = false,
 ): List<GroupEntry> = buildList {
-    if (showFavorites) add(GroupEntry.Pick(Category.Favorites, t("Favorites"), null))
-    if (showAll) add(GroupEntry.Pick(Category.All, t("All channels"), groups.sumOf { it.count }.takeIf { it > 0 }))
-    if (showRecent) add(GroupEntry.Pick(Category.Recent, t("Recent"), null))
-    custom.forEach { add(GroupEntry.Pick(Category.Custom(it.id, it.name), it.name, null)) }
-    groups.forEach { g -> g.name?.let { add(GroupEntry.Pick(Category.Group(it), g.shownName ?: it, g.count)) } }
-    playlists.filter { it.id != activeId }.forEach { add(GroupEntry.SwitchPlaylist(it)) }
+    if (showFavorites || favoritesOnly) add(GroupEntry.Pick(Category.Favorites, t("Favorites"), null))
+    if (!favoritesOnly) {
+        if (showAll) add(GroupEntry.Pick(Category.All, t("All channels"), groups.sumOf { it.count }.takeIf { it > 0 }))
+        if (showRecent) add(GroupEntry.Pick(Category.Recent, t("Recent"), null))
+        custom.forEach { add(GroupEntry.Pick(Category.Custom(it.id, it.name), it.name, null)) }
+        groups.forEach { g -> g.name?.let { add(GroupEntry.Pick(Category.Group(it), g.shownName ?: it, g.count)) } }
+    }
+    playlists.filter { it.id != activeId && it.enabled }.forEach { add(GroupEntry.SwitchPlaylist(it)) }
 }
 
 private fun Modifier.leftRight(onLeft: () -> Unit, onRight: () -> Unit) = onPreviewKeyEvent { e ->

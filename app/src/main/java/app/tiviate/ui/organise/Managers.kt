@@ -95,6 +95,13 @@ private fun ChannelVisibility(playlistId: Long, category: Category) {
             ActionButton(t("Hide all"), {
                 scope.launch { graph.channels.setHidden(playlistId, graph.channels.list(playlistId, category, includeHidden = true).map { it.stableKey }, true) }
             }, tag = "visibility_hide_all")
+            ActionButton(t("Invert"), {
+                scope.launch {
+                    val (hidden, shown) = graph.channels.list(playlistId, category, includeHidden = true).partition { it.hidden }
+                    graph.channels.setHidden(playlistId, hidden.map { it.stableKey }, false)
+                    graph.channels.setHidden(playlistId, shown.map { it.stableKey }, true)
+                }
+            }, tag = "visibility_invert")
         },
     ) {
         LazyColumn(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -123,27 +130,61 @@ private fun ReorderChannels(playlistId: Long, category: Category) {
     val scope = rememberCoroutineScope()
     val list = remember { mutableStateListOf<Pair<String, String>>() }
     var loads by remember { mutableStateOf(0) }
+    var removing by remember { mutableStateOf(false) }
     LaunchedEffect(playlistId, category, loads) {
         list.clear()
         list.addAll(graph.channels.list(playlistId, category).map { it.stableKey to "${it.number}  ${it.name}" })
     }
     ManagerFrame(
         if (category == Category.Favorites) t("Manage Favorites") else tf("Reorder channels · %s", categoryLabel(category)),
-        t("OK picks a channel; Up/Down move it; Left/Right send it to the top or bottom; OK again puts it down."),
+        if (removing) t("OK removes a channel from Favorites; OK again puts it back.") else t("OK picks a channel; Up/Down move it; Left/Right send it to the top or bottom; OK again puts it down."),
         "reorder_channels",
         actions = {
+            if (category == Category.Favorites) {
+                ActionButton(if (removing) t("Reorder") else t("Remove favorites"), { removing = !removing; loads++ }, tag = "favorites_remove_mode")
+            }
             // Back to the playlist's own order (provider groups and All channels).
             if (category == Category.All || category is Category.Group) {
                 ActionButton(t("Reset order"), { scope.launch { graph.channels.resetOrder(playlistId, category); loads++ } }, tag = "reorder_reset")
             }
         },
     ) {
-        ReorderList(list, onDrop = { ordered ->
-            scope.launch {
-                graph.channels.reorder(playlistId, category, ordered.map { it.first })
-                if (category == Category.All || category is Category.Group) graph.settings.update { it.copy(channelSort = ChannelSort.MANUAL) }
+        if (removing) {
+            FavoriteRemoval(playlistId, list.toList())
+        } else {
+            ReorderList(list, onDrop = { ordered ->
+                scope.launch {
+                    graph.channels.reorder(playlistId, category, ordered.map { it.first })
+                    if (category == Category.All || category is Category.Group) graph.settings.update { it.copy(channelSort = ChannelSort.MANUAL) }
+                }
+            })
+        }
+    }
+}
+
+/** Manage Favorites → "Remove favorites": OK takes channels out one after another; they stay listed so OK can undo. */
+@Composable
+private fun FavoriteRemoval(playlistId: Long, rows: List<Pair<String, String>>) {
+    val graph = LocalGraph.current
+    val scope = rememberCoroutineScope()
+    val removed = remember { mutableStateListOf<String>() }
+    val first = remember { FocusRequester() }
+    LaunchedEffect(rows.isNotEmpty()) { if (rows.isNotEmpty()) focusSoon(first) }
+    LazyColumn(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        itemsIndexed(rows, key = { _, r -> r.first }) { i, (key, label) ->
+            val gone = key in removed
+            FocusSurface(
+                onClick = { scope.launch { graph.channels.toggleFavorite(playlistId, key); if (gone) removed.remove(key) else removed.add(key) } },
+                modifier = (if (i == 0) Modifier.focusRequester(first) else Modifier).fillMaxWidth().testTag("favorite_remove_$i"),
+                container = Color.Transparent,
+                scale = 1.01f,
+            ) {
+                Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(label, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = if (gone) Tokens.TextSecondary else Tokens.Text, fontSize = Tokens.BodySize))
+                    Text(if (gone) t("Removed") else t("Favorite"), style = TextStyle(color = if (gone) Tokens.TextSecondary else Tokens.Cyan, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold))
+                }
             }
-        })
+        }
     }
 }
 
@@ -174,6 +215,14 @@ fun ManageGroupsScreen(playlistId: Long) {
                         if (groups.any { it.hidden && it.count == 0 }) graph.appScope.launch { graph.playlists.sync(playlistId).collect { } }
                     }
                 }, tag = "groups_show_all")
+                ActionButton(t("Invert"), {
+                    scope.launch {
+                        val (hidden, shown) = groups.partition { it.hidden }
+                        graph.channels.setGroupsHidden(playlistId, hidden.map { it.name }, false)
+                        graph.channels.setGroupsHidden(playlistId, shown.map { it.name }, true)
+                        if (hidden.any { it.count == 0 }) graph.appScope.launch { graph.playlists.sync(playlistId).collect { } }
+                    }
+                }, tag = "groups_invert")
             }
         },
     ) {
