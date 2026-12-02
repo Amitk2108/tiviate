@@ -1,6 +1,8 @@
 package app.tiviate.ui.organise
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.focusable
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -23,6 +25,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -83,7 +90,14 @@ fun ChannelSheet(
     val favorites by graph.channels.favoriteKeys(target.playlistId).collectAsState(initial = emptySet())
     var dialog by remember { mutableStateOf<SheetDialog?>(null) }
     val first = remember { FocusRequester() }
-    LaunchedEffect(dialog) { if (dialog == null) focusSoon(first) }
+    // The TV menu takes the focus itself: the remote then moves here, never on the channel list behind it.
+    val menuFocus = remember { FocusRequester() }
+    val bottomSheet = app.tiviate.ui.components.usesBottomSheets()
+    LaunchedEffect(dialog) {
+        if (dialog != null) return@LaunchedEffect
+        kotlinx.coroutines.delay(90)
+        focusSoon(if (bottomSheet) first else menuFocus)
+    }
     val ch = target.channel
     val cat = target.category
     // Back: from a dialog to the menu, from the menu to the screen.
@@ -154,7 +168,6 @@ fun ChannelSheet(
         null -> Unit
     }
 
-    val bottomSheet = app.tiviate.ui.components.usesBottomSheets()
     val rows = buildList<SheetItem> {
         // Phones have Search and Settings in the bottom bar: the sheet starts with the channel.
         if (!bottomSheet) {
@@ -251,9 +264,26 @@ fun ChannelSheet(
         add(SheetItem.Row("sheet_manage_groups", t("Manage groups")) { onClose(); nav.push(Screen.ManageGroups(target.playlistId)) })
     }
 
+    // The menu's own place: the first row (the channel's favourite toggle), then every arrow key moves it.
+    val firstRow = remember(rows.size) {
+        rows.indexOfFirst { it is SheetItem.Row && (ch == null || it.tag == "sheet_favorite") }.coerceAtLeast(0)
+    }
+    val listState = rememberLazyListState()
+    val chosenState = remember(rows.size) { androidx.compose.runtime.mutableIntStateOf(firstRow) }
+    val chosen by chosenState
+    fun moveChoice(step: Int) {
+        var i = chosenState.intValue + step
+        while (i in rows.indices && rows[i] !is SheetItem.Row) i += step
+        if (i in rows.indices) chosenState.intValue = i
+    }
+    LaunchedEffect(chosen) {
+        if (rows.isEmpty()) return@LaunchedEffect
+        // Only when the row is off screen, so the menu doesn't jump on every press.
+        if (listState.layoutInfo.visibleItemsInfo.none { it.index == chosen }) listState.animateScrollToItem(chosen.coerceIn(0, rows.lastIndex))
+    }
+
     val list: @Composable (Modifier) -> Unit = { listModifier ->
-        LazyColumn(listModifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            val firstRow = rows.indexOfFirst { it is SheetItem.Row && (ch == null || it.tag == "sheet_favorite") }.coerceAtLeast(0)
+        LazyColumn(listModifier, state = listState, verticalArrangement = Arrangement.spacedBy(4.dp)) {
             items(rows.size) { i ->
                 when (val item = rows[i]) {
                     is SheetItem.Header -> Text(
@@ -265,8 +295,8 @@ fun ChannelSheet(
                     )
                     is SheetItem.Row -> FocusSurface(
                         onClick = item.onClick,
-                        modifier = (if (i == firstRow) Modifier.focusRequester(first) else Modifier).fillMaxWidth().testTag(item.tag),
-                        container = Color.Transparent,
+                        modifier = (if (bottomSheet && i == firstRow) Modifier.focusRequester(first) else Modifier).fillMaxWidth().testTag(item.tag),
+                        container = if (!bottomSheet && i == chosen) Tokens.Raised else Color.Transparent,
                         scale = 1.02f,
                     ) {
                         Text(item.label, modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp), style = TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize))
@@ -275,12 +305,34 @@ fun ChannelSheet(
             }
         }
     }
-    if (app.tiviate.ui.components.usesBottomSheets()) {
+    if (bottomSheet) {
         app.tiviate.ui.components.BottomSheet(onClose, "channel_sheet") { list(Modifier.fillMaxWidth().weight(1f, fill = false)) }
     } else {
-        Box(Modifier.fillMaxSize().background(Tokens.ScrimSoft).testTag("channel_sheet"), contentAlignment = Alignment.CenterEnd) {
+        Box(
+            Modifier
+                .fillMaxSize()
+                .background(Tokens.ScrimSoft)
+                .testTag("channel_sheet")
+                .focusRequester(menuFocus)
+                .focusable()
+                .onPreviewKeyEvent { e ->
+                    if (e.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
+                    when (e.key) {
+                        Key.DirectionUp -> { moveChoice(-1); true }
+                        Key.DirectionDown -> { moveChoice(1); true }
+                        Key.DirectionLeft -> { onClose(); true }
+                        Key.DirectionCenter, Key.Enter -> {
+                            (rows.getOrNull(chosenState.intValue) as? SheetItem.Row)?.onClick()
+                            true
+                        }
+                        else -> false
+                    }
+                },
+            contentAlignment = Alignment.CenterEnd,
+        ) {
             list(Modifier.width(520.dp).fillMaxHeight().background(Tokens.Surface).padding(horizontal = 16.dp, vertical = 24.dp))
         }
+
     }
 }
 
