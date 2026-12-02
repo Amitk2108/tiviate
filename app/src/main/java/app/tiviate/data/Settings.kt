@@ -139,6 +139,8 @@ data class AppSettings(
     val okOpensChannelList: Boolean = false,
     /** Channels of hidden groups aren't loaded at all (no guide either): for very big playlists. */
     val skipHiddenGroups: Boolean = false,
+    /** A channel listed several times (multi-source) keeps one number when the list has no tvg-chno. */
+    val oneNumberForRepeats: Boolean = false,
     /** Movies & Series: when an episode ends, the next one plays. */
     val autoNextEpisode: Boolean = true,
     /** The viewer's own keys for online extras (Settings → API keys); null = not used. */
@@ -348,6 +350,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
             p[INVERT_CHANNEL_KEYS] = next.invertChannelKeys
             p[OK_OPENS_LIST] = next.okOpensChannelList
             p[SKIP_HIDDEN_GROUPS] = next.skipHiddenGroups
+            p[ONE_NUMBER_REPEATS] = next.oneNumberForRepeats
             p[AUTO_NEXT_EPISODE] = next.autoNextEpisode
             p.setOrRemove(TMDB_KEY, next.tmdbKey)
             p.setOrRemove(OMDB_KEY, next.omdbKey)
@@ -462,6 +465,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         invertChannelKeys = p[INVERT_CHANNEL_KEYS] ?: false,
         okOpensChannelList = p[OK_OPENS_LIST] ?: false,
         skipHiddenGroups = p[SKIP_HIDDEN_GROUPS] ?: false,
+        oneNumberForRepeats = p[ONE_NUMBER_REPEATS] ?: false,
         autoNextEpisode = p[AUTO_NEXT_EPISODE] ?: true,
         tmdbKey = p[TMDB_KEY],
         omdbKey = p[OMDB_KEY],
@@ -587,6 +591,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         private val INVERT_CHANNEL_KEYS = booleanPreferencesKey("invert_channel_keys")
         private val OK_OPENS_LIST = booleanPreferencesKey("ok_opens_channel_list")
         private val SKIP_HIDDEN_GROUPS = booleanPreferencesKey("skip_hidden_groups")
+        private val ONE_NUMBER_REPEATS = booleanPreferencesKey("one_number_for_repeats")
         private val AUTO_NEXT_EPISODE = booleanPreferencesKey("auto_next_episode")
         private val TMDB_KEY = stringPreferencesKey("tmdb_key")
         private val OMDB_KEY = stringPreferencesKey("omdb_key")
