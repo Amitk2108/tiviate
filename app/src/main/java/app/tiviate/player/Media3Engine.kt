@@ -357,7 +357,8 @@ class Media3Engine(
         startCount++
         main.removeCallbacks(retryRunnable)
         reconnector.onStarted()
-        val network = OkHttpDataSource.Factory(http)
+        // A player-side client: same pool as the app's, plus the catch-up end tag (see SealCatchupInterceptor).
+        val network = OkHttpDataSource.Factory(http.newBuilder().addInterceptor(SealCatchupInterceptor()).build())
             .setUserAgent(r.userAgent)
             .setDefaultRequestProperties(r.headers)
         // Links go over the network; recordings (file://) and picked files (content://) are read locally.
