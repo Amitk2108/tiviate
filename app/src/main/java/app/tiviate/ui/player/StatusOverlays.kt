@@ -44,6 +44,10 @@ import app.tiviate.ui.tf
 
 @Composable
 fun BufferingIndicator(retrying: Int, notice: String? = null) {
+    // A switch that opens at once shouldn't flash a spinner: only a real wait shows it.
+    val ready = androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+    LaunchedEffect(Unit) { kotlinx.coroutines.delay(450); ready.value = true }
+    if (!ready.value && retrying == 0 && notice == null) return
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Spinner()

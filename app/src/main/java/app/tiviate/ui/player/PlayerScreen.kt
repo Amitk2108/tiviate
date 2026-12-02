@@ -398,7 +398,10 @@ fun PlayerScreen() {
         VideoSlot(settings.displayModeFor(channelKey), settings.zoomPercent, videoModifier, blackOnSwitch = settings.blackOnSwitch, onBounds = { videoRect = it })
         if (showStats) StatsOverlay(engine)
 
-        if (playback.isBuffering && !playback.isPaused && playback.error == null) BufferingIndicator(playback.retrying, playback.notice)
+        // Switching: the previous channel's picture is still on screen, so the spinner waits.
+        val holdingLastFrame = !settings.blackOnSwitch && playback.retrying == 0 && playback.notice == null &&
+            ChannelSwitch.holdingRecent()
+        if (playback.isBuffering && !playback.isPaused && playback.error == null && !holdingLastFrame) BufferingIndicator(playback.retrying, playback.notice)
         if (playback.isPaused) PausedBadge()
         if (recordingNow != null && inFullscreen) {
             androidx.tv.material3.Text(

@@ -42,8 +42,12 @@ private fun PlayerSurface(engine: PlaybackEngine, modifier: Modifier, blackOnSwi
     AndroidView(
         modifier = modifier,
         factory = { context ->
-            PlayerView(context).apply {
+            (android.view.LayoutInflater.from(context)
+                .inflate(app.tiviate.R.layout.player_view_texture, null) as PlayerView).apply {
                 useController = false
+                // A TextureView keeps the last picture on screen while the next channel loads (a
+                // SurfaceView goes green): the picture the decoder left behind stays until the new
+                // one draws its first frame.
                 setKeepContentOnPlayerReset(true)
                 setShutterBackgroundColor(Color.BLACK)
                 setShowBuffering(PlayerView.SHOW_BUFFERING_NEVER)
@@ -55,7 +59,13 @@ private fun PlayerSurface(engine: PlaybackEngine, modifier: Modifier, blackOnSwi
             it.resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FILL
             // Buffers at the stream's own size: resizing (guide ⇄ fullscreen) is then done by the display
             // hardware, without the decoder having to follow every step.
-            if (videoWidth > 0 && videoHeight > 0) (it.videoSurfaceView as? android.view.SurfaceView)?.holder?.setFixedSize(videoWidth, videoHeight)
+            // Only when the size really changed: setFixedSize rebuilds the surface buffer, and a rebuilt
+            // buffer is a visible hitch when switching channels.
+            val holder = (it.videoSurfaceView as? android.view.SurfaceView)?.holder
+            if (holder != null && videoWidth > 0 && videoHeight > 0) {
+                val frame = holder.surfaceFrame
+                if (frame.width() != videoWidth || frame.height() != videoHeight) holder.setFixedSize(videoWidth, videoHeight)
+            }
             // Keep the last picture while the next channel loads, unless "black screen while switching" is on.
             it.setKeepContentOnPlayerReset(!blackOnSwitch)
             // Subtitles follow the TV's caption style (Settings → Accessibility → Captions).
