@@ -714,5 +714,7 @@
 "Exit Tiviate": "יציאה מ-Tiviate",
 "Close the PIN screen after": "סגירת מסך הקוד אחרי",
 "%d s": "%d שנ׳",
-"Archive": "ארכיון"
+"Archive": "ארכיון",
+"Use TextureView for the video": "TextureView לווידאו",
+"Keeps the last picture on screen while switching (some TVs turn green without it); may cost HDR or overlays on others.": "שומר את התמונה האחרונה בזמן ההחלפה (חלק מהטלוויזיות מוריקות בלעדיו); באחרות עלול לבטל HDR או שכבות-על."
 }

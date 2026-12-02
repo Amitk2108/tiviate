@@ -714,5 +714,7 @@
 "Exit Tiviate": "Tiviate-დან გასვლა",
 "Close the PIN screen after": "PIN-ის ეკრანის დახურვა",
 "%d s": "%d წმ",
-"Archive": "არქივი"
+"Archive": "არქივი",
+"Use TextureView for the video": "TextureView ვიდეოსთვის",
+"Keeps the last picture on screen while switching (some TVs turn green without it); may cost HDR or overlays on others.": "გადართვისას ინარჩუნებს ბოლო კადრს (ზოგი ტელევიზორი მის გარეშე მწვანდება); სხვებზე შეიძლება დაიკარგოს HDR ან ფენები."
 }

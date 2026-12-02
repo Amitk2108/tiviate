@@ -714,5 +714,7 @@
 "Exit Tiviate": "Έξοδος από το Tiviate",
 "Close the PIN screen after": "Κλείσιμο της οθόνης PIN μετά από",
 "%d s": "%d δ",
-"Archive": "Αρχείο"
+"Archive": "Αρχείο",
+"Use TextureView for the video": "TextureView για το βίντεο",
+"Keeps the last picture on screen while switching (some TVs turn green without it); may cost HDR or overlays on others.": "Κρατά την τελευταία εικόνα κατά την αλλαγή (κάποιες τηλεοράσεις γίνονται πράσινες χωρίς αυτό)· σε άλλες μπορεί να χαθεί το HDR ή οι επικαλύψεις."
 }

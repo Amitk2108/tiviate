@@ -714,5 +714,7 @@
 "Exit Tiviate": "Tiviate నుండి నిష్క్రమించు",
 "Close the PIN screen after": "PIN తెర మూసే సమయం",
 "%d s": "%d సె",
-"Archive": "ఆర్కైవ్"
+"Archive": "ఆర్కైవ్",
+"Use TextureView for the video": "వీడియో కోసం TextureView",
+"Keeps the last picture on screen while switching (some TVs turn green without it); may cost HDR or overlays on others.": "మారుస్తున్నప్పుడు చివరి చిత్రాన్ని ఉంచుతుంది (కొన్ని టీవీలు ఇది లేకుండా ఆకుపచ్చగా మారతాయి); ఇతరాలలో HDR లేదా ఓవర్‌లేలు పోవచ్చు."
 }

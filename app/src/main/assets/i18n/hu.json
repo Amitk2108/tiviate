@@ -714,5 +714,7 @@
 "Exit Tiviate": "Kilépés a Tiviate-ből",
 "Close the PIN screen after": "PIN-képernyő bezárása ennyi idő után",
 "%d s": "%d mp",
-"Archive": "Archívum"
+"Archive": "Archívum",
+"Use TextureView for the video": "TextureView a videóhoz",
+"Keeps the last picture on screen while switching (some TVs turn green without it); may cost HDR or overlays on others.": "Váltáskor megtartja az utolsó képet (egyes tévék nélküle bezöldülnek); másokon a HDR vagy az átfedések rovására mehet."
 }

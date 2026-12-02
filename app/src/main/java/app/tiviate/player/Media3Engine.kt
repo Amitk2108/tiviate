@@ -283,7 +283,7 @@ class Media3Engine(
             .setPrioritizeTimeOverSizeThresholds(true)
             .build()
         val trackSelector = DefaultTrackSelector(context).apply {
-            setParameters(buildUponParameters().setTunnelingEnabled(s.tunneling))
+            setParameters(buildUponParameters().setTunnelingEnabled(s.tunneling && !s.videoTextureView)) // tunnelling needs a SurfaceView
         }
         return ExoPlayer.Builder(context, renderers)
             .setLoadControl(loadControl)
@@ -307,7 +307,8 @@ class Media3Engine(
             newSettings.preferSoftwareDecoder != settings.preferSoftwareDecoder ||
             newSettings.preferSoftwareAudio != settings.preferSoftwareAudio ||
             newSettings.audioPassthrough != settings.audioPassthrough ||
-            newSettings.tunneling != settings.tunneling
+            newSettings.tunneling != settings.tunneling ||
+            newSettings.videoTextureView != settings.videoTextureView
         val prefsChanged = newSettings.preferredAudioLanguage != settings.preferredAudioLanguage ||
             newSettings.subtitlesForAll != settings.subtitlesForAll ||
             newSettings.preferredTextLanguage != settings.preferredTextLanguage ||

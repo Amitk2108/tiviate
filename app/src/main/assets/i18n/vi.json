@@ -714,5 +714,7 @@
 "Exit Tiviate": "Thoát Tiviate",
 "Close the PIN screen after": "Đóng màn hình PIN sau",
 "%d s": "%d giây",
-"Archive": "Kho lưu trữ"
+"Archive": "Kho lưu trữ",
+"Use TextureView for the video": "Dùng TextureView cho video",
+"Keeps the last picture on screen while switching (some TVs turn green without it); may cost HDR or overlays on others.": "Giữ hình cuối trên màn hình khi chuyển kênh (một số TV bị xanh lá nếu không có); trên TV khác có thể mất HDR hoặc lớp phủ."
 }

@@ -708,5 +708,7 @@
 "Exit Tiviate": "Esci da Tiviate",
 "Close the PIN screen after": "Chiudi la schermata del PIN dopo",
 "%d s": "%d s",
-"Archive": "Archivio"
+"Archive": "Archivio",
+"Use TextureView for the video": "Usa TextureView per il video",
+"Keeps the last picture on screen while switching (some TVs turn green without it); may cost HDR or overlays on others.": "Mantiene l'ultima immagine durante il cambio (alcune TV senza diventano verdi); su altre può costare l'HDR o le sovrapposizioni."
 }

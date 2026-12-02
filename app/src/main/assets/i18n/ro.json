@@ -708,5 +708,7 @@
 "Exit Tiviate": "Ieșiți din Tiviate",
 "Close the PIN screen after": "Închideți ecranul PIN după",
 "%d s": "%d s",
-"Archive": "Arhivă"
+"Archive": "Arhivă",
+"Use TextureView for the video": "TextureView pentru video",
+"Keeps the last picture on screen while switching (some TVs turn green without it); may cost HDR or overlays on others.": "Păstrează ultima imagine la comutare (unele televizoare devin verzi fără); pe altele poate costa HDR sau suprapuneri."
 }

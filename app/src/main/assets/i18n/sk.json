@@ -714,5 +714,7 @@
 "Exit Tiviate": "Ukončiť Tiviate",
 "Close the PIN screen after": "Zavrieť obrazovku PIN po",
 "%d s": "%d s",
-"Archive": "Archív"
+"Archive": "Archív",
+"Use TextureView for the video": "TextureView pre video",
+"Keeps the last picture on screen while switching (some TVs turn green without it); may cost HDR or overlays on others.": "Pri prepínaní ponechá posledný obraz (niektoré televízory bez toho zozelenajú); na iných môže stáť HDR alebo prekrytia."
 }

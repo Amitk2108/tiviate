@@ -712,5 +712,7 @@
 "Exit Tiviate": "Iziet no Tiviate",
 "Close the PIN screen after": "Aizvērt PIN ekrānu pēc",
 "%d s": "%d s",
-"Archive": "Arhīvs"
+"Archive": "Arhīvs",
+"Use TextureView for the video": "Video lietot TextureView",
+"Keeps the last picture on screen while switching (some TVs turn green without it); may cost HDR or overlays on others.": "Pārslēdzot paliek pēdējais attēls (daži televizori bez tā kļūst zaļi); citos var zaudēt HDR vai pārklājumus."
 }

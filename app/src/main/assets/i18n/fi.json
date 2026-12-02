@@ -713,5 +713,7 @@
 "Exit Tiviate": "Sulje Tiviate",
 "Close the PIN screen after": "Sulje PIN-näkymä, kun on kulunut",
 "%d s": "%d s",
-"Archive": "Arkisto"
+"Archive": "Arkisto",
+"Use TextureView for the video": "TextureView videolle",
+"Keeps the last picture on screen while switching (some TVs turn green without it); may cost HDR or overlays on others.": "Pitää viimeisen kuvan näkyvissä vaihdon ajan (jotkin televisiot muuttuvat muuten vihreiksi); toisissa HDR tai päällekkäiset tasot voivat kärsiä."
 }

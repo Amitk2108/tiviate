@@ -713,5 +713,7 @@
 "Exit Tiviate": "Išeiti iš Tiviate",
 "Close the PIN screen after": "Uždaryti PIN ekraną po",
 "%d s": "%d s",
-"Archive": "Archyvas"
+"Archive": "Archyvas",
+"Use TextureView for the video": "Vaizdui naudoti TextureView",
+"Keeps the last picture on screen while switching (some TVs turn green without it); may cost HDR or overlays on others.": "Perjungiant palieka paskutinį vaizdą (kai kurie televizoriai be to pažaliuoja); kituose gali prarasti HDR arba sluoksnius."
 }

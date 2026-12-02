@@ -714,5 +714,7 @@
 "Exit Tiviate": "Tiviate ನಿಂದ ನಿರ್ಗಮಿಸಿ",
 "Close the PIN screen after": "PIN ಪರದೆ ಮುಚ್ಚುವ ಸಮಯ",
 "%d s": "%d ಸೆ",
-"Archive": "ಆರ್ಕೈವ್"
+"Archive": "ಆರ್ಕೈವ್",
+"Use TextureView for the video": "ವೀಡಿಯೊಗೆ TextureView",
+"Keeps the last picture on screen while switching (some TVs turn green without it); may cost HDR or overlays on others.": "ಬದಲಿಸುವಾಗ ಕೊನೆಯ ಚಿತ್ರವನ್ನು ಉಳಿಸುತ್ತದೆ (ಕೆಲವು ಟಿವಿಗಳು ಇದಿಲ್ಲದೆ ಹಸಿರಾಗುತ್ತವೆ); ಇತರವುಗಳಲ್ಲಿ HDR ಅಥವಾ ಓವರ್‌ಲೇ ಕಳೆದುಕೊಳ್ಳಬಹುದು."
 }

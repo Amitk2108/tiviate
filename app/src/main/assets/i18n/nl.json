@@ -707,5 +707,7 @@
 "Exit Tiviate": "Tiviate afsluiten",
 "Close the PIN screen after": "Pincodescherm sluiten na",
 "%d s": "%d s",
-"Archive": "Archief"
+"Archive": "Archief",
+"Use TextureView for the video": "TextureView voor de video",
+"Keeps the last picture on screen while switching (some TVs turn green without it); may cost HDR or overlays on others.": "Houdt het laatste beeld vast tijdens het wisselen (sommige tv's worden anders groen); kan op andere HDR of overlays kosten."
 }
