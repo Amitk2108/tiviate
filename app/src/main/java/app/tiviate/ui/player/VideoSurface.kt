@@ -28,21 +28,25 @@ import app.tiviate.player.PlaybackEngine
  */
 @OptIn(UnstableApi::class)
 @Composable
-fun VideoSurface(engine: PlaybackEngine, mode: DisplayMode, zoomPercent: Int, videoWidth: Int, videoHeight: Int, modifier: Modifier = Modifier, blackOnSwitch: Boolean = false) {
+fun VideoSurface(engine: PlaybackEngine, mode: DisplayMode, zoomPercent: Int, videoWidth: Int, videoHeight: Int, modifier: Modifier = Modifier, blackOnSwitch: Boolean = false, textureView: Boolean = false) {
     BoxWithConstraints(modifier.clipToBounds(), contentAlignment = Alignment.Center) {
         val frame = videoFrame(mode, zoomPercent, constraints.maxWidth, constraints.maxHeight, videoWidth, videoHeight)
         val size = with(LocalDensity.current) { DpSize(frame.width.toDp(), frame.height.toDp()) }
-        PlayerSurface(engine, Modifier.requiredSize(size), blackOnSwitch, videoWidth, videoHeight)
+        PlayerSurface(engine, Modifier.requiredSize(size), blackOnSwitch, videoWidth, videoHeight, textureView)
     }
 }
 
 @OptIn(UnstableApi::class)
 @Composable
-private fun PlayerSurface(engine: PlaybackEngine, modifier: Modifier, blackOnSwitch: Boolean, videoWidth: Int = 0, videoHeight: Int = 0) {
+private fun PlayerSurface(engine: PlaybackEngine, modifier: Modifier, blackOnSwitch: Boolean, videoWidth: Int = 0, videoHeight: Int = 0, textureView: Boolean = false) {
+    // The view type is part of the factory: toggling the setting rebuilds the one surface (a rare, deliberate change).
+    androidx.compose.runtime.key(textureView) {
     AndroidView(
         modifier = modifier,
         factory = { context ->
-            PlayerView(context).apply {
+            (if (textureView) android.view.LayoutInflater.from(context)
+                .inflate(app.tiviate.R.layout.player_view_texture, null) as PlayerView
+            else PlayerView(context)).apply {
                 useController = false
                 setKeepContentOnPlayerReset(true)
                 setShutterBackgroundColor(Color.BLACK)
@@ -54,8 +58,13 @@ private fun PlayerSurface(engine: PlaybackEngine, modifier: Modifier, blackOnSwi
         update = {
             it.resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FILL
             // Buffers at the stream's own size: resizing (guide ⇄ fullscreen) is then done by the display
-            // hardware, without the decoder having to follow every step.
-            if (videoWidth > 0 && videoHeight > 0) (it.videoSurfaceView as? android.view.SurfaceView)?.holder?.setFixedSize(videoWidth, videoHeight)
+            // hardware, without the decoder having to follow every step. Only when the size really changed:
+            // setFixedSize rebuilds the surface buffer, and a rebuilt buffer is a visible hitch when switching channels.
+            val holder = (it.videoSurfaceView as? android.view.SurfaceView)?.holder
+            if (holder != null && videoWidth > 0 && videoHeight > 0) {
+                val frame = holder.surfaceFrame
+                if (frame.width() != videoWidth || frame.height() != videoHeight) holder.setFixedSize(videoWidth, videoHeight)
+            }
             // Keep the last picture while the next channel loads, unless "black screen while switching" is on.
             it.setKeepContentOnPlayerReset(!blackOnSwitch)
             // Subtitles follow the TV's caption style (Settings → Accessibility → Captions).
@@ -65,6 +74,7 @@ private fun PlayerSurface(engine: PlaybackEngine, modifier: Modifier, blackOnSwi
         // Detach from the shared player when this view goes away (guide ⇄ fullscreen hand-over).
         onRelease = { it.player = null },
     )
+    }
 }
 
 /**

@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.tiviate.data.DisplayMode
 import app.tiviate.player.PlaybackEngine
+import app.tiviate.ui.LocalGraph
 import kotlin.math.roundToInt
 
 /** Where the one video surface is shown, and how (set by the screen on top through [VideoSlot]). */
@@ -83,6 +84,9 @@ fun VideoSlot(mode: DisplayMode, zoomPercent: Int, modifier: Modifier = Modifier
 fun VideoHost(engine: PlaybackEngine) {
     val spec = LocalVideoLayout.current.spec ?: return
     val playback by engine.state.collectAsStateWithLifecycle()
+    // The video's surface type is one setting for every screen: the surface is shared, so guide preview
+    // and fullscreen must agree on it or moving between them would rebuild it.
+    val settings by LocalGraph.current.settings.settings.collectAsStateWithLifecycle(app.tiviate.data.AppSettings())
     val density = LocalDensity.current
     // Guide preview ⇄ fullscreen: the picture glides between the two places (the surface itself never changes).
     val box = remember { Animatable(spec.bounds, Rect.VectorConverter) }
@@ -107,6 +111,7 @@ fun VideoHost(engine: PlaybackEngine) {
                 .offset { IntOffset(b.left.roundToInt(), b.top.roundToInt()) }
                 .size(with(density) { b.width.toDp() }, with(density) { b.height.toDp() }),
             blackOnSwitch = spec.blackOnSwitch,
+            textureView = settings.videoTextureView,
         )
     }
 }
