@@ -48,11 +48,13 @@ fun ZapBanner(
 ) {
     LaunchedEffect(channel.epgRef) { channel.epgRef?.let(requestInfo) }
     val now = rememberNow()
+    // An archive plays: a deep blue keeps it apart from the plain black of live TV.
+    val barColor = if (catchup != null) Color(0xFF14243D) else Color.Black
     Box(
         modifier
             .fillMaxWidth()
             // Opaque: the programme guide stays readable whatever the picture behind it.
-            .background(Color.Black)
+            .background(barColor)
             .padding(start = Tokens.SafeMargin, end = Tokens.SafeMargin, top = 20.dp, bottom = 24.dp)
             .testTag("zap_banner"),
     ) {

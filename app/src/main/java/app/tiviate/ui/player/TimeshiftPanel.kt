@@ -47,7 +47,7 @@ import app.tiviate.ui.t
 import app.tiviate.ui.theme.Tokens
 
 /**
- * One channel's programmes, opened with Left in the player: what aired (↺ when the provider keeps an
+ * One channel's programmes, opened with Right in the player: what aired (↺ when the provider keeps an
  * archive), what is on now and what is next. Up/Down choose, OK plays, Left or Back closes.
  */
 @Composable

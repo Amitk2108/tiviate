@@ -7,9 +7,11 @@ import java.util.concurrent.TimeUnit
 import java.net.Inet4Address
 import java.net.InetAddress
 import okhttp3.Dns
+import okhttp3.Interceptor
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.Response
+import okhttp3.ResponseBody.Companion.toResponseBody
 
 object HttpClients {
 
@@ -27,11 +29,38 @@ object HttpClients {
         .followSslRedirects(true)
         .retryOnConnectionFailure(true)
         .dns(Ipv4FirstDns())
+        .addInterceptor(SealCatchupInterceptor())
         .addInterceptor { chain ->
             val req = chain.request()
             chain.proceed(if (req.header("User-Agent") == null) req.newBuilder().header("User-Agent", userAgent).build() else req)
         }
         .build()
+}
+
+/**
+ * Providers hand catch-up over as a live list (no `#EXT-X-ENDLIST`) until the window is a couple of hours
+ * old. The player then treats the archive as live — the bar cannot be moved past the few minutes it calls
+ * its window, and the programme never "ends" — so the list is sealed the moment it arrives, which makes it
+ * the recording it already is.
+ */
+internal class SealCatchupInterceptor : Interceptor {
+    override fun intercept(chain: Interceptor.Chain): Response {
+        val request = chain.request()
+        val url = request.url
+        if (!url.encodedPath.endsWith(".m3u8", ignoreCase = true) || url.queryParameter("playseek") == null) return chain.proceed(request)
+        val response = chain.proceed(request)
+        if (!response.isSuccessful) return response
+        val type = response.body?.contentType()
+        val text = try {
+            response.body?.string()
+        } catch (e: IOException) {
+            return response
+        } ?: return response
+        // The body is read as text here, so the length (and any encoding) the provider sent no longer applies.
+        val headers = response.headers.newBuilder().removeAll("Content-Length").removeAll("Content-Encoding").build()
+        val sealed = if (text.contains("#EXTM3U") && !text.contains("#EXT-X-ENDLIST")) text.trimEnd() + "\n#EXT-X-ENDLIST\n" else text
+        return response.newBuilder().headers(headers).body(sealed.toResponseBody(type)).build()
+    }
 }
 
 /**

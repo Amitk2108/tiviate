@@ -477,9 +477,20 @@ class Media3Engine(
         startCurrent(keepPlace = true)
     }
 
+    /**
+     * The archived programme playing (start, stop), or null for live TV. Some providers hand catch-up as a
+     * list the player reads as live — the duration it reports then covers the last few segments — so the
+     * programme's own span is what the bar measures against.
+     */
+    @Volatile var archiveSpan: Pair<Long, Long>? = null
+
     override fun seekInfo(): SeekInfo? {
         val p = player
         if (request == null || !p.isCurrentMediaItemSeekable) return null
+        archiveSpan?.let { span ->
+            val total = (span.second - span.first).coerceAtLeast(1L)
+            return SeekInfo(p.currentPosition.coerceIn(0, total), total, live = false)
+        }
         val duration = p.duration
         if (duration == C.TIME_UNSET || duration <= 0) return null
         val live = p.isCurrentMediaItemLive

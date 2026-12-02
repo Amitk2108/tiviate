@@ -75,6 +75,9 @@ class PlayerController(
     /** The archived programme playing, or null while watching live. */
     val catchup: StateFlow<CatchupPlay?> = _catchup
     private var catchupUserAgent: String? = null
+    private var catchupPlaylist: PlaylistEntity? = null
+    /** Watches the archive's position: some providers hand catch-up over as a live list, which never ends. */
+    private var catchupWatch: Job? = null
 
     /** A film or episode is playing (Movies & Series); live channels are off meanwhile. */
     @Volatile private var vodActive = false
@@ -88,6 +91,8 @@ class PlayerController(
         historyJob?.cancel()
         _current.value = null
         _catchup.value = null
+        catchupWatch?.cancel()
+        engineOrNull?.archiveSpan = null
         _playingFrom.value = null
         vodActive = true
         vodEnded.value = false
@@ -172,6 +177,8 @@ class PlayerController(
         _current.value?.takeIf { it.stableKey != channel.stableKey }?.let { _previous.value = it }
         _current.value = channel
         _catchup.value = null
+        catchupWatch?.cancel()
+        engineOrNull?.archiveSpan = null
         vodActive = false
         resetChain()
         val copy = movedTo[channel.id]?.takeIf { settings.failoverToOtherPlaylists && allowed(it.channel) }
@@ -284,21 +291,64 @@ class PlayerController(
         _playingFrom.value = null
         vodActive = false
         catchupUserAgent = playlist?.userAgent
+        catchupPlaylist = playlist
+        engine.archiveSpan = startMs to stopMs
         engine.play(
             urls.first(), headers(channel), userAgent(channel, playlist?.userAgent), "${channel.stableKey}@$startMs",
             drm = DrmSupport.of(channel), alternatives = urls.drop(1),
         )
         followRow(channel)
+        watchArchive(channel)
         return true
     }
 
-    /** An archived programme reached its end: carry on with the channel live. */
+    /**
+     * Providers that hand catch-up over as a live list never say "ended": the picture simply stops at the
+     * last segment. The stretch is done when the playhead reaches its end, so the next one starts then.
+     */
+    private fun watchArchive(channel: ChannelEntity) {
+        catchupWatch?.cancel()
+        catchupWatch = scope.launch {
+            while (isActive) {
+                delay(2_000)
+                val playing = _catchup.value ?: return@launch
+                val info = engineOrNull?.seekInfo() ?: continue
+                if (info.positionMs < info.durationMs - 15_000L) continue
+                onMain { continueArchive(channel, playing) }
+                return@launch
+            }
+        }
+    }
+
+    private fun onMain(block: () -> Unit) {
+        if (Looper.myLooper() == Looper.getMainLooper()) block() else Handler(Looper.getMainLooper()).post(block)
+    }
+
+    /**
+     * The archive reached the end of the stretch that was asked for. Catch-up carries on with the next
+     * stretch of the same channel — the provider serves one timeline, so the programme that follows plays
+     * on, no stop and no repeat — and only once it has caught up with live does the channel go live again.
+     */
     private fun archiveEnded(): Boolean {
         if (vodActive) { vodEnded.value = true; return true }
         val channel = _current.value ?: return false
-        if (_catchup.value == null) return false
-        Handler(Looper.getMainLooper()).post { tune(channel, catchupUserAgent) }
+        val playing = _catchup.value ?: return false
+        onMain { continueArchive(channel, playing) }
         return true
+    }
+
+    /** Plays the next stretch of the archive, or — once it has caught up with live — the channel itself. */
+    private fun continueArchive(channel: ChannelEntity, playing: CatchupPlay) {
+        if (_catchup.value != playing) return
+        catchupWatch?.cancel()
+        val now = System.currentTimeMillis()
+        val length = (playing.stopMs - playing.startMs).coerceAtLeast(5 * 60_000L)
+        val from = playing.stopMs
+        // The rest of the archive, up to "now": past that there is nothing left to play but live TV.
+        val to = (from + length).coerceAtMost(now)
+        if (to - from < 60_000L || !playCatchup(channel, catchupPlaylist, null, from, to)) {
+            tune(channel, catchupUserAgent)
+        }
     }
 
     /** Keeps [current] in step with the database: a resync or guide link updates the playing channel. */
@@ -376,6 +426,8 @@ class PlayerController(
         historyJob?.cancel()
         rowJob?.cancel()
         engineOrNull?.stop()
+        catchupWatch?.cancel()
+        engineOrNull?.archiveSpan = null
         _current.value = null
         _catchup.value = null
         _playingFrom.value = null

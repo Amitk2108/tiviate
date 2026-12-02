@@ -95,6 +95,8 @@ fun PlayerScreen() {
     var barSeek by remember { mutableStateOf(false) }
     val barSeekFocus = remember { FocusRequester() }
     LaunchedEffect(barSeek) { if (barSeek) vm.holdBanner() }
+    // The archive runs on into the next stretch (new player, new bar): the arrows stay on the bar.
+    LaunchedEffect(catchup) { if (barSeek) focusSoon(barSeekFocus) }
     LaunchedEffect(overlay) { if (overlay != Overlay.Banner) barSeek = false }
     val customGroups by vm.customGroups.collectAsStateWithLifecycle()
     app.tiviate.ui.guide.FollowCustomGroup(category, customGroups) { vm.selectCategory(it) }
@@ -307,8 +309,8 @@ fun PlayerScreen() {
                     settings.leftRightZap -> if (down && native.repeatCount % 3 == 0) vm.zap(forward = false)
                     !down -> Unit
                     overlay == Overlay.Banner && vm.canPeek -> vm.peek(forward = false)
-                    // Left on the stream: this channel's own programmes (catch-up), not the channel list.
-                    else -> vm.open(Overlay.Timeshift)
+                    // Left on the stream: the guide (owner's choice; the archive moved to Right).
+                    else -> openGuide()
                 }
                 return true
             }
@@ -320,6 +322,8 @@ fun PlayerScreen() {
                     right && settings.leftRightZap -> if (down && native.repeatCount % 3 == 0) vm.zap(forward = true)
                     !down -> Unit
                     right && overlay == Overlay.Banner && vm.canPeek -> vm.peek(forward = true)
+                    // Right on the stream: this channel's own programmes, ready to be watched again.
+                    right -> vm.open(Overlay.Timeshift)
                     else -> openGuide()
                 }
                 return true
@@ -431,7 +435,7 @@ fun PlayerScreen() {
         if (catchup != null && inFullscreen) {
             val underClock = settings.clockCorner == app.tiviate.data.ClockCorner.TOP_RIGHT
             androidx.tv.material3.Text(
-                catchupSpan?.let { tf("%s · %s–%s", t("Timeshift"), clockOfDay(it.first), clockOfDay(it.second)) } ?: t("Timeshift"),
+                t("Timeshift"),
                 modifier = Modifier
                     .align(Alignment.TopEnd)
                     .padding(top = if (underClock) 80.dp else 28.dp, end = 28.dp)
@@ -448,7 +452,7 @@ fun PlayerScreen() {
         val bannerChannel = pending ?: current
         when (val o = overlay) {
             Overlay.None -> Unit
-            // Left: this channel's own programmes, ready to be watched again.
+            // Right: this channel's own programmes, ready to be watched again.
             Overlay.Timeshift -> {
                 val ch = current
                 val tsNow = app.tiviate.ui.components.rememberNow()

@@ -78,6 +78,8 @@ fun SeekBar(
 ) {
     var info by remember { mutableStateOf(engine.seekInfo()) }
     var dragged by remember { mutableStateOf<Float?>(null) }
+    // Started before the null check below: the stream reports no bar for its first moments, and the
+    // polling is what makes it appear once it does.
     LaunchedEffect(engine) {
         while (true) { info = engine.seekInfo(); delay(500) }
     }
