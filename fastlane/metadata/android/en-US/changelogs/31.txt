@@ -1,0 +1,1 @@
+New: an Archive card in the player options opens the channel's past programmes; a TextureView video option for TVs that flash green when switching. Catch-up plays as a full recording, its seek bar spans the guide's programme, and holding an arrow seeks faster.

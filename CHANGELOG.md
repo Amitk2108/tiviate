@@ -2,6 +2,20 @@
 
 All notable changes to Tiviate. Versions follow `versionName` in `app/build.gradle.kts`.
 
+## 0.7.2 — 2026-12-02
+
+### Added
+- **Archive** in the player options (channels with catch-up): opens this channel's programmes in the TV guide on the
+  one that aired last, ready to play from the archive (GitHub #16).
+- **Use TextureView for the video** (Settings → Playback, off by default): keeps the last picture on screen while
+  switching, for TVs that flash green; tunnelling stays off while it is on (thanks to PR #28).
+
+### Changed
+- **Catch-up** plays a past programme as the finished recording it is, with its full length to seek in, when the
+  server sends it as a live playlist (thanks to PR #23).
+- The catch-up seek bar spans the programme the guide announced, with the time of day at both ends (thanks to PR #24).
+- Holding Left or Right on the seek bar sweeps faster the longer it is held, instead of inching (thanks to PR #25).
+
 ## 0.7.1 — 2026-12-02
 
 ### Fixed
