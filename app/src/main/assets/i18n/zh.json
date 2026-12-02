@@ -704,5 +704,10 @@
 "Ask every time": "每次都询问",
 "Keep the channel playing in Settings": "在设置中继续播放频道",
 "The same PIN can lock Settings too, so nobody changes them without it (Lock Settings too, once a PIN is set).": "同一个 PIN 也可以锁定设置，没有它谁也改不了 (同时锁定设置, 设置 PIN 后)。",
-"To lock Settings with a PIN: Parental control → Lock Settings too.": "用 PIN 锁定设置：家长控制 → 同时锁定设置。"
+"To lock Settings with a PIN: Parental control → Lock Settings too.": "用 PIN 锁定设置：家长控制 → 同时锁定设置。",
+  "Catch-up and what's next": "回看与接下来",
+  "On now": "正在播出",
+  "Next": "即将播出",
+  "OK watches it again · Left or Back closes": "OK 回看 · 左键或返回关闭",
+  "This programme hasn't started yet": "该节目还未开始"
 }
