@@ -13,6 +13,7 @@ import androidx.paging.cachedIn
 import app.tiviate.AppGraph
 import app.tiviate.data.Category
 import app.tiviate.data.NowNext
+import app.tiviate.data.PlaylistChannel
 import app.tiviate.data.db.CategoryRow
 import app.tiviate.data.db.ChannelEntity
 import app.tiviate.data.db.PlaylistEntity
@@ -24,6 +25,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.filterNotNull
@@ -47,7 +49,7 @@ sealed interface Overlay {
     data object TouchControls : Overlay
 }
 
-enum class PickerKind { AUDIO, SUBTITLES, DISPLAY, ZOOM, QUALITY, SLEEP, AUDIO_SYNC }
+enum class PickerKind { AUDIO, SUBTITLES, DISPLAY, ZOOM, QUALITY, SLEEP, AUDIO_SYNC, SOURCES }
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class PlayerViewModel(private val graph: AppGraph) : ViewModel() {
@@ -88,6 +90,30 @@ class PlayerViewModel(private val graph: AppGraph) : ViewModel() {
 
 
     val current: StateFlow<ChannelEntity?> = controller.current
+
+    /** How many links the channel has in the list (own + repeats): the Sources card shows only when there's a choice. */
+    val sourceCount = MutableStateFlow(1)
+
+    /** The repeats of the current channel (own row excluded), in list order: names the line numbers in the banner and card. */
+    private var siblingCache: List<PlaylistChannel> = emptyList()
+
+    /** The line number on screen now: 1 = the channel's own link, 2+ = one of its repeats. */
+    fun currentLine(): Int {
+        val own = controller.current.value ?: return 1
+        val from = controller.playingFrom.value ?: return 1
+        if (from.playlist.id != own.playlistId) return 1
+        val i = siblingCache.indexOfFirst { it.channel.id == from.channel.id }
+        return if (i >= 0) i + 2 else 2
+    }
+
+    /** The channel's sources: its own link first, then the repeats of the same channel in the same list. */
+    suspend fun sources(channel: ChannelEntity): List<PlaylistChannel> {
+        val playlist = graph.playlists.get(channel.playlistId) ?: return emptyList()
+        return listOf(PlaylistChannel(channel, playlist)) + runCatching { repo.siblingSources(channel) }.getOrDefault(emptyList())
+    }
+
+    /** Plays the source the viewer picked by hand; it stays until the next tune. */
+    fun playSource(source: PlaylistChannel) = controller.playSource(source)
 
     /** Now/next per guide reference; filled lazily for the rows that are on screen. */
     val nowNext = mutableStateMapOf<String, NowNext>()
@@ -258,6 +284,23 @@ class PlayerViewModel(private val graph: AppGraph) : ViewModel() {
             }
         }
         viewModelScope.launch { repo.guideVersion().drop(1).collect { reloadNowNext(nowNext.keys.filter { it in recentRefs }) } }
+        viewModelScope.launch {
+            controller.current.filterNotNull().distinctUntilChanged().collect { c ->
+                sourceCount.value = 1
+                siblingCache = emptyList()
+                runCatching { repo.siblingSources(c) }.onSuccess {
+                    sourceCount.value = 1 + it.size
+                    siblingCache = it
+                }
+            }
+        }
+        // Switching to another link of the same channel (by hand or after a failure) says so.
+        viewModelScope.launch {
+            controller.playingFrom.collect { from ->
+                val own = controller.current.value ?: return@collect
+                if (from != null && from.playlist.id == own.playlistId) showToast(tf("Switched to link %d", currentLine()))
+            }
+        }
     }
 
     fun toggleFavorite(channel: ChannelEntity) {

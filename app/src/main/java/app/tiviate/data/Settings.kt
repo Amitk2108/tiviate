@@ -261,6 +261,8 @@ data class AppSettings(
     val failoverToOtherPlaylists: Boolean = true,
     /** The video renders through a TextureView instead of a SurfaceView: switching keeps the last picture, at the cost of HDR/overlay on some TVs. */
     val videoTextureView: Boolean = false,
+    /** A channel that can't play first tries the same channel's other streams inside its own playlist (multi-source lists). */
+    val failoverWithinPlaylist: Boolean = true,
     // --- Sports
     /** Scores and fixtures from ESPN (Settings → Sports); off = nothing is asked of it. */
     val sportsScores: Boolean = false,
@@ -420,6 +422,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
             p[BLACK_ON_SWITCH] = next.blackOnSwitch
             p[VIDEO_TEXTURE] = next.videoTextureView
             p[FAILOVER] = next.failoverToOtherPlaylists
+            p[FAILOVER_SIBLINGS] = next.failoverWithinPlaylist
             p[SPORTS_SCORES] = next.sportsScores
             p.setOrRemove(SPORTS_LEAGUES, next.sportsLeagues)
             p[SPORTS_TEAMS] = next.sportsTeams
@@ -539,6 +542,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         blackOnSwitch = p[BLACK_ON_SWITCH] ?: false,
         videoTextureView = p[VIDEO_TEXTURE] ?: false,
         failoverToOtherPlaylists = p[FAILOVER] ?: true,
+        failoverWithinPlaylist = p[FAILOVER_SIBLINGS] ?: true,
         sportsScores = p[SPORTS_SCORES] ?: false,
         sportsLeagues = p[SPORTS_LEAGUES],
         sportsTeams = p[SPORTS_TEAMS] ?: emptySet(),
@@ -659,6 +663,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         private val BLACK_ON_SWITCH = booleanPreferencesKey("black_on_switch")
         private val VIDEO_TEXTURE = booleanPreferencesKey("video_texture_view")
         private val FAILOVER = booleanPreferencesKey("failover_to_other_playlists")
+        private val FAILOVER_SIBLINGS = booleanPreferencesKey("failover_within_playlist")
         private val SPORTS_SCORES = booleanPreferencesKey("sports_scores")
         private val SPORTS_LEAGUES = stringSetPreferencesKey("sports_leagues")
         private val SPORTS_TEAMS = stringSetPreferencesKey("sports_teams")

@@ -206,6 +206,14 @@ class PlayerController(
         )
     }
 
+    /** Plays one of the channel's sources the viewer picked by hand: the picked link stays until the next tune. */
+    fun playSource(source: PlaylistChannel) {
+        val own = _current.value ?: return
+        if (vodActive || _catchup.value != null) return
+        resetChain()
+        if (source.channel.id == own.id) playOwn(own, lastUserAgent) else playCopy(source)
+    }
+
     private fun markTried(url: String) {
         tried += url
         StreamFallback.otherFormat(url)?.let { tried += it }
@@ -232,11 +240,14 @@ class PlayerController(
         attempts += listOfNotNull(from?.playlist?.name, detail).joinToString(": ")
         val started = engine.startCount
         scope.launch {
+            val sibling = if (settings.failoverWithinPlaylist) runCatching { channels.siblingSources(own) }.getOrDefault(emptyList())
+                .firstOrNull { it.channel.streamUrl !in tried && allowed(it.channel) } else null
             val next = runCatching { channels.elsewhere(own) }.getOrDefault(emptyList())
                 .firstOrNull { it.channel.streamUrl !in tried && allowed(it.channel) }?.takeIf { copies < MAX_COPIES }
             val e = engineOrNull ?: return@launch
             if (e.startCount != started || e.state.value.channelKey == null) return@launch // a tune, retry or stop came first
             when {
+                sibling != null -> playCopy(sibling)
                 next != null -> playCopy(next)
                 own.streamUrl !in tried -> { movedTo.remove(own.id); playOwn(own, lastUserAgent) } // came straight to a copy: the own link once more
                 else -> {
