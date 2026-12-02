@@ -129,11 +129,29 @@ class ImageHosts {
     }
 }
 
+/**
+ * 51zmt's logo server answers every picture with a redirect to a host that is unreachable on some
+ * networks (CN mobile: no route, so each logo waits for a timeout). The same files are on jsDelivr,
+ * so those go first; the original link stays as the fallback.
+ */
+fun logoMirror(url: String): String? {
+    val host = url.substringAfter("://").substringBefore('/').substringBefore(':')
+    if (!host.endsWith("51zmt.top")) return null
+    val name = url.substringAfterLast('/').substringBefore('?')
+    if (name.isEmpty() || '.' !in name) return null
+    // "%2B" decodes to "+", which jsDelivr wants as is (encoding it again gives a 404).
+    val plain = if ('%' in name) android.net.Uri.decode(name) else name
+    return "https://gcore.jsdelivr.net/gh/fanmingming/live@main/tv/" + android.net.Uri.encode(plain, "+")
+}
+
 fun imageCandidates(vararg urls: String?): List<String> =
     urls.filterNotNull()
         .map { it.trim() }
         .filter { it.isNotEmpty() }
-        .flatMap { url -> if (url.startsWith("http://")) listOf("https://" + url.removePrefix("http://"), url) else listOf(url) }
+        .flatMap { url ->
+            val both = if (url.startsWith("http://")) listOf("https://" + url.removePrefix("http://"), url) else listOf(url)
+            listOfNotNull(logoMirror(url)) + both
+        }
         .distinct()
 
 /** An image that tries each candidate URL in turn and shows nothing (just its background) if all fail. */
@@ -184,7 +202,7 @@ fun ChannelLogo(channel: ChannelEntity, size: Dp, modifier: Modifier = Modifier)
                 model = request,
                 contentDescription = null,
                 contentScale = ContentScale.Fit,
-                filterQuality = FilterQuality.High,
+                filterQuality = FilterQuality.Medium,
                 modifier = Modifier.fillMaxSize().padding(2.dp),
                 onSuccess = { loaded = true; LogoUrls.worked(url!!) },
                 onError = { LogoUrls.failed(url!!); index++ },
