@@ -704,5 +704,12 @@
 "Ask every time": "प्रत्येक वेळी विचारा",
 "Keep the channel playing in Settings": "सेटिंग्जमध्ये चॅनेल चालू राहू द्या",
 "The same PIN can lock Settings too, so nobody changes them without it (Lock Settings too, once a PIN is set).": "हाच PIN सेटिंग्जही लॉक करू शकतो, त्याशिवाय कोणी बदलू शकत नाही (सेटिंग्जही लॉक करा, PIN सेट केल्यावर).",
-"To lock Settings with a PIN: Parental control → Lock Settings too.": "PIN ने सेटिंग्ज लॉक करण्यासाठी: पालक नियंत्रण → सेटिंग्जही लॉक करा."
+"To lock Settings with a PIN: Parental control → Lock Settings too.": "PIN ने सेटिंग्ज लॉक करण्यासाठी: पालक नियंत्रण → सेटिंग्जही लॉक करा.",
+"Bigger channel logos": "चॅनेलचे मोठे लोगो",
+"Restore a backup": "बॅकअप पुनर्संचयित करा",
+"This device can't pick a file.": "हे डिव्हाइस फाइल निवडू शकत नाही.",
+"Extra large": "खूप मोठा",
+"Rewind": "मागे",
+"Fast forward": "पटकन पुढे",
+"Exit Tiviate": "Tiviate मधून बाहेर पडा"
 }

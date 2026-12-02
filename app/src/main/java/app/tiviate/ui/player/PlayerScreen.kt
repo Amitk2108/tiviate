@@ -249,6 +249,7 @@ fun PlayerScreen() {
                 RemoteButtons.OPTIONS -> vm.open(Overlay.Options)
                 RemoteButtons.INFO -> vm.showInfo()
                 RemoteButtons.GROUPS -> openPanel(categories = true)
+                RemoteButtons.EXIT -> (context as? Activity)?.finish()
                 "option_guide" -> openGuide() // the channel list when the guide is turned off
                 else -> optionItems(subtitle = "").firstOrNull { it.tag == action }?.onClick?.invoke()
             }

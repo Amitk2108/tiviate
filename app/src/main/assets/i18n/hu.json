@@ -704,5 +704,12 @@
 "Ask every time": "Kérdezzen minden alkalommal",
 "Keep the channel playing in Settings": "A csatorna szól a Beállításokban is",
 "The same PIN can lock Settings too, so nobody changes them without it (Lock Settings too, once a PIN is set).": "Ugyanaz a PIN a beállításokat is zárolhatja, hogy senki ne módosítsa nélküle (A Beállítások zárolása is, ha már van PIN).",
-"To lock Settings with a PIN: Parental control → Lock Settings too.": "A beállítások PIN-nel zárolásához: Szülői felügyelet → A Beállítások zárolása is."
+"To lock Settings with a PIN: Parental control → Lock Settings too.": "A beállítások PIN-nel zárolásához: Szülői felügyelet → A Beállítások zárolása is.",
+"Bigger channel logos": "Nagyobb csatornalogók",
+"Restore a backup": "Biztonsági mentés visszaállítása",
+"This device can't pick a file.": "Ez az eszköz nem tud fájlt választani.",
+"Extra large": "Nagyon nagy",
+"Rewind": "Visszatekerés",
+"Fast forward": "Előretekerés",
+"Exit Tiviate": "Kilépés a Tiviate-ből"
 }

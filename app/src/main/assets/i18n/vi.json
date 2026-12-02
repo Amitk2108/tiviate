@@ -704,5 +704,12 @@
 "Ask every time": "Hỏi mỗi lần",
 "Keep the channel playing in Settings": "Tiếp tục phát kênh trong Cài đặt",
 "The same PIN can lock Settings too, so nobody changes them without it (Lock Settings too, once a PIN is set).": "Cùng mã PIN có thể khóa cả Cài đặt, để không ai đổi được khi không có mã (Khóa cả Cài đặt, sau khi đặt mã PIN).",
-"To lock Settings with a PIN: Parental control → Lock Settings too.": "Để khóa Cài đặt bằng mã PIN: Kiểm soát của phụ huynh → Khóa cả Cài đặt."
+"To lock Settings with a PIN: Parental control → Lock Settings too.": "Để khóa Cài đặt bằng mã PIN: Kiểm soát của phụ huynh → Khóa cả Cài đặt.",
+"Bigger channel logos": "Logo kênh lớn hơn",
+"Restore a backup": "Khôi phục bản sao lưu",
+"This device can't pick a file.": "Thiết bị này không chọn được tệp.",
+"Extra large": "Rất lớn",
+"Rewind": "Tua lại",
+"Fast forward": "Tua nhanh",
+"Exit Tiviate": "Thoát Tiviate"
 }

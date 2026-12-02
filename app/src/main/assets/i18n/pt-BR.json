@@ -702,5 +702,12 @@
 "Ask every time": "Pedir sempre",
 "Keep the channel playing in Settings": "Continuar o canal nas Configurações",
 "The same PIN can lock Settings too, so nobody changes them without it (Lock Settings too, once a PIN is set).": "O mesmo PIN pode bloquear também as Configurações, para ninguém mudá-las sem ele (Bloquear também as Configurações, depois de definir um PIN).",
-"To lock Settings with a PIN: Parental control → Lock Settings too.": "Para bloquear as Configurações com PIN: Controle parental → Bloquear também as Configurações."
+"To lock Settings with a PIN: Parental control → Lock Settings too.": "Para bloquear as Configurações com PIN: Controle parental → Bloquear também as Configurações.",
+"Bigger channel logos": "Logos dos canais maiores",
+"Restore a backup": "Restaurar um backup",
+"This device can't pick a file.": "Este aparelho não consegue escolher um arquivo.",
+"Extra large": "Extra grande",
+"Rewind": "Retroceder",
+"Fast forward": "Avançar",
+"Exit Tiviate": "Sair do Tiviate"
 }

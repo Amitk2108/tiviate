@@ -110,4 +110,19 @@ class CatchupTest {
         assertFalse("no catch-up", Catchup.available(null, null, 7, start, end, now))
         assertFalse("type without a template", Catchup.available("default", " ", 7, start, end, now))
     }
+
+    /** GitHub issue #21: TiviMate's ${(b)…}/${(e)…} templates and {local:…}, in the box's own time; the UTC forms stay UTC. */
+    @Test
+    fun localTimeTemplatesUseTheDevicesClock() {
+        val china = ZoneId.of("Asia/Shanghai") // 09:00Z is 17:00 there
+        val tivimate = "http://cdn/TVOD/1.m3u8?playseek=\${(b)yyyyMMddHHmmss}-\${(e)yyyyMMddHHmmss}"
+        assertEquals("http://cdn/TVOD/1.m3u8?playseek=20261120170000-20261120173000",
+            Catchup.urls("default", tivimate, "http://cdn/PLTV/1.m3u8", start, end, now, local = china).single())
+        assertEquals("http://cdn/a?b=2026-11-20T17:00&e=1730&n=1900",
+            Catchup.urls("default", "http://cdn/a?b={local:Y-m-dTH:M}&e={localend:HM}&n={localnow:HM}", "http://cdn/live", start, end, now, local = china).single())
+        assertEquals("the UTC forms are unchanged", "http://cdn/a?s=20261120090000&u=$s",
+            Catchup.urls("default", "http://cdn/a?s={utc:YmdHMS}&u={utc}", "http://cdn/live", start, end, now, local = china).single())
+        assertEquals("a pattern that isn't one is left as written", "http://cdn/a?x=\${(b)not-a-pattern-q}",
+            Catchup.urls("default", "http://cdn/a?x=\${(b)not-a-pattern-q}", "http://cdn/live", start, end, now, local = china).single())
+    }
 }

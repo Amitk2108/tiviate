@@ -704,5 +704,12 @@
 "Ask every time": "اسأل في كل مرة",
 "Keep the channel playing in Settings": "استمرار تشغيل القناة في الإعدادات",
 "The same PIN can lock Settings too, so nobody changes them without it (Lock Settings too, once a PIN is set).": "يمكن للرمز نفسه قفل الإعدادات أيضًا، فلا يغيّرها أحد بدونه (قفل الإعدادات أيضًا, بعد تعيين الرمز).",
-"To lock Settings with a PIN: Parental control → Lock Settings too.": "لقفل الإعدادات برمز: الرقابة الأبوية → قفل الإعدادات أيضًا."
+"To lock Settings with a PIN: Parental control → Lock Settings too.": "لقفل الإعدادات برمز: الرقابة الأبوية → قفل الإعدادات أيضًا.",
+"Bigger channel logos": "شعارات قنوات أكبر",
+"Restore a backup": "استعادة نسخة احتياطية",
+"This device can't pick a file.": "لا يستطيع هذا الجهاز اختيار ملف.",
+"Extra large": "كبير جدًا",
+"Rewind": "إرجاع",
+"Fast forward": "تقديم سريع",
+"Exit Tiviate": "الخروج من Tiviate"
 }

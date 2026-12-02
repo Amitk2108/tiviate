@@ -27,15 +27,19 @@ object RemoteButtons {
         KeyEvent.KEYCODE_CAPTIONS to "Subtitles",
         KeyEvent.KEYCODE_MEDIA_AUDIO_TRACK to "Audio",
         KeyEvent.KEYCODE_SETTINGS to "Settings",
+        // Seek in catch-up and paused live TV unless given another action here.
+        KeyEvent.KEYCODE_MEDIA_REWIND to "Rewind",
+        KeyEvent.KEYCODE_MEDIA_FAST_FORWARD to "Fast forward",
     )
 
     const val NOTHING = "nothing"
     const val OPTIONS = "options"
     const val INFO = "info"
     const val GROUPS = "groups"
+    const val EXIT = "exit"
 
     /** The actions: a few of the player's own, then its option cards (by tag), which run exactly as the card does. */
-    val ACTIONS: List<Pair<String, String>> = listOf(NOTHING to "Nothing", OPTIONS to "Player options", INFO to "Info bar", GROUPS to "Groups") +
+    val ACTIONS: List<Pair<String, String>> = listOf(NOTHING to "Nothing", OPTIONS to "Player options", INFO to "Info bar", GROUPS to "Groups", EXIT to "Exit Tiviate") +
         listOf(
             "option_channels", "option_guide", "option_previous", "option_playpause", "option_audio", "option_subtitles", "option_audio_sync",
             "option_display", "option_zoom", "option_quality", "option_stats", "option_sleep", "option_multiview", "option_record",

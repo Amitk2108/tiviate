@@ -17,6 +17,11 @@ object NameNormalizer {
     /** Letters of every alphabet count ("НТВ HD" → "нтв"). */
     fun normalize(name: String): String = normalize(name, NON_ALNUM)
 
+    private val LETTER_SPACE_DIGIT = Regex("""(\p{L}) (\p{N})""")
+
+    /** For guide matching: a number joined to the word before it, so "HBO 2" and "HBO2" meet (GitHub issue #9). */
+    fun guideKey(name: String): String = LETTER_SPACE_DIGIT.replace(normalize(name), "$1$2")
+
     /** The older form, Latin letters and digits only: channel keys keep it so favourites stay attached. */
     fun latinOnly(name: String): String = normalize(name, NON_LATIN_ALNUM)
 

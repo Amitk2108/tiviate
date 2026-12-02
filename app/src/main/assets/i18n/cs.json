@@ -703,5 +703,12 @@
 "Ask every time": "Ptát se pokaždé",
 "Keep the channel playing in Settings": "Kanál hraje i v Nastavení",
 "The same PIN can lock Settings too, so nobody changes them without it (Lock Settings too, once a PIN is set).": "Stejný PIN může zamknout i nastavení, aby je nikdo bez něj neměnil (Zamknout i nastavení, jakmile nastavíte PIN).",
-"To lock Settings with a PIN: Parental control → Lock Settings too.": "Zamknutí nastavení PINem: Rodičovská kontrola → Zamknout i nastavení."
+"To lock Settings with a PIN: Parental control → Lock Settings too.": "Zamknutí nastavení PINem: Rodičovská kontrola → Zamknout i nastavení.",
+"Bigger channel logos": "Větší loga kanálů",
+"Restore a backup": "Obnovit zálohu",
+"This device can't pick a file.": "Toto zařízení nemůže vybrat soubor.",
+"Extra large": "Velmi velké",
+"Rewind": "Přetočit zpět",
+"Fast forward": "Přetočit vpřed",
+"Exit Tiviate": "Ukončit Tiviate"
 }

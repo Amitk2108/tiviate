@@ -704,5 +704,12 @@
 "Ask every time": "Питай всеки път",
 "Keep the channel playing in Settings": "Каналът да продължава в Настройките",
 "The same PIN can lock Settings too, so nobody changes them without it (Lock Settings too, once a PIN is set).": "Същият ПИН може да заключи и настройките, така че никой да не ги променя без него (Заключване и на настройките, след като зададете ПИН).",
-"To lock Settings with a PIN: Parental control → Lock Settings too.": "За заключване на настройките с ПИН: Родителски контрол → Заключване и на настройките."
+"To lock Settings with a PIN: Parental control → Lock Settings too.": "За заключване на настройките с ПИН: Родителски контрол → Заключване и на настройките.",
+"Bigger channel logos": "По-големи логота на каналите",
+"Restore a backup": "Възстановяване от резервно копие",
+"This device can't pick a file.": "Това устройство не може да избере файл.",
+"Extra large": "Много голям",
+"Rewind": "Превъртане назад",
+"Fast forward": "Превъртане напред",
+"Exit Tiviate": "Изход от Tiviate"
 }

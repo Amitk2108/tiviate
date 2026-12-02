@@ -163,7 +163,8 @@ fun monogramInitials(name: String): String {
  * monogram. Images are decoded at display size to keep memory low on TV boxes.
  */
 @Composable
-fun ChannelLogo(channel: ChannelEntity, size: Dp, modifier: Modifier = Modifier) {
+fun ChannelLogo(channel: ChannelEntity, baseSize: Dp, modifier: Modifier = Modifier) {
+    val size = if (app.tiviate.ui.theme.ThemeState.bigLogos) baseSize * 1.2f else baseSize // still fits the 58-64 dp rows
     val guideFirst = app.tiviate.ui.theme.ThemeState.guideLogosFirst
     val local = LocalLogos.byName
     val candidates = remember(channel.logoUrl, channel.logoFallback, guideFirst, local) { logoCandidates(channel, guideFirst, local) }

@@ -704,5 +704,12 @@
 "Ask every time": "ஒவ்வொரு முறையும் கேள்",
 "Keep the channel playing in Settings": "அமைப்புகளிலும் சேனல் இயங்கட்டும்",
 "The same PIN can lock Settings too, so nobody changes them without it (Lock Settings too, once a PIN is set).": "அதே PIN அமைப்புகளையும் பூட்டலாம், அது இல்லாமல் யாரும் மாற்ற முடியாது (அமைப்புகளையும் பூட்டு, PIN அமைத்த பிறகு).",
-"To lock Settings with a PIN: Parental control → Lock Settings too.": "PIN மூலம் அமைப்புகளைப் பூட்ட: பெற்றோர் கட்டுப்பாடு → அமைப்புகளையும் பூட்டு."
+"To lock Settings with a PIN: Parental control → Lock Settings too.": "PIN மூலம் அமைப்புகளைப் பூட்ட: பெற்றோர் கட்டுப்பாடு → அமைப்புகளையும் பூட்டு.",
+"Bigger channel logos": "பெரிய சேனல் லோகோக்கள்",
+"Restore a backup": "காப்புப்பிரதியை மீட்டமை",
+"This device can't pick a file.": "இந்தச் சாதனம் கோப்பைத் தேர்ந்தெடுக்க முடியாது.",
+"Extra large": "மிகப் பெரியது",
+"Rewind": "பின்னோக்கி",
+"Fast forward": "வேகமாக முன்னோக்கி",
+"Exit Tiviate": "Tiviate-இலிருந்து வெளியேறு"
 }

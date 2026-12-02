@@ -704,5 +704,12 @@
 "Ask every time": "Ερώτηση κάθε φορά",
 "Keep the channel playing in Settings": "Το κανάλι συνεχίζει στις Ρυθμίσεις",
 "The same PIN can lock Settings too, so nobody changes them without it (Lock Settings too, once a PIN is set).": "Το ίδιο PIN μπορεί να κλειδώσει και τις Ρυθμίσεις, ώστε να μην τις αλλάζει κανείς χωρίς αυτό (Κλείδωμα και των Ρυθμίσεων, αφού οριστεί PIN).",
-"To lock Settings with a PIN: Parental control → Lock Settings too.": "Για κλείδωμα των Ρυθμίσεων με PIN: Γονικός έλεγχος → Κλείδωμα και των Ρυθμίσεων."
+"To lock Settings with a PIN: Parental control → Lock Settings too.": "Για κλείδωμα των Ρυθμίσεων με PIN: Γονικός έλεγχος → Κλείδωμα και των Ρυθμίσεων.",
+"Bigger channel logos": "Μεγαλύτερα λογότυπα καναλιών",
+"Restore a backup": "Επαναφορά αντιγράφου ασφαλείας",
+"This device can't pick a file.": "Αυτή η συσκευή δεν μπορεί να επιλέξει αρχείο.",
+"Extra large": "Πολύ μεγάλο",
+"Rewind": "Επαναφορά πίσω",
+"Fast forward": "Γρήγορα εμπρός",
+"Exit Tiviate": "Έξοδος από το Tiviate"
 }

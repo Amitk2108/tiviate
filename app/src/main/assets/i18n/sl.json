@@ -703,5 +703,12 @@
 "Ask every time": "Vprašaj vsakič",
 "Keep the channel playing in Settings": "Kanal se predvaja tudi v Nastavitvah",
 "The same PIN can lock Settings too, so nobody changes them without it (Lock Settings too, once a PIN is set).": "Isti PIN lahko zaklene tudi nastavitve, da jih nihče ne spremeni brez njega (Zakleni tudi nastavitve, ko je PIN nastavljen).",
-"To lock Settings with a PIN: Parental control → Lock Settings too.": "Za zaklep nastavitev s PIN-om: Starševski nadzor → Zakleni tudi nastavitve."
+"To lock Settings with a PIN: Parental control → Lock Settings too.": "Za zaklep nastavitev s PIN-om: Starševski nadzor → Zakleni tudi nastavitve.",
+"Bigger channel logos": "Večji logotipi kanalov",
+"Restore a backup": "Obnovi varnostno kopijo",
+"This device can't pick a file.": "Ta naprava ne more izbrati datoteke.",
+"Extra large": "Zelo velika",
+"Rewind": "Previj nazaj",
+"Fast forward": "Previj naprej",
+"Exit Tiviate": "Zapri Tiviate"
 }

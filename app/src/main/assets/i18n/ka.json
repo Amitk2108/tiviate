@@ -704,5 +704,12 @@
 "Ask every time": "ყოველ ჯერზე კითხვა",
 "Keep the channel playing in Settings": "არხი პარამეტრებშიც გაგრძელდეს",
 "The same PIN can lock Settings too, so nobody changes them without it (Lock Settings too, once a PIN is set).": "იგივე PIN-ს შეუძლია პარამეტრების დაბლოკვაც, რომ მის გარეშე ვერავინ შეცვალოს (პარამეტრების დაბლოკვაც, PIN-ის დაყენების შემდეგ).",
-"To lock Settings with a PIN: Parental control → Lock Settings too.": "პარამეტრების PIN-ით დასაბლოკად: მშობლის კონტროლი → პარამეტრების დაბლოკვაც."
+"To lock Settings with a PIN: Parental control → Lock Settings too.": "პარამეტრების PIN-ით დასაბლოკად: მშობლის კონტროლი → პარამეტრების დაბლოკვაც.",
+"Bigger channel logos": "არხების უფრო დიდი ლოგოები",
+"Restore a backup": "სარეზერვო ასლის აღდგენა",
+"This device can't pick a file.": "ამ მოწყობილობას ფაილის არჩევა არ შეუძლია.",
+"Extra large": "ძალიან დიდი",
+"Rewind": "უკან გადახვევა",
+"Fast forward": "წინ გადახვევა",
+"Exit Tiviate": "Tiviate-დან გასვლა"
 }

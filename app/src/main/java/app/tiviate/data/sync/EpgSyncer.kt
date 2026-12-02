@@ -198,7 +198,7 @@ class EpgSyncer(
     /** O(1) "does any playlist channel correspond to this guide channel?" checks. */
     private class WantedChannels(private val tvgIds: Set<String>, private val names: Set<String>) {
         fun hasTvgId(id: String) = id.lowercase() in tvgIds
-        fun matches(c: XmltvChannel) = hasTvgId(c.id) || c.displayNames.any { NameNormalizer.normalize(it) in names }
+        fun matches(c: XmltvChannel) = hasTvgId(c.id) || c.displayNames.any { NameNormalizer.guideKey(it) in names }
 
         companion object {
             fun from(rows: List<Triple<String?, String?, String>>): WantedChannels {
@@ -206,8 +206,8 @@ class EpgSyncer(
                 val names = HashSet<String>()
                 for ((tvgId, tvgName, name) in rows) {
                     tvgId?.takeIf { it.isNotBlank() }?.let { ids += it.trim().lowercase() }
-                    tvgName?.let { NameNormalizer.normalize(it).takeIf(String::isNotEmpty)?.let(names::add) }
-                    NameNormalizer.normalize(name).takeIf(String::isNotEmpty)?.let(names::add)
+                    tvgName?.let { NameNormalizer.guideKey(it).takeIf(String::isNotEmpty)?.let(names::add) }
+                    NameNormalizer.guideKey(name).takeIf(String::isNotEmpty)?.let(names::add)
                 }
                 return WantedChannels(ids, names)
             }

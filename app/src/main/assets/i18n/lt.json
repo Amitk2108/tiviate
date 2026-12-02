@@ -703,5 +703,12 @@
 "Ask every time": "Klausti kaskart",
 "Keep the channel playing in Settings": "Kanalas groja ir nustatymuose",
 "The same PIN can lock Settings too, so nobody changes them without it (Lock Settings too, once a PIN is set).": "Tas pats PIN gali užrakinti ir nustatymus, kad niekas jų nekeistų be jo (Užrakinti ir nustatymus, kai PIN nustatytas).",
-"To lock Settings with a PIN: Parental control → Lock Settings too.": "Kad užrakintumėte nustatymus PIN: Tėvų kontrolė → Užrakinti ir nustatymus."
+"To lock Settings with a PIN: Parental control → Lock Settings too.": "Kad užrakintumėte nustatymus PIN: Tėvų kontrolė → Užrakinti ir nustatymus.",
+"Bigger channel logos": "Didesni kanalų logotipai",
+"Restore a backup": "Atkurti atsarginę kopiją",
+"This device can't pick a file.": "Šis įrenginys negali pasirinkti failo.",
+"Extra large": "Labai didelis",
+"Rewind": "Atsukti atgal",
+"Fast forward": "Prasukti pirmyn",
+"Exit Tiviate": "Išeiti iš Tiviate"
 }

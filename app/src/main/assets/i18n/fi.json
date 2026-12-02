@@ -703,5 +703,12 @@
 "Ask every time": "Kysy joka kerta",
 "Keep the channel playing in Settings": "Kanava jatkuu asetuksissa",
 "The same PIN can lock Settings too, so nobody changes them without it (Lock Settings too, once a PIN is set).": "Sama PIN voi lukita myös asetukset, jottei kukaan muuta niitä ilman sitä (Lukitse myös asetukset, kun PIN on asetettu).",
-"To lock Settings with a PIN: Parental control → Lock Settings too.": "Asetusten lukitus PIN-koodilla: Lapsilukko → Lukitse myös asetukset."
+"To lock Settings with a PIN: Parental control → Lock Settings too.": "Asetusten lukitus PIN-koodilla: Lapsilukko → Lukitse myös asetukset.",
+"Bigger channel logos": "Isommat kanavalogot",
+"Restore a backup": "Palauta varmuuskopio",
+"This device can't pick a file.": "Tällä laitteella ei voi valita tiedostoa.",
+"Extra large": "Erittäin suuri",
+"Rewind": "Kelaa taakse",
+"Fast forward": "Kelaa eteen",
+"Exit Tiviate": "Sulje Tiviate"
 }

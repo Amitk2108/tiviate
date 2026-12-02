@@ -699,5 +699,12 @@
 "Ask every time": "Spør hver gang",
 "Keep the channel playing in Settings": "Kanalen spiller videre i Innstillinger",
 "The same PIN can lock Settings too, so nobody changes them without it (Lock Settings too, once a PIN is set).": "Samme PIN kan også låse Innstillinger, så ingen endrer dem uten den (Lås også Innstillinger, når en PIN er satt).",
-"To lock Settings with a PIN: Parental control → Lock Settings too.": "Lås Innstillinger med en PIN: Foreldrekontroll → Lås også Innstillinger."
+"To lock Settings with a PIN: Parental control → Lock Settings too.": "Lås Innstillinger med en PIN: Foreldrekontroll → Lås også Innstillinger.",
+"Bigger channel logos": "Større kanallogoer",
+"Restore a backup": "Gjenopprett en sikkerhetskopi",
+"This device can't pick a file.": "Denne enheten kan ikke velge en fil.",
+"Extra large": "Ekstra stor",
+"Rewind": "Spol tilbake",
+"Fast forward": "Spol fram",
+"Exit Tiviate": "Avslutt Tiviate"
 }

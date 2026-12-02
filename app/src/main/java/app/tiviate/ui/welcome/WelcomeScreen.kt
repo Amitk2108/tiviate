@@ -15,6 +15,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -66,6 +68,26 @@ fun WelcomeScreen() {
         } else {
             Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) { cards(Modifier.width(196.dp).height(118.dp)) }
         }
+        // Back from a reinstall or a new TV: a backup brings the playlists and settings back (GitHub discussion #15).
+        Spacer(Modifier.height(24.dp))
+        val graph = app.tiviate.ui.LocalGraph.current
+        val context = androidx.compose.ui.platform.LocalContext.current
+        var note by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<String?>(null) }
+        val latest by androidx.compose.runtime.produceState<app.tiviate.data.backup.BackupFile?>(null) {
+            value = runCatching { app.tiviate.data.backup.BackupFiles.list(context).firstOrNull() }.getOrNull()
+        }
+        val pick = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.OpenDocument()) { uri ->
+            if (uri != null) graph.restoreRequest.value = uri // the restore dialog asks before anything is replaced
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            latest?.let { f ->
+                app.tiviate.ui.components.ActionButton(t("Restore") + ": " + f.name.removePrefix("tiviate-backup-").removeSuffix(".json"), { graph.restoreRequest.value = f.uri }, tag = "welcome_restore_latest")
+            }
+            app.tiviate.ui.components.ActionButton(t("Restore a backup"), {
+                runCatching { pick.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) }.onFailure { note = t("This device can't pick a file.") }
+            }, tag = "welcome_restore")
+        }
+        note?.let { Text(it, style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize)) }
     }
     LaunchedEffect(Unit) { runCatching { first.requestFocus() } }
 }

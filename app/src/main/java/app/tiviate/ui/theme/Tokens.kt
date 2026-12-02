@@ -38,10 +38,12 @@ object ThemeState {
     var clockShowDate by mutableStateOf(false)
     var loadingSpinner by mutableStateOf(true)
     var guideLogosFirst by mutableStateOf(false)
+    var bigLogos by mutableStateOf(false)
 
     fun apply(s: AppSettings) {
         loadingSpinner = s.loadingSpinner
         guideLogosFirst = s.guideLogosFirst
+        bigLogos = s.bigLogos
         accent = Color(s.accent.argb)
         background = s.backgroundTheme
         transparency = s.panelTransparency.coerceIn(0, 60)

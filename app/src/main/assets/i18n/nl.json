@@ -697,5 +697,12 @@
 "Ask every time": "Elke keer vragen",
 "Keep the channel playing in Settings": "Zender blijft spelen in Instellingen",
 "The same PIN can lock Settings too, so nobody changes them without it (Lock Settings too, once a PIN is set).": "Dezelfde pincode kan ook Instellingen vergrendelen, zodat niemand ze zonder wijzigt (Ook Instellingen vergrendelen, zodra er een pincode is).",
-"To lock Settings with a PIN: Parental control → Lock Settings too.": "Instellingen vergrendelen met een pincode: Ouderlijk toezicht → Ook Instellingen vergrendelen."
+"To lock Settings with a PIN: Parental control → Lock Settings too.": "Instellingen vergrendelen met een pincode: Ouderlijk toezicht → Ook Instellingen vergrendelen.",
+"Bigger channel logos": "Grotere zenderlogo's",
+"Restore a backup": "Een back-up terugzetten",
+"This device can't pick a file.": "Dit apparaat kan geen bestand kiezen.",
+"Extra large": "Extra groot",
+"Rewind": "Terugspoelen",
+"Fast forward": "Vooruitspoelen",
+"Exit Tiviate": "Tiviate afsluiten"
 }

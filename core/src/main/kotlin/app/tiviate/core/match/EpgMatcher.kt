@@ -23,7 +23,7 @@ class EpgMatcher {
         val candidate = Candidate(priority, EpgRef(sourceId, channel.id))
         offer(byId, channel.id.lowercase(), candidate)
         for (name in channel.displayNames) {
-            val key = NameNormalizer.normalize(name)
+            val key = NameNormalizer.guideKey(name)
             if (key.isNotEmpty()) offer(byName, key, candidate)
         }
     }
@@ -31,7 +31,7 @@ class EpgMatcher {
     fun match(tvgId: String?, names: List<String>): EpgRef? {
         if (!tvgId.isNullOrBlank()) byId[tvgId.trim().lowercase()]?.let { return it.ref }
         for (name in names) {
-            val key = NameNormalizer.normalize(name)
+            val key = NameNormalizer.guideKey(name)
             if (key.isNotEmpty()) byName[key]?.let { return it.ref }
         }
         return null

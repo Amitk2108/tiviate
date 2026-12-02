@@ -702,5 +702,12 @@
 "Ask every time": "Jautāt katru reizi",
 "Keep the channel playing in Settings": "Kanāls turpina skanēt iestatījumos",
 "The same PIN can lock Settings too, so nobody changes them without it (Lock Settings too, once a PIN is set).": "Tas pats PIN var bloķēt arī iestatījumus, lai neviens tos nemainītu bez tā (Bloķēt arī iestatījumus, kad PIN ir iestatīts).",
-"To lock Settings with a PIN: Parental control → Lock Settings too.": "Lai bloķētu iestatījumus ar PIN: Vecāku kontrole → Bloķēt arī iestatījumus."
+"To lock Settings with a PIN: Parental control → Lock Settings too.": "Lai bloķētu iestatījumus ar PIN: Vecāku kontrole → Bloķēt arī iestatījumus.",
+"Bigger channel logos": "Lielāki kanālu logotipi",
+"Restore a backup": "Atjaunot rezerves kopiju",
+"This device can't pick a file.": "Šī ierīce nevar izvēlēties failu.",
+"Extra large": "Ļoti liels",
+"Rewind": "Attīt atpakaļ",
+"Fast forward": "Patīt uz priekšu",
+"Exit Tiviate": "Iziet no Tiviate"
 }

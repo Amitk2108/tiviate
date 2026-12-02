@@ -115,6 +115,21 @@ class EpgMatcherTest {
         assertNull(m.match("zzz", listOf("Beta")))
         assertNull(m.match(null, emptyList()))
     }
+
+    /** GitHub issue #9: the playlist's "HBO 2" and the guide's "HBO2" are the same channel (and not "HBO2 (hr)"). */
+    @Test
+    fun aNumberWrittenWithOrWithoutASpaceStillMatches() {
+        val m = EpgMatcher()
+        m.add(1, 0, ch("54-hbo2", "HBO2"))
+        m.add(1, 0, ch("1508-hbo2-hr", "HBO2 (hr)"))
+        m.add(1, 0, ch("arena", "Arena Sport1"))
+        assertEquals(EpgRef(1, "54-hbo2"), m.match(null, listOf("HBO 2")))
+        assertEquals(EpgRef(1, "54-hbo2"), m.match(null, listOf("HBO 2 HD")))
+        assertEquals(EpgRef(1, "arena"), m.match(null, listOf("Arena Sport 1")))
+        assertNull("another channel", m.match(null, listOf("HBO 3")))
+        assertEquals(NameNormalizer.guideKey("Sky Sports 1"), NameNormalizer.guideKey("Sky Sports1"))
+        assertEquals("sky sports1", NameNormalizer.guideKey("UK: Sky Sports 1 HD"))
+    }
 }
 
 class StableKeyAssignerTest {

@@ -704,5 +704,12 @@
 "Ask every time": "Питати щоразу",
 "Keep the channel playing in Settings": "Канал грає й у налаштуваннях",
 "The same PIN can lock Settings too, so nobody changes them without it (Lock Settings too, once a PIN is set).": "Той самий PIN може блокувати й налаштування, щоб ніхто не змінював їх без нього (Блокувати й налаштування, після встановлення PIN).",
-"To lock Settings with a PIN: Parental control → Lock Settings too.": "Щоб заблокувати налаштування PIN-кодом: Батьківський контроль → Блокувати й налаштування."
+"To lock Settings with a PIN: Parental control → Lock Settings too.": "Щоб заблокувати налаштування PIN-кодом: Батьківський контроль → Блокувати й налаштування.",
+"Bigger channel logos": "Більші логотипи каналів",
+"Restore a backup": "Відновити резервну копію",
+"This device can't pick a file.": "Цей пристрій не може вибрати файл.",
+"Extra large": "Дуже великий",
+"Rewind": "Перемотка назад",
+"Fast forward": "Перемотка вперед",
+"Exit Tiviate": "Вийти з Tiviate"
 }

@@ -700,5 +700,12 @@
 "Ask every time": "Jedes Mal fragen",
 "Keep the channel playing in Settings": "Sender läuft in den Einstellungen weiter",
 "The same PIN can lock Settings too, so nobody changes them without it (Lock Settings too, once a PIN is set).": "Dieselbe PIN kann auch die Einstellungen sperren, damit niemand sie ohne PIN ändert (Auch Einstellungen sperren, sobald eine PIN gesetzt ist).",
-"To lock Settings with a PIN: Parental control → Lock Settings too.": "Einstellungen mit PIN sperren: Kindersicherung → Auch Einstellungen sperren."
+"To lock Settings with a PIN: Parental control → Lock Settings too.": "Einstellungen mit PIN sperren: Kindersicherung → Auch Einstellungen sperren.",
+"Bigger channel logos": "Größere Senderlogos",
+"Restore a backup": "Sicherung wiederherstellen",
+"This device can't pick a file.": "Dieses Gerät kann keine Datei auswählen.",
+"Extra large": "Extra groß",
+"Rewind": "Zurückspulen",
+"Fast forward": "Vorspulen",
+"Exit Tiviate": "Tiviate beenden"
 }

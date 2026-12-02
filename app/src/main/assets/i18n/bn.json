@@ -704,5 +704,12 @@
 "Ask every time": "প্রতিবার জিজ্ঞেস করুন",
 "Keep the channel playing in Settings": "সেটিংসে চ্যানেল চলতে থাকুক",
 "The same PIN can lock Settings too, so nobody changes them without it (Lock Settings too, once a PIN is set).": "একই PIN সেটিংসও লক করতে পারে, যাতে এটি ছাড়া কেউ বদলাতে না পারে (সেটিংসও লক করুন, PIN সেট করার পরে).",
-"To lock Settings with a PIN: Parental control → Lock Settings too.": "PIN দিয়ে সেটিংস লক করতে: প্যারেন্টাল কন্ট্রোল → সেটিংসও লক করুন."
+"To lock Settings with a PIN: Parental control → Lock Settings too.": "PIN দিয়ে সেটিংস লক করতে: প্যারেন্টাল কন্ট্রোল → সেটিংসও লক করুন.",
+"Bigger channel logos": "চ্যানেলের লোগো বড়",
+"Restore a backup": "ব্যাকআপ থেকে ফেরান",
+"This device can't pick a file.": "এই ডিভাইস ফাইল বেছে নিতে পারে না।",
+"Extra large": "অনেক বড়",
+"Rewind": "পেছনে টানুন",
+"Fast forward": "দ্রুত সামনে",
+"Exit Tiviate": "Tiviate বন্ধ করুন"
 }

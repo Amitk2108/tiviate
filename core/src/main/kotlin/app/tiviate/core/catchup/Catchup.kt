@@ -30,8 +30,12 @@ object Catchup {
      * The archive links for the programme from [startMs] to [endMs], best first (empty when the channel has
      * none): the player tries the next one when a link doesn't open.
      * [zone]: the Xtream server's time zone, as its timeshift links use the server's local time.
+     * [local]: the clock for local-time templates (`${(b)yyyyMMddHHmmss}`, `{local:…}`): the device's, or the server's when known.
      */
-    fun urls(type: String?, source: String?, liveUrl: String, startMs: Long, endMs: Long, nowMs: Long, zone: ZoneId = ZoneOffset.UTC): List<String> {
+    fun urls(
+        type: String?, source: String?, liveUrl: String, startMs: Long, endMs: Long, nowMs: Long,
+        zone: ZoneId = ZoneOffset.UTC, local: ZoneId = ZoneId.systemDefault(),
+    ): List<String> {
         if (!supported(type, source)) return emptyList()
         val t = Times(startMs / 1000, endMs / 1000, nowMs / 1000)
         return when (val kind = type?.trim()?.lowercase()) {
@@ -39,9 +43,9 @@ object Catchup {
             "shift" -> listOf(shift(liveUrl, t))
             "auto" -> auto(liveUrl, t, zone)
             "flussonic", "flussonic-hls", "flussonic-ts", "fs" -> flussonic(liveUrl, t, preferTs = kind == "flussonic-ts" || kind == "fs")
-            "append" -> listOf(liveUrl + expand(source!!, t))
+            "append" -> listOf(liveUrl + expand(source!!, t, local))
             // "default" (or no type): the source is the whole link; a relative one is added to the stream link.
-            else -> listOf(expand(source!!, t).let { if (it.contains("://")) it else liveUrl + it })
+            else -> listOf(expand(source!!, t, local).let { if (it.contains("://")) it else liveUrl + it })
         }
     }
 
@@ -100,8 +104,11 @@ object Catchup {
 
     private val PLACEHOLDER = Regex("""\$?\{([A-Za-z-]+)(?::([^}]*))?\}""")
 
+    /** TiviMate / OTT Navigator form: `${(b)yyyyMMddHHmmss}` start, `(e)` end, `(n)` now, as Java date patterns in local time. */
+    private val LOCAL_PATTERN = Regex("""\$\{\(([ben])\)([^}]*)\}""")
+
     /** Fills a `catchup-source` template ({utc}, {utcend}, {lutc}, {duration}, {Y}{m}{d}{H}{M}{S}, ${start}, …). */
-    private fun expand(template: String, t: Times): String = PLACEHOLDER.replace(template) { m ->
+    private fun expand(template: String, t: Times, local: ZoneId): String = PLACEHOLDER.replace(localTimes(template, t, local)) { m ->
         val name = m.groupValues[1]
         val arg = m.groupValues[2]
         val divisor = arg.toLongOrNull()?.takeIf { it > 0 }
@@ -110,11 +117,21 @@ object Catchup {
             "utc", "start", "timestamp-start" -> time(t.start)
             "utcend", "end" -> time(t.end)
             "lutc", "now", "timestamp" -> time(t.now)
+            // Local time, for archives that read the box's own clock (GitHub issue #21): {local:YmdHMS}, {localend:…}, {localnow:…}.
+            "local", "localstart" -> format(t.start, arg.ifEmpty { "YmdHMS" }, local)
+            "localend" -> format(t.end, arg.ifEmpty { "YmdHMS" }, local)
+            "localnow" -> format(t.now, arg.ifEmpty { "YmdHMS" }, local)
             "duration" -> (t.duration / (divisor ?: 1)).toString()
             "offset" -> ((t.now - t.start) / (divisor ?: 1)).toString()
             "Y", "m", "d", "H", "M", "S" -> format(t.start, name, ZoneOffset.UTC)
             else -> m.value // unknown: left as written
         }
+    }
+
+    private fun localTimes(template: String, t: Times, local: ZoneId): String = LOCAL_PATTERN.replace(template) { m ->
+        val sec = when (m.groupValues[1]) { "b" -> t.start; "e" -> t.end; else -> t.now }
+        runCatching { java.time.format.DateTimeFormatter.ofPattern(m.groupValues[2]).format(Instant.ofEpochSecond(sec).atZone(local)) }
+            .getOrDefault(m.value) // not a date pattern: left as written
     }
 
     /** Formats epoch seconds with Y m d H M S letters (anything else is copied). */

@@ -704,5 +704,12 @@
 "Ask every time": "לשאול בכל פעם",
 "Keep the channel playing in Settings": "הערוץ ממשיך לפעול בהגדרות",
 "The same PIN can lock Settings too, so nobody changes them without it (Lock Settings too, once a PIN is set).": "אותו קוד יכול לנעול גם את ההגדרות, כך שאף אחד לא ישנה אותן בלעדיו (נעילה גם של ההגדרות, אחרי שהוגדר קוד).",
-"To lock Settings with a PIN: Parental control → Lock Settings too.": "לנעילת ההגדרות בקוד: בקרת הורים → נעילה גם של ההגדרות."
+"To lock Settings with a PIN: Parental control → Lock Settings too.": "לנעילת ההגדרות בקוד: בקרת הורים → נעילה גם של ההגדרות.",
+"Bigger channel logos": "סמלי ערוצים גדולים יותר",
+"Restore a backup": "שחזור גיבוי",
+"This device can't pick a file.": "המכשיר הזה לא יכול לבחור קובץ.",
+"Extra large": "גדול מאוד",
+"Rewind": "הרצה אחורה",
+"Fast forward": "הרצה קדימה",
+"Exit Tiviate": "יציאה מ-Tiviate"
 }

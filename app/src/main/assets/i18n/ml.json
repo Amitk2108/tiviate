@@ -704,5 +704,12 @@
 "Ask every time": "ഓരോ തവണയും ചോദിക്കുക",
 "Keep the channel playing in Settings": "ക്രമീകരണത്തിലും ചാനൽ തുടരട്ടെ",
 "The same PIN can lock Settings too, so nobody changes them without it (Lock Settings too, once a PIN is set).": "അതേ PIN ക്രമീകരണവും ലോക്ക് ചെയ്യും, അതില്ലാതെ ആരും മാറ്റില്ല (ക്രമീകരണവും ലോക്ക് ചെയ്യുക, PIN സജ്ജമാക്കിയ ശേഷം).",
-"To lock Settings with a PIN: Parental control → Lock Settings too.": "PIN ഉപയോഗിച്ച് ക്രമീകരണം ലോക്ക് ചെയ്യാൻ: രക്ഷാകർതൃ നിയന്ത്രണം → ക്രമീകരണവും ലോക്ക് ചെയ്യുക."
+"To lock Settings with a PIN: Parental control → Lock Settings too.": "PIN ഉപയോഗിച്ച് ക്രമീകരണം ലോക്ക് ചെയ്യാൻ: രക്ഷാകർതൃ നിയന്ത്രണം → ക്രമീകരണവും ലോക്ക് ചെയ്യുക.",
+"Bigger channel logos": "വലിയ ചാനൽ ലോഗോകൾ",
+"Restore a backup": "ബാക്കപ്പ് പുനഃസ്ഥാപിക്കുക",
+"This device can't pick a file.": "ഈ ഉപകരണത്തിന് ഫയൽ തിരഞ്ഞെടുക്കാനാകില്ല.",
+"Extra large": "വളരെ വലുത്",
+"Rewind": "പിന്നോട്ട്",
+"Fast forward": "വേഗത്തിൽ മുന്നോട്ട്",
+"Exit Tiviate": "Tiviate-ൽ നിന്ന് പുറത്തുകടക്കുക"
 }

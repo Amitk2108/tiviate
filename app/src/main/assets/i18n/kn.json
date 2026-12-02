@@ -704,5 +704,12 @@
 "Ask every time": "ಪ್ರತಿ ಬಾರಿ ಕೇಳಿ",
 "Keep the channel playing in Settings": "ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲೂ ಚಾನೆಲ್ ಪ್ಲೇ ಆಗಲಿ",
 "The same PIN can lock Settings too, so nobody changes them without it (Lock Settings too, once a PIN is set).": "ಅದೇ PIN ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನೂ ಲಾಕ್ ಮಾಡಬಹುದು, ಅದಿಲ್ಲದೆ ಯಾರೂ ಬದಲಿಸಲಾಗದು (ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನೂ ಲಾಕ್ ಮಾಡಿ, PIN ಹೊಂದಿಸಿದ ನಂತರ).",
-"To lock Settings with a PIN: Parental control → Lock Settings too.": "PIN ನಿಂದ ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ಲಾಕ್ ಮಾಡಲು: ಪೋಷಕರ ನಿಯಂತ್ರಣ → ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನೂ ಲಾಕ್ ಮಾಡಿ."
+"To lock Settings with a PIN: Parental control → Lock Settings too.": "PIN ನಿಂದ ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ಲಾಕ್ ಮಾಡಲು: ಪೋಷಕರ ನಿಯಂತ್ರಣ → ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನೂ ಲಾಕ್ ಮಾಡಿ.",
+"Bigger channel logos": "ದೊಡ್ಡ ಚಾನೆಲ್ ಲೋಗೋಗಳು",
+"Restore a backup": "ಬ್ಯಾಕಪ್ ಮರುಸ್ಥಾಪಿಸಿ",
+"This device can't pick a file.": "ಈ ಸಾಧನವು ಫೈಲ್ ಆರಿಸಲಾಗುವುದಿಲ್ಲ.",
+"Extra large": "ತುಂಬಾ ದೊಡ್ಡದು",
+"Rewind": "ಹಿಂದಕ್ಕೆ",
+"Fast forward": "ವೇಗವಾಗಿ ಮುಂದಕ್ಕೆ",
+"Exit Tiviate": "Tiviate ನಿಂದ ನಿರ್ಗಮಿಸಿ"
 }

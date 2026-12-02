@@ -704,5 +704,12 @@
 "Ask every time": "Her seferinde sor",
 "Keep the channel playing in Settings": "Kanal Ayarlar'da da oynamaya devam etsin",
 "The same PIN can lock Settings too, so nobody changes them without it (Lock Settings too, once a PIN is set).": "Aynı PIN Ayarları da kilitleyebilir, böylece kimse onsuz değiştiremez (Ayarları da kilitle, PIN belirlendikten sonra).",
-"To lock Settings with a PIN: Parental control → Lock Settings too.": "Ayarları PIN ile kilitlemek için: Ebeveyn denetimi → Ayarları da kilitle."
+"To lock Settings with a PIN: Parental control → Lock Settings too.": "Ayarları PIN ile kilitlemek için: Ebeveyn denetimi → Ayarları da kilitle.",
+"Bigger channel logos": "Daha büyük kanal logoları",
+"Restore a backup": "Bir yedeği geri yükle",
+"This device can't pick a file.": "Bu cihaz dosya seçemiyor.",
+"Extra large": "Çok büyük",
+"Rewind": "Geri sar",
+"Fast forward": "İleri sar",
+"Exit Tiviate": "Tiviate'ten çık"
 }

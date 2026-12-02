@@ -59,7 +59,7 @@ enum class AccentColor(override val english: String, val argb: Long) : Labelled 
 
 enum class BackgroundTheme(override val english: String) : Labelled { DARK("Dark"), BLACK("Black"), BLUE_GREY("Blue grey") }
 
-enum class FontSize(override val english: String, val scale: Float) : Labelled { SMALL("Small", 0.9f), MEDIUM("Medium", 1.0f), LARGE("Large", 1.15f) }
+enum class FontSize(override val english: String, val scale: Float) : Labelled { SMALL("Small", 0.9f), MEDIUM("Medium", 1.0f), LARGE("Large", 1.15f), XLARGE("Extra large", 1.3f) }
 
 enum class ClockSize(override val english: String) : Labelled { SMALL("Small"), MEDIUM("Medium"), LARGE("Large") }
 
@@ -251,6 +251,8 @@ data class AppSettings(
     val programmeHistoryOn: Boolean = true,
     /** Live TV keeps playing while Settings is open (a small picture on TVs and tablets). */
     val playInSettings: Boolean = false,
+    /** Channel logos a fifth bigger, for reading from the sofa (GitHub discussion #20). */
+    val bigLogos: Boolean = false,
     val alwaysExternalPlayer: Boolean = false,
     val blackOnSwitch: Boolean = false,
     /** A channel that can't play is played from the same channel in another playlist (another provider account). */
@@ -408,6 +410,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
             p[PROGRAMME_HISTORY] = next.programmeHistory.joinToString("")
             p[PROGRAMME_HISTORY_ON] = next.programmeHistoryOn
             p[PLAY_IN_SETTINGS] = next.playInSettings
+            p[BIG_LOGOS] = next.bigLogos
             p[ALWAYS_EXTERNAL] = next.alwaysExternalPlayer
             p[BLACK_ON_SWITCH] = next.blackOnSwitch
             p[FAILOVER] = next.failoverToOtherPlaylists
@@ -524,6 +527,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         programmeHistory = p[PROGRAMME_HISTORY]?.split('')?.filter { it.isNotBlank() }.orEmpty(),
         programmeHistoryOn = p[PROGRAMME_HISTORY_ON] ?: true,
         playInSettings = p[PLAY_IN_SETTINGS] ?: false,
+        bigLogos = p[BIG_LOGOS] ?: false,
         alwaysExternalPlayer = p[ALWAYS_EXTERNAL] ?: false,
         blackOnSwitch = p[BLACK_ON_SWITCH] ?: false,
         failoverToOtherPlaylists = p[FAILOVER] ?: true,
@@ -641,6 +645,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         private val PROGRAMME_HISTORY = stringPreferencesKey("programme_history")
         private val PROGRAMME_HISTORY_ON = booleanPreferencesKey("programme_history_on")
         private val PLAY_IN_SETTINGS = booleanPreferencesKey("play_in_settings")
+        private val BIG_LOGOS = booleanPreferencesKey("big_logos")
         private val ALWAYS_EXTERNAL = booleanPreferencesKey("always_external_player")
         private val BLACK_ON_SWITCH = booleanPreferencesKey("black_on_switch")
         private val FAILOVER = booleanPreferencesKey("failover_to_other_playlists")
