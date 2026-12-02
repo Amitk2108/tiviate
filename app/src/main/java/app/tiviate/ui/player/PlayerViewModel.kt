@@ -40,6 +40,8 @@ sealed interface Overlay {
     data object None : Overlay
     data object Banner : Overlay
     data class Panel(val categoriesFocused: Boolean) : Overlay
+    /** The channel's own programmes (Left, right after the stream): what aired and can be watched again. */
+    data object Timeshift : Overlay
     /** Fullscreen options: info plus a row of picture/sound cards (Down, Menu or long OK). */
     data object Options : Overlay
     /** A choice list opened from an options card; closing it returns to the options. */
