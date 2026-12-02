@@ -21,7 +21,12 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -45,6 +50,9 @@ import app.tiviate.data.db.ProgrammeEntity
 import app.tiviate.ui.components.formatTime
 import app.tiviate.ui.t
 import app.tiviate.ui.theme.Tokens
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 /**
  * One channel's programmes, opened with Right in the player: what aired (↺ when the provider keeps an
@@ -62,11 +70,37 @@ fun TimeshiftPanel(
 ) {
     val focus = remember { FocusRequester() }
     val state = rememberLazyListState()
+    // The remote's own key repeat barely arrives here, so holding Up/Down is repeated here instead:
+    // the chosen row moves on its own while the key is held, faster the longer it is held.
+    val scope = rememberCoroutineScope()
+    var holding by remember { mutableStateOf<Job?>(null) }
+    val place = remember { mutableIntStateOf(selected) }
+    LaunchedEffect(selected) { place.intValue = selected }
+    fun move(delta: Int) {
+        val next = place.intValue + delta
+        if (next in programmes.indices) {
+            place.intValue = next
+            onMove(next)
+        }
+    }
+    fun startHold(delta: Int) {
+        move(delta)
+        holding?.cancel()
+        holding = scope.launch {
+            delay(450)
+            var every = 150L
+            while (true) {
+                move(delta)
+                delay(every)
+                every = (every * 3 / 4).coerceAtLeast(55)
+            }
+        }
+    }
     LaunchedEffect(channel?.stableKey) { if (channel != null) focusSoon(focus) }
     LaunchedEffect(selected) {
-        // Scroll only when the chosen programme is off screen: the list mustn't jump under the eye.
-        val visible = state.layoutInfo.visibleItemsInfo
-        if (selected in programmes.indices && visible.none { it.index == selected }) state.animateScrollToItem(selected)
+        // Keep the chosen row on screen at once: while a hold is stepping through the list, an
+        // animation that keeps being restarted would fall behind and leave the row off screen.
+        if (selected in programmes.indices) state.scrollToItem(selected)
     }
 
     Box(
@@ -76,12 +110,27 @@ fun TimeshiftPanel(
             .testTag("timeshift_panel")
             .focusRequester(focus)
             .onPreviewKeyEvent { e ->
-                if (e.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
                 when (e.key) {
-                    Key.DirectionUp -> { if (selected > 0) onMove(selected - 1); true }
-                    Key.DirectionDown -> { if (selected < programmes.lastIndex) onMove(selected + 1); true }
-                    Key.DirectionLeft -> { onClose(); true }
-                    Key.Enter, Key.DirectionCenter -> { programmes.getOrNull(selected)?.let(onPlay); true }
+                    Key.DirectionUp, Key.DirectionDown -> {
+                        val delta = if (e.key == Key.DirectionUp) -1 else 1
+                        when (e.type) {
+                            KeyEventType.KeyDown -> {
+                                // The repeats the system sends are ignored: the hold below does the stepping.
+                                if (e.nativeKeyEvent.repeatCount == 0) startHold(delta)
+                                true
+                            }
+                            KeyEventType.KeyUp -> { holding?.cancel(); holding = null; true }
+                            else -> true
+                        }
+                    }
+                    Key.DirectionLeft, Key.DirectionRight -> {
+                        if (e.type == KeyEventType.KeyDown && e.key == Key.DirectionLeft) onClose()
+                        true
+                    }
+                    Key.Enter, Key.DirectionCenter -> {
+                        if (e.type == KeyEventType.KeyDown) programmes.getOrNull(place.intValue)?.let(onPlay)
+                        true
+                    }
                     else -> false
                 }
             }

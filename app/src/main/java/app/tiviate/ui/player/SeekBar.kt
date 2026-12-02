@@ -24,7 +24,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -53,8 +55,11 @@ import app.tiviate.ui.components.FocusSurface
 import app.tiviate.ui.components.ProgressLine
 import app.tiviate.ui.t
 import app.tiviate.ui.theme.Tokens
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import java.util.Locale
+import android.os.SystemClock
 
 private const val STEP_MS = 10_000L
 
@@ -100,6 +105,34 @@ fun SeekBar(
         engine.seekTo((fraction.coerceIn(0f, 1f) * total).toLong())
         info = engine.seekInfo()
     }
+    // Holding Left/Right on the remote: the arrows repeat on their own and the step grows with how long
+    // the key is held, so a long hold sweeps the programme instead of inching 10 seconds at a time.
+    val scope = rememberCoroutineScope()
+    var holding by remember { mutableStateOf<Job?>(null) }
+    var heldSince by remember { mutableLongStateOf(0L) }
+    fun holdStep(): Long = when (SystemClock.elapsedRealtime() - heldSince) {
+        in Long.MIN_VALUE..1_500 -> STEP_MS
+        in 1_500..4_000 -> 30_000L
+        in 4_000..9_000 -> 60_000L
+        in 9_000..16_000 -> 3 * 60_000L
+        else -> 10 * 60_000L
+    }
+    fun startHold(direction: Int) {
+        jump(direction * STEP_MS)
+        heldSince = SystemClock.elapsedRealtime()
+        holding?.cancel()
+        holding = scope.launch {
+            while (true) {
+                delay(300)
+                jump(direction * holdStep())
+            }
+        }
+    }
+    fun stopHold() {
+        holding?.cancel()
+        holding = null
+    }
+
     val fraction = (dragged ?: (i.positionMs.toFloat() / total)).coerceIn(0f, 1f)
     val draggedMs = dragged?.let { (it * total).toLong() }
     val (left, right) = if (span != null) {
@@ -122,12 +155,22 @@ fun SeekBar(
                         !interactive -> Modifier
                         tv -> Modifier
                             .onKeyEvent { e ->
-                                if (e.type != KeyEventType.KeyDown) return@onKeyEvent false
+                                // KeyUp matters here: it is what ends a held arrow's stepping.
                                 when (e.key) {
-                                    Key.DirectionLeft -> { jump(-STEP_MS); true }
-                                    Key.DirectionRight -> { jump(STEP_MS); true }
+                                    Key.DirectionLeft -> when (e.type) {
+                                        KeyEventType.KeyDown -> if (e.nativeKeyEvent.repeatCount == 0) { startHold(-1); true } else true
+                                        KeyEventType.KeyUp -> { stopHold(); true }
+                                        else -> true
+                                    }
+                                    Key.DirectionRight -> when (e.type) {
+                                        KeyEventType.KeyDown -> if (e.nativeKeyEvent.repeatCount == 0) { startHold(1); true } else true
+                                        KeyEventType.KeyUp -> { stopHold(); true }
+                                        else -> true
+                                    }
                                     // Up/Down leave the line (they go back to changing channel).
-                                    Key.DirectionUp, Key.DirectionDown -> onExit?.let { it(); true } ?: false
+                                    Key.DirectionUp, Key.DirectionDown -> {
+                                        if (e.type == KeyEventType.KeyDown) { stopHold(); onExit?.let { it(); true } ?: false } else false
+                                    }
                                     else -> false
                                 }
                             }
@@ -191,8 +234,8 @@ internal fun clock(ms: Long): String {
     else String.format(Locale.ROOT, "%d:%02d", s / 60, s % 60)
 }
 
-/** An epoch time as the clock reads it (20:05), for an archived programme's ends. */
+/** An epoch time as the clock reads it to the second (20:05:30), for an archived programme's ends. */
 internal fun clockOfDay(epochMs: Long): String {
     val t = java.time.Instant.ofEpochMilli(epochMs).atZone(java.time.ZoneId.systemDefault())
-    return String.format(Locale.ROOT, "%02d:%02d", t.hour, t.minute)
+    return String.format(Locale.ROOT, "%02d:%02d:%02d", t.hour, t.minute, t.second)
 }

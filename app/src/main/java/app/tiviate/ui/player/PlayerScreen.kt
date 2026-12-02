@@ -457,15 +457,17 @@ fun PlayerScreen() {
                 val ch = current
                 val tsNow = app.tiviate.ui.components.rememberNow()
                 val tsProgrammes = app.tiviate.ui.guide.rememberChannelProgrammes(ch, 1, tsNow)
-                var tsIndex by remember(ch?.stableKey) { mutableIntStateOf(-1) }
+                // Int.MIN_VALUE until the guide data is in: nothing is chosen then, so a fast OK can't
+                // start the list's first (oldest) programme by accident.
+                var tsIndex by remember(ch?.stableKey) { mutableIntStateOf(Int.MIN_VALUE) }
                 LaunchedEffect(tsProgrammes, ch?.stableKey) {
-                    if (tsIndex !in tsProgrammes.indices) tsIndex = app.tiviate.ui.guide.onAirIndex(tsProgrammes, tsNow)
+                    if (tsIndex == Int.MIN_VALUE || tsIndex !in tsProgrammes.indices) tsIndex = app.tiviate.ui.guide.onAirIndex(tsProgrammes, tsNow)
                 }
                 TimeshiftPanel(
                     channel = ch,
                     programmes = tsProgrammes,
                     now = tsNow,
-                    selected = tsIndex.coerceAtLeast(0),
+                    selected = if (tsIndex == Int.MIN_VALUE) -1 else tsIndex,
                     onMove = { tsIndex = it },
                     onPlay = { p ->
                         ch?.let { c ->

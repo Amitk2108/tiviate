@@ -254,6 +254,12 @@ class ChannelRepository(
         }.filter { q.isEmpty() || it.name.lowercase().contains(q) || it.xmltvId.lowercase().contains(q) }.take(200)
     }
 
+    /** The programme airing at [atMs] on [channel], when the guide has one (null without a guide or data). */
+    suspend fun programmeAt(channel: ChannelEntity, atMs: Long): ProgrammeEntity? {
+        val ref = channel.epgRef ?: return null
+        return db.epg().programmesFor(listOf(ref), atMs, atMs + 1).firstOrNull { it.startMs <= atMs && it.stopMs > atMs }
+    }
+
     companion object {
         /** "Star  Sp!" → "star* sp*": every typed word as a prefix match. */
         fun ftsQuery(text: String): String? =

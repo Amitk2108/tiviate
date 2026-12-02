@@ -341,13 +341,19 @@ class PlayerController(
     private fun continueArchive(channel: ChannelEntity, playing: CatchupPlay) {
         if (_catchup.value != playing) return
         catchupWatch?.cancel()
-        val now = System.currentTimeMillis()
-        val length = (playing.stopMs - playing.startMs).coerceAtLeast(5 * 60_000L)
-        val from = playing.stopMs
-        // The rest of the archive, up to "now": past that there is nothing left to play but live TV.
-        val to = (from + length).coerceAtMost(now)
-        if (to - from < 60_000L || !playCatchup(channel, catchupPlaylist, null, from, to)) {
-            tune(channel, catchupUserAgent)
+        // The guide says what airs where the last stretch stopped: the next one ends with that programme
+        // and carries its name, instead of running on as an unnamed window.
+        scope.launch {
+            val next = runCatching { channels.programmeAt(channel, playing.stopMs) }.getOrNull()
+            val now = System.currentTimeMillis()
+            val length = (playing.stopMs - playing.startMs).coerceAtLeast(5 * 60_000L)
+            val from = playing.stopMs
+            // The rest of the archive, up to "now": past that there is nothing left to play but live TV.
+            val to = (next?.stopMs?.takeIf { it > from + 60_000L } ?: (from + length)).coerceAtMost(now)
+            if (_catchup.value != playing) return@launch
+            if (to - from < 60_000L || !playCatchup(channel, catchupPlaylist, next?.title, from, to)) {
+                tune(channel, catchupUserAgent)
+            }
         }
     }
 

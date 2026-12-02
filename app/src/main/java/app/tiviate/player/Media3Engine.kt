@@ -346,7 +346,7 @@ class Media3Engine(
     }
 
     /** A film keeps its place when reconnecting or resuming after a long pause. */
-    private fun isFilm(): Boolean = request?.film == true
+    private fun isFilm(): Boolean = request?.film == true || archiveSpan != null
 
     private fun startCurrent(keepPlace: Boolean = false) {
         val r = request ?: return
@@ -354,6 +354,7 @@ class Media3Engine(
         // A film reconnecting mid-way carries on where it was (at its end it starts again, as before).
         val place = if (keepPlace && isFilm() && player.playbackState != Player.STATE_ENDED) player.currentPosition
             else r.startAtMs.takeIf { it > 0 && !r.played }
+        // (A reconnecting archive stays where it was too: starting over would replay what was seen.)
         startCount++
         main.removeCallbacks(retryRunnable)
         reconnector.onStarted()
@@ -486,11 +487,13 @@ class Media3Engine(
 
     override fun seekInfo(): SeekInfo? {
         val p = player
-        if (request == null || !p.isCurrentMediaItemSeekable) return null
+        // An archive knows its own span before the player has parsed anything: the bar is there from the
+        // first moment of the stretch, so it does not blink away between one stretch and the next.
         archiveSpan?.let { span ->
             val total = (span.second - span.first).coerceAtLeast(1L)
             return SeekInfo(p.currentPosition.coerceIn(0, total), total, live = false)
         }
+        if (request == null || !p.isCurrentMediaItemSeekable) return null
         val duration = p.duration
         if (duration == C.TIME_UNSET || duration <= 0) return null
         val live = p.isCurrentMediaItemLive
