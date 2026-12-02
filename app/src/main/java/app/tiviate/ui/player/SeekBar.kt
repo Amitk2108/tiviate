@@ -28,6 +28,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.key.Key
@@ -60,9 +62,20 @@ private const val STEP_MS = 10_000L
  * Seek bar for streams that can be moved through (films, live channels with a rewind window). Shows
  * nothing for ordinary live channels. Touch: tap or drag the line, or the 10-second buttons. TV: with the
  * line focused, Left/Right move 10 seconds. [interactive] false only shows where playback is.
+ * [span]: the archived programme (start, stop in epoch ms) being watched: the bar then reads as clock
+ * times, so it covers the whole programme the guide announced, not just the part the server served.
  */
 @Composable
-fun SeekBar(engine: PlaybackEngine, modifier: Modifier = Modifier, interactive: Boolean = true, onUse: () -> Unit = {}) {
+fun SeekBar(
+    engine: PlaybackEngine,
+    modifier: Modifier = Modifier,
+    interactive: Boolean = true,
+    onUse: () -> Unit = {},
+    span: Pair<Long, Long>? = null,
+    /** TV: focus the line from the caller (OK on the info bar) and give it back with Up/Down. */
+    focusRequester: FocusRequester? = null,
+    onExit: (() -> Unit)? = null,
+) {
     var info by remember { mutableStateOf(engine.seekInfo()) }
     var dragged by remember { mutableStateOf<Float?>(null) }
     LaunchedEffect(engine) {
@@ -71,6 +84,9 @@ fun SeekBar(engine: PlaybackEngine, modifier: Modifier = Modifier, interactive: 
     val i = info ?: return
     val haptics = LocalHapticFeedback.current
     val tv = LocalFormFactor.current == FormFactor.TV
+    // An archived programme: the bar measures the programme the guide announced, not the (sometimes
+    // shorter, sometimes still growing) window the server chose to serve for it.
+    val total = span?.let { (it.second - it.first).coerceAtLeast(1L) } ?: i.durationMs
     fun jump(deltaMs: Long) {
         haptics.performHapticFeedback(HapticFeedbackType.VirtualKey)
         onUse()
@@ -79,11 +95,17 @@ fun SeekBar(engine: PlaybackEngine, modifier: Modifier = Modifier, interactive: 
     }
     fun seekTo(fraction: Float) {
         onUse()
-        engine.seekTo((fraction.coerceIn(0f, 1f) * i.durationMs).toLong())
+        engine.seekTo((fraction.coerceIn(0f, 1f) * total).toLong())
         info = engine.seekInfo()
     }
-    val fraction = dragged ?: (i.positionMs.toFloat() / i.durationMs)
-    val (left, right) = seekLabels(i, dragged?.let { (it * i.durationMs).toLong() })
+    val fraction = (dragged ?: (i.positionMs.toFloat() / total)).coerceIn(0f, 1f)
+    val draggedMs = dragged?.let { (it * total).toLong() }
+    val (left, right) = if (span != null) {
+        // An archived programme: wall-clock times at both ends, so 20:00–21:00 is what the bar says.
+        clockOfDay(span.first + (draggedMs ?: i.positionMs)) to clockOfDay(span.second)
+    } else {
+        seekLabels(i, draggedMs)
+    }
     val label = TextStyle(color = Tokens.Text, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.Medium)
 
     Row(modifier.fillMaxWidth().testTag("seek_bar"), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -102,9 +124,12 @@ fun SeekBar(engine: PlaybackEngine, modifier: Modifier = Modifier, interactive: 
                                 when (e.key) {
                                     Key.DirectionLeft -> { jump(-STEP_MS); true }
                                     Key.DirectionRight -> { jump(STEP_MS); true }
+                                    // Up/Down leave the line (they go back to changing channel).
+                                    Key.DirectionUp, Key.DirectionDown -> onExit?.let { it(); true } ?: false
                                     else -> false
                                 }
                             }
+                            .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
                             .focusable(interactionSource = interaction)
                         else -> Modifier
                             .pointerInput(i.durationMs) { detectTapGestures { seekTo(it.x / size.width) } }
@@ -162,4 +187,10 @@ internal fun clock(ms: Long): String {
     val h = s / 3600
     return if (h > 0) String.format(Locale.ROOT, "%d:%02d:%02d", h, s % 3600 / 60, s % 60)
     else String.format(Locale.ROOT, "%d:%02d", s / 60, s % 60)
+}
+
+/** An epoch time as the clock reads it (20:05), for an archived programme's ends. */
+internal fun clockOfDay(epochMs: Long): String {
+    val t = java.time.Instant.ofEpochMilli(epochMs).atZone(java.time.ZoneId.systemDefault())
+    return String.format(Locale.ROOT, "%02d:%02d", t.hour, t.minute)
 }

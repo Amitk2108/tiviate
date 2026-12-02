@@ -315,6 +315,11 @@ class PlayerViewModel(private val graph: AppGraph) : ViewModel() {
         }
     }
 
+    /** Keeps the info bar up while the viewer moves the seek bar in it (it must not close mid-seek). */
+    fun holdBanner() {
+        bannerJob?.cancel()
+    }
+
     fun open(overlay: Overlay) {
         bannerJob?.cancel()
         canPeek = false

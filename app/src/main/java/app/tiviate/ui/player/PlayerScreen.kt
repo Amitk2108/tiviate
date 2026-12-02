@@ -89,6 +89,13 @@ fun PlayerScreen() {
     val groups by vm.groups.collectAsStateWithLifecycle()
     val favorites by vm.favoriteKeys.collectAsStateWithLifecycle()
     val catchup by graph.player.catchup.collectAsStateWithLifecycle()
+    // An archived programme: its announced span labels (and widens) the seek bar.
+    val catchupSpan = catchup?.let { it.startMs to it.stopMs }
+    // OK on the info bar while an archive plays hands the arrows to the seek bar (Bar to the channel row).
+    var barSeek by remember { mutableStateOf(false) }
+    val barSeekFocus = remember { FocusRequester() }
+    LaunchedEffect(barSeek) { if (barSeek) vm.holdBanner() }
+    LaunchedEffect(overlay) { if (overlay != Overlay.Banner) barSeek = false }
     val customGroups by vm.customGroups.collectAsStateWithLifecycle()
     app.tiviate.ui.guide.FollowCustomGroup(category, customGroups) { vm.selectCategory(it) }
     var sheet by remember { mutableStateOf<SheetTarget?>(null) }
@@ -156,6 +163,10 @@ fun PlayerScreen() {
     }
     LaunchedEffect(inFullscreen, playback.error) {
         if (inFullscreen && playback.error == null) focusSoon(rootFocus)
+    }
+    // OK on the info bar (archive playing) hands the arrows to the seek bar; Up/Down give them back.
+    LaunchedEffect(barSeek) {
+        if (barSeek) focusSoon(barSeekFocus) else if (overlay == Overlay.Banner) focusSoon(rootFocus)
     }
 
     fun openPanel(categories: Boolean) {
@@ -260,7 +271,13 @@ fun PlayerScreen() {
             AndroidKeyEvent.KEYCODE_DPAD_CENTER, AndroidKeyEvent.KEYCODE_ENTER, AndroidKeyEvent.KEYCODE_NUMPAD_ENTER -> {
                 when (okPress.onKey(native)) {
                     // "OK opens the channel list" (Settings): the list on the playing channel, as TiviMate has it.
-                    KeyAction.Short -> if (!vm.commitPeek()) { if (settings.okOpensChannelList) openPanel(categories = false) else vm.open(Overlay.Options) }
+                    KeyAction.Short -> when {
+                        vm.commitPeek() -> Unit
+                        // Watching the archive with the info bar up: OK picks the seek bar, then Left/Right move 10 s.
+                        overlay == Overlay.Banner && catchup != null -> barSeek = true
+                        settings.okOpensChannelList -> openPanel(categories = false)
+                        else -> vm.open(Overlay.Options)
+                    }
                     KeyAction.Long -> vm.open(Overlay.Options)
                     KeyAction.None -> Unit
                 }
@@ -410,6 +427,24 @@ fun PlayerScreen() {
             )
         }
 
+        // Watching the archive, not the live channel: say so, top right (under the clock when it sits there).
+        if (catchup != null && inFullscreen) {
+            val underClock = settings.clockCorner == app.tiviate.data.ClockCorner.TOP_RIGHT
+            androidx.tv.material3.Text(
+                catchupSpan?.let { tf("%s · %s–%s", t("Timeshift"), clockOfDay(it.first), clockOfDay(it.second)) } ?: t("Timeshift"),
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(top = if (underClock) 80.dp else 28.dp, end = 28.dp)
+                    .background(Tokens.Scrim, Tokens.SmallShape)
+                    .padding(horizontal = 12.dp, vertical = 6.dp)
+                    .testTag("timeshift_badge"),
+                style = androidx.compose.ui.text.TextStyle(
+                    color = Tokens.Cyan, fontSize = Tokens.CaptionSize,
+                    fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
+                ),
+            )
+        }
+
         val bannerChannel = pending ?: current
         when (val o = overlay) {
             Overlay.None -> Unit
@@ -445,11 +480,27 @@ fun PlayerScreen() {
             }
             Overlay.Banner -> bannerChannel?.let {
                 Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Bottom, horizontalAlignment = Alignment.CenterHorizontally) {
-                    SeekBar(engine, Modifier.padding(horizontal = Tokens.SafeMargin), interactive = false)
+                    SeekBar(
+                        engine,
+                        Modifier.padding(horizontal = Tokens.SafeMargin),
+                        interactive = catchup != null,
+                        span = catchupSpan,
+                        focusRequester = barSeekFocus,
+                        onExit = { barSeek = false; vm.showBanner() },
+                    )
+                    // The archive plays with the info bar up: say how the bar is reached from the remote.
+                    if (catchup != null) {
+                        androidx.tv.material3.Text(
+                            if (barSeek) t("Left/Right move 10 seconds · Up/Down go back to the channel row") else t("OK moves to the seek bar"),
+                            style = androidx.compose.ui.text.TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize),
+                            modifier = Modifier.padding(start = 12.dp, end = 12.dp, bottom = 8.dp).testTag("seek_hint"),
+                        )
+                    }
                     ZapBanner(
                         it, it.epgRef?.let(vm.nowNext::get), playback, settings.showChannelNumbers, requestInfo = { ref -> vm.loadNowNext(listOf(ref)) },
                         source = playingFrom?.takeIf { pending == null }?.let { from -> tf("Playing from %s", from.playlist.name) }
                             ?: if (settings.showPlaylistAndGroup) listOfNotNull(playlist?.name, it.groupName).joinToString("  ·  ") else null,
+                        catchup = catchup,
                     )
                 }
             }
@@ -536,9 +587,10 @@ fun PlayerScreen() {
                     savedScroll = vm.optionsScroll,
                     onLeave = { vm.optionsScroll = it },
                     onUse = { vm.lastOptionTag = it },
-                    top = { SeekBar(engine, onUse = { lastInputAt = SystemClock.uptimeMillis() }) },
+                    top = { SeekBar(engine, onUse = { lastInputAt = SystemClock.uptimeMillis() }, span = catchupSpan) },
                     options = optionItems(subtitle).filter { it.tag !in settings.hiddenOptionCards }
                         .sortedBy { optionOrder(settings.optionCards, it.tag) },
+                    catchup = catchup,
                 )
             }
             is Overlay.Picker -> {

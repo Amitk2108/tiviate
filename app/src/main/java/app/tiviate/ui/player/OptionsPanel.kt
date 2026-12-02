@@ -90,6 +90,8 @@ fun OptionsPanel(
     onLeave: (scroll: Pair<Int, Int>) -> Unit = {},
     /** A card was used (before its own action). */
     onUse: (tag: String) -> Unit = {},
+    /** The archived programme playing: the details then describe it, not the channel's "on now". */
+    catchup: app.tiviate.player.PlayerController.CatchupPlay? = null,
 ) {
     val now = rememberNow()
     val focus = remember { FocusRequester() }
@@ -108,7 +110,7 @@ fun OptionsPanel(
         contentAlignment = Alignment.BottomStart,
     ) {
         Column(Modifier.fillMaxWidth().padding(start = Tokens.SafeMargin, end = Tokens.SafeMargin, bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
-            channel?.let { ChannelInfo(it, info, playback, showNumber, now) }
+            channel?.let { ChannelInfo(it, info, playback, showNumber, now, catchup = catchup) }
             top()
             // Tiles are sized so a whole number fits the width: no tile is cut at the screen edge.
             BoxWithConstraints(Modifier.fillMaxWidth()) {
