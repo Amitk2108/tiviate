@@ -73,16 +73,21 @@ class PlaylistSyncer(
     private fun syncM3u(input: InputStream, writer: ChannelWriter): PlaylistSyncResult {
         val keys = StableKeyAssigner()
         var epgUrl: String? = null
+        // Lists without tvg-chno get counted numbers; a channel listed several times (multi-source) keeps
+        // one number — its repeats are its extra links, not extra channels.
+        var autoNumber = 0
+        val numbers = HashMap<String, Int>()
         val stats = M3uParser.parse(
             input.source().buffer(),
             onHeader = { header -> if (epgUrl == null) epgUrl = header.epgUrls.joinToString(",").ifEmpty { null } },
         ) { e ->
             val position = writer.count + 1
+            val key = keys.keyFor(null, e.tvgId, e.name, e.groupTitle)
             writer.add(
                 ChannelEntity(
                     playlistId = writer.playlistId,
-                    stableKey = keys.keyFor(null, e.tvgId, e.name, e.groupTitle),
-                    number = e.tvgChno ?: position,
+                    stableKey = key,
+                    number = e.tvgChno ?: numbers.getOrPut(key.replace(Regex("""#\d+$"""), "")) { ++autoNumber },
                     name = e.name,
                     groupName = e.groupTitle,
                     logoUrl = e.tvgLogo,
