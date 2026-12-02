@@ -18,6 +18,7 @@ All notable changes to Tiviate. Versions follow `versionName` in `app/build.grad
 - **Extra large** text and **Bigger channel logos** (Settings → Appearance), for reading from the sofa (discussion #20).
 - Sports: Eredivisie, Belgian Pro League, Süper Lig and Saudi Pro League.
 - Settings reopen on the section you used last (thanks to PR #22).
+- **Close the PIN screen after** 30 s, 1 or 2 min without a key (Parental control): it goes back where it came from.
 
 ## 0.7.0 — 2026-11-30
 

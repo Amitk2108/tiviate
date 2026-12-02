@@ -711,5 +711,7 @@
 "Extra large": "Nagyon nagy",
 "Rewind": "Visszatekerés",
 "Fast forward": "Előretekerés",
-"Exit Tiviate": "Kilépés a Tiviate-ből"
+"Exit Tiviate": "Kilépés a Tiviate-ből",
+"Close the PIN screen after": "PIN-képernyő bezárása ennyi idő után",
+"%d s": "%d mp"
 }

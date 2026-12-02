@@ -53,7 +53,13 @@ fun PinDialog(title: String, onPin: (String) -> Boolean, onCancel: () -> Unit) {
     BackHandler(onBack = onCancel)
     LaunchedEffect(Unit) { focusSoon(first) }
     // "Pause the PIN after 5 wrong tries" (Settings): the pad waits, and says for how long.
-    val lockout = app.tiviate.ui.LocalGraph.current.settings.screenSettings.collectAsState(app.tiviate.data.AppSettings()).value.pinLockout
+    val prefs = app.tiviate.ui.LocalGraph.current.settings.screenSettings.collectAsState(app.tiviate.data.AppSettings()).value
+    val lockout = prefs.pinLockout
+    // "Close the PIN screen after" (Reddit): no key for that long, and the PIN screen goes back where it came from.
+    val cancel by androidx.compose.runtime.rememberUpdatedState(onCancel)
+    LaunchedEffect(digits, prefs.pinTimeoutSec) {
+        if (prefs.pinTimeoutSec > 0) { kotlinx.coroutines.delay(prefs.pinTimeoutSec * 1_000L); cancel() }
+    }
     val wait by produceState(Parental.guard.waitMs()) { while (true) { value = Parental.guard.waitMs(); kotlinx.coroutines.delay(500) } }
     fun add(d: Char) {
         if (lockout && Parental.guard.waitMs() > 0) return

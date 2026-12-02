@@ -253,6 +253,8 @@ data class AppSettings(
     val playInSettings: Boolean = false,
     /** Channel logos a fifth bigger, for reading from the sofa (GitHub discussion #20). */
     val bigLogos: Boolean = false,
+    /** The PIN screen closes by itself after this many seconds without a key (0 = never; at least 30 when on). */
+    val pinTimeoutSec: Int = 0,
     val alwaysExternalPlayer: Boolean = false,
     val blackOnSwitch: Boolean = false,
     /** A channel that can't play is played from the same channel in another playlist (another provider account). */
@@ -411,6 +413,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
             p[PROGRAMME_HISTORY_ON] = next.programmeHistoryOn
             p[PLAY_IN_SETTINGS] = next.playInSettings
             p[BIG_LOGOS] = next.bigLogos
+            p[PIN_TIMEOUT] = next.pinTimeoutSec
             p[ALWAYS_EXTERNAL] = next.alwaysExternalPlayer
             p[BLACK_ON_SWITCH] = next.blackOnSwitch
             p[FAILOVER] = next.failoverToOtherPlaylists
@@ -528,6 +531,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         programmeHistoryOn = p[PROGRAMME_HISTORY_ON] ?: true,
         playInSettings = p[PLAY_IN_SETTINGS] ?: false,
         bigLogos = p[BIG_LOGOS] ?: false,
+        pinTimeoutSec = p[PIN_TIMEOUT]?.let { if (it in 1 until 30) 30 else it } ?: 0,
         alwaysExternalPlayer = p[ALWAYS_EXTERNAL] ?: false,
         blackOnSwitch = p[BLACK_ON_SWITCH] ?: false,
         failoverToOtherPlaylists = p[FAILOVER] ?: true,
@@ -646,6 +650,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         private val PROGRAMME_HISTORY_ON = booleanPreferencesKey("programme_history_on")
         private val PLAY_IN_SETTINGS = booleanPreferencesKey("play_in_settings")
         private val BIG_LOGOS = booleanPreferencesKey("big_logos")
+        private val PIN_TIMEOUT = intPreferencesKey("pin_timeout_sec")
         private val ALWAYS_EXTERNAL = booleanPreferencesKey("always_external_player")
         private val BLACK_ON_SWITCH = booleanPreferencesKey("black_on_switch")
         private val FAILOVER = booleanPreferencesKey("failover_to_other_playlists")

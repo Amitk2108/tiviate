@@ -711,5 +711,7 @@
 "Extra large": "Çok büyük",
 "Rewind": "Geri sar",
 "Fast forward": "İleri sar",
-"Exit Tiviate": "Tiviate'ten çık"
+"Exit Tiviate": "Tiviate'ten çık",
+"Close the PIN screen after": "PIN ekranını şu süreden sonra kapat",
+"%d s": "%d sn"
 }

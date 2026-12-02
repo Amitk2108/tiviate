@@ -131,6 +131,20 @@ class FeatureSprintTest {
         assertTrue(rule.onAllNodesWithTagExists("pin_dialog"))
     }
 
+    /** Reddit: the PIN screen closes by itself after the chosen time without a key, back where it came from. */
+    @Test
+    fun theLockedSettingsPinScreenClosesByItself() {
+        val id = addM3u()
+        launch(id) { it.copy(pinHash = Parental.hash("1234"), lockSettings = true, pinTimeoutSec = 30) }
+        openSettings()
+        rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("pin_dialog") }
+        rule.mainClock.advanceTimeBy(20_000) // screen code runs on the test's clock: move it on instead of waiting
+        assertTrue("still open before the 30 s", rule.onAllNodesWithTagExists("pin_dialog"))
+        rule.mainClock.advanceTimeBy(11_000)
+        rule.waitUntil(5_000) { !rule.onAllNodesWithTagExists("pin_dialog") && !rule.onAllNodesWithTagExists("settings_screen") }
+        assertFalse("nothing unlocked", graph.player.unlocked.value)
+    }
+
     /** "Stay unlocked: Ask every time" (Reddit): Settings asks for the PIN again after going back to the channel. */
     @Test
     fun askEveryTimeLocksSettingsAgainAfterLeavingThem() {

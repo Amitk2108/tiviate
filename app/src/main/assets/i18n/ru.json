@@ -711,5 +711,7 @@
 "Extra large": "Очень крупный",
 "Rewind": "Перемотка назад",
 "Fast forward": "Перемотка вперёд",
-"Exit Tiviate": "Выйти из Tiviate"
+"Exit Tiviate": "Выйти из Tiviate",
+"Close the PIN screen after": "Закрывать экран PIN через",
+"%d s": "%d с"
 }
