@@ -153,16 +153,21 @@ fun SettingsScreen() {
     }
 }
 
+/** The section the viewer had open last: Settings reopens where they left it, focus included. */
+private object SettingsMemory {
+    var section: Section = Section.GENERAL
+}
+
 @Composable
 private fun TwoPaneSettings(video: (@Composable (Modifier) -> Unit)? = null) {
-    var section by remember { mutableStateOf(Section.GENERAL) }
+    var section by remember { mutableStateOf(SettingsMemory.section) }
     val first = remember { FocusRequester() }
     LaunchedEffect(Unit) { focusSoon(first) }
 
     Row(Modifier.fillMaxSize().padding(horizontal = Tokens.SafeMargin, vertical = 20.dp).testTag("settings_screen"), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
         Column(Modifier.width(210.dp).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(t("Settings"), style = TextStyle(color = Tokens.Text, fontSize = Tokens.TitleSize, fontWeight = FontWeight.Bold), modifier = Modifier.padding(start = 12.dp, bottom = 14.dp))
-            SectionList(section, first, Modifier.weight(1f), spacing = 4.dp) { section = it }
+            SectionList(section, first, Modifier.weight(1f), spacing = 4.dp) { section = it; SettingsMemory.section = it }
             video?.invoke(Modifier.fillMaxWidth().aspectRatio(16f / 9f))
         }
         Box(Modifier.weight(1f).fillMaxHeight()) { SectionContent(section) }
@@ -199,7 +204,8 @@ private fun SectionList(selectedSection: Section?, first: FocusRequester, modifi
                 val selected = s == selectedSection
                 FocusSurface(
                     onClick = { onPick(s) },
-                    modifier = (if (i == 0) Modifier.focusRequester(first) else Modifier).fillMaxWidth().testTag(s.tag),
+                    // Focus lands on the section in use, so re-entering Settings keeps the viewer's place.
+                    modifier = (if (s == selectedSection || (selectedSection == null && i == 0)) Modifier.focusRequester(first) else Modifier).fillMaxWidth().testTag(s.tag),
                     container = if (selected) Tokens.Selected else Color.Transparent,
                     shape = Tokens.SmallShape,
                     scale = 1.02f,
