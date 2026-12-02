@@ -131,6 +131,19 @@ class FeatureSprintTest {
         assertTrue(rule.onAllNodesWithTagExists("pin_dialog"))
     }
 
+    /** GitHub #16: the player options' Archive card opens the playing channel's programmes on what aired last. */
+    @Test
+    fun theArchiveCardOpensThisChannelsPastProgrammes() {
+        val id = addM3u()
+        launch(id)
+        rule.waitUntil(5_000) { graph.player.current.value?.name == "Aurora News" } // the fixture's channel with an archive
+        Remote.down()
+        rule.waitUntil(3_000) { rule.onAllNodesWithTagExists("options_panel") }
+        rule.onNodeWithTag("option_archive").activate()
+        rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("guide_channel_programmes") && rule.onAllNodesWithTagExists("guide_programme_selected") }
+        rule.onNodeWithTag("guide_programme_selected").assert(androidx.compose.ui.test.hasText("Aurora News Show 2", substring = true))
+    }
+
     /** Reddit: the PIN screen closes by itself after the chosen time without a key, back where it came from. */
     @Test
     fun theLockedSettingsPinScreenClosesByItself() {

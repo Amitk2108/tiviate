@@ -41,7 +41,7 @@ object RemoteButtons {
     /** The actions: a few of the player's own, then its option cards (by tag), which run exactly as the card does. */
     val ACTIONS: List<Pair<String, String>> = listOf(NOTHING to "Nothing", OPTIONS to "Player options", INFO to "Info bar", GROUPS to "Groups", EXIT to "Exit Tiviate") +
         listOf(
-            "option_channels", "option_guide", "option_previous", "option_playpause", "option_audio", "option_subtitles", "option_audio_sync",
+            "option_channels", "option_guide", "option_archive", "option_previous", "option_playpause", "option_audio", "option_subtitles", "option_audio_sync",
             "option_display", "option_zoom", "option_quality", "option_stats", "option_sleep", "option_multiview", "option_record",
             "option_favorite", "option_pip", "option_external", "option_channel", "option_search", "option_settings",
         ).map { it to (OPTION_CARD_TITLES[it] ?: it) }

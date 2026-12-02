@@ -120,6 +120,7 @@ fun GuideScreen() {
     var listView by remember { mutableStateOf(false) }
     var listChannel by remember { mutableStateOf<app.tiviate.data.db.ChannelEntity?>(null) }
     var listIndex by remember { mutableIntStateOf(-1) }
+    var archiveStart by remember { mutableStateOf(false) }
     val programmeList = rememberLazyListState()
     var sheet by remember { mutableStateOf<SheetTarget?>(null) }
     val customGroups by vm.customGroups.collectAsStateWithLifecycle()
@@ -247,13 +248,25 @@ fun GuideScreen() {
 
     val listProgrammes = rememberChannelProgrammes(if (listView) listChannel else null, settings.epgPastDays, now)
     // The list starts on what is on now and keeps the selected programme in view.
-    LaunchedEffect(listProgrammes) { if (listView && listIndex < 0 && listProgrammes.isNotEmpty()) listIndex = onAirIndex(listProgrammes, System.currentTimeMillis()) }
+    LaunchedEffect(listProgrammes) {
+        if (listView && listIndex < 0 && listProgrammes.isNotEmpty()) {
+            val onAir = onAirIndex(listProgrammes, System.currentTimeMillis())
+            listIndex = if (archiveStart) (onAir - 1).coerceAtLeast(0) else onAir // the archive opens on what aired last
+        }
+    }
     LaunchedEffect(listIndex, listView) { if (listView && listIndex >= 0) programmeList.animateScrollToItem((listIndex - 2).coerceAtLeast(0)) }
 
     fun openList(channel: app.tiviate.data.db.ChannelEntity? = channelAt(state.row)) {
         listChannel = channel
         listIndex = -1
         listView = true
+    }
+
+    // Player options → Archive: straight to the playing channel's programmes.
+    LaunchedEffect(Unit) {
+        val key = GuideLaunch.archiveOf ?: return@LaunchedEffect
+        GuideLaunch.archiveOf = null
+        graph.player.current.value?.takeIf { it.stableKey == key }?.let { tabsFocused = false; archiveStart = true; openList(it) }
     }
 
     fun listSheet() {
@@ -609,4 +622,9 @@ private fun ProgrammeDetailsDialog(block: FocusBlock, onClose: () -> Unit) {
             }
         }
     }
+}
+
+/** A one-shot request from the player: open the guide on this channel's archive ("This channel", what aired last). */
+object GuideLaunch {
+    var archiveOf: String? = null
 }
