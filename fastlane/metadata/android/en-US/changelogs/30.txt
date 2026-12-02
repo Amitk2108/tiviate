@@ -1,0 +1,1 @@
+Fixed: guide channels written 'HBO 2' vs 'HBO2' now match; catch-up links with ${(b)yyyyMMddHHmmss} templates work. New: Rewind, Fast forward and Exit for remote buttons, Restore a backup on the first screen, extra large text and bigger logos, four more football leagues.

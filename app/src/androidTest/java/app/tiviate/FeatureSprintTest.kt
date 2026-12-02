@@ -166,6 +166,24 @@ class FeatureSprintTest {
         rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("guide_screen") }
     }
 
+    /** Reddit (Polish viewer): a button that closes Tiviate. */
+    @Test
+    fun aRemoteButtonCanCloseTiviate() {
+        val id = addM3u()
+        launch(id) { it.copy(buttonActions = mapOf(KeyEvent.KEYCODE_PROG_BLUE to "exit")) }
+        Remote.press(KeyEvent.KEYCODE_PROG_BLUE)
+        rule.waitUntil(5_000) { scenario!!.state == androidx.lifecycle.Lifecycle.State.DESTROYED }
+        scenario = null
+    }
+
+    /** GitHub discussion #15: the first screen offers to restore a backup. */
+    @Test
+    fun theFirstScreenOffersToRestoreABackup() {
+        scenario = ActivityScenario.launch(MainActivity::class.java)
+        rule.waitUntil(10_000) { rule.onAllNodesWithTagExists("welcome_screen") }
+        assertTrue(rule.onAllNodesWithTagExists("welcome_restore"))
+    }
+
     @Test
     fun guideToolsListUnmatchedChannelsAndClearTheGuide() {
         val id = addM3u()

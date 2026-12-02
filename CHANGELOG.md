@@ -2,6 +2,23 @@
 
 All notable changes to Tiviate. Versions follow `versionName` in `app/build.gradle.kts`.
 
+## 0.7.1 — 2026-12-02
+
+### Fixed
+- **TV guide**: a channel named with a space before its number ("HBO 2", "Sport 1") now finds the guide's channel
+  written without one ("HBO2", "Sport1"), and the other way round (GitHub #9, #19).
+- **Catch-up links with TiviMate's `${(b)yyyyMMddHHmmss}` / `${(e)…}` templates** are filled in, in the device's own
+  time, as those archives expect; `{local:…}`, `{localend:…}` and `{localnow:…}` do the same. The UTC forms are
+  unchanged (GitHub #21).
+- On slow TV boxes a menu that slides in (the channel menu) takes the focus reliably (thanks to PR #22).
+
+### Added
+- **Remote buttons**: Rewind and Fast forward can get their own action, and any button can **Exit Tiviate**.
+- **Restore a backup** on the first screen, after a reinstall or on a new TV (GitHub discussion #15).
+- **Extra large** text and **Bigger channel logos** (Settings → Appearance), for reading from the sofa (discussion #20).
+- Sports: Eredivisie, Belgian Pro League, Süper Lig and Saudi Pro League.
+- Settings reopen on the section you used last (thanks to PR #22).
+
 ## 0.7.0 — 2026-11-30
 
 ### Added
