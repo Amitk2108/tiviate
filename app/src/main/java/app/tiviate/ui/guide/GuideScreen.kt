@@ -365,6 +365,8 @@ fun GuideScreen() {
             listView || tabsFocused -> { listView = false; tabsFocused = false; tick++ }
             // Moved back (or ahead) in time: Back returns to what is on now first.
             !state.followsNow -> { state.backToNow(System.currentTimeMillis(), rowProgrammes(state.row)); tick++ }
+            // Opened from the player (Right key, "TV guide"): Back goes back to the picture, not out of the app.
+            nav.canGoBack -> nav.back()
             !settings.confirmExit || System.currentTimeMillis() - lastBackAt < 2_000 -> activity?.finish()
             else -> {
                 lastBackAt = System.currentTimeMillis()
