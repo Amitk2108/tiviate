@@ -12,7 +12,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.TextStyle
@@ -50,8 +49,9 @@ fun ZapBanner(
     Box(
         modifier
             .fillMaxWidth()
-            .background(Brush.verticalGradient(listOf(Color.Transparent, Tokens.Scrim)))
-            .padding(start = Tokens.SafeMargin, end = Tokens.SafeMargin, top = 64.dp, bottom = 36.dp)
+            // Opaque: the programme guide stays readable whatever the picture behind it.
+            .background(Color.Black)
+            .padding(start = Tokens.SafeMargin, end = Tokens.SafeMargin, top = 20.dp, bottom = 24.dp)
             .testTag("zap_banner"),
     ) {
         ChannelInfo(channel, info, playback, showNumber, now, source)
