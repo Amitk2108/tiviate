@@ -88,6 +88,7 @@ class PlayerController(
         historyJob?.cancel()
         _current.value = null
         _catchup.value = null
+        engineOrNull?.archiveSpan = null
         _playingFrom.value = null
         vodActive = true
         vodEnded.value = false
@@ -172,6 +173,7 @@ class PlayerController(
         _current.value?.takeIf { it.stableKey != channel.stableKey }?.let { _previous.value = it }
         _current.value = channel
         _catchup.value = null
+        engineOrNull?.archiveSpan = null
         vodActive = false
         resetChain()
         val copy = movedTo[channel.id]?.takeIf { settings.failoverToOtherPlaylists && allowed(it.channel) }
@@ -283,6 +285,8 @@ class PlayerController(
         _current.value?.takeIf { it.stableKey != channel.stableKey }?.let { _previous.value = it }
         _current.value = channel
         _catchup.value = CatchupPlay(title, startMs, stopMs)
+        // The bar measures the programme the guide announced, not the window the provider served.
+        engine.archiveSpan = startMs to stopMs
         _playingFrom.value = null
         vodActive = false
         catchupUserAgent = playlist?.userAgent
@@ -380,6 +384,7 @@ class PlayerController(
         engineOrNull?.stop()
         _current.value = null
         _catchup.value = null
+        engineOrNull?.archiveSpan = null
         _playingFrom.value = null
     }
 

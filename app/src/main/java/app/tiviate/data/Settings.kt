@@ -259,6 +259,8 @@ data class AppSettings(
     val blackOnSwitch: Boolean = false,
     /** A channel that can't play is played from the same channel in another playlist (another provider account). */
     val failoverToOtherPlaylists: Boolean = true,
+    /** The video renders through a TextureView instead of a SurfaceView: switching keeps the last picture, at the cost of HDR/overlay on some TVs. */
+    val videoTextureView: Boolean = false,
     // --- Sports
     /** Scores and fixtures from ESPN (Settings → Sports); off = nothing is asked of it. */
     val sportsScores: Boolean = false,
@@ -416,6 +418,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
             p[PIN_TIMEOUT] = next.pinTimeoutSec
             p[ALWAYS_EXTERNAL] = next.alwaysExternalPlayer
             p[BLACK_ON_SWITCH] = next.blackOnSwitch
+            p[VIDEO_TEXTURE] = next.videoTextureView
             p[FAILOVER] = next.failoverToOtherPlaylists
             p[SPORTS_SCORES] = next.sportsScores
             p.setOrRemove(SPORTS_LEAGUES, next.sportsLeagues)
@@ -534,6 +537,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         pinTimeoutSec = p[PIN_TIMEOUT]?.let { if (it in 1 until 30) 30 else it } ?: 0,
         alwaysExternalPlayer = p[ALWAYS_EXTERNAL] ?: false,
         blackOnSwitch = p[BLACK_ON_SWITCH] ?: false,
+        videoTextureView = p[VIDEO_TEXTURE] ?: false,
         failoverToOtherPlaylists = p[FAILOVER] ?: true,
         sportsScores = p[SPORTS_SCORES] ?: false,
         sportsLeagues = p[SPORTS_LEAGUES],
@@ -653,6 +657,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         private val PIN_TIMEOUT = intPreferencesKey("pin_timeout_sec")
         private val ALWAYS_EXTERNAL = booleanPreferencesKey("always_external_player")
         private val BLACK_ON_SWITCH = booleanPreferencesKey("black_on_switch")
+        private val VIDEO_TEXTURE = booleanPreferencesKey("video_texture_view")
         private val FAILOVER = booleanPreferencesKey("failover_to_other_playlists")
         private val SPORTS_SCORES = booleanPreferencesKey("sports_scores")
         private val SPORTS_LEAGUES = stringSetPreferencesKey("sports_leagues")

@@ -403,7 +403,10 @@ fun PlayerScreen() {
         VideoSlot(settings.displayModeFor(channelKey), settings.zoomPercent, videoModifier, blackOnSwitch = settings.blackOnSwitch, onBounds = { videoRect = it })
         if (showStats) StatsOverlay(engine)
 
-        if (playback.isBuffering && !playback.isPaused && playback.error == null) BufferingIndicator(playback.retrying, playback.notice)
+        // Switching: the previous channel's picture is still on screen (TextureView), so the spinner waits.
+        val holdingLastFrame = settings.videoTextureView && !settings.blackOnSwitch &&
+            playback.retrying == 0 && playback.notice == null && ChannelSwitch.holdingRecent()
+        if (playback.isBuffering && !playback.isPaused && playback.error == null && !holdingLastFrame) BufferingIndicator(playback.retrying, playback.notice)
         if (playback.isPaused) PausedBadge()
         if (recordingNow != null && inFullscreen) {
             androidx.tv.material3.Text(
@@ -417,7 +420,7 @@ fun PlayerScreen() {
             Overlay.None -> Unit
             Overlay.Banner -> bannerChannel?.let {
                 Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Bottom, horizontalAlignment = Alignment.CenterHorizontally) {
-                    SeekBar(engine, Modifier.padding(horizontal = Tokens.SafeMargin), interactive = false)
+                    SeekBar(engine, Modifier.padding(horizontal = Tokens.SafeMargin), interactive = false, span = catchup?.let { it.startMs to it.stopMs })
                     ZapBanner(
                         it, it.epgRef?.let(vm.nowNext::get), playback, settings.showChannelNumbers, requestInfo = { ref -> vm.loadNowNext(listOf(ref)) },
                         source = playingFrom?.takeIf { pending == null }?.let { from -> tf("Playing from %s", from.playlist.name) }
@@ -508,7 +511,7 @@ fun PlayerScreen() {
                     savedScroll = vm.optionsScroll,
                     onLeave = { vm.optionsScroll = it },
                     onUse = { vm.lastOptionTag = it },
-                    top = { SeekBar(engine, onUse = { lastInputAt = SystemClock.uptimeMillis() }) },
+                    top = { SeekBar(engine, onUse = { lastInputAt = SystemClock.uptimeMillis() }, span = catchup?.let { it.startMs to it.stopMs }) },
                     options = optionItems(subtitle).filter { it.tag !in settings.hiddenOptionCards }
                         .sortedBy { optionOrder(settings.optionCards, it.tag) },
                 )
