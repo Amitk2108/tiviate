@@ -413,7 +413,7 @@ fun PlayerScreen() {
             Overlay.None -> Unit
             Overlay.Banner -> bannerChannel?.let {
                 Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Bottom, horizontalAlignment = Alignment.CenterHorizontally) {
-                    SeekBar(engine, Modifier.padding(horizontal = Tokens.SafeMargin), interactive = false)
+                    SeekBar(engine, Modifier.padding(horizontal = Tokens.SafeMargin), interactive = false, span = catchup?.let { it.startMs to it.stopMs })
                     ZapBanner(
                         it, it.epgRef?.let(vm.nowNext::get), playback, settings.showChannelNumbers, requestInfo = { ref -> vm.loadNowNext(listOf(ref)) },
                         source = playingFrom?.takeIf { pending == null }?.let { from -> tf("Playing from %s", from.playlist.name) }
@@ -504,7 +504,7 @@ fun PlayerScreen() {
                     savedScroll = vm.optionsScroll,
                     onLeave = { vm.optionsScroll = it },
                     onUse = { vm.lastOptionTag = it },
-                    top = { SeekBar(engine, onUse = { lastInputAt = SystemClock.uptimeMillis() }) },
+                    top = { SeekBar(engine, onUse = { lastInputAt = SystemClock.uptimeMillis() }, span = catchup?.let { it.startMs to it.stopMs }) },
                     options = optionItems(subtitle).filter { it.tag !in settings.hiddenOptionCards }
                         .sortedBy { optionOrder(settings.optionCards, it.tag) },
                 )
