@@ -1,6 +1,9 @@
 package app.tiviate
 
 import android.view.KeyEvent
+import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.hasAnyDescendant
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performTextInput
@@ -141,7 +144,7 @@ class FeatureSprintTest {
         rule.waitUntil(3_000) { rule.onAllNodesWithTagExists("options_panel") }
         rule.onNodeWithTag("option_archive").activate()
         rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("guide_channel_programmes") && rule.onAllNodesWithTagExists("guide_programme_selected") }
-        rule.onNodeWithTag("guide_programme_selected").assert(androidx.compose.ui.test.hasText("Aurora News Show 2", substring = true))
+        rule.onNodeWithTag("guide_programme_selected").assert(hasAnyDescendant(hasText("Aurora News Show 2", substring = true))) // the row's texts are its children
     }
 
     /** Reddit: the PIN screen closes by itself after the chosen time without a key, back where it came from. */
