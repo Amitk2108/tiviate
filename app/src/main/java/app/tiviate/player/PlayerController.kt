@@ -276,7 +276,7 @@ class PlayerController(
         val now = System.currentTimeMillis()
         if (!Catchup.available(channel.catchupType, channel.catchupSource, channel.catchupDays, startMs, stopMs, now)) return false
         if (needsPin(channel) { playCatchup(channel, playlist, title, startMs, stopMs) }) return true
-        val zone = playlist?.serverTimezone?.let { runCatching { java.time.ZoneId.of(it) }.getOrNull() } ?: java.time.ZoneOffset.UTC
+        val zone = playlist?.serverTimezone?.let { runCatching { java.time.ZoneId.of(it) }.getOrNull() } ?: java.time.ZoneId.systemDefault()
         val urls = Catchup.urls(channel.catchupType, channel.catchupSource, channel.streamUrl, startMs, stopMs, now, zone).ifEmpty { return false }
         _current.value?.takeIf { it.stableKey != channel.stableKey }?.let { _previous.value = it }
         _current.value = channel

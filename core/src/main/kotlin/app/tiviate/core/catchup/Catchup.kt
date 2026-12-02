@@ -39,9 +39,9 @@ object Catchup {
             "shift" -> listOf(shift(liveUrl, t))
             "auto" -> auto(liveUrl, t, zone)
             "flussonic", "flussonic-hls", "flussonic-ts", "fs" -> flussonic(liveUrl, t, preferTs = kind == "flussonic-ts" || kind == "fs")
-            "append" -> listOf(liveUrl + expand(source!!, t))
+            "append" -> listOf(liveUrl + expand(source!!, t, zone))
             // "default" (or no type): the source is the whole link; a relative one is added to the stream link.
-            else -> listOf(expand(source!!, t).let { if (it.contains("://")) it else liveUrl + it })
+            else -> listOf(expand(source!!, t, zone).let { if (it.contains("://")) it else liveUrl + it })
         }
     }
 
@@ -101,18 +101,22 @@ object Catchup {
     private val PLACEHOLDER = Regex("""\$?\{([A-Za-z-]+)(?::([^}]*))?\}""")
 
     /** Fills a `catchup-source` template ({utc}, {utcend}, {lutc}, {duration}, {Y}{m}{d}{H}{M}{S}, ${start}, …). */
-    private fun expand(template: String, t: Times): String = PLACEHOLDER.replace(template) { m ->
+    private fun expand(template: String, t: Times, zone: ZoneId): String = PLACEHOLDER.replace(template) { m ->
         val name = m.groupValues[1]
         val arg = m.groupValues[2]
         val divisor = arg.toLongOrNull()?.takeIf { it > 0 }
-        fun time(sec: Long) = if (arg.isNotEmpty() && divisor == null) format(sec, arg, ZoneOffset.UTC) else sec.toString()
+        fun time(sec: Long, at: ZoneId) = if (arg.isNotEmpty() && divisor == null) format(sec, arg, at) else sec.toString()
         when (name) {
-            "utc", "start", "timestamp-start" -> time(t.start)
-            "utcend", "end" -> time(t.end)
-            "lutc", "now", "timestamp" -> time(t.now)
+            "utc", "start", "timestamp-start" -> time(t.start, ZoneOffset.UTC)
+            "utcend", "end" -> time(t.end, ZoneOffset.UTC)
+            "lutc", "now", "timestamp" -> time(t.now, ZoneOffset.UTC)
+            // Local-time variants: providers whose archive links take the box's own clock (playseek=…).
+            "local", "localstart" -> time(t.start, zone)
+            "localend" -> time(t.end, zone)
+            "localnow" -> time(t.now, zone)
             "duration" -> (t.duration / (divisor ?: 1)).toString()
             "offset" -> ((t.now - t.start) / (divisor ?: 1)).toString()
-            "Y", "m", "d", "H", "M", "S" -> format(t.start, name, ZoneOffset.UTC)
+            "Y", "m", "d", "H", "M", "S" -> format(t.start, name, zone)
             else -> m.value // unknown: left as written
         }
     }
