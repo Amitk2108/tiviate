@@ -23,6 +23,7 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
@@ -53,6 +54,7 @@ import app.tiviate.data.db.ChannelEntity
 import app.tiviate.data.db.PlaylistEntity
 import app.tiviate.ui.components.ChannelLogo
 import app.tiviate.ui.components.FocusSurface
+import app.tiviate.ui.components.HoldStepper
 import app.tiviate.ui.components.ProgressLine
 import app.tiviate.ui.components.formatTime
 import app.tiviate.ui.components.progressOf
@@ -158,6 +160,11 @@ fun ChannelPanel(
     }
     fun pageRows() = (listState.layoutInfo.visibleItemsInfo.size - 1).coerceAtLeast(1)
 
+    // Holding Up/Down steps on its own (faster the longer it is held): the remote's own repeats
+    // arrive unevenly and every one restarts the focus scroll, which reads as stuttering.
+    val holdScope = rememberCoroutineScope()
+    val hold = remember { HoldStepper { delta -> focusManager.moveFocus(if (delta < 0) FocusDirection.Up else FocusDirection.Down) } }
+
     LaunchedEffect(listState, channels) {
         snapshotFlow { listState.layoutInfo.visibleItemsInfo.map { it.index } }
             .debounce(120)
@@ -200,12 +207,24 @@ fun ChannelPanel(
                 modifier = Modifier
                     .fillMaxSize()
                     .onPreviewKeyEvent { e ->
-                        if (e.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
-                        when (e.key) {
-                            Key.DirectionLeft -> { onOpenRail(); true }
-                            // A page at a time: CH±, Pg± and RW/FF move the focus by one screen of rows.
-                            Key.PageDown, Key.ChannelDown, Key.MediaFastForward -> { repeat(pageRows()) { focusManager.moveFocus(FocusDirection.Down) }; true }
-                            Key.PageUp, Key.ChannelUp, Key.MediaRewind -> { repeat(pageRows()) { focusManager.moveFocus(FocusDirection.Up) }; true }
+                        when (e.type) {
+                            // Release stops the hold (the hold below is what moves the focus).
+                            KeyEventType.KeyUp -> when (e.key) {
+                                Key.DirectionUp, Key.DirectionDown -> { hold.stop(); true }
+                                else -> false
+                            }
+                            KeyEventType.KeyDown -> when (e.key) {
+                                Key.DirectionLeft -> { onOpenRail(); true }
+                                Key.DirectionUp, Key.DirectionDown -> {
+                                    val delta = if (e.key == Key.DirectionUp) -1 else 1
+                                    if (e.nativeKeyEvent.repeatCount == 0) hold.start(delta, holdScope)
+                                    true
+                                }
+                                // A page at a time: CH±, Pg± and RW/FF move the focus by one screen of rows.
+                                Key.PageDown, Key.ChannelDown, Key.MediaFastForward -> { repeat(pageRows()) { focusManager.moveFocus(FocusDirection.Down) }; true }
+                                Key.PageUp, Key.ChannelUp, Key.MediaRewind -> { repeat(pageRows()) { focusManager.moveFocus(FocusDirection.Up) }; true }
+                                else -> false
+                            }
                             else -> false
                         }
                     },
