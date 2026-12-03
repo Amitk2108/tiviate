@@ -113,7 +113,8 @@ private fun ProgrammeLine(channel: ChannelEntity, p: ProgrammeEntity, now: Long,
         )
         if (replay) Icon(Icons.Rounded.History, contentDescription = t("Catch-up"), tint = Tokens.Cyan, modifier = Modifier.size(14.dp))
         Text(
-            p.title, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis,
+            // GitHub #33: a long title wraps (up to three lines) instead of being cut.
+            p.title, modifier = Modifier.weight(1f), maxLines = 3, overflow = TextOverflow.Ellipsis,
             style = TextStyle(
                 color = if (p.stopMs <= now && !selected) Tokens.TextSecondary else Tokens.Text,
                 fontSize = Tokens.BodySize, fontWeight = if (live || selected) FontWeight.SemiBold else FontWeight.Normal,
