@@ -370,7 +370,8 @@ fun GuideScreen() {
         state.keepUpWith(System.currentTimeMillis(), rowProgrammes(state.row)) // Up/Down land on what is on now
         when (native.keyCode) {
             // Up on the top row: the tabs above the guide.
-            AndroidKeyEvent.KEYCODE_DPAD_UP -> if (native.repeatCount == 0) guideHold.start(-1, scope)
+            // Up on the top row: the tabs above the guide (GitHub #5); a hold that reaches the top just stops there.
+            AndroidKeyEvent.KEYCODE_DPAD_UP -> if (native.repeatCount == 0) { if (state.row == 0) tabsFocused = true else guideHold.start(-1, scope) }
             AndroidKeyEvent.KEYCODE_DPAD_DOWN -> if (native.repeatCount == 0) guideHold.start(+1, scope)
             AndroidKeyEvent.KEYCODE_CHANNEL_UP, AndroidKeyEvent.KEYCODE_PAGE_UP ->
                 visibleRows().let { n -> state.moveRow(-n, rows, rowProgrammes((state.row - n).coerceAtLeast(0))) }

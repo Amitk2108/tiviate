@@ -1,6 +1,7 @@
 package app.tiviate
 
 import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.semantics.getOrNull
 import android.view.KeyEvent
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -53,6 +54,33 @@ class PlayerExtrasTest {
 
     /** A Back held for [holdMs], with the repeats a real remote sends. */
     private fun holdBack(holdMs: Long = 900) = Remote.hold(KeyEvent.KEYCODE_BACK, holdMs)
+
+    private fun focusedTag(): String? = rule.onAllNodes(androidx.compose.ui.test.isFocused(), useUnmergedTree = true).fetchSemanticsNodes()
+        .firstNotNullOfOrNull { it.config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.TestTag) }
+
+    /** PR #34 (yuxi1989): the channel menu over the video takes the arrows; CH± and the number keys don't zap behind it. */
+    @Test
+    fun theChannelMenuOverTheVideoKeepsTheChannel() {
+        launch()
+        Remote.ok() // options
+        rule.waitUntil(3_000) { rule.onAllNodesWithTagExists("options_panel") }
+        rule.waitForIdle()
+        repeat(30) { if (runCatching { rule.onNodeWithTag("option_channel").assertIsFocused() }.isFailure) { Remote.right(); rule.waitForIdle() } }
+        Remote.ok()
+        rule.waitUntil(3_000) { rule.onAllNodesWithTagExists("channel_sheet") }
+        rule.waitForIdle()
+        Thread.sleep(500) // the first row takes focus
+        Remote.press(KeyEvent.KEYCODE_CHANNEL_UP)
+        Remote.press(KeyEvent.KEYCODE_2)
+        Thread.sleep(3_500) // a typed number tunes after a short pause
+        assertEquals("nothing zaps behind the menu", "Aurora News", current())
+        val before = focusedTag()
+        Remote.down()
+        rule.waitForIdle()
+        assertTrue("the menu stays open", rule.onAllNodesWithTagExists("channel_sheet"))
+        assertTrue("Down moves in the menu (was $before)", before != null && focusedTag() != before)
+        assertEquals("Aurora News", current())
+    }
 
     @Test
     fun lastChannelKeySwapsBetweenTheLastTwoChannels() {

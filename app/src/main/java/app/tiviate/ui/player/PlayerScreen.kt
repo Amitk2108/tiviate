@@ -374,14 +374,16 @@ fun PlayerScreen() {
     fun handleKey(native: AndroidKeyEvent): Boolean {
         val down = native.action == AndroidKeyEvent.ACTION_DOWN
         val code = native.keyCode
-        // A dialog is up (channel sheet, picker): its rows take the arrows; nothing here may zap behind it.
+        // A dialog is up (channel sheet, picker): nothing here may zap behind it. The zapping keys stop here; every other
+        // key (arrows, OK) goes on to the dialog's rows, as the focus moves only after this handler lets a key go.
         if (sheet != null || overlay is Overlay.Picker) {
-            when (code) {
-                AndroidKeyEvent.KEYCODE_DPAD_UP, AndroidKeyEvent.KEYCODE_CHANNEL_UP, AndroidKeyEvent.KEYCODE_PAGE_UP,
-                AndroidKeyEvent.KEYCODE_DPAD_DOWN, AndroidKeyEvent.KEYCODE_CHANNEL_DOWN, AndroidKeyEvent.KEYCODE_PAGE_DOWN,
+            return when (code) {
+                AndroidKeyEvent.KEYCODE_CHANNEL_UP, AndroidKeyEvent.KEYCODE_PAGE_UP,
+                AndroidKeyEvent.KEYCODE_CHANNEL_DOWN, AndroidKeyEvent.KEYCODE_PAGE_DOWN,
                 in AndroidKeyEvent.KEYCODE_0..AndroidKeyEvent.KEYCODE_9,
                 in AndroidKeyEvent.KEYCODE_NUMPAD_0..AndroidKeyEvent.KEYCODE_NUMPAD_9,
-                -> return true
+                -> true
+                else -> false
             }
         }
         // Settings → Remote buttons: a button given its own actions does those; the others work as always.
