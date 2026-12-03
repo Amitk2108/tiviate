@@ -38,6 +38,8 @@ class EpgSyncer(
     private val pastDays: suspend () -> Int = { 1 },
     /** "Programme descriptions" (setting): off saves storage on large guides by keeping only titles. */
     private val descriptions: suspend () -> Boolean = { true },
+    /** "Match guides more loosely" (Settings, off by default). */
+    private val looseMatch: suspend () -> Boolean = { false },
 ) {
 
     suspend fun syncForPlaylist(playlistId: Long, onProgress: (Int) -> Unit = {}): EpgSyncResult =
@@ -79,7 +81,8 @@ class EpgSyncer(
             }
         }
         val relinked = if (shared != null) everyPlaylist else playlists.map { it.id }
-        relinked.forEach { EpgLinker(db, clock).relink(it) }
+        val loose = looseMatch()
+        relinked.forEach { EpgLinker(db, clock, loose).relink(it) }
         db.epg().deleteEndedBefore(clock() - pastMs, clock() - archiveMs)
         EpgSyncResult(total, ok, failed)
     }
@@ -220,8 +223,12 @@ class EpgSyncer(
     }
 }
 
-/** Re-applies EPG matches (and EPG logos) to a playlist's channels from the stored guide channel lists. */
-class EpgLinker(private val db: TiviateDatabase, private val clock: () -> Long = System::currentTimeMillis) {
+/**
+ * Re-applies EPG matches (and EPG logos) to a playlist's channels from the stored guide channel lists. [loose]
+ * ("Match guides more loosely"): also "&" as "and", names one letter apart, and a channel with no guide takes its
+ * other copy's ("BBC One FHD" the guide of "UK: BBC One HD"). A channel set to "No guide" ([NO_GUIDE]) gets none.
+ */
+class EpgLinker(private val db: TiviateDatabase, private val clock: () -> Long = System::currentTimeMillis, private val loose: Boolean = false) {
 
     suspend fun relink(playlistId: Long) {
         val sources = db.epg().sourcesFor(playlistId)
@@ -229,7 +236,7 @@ class EpgLinker(private val db: TiviateDatabase, private val clock: () -> Long =
         // A guide with programmes for a channel wins over one that only names it (GitHub issue #9: a playlist's
         // own guides come first, and one of them knowing the name took channels from the guide the viewer added).
         val listed = db.epg().refsWithProgrammesAfter(clock()).toHashSet()
-        val matcher = EpgMatcher()
+        val matcher = EpgMatcher(loose)
         val icons = HashMap<String, String?>()
         sources.forEachIndexed { priority, source ->
             for (row in db.epg().channels(source.id)) {
@@ -239,12 +246,27 @@ class EpgLinker(private val db: TiviateDatabase, private val clock: () -> Long =
                 icons["${source.id}:${row.xmltvId}"] = row.iconUrl
             }
         }
-        val updates = db.channels().matchRows(playlistId).mapNotNull { row ->
-            val ref = row.epgOverride ?: matcher.match(row.tvgId, listOfNotNull(row.tvgName, row.name))?.encode()
+        val rows = db.channels().matchRows(playlistId)
+        val refs = rows.associate { row ->
+            row.id to when (val o = row.epgOverride) {
+                null -> matcher.match(row.tvgId, listOfNotNull(row.tvgName, row.name))?.encode()
+                NO_GUIDE -> null
+                else -> o
+            }
+        }
+        // Loose: a channel left without a guide takes the one its other copy found (same name without country and quality).
+        val copies = if (!loose) emptyMap() else rows.filter { refs[it.id] != null }.groupBy { NameNormalizer.normalize(it.name) }.mapValues { refs[it.value.first().id] }
+        val updates = rows.mapNotNull { row ->
+            val ref = refs[row.id] ?: copies[NameNormalizer.normalize(row.name)].takeIf { row.epgOverride == null }
             val icon = ref?.let(icons::get)
             if (ref == row.epgRef && icon == row.logoFallback) null else Triple(row.id, ref, icon)
         }
         if (updates.isEmpty()) return
         db.runInTransaction { for ((id, ref, icon) in updates) db.channels().setEpgBlocking(id, ref, icon) }
+    }
+
+    companion object {
+        /** A channel's guide set by hand to none ("No guide" in Assign guide). */
+        const val NO_GUIDE = "none"
     }
 }

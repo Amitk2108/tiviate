@@ -86,11 +86,12 @@ class Backup(private val db: TiviateDatabase, private val settings: SettingsStor
                     ?.let { remapGuideRef(it, oldAutoSource) }
                 sql.execSQL(
                     "UPDATE channel SET hidden = ?, customSort = ?, renamed = ?, " +
-                        "name = CASE WHEN ? = 1 THEN ? ELSE name END, epgOverride = ?, epgRef = COALESCE(?, epgRef), " +
+                        "name = CASE WHEN ? = 1 THEN ? ELSE name END, epgOverride = ?, " +
+                        "epgRef = CASE WHEN ? = 'none' THEN NULL ELSE COALESCE(?, epgRef) END, " +
                         "ownNumber = ?, number = COALESCE(?, number) WHERE playlistId = ? AND stableKey = ?",
                     arrayOf<Any?>(
                         c.optInt("hidden"), if (c.isNull("customSort")) null else c.getInt("customSort"), c.optInt("renamed"),
-                        c.optInt("renamed"), c.optString("name"), override, override,
+                        c.optInt("renamed"), c.optString("name"), override, override, override,
                         c.optInt("ownNumber").takeIf { c.has("ownNumber") && !c.isNull("ownNumber") },
                         c.optInt("ownNumber").takeIf { c.has("ownNumber") && !c.isNull("ownNumber") },
                         c.getLong("playlistId"), c.getString("stableKey"),

@@ -115,6 +115,11 @@ class PlaylistRepository(
         }
     }
 
+    /** "Match guides more loosely" turned on or off: every playlist's channels matched to their guides again. */
+    suspend fun relinkGuides(loose: Boolean) {
+        for (p in db.playlists().all()) app.tiviate.data.sync.EpgLinker(db, clock, loose).relink(p.id)
+    }
+
     private suspend fun renameAll(p: PlaylistEntity, plain: Boolean) {
         val pre = NameEditor.parse(p.namePrefixes)
         val suf = NameEditor.parse(p.nameSuffixes)

@@ -692,6 +692,11 @@ private fun PlaylistsSection() {
             scope.launch { graph.settings.update { it.copy(plainChannelNames = on) }; graph.playlists.applyPlainNames(on) }
         }, tag = "setting_plain_names")
         Caption(t("Styled letters such as ⓋⒾⓅ or ᴿᴬᵂ become plain, symbols go, and rows like \"##### UK SPORTS #####\" that only separate the list are hidden."))
+        ToggleRow(t("Match guides more loosely"), settings.looseGuideMatch, {
+            val on = !settings.looseGuideMatch
+            scope.launch { graph.settings.update { it.copy(looseGuideMatch = on) }; graph.playlists.relinkGuides(on) }
+        }, tag = "setting_loose_guide")
+        Caption(t("More channels find their guide: \"&\" counts as \"and\", long names one letter apart match, and a channel without a guide takes its other copy's. Hold OK on a channel → Assign guide to fix one."))
         ValueRow(t("Sort channels"), settings.channelSort.label, "setting_channel_sort") {
             scope.launch { graph.settings.update { it.copy(channelSort = ChannelSort.entries.after(it.channelSort)) } }
         }

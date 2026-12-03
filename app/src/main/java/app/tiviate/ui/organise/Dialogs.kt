@@ -86,9 +86,12 @@ fun AssignGuideDialog(channel: ChannelEntity, onDismiss: (() -> Unit)? = null, o
     var query by remember { mutableStateOf(channel.name) }
     var choices by remember { mutableStateOf<List<GuideChoice>>(emptyList()) }
     val first = remember { FocusRequester() }
+    // What's on now on each guide channel, to tell look-alikes apart (an imd-tv idea).
+    var onNow by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
     LaunchedEffect(query) {
         delay(250)
         choices = graph.channels.guideChannels(channel.playlistId, query)
+        onNow = graph.channels.nowNext(choices.map { it.ref }).mapNotNull { (ref, nn) -> nn.now?.title?.let { ref to it } }.toMap()
     }
     LaunchedEffect(Unit) { focusSoon(first) }
     DialogFrame(tf("Guide for %s", channel.name), "assign_guide_dialog", width = 760, onDismiss = onDismiss) {
@@ -99,8 +102,13 @@ fun AssignGuideDialog(channel: ChannelEntity, onDismiss: (() -> Unit)? = null, o
                     scope.launch { graph.channels.assignGuide(channel, null); onDone() }
                 }
             }
+            item(key = "none") {
+                Row(t("No guide"), channel.epgOverride == app.tiviate.data.sync.EpgLinker.NO_GUIDE) {
+                    scope.launch { graph.channels.noGuide(channel); onDone() }
+                }
+            }
             items(choices, key = { it.ref }) { c ->
-                Row("${c.name}  ·  ${c.xmltvId}  ·  ${c.sourceName}", c.ref == channel.epgRef) {
+                Row(listOfNotNull(c.name, onNow[c.ref]?.let { tf("Now: %s", it) }, c.xmltvId, c.sourceName).joinToString("  ·  "), c.ref == channel.epgRef) {
                     scope.launch { graph.channels.assignGuide(channel, c.ref); onDone() }
                 }
             }

@@ -171,6 +171,10 @@ interface ChannelDao {
     @Query("UPDATE channel SET epgOverride = :ref, epgRef = :ref, logoFallback = :logo WHERE id = :id")
     suspend fun setEpgOverride(id: Long, ref: String?, logo: String?)
 
+    /** "No guide": never matched again ([app.tiviate.data.sync.EpgLinker.NO_GUIDE]). */
+    @Query("UPDATE channel SET epgOverride = 'none', epgRef = NULL, logoFallback = NULL WHERE id = :id")
+    suspend fun setNoGuide(id: Long)
+
     @Query("SELECT id, originalName, name, renamed FROM channel WHERE playlistId = :playlistId")
     suspend fun nameRows(playlistId: Long): List<NameRow>
 

@@ -322,6 +322,8 @@ data class AppSettings(
     val showCatchupGroup: Boolean = false,
     /** Tidier channel names (an imd-tv idea, off by default): plain letters for styled ones, separator rows hidden. */
     val plainChannelNames: Boolean = false,
+    /** Guide matching that finds more (an imd-tv idea, off by default): "&" = "and", one letter apart, a copy's guide. */
+    val looseGuideMatch: Boolean = false,
     val animations: Boolean = true,
     /** UI language tag, null = the TV's language. */
     val language: String? = null,
@@ -494,6 +496,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
             p[SHOW_RECENT] = next.showRecentGroup
             p[SHOW_CATCHUP] = next.showCatchupGroup
             p[PLAIN_NAMES] = next.plainChannelNames
+            p[LOOSE_GUIDE] = next.looseGuideMatch
             p[ANIMATIONS] = next.animations
             p.setOrRemove(LANGUAGE, next.language)
         }
@@ -632,6 +635,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         showRecentGroup = p[SHOW_RECENT] ?: true,
         showCatchupGroup = p[SHOW_CATCHUP] ?: false,
         plainChannelNames = p[PLAIN_NAMES] ?: false,
+        looseGuideMatch = p[LOOSE_GUIDE] ?: false,
         animations = p[ANIMATIONS] ?: true,
         language = p[LANGUAGE],
     )
@@ -771,6 +775,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         private val SHOW_RECENT = booleanPreferencesKey("show_recent_group")
         private val SHOW_CATCHUP = booleanPreferencesKey("show_catchup_group")
         private val PLAIN_NAMES = booleanPreferencesKey("plain_channel_names")
+        private val LOOSE_GUIDE = booleanPreferencesKey("loose_guide_match")
         private val ANIMATIONS = booleanPreferencesKey("animations")
         private val LANGUAGE = stringPreferencesKey("language")
 

@@ -269,6 +269,9 @@ class ChannelRepository(
     suspend fun customGroupKeys(groupId: Long): Set<String> = db.organise().memberKeys(groupId).toSet()
 
     /** Guide link chosen by hand; null goes back to automatic matching at the next guide update. */
+    /** Assign guide → No guide: the channel shows no guide and is never matched again (imd-tv idea, 0.7.4). */
+    suspend fun noGuide(channel: ChannelEntity) = db.channels().setNoGuide(channel.id)
+
     suspend fun assignGuide(channel: ChannelEntity, epgRef: String?) {
         val logo = epgRef?.let { ref ->
             val (source, id) = ref.substringBefore(':').toLongOrNull() to ref.substringAfter(':')
