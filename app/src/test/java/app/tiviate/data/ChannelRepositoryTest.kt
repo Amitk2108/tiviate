@@ -133,6 +133,24 @@ class ChannelRepositoryTest {
         assertEquals(listOf("A"), repo.search(pid, "a").channels.map { it.name })
     }
 
+    /** GitHub #32: Cyrillic and accented names are found whatever the case typed (SQLite's simple tokenizer folds ASCII only). */
+    @Test
+    fun searchFindsNamesOutsideAsciiWhateverTheCase() = runBlocking {
+        val pid = db.playlists().insert(PlaylistEntity(name = "P", type = PlaylistType.M3U_URL, url = "u"))
+        db.channels().insertAll(
+            listOf("Первый канал", "НТВ HD", "Markíza").mapIndexed { i, n ->
+                ChannelEntity(
+                    playlistId = pid, stableKey = n, number = i + 1, name = n, groupName = "G", logoUrl = null, streamUrl = "s$i",
+                    tvgId = null, tvgName = null, userAgent = null, referrer = null, epgRef = null, logoFallback = null,
+                    catchupDays = null, sortIndex = i + 1, syncStamp = 1,
+                )
+            },
+        )
+        assertEquals(listOf("Первый канал"), repo.search(pid, "перв").channels.map { it.name })
+        assertEquals(listOf("НТВ HD"), repo.search(pid, "нтв").channels.map { it.name })
+        assertEquals(listOf("Markíza"), repo.search(pid, "markiza").channels.map { it.name })
+    }
+
     @Test
     fun searchListsLaterProgrammesAndOnesStillInTheArchive() = runBlocking {
         val day = 86_400_000L

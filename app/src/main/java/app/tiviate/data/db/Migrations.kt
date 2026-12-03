@@ -98,5 +98,14 @@ object Migrations {
         }
     }
 
-    val ALL = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
+    /** v6: channel search folds case beyond ASCII (GitHub #32): the search index is rebuilt with the unicode61 tokenizer. */
+    val MIGRATION_5_6 = object : Migration(5, 6) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL("DROP TABLE IF EXISTS `channel_fts`")
+            db.execSQL("CREATE VIRTUAL TABLE IF NOT EXISTS `channel_fts` USING FTS4(`name` TEXT NOT NULL, tokenize=unicode61, content=`channel`)")
+            db.execSQL("INSERT INTO `channel_fts`(`channel_fts`) VALUES('rebuild')")
+        }
+    }
+
+    val ALL = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6)
 }

@@ -39,6 +39,25 @@ class MigrationTest {
         }
     }
 
+    /** v6 (GitHub #32): channels already in the search index are found again, and by Cyrillic names whatever the case. */
+    @Test
+    fun searchIndexIsRebuiltForNamesOutsideAscii() {
+        val v5 = "migration-v5-test.db"
+        helper.createDatabase(v5, 5).apply {
+            execSQL("INSERT INTO playlist (id, name, type, preferHls, enabled, sortIndex) VALUES (1, 'Home', 'M3U_URL', 0, 1, 0)")
+            execSQL(
+                "INSERT INTO channel (id, playlistId, stableKey, number, name, groupName, streamUrl, sortIndex, syncStamp, hidden, addedAt, renamed) " +
+                    "VALUES (7, 1, 'k7', 1, 'Первый канал', 'G', 'http://x/7', 1, 1, 0, 1, 0)",
+            )
+            close()
+        }
+        val db = helper.runMigrationsAndValidate(v5, 6, true, Migrations.MIGRATION_5_6)
+        db.query("SELECT docid FROM channel_fts WHERE channel_fts MATCH 'перв*'").use { c ->
+            assertTrue(c.moveToFirst())
+            assertEquals(7L, c.getLong(0))
+        }
+    }
+
     @Test
     fun version1DataSurvivesEveryUpgrade() {
         helper.createDatabase(name, 1).apply {
@@ -53,7 +72,7 @@ class MigrationTest {
             close()
         }
 
-        val db = helper.runMigrationsAndValidate(name, 5, true, *Migrations.ALL)
+        val db = helper.runMigrationsAndValidate(name, 6, true, *Migrations.ALL)
 
         db.query("SELECT name, originalName, hidden, customSort, addedAt, epgOverride, renamed FROM channel WHERE id = 7").use { c ->
             assertTrue(c.moveToFirst())

@@ -3,6 +3,7 @@ package app.tiviate.data.db
 import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.Fts4
+import androidx.room.FtsOptions
 import androidx.room.Index
 import androidx.room.PrimaryKey
 
@@ -92,7 +93,8 @@ data class ChannelEntity(
     val manifestType: String? = null,
 )
 
-@Fts4(contentEntity = ChannelEntity::class)
+/** unicode61: Cyrillic, Greek and accented names match whatever the case typed (GitHub #32). */
+@Fts4(contentEntity = ChannelEntity::class, tokenizer = FtsOptions.TOKENIZER_UNICODE61)
 @Entity(tableName = "channel_fts")
 data class ChannelFts(val name: String)
 

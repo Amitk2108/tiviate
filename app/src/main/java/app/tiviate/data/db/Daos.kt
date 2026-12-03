@@ -461,10 +461,17 @@ interface EpgDao {
     )
     suspend fun carryOverPast(sourceId: Long, newGeneration: Int, nowMs: Long, keepFromMs: Long, archiveFromMs: Long)
 
-    /** Programmes a guide lists twice for a channel and start (GitHub issue #7: once more with a "." added): the first stays. */
+    /**
+     * Programmes a guide lists twice for a channel (GitHub #7, #29: once more with a "." added, at the same start or a few
+     * seconds later): the first stays. A copy has the same title bar a trailing "." and overlaps it; back-to-back episodes don't.
+     */
     @Query(
-        """DELETE FROM programme WHERE sourceId = :sourceId AND generation = :generation AND id NOT IN (
-             SELECT MIN(id) FROM programme WHERE sourceId = :sourceId AND generation = :generation GROUP BY epgRef, startMs)""",
+        """DELETE FROM programme WHERE sourceId = :sourceId AND generation = :generation AND (id NOT IN (
+             SELECT MIN(id) FROM programme WHERE sourceId = :sourceId AND generation = :generation GROUP BY epgRef, startMs)
+           OR EXISTS (SELECT 1 FROM programme o WHERE o.epgRef = programme.epgRef AND o.sourceId = programme.sourceId
+             AND o.generation = programme.generation AND o.startMs BETWEEN programme.startMs - 300000 AND programme.startMs + 300000
+             AND o.id < programme.id AND o.stopMs > programme.startMs AND o.startMs < programme.stopMs
+             AND rtrim(o.title, '. ') = rtrim(programme.title, '. ')))""",
     )
     suspend fun deleteRepeats(sourceId: Long, generation: Int)
 

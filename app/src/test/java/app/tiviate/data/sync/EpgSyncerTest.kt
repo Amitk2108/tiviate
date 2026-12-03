@@ -145,6 +145,26 @@ class EpgSyncerTest {
         assertEquals(listOf("Batya 2 (2025).", "Minecraft (2025)."), h.db.epg().programmesFor(listOf(ref), 0, Long.MAX_VALUE).map { it.title })
     }
 
+    /** GitHub issue #29: the second copy starts a few seconds later ("Великолепный." 13:34:00, "Великолепный" 13:34:12); back-to-back episodes stay. */
+    @Test
+    fun aProgrammeListedTwiceSecondsApartIsKeptOnce() = runBlocking {
+        val hour = 3_600_000L
+        fun fmt(ms: Long) = java.text.SimpleDateFormat("yyyyMMddHHmmss Z", java.util.Locale.US).apply { timeZone = java.util.TimeZone.getTimeZone("UTC") }.format(java.util.Date(ms))
+        fun programme(start: Long, length: Long, title: String) = "<programme start=\"${fmt(start)}\" stop=\"${fmt(start + length)}\" channel=\"bcu\"><title>$title</title></programme>"
+        val t = h.now / 60_000 * 60_000
+        h.routes["/epg.xml.gz"] = {
+            gzipOctet("<tv><channel id=\"bcu\"><display-name>BCU Stars HD</display-name></channel>" +
+                programme(t, 2 * hour, "Великолепный.") + programme(t + 12_000, 2 * hour - 12_000, "Великолепный") +
+                programme(t + 2 * hour, 5 * 60_000, "Peppa Pig") + programme(t + 2 * hour + 5 * 60_000, 5 * 60_000, "Peppa Pig") + "</tv>")
+        }
+        h.routes["/list.m3u"] = { text("#EXTM3U url-tvg=\"${h.url("/epg.xml.gz")}\"\n#EXTINF:-1,BCU Stars HD\nhttp://h/1.m3u8\n") }
+        val id = h.db.playlists().insert(PlaylistEntity(name = "P", type = PlaylistType.M3U_URL, url = h.url("/list.m3u")))
+        h.playlistSyncer().sync(id)
+        h.epgSyncer().syncForPlaylist(id)
+        val ref = h.db.channels().allInPlaylist(id).single().epgRef!!
+        assertEquals(listOf("Великолепный.", "Peppa Pig", "Peppa Pig"), h.db.epg().programmesFor(listOf(ref), 0, Long.MAX_VALUE).map { it.title })
+    }
+
     /** GitHub issue #9: a guide of the playlist that names the channel but has no programmes for it doesn't win over one that has them. */
     @Test
     fun aGuideWithProgrammesWinsOverOneThatOnlyNamesTheChannel() = runBlocking {
