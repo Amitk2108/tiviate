@@ -29,17 +29,19 @@ class CatchupTest {
         val end = start + 3_600_000L
         val now = end + 600_000L
         val s = start / 1000
-        val xtreamForm = "http://h:8080/timeshift/u/p/60/2026-10-23:12-00/123.ts"
-        // cn: the playseek probe leads (GitHub issue #21's CDN form); the Xtream form follows.
-        val xt = Catchup.urls("auto", null, "http://h:8080/live/u/p/123.ts", start, end, now, local = java.time.ZoneOffset.UTC)
-        assertEquals(xtreamForm, xt.first { it.startsWith("http://h:8080/timeshift/") })
-        assertEquals("http://h:8080/live/u/p/123.ts?playseek=20261023120000-20261023130000", xt.first())
-        val fs = Catchup.urls("auto", null, "http://h/ch/index.m3u8?q=1", start, end, now, local = java.time.ZoneOffset.UTC)
-        assertEquals("the flussonic form follows playseek", "http://h/ch/archive-$s-3600.m3u8?q=1", fs.first { it.contains("archive-") })
-        assertEquals("and the common form last", "http://h/ch/index.m3u8?q=1&utc=$s&lutc=${now / 1000}", fs.last())
-        val plain = Catchup.urls("auto", null, "http://h/tv/5.m3u8", start, end, now, local = java.time.ZoneOffset.UTC)
-        assertEquals("http://h/tv/5.m3u8?playseek=20261023120000-20261023130000", plain.first())
-        assertEquals("http://h/tv/5.m3u8?utc=$s&lutc=${now / 1000}", plain.last())
+        val utc = java.time.ZoneOffset.UTC
+        // Xtream and Flussonic servers ignore a query they don't know and play live, so their own forms come first.
+        val xt = Catchup.urls("auto", null, "http://h:8080/live/u/p/123.ts", start, end, now, local = utc)
+        assertEquals("http://h:8080/timeshift/u/p/60/2026-10-23:12-00/123.ts", xt.first())
+        val fs = Catchup.urls("auto", null, "http://h/ch/index.m3u8?q=1", start, end, now, local = utc)
+        assertEquals("http://h/ch/archive-$s-3600.m3u8?q=1", fs.first())
+        assertEquals("then the common form", "http://h/ch/index.m3u8?q=1&utc=$s&lutc=${now / 1000}", fs[fs.size - 2])
+        assertEquals("playseek last", "http://h/ch/index.m3u8?q=1&playseek=20261023120000-20261023130000", fs.last())
+        val plain = Catchup.urls("auto", null, "http://h/tv/5.m3u8", start, end, now, local = utc)
+        assertEquals(listOf("http://h/tv/5.m3u8?utc=$s&lutc=${now / 1000}", "http://h/tv/5.m3u8?playseek=20261023120000-20261023130000"), plain)
+        // PR #36 (yuxi1989): Huawei/ZTE links (/PLTV/, /TVOD/, GitHub #21) take playseek, in the server's clock, first; the query (often a token) stays.
+        val hw = Catchup.urls("auto", null, "http://cdn/PLTV/88888888/224/3221227262/index.m3u8?token=t", start, end, now, local = java.time.ZoneOffset.ofHours(8))
+        assertEquals("http://cdn/PLTV/88888888/224/3221227262/index.m3u8?token=t&playseek=20261023200000-20261023210000", hw.first())
         assertTrue(Catchup.available("auto", null, 3, start, end, now))
     }
 

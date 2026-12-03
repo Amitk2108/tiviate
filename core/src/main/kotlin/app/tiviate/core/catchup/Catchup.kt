@@ -59,15 +59,21 @@ object Catchup {
 
     /**
      * Days of archive but no type (tvg-rec, timeshift): the link tells. Xtream links get Xtream's archive; links that
-     * look like Flussonic get its forms; every link ends with the "shift" form (the player tries them in turn).
+     * look like Flussonic get its forms, then the "shift" form; Huawei/ZTE's playseek leads on their links and ends the others
+     * (the player tries them in turn).
      */
     private fun auto(liveUrl: String, t: Times, zone: ZoneId, local: ZoneId): List<String> {
         val file = liveUrl.substringBefore('?').trimEnd('/').substringAfterLast('/')
         val flussonic = file == "mpegts" || file in setOf("index.m3u8", "mono.m3u8", "video.m3u8")
-        // Huawei/ZTE platforms (most China IPTV lists): the live link plus playseek, in server-local time.
-        val playseek = liveUrl.substringBefore('?') + "?playseek=" + ymdhms(t.start, local) + "-" + ymdhms(t.end, local)
-        return listOf(playseek) + listOfNotNull(xtream(liveUrl, t, zone)) + (if (flussonic) flussonic(liveUrl, t, preferTs = file == "mpegts") else emptyList()) + shift(liveUrl, t)
+        // Huawei/ZTE platforms (most China IPTV lists, PR #36): the live link plus playseek, in server-local time. It leads only
+        // on their links: Xtream and Flussonic servers ignore a query they don't know and would play live instead.
+        val playseek = liveUrl + (if ('?' in liveUrl) "&" else "?") + "playseek=" + ymdhms(t.start, local) + "-" + ymdhms(t.end, local)
+        val huawei = HUAWEI_PATH.containsMatchIn(liveUrl.substringBefore('?'))
+        val usual = listOfNotNull(xtream(liveUrl, t, zone)) + (if (flussonic) flussonic(liveUrl, t, preferTs = file == "mpegts") else emptyList()) + shift(liveUrl, t)
+        return if (huawei) listOf(playseek) + usual else usual + playseek
     }
+
+    private val HUAWEI_PATH = Regex("/(?:PLTV|TVOD)/", RegexOption.IGNORE_CASE)
 
     /** The playseek stamp the Huawei/ZTE servers want: four digits a piece, in the server's own clock. */
     private fun ymdhms(sec: Long, zone: ZoneId): String {
