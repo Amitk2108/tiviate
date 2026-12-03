@@ -51,9 +51,9 @@ fun ChoiceDialog(
     val first = remember { FocusRequester() }
     val start = choices.indexOfFirst { it.selected }.coerceAtLeast(0)
     val listState = androidx.compose.foundation.lazy.rememberLazyListState()
-    // Focus once the choices are there (multi-view's channels load after the list opens, GitHub #38), with the
-    // ticked row scrolled into the list first: a row far down isn't composed, so it can't take focus.
-    LaunchedEffect(choices.isNotEmpty()) {
+    // Focus once the choices are there (multi-view's channels load after the list opens, GitHub #38; an "Empty" row
+    // can be there before them), with the ticked row scrolled into the list first: a row far down isn't composed.
+    LaunchedEffect(choices.size, start) {
         if (choices.isEmpty()) return@LaunchedEffect
         listState.scrollToItem((start - 2).coerceAtLeast(0))
         focusSoon(first)

@@ -186,6 +186,16 @@ class PhoneFeaturesTest {
         var orientation = -1
         scenario!!.onActivity { orientation = it.requestedOrientation }
         assertEquals(android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE, orientation)
+        // Owner, 3 Dec: the seek bar sits with the channel info at the bottom, not across the middle (a picture to look at).
+        if (runCatching { rule.waitUntil(8_000) { rule.onAllNodesWithTagExists("zap_banner") && rule.onAllNodesWithTagExists("seek_bar") } }.isSuccess) {
+            // The bar lies inside the banner, just above the channel info, in the screen's lower half.
+            val bar = rule.onNodeWithTag("seek_bar", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+            val banner = rule.onNodeWithTag("zap_banner", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+            assertTrue("seek bar inside the banner: $bar in $banner", bar.top >= banner.top && bar.bottom <= banner.bottom)
+            Thread.sleep(500)
+            androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand("screencap -p /sdcard/tiviate-phone-banner.png").close()
+            Thread.sleep(800)
+        }
     }
 
     /** Reddit report: with "Show the TV guide" off, the Live screen starts on the channels, not on the guide it showed last time. */

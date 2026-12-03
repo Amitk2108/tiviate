@@ -502,7 +502,6 @@ fun PlayerScreen() {
             Overlay.None -> Unit
             Overlay.Banner -> bannerChannel?.let {
                 Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Bottom, horizontalAlignment = Alignment.CenterHorizontally) {
-                    SeekBar(engine, Modifier.padding(horizontal = Tokens.SafeMargin), interactive = false, span = catchup?.let { it.startMs to it.stopMs })
                     ZapBanner(
                         it, it.epgRef?.let(vm.nowNext::get), playback, settings.showChannelNumbers, requestInfo = { ref -> vm.loadNowNext(listOf(ref)) },
                         source = playingFrom?.takeIf { pending == null }?.let { from ->
@@ -511,6 +510,7 @@ fun PlayerScreen() {
                             else tf("Playing from %s", from.playlist.name)
                         }
                             ?: if (settings.showPlaylistAndGroup) listOfNotNull(playlist?.name, it.groupName).joinToString("  ·  ") else null,
+                        above = { SeekBar(engine, interactive = false, span = catchup?.let { it.startMs to it.stopMs }) },
                     )
                 }
             }

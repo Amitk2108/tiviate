@@ -44,6 +44,9 @@ fun ZapBanner(
     requestInfo: (String) -> Unit,
     modifier: Modifier = Modifier,
     source: String? = null,
+    /** The seek bar, drawn right above the channel info inside the fade: above the whole banner it floated over the
+     *  fade's empty top, mid-screen on a phone held sideways (owner, 3 Dec). */
+    above: @Composable () -> Unit = {},
 ) {
     LaunchedEffect(channel.epgRef) { channel.epgRef?.let(requestInfo) }
     val now = rememberNow()
@@ -54,7 +57,10 @@ fun ZapBanner(
             .padding(start = Tokens.SafeMargin, end = Tokens.SafeMargin, top = 64.dp, bottom = 36.dp)
             .testTag("zap_banner"),
     ) {
-        ChannelInfo(channel, info, playback, showNumber, now, source)
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            above()
+            ChannelInfo(channel, info, playback, showNumber, now, source)
+        }
     }
 }
 
