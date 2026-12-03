@@ -224,7 +224,7 @@ internal fun ProgrammeDetails(ch: ChannelEntity, block: FocusBlock, now: Long, o
             haptics.performHapticFeedback(HapticFeedbackType.Confirm)
             onClose()
             scope.launch {
-                app.tiviate.data.record.Recordings.schedule(context, ch, p.title, maxOf(p.startMs, System.currentTimeMillis()), p.stopMs + app.tiviate.data.record.Recordings.LATE_MS)
+                app.tiviate.data.record.Recordings.schedule(context, ch, p.title, maxOf(p.startMs, System.currentTimeMillis()), p.stopMs + app.tiviate.data.record.Recordings.lateMs(settings))
             }
         })
 }

@@ -351,6 +351,7 @@ class Media3Engine(
         surroundChecked = false
         subtitlesChecked = false
         frameRateMeter.reset()
+        if (player.playbackParameters.speed != 1f) player.setPlaybackSpeed(1f) // a film's speed never carries over
         _state.value = PlaybackState(channelKey = channelKey, isBuffering = true)
         startCurrent()
     }
@@ -525,6 +526,10 @@ class Media3Engine(
     override fun seekBy(deltaMs: Long) {
         seekInfo()?.let { seekTo(it.positionMs + deltaMs) }
     }
+
+    override fun setSpeed(speed: Float) = player.setPlaybackSpeed(speed)
+
+    override val speed: Float get() = player.playbackParameters.speed
 
     override fun stop() {
         // Callers may arrive from a background coroutine (e.g. after a playlist sync): the player only runs on its own thread.

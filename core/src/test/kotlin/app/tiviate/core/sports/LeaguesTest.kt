@@ -11,7 +11,7 @@ class LeaguesTest {
 
     @Test
     fun everyLeagueHasAUniqueIdAndAGroup() {
-        val groups = setOf("Football", "US sports", "Cricket", "Motorsport", "Fighting", "Tennis")
+        val groups = setOf("Football", "US sports", "Cricket", "Motorsport", "Fighting", "Tennis", "Rugby", "Golf")
         assertEquals(Leagues.ALL.size, Leagues.ALL.map { it.id }.toSet().size)
         for (league in Leagues.ALL) {
             assertTrue(league.id, league.group in groups)
@@ -40,6 +40,18 @@ class LeaguesTest {
             Leagues.defaults(""),
         )
         assertFalse("1.5 MB a day: on nowhere", "basketball/mens-college-basketball" in us)
+    }
+
+    /** 0.7.4 (Tevium idea): rugby and golf can be picked, and are on nowhere until then. */
+    @Test
+    fun rugbyAndGolfAreOnNowhereUntilPicked() {
+        val added = Leagues.ALL.filter { it.id.startsWith("rugby") || it.id.startsWith("golf/") }
+        assertTrue(added.map { it.id }.containsAll(listOf("rugby/180659", "rugby/267979", "rugby-league/3", "golf/pga", "golf/eur", "golf/lpga")))
+        assertTrue(Leagues.byId("rugby/180659")!!.homeFirst)
+        assertTrue(Leagues.byId("golf/pga")!!.event)
+        for (country in listOf("", "GB", "IE", "FR", "AU", "NZ", "ZA", "US")) {
+            assertTrue(country, added.none { it.id in Leagues.defaults(country) })
+        }
     }
 
     @Test

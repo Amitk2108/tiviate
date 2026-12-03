@@ -91,6 +91,8 @@ fun SearchScreen(sports: Boolean = false) {
     // "Choose a channel": each row's label and channel, for a game in the guide or on the board alike.
     var choosing by remember { mutableStateOf<List<Pair<String, ChannelEntity>>?>(null) }
     var menu by remember { mutableStateOf<BoardGame?>(null) }
+    // Spoiler-free: the games whose score the viewer asked to see (this visit only).
+    var revealed by remember { mutableStateOf(emptySet<String>()) }
     val firstGame = remember { FocusRequester() }
     val firstCard = remember { FocusRequester() }
     val todayTab = remember { FocusRequester() }
@@ -208,11 +210,17 @@ fun SearchScreen(sports: Boolean = false) {
 
     fun remind(hit: ProgrammeHit) = remindOf(hit.channel, hit.programme.title, hit.programme.startMs)
 
-    // OK on a card: a game on now (or starting within 10 minutes) plays, a later one gets a reminder, a finished one nothing.
+    fun hidden(g: BoardGame) = scoreHidden(g, searchSettings.sportsHideScores, revealed)
+
+    // OK on a card: a game on now (or starting within 10 minutes) plays, a later one gets a reminder, a finished one
+    // shows its hidden score (spoiler-free), else nothing.
     fun openGame(g: BoardGame) {
         opener[0] = focusedCard[0]
         val game = g.game
-        if (game.state == GameState.POST) return
+        if (game.state == GameState.POST) {
+            if (hidden(g)) revealed = revealed + game.id
+            return
+        }
         val best = g.channels.firstOrNull()
         when {
             best == null -> toast = t("None of your channels lists this game yet")
@@ -223,10 +231,10 @@ fun SearchScreen(sports: Boolean = false) {
         }
     }
 
-    // Hold OK: follow or unfollow its teams (races, tournaments and fight cards have none).
+    // Hold OK: show a hidden score, follow or unfollow its teams (races, tournaments and fight cards have none).
     fun holdGame(g: BoardGame) {
         opener[0] = focusedCard[0]
-        if (sides(g).any { it.id != null }) menu = g
+        if (hidden(g) || sides(g).any { it.id != null }) menu = g
     }
 
     fun hits(list: List<SportsGame>) = list.map { ProgrammeHit(it.programme, it.channels.first()) }
@@ -303,7 +311,7 @@ fun SearchScreen(sports: Boolean = false) {
             val secondary = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize)
             val withBoard = showBoard && scoresOn == true
             if (withBoard) {
-                SportsBoardRows(board, day, { if (it != day) { day = it; board = null } }, firstCard, todayTab, ::openGame, ::holdGame, { focusedCard[0] = it })
+                SportsBoardRows(board, day, { if (it != day) { day = it; board = null } }, firstCard, todayTab, ::openGame, ::holdGame, { focusedCard[0] = it }, ::hidden)
             }
             // The guide's own rows are today's; under the board they leave out what it shows as SHOWING IT.
             if (!withBoard || day == SportsDay.TODAY) {
@@ -391,6 +399,7 @@ fun SearchScreen(sports: Boolean = false) {
     menu?.let { g ->
         ChoiceDialog(
             gameName(g),
+            (if (hidden(g)) listOf(Choice(t("Show score"), false) { closeMenu(); revealed = revealed + g.game.id }) else emptyList()) +
             sides(g).filter { it.id != null }.map { side ->
                 Choice(if (side.id in g.followed) tf("Unfollow %s", side.name) else tf("Follow %s", side.name), false) {
                     closeMenu()

@@ -6,6 +6,7 @@ import okhttp3.mockwebserver.Dispatcher
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
 import okhttp3.mockwebserver.RecordedRequest
+import okhttp3.mockwebserver.SocketPolicy
 import okhttp3.OkHttpClient
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -14,14 +15,14 @@ import org.junit.Test
 
 class StreamRecorderTest {
     private val server = MockWebServer()
-    private val routes = HashMap<String, () -> MockResponse>()
+    private val routes = HashMap<String, (RecordedRequest) -> MockResponse>()
     private var now = 0L
     private val recorder = StreamRecorder(OkHttpClient(), clock = { now }, pause = { now += it })
 
     init {
         server.dispatcher = object : Dispatcher() {
             override fun dispatch(request: RecordedRequest): MockResponse =
-                routes[request.requestUrl?.encodedPath.orEmpty()]?.invoke() ?: MockResponse().setResponseCode(404)
+                routes[request.requestUrl?.encodedPath.orEmpty()]?.invoke(request) ?: MockResponse().setResponseCode(404)
         }
         server.start()
     }
@@ -87,5 +88,50 @@ class StreamRecorderTest {
         assertEquals(listOf(5L to "http://cdn/x.ts?t=1", 6L to "http://h/a/y.ts"), m.segments.map { it.sequence to it.uri })
         assertEquals(6_000L, m.targetDurationMs)
         assertEquals("http://h/a/high.m3u8", Hls.bestVariant("#EXT-X-STREAM-INF:BANDWIDTH=5\nlow.m3u8\n#EXT-X-STREAM-INF:BANDWIDTH=50\nhigh.m3u8", "http://h/a/m.m3u8"))
+    }
+
+    /** A download (0.7.4): [open] starts the file again each time it's called, as a new FileOutputStream does. */
+    private fun download(path: String): Pair<String, String> {
+        val out = ByteArrayOutputStream()
+        var ext = ""
+        runBlocking { recorder.download(server.url(path).toString(), "Tiviate-test", emptyMap(), { e -> ext = e; out.reset(); out }) }
+        return ext to out.toString(Charsets.UTF_8)
+    }
+
+    private val film = "0123456789".repeat(1_000)
+
+    @Test
+    fun aFilmIsSavedWholeWithItsOwnExtension() {
+        routes["/movie/u/p/5.mkv"] = { body(film) }
+        assertEquals("mkv" to film, download("/movie/u/p/5.mkv"))
+    }
+
+    @Test
+    fun aDroppedDownloadGoesOnWhereItStopped() {
+        val asked = ArrayList<String?>()
+        routes["/movie/u/p/6.mp4"] = { req ->
+            asked += req.getHeader("Range")
+            val from = req.getHeader("Range")?.removePrefix("bytes=")?.removeSuffix("-")?.toInt()
+            if (from == null) body(film).setSocketPolicy(SocketPolicy.DISCONNECT_DURING_RESPONSE_BODY)
+            else body(film.substring(from)).setResponseCode(206).setHeader("Content-Range", "bytes $from-${film.length - 1}/${film.length}")
+        }
+        assertEquals("mp4" to film, download("/movie/u/p/6.mp4"))
+        assertEquals(2, asked.size)
+        assertTrue("the second asks for the rest", asked[1]!!.startsWith("bytes=") && asked[1] != "bytes=0-")
+    }
+
+    @Test
+    fun aServerThatCannotResumeSendsItAllAgainAndTheFileStartsOver() {
+        var calls = 0
+        routes["/movie/u/p/7.mp4"] = { if (++calls == 1) body(film).setSocketPolicy(SocketPolicy.DISCONNECT_DURING_RESPONSE_BODY) else body(film) }
+        assertEquals("mp4" to film, download("/movie/u/p/7.mp4"))
+    }
+
+    @Test
+    fun anHlsFilmEndsWithItsLastSegment() {
+        routes["/movie/u/p/8.m3u8"] = { body("#EXTM3U\n#EXT-X-TARGETDURATION:4\n#EXT-X-PLAYLIST-TYPE:VOD\n#EXTINF:4,\na.ts\n#EXTINF:4,\nb.ts\n#EXT-X-ENDLIST\n") }
+        routes["/movie/u/p/a.ts"] = { body("[a]") }
+        routes["/movie/u/p/b.ts"] = { body("[b]") }
+        assertEquals("ts" to "[a][b]", download("/movie/u/p/8.m3u8"))
     }
 }

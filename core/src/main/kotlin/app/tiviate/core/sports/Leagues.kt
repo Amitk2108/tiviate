@@ -78,6 +78,22 @@ object Leagues {
         // Both tours play the Grand Slams, so "tennis" stays in both; each rules out the other's own name.
         League("tennis/atp", "ATP", "Tennis", listOf("atp", "tennis"), null, event = true, notWords = listOf("wta")),
         League("tennis/wta", "WTA", "Tennis", listOf("wta", "tennis"), null, event = true, notWords = listOf("atp")),
+        // 0.7.4: rugby and golf, on nowhere until picked.
+        rugby("rugby/180659", "Six Nations", "six nations"),
+        rugby("rugby/164205", "Rugby World Cup", "rugby world cup"),
+        rugby("rugby/289234", "Rugby internationals", "rugby test", "nations series"),
+        rugby("rugby/244293", "The Rugby Championship", "rugby championship"),
+        rugby("rugby/267979", "Premiership Rugby", "premiership rugby", "gallagher prem", "prem rugby"),
+        rugby("rugby/270557", "United Rugby Championship", "united rugby championship", "urc"),
+        rugby("rugby/270559", "Top 14", "top 14"),
+        rugby("rugby/271937", "Champions Cup", "champions cup"),
+        rugby("rugby/242041", "Super Rugby Pacific", "super rugby"),
+        rugby("rugby-league/3", "NRL", "nrl", "rugby league"),
+        // A tournament runs four days, so its coverage can start any time of them; "golf" is in every tour, each rules out the others.
+        golf("golf/pga", "PGA Tour", listOf("pga tour", "golf"), listOf("lpga", "liv golf", "dp world tour")),
+        golf("golf/eur", "DP World Tour", listOf("dp world tour", "golf"), listOf("pga tour", "lpga", "liv golf")),
+        golf("golf/lpga", "LPGA Tour", listOf("lpga", "golf"), listOf("pga tour", "liv golf", "dp world tour")),
+        golf("golf/liv", "LIV Golf", listOf("liv golf"), emptyList()),
     )
 
     private val BY_ID = ALL.associateBy { it.id }
@@ -97,4 +113,9 @@ object Leagues {
 
     private fun cricket(id: String, name: String, onIn: Set<String>?, vararg words: String) =
         League(id, name, "Cricket", words.toList(), onIn, homeFirst = true)
+
+    private fun rugby(id: String, name: String, vararg words: String) = League(id, name, "Rugby", words.toList(), emptySet(), homeFirst = true)
+
+    private fun golf(id: String, name: String, words: List<String>, notWords: List<String>) =
+        League(id, name, "Golf", words, emptySet(), event = true, lateMin = 600, notWords = notWords)
 }

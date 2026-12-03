@@ -106,6 +106,82 @@ class StreamRecorder(
         }
     }
 
+    /**
+     * Saves a film or an episode whole (Downloads, 0.7.4): a file to its end, going on where a dropped connection
+     * stopped (or from the start again when the server can't), or an HLS playlist to its last segment.
+     * [open] is called again when the file has to start over. Returns the bytes written.
+     */
+    suspend fun download(
+        url: String,
+        userAgent: String,
+        headers: Map<String, String>,
+        open: (extension: String) -> OutputStream,
+        onProgress: (Long) -> Unit = {},
+    ): Long = withContext(Dispatchers.IO) {
+        val first = get(url, userAgent, headers)
+        val source = first.body.source()
+        source.request(16)
+        val head = source.buffer.snapshot(minOf(16L, source.buffer.size).toInt()).utf8()
+        val hls = url.substringBefore('?').endsWith(".m3u8") || first.header("Content-Type").orEmpty().contains("mpegurl", ignoreCase = true) || Hls.isPlaylist(head)
+        if (hls) {
+            val text = first.use { it.body.string() }
+            recordHls(url, text, userAgent, headers, Long.MAX_VALUE, open, onProgress) // a film's playlist ends
+        } else {
+            downloadPlain(url, first, userAgent, headers, open, onProgress)
+        }
+    }
+
+    private suspend fun downloadPlain(
+        url: String, first: Response, userAgent: String, headers: Map<String, String>,
+        open: (String) -> OutputStream, onProgress: (Long) -> Unit,
+    ): Long {
+        val ext = url.substringBefore('?').substringAfterLast('/').substringAfterLast('.', "").lowercase().takeIf { it in FILE_TYPES } ?: "mp4"
+        val size = first.body.contentLength() // -1 when the server doesn't say
+        var out = open(ext)
+        var total = 0L
+        var response: Response? = first
+        var failures = 0
+        val buffer = ByteArray(64 * 1024)
+        try {
+            while (true) {
+                coroutineContext.ensureActive()
+                val r = response ?: runCatching { get(url, userAgent, headers + ("Range" to "bytes=$total-")) }.getOrNull()
+                response = null
+                if (r != null) {
+                    // Asked for the rest but sent it all: the file starts over.
+                    if (total > 0 && r.code != 206) {
+                        out.close()
+                        out = open(ext)
+                        total = 0
+                    }
+                    var ended = false
+                    val before = total
+                    try {
+                        val input = r.body.byteStream()
+                        while (true) {
+                            coroutineContext.ensureActive()
+                            val n = input.read(buffer)
+                            if (n < 0) { ended = true; break }
+                            out.write(buffer, 0, n)
+                            total += n
+                            onProgress(total)
+                        }
+                    } catch (e: IOException) {
+                        // Connection dropped: asked again for the rest below.
+                    } finally {
+                        r.close()
+                    }
+                    if (ended && (size < 0 || total >= size)) return total
+                    if (total - before > RESET_AFTER_BYTES) failures = 0 // it was working: only drops in a row count
+                }
+                if (++failures > MAX_FAILURES) throw IOException("The download kept stopping")
+                pause(RETRY_MS)
+            }
+        } finally {
+            out.close()
+        }
+    }
+
     private suspend fun recordPlain(
         url: String, first: Response, userAgent: String, headers: Map<String, String>, untilMs: Long,
         open: (String) -> OutputStream, onProgress: (Long) -> Unit,
@@ -209,6 +285,8 @@ class StreamRecorder(
     }
 
     private companion object {
+        /** A film's own file type, kept for the saved file; anything else is saved as .mp4. */
+        val FILE_TYPES = setOf("mp4", "mkv", "avi", "ts", "mov", "m4v", "webm", "flv", "wmv", "mpg", "mpeg")
         const val MAX_FAILURES = 8
         const val RETRY_MS = 3_000L
         /** A connection that delivered this much counts as working (the failure count starts again). */

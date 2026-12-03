@@ -317,4 +317,15 @@ class SettingsTest {
         rule.waitUntil(3_000) { runBlocking { graph.settings.settings.first().recentCount == 100 } }
     }
 
+    /** 0.7.4 (Tevium idea): how early recordings start and how late they end, instead of a fixed 1 and 2 minutes. */
+    @Test
+    fun recordingPaddingIsChosenInSettings() {
+        launchWith(xtream = false)
+        rule.onNodeWithTag("section_recording").activate()
+        rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("setting_record_early") }
+        rule.onNodeWithTag("setting_record_early").activate()
+        rule.onNodeWithTag("setting_record_late").activate()
+        rule.waitUntil(3_000) { runBlocking { graph.settings.settings.first() }.let { it.recordEarlyMin == 2 && it.recordLateMin == 5 } }
+        rule.waitUntil(3_000) { rule.textExists("5 min") }
+    }
 }

@@ -120,6 +120,19 @@ class EspnJsonTest {
         assertEquals(GameState.POST, after.state)
     }
 
+    /** 0.7.4: golf tournaments, like tennis ones, are one all-day game with no sides (the players aren't teams). */
+    @Test
+    fun aGolfTournamentIsOneAllDayGame() {
+        val json = """{"events":[{"id":"401","date":"2026-12-03T05:00Z","endDate":"2026-12-07T05:00Z","name":"Hero World Challenge",
+            "competitions":[{"id":"401","date":"2026-12-03T05:00Z","status":{"type":{"state":"in","shortDetail":"Round 2 - In Progress"}},
+            "competitors":[{"id":"9478","athlete":{"displayName":"Scottie Scheffler"},"score":"-9"}]}]}]}"""
+        val golf = EspnJson.games(okio.Buffer().writeUtf8(json), "golf/pga", ms("2026-12-04T15:00:00Z")).single()
+        assertEquals("Hero World Challenge", golf.title)
+        assertTrue(golf.allDay)
+        assertEquals(GameState.LIVE, golf.state)
+        assertTrue(golf.home == null && golf.away == null)
+    }
+
     /** Review: the tours' feeds also list WTA 125, ITF and Challenger events, which no guide shows. */
     @Test
     fun lowerTennisTiersAreLeftOut() {

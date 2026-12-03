@@ -78,6 +78,7 @@ import app.tiviate.ui.player.focusSoon
 import app.tiviate.ui.t
 import app.tiviate.ui.tf
 import app.tiviate.ui.theme.Tokens
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 /** A film: backdrop, details, Play / Resume, Trailer, My list and Favorite. */
@@ -90,6 +91,8 @@ fun MovieDetailsScreen(playlistId: Long, streamId: Long) {
     val details by produceState<XtreamDetails?>(null, playlist) { playlist?.let { value = graph.library.movieDetails(it, streamId) } }
     val key = LibraryRepository.movieKey(streamId)
     val progress by remember(playlistId) { graph.library.progressFor(playlistId, listOf(key)) }.collectAsStateWithLifecycle(emptyList())
+    val downloads by remember { graph.settings.screenSettings.map { it.downloads } }.collectAsStateWithLifecycle(false)
+    val context = LocalContext.current
     val m = movie ?: return
     val p = playlist ?: return
     val resumeAt = progress.firstOrNull()?.takeIf { !it.finished && it.positionMs > 0 }?.positionMs
@@ -115,10 +118,17 @@ fun MovieDetailsScreen(playlistId: Long, streamId: Long) {
                 } else {
                     ActionButton(t("Play"), { nav.push(Screen.VodPlayer(graph.library.moviePlay(p, m, 0))) }, first, primary = true, tag = "movie_play")
                 }
+                if (downloads) ActionButton(t("Download"), { startDownload(context, graph, graph.library.moviePlay(p, m, 0)) }, tag = "movie_download")
             }
             ExtraButtons(playlistId, key, d.trailer, m.name)
         },
     )
+}
+
+/** Downloads [play] with the recordings (they list, play and delete it), and says so. */
+private fun startDownload(context: android.content.Context, graph: app.tiviate.AppGraph, play: app.tiviate.data.VodPlay) {
+    graph.appScope.launch { app.tiviate.data.record.Recordings.download(context, play) }
+    android.widget.Toast.makeText(context, tf("Downloading %s. It's in Recordings.", play.title), android.widget.Toast.LENGTH_LONG).show()
 }
 
 /** A series: backdrop, details, Trailer / My list / Favorite, then its seasons and episodes (with where the viewer stopped). */
@@ -239,6 +249,8 @@ private fun Episodes(
     val graph = LocalGraph.current
     val nav = LocalNavigator.current
     val tv = LocalFormFactor.current == FormFactor.TV
+    val context = LocalContext.current
+    val downloads by remember { graph.settings.screenSettings.map { it.downloads } }.collectAsStateWithLifecycle(false)
     val byKey = progress.associateBy { it.itemKey }
     var season by remember(seasons) {
         // Open on the season of the episode watched last, otherwise the first.
@@ -260,7 +272,9 @@ private fun Episodes(
             inSeason.forEachIndexed { i, e ->
                 val prog = byKey[LibraryRepository.episodeKey(e.id)]
                 val at = prog?.takeIf { !it.finished && it.positionMs > 0 }?.positionMs ?: 0
-                EpisodeRow(e, prog, at, (if (i == 0) first else Modifier).focusRequester(requesters[i]).testTag("series_episode_$i")) {
+                // Hold OK (a long press on phones) downloads it, when Settings → Recording allows downloads.
+                val download = if (downloads) { { startDownload(context, graph, graph.library.episodePlay(p, s.seriesId, s.name, e, s.cover, 0)) } } else null
+                EpisodeRow(e, prog, at, (if (i == 0) first else Modifier).focusRequester(requesters[i]).testTag("series_episode_$i"), download) {
                     nav.push(Screen.VodPlayer(graph.library.episodePlay(p, s.seriesId, s.name, e, s.cover, at)))
                 }
             }
@@ -306,9 +320,9 @@ private fun Episodes(
 
 /** An episode: its picture, number and title, air date, length (or Watched), the start of its description. */
 @Composable
-private fun EpisodeRow(e: XtreamEpisode, prog: WatchProgressEntity?, at: Long, modifier: Modifier, onClick: () -> Unit) {
+private fun EpisodeRow(e: XtreamEpisode, prog: WatchProgressEntity?, at: Long, modifier: Modifier, onLongClick: (() -> Unit)?, onClick: () -> Unit) {
     val phone = LocalFormFactor.current == FormFactor.PHONE
-    FocusSurface(onClick = onClick, modifier = modifier.fillMaxWidth(), shape = Tokens.SmallShape, scale = 1.02f) {
+    FocusSurface(onClick = onClick, onLongClick = onLongClick, modifier = modifier.fillMaxWidth(), shape = Tokens.SmallShape, scale = 1.02f) {
         Row(Modifier.padding(10.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             e.image?.let {
                 Box(Modifier.width(if (phone) 112.dp else 160.dp).aspectRatio(16f / 9f).background(Tokens.Raised, Tokens.SmallShape)) { RemoteImage(it, Modifier.fillMaxSize()) }

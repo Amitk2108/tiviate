@@ -470,4 +470,37 @@ class MoviesSeriesTest {
         rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("library_rows") }
         scrollToRow("c:Films")
     }
+
+    /** 0.7.4 (Tevium idea): with Settings → Playback → Speed button on, a film plays faster; live TV is back at 1×. */
+    @Test
+    fun aFilmCanPlayFasterWhenTheSpeedButtonIsOn() {
+        runBlocking { graph.settings.update { it.copy(filmSpeed = true) } }
+        openTitle("Sintel")
+        rule.onNodeWithTag("movie_play").activate()
+        rule.waitUntil(15_000) { playing() && rule.onAllNodesWithTagExists("vod_speed") }
+        rule.onNodeWithTag("vod_speed").activate()
+        rule.waitUntil(3_000) { rule.onAllNodesWithTagExists("vod_speed_picker") }
+        rule.onNodeWithTag("choice_" + java.text.NumberFormat.getInstance().format(1.5) + "×", useUnmergedTree = true).activate()
+        rule.waitUntil(3_000) { onMain { graph.player.engine.speed } == 1.5f }
+        repeat(3) { if (rule.onAllNodesWithTagExists("vod_player")) { Remote.back(); rule.waitForIdle() } } // Back hides the controls first
+        rule.waitUntil(5_000) { !rule.onAllNodesWithTagExists("vod_player") }
+        val live = runBlocking { graph.db.channels().allInPlaylist(playlistId).first() }
+        onMain { graph.player.tune(live, null) }
+        rule.waitUntil(15_000) { graph.player.engine.state.value.isPlaying && onMain { graph.player.engine.speed } == 1f }
+    }
+
+    /** 0.7.4 (Tevium idea): with downloads on, a film downloads whole and lists with the recordings, ready to play. */
+    @Test
+    fun aFilmDownloadsAndPlaysFromRecordings() {
+        runBlocking { graph.settings.update { it.copy(downloads = true) } }
+        openTitle("Sintel")
+        rule.onNodeWithTag("movie_download").activate()
+        rule.waitUntil(60_000) {
+            runBlocking { graph.db.recordings().observeAll().first() }.any { it.url != null && it.status == app.tiviate.data.db.RecordingStatus.DONE && it.bytes > 0 }
+        }
+        val saved = runBlocking { graph.db.recordings().observeAll().first() }.single()
+        org.junit.Assert.assertTrue("the whole film is in the file", java.io.File(saved.path!!).length() == saved.bytes)
+        onMain { graph.player.engine.play(java.io.File(saved.path!!).toURI().toString(), emptyMap(), "test", "download") }
+        rule.waitUntil(15_000) { graph.player.engine.state.value.isPlaying }
+    }
 }

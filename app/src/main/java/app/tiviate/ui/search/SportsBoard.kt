@@ -27,6 +27,7 @@ import app.tiviate.core.sports.GameState
 import app.tiviate.core.sports.Side
 import app.tiviate.data.BoardGame
 import app.tiviate.data.GameChannel
+import app.tiviate.data.ScoreSpoilers
 import app.tiviate.data.SportsBoard
 import app.tiviate.data.SportsDay
 import app.tiviate.ui.components.FocusSurface
@@ -47,10 +48,12 @@ internal fun SportsBoardRows(
     onOk: (BoardGame) -> Unit, onHold: (BoardGame) -> Unit,
     /** The card that has the focus, to give it back when a dialog it opened closes. */
     onCardFocused: (FocusRequester) -> Unit = {},
+    /** Spoiler-free: the cards whose score stays hidden. */
+    hidden: (BoardGame) -> Boolean = { false },
 ) {
     val secondary = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize)
     if (board != null && board.mine.isNotEmpty()) {
-        Section(t("My teams")) { GameRow(board.mine, "sports_mine", mine = true, first, onOk, onHold, onCardFocused) }
+        Section(t("My teams")) { GameRow(board.mine, "sports_mine", mine = true, first, onOk, onHold, onCardFocused, hidden) }
     }
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         SportsDay.entries.forEach { d -> DayTab(d, d == day, if (d == SportsDay.TODAY) Modifier.focusRequester(todayTab) else Modifier) { onDay(d) } }
@@ -65,7 +68,7 @@ internal fun SportsBoardRows(
     board?.leagues?.forEachIndexed { i, (league, games) ->
         // A row keeps its cards, and the focus, when its league goes live and moves up.
         key(league.id) {
-            Section(t(league.name)) { GameRow(games, "sports_game", mine = false, first.takeIf { i == 0 && board.mine.isEmpty() }, onOk, onHold, onCardFocused) }
+            Section(t(league.name)) { GameRow(games, "sports_game", mine = false, first.takeIf { i == 0 && board.mine.isEmpty() }, onOk, onHold, onCardFocused, hidden) }
         }
     }
 }
@@ -88,6 +91,14 @@ internal fun gameName(g: BoardGame): String {
     }
 }
 
+/** Spoiler-free: a started game's score stays hidden, for every game or the followed teams', until [revealed] has it. */
+internal fun scoreHidden(g: BoardGame, mode: ScoreSpoilers, revealed: Set<String>): Boolean =
+    g.game.state != GameState.PRE && g.game.id !in revealed && when (mode) {
+        ScoreSpoilers.OFF -> false
+        ScoreSpoilers.ALL -> true
+        ScoreSpoilers.FOLLOWED -> g.followed.isNotEmpty()
+    }
+
 /** "SHOWING IT · Beacon Sports" or "MAYBE · Aurora News". */
 internal fun channelLabel(c: GameChannel): String = (if (c.seen == Seen.SURE) t("SHOWING IT") else t("MAYBE")) + " · " + c.channel.name
 
@@ -95,12 +106,13 @@ internal fun channelLabel(c: GameChannel): String = (if (c.seen == Seen.SURE) t(
 private fun GameRow(
     games: List<BoardGame>, tag: String, mine: Boolean, first: FocusRequester?, onOk: (BoardGame) -> Unit, onHold: (BoardGame) -> Unit,
     onCardFocused: (FocusRequester) -> Unit,
+    hidden: (BoardGame) -> Boolean,
 ) {
     LazyRow(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
         itemsIndexed(games, key = { _, g -> g.game.id }) { i, g ->
             val self = remember { FocusRequester() }
             GameCard(
-                g, mine,
+                g, mine, hidden(g),
                 (if (i == 0 && first != null) Modifier.focusRequester(first) else Modifier).focusRequester(self)
                     .onFocusChanged { if (it.isFocused) onCardFocused(self) }.testTag("${tag}_${g.game.id}"),
                 { onOk(g) }, { onHold(g) },
@@ -124,12 +136,13 @@ private fun DayTab(day: SportsDay, selected: Boolean, modifier: Modifier, onClic
 
 /** Text only: the league and the clock (or kick-off), the two sides with their scores (or the event's name), and where it's on. */
 @Composable
-private fun GameCard(g: BoardGame, mine: Boolean, modifier: Modifier, onOk: () -> Unit, onHold: () -> Unit) {
+private fun GameCard(g: BoardGame, mine: Boolean, hideScore: Boolean, modifier: Modifier, onOk: () -> Unit, onHold: () -> Unit) {
     val game = g.game
     val time = if (game.timeValid) formatTime(game.startMs) else game.status.orEmpty()
     val status = when (game.state) {
-        GameState.LIVE -> game.status ?: t("Live")
-        GameState.POST -> game.status
+        // Spoiler-free: the feed's own text can tell the score ("Ind won by 5 wkts", "need 30 runs").
+        GameState.LIVE -> if (hideScore) t("Live") else game.status ?: t("Live")
+        GameState.POST -> if (hideScore) t("Score hidden") else game.status
         // Kick-off in local time; with its day in My teams (three days) and for a tournament (all day).
         GameState.PRE -> when {
             game.allDay -> dayLabel(g.dayMs, System.currentTimeMillis())
@@ -150,7 +163,7 @@ private fun GameCard(g: BoardGame, mine: Boolean, modifier: Modifier, onOk: () -
             )
             val sides = sides(g)
             if (sides.size == 2) {
-                sides.forEach { SideLine(it, withScore = game.state != GameState.PRE) }
+                sides.forEach { SideLine(it, withScore = game.state != GameState.PRE && !hideScore) }
             } else {
                 Text(eventName(game), maxLines = 2, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize, fontWeight = FontWeight.Medium))
             }
@@ -167,7 +180,7 @@ private fun SideLine(side: Side, withScore: Boolean) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
             side.name, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis,
-            style = TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize, fontWeight = if (side.winner) FontWeight.Bold else FontWeight.Medium),
+            style = TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize, fontWeight = if (side.winner && withScore) FontWeight.Bold else FontWeight.Medium),
         )
         if (withScore) side.score?.let { Text(it, maxLines = 1, style = TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold)) }
     }

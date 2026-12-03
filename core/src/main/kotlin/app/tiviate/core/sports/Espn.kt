@@ -120,8 +120,8 @@ object EspnJson {
             state == GameState.PRE -> status?.text?.takeIf { !timeValid }
             else -> status?.summary ?: status?.text
         }
-        // Only tennis: every cricket match "ends" at 23:59Z the next day.
-        val allDay = tennis && end != null && end - start > 20 * HOUR
+        // Only tennis and golf tournaments: every cricket match "ends" at 23:59Z the next day.
+        val allDay = (tennis || league.startsWith("golf/")) && end != null && end - start > 20 * HOUR
         return Game(id, league, start, end, allDay, state, text, title, home, away, networks, timeValid)
     }
 

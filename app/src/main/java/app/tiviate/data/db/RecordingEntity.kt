@@ -7,7 +7,7 @@ import androidx.room.PrimaryKey
 import androidx.room.Query
 import kotlinx.coroutines.flow.Flow
 
-/** A recording, scheduled or made. [status] is one of [RecordingStatus]. */
+/** A recording, scheduled or made, or (with a [url]) a film or episode downloaded. [status] is one of [RecordingStatus]. */
 @Entity(tableName = "recording")
 data class RecordingEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
@@ -21,6 +21,8 @@ data class RecordingEntity(
     val path: String? = null,
     val bytes: Long = 0,
     val error: String? = null,
+    /** A download's own link; null for a channel's recording. */
+    val url: String? = null,
 )
 
 object RecordingStatus {

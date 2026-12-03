@@ -80,4 +80,7 @@ interface PlaybackEngine {
     fun seekInfo(): SeekInfo?
     fun seekTo(positionMs: Long)
     fun seekBy(deltaMs: Long)
+    /** Films' Speed button (Settings → Playback); every new stream starts at normal speed. */
+    fun setSpeed(speed: Float)
+    val speed: Float
 }

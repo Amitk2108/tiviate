@@ -71,13 +71,13 @@ fun RecordingsScreen() {
                     val time = android.text.format.DateFormat.getMediumDateFormat(context).format(java.util.Date(r.startMs)) + " " +
                         android.text.format.DateFormat.getTimeFormat(context).format(java.util.Date(r.startMs))
                     val size = if (r.bytes > 0) "  ·  " + android.text.format.Formatter.formatShortFileSize(context, r.bytes) else ""
-                    Text("${r.channelName}  ·  $time  ·  ${clock(r.stopMs - r.startMs)}$size", style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
+                    Text("${r.channelName}  ·  $time${if (r.url == null) "  ·  " + clock(r.stopMs - r.startMs) else ""}$size", style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
                     Text(statusLabel(r), style = TextStyle(color = if (r.status == RecordingStatus.FAILED) Tokens.Danger else Tokens.Cyan, fontSize = Tokens.CaptionSize))
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
                         val firstModifier = if (i == 0) Modifier.focusRequester(first) else Modifier
                         when (r.status) {
                             RecordingStatus.DONE -> ActionButton(t("Play"), { play(r) }, firstModifier, primary = true, tag = "recording_play_$i")
-                            RecordingStatus.RECORDING -> ActionButton(t("Stop recording"), { graph.appScope.launch { Recordings.stop(context, r.id) } }, firstModifier, tag = "recording_stop_$i")
+                            RecordingStatus.RECORDING -> ActionButton(if (r.url != null) t("Stop download") else t("Stop recording"), { graph.appScope.launch { Recordings.stop(context, r.id) } }, firstModifier, tag = "recording_stop_$i")
                             RecordingStatus.SCHEDULED -> ActionButton(t("Cancel"), { graph.appScope.launch { Recordings.stop(context, r.id) } }, firstModifier, tag = "recording_cancel_$i")
                         }
                         if (r.status != RecordingStatus.RECORDING) {
@@ -93,8 +93,8 @@ fun RecordingsScreen() {
 @Composable
 private fun statusLabel(r: RecordingEntity): String = when (r.status) {
     RecordingStatus.SCHEDULED -> t("Scheduled")
-    RecordingStatus.RECORDING -> t("● Recording")
-    RecordingStatus.DONE -> t("Recorded")
+    RecordingStatus.RECORDING -> if (r.url != null) t("● Downloading") else t("● Recording")
+    RecordingStatus.DONE -> if (r.url != null) t("Downloaded") else t("Recorded")
     RecordingStatus.CANCELLED -> t("Cancelled")
     else -> r.error?.let { tf("Failed: %s", it) } ?: t("Failed")
 }

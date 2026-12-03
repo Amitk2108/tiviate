@@ -77,4 +77,23 @@ class MultiViewTest {
             !rule.onAllNodesWithTagExists("multiview_screen") && graph.player.current.value?.name == "Beacon Sports" && graph.player.engine.state.value.isPlaying
         }
     }
+
+    /** 0.7.4 (Tevium idea): one big picture and three small ones down the right, when turned on. */
+    @Test
+    fun oneBigPictureAndThreeSmall() {
+        runBlocking { graph.settings.update { it.copy(multiViewBig = true) } }
+        Remote.down()
+        rule.waitUntil(3_000) { rule.onAllNodesWithTagExists("options_panel") }
+        rule.waitForIdle()
+        repeat(20) { if (runCatching { rule.onNodeWithTag("option_multiview").assertIsFocused() }.isFailure) { Remote.right(); rule.waitForIdle() } }
+        Remote.ok()
+        rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("multiview_big") }
+        rule.waitUntil(15_000) { tilePlaying(0) }
+        Remote.right() // the top small one
+        Remote.down() // the middle one
+        Remote.ok()
+        rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("multiview_picker") && rule.textExists("Tile 3") && rule.textExists("Beacon Sports") }
+        rule.onNodeWithTag("choice_Beacon Sports", useUnmergedTree = true).activate()
+        rule.waitUntil(15_000) { tilePlaying(2) && tilePlaying(0) }
+    }
 }

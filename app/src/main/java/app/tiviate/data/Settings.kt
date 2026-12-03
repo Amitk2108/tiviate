@@ -78,6 +78,9 @@ val DEFAULT_OPTION_CARDS = listOf(
 /** How the TV guide marks programmes on air. */
 enum class GuideHighlight(override val english: String) : Labelled { ON_AIR("On-air programmes"), PROGRESS("Progress only"), NONE("None") }
 
+/** Sports, spoiler-free: whose scores the board hides until the viewer asks (Settings → Sports). */
+enum class ScoreSpoilers(override val english: String) : Labelled { OFF("Off"), ALL("All games"), FOLLOWED("Teams you follow") }
+
 /** What D-pad Up/Down do while a channel plays fullscreen. */
 enum class UpDownMode { UP_NEXT_DOWN_OPTIONS, ZAP }
 
@@ -223,6 +226,16 @@ data class AppSettings(
     val loadingSpinner: Boolean = true,
     /** Off: Record disappears everywhere, so nobody fills the storage by mistake (a Reddit request). */
     val recordingAllowed: Boolean = true,
+    /** A scheduled recording starts this many minutes before the programme… */
+    val recordEarlyMin: Int = 1,
+    /** …and runs this many minutes past the guide's end. */
+    val recordLateMin: Int = 2,
+    /** Films and episodes get a Speed button, 0.5× to 2× (off by default). */
+    val filmSpeed: Boolean = false,
+    /** Multi-view: one big tile and three small ones, instead of 2 × 2 (off by default). */
+    val multiViewBig: Boolean = false,
+    /** Films and episodes get a Download button; downloads list with the recordings (off by default). */
+    val downloads: Boolean = false,
     /** How many minutes before a programme starts its reminder comes. */
     val reminderLeadMinutes: Int = 1,
     /** Search: favourite channels above the others. */
@@ -279,6 +292,10 @@ data class AppSettings(
     val sportsLeagues: Set<String>? = null,
     /** Followed teams, each "league␟teamId␟name" (␟ = \u001F). */
     val sportsTeams: Set<String> = emptySet(),
+    /** A game's channels list 4K first, then FHD, HD, the untagged and SD, as their names say (off by default). */
+    val sportsBestQuality: Boolean = false,
+    /** Spoiler-free: scores hidden until asked. */
+    val sportsHideScores: ScoreSpoilers = ScoreSpoilers.OFF,
     // --- B2: appearance
     val accent: AccentColor = AccentColor.CYAN,
     val backgroundTheme: BackgroundTheme = BackgroundTheme.DARK,
@@ -411,6 +428,11 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
             p[REMOTE_ADVANCED] = next.remoteAdvanced
             p[LOADING_SPINNER] = next.loadingSpinner
             p[RECORDING_ALLOWED] = next.recordingAllowed
+            p[RECORD_EARLY] = next.recordEarlyMin
+            p[RECORD_LATE] = next.recordLateMin
+            p[FILM_SPEED] = next.filmSpeed
+            p[MULTIVIEW_BIG] = next.multiViewBig
+            p[DOWNLOADS] = next.downloads
             p[REMINDER_LEAD] = next.reminderLeadMinutes
             p[SEARCH_FAVORITES_FIRST] = next.searchFavoritesFirst
             p[SEARCH_HISTORY_ON] = next.searchHistoryOn
@@ -440,6 +462,8 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
             p[SPORTS_SCORES] = next.sportsScores
             p.setOrRemove(SPORTS_LEAGUES, next.sportsLeagues)
             p[SPORTS_TEAMS] = next.sportsTeams
+            p[SPORTS_BEST_QUALITY] = next.sportsBestQuality
+            p[SPORTS_HIDE_SCORES] = next.sportsHideScores.name
             p[ACCENT] = next.accent.name
             p[BACKGROUND] = next.backgroundTheme.name
             p[FONT_SIZE] = next.fontSize.name
@@ -536,6 +560,11 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         remoteAdvanced = p[REMOTE_ADVANCED] ?: false,
         loadingSpinner = p[LOADING_SPINNER] ?: true,
         recordingAllowed = p[RECORDING_ALLOWED] ?: true,
+        recordEarlyMin = p[RECORD_EARLY] ?: 1,
+        recordLateMin = p[RECORD_LATE] ?: 2,
+        filmSpeed = p[FILM_SPEED] ?: false,
+        multiViewBig = p[MULTIVIEW_BIG] ?: false,
+        downloads = p[DOWNLOADS] ?: false,
         reminderLeadMinutes = p[REMINDER_LEAD] ?: 1,
         searchFavoritesFirst = p[SEARCH_FAVORITES_FIRST] ?: false,
         searchHistoryOn = p[SEARCH_HISTORY_ON] ?: true,
@@ -565,6 +594,8 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         sportsScores = p[SPORTS_SCORES] ?: false,
         sportsLeagues = p[SPORTS_LEAGUES],
         sportsTeams = p[SPORTS_TEAMS] ?: emptySet(),
+        sportsBestQuality = p[SPORTS_BEST_QUALITY] ?: false,
+        sportsHideScores = enumOr(p[SPORTS_HIDE_SCORES], ScoreSpoilers.OFF),
         accent = enumOr(p[ACCENT], AccentColor.CYAN),
         backgroundTheme = enumOr(p[BACKGROUND], BackgroundTheme.DARK),
         fontSize = enumOr(p[FONT_SIZE], FontSize.MEDIUM),
@@ -662,6 +693,11 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         private val REMOTE_ADVANCED = booleanPreferencesKey("remote_advanced")
         private val LOADING_SPINNER = booleanPreferencesKey("loading_spinner")
         private val RECORDING_ALLOWED = booleanPreferencesKey("recording_allowed")
+        private val RECORD_EARLY = intPreferencesKey("record_early_min")
+        private val RECORD_LATE = intPreferencesKey("record_late_min")
+        private val FILM_SPEED = booleanPreferencesKey("film_speed")
+        private val MULTIVIEW_BIG = booleanPreferencesKey("multiview_big")
+        private val DOWNLOADS = booleanPreferencesKey("downloads")
         private val REMINDER_LEAD = intPreferencesKey("reminder_lead_minutes")
         private val SEARCH_FAVORITES_FIRST = booleanPreferencesKey("search_favorites_first")
         private val SEARCH_HISTORY_ON = booleanPreferencesKey("search_history_on")
@@ -691,6 +727,8 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         private val SPORTS_SCORES = booleanPreferencesKey("sports_scores")
         private val SPORTS_LEAGUES = stringSetPreferencesKey("sports_leagues")
         private val SPORTS_TEAMS = stringSetPreferencesKey("sports_teams")
+        private val SPORTS_BEST_QUALITY = booleanPreferencesKey("sports_best_quality")
+        private val SPORTS_HIDE_SCORES = stringPreferencesKey("sports_hide_scores")
         private val ACCENT = stringPreferencesKey("accent")
         private val BACKGROUND = stringPreferencesKey("background_theme")
         private val FONT_SIZE = stringPreferencesKey("font_size")

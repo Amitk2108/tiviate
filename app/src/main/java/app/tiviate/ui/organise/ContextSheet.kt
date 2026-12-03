@@ -176,7 +176,7 @@ fun ChannelSheet(
                             onMessage(t("Recording cancelled"))
                         } else {
                             val from = maxOf(start, System.currentTimeMillis())
-                            app.tiviate.data.record.Recordings.schedule(context, ch, target.programmeTitle, from, stop + app.tiviate.data.record.Recordings.LATE_MS)
+                            app.tiviate.data.record.Recordings.schedule(context, ch, target.programmeTitle, from, stop + app.tiviate.data.record.Recordings.lateMs(settings))
                             onMessage(if (start > System.currentTimeMillis()) t("Recording scheduled") else t("Recording started"))
                         }
                         onClose()

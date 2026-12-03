@@ -230,7 +230,7 @@ fun PlayerScreen() {
                         // The programme on air (to its end), or an hour when the guide doesn't say.
                         val now = System.currentTimeMillis()
                         val programme = c.epgRef?.let(vm.nowNext::get)?.now
-                        val until = programme?.stopMs?.takeIf { it > now + 5 * 60_000 }?.plus(app.tiviate.data.record.Recordings.LATE_MS) ?: (now + 60 * 60_000)
+                        val until = programme?.stopMs?.takeIf { it > now + 5 * 60_000 }?.plus(app.tiviate.data.record.Recordings.lateMs(settings)) ?: (now + 60 * 60_000)
                         graph.appScope.launch { app.tiviate.data.record.Recordings.schedule(context, served ?: c, programme?.title ?: c.name, now, until) }
                         vm.showToast(tf("Recording until %s", android.text.format.DateFormat.getTimeFormat(context).format(java.util.Date(until))))
                     }

@@ -1,0 +1,33 @@
+package app.tiviate.ui.search
+
+import app.tiviate.core.sports.Game
+import app.tiviate.core.sports.GameState
+import app.tiviate.core.sports.Leagues
+import app.tiviate.core.sports.Side
+import app.tiviate.data.BoardGame
+import app.tiviate.data.ScoreSpoilers
+import org.junit.Assert.assertEquals
+import org.junit.Test
+
+/** Tevium idea (0.7.4): spoiler-free scores, hidden until the viewer asks. */
+class SpoilerTest {
+    private fun card(id: String, state: GameState, followed: Set<String> = emptySet()) = BoardGame(
+        Game(id, "soccer/eng.1", 0L, null, false, state, null, "A v B", side("1", "A"), side("2", "B"), emptyList()),
+        Leagues.byId("soccer/eng.1")!!, emptyList(), followed, 0L,
+    )
+    private fun side(id: String, name: String) = Side(id, name, name, listOf(name), "2", false)
+
+    @Test
+    fun scoresHideAsChosenUntilAGameIsRevealed() {
+        val live = card("1", GameState.LIVE)
+        val mineDone = card("2", GameState.POST, followed = setOf("1"))
+        val later = card("3", GameState.PRE)
+        val all = listOf(live, mineDone, later)
+        fun hidden(mode: ScoreSpoilers, revealed: Set<String> = emptySet()) = all.filter { scoreHidden(it, mode, revealed) }.map { it.game.id }
+
+        assertEquals(emptyList<String>(), hidden(ScoreSpoilers.OFF))
+        assertEquals("a game not started has no score to hide", listOf("1", "2"), hidden(ScoreSpoilers.ALL))
+        assertEquals(listOf("2"), hidden(ScoreSpoilers.FOLLOWED))
+        assertEquals(listOf("1"), hidden(ScoreSpoilers.ALL, revealed = setOf("2")))
+    }
+}

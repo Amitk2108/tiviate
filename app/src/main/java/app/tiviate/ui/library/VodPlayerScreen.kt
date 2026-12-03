@@ -69,6 +69,7 @@ import app.tiviate.ui.player.SeekBar
 import app.tiviate.ui.player.VideoSlot
 import app.tiviate.ui.player.focusSoon
 import app.tiviate.ui.t
+import app.tiviate.ui.tf
 import app.tiviate.ui.theme.Tokens
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
@@ -235,6 +236,7 @@ fun VodPlayerScreen(item: VodPlay) {
                     ActionButton(if (playback.isPaused) t("Play") else t("Pause"), { engine.togglePause(); touched() }, Modifier.focusRequester(pause), primary = true, tag = "vod_pause")
                     ActionButton(t("Audio"), { picker = "audio" }, tag = "vod_audio")
                     ActionButton(t("Subtitles"), { picker = "subtitles" }, tag = "vod_subtitles")
+                    if (settings.filmSpeed) ActionButton(tf("Speed %s", speedLabel(engine.speed)), { picker = "speed" }, tag = "vod_speed")
                     if (item.seriesId != null) {
                         ActionButton(t("Intro ends here"), {
                             engine.seekInfo()?.positionMs?.let { at -> introEnd = at; rememberChoice { it.copy(introEndMs = at) } }
@@ -265,6 +267,11 @@ fun VodPlayerScreen(item: VodPlay) {
                     engine.textTracks().firstOrNull { it.label.contains(ONLINE_LABEL) && !it.selected }?.let(engine::selectText)
                 }
             }
+            "speed" -> ChoiceDialog(
+                t("Speed"),
+                SPEEDS.map { v -> Choice(speedLabel(v), v == engine.speed) { engine.setSpeed(v); picker = null; touched() } },
+                tag = "vod_speed_picker", onDismiss = { picker = null },
+            )
             "audio" -> ChoiceDialog(
                 t("Audio"),
                 engine.audioTracks().map { o -> Choice(o.label, o.selected) { engine.selectAudio(o); picker = null; rememberChoice { it.copy(audioLang = o.language) } } },
@@ -285,6 +292,12 @@ fun VodPlayerScreen(item: VodPlay) {
 
 /** How a subtitle file from the internet is named in the subtitles list (and found again). */
 private const val ONLINE_LABEL = "OpenSubtitles"
+
+/** Settings → Playback → "Speed button for films": the choices. */
+private val SPEEDS = listOf(0.5f, 0.75f, 1f, 1.25f, 1.5f, 2f)
+
+/** "1×", "1.5×" ("1,5×" where a comma is the decimal mark). */
+private fun speedLabel(speed: Float): String = java.text.NumberFormat.getInstance().format(speed.toDouble()) + "×"
 
 /** Subtitles for this film or episode from OpenSubtitles, in the viewer's language first; [onChosen] gets the downloaded file. */
 @Composable

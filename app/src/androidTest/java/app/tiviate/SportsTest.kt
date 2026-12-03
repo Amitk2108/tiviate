@@ -127,4 +127,21 @@ class SportsTest {
         rule.waitUntil(10_000) { rule.onAllNodesWithTagExists("sports_mine_9001") }
         assertTrue(runBlocking { graph.settings.settings.first().sportsTeams }.any { it.startsWith("soccer/eng.1\u001F359\u001F") })
     }
+
+    /** 0.7.4 (Tevium idea): spoiler-free scores stay hidden until asked; hold OK → Show score. */
+    @Test
+    fun hiddenScoresShowOnlyWhenAsked() {
+        runBlocking { graph.settings.update { it.copy(sportsScores = true, sportsLeagues = setOf("soccer/eng.1"), sportsHideScores = app.tiviate.data.ScoreSpoilers.ALL) } }
+        openSports()
+        rule.waitUntil(10_000) { rule.onAllNodesWithTagExists("sports_game_9001") && rule.textExists("SHOWING IT") }
+        rule.waitForIdle()
+        assertTrue("live, but not the clock or the score", rule.textExists("Premier League · Live") && !rule.textExists("12'"))
+        rule.onNodeWithTag("sports_game_9001").assertIsFocused()
+        Remote.longOk()
+        rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("sports_game_menu") }
+        rule.waitForIdle()
+        rule.onNodeWithTag("choice_Show score").assertIsFocused()
+        Remote.ok()
+        rule.waitUntil(5_000) { rule.textExists("12'") }
+    }
 }

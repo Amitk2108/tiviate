@@ -2,6 +2,7 @@ package app.tiviate.data
 
 import androidx.sqlite.db.SimpleSQLiteQuery
 import app.tiviate.core.match.GameMatcher
+import app.tiviate.core.match.QualityTag
 import app.tiviate.core.match.Seen
 import app.tiviate.core.match.SportsDetector
 import app.tiviate.core.sports.EspnDays
@@ -90,7 +91,7 @@ class SportsScores(
     private val fetched = ConcurrentHashMap<String, Fetched>()
     /** By "gameId|state", for [matchedFor] (playlist, guide version). */
     private val matched = HashMap<String, Matched>()
-    private var matchedFor: Pair<Long, Long>? = null
+    private var matchedFor: Triple<Long, Long, Boolean>? = null
     // One board at a time, so two refreshes never ask for the same days.
     private val lock = Mutex()
 
@@ -152,7 +153,7 @@ class SportsScores(
             .sortedBy { (_, games) -> games.none { it.state == GameState.LIVE } }
 
         val toMatch = (mine + rows.flatMap { it.second }).distinctBy { it.id }.filter { matchable(it, now) }
-        val channels = playlistId?.let { match(it, toMatch, now) }.orEmpty()
+        val channels = playlistId?.let { match(it, toMatch, now, s.sportsBestQuality) }.orEmpty()
         fun card(g: Game) = BoardGame(g, league(g), channels[g.id].orEmpty(), followedIn(g), local.parse(dayOf(g))!!.time + 12 * HOUR)
         return SportsBoard(
             mine = mine.map(::card),
@@ -199,24 +200,27 @@ class SportsScores(
         }
     }
 
-    /** The channels for each of [games] (by id): kept 10 minutes per game and state, while the playlist and guide stay the same. */
-    private suspend fun match(playlistId: Long, games: List<Game>, now: Long): Map<String, List<GameChannel>> {
+    /** The channels for each of [games] (by id): kept 10 minutes per game and state, while the playlist, guide and order stay the same. */
+    private suspend fun match(playlistId: Long, games: List<Game>, now: Long, bestQuality: Boolean): Map<String, List<GameChannel>> {
         val version = guideVersion()
-        if (matchedFor != playlistId to version) {
+        if (matchedFor != Triple(playlistId, version, bestQuality)) {
             matched.clear()
-            matchedFor = playlistId to version
+            matchedFor = Triple(playlistId, version, bestQuality)
         }
         matched.values.removeAll { now - it.atMs >= 10 * MIN }
         val todo = games.filter { "${it.id}|${it.state}" !in matched }
         if (todo.isNotEmpty()) {
-            val found = channelsFor(playlistId, todo, now)
+            val found = channelsFor(playlistId, todo, now, bestQuality)
             for (g in todo) matched["${g.id}|${g.state}"] = Matched(now, found[g.id].orEmpty())
         }
         return games.associate { it.id to matched.getValue("${it.id}|${it.state}").channels }
     }
 
-    /** The guide, providers' event channels and the feed's networks, merged: one entry per guide channel, SHOWING IT first, at most 12. */
-    private suspend fun channelsFor(playlistId: Long, games: List<Game>, now: Long): Map<String, List<GameChannel>> {
+    /**
+     * The guide, providers' event channels and the feed's networks, merged: one entry per guide channel, SHOWING IT first
+     * ([bestQuality]: then 4K before FHD, HD and SD, so the best copy of a guide channel is the one kept), at most 12.
+     */
+    private suspend fun channelsFor(playlistId: Long, games: List<Game>, now: Long, bestQuality: Boolean): Map<String, List<GameChannel>> {
         val found = HashMap<String, MutableList<GameChannel>>()
         fun add(g: Game, c: ChannelEntity, seen: Seen, p: ProgrammeEntity? = null) {
             found.getOrPut(g.id) { ArrayList() } += GameChannel(c, seen, p)
@@ -273,7 +277,9 @@ class SportsScores(
 
         val favorites = db.favorites().observeKeys(playlistId).first().toSet()
         return found.mapValues { (_, list) ->
-            list.sortedWith(compareBy({ it.seen != Seen.SURE }, { it.channel.stableKey !in favorites }, { it.channel.sortIndex }))
+            list.sortedWith(
+                compareBy({ it.seen != Seen.SURE }, { if (bestQuality) -QualityTag.rank(it.channel.name) else 0 }, { it.channel.stableKey !in favorites }, { it.channel.sortIndex }),
+            )
                 .distinctBy { it.channel.epgRef ?: "#${it.channel.id}" }.take(12)
         }
     }

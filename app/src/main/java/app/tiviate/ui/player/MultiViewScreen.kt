@@ -85,8 +85,23 @@ import okhttp3.OkHttpClient
 
 private const val TILES = 4
 
+enum class TileMove { LEFT, RIGHT, UP, DOWN }
+
+/** The tile the D-pad moves to: in 2 × 2, or with one big tile (0) left and three small (1-3) down the right ([big]). */
+internal fun multiViewMove(selected: Int, move: TileMove, big: Boolean): Int = if (big) when (move) {
+    TileMove.LEFT -> 0
+    TileMove.RIGHT -> if (selected == 0) 1 else selected
+    TileMove.UP -> if (selected >= 2) selected - 1 else selected
+    TileMove.DOWN -> if (selected in 1..2) selected + 1 else selected
+} else when (move) {
+    TileMove.LEFT -> if (selected % 2 == 1) selected - 1 else selected
+    TileMove.RIGHT -> if (selected % 2 == 0) selected + 1 else selected
+    TileMove.UP -> if (selected >= 2) selected - 2 else selected
+    TileMove.DOWN -> if (selected < 2) selected + 2 else selected
+}
+
 /**
- * Up to four channels at once (2 × 2). The selected tile has the sound and a yellow frame. Remote: the
+ * Up to four channels at once (2 × 2, or one big and three small: Settings → Playback). The selected tile has the sound and a yellow frame. Remote: the
  * D-pad picks a tile, OK chooses its channel, Back shows the selected one fullscreen. Touch: tap a tile to
  * select it, tap it again to choose its channel. Each tile is a small player of its own (at most 720p, so
  * low-end TVs keep up); each one uses one of the provider's connections.
@@ -107,6 +122,7 @@ fun MultiViewScreen() {
     // Empty for a tile replaces one still waiting.
     val pickLock = remember { Mutex() }
     val picks = remember { arrayOfNulls<Job>(TILES) }
+    val big by produceState(false) { graph.settings.screenSettings.collect { value = it.multiViewBig } }
     val playlistUa by produceState<String?>(null) {
         value = graph.settings.settings.first().activePlaylistId?.let { graph.playlists.get(it)?.userAgent }
     }
@@ -143,26 +159,30 @@ fun MultiViewScreen() {
             .onKeyEvent { e ->
                 if (e.type != KeyEventType.KeyDown || picking) return@onKeyEvent false
                 when (e.nativeKeyEvent.keyCode) {
-                    AndroidKeyEvent.KEYCODE_DPAD_LEFT -> { if (selected % 2 == 1) selected--; true }
-                    AndroidKeyEvent.KEYCODE_DPAD_RIGHT -> { if (selected % 2 == 0) selected++; true }
-                    AndroidKeyEvent.KEYCODE_DPAD_UP -> { if (selected >= 2) selected -= 2; true }
-                    AndroidKeyEvent.KEYCODE_DPAD_DOWN -> { if (selected < 2) selected += 2; true }
+                    AndroidKeyEvent.KEYCODE_DPAD_LEFT -> { selected = multiViewMove(selected, TileMove.LEFT, big); true }
+                    AndroidKeyEvent.KEYCODE_DPAD_RIGHT -> { selected = multiViewMove(selected, TileMove.RIGHT, big); true }
+                    AndroidKeyEvent.KEYCODE_DPAD_UP -> { selected = multiViewMove(selected, TileMove.UP, big); true }
+                    AndroidKeyEvent.KEYCODE_DPAD_DOWN -> { selected = multiViewMove(selected, TileMove.DOWN, big); true }
                     AndroidKeyEvent.KEYCODE_DPAD_CENTER, AndroidKeyEvent.KEYCODE_ENTER -> { picking = true; true }
                     else -> false
                 }
             }
             .focusable(),
     ) {
-        for (row in 0 until 2) {
-            Row(Modifier.weight(1f).fillMaxWidth()) {
-                for (col in 0 until 2) {
-                    val i = row * 2 + col
-                    Tile(
-                        choice = tiles[i], index = i, selected = i == selected, http = graph.http,
-                        modifier = Modifier.weight(1f).fillMaxSize().pointerInput(i) {
-                            detectTapGestures { if (selected == i) picking = true else selected = i }
-                        },
-                    )
+        @Composable
+        fun tile(i: Int, modifier: Modifier) = Tile(
+            choice = tiles[i], index = i, selected = i == selected, http = graph.http,
+            modifier = modifier.pointerInput(i) { detectTapGestures { if (selected == i) picking = true else selected = i } },
+        )
+        if (big) {
+            Row(Modifier.fillMaxSize().testTag("multiview_big")) {
+                tile(0, Modifier.weight(3f).fillMaxSize())
+                Column(Modifier.weight(1f).fillMaxSize()) { for (i in 1 until TILES) tile(i, Modifier.weight(1f).fillMaxWidth()) }
+            }
+        } else {
+            for (row in 0 until 2) {
+                Row(Modifier.weight(1f).fillMaxWidth()) {
+                    for (col in 0 until 2) tile(row * 2 + col, Modifier.weight(1f).fillMaxSize())
                 }
             }
         }

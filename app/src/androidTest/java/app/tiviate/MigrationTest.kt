@@ -58,6 +58,22 @@ class MigrationTest {
         }
     }
 
+    /** v7 (0.7.4): recordings keep theirs, and a download can keep its own link. */
+    @Test
+    fun recordingsGetADownloadLink() {
+        val v6 = "migration-v6-test.db"
+        helper.createDatabase(v6, 6).apply {
+            execSQL("INSERT INTO recording (id, playlistId, stableKey, channelName, title, startMs, stopMs, status, bytes) VALUES (3, 1, 'k', 'News', 'Late news', 1, 2, 'done', 10)")
+            close()
+        }
+        val db = helper.runMigrationsAndValidate(v6, 7, true, Migrations.MIGRATION_6_7)
+        db.query("SELECT title, url FROM recording WHERE id = 3").use { c ->
+            assertTrue(c.moveToFirst())
+            assertEquals("Late news", c.getString(0))
+            assertTrue("a recording has no link of its own", c.isNull(1))
+        }
+    }
+
     @Test
     fun version1DataSurvivesEveryUpgrade() {
         helper.createDatabase(name, 1).apply {
