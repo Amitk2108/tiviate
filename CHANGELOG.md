@@ -34,11 +34,17 @@ Everything new is **off until you turn it on** in Settings (or is a new choice i
   account (Live TV, Movies, Series).
 - A **recovery word** for a forgotten parental PIN; a **crash report** kept for the next start (logins taken out, sent
   only if you choose).
+- **Held Up/Down** scrolls the channel list and the guide smoothly, faster the longer it is held, and stops when you let
+  go (yuxi1989, #35).
+- Long programme titles wrap onto up to three lines in the guide's *This channel* list (#33).
 
 ### Fixed
 - **Match refresh rate** now works on live MPEG-TS channels, which don't state their frame rate (Mi Box S, Reddit):
   Tiviate measures it from the frames, also on boxes that drop frames.
 - Going back in a short live rewind window jumped to live instead.
+- CH± and the number keys no longer change the channel behind the channel menu (yuxi1989, #34).
+- Catch-up on Huawei/ZTE links (most China IPTV lists) without a catch-up type: their `playseek` form is tried first
+  (yuxi1989, #36).
 
 ## 0.7.3 — 2026-12-03
 
