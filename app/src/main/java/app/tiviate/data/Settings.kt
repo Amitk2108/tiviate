@@ -214,6 +214,11 @@ data class AppSettings(
     val backgroundPlayback: Boolean = false,
     /** Settings → Remote buttons: key code → its own action in fullscreen (see RemoteButtons); absent = as always. */
     val buttonActions: Map<Int, String> = emptyMap(),
+    /** The same for a double press and for a hold (unset: the button does what it always did). */
+    val buttonDoubleActions: Map<Int, String> = emptyMap(),
+    val buttonLongActions: Map<Int, String> = emptyMap(),
+    /** Remote buttons' advanced mode: OK, the arrows and CH± can be given actions too (holding Back turns it off). */
+    val remoteAdvanced: Boolean = false,
     /** The spinning wheel while a channel opens or changes (a Reddit request to turn it off). */
     val loadingSpinner: Boolean = true,
     /** Off: Record disappears everywhere, so nobody fills the storage by mistake (a Reddit request). */
@@ -401,6 +406,9 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
             p[PIP_ON_HOME] = next.pipOnHome
             p[BACKGROUND_PLAYBACK] = next.backgroundPlayback
             p[BUTTON_ACTIONS] = app.tiviate.ui.player.RemoteButtons.encode(next.buttonActions)
+            p[BUTTON_DOUBLE_ACTIONS] = app.tiviate.ui.player.RemoteButtons.encode(next.buttonDoubleActions)
+            p[BUTTON_LONG_ACTIONS] = app.tiviate.ui.player.RemoteButtons.encode(next.buttonLongActions)
+            p[REMOTE_ADVANCED] = next.remoteAdvanced
             p[LOADING_SPINNER] = next.loadingSpinner
             p[RECORDING_ALLOWED] = next.recordingAllowed
             p[REMINDER_LEAD] = next.reminderLeadMinutes
@@ -523,6 +531,9 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         pipOnHome = p[PIP_ON_HOME] ?: false,
         backgroundPlayback = p[BACKGROUND_PLAYBACK] ?: false,
         buttonActions = app.tiviate.ui.player.RemoteButtons.decode(p[BUTTON_ACTIONS].orEmpty()),
+        buttonDoubleActions = app.tiviate.ui.player.RemoteButtons.decode(p[BUTTON_DOUBLE_ACTIONS].orEmpty()),
+        buttonLongActions = app.tiviate.ui.player.RemoteButtons.decode(p[BUTTON_LONG_ACTIONS].orEmpty()),
+        remoteAdvanced = p[REMOTE_ADVANCED] ?: false,
         loadingSpinner = p[LOADING_SPINNER] ?: true,
         recordingAllowed = p[RECORDING_ALLOWED] ?: true,
         reminderLeadMinutes = p[REMINDER_LEAD] ?: 1,
@@ -646,6 +657,9 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         private val PIP_ON_HOME = booleanPreferencesKey("pip_on_home")
         private val BACKGROUND_PLAYBACK = booleanPreferencesKey("background_playback")
         private val BUTTON_ACTIONS = stringSetPreferencesKey("button_actions")
+        private val BUTTON_DOUBLE_ACTIONS = stringSetPreferencesKey("button_actions_double")
+        private val BUTTON_LONG_ACTIONS = stringSetPreferencesKey("button_actions_long")
+        private val REMOTE_ADVANCED = booleanPreferencesKey("remote_advanced")
         private val LOADING_SPINNER = booleanPreferencesKey("loading_spinner")
         private val RECORDING_ALLOWED = booleanPreferencesKey("recording_allowed")
         private val REMINDER_LEAD = intPreferencesKey("reminder_lead_minutes")

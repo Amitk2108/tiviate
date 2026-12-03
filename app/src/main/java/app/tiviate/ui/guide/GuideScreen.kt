@@ -213,7 +213,7 @@ fun GuideScreen() {
 
     fun openSheet() {
         val pid = playlist?.id ?: return
-        sheet = SheetTarget(pid, channelAt(state.row), category, state.focused?.programme?.title, state.focused?.programme?.startMs, state.focused?.programme?.stopMs)
+        sheet = SheetTarget(channelAt(state.row)?.playlistId ?: pid, channelAt(state.row), category, state.focused?.programme?.title, state.focused?.programme?.startMs, state.focused?.programme?.stopMs)
     }
 
     /** OK on [block] of [channel]: what aired plays from the archive, fullscreen (true); otherwise the channel live. */
@@ -270,9 +270,9 @@ fun GuideScreen() {
     }
 
     fun listSheet() {
-        val pid = playlist?.id ?: return
         val p = listProgrammes.getOrNull(listIndex)
-        sheet = SheetTarget(pid, listChannel ?: return, category, p?.title, p?.startMs, p?.stopMs)
+        val ch = listChannel ?: return
+        sheet = SheetTarget(ch.playlistId, ch, category, p?.title, p?.startMs, p?.stopMs)
     }
 
     // The tabs above the guide and "This channel": Up and Down move, OK plays (what aired from the archive), long OK: menu.

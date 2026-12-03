@@ -26,6 +26,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import android.os.SystemClock
 import kotlinx.coroutines.delay
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.setValue
@@ -120,6 +121,8 @@ fun PlayerScreen() {
 
     val rootFocus = remember { FocusRequester() }
     val okPress = remember { LongPressDetector() }
+    val presses = remember { HashMap<Int, RemotePress>() } // Remote buttons with a double-press or hold action
+    val keyScope = rememberCoroutineScope()
     var panelIndex by remember { mutableIntStateOf(0) }
     // In the channel list, moving through the groups shows that group's channels after a short pause.
     var browsing by remember { mutableStateOf<Category?>(null) }
@@ -250,21 +253,29 @@ fun PlayerScreen() {
         )
     }
 
-    fun handleKey(native: AndroidKeyEvent): Boolean {
-        val down = native.action == AndroidKeyEvent.ACTION_DOWN
-        // Settings → Remote buttons: a button given its own action does that instead; the others work as always.
-        settings.buttonActions[native.keyCode]?.let { action ->
-            if (down && native.repeatCount == 0) when (action) {
-                RemoteButtons.NOTHING -> Unit
-                RemoteButtons.OPTIONS -> vm.open(Overlay.Options)
-                RemoteButtons.INFO -> vm.showInfo()
-                RemoteButtons.GROUPS -> openPanel(categories = true)
-                RemoteButtons.EXIT -> (context as? Activity)?.finish()
-                "option_guide" -> openGuide() // the channel list when the guide is turned off
-                else -> optionItems(subtitle = "").firstOrNull { it.tag == action }?.onClick?.invoke()
+    // Settings → Remote buttons: an action of the viewer's for a button.
+    fun runAction(action: String) {
+        when (action) {
+            RemoteButtons.NOTHING -> Unit
+            RemoteButtons.OPTIONS -> vm.open(Overlay.Options)
+            RemoteButtons.INFO -> vm.showInfo()
+            RemoteButtons.GROUPS -> openPanel(categories = true)
+            RemoteButtons.EXIT -> (context as? Activity)?.finish()
+            RemoteButtons.CHANNEL_UP -> vm.zap(forward = true)
+            RemoteButtons.CHANNEL_DOWN -> vm.zap(forward = false)
+            RemoteButtons.NEXT_PLAYLIST, RemoteButtons.PREVIOUS_PLAYLIST -> {
+                val enabled = vm.playlists.value.filter { it.enabled }
+                RemoteButtons.stepPlaylist(enabled.map { it.id }, settings.activePlaylistId, forward = action == RemoteButtons.NEXT_PLAYLIST)
+                    ?.let { id -> vm.switchPlaylist(id); enabled.firstOrNull { it.id == id }?.let { vm.showToast(it.name) } }
+                    ?: vm.showToast(t("There is no other playlist"))
             }
-            return true
+            "option_guide" -> openGuide() // the channel list when the guide is turned off
+            else -> optionItems(subtitle = "").firstOrNull { it.tag == action }?.onClick?.invoke()
         }
+    }
+
+    fun defaultKey(native: AndroidKeyEvent): Boolean {
+        val down = native.action == AndroidKeyEvent.ACTION_DOWN
         // The error card's buttons sit in a row: Left/Right move between them (Up/Down still zap).
         if (playback.issue != null && (native.keyCode == AndroidKeyEvent.KEYCODE_DPAD_LEFT || native.keyCode == AndroidKeyEvent.KEYCODE_DPAD_RIGHT)) return false
         when (native.keyCode) {
@@ -351,6 +362,45 @@ fun PlayerScreen() {
             }
         }
         return false
+    }
+
+    // A press of a button with no action of its own (but a double-press or hold one): what the button always does.
+    fun defaultPress(code: Int) {
+        val at = SystemClock.uptimeMillis()
+        defaultKey(AndroidKeyEvent(at, at, AndroidKeyEvent.ACTION_DOWN, code, 0))
+        defaultKey(AndroidKeyEvent(at, at, AndroidKeyEvent.ACTION_UP, code, 0))
+    }
+
+    fun handleKey(native: AndroidKeyEvent): Boolean {
+        val down = native.action == AndroidKeyEvent.ACTION_DOWN
+        val code = native.keyCode
+        // Settings → Remote buttons: a button given its own actions does those; the others work as always.
+        // OK, the arrows and CH± only in advanced mode (Back never: holding it brings the normal keys back).
+        if (RemoteButtons.KEYS.any { it.first == code } || (settings.remoteAdvanced && RemoteButtons.ADVANCED_KEYS.any { it.first == code })) {
+            val single = settings.buttonActions[code]
+            val double = settings.buttonDoubleActions[code]
+            val long = settings.buttonLongActions[code]
+            if (double != null || long != null) {
+                val press = presses.getOrPut(code) { RemotePress() }
+                fun single() { if (single != null) runAction(single) else defaultPress(code) }
+                if (press.expire(native.eventTime) != null) single()
+                when (press.onKey(down, native.repeatCount, native.eventTime, hasDouble = double != null, hasLong = long != null)) {
+                    RemotePress.Kind.LONG -> runAction(long!!)
+                    RemotePress.Kind.DOUBLE -> runAction(double!!)
+                    RemotePress.Kind.SINGLE -> single()
+                    null -> if (!down && press.waiting) keyScope.launch {
+                        delay(RemoteButtons.DOUBLE_PRESS_MS)
+                        if (press.expire(SystemClock.uptimeMillis()) != null) single()
+                    }
+                }
+                return true
+            }
+            if (single != null) {
+                if (down && native.repeatCount == 0) runAction(single)
+                return true
+            }
+        }
+        return defaultKey(native)
     }
 
     // Back: close the top overlay, otherwise show the TV guide (the channel keeps playing in its preview).

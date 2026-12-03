@@ -25,6 +25,11 @@ object ChannelQuery {
                 "channel c JOIN favorite f ON f.playlistId = c.playlistId AND f.stableKey = c.stableKey",
                 "c.playlistId = ? AND $hiddenOnly", "f.position, f.addedAt", listOf(playlistId),
             )
+            // Every enabled playlist's favourites ([playlistId] isn't used): playlist by playlist, each in its own order.
+            Category.AllFavorites -> Parts(
+                "channel c JOIN favorite f ON f.playlistId = c.playlistId AND f.stableKey = c.stableKey JOIN playlist p ON p.id = c.playlistId",
+                "p.enabled = 1 AND $hiddenOnly", "p.sortIndex, p.id, f.position, f.addedAt", emptyList(),
+            )
             Category.Recent -> Parts(
                 "channel c JOIN history h ON h.playlistId = c.playlistId AND h.stableKey = c.stableKey",
                 "c.playlistId = ? AND $hiddenOnly", "h.lastWatchedAt DESC", listOf(playlistId),

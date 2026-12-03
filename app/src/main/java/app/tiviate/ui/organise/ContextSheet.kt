@@ -225,8 +225,9 @@ fun ChannelSheet(
         }
         add(SheetItem.Header(categoryLabel(cat)))
         if (cat == Category.Favorites) add(SheetItem.Row("sheet_manage_favorites", t("Manage Favorites")) { onClose(); nav.push(Screen.ManageChannels(target.playlistId, cat, reorder = true)) })
-        add(SheetItem.Row("sheet_visibility", t("Manage visibility")) { onClose(); nav.push(Screen.ManageChannels(target.playlistId, cat, reorder = false)) })
-        if (cat != Category.Recent && cat != Category.Favorites) {
+        // Favourites from all playlists only gathers channels: each is managed in its own playlist.
+        if (cat != Category.AllFavorites) add(SheetItem.Row("sheet_visibility", t("Manage visibility")) { onClose(); nav.push(Screen.ManageChannels(target.playlistId, cat, reorder = false)) })
+        if (cat != Category.Recent && cat != Category.Favorites && cat != Category.AllFavorites) {
             add(SheetItem.Row("sheet_reorder", t("Reorder channels")) { onClose(); nav.push(Screen.ManageChannels(target.playlistId, cat, reorder = true)) })
         }
         if (cat == Category.All || cat is Category.Group) {

@@ -148,14 +148,18 @@ class UiLogicTest {
         val playlists = listOf(active, on, off)
 
         val normal = app.tiviate.ui.guide.groupEntries(groups, playlists, activeId = 1)
-        assertEquals(4, normal.count { it is app.tiviate.ui.guide.GroupEntry.Pick })
+        assertEquals(5, normal.count { it is app.tiviate.ui.guide.GroupEntry.Pick })
         assertEquals(listOf("Two"), normal.filterIsInstance<app.tiviate.ui.guide.GroupEntry.SwitchPlaylist>().map { it.playlist.name })
+        // Two playlists are on, so "Favorites from all playlists" is offered; with one on, it isn't.
+        assertTrue(normal.any { it is app.tiviate.ui.guide.GroupEntry.Pick && it.category == app.tiviate.data.Category.AllFavorites })
+        val single = app.tiviate.ui.guide.groupEntries(groups, listOf(active, off), activeId = 1)
+        assertFalse(single.any { it is app.tiviate.ui.guide.GroupEntry.Pick && it.category == app.tiviate.data.Category.AllFavorites })
 
         val favOnly = app.tiviate.ui.guide.groupEntries(groups, playlists, activeId = 1, showFavorites = false, favoritesOnly = true)
-        assertEquals(listOf(app.tiviate.data.Category.Favorites), favOnly.filterIsInstance<app.tiviate.ui.guide.GroupEntry.Pick>().map { it.category })
+        assertEquals(listOf(app.tiviate.data.Category.Favorites, app.tiviate.data.Category.AllFavorites), favOnly.filterIsInstance<app.tiviate.ui.guide.GroupEntry.Pick>().map { it.category })
 
         val rail = app.tiviate.ui.player.railEntries(groups, playlists, activeId = 1, favoritesOnly = true)
-        assertEquals(listOf(app.tiviate.data.Category.Favorites), rail.filterIsInstance<app.tiviate.ui.player.RailEntry.Pick>().map { it.category })
+        assertEquals(listOf(app.tiviate.data.Category.Favorites, app.tiviate.data.Category.AllFavorites), rail.filterIsInstance<app.tiviate.ui.player.RailEntry.Pick>().map { it.category })
         assertEquals(listOf("Two"), rail.filterIsInstance<app.tiviate.ui.player.RailEntry.SwitchPlaylist>().map { it.playlist.name })
     }
 

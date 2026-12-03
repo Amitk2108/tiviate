@@ -214,7 +214,7 @@ Every feature is free. There is no premium version, no account, no activation an
 - **Groups column** (Left) with icons and channel counts, **side menu** (Left again)
 - **Channel list** with what's on now, optional preview window, autoplay while browsing, "stay on the list"
 - **Guide over the video** (overlay mode) as an option
-- **Favorites**, **Recent** channels (count and delay adjustable), **your own groups**
+- **Favorites**, **Favorites from all playlists**, **Recent** channels (count and delay adjustable), **your own groups**
 - **Search** over channels and the programmes on now, with the playing channel still in view
 - **Previous channel** key and option card; **peek** at the next/previous channel's programme from the info bar (Info, then Left/Right)
 - Opens on the **last group** you used (Favorites, Recent, your own groups included); **no autoplay** on start — OK plays
@@ -249,7 +249,9 @@ Every feature is free. There is no premium version, no account, no activation an
 
 ### ⚙️ System
 - Start Tiviate when the TV turns on, open the last channel fullscreen on start, confirm exit
-- **Remote buttons**: give the colour keys and other extra buttons your own action in fullscreen
+- **Remote buttons**: give any button your own action in fullscreen for a press, a double press and a hold (next /
+  previous playlist included); advanced mode adds OK, the arrows and CH±, and holding Back for 5 seconds always brings
+  the normal keys back
 - Keep the channel playing while Settings is open (a small picture beside the sections)
 - **Hold Back** on any screen to return to the player
 - **Updates inside the app**: Tiviate checks this project's GitHub Releases once a day (or when you choose
@@ -369,6 +371,7 @@ Bug reports, ideas, translations and pull requests are welcome — see **[CONTRI
 
 - **[Amit Kumar](https://github.com/Amitk2108)** (@Amitk2108): creator and maintainer
 - **[Ricardo Simões](https://github.com/Ricardo-Simoes)** (@Ricardo-Simoes): European Portuguese translation ([#11](https://github.com/Amitk2108/tiviate/pull/11))
+- **[yuxi1989](https://github.com/yuxi1989)** (@yuxi1989): channel switching that keeps the last picture, the TextureView option, hold-to-sweep seeking, catch-up recordings, and multi-source lists (a channel's repeats as its sources, one number for repeats) ([#23](https://github.com/Amitk2108/tiviate/pull/23), [#24](https://github.com/Amitk2108/tiviate/pull/24), [#25](https://github.com/Amitk2108/tiviate/pull/25), [#26](https://github.com/Amitk2108/tiviate/pull/26), [#27](https://github.com/Amitk2108/tiviate/pull/27), [#28](https://github.com/Amitk2108/tiviate/pull/28))
 
 [![Contributors](https://contrib.rocks/image?repo=Amitk2108/tiviate)](https://github.com/Amitk2108/tiviate/graphs/contributors)
 

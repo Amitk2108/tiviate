@@ -79,16 +79,22 @@ class TiviateActivity : ComponentActivity() {
      * on moving focus out of a list (focus "exit"), so Back would not close an open channel list.
      */
     private var longBackFired = false
+    private var failsafeFired = false
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         if (event.keyCode == KeyEvent.KEYCODE_BACK) {
             when (event.action) {
                 KeyEvent.ACTION_DOWN -> {
-                    if (event.repeatCount == 0) longBackFired = false
+                    if (event.repeatCount == 0) { longBackFired = false; failsafeFired = false }
                     // Held Back (about half a second): straight back to the player.
                     if (!longBackFired && event.eventTime - event.downTime >= LONG_BACK_MS) {
                         longBackFired = true
                         graph.longBack.tryEmit(Unit)
+                    }
+                    // Held on (5 s): the failsafe of Settings → Remote buttons, the normal keys come back.
+                    if (!failsafeFired && event.eventTime - event.downTime >= app.tiviate.ui.player.RemoteButtons.FAILSAFE_MS) {
+                        failsafeFired = true
+                        restoreNormalKeys()
                     }
                 }
                 KeyEvent.ACTION_UP -> if (!event.isCanceled && !longBackFired) onBackPressedDispatcher.onBackPressed()
@@ -96,6 +102,12 @@ class TiviateActivity : ComponentActivity() {
             return true
         }
         return super.dispatchKeyEvent(event)
+    }
+
+    private fun restoreNormalKeys() = lifecycleScope.launch {
+        var changed = false
+        graph.settings.update { s -> app.tiviate.ui.player.RemoteButtons.restoreNormalKeys(s).also { changed = it != s } }
+        if (changed) android.widget.Toast.makeText(this@TiviateActivity, app.tiviate.ui.t("The remote's normal keys are back"), android.widget.Toast.LENGTH_LONG).show()
     }
 
     /** Picture-in-picture (16:9); Android 8+. */

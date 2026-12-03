@@ -2,6 +2,31 @@
 
 All notable changes to Tiviate. Versions follow `versionName` in `app/build.gradle.kts`.
 
+## 0.7.3 — 2026-12-03
+
+### Added
+- **Fully customisable remote** (Settings → Remote buttons): every button can have its own action for a **press**, a
+  **double press** and a **hold**. **Advanced mode** adds OK, the arrows and CH±, behind a clear warning. Holding
+  **Back for 5 seconds** on any screen always brings the normal keys back, so nobody can lock themselves out. New
+  actions: next / previous channel in the list, and **next / previous playlist**.
+- **Favorites from all playlists**: one list with the favourites of every enabled playlist, next to Favorites (shown
+  when you have more than one playlist). Each channel plays with its own playlist's settings.
+- In fullscreen, **Left keeps going**: the channel list, the groups, then the other playlists. In the TV guide's
+  groups, a **long Left** jumps straight to the other playlists at the end of the list.
+- **Repeats as sources** (Settings → Playback, off by default): a channel listed several times (multi-source lists)
+  shows once and plays its other links as sources; a **Sources** card picks a link, and a link that fails moves to
+  the next one. **One number for repeats** (Settings → Playlists, off by default) (thanks to PR #26, #27).
+- The **Archive** card has the guide's ↺ icon (GitHub #16).
+
+### Fixed
+- **Catch-up that played live** (EDEM and other providers whose archive arrives as a live-style list): it now starts
+  at the programme's start (GitHub #16).
+- `catchup="shift"` with a **`catchup-source` link of its own** (often on another server) uses that link, then the
+  live link's form (GitHub #31).
+- **Channel search** finds Cyrillic, Greek and accented names whatever the case typed (GitHub #32).
+- **TV guide**: a programme the guide lists twice, a few seconds apart and once with a "." added, shows once (GitHub
+  #29). Run Settings → TV guide → Update guide now to clean an existing guide.
+
 ## 0.7.2 — 2026-12-02
 
 ### Added

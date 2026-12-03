@@ -1,5 +1,6 @@
 package app.tiviate.ui.player
 
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.border
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -89,6 +90,7 @@ fun railEntries(
     if (sports) add(RailEntry.Sports)
     if (showAll && !favoritesOnly) add(RailEntry.Pick(Category.All, t("All channels"), groups.sumOf { it.count }.takeIf { it > 0 }))
     if (showFavorites || favoritesOnly) add(RailEntry.Pick(Category.Favorites, t("Favorites"), null))
+    if ((showFavorites || favoritesOnly) && playlists.count { it.enabled } > 1) add(RailEntry.Pick(Category.AllFavorites, t("Favorites from all playlists"), null))
     if (!favoritesOnly) {
         if (showRecent) add(RailEntry.Pick(Category.Recent, t("Recent"), null))
         custom.forEach { add(RailEntry.Pick(Category.Custom(it.id, it.name), it.name, null)) }
@@ -101,6 +103,7 @@ fun railEntries(
 fun categoryLabel(c: Category) = when (c) {
     Category.All -> t("All channels")
     Category.Favorites -> t("Favorites")
+    Category.AllFavorites -> t("Favorites from all playlists")
     Category.Recent -> t("Recent")
     is Category.Group -> c.name
     is Category.Custom -> c.name
@@ -318,6 +321,10 @@ private fun CategoriesRail(
     val openedOn = remember { selected }
     val selectedIndex = entries.indexOfFirst { it is RailEntry.Pick && it.category == openedOn }.coerceAtLeast(0)
     val state = rememberLazyListState(initialFirstVisibleItemIndex = (selectedIndex - 3).coerceAtLeast(0))
+    // Left keeps going (Reddit, Tokyotree): channel list, groups, then the other playlists at the end of the rail.
+    val playlistsAt = entries.indexOfFirst { it is RailEntry.SwitchPlaylist }
+    val playlistFocus = remember { FocusRequester() }
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
     LaunchedEffect(Unit) {
         repeat(10) {
             if (runCatching { first.requestFocus() }.isSuccess) return@LaunchedEffect
@@ -332,7 +339,18 @@ private fun CategoriesRail(
             .background(Tokens.Background.copy(alpha = 0.96f * (1f - app.tiviate.ui.theme.ThemeState.transparency / 100f)))
             .padding(top = 28.dp, start = 16.dp, end = 12.dp)
             .testTag("categories_rail")
-            .onPreviewKeyEvent { e -> if (e.type == KeyEventType.KeyDown && e.key == Key.DirectionRight) { onClose(); true } else false },
+            .onPreviewKeyEvent { e ->
+                when {
+                    e.type != KeyEventType.KeyDown -> false
+                    e.key == Key.DirectionRight -> { onClose(); true }
+                    // A fresh press only: the held Left that opened the rail mustn't run on into the playlists.
+                    e.key == Key.DirectionLeft && playlistsAt >= 0 && e.nativeKeyEvent.repeatCount == 0 -> {
+                        scope.launch { state.scrollToItem(playlistsAt); focusSoon(playlistFocus) }
+                        true
+                    }
+                    else -> false
+                }
+            },
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         itemsIndexed(entries, key = { i, e -> "$i-${e.hashCode()}" }) { i, entry ->
@@ -346,7 +364,10 @@ private fun CategoriesRail(
             FocusSurface(
                 onClick = { onRail(entry) },
                 onLongClick = (entry as? RailEntry.Pick)?.let { p -> { onHold(p.category) } },
-                modifier = (if (i == selectedIndex) Modifier.focusRequester(first) else Modifier).fillMaxWidth()
+                modifier = (if (i == selectedIndex) Modifier.focusRequester(first) else Modifier)
+                    .then(if (i == playlistsAt) Modifier.focusRequester(playlistFocus) else Modifier)
+                    .then(if (entry is RailEntry.SwitchPlaylist) Modifier.testTag("rail_playlist_${entry.playlist.id}") else Modifier)
+                    .fillMaxWidth()
                     .onFocusChanged { if (it.isFocused && entry is RailEntry.Pick) onBrowse(entry.category) },
                 container = androidx.compose.ui.graphics.Color.Transparent,
                 scale = 1.02f,

@@ -43,6 +43,8 @@ data class ToggleChoice(val label: String, val checked: Boolean, val onToggle: (
 @Composable
 fun ChoiceDialog(
     title: String, choices: List<Choice>, toggle: ToggleChoice? = null, empty: String? = null, tag: String = "choice_dialog",
+    /** A few words under the title (a warning, say). */
+    message: String? = null,
     /** Phones: a tap above the sheet or dragging it down closes it (Back is the owner's, as on TV). */
     onDismiss: (() -> Unit)? = null,
 ) {
@@ -51,6 +53,7 @@ fun ChoiceDialog(
     LaunchedEffect(Unit) { focusSoon(first) }
     val body: @Composable (Modifier) -> Unit = { listModifier ->
             Text(title, style = TextStyle(color = Tokens.Text, fontSize = Tokens.HeadingSize, fontWeight = FontWeight.SemiBold))
+            message?.let { Text(it, style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize)) }
             if (choices.isEmpty() && empty != null) Text(empty, style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize))
             LazyColumn(listModifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 itemsIndexed(choices, key = { i, c -> "$i-${c.label}" }) { i, c ->

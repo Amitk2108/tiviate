@@ -143,11 +143,14 @@ class GuideViewModel(private val graph: AppGraph) : ViewModel() {
         }
     }
 
-    fun tune(channel: ChannelEntity) = graph.player.tune(channel, _playlist.value?.userAgent)
+    /** The channel's own playlist (Favorites from all playlists lists other playlists' channels too). */
+    private fun playlistOf(channel: ChannelEntity) = _playlist.value?.takeIf { it.id == channel.playlistId } ?: playlists.value.firstOrNull { it.id == channel.playlistId }
+
+    fun tune(channel: ChannelEntity) = graph.player.tune(channel, playlistOf(channel)?.userAgent)
 
     /** A programme that already aired, from the channel's archive; false when it has none. */
     fun playCatchup(channel: ChannelEntity, block: FocusBlock): Boolean =
-        graph.player.playCatchup(channel, _playlist.value, block.programme?.title, block.startMs, block.stopMs)
+        graph.player.playCatchup(channel, playlistOf(channel), block.programme?.title, block.startMs, block.stopMs)
 
     /** Shows another playlist: its first (or last watched) channel starts in the preview. */
     fun switchPlaylist(id: Long) {

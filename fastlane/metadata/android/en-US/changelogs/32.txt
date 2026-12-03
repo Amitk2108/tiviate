@@ -1,0 +1,1 @@
+New: a fully customisable remote (press, double press and hold per button; advanced mode with a 5-second Back failsafe), Favorites from all playlists, Left in fullscreen reaches the other playlists, and repeats of a channel as its sources. Fixed: catch-up that played live, shift catch-up with its own link, Cyrillic channel search, doubled guide titles.

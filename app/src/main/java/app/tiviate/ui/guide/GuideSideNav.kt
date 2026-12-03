@@ -1,5 +1,6 @@
 package app.tiviate.ui.guide
 
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.material.icons.rounded.Bookmark
@@ -102,6 +103,7 @@ fun groupEntries(
     favoritesOnly: Boolean = false,
 ): List<GroupEntry> = buildList {
     if (showFavorites || favoritesOnly) add(GroupEntry.Pick(Category.Favorites, t("Favorites"), null))
+    if ((showFavorites || favoritesOnly) && playlists.count { it.enabled } > 1) add(GroupEntry.Pick(Category.AllFavorites, t("Favorites from all playlists"), null))
     if (!favoritesOnly) {
         if (showAll) add(GroupEntry.Pick(Category.All, t("All channels"), groups.sumOf { it.count }.takeIf { it > 0 }))
         if (showRecent) add(GroupEntry.Pick(Category.Recent, t("Recent"), null))
@@ -146,6 +148,11 @@ fun GroupsColumn(
     // Not keyed on the selection (it trails the focus while browsing, and would pull the focus back).
     // Coming back from the side menu, the focus returns to the group being shown, not the first one.
     LaunchedEffect(openedIndex, active) { if (active) focusSoon(first) }
+    // Reddit (pawdog): a long Left jumps to the other playlists at the end of a long list; a short Left still opens the side menu.
+    val playlistsAt = entries.indexOfFirst { it is GroupEntry.SwitchPlaylist }
+    val playlistFocus = remember { FocusRequester() }
+    val leftPress = remember { app.tiviate.ui.components.LongPressDetector() }
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
     Column(
         Modifier
             .width(280.dp)
@@ -153,6 +160,15 @@ fun GroupsColumn(
             // Full height, with the right-hand corners rounded at the top and bottom.
             .background(Tokens.Surface, RoundedCornerShape(topEnd = 24.dp, bottomEnd = 24.dp))
             .padding(top = 22.dp, start = 12.dp, end = 12.dp)
+            .onPreviewKeyEvent { e ->
+                if (e.key != Key.DirectionLeft || playlistsAt < 0) return@onPreviewKeyEvent false
+                when (leftPress.onKey(e.nativeKeyEvent)) {
+                    app.tiviate.ui.components.KeyAction.Short -> onLeft()
+                    app.tiviate.ui.components.KeyAction.Long -> scope.launch { listState.scrollToItem(playlistsAt); focusSoon(playlistFocus) }
+                    app.tiviate.ui.components.KeyAction.None -> Unit
+                }
+                true
+            }
             .leftRight(onLeft, onRight)
             .testTag("guide_groups"),
         verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -176,7 +192,7 @@ fun GroupsColumn(
                 val icon = when (e) {
                     is GroupEntry.SwitchPlaylist -> Icons.Rounded.PlaylistPlay
                     is GroupEntry.Pick -> when (e.category) {
-                        Category.Favorites -> Icons.Rounded.Star
+                        Category.Favorites, Category.AllFavorites -> Icons.Rounded.Star
                         Category.All -> Icons.Rounded.LiveTv
                         Category.Recent -> Icons.Rounded.History
                         is Category.Custom -> Icons.Rounded.Bookmark
@@ -188,6 +204,7 @@ fun GroupsColumn(
                     onClick = { when (e) { is GroupEntry.Pick -> onPick(e.category); is GroupEntry.SwitchPlaylist -> onSwitch(e.playlist) } },
                     onLongClick = (e as? GroupEntry.Pick)?.let { p -> { onHold(p.category) } },
                     modifier = (if (i == selectedIndex) Modifier.focusRequester(first) else Modifier)
+                        .then(if (i == playlistsAt) Modifier.focusRequester(playlistFocus) else Modifier)
                         .fillMaxWidth()
                         .onFocusChanged { if (it.isFocused && e is GroupEntry.Pick) onBrowse(e.category) }
                         .testTag("group_" + (if (e is GroupEntry.Pick) e.label else "playlist_${(e as GroupEntry.SwitchPlaylist).playlist.id}")),

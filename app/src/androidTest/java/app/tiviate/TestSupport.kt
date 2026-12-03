@@ -47,6 +47,18 @@ object Remote {
         ui.injectInputEvent(key(KeyEvent.ACTION_UP, android.os.SystemClock.uptimeMillis(), 0), true)
         Thread.sleep(200)
     }
+    /** Two quick presses, well inside the 300 ms a double press may take. */
+    fun doublePress(keyCode: Int) {
+        val ui = InstrumentationRegistry.getInstrumentation().uiAutomation
+        repeat(2) {
+            val at = android.os.SystemClock.uptimeMillis()
+            fun key(action: Int) = KeyEvent(at, android.os.SystemClock.uptimeMillis(), action, keyCode, 0, 0, -1, 0, 0, android.view.InputDevice.SOURCE_KEYBOARD)
+            ui.injectInputEvent(key(KeyEvent.ACTION_DOWN), true)
+            ui.injectInputEvent(key(KeyEvent.ACTION_UP), true)
+            Thread.sleep(60)
+        }
+        Thread.sleep(200)
+    }
     fun longOk() {
         // A held OK: repeated ACTION_DOWN events over ~700 ms, then ACTION_UP.
         device.executeShellCommand("input keyevent --longpress ${KeyEvent.KEYCODE_DPAD_CENTER}")

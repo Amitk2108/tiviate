@@ -461,6 +461,30 @@ class ChannelRepositoryTest {
         assertEquals(listOf("s1", "s2"), siblings.map { it.channel.streamUrl })
     }
 
+    /** Reddit (Mi Box user): favourites from every enabled playlist in one list, playlist by playlist; hidden channels stay out. */
+    @Test
+    fun favoritesFromAllPlaylistsListsEveryEnabledPlaylistsFavorites() = runBlocking {
+        fun channels(pid: Long, vararg names: String) = names.mapIndexed { i, n ->
+            ChannelEntity(
+                playlistId = pid, stableKey = n, number = i + 1, name = n, groupName = "G", logoUrl = null, streamUrl = "s$pid-$i",
+                tvgId = null, tvgName = null, userAgent = null, referrer = null, epgRef = null, logoFallback = null,
+                catchupDays = null, sortIndex = i + 1, syncStamp = 1,
+            )
+        }
+        val home = db.playlists().insert(PlaylistEntity(name = "Home", type = PlaylistType.M3U_URL, url = "u1", sortIndex = 0))
+        val sport = db.playlists().insert(PlaylistEntity(name = "Sport", type = PlaylistType.M3U_URL, url = "u2", sortIndex = 1))
+        val off = db.playlists().insert(PlaylistEntity(name = "Off", type = PlaylistType.M3U_URL, url = "u3", sortIndex = 2, enabled = false))
+        db.channels().insertAll(channels(home, "News", "Movies", "Kids") + channels(sport, "Arena", "Goal") + channels(off, "Old"))
+        db.favorites().toggle(home, "Movies", nowMs = 1)
+        db.favorites().toggle(sport, "Goal", nowMs = 2)
+        db.favorites().toggle(home, "Kids", nowMs = 3)
+        db.favorites().toggle(off, "Old", nowMs = 4)
+        db.channels().setHidden(home, listOf("Kids"), true)
+        assertEquals(listOf("Movies", "Goal"), repo.list(home, Category.AllFavorites).map { it.name })
+        assertEquals("the same from any playlist", listOf("Movies", "Goal"), repo.list(sport, Category.AllFavorites).map { it.name })
+        assertEquals("zapping crosses playlists", "Goal", repo.neighbor(home, Category.AllFavorites, db.channels().byKey(home, "Movies")!!, forward = true)?.name)
+    }
+
     /** The browsing list is folded by its query, so its size (placeholders included) and positions match zapping's. */
     @Test
     fun theFoldedListCountsOneRowPerChannel() = runBlocking {

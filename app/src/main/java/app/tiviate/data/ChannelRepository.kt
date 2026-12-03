@@ -32,6 +32,8 @@ import kotlinx.coroutines.flow.map
 sealed interface Category {
     data object All : Category
     data object Favorites : Category
+    /** The favourites of every enabled playlist, playlist by playlist (Reddit: a Mi Box user's idea). */
+    data object AllFavorites : Category
     data object Recent : Category
     data class Group(val name: String) : Category
     /** A group the viewer made. */
@@ -44,6 +46,7 @@ sealed interface Category {
         fun remember(c: Category): String? = when (c) {
             All -> null
             Favorites -> "${TAG}favorites"
+            AllFavorites -> "${TAG}allfavorites"
             Recent -> "${TAG}recent"
             is Group -> c.name
             is Custom -> "${TAG}custom:${c.id}:${c.name}"
@@ -52,6 +55,7 @@ sealed interface Category {
         fun restore(saved: String?): Category = when {
             saved == null -> All
             saved == "${TAG}favorites" -> Favorites
+            saved == "${TAG}allfavorites" -> AllFavorites
             saved == "${TAG}recent" -> Recent
             saved.startsWith("${TAG}custom:") -> saved.removePrefix("${TAG}custom:").let { rest ->
                 rest.substringBefore(':').toLongOrNull()?.let { Custom(it, rest.substringAfter(':')) } ?: All
@@ -209,7 +213,7 @@ class ChannelRepository(
         when (category) {
             Category.Favorites -> orderedKeys.forEachIndexed { i, k -> db.favorites().setPosition(playlistId, k, i) }
             is Category.Custom -> orderedKeys.forEachIndexed { i, k -> db.organise().setMemberPosition(category.id, k, i) }
-            Category.Recent -> Unit
+            Category.Recent, Category.AllFavorites -> Unit
             Category.All, is Category.Group -> {
                 // Reuse the list's current sort keys so channels outside this list keep their places.
                 val current = db.channels().listRaw(ChannelQuery.select(playlistId, category, ChannelSort.MANUAL, includeHidden = true))
