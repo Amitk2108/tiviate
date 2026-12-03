@@ -71,6 +71,18 @@ class CatchupTest {
         assertEquals("http://fs/ch1/timeshift_abs-$s.ts", best("fs", null, "http://fs/ch1/mpegts", start, end, now))
     }
 
+    /** GitHub #31: "shift" with a whole archive link (another host) uses that link; the live link's own "shift" form comes next. */
+    @Test
+    fun shiftWithAWholeArchiveLinkUsesIt() {
+        val source = "http://arc.example/antik_archive.php?channel=ns1&utc={utc}&duration={duration}"
+        assertEquals(
+            listOf("http://arc.example/antik_archive.php?channel=ns1&utc=$s&duration=1800", "http://live/ns1/playlist.m3u8?utc=$s&lutc=$n"),
+            Catchup.urls("shift", source, "http://live/ns1/playlist.m3u8", start, end, now),
+        )
+        // A relative source keeps "shift" as it was: the live link's form only.
+        assertEquals(listOf("http://live/ch?utc=$s&lutc=$n"), Catchup.urls("shift", "?utc={utc}", "http://live/ch", start, end, now))
+    }
+
     /** GitHub issue #4: this exact line showed no archive. */
     @Test
     fun theFlussonicLineOfIssue4HasAnArchiveWhateverItsLinkLooksLike() {

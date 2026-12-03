@@ -40,7 +40,8 @@ object Catchup {
         val t = Times(startMs / 1000, endMs / 1000, nowMs / 1000)
         return when (val kind = type?.trim()?.lowercase()) {
             "xc" -> listOfNotNull(xtream(liveUrl, t, zone))
-            "shift" -> listOf(shift(liveUrl, t))
+            // A whole archive link (often another host, GitHub #31) is what the provider means; the live link's form comes next.
+            "shift" -> listOfNotNull(source?.takeIf { it.contains("://") }?.let { expand(it, t, local) }, shift(liveUrl, t))
             "auto" -> auto(liveUrl, t, zone)
             "flussonic", "flussonic-hls", "flussonic-ts", "fs" -> flussonic(liveUrl, t, preferTs = kind == "flussonic-ts" || kind == "fs")
             "append" -> listOf(liveUrl + expand(source!!, t, local))
