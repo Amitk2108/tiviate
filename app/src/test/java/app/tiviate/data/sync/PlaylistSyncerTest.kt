@@ -257,4 +257,35 @@ class PlaylistSyncerTest {
         assertTrue(newsAfter.streamUrl.endsWith("token=b"))
         assertEquals("no orphaned search entries", 3, ftsDocuments())
     }
+
+    /** A channel listed twice (two links, multi-source) and one more channel; no tvg-chno anywhere. */
+    private fun repeatedM3u(token: String) = buildString {
+        appendLine("#EXTM3U")
+        appendLine("""#EXTINF:-1 tvg-id="news.one" group-title="News",News One HD""")
+        appendLine("http://h/live/1.m3u8?token=$token")
+        appendLine("""#EXTINF:-1 tvg-id="news.one" group-title="News",News One HD""")
+        appendLine("http://h/live/1b.m3u8?token=$token")
+        appendLine("""#EXTINF:-1 group-title="Sports",Sport Two""")
+        appendLine("http://h/live/2.m3u8?token=$token")
+    }
+
+    @Test
+    fun repeatsKeepTheirOwnNumbersWhenTheSettingIsOff() = runBlocking {
+        h.routes["/list.m3u"] = { text(repeatedM3u("a")) }
+        val id = addM3u()
+        h.playlistSyncer().sync(id)
+        val channels = h.db.channels().allInPlaylist(id)
+        assertEquals(listOf("News One HD", "News One HD", "Sport Two"), channels.map { it.name })
+        assertEquals(listOf(1, 2, 3), channels.map { it.number })
+    }
+
+    @Test
+    fun oneNumberForRepeatsNumbersTheDistinctChannelsOnly() = runBlocking {
+        h.routes["/list.m3u"] = { text(repeatedM3u("a")) }
+        val id = addM3u()
+        h.playlistSyncer(oneNumberForRepeats = true).sync(id)
+        val channels = h.db.channels().allInPlaylist(id)
+        assertEquals(listOf("News One HD", "News One HD", "Sport Two"), channels.map { it.name })
+        assertEquals("the repeat is the same channel: it keeps the first link's number", listOf(1, 1, 2), channels.map { it.number })
+    }
 }

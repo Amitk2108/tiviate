@@ -32,6 +32,8 @@ class PlaylistSyncer(
     private val clock: () -> Long = System::currentTimeMillis,
     /** "Don't load hidden groups" (Settings): their channels aren't stored, so they get no guide either. */
     private val skipHiddenGroups: suspend () -> Boolean = { false },
+    /** "Give a channel's repeats one number" (Settings): off by default, so learned numbers never move. */
+    private val oneNumberForRepeats: suspend () -> Boolean = { false },
     private val stalker: app.tiviate.data.stalker.StalkerPortal = app.tiviate.data.stalker.StalkerPortal(http),
 ) {
 
@@ -40,15 +42,16 @@ class PlaylistSyncer(
         val stamp = clock()
         try {
             val writer = ChannelWriter(playlist.id, stamp, onProgress)
+            val keepOneNumber = oneNumberForRepeats()
             val prefixes = NameEditor.parse(playlist.namePrefixes)
             val suffixes = NameEditor.parse(playlist.nameSuffixes)
             writer.cleanName = { NameEditor.clean(it, prefixes, suffixes) }
             if (skipHiddenGroups()) writer.skipGroups = db.organise().hiddenGroupNames(playlist.id).toHashSet()
             val result = when (playlist.type) {
                 PlaylistType.M3U_URL -> http.getOrThrow(requireNotNull(playlist.url), playlist.userAgent, "Playlist").use {
-                    syncM3u(it.body.byteStream(), writer)
+                    syncM3u(it.body.byteStream(), writer, keepOneNumber)
                 }
-                PlaylistType.M3U_FILE -> openLocal(requireNotNull(playlist.url)).use { syncM3u(it, writer) }
+                PlaylistType.M3U_FILE -> openLocal(requireNotNull(playlist.url)).use { syncM3u(it, writer, keepOneNumber) }
                 PlaylistType.XTREAM -> syncXtream(playlist, writer)
                 PlaylistType.STALKER -> syncStalker(playlist, writer)
             }
@@ -70,19 +73,24 @@ class PlaylistSyncer(
         }
     }
 
-    private fun syncM3u(input: InputStream, writer: ChannelWriter): PlaylistSyncResult {
+    private fun syncM3u(input: InputStream, writer: ChannelWriter, keepOneNumber: Boolean): PlaylistSyncResult {
         val keys = StableKeyAssigner()
         var epgUrl: String? = null
+        // With the setting on, a channel listed several times (multi-source) keeps one number — its
+        // repeats are its extra links, not extra channels. Off by default: learned numbers stay put.
+        var autoNumber = 0
+        val numbers = HashMap<String, Int>()
         val stats = M3uParser.parse(
             input.source().buffer(),
             onHeader = { header -> if (epgUrl == null) epgUrl = header.epgUrls.joinToString(",").ifEmpty { null } },
         ) { e ->
             val position = writer.count + 1
+            val key = keys.keyFor(null, e.tvgId, e.name, e.groupTitle)
             writer.add(
                 ChannelEntity(
                     playlistId = writer.playlistId,
-                    stableKey = keys.keyFor(null, e.tvgId, e.name, e.groupTitle),
-                    number = e.tvgChno ?: position,
+                    stableKey = key,
+                    number = e.tvgChno ?: (if (keepOneNumber) numbers.getOrPut(key.replace(Regex("""#\d+$"""), "")) { ++autoNumber } else position),
                     name = e.name,
                     groupName = e.groupTitle,
                     logoUrl = e.tvgLogo,

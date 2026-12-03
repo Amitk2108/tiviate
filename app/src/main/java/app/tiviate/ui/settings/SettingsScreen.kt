@@ -602,6 +602,7 @@ private fun PlaylistsSection() {
                 graph.appScope.launch { graph.playlists.syncAll() } // the change shows after a reload
             }
         }, tag = "setting_skip_hidden")
+        ToggleRow(t("Give a channel's repeats one number"), settings.oneNumberForRepeats, { scope.launch { graph.settings.update { it.copy(oneNumberForRepeats = !it.oneNumberForRepeats) } } }, tag = "setting_one_number_repeats")
         ToggleRow(t("Update a playlist when switching to it"), settings.updateOnSwitch, { scope.launch { graph.settings.update { it.copy(updateOnSwitch = !it.updateOnSwitch) } } }, tag = "setting_update_on_switch")
         Caption(t("Hidden groups are left out when a playlist loads, guide included: much faster with very big playlists. Showing a group again reloads the playlist."))
         // The same player model the Live screen uses: switching here plays the new playlist there.
