@@ -111,6 +111,10 @@ fun GuideScreen() {
     LaunchedEffect(settings.epgPastDays, archiveDays) { state.pastDays = maxOf(settings.epgPastDays, archiveDays) }
     val libraryCount by remember(playlist?.id) { playlist?.id?.let { graph.library.count(it) } ?: kotlinx.coroutines.flow.flowOf(0) }
         .collectAsStateWithLifecycle(0)
+    // Profiles: a kids profile has no Movies & Series here; the side menu names who is watching.
+    val kids by graph.profiles.kidsOn.collectAsStateWithLifecycle(false)
+    val profileList by graph.profiles.observe().collectAsStateWithLifecycle(emptyList())
+    val activeProfile = profileList.firstOrNull { it.id == settings.activeProfileId }
     val hasGuide by remember(playlist?.id) { playlist?.id?.let { graph.db.channels().hasGuide(it) } ?: kotlinx.coroutines.flow.flowOf(false) }
         .collectAsStateWithLifecycle(false)
     val leftPress = remember { LongPressDetector() }
@@ -416,9 +420,11 @@ fun GuideScreen() {
                     onSearch = { side = SideNav.GRID; nav.push(Screen.Search) },
                     onTv = { side = SideNav.GROUPS },
                     onSettings = { side = SideNav.GRID; nav.push(Screen.Settings) },
-                    onLibrary = if (libraryCount > 0) ({ side = SideNav.GRID; nav.push(Screen.Library) }) else null,
+                    onLibrary = if (libraryCount > 0 && !kids) ({ side = SideNav.GRID; nav.push(Screen.Library) }) else null,
                     onRecordings = { side = SideNav.GRID; nav.push(Screen.Recordings) },
                     onSports = if (hasGuide || settings.sportsScores) ({ side = SideNav.GRID; nav.push(Screen.Sports) }) else null,
+                    profileName = if (settings.profiles) activeProfile?.name ?: t("Profiles") else null,
+                    onProfile = { graph.askProfile.value = true },
                 )
             }
             GroupsColumn(

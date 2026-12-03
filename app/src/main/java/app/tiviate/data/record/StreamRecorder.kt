@@ -14,7 +14,7 @@ import kotlin.coroutines.coroutineContext
 
 /** Just enough of HLS to record a live stream: pick the best variant, then follow its segments. */
 internal object Hls {
-    data class Segment(val sequence: Long, val uri: String)
+    data class Segment(val sequence: Long, val uri: String, val durationMs: Long = 0)
     data class Media(val segments: List<Segment>, val targetDurationMs: Long, val ended: Boolean, val init: String?, val encrypted: Boolean) {
         /** fMP4 segments (with an init section) make an .mp4 file; MPEG-TS segments a .ts file. */
         val extension: String get() = if (init != null) "mp4" else "ts"
@@ -50,6 +50,7 @@ internal object Hls {
         var encrypted = false
         val segments = ArrayList<Segment>()
         var inSegment = false
+        var duration = 0L
         for (raw in text.lineSequence()) {
             val line = raw.trim()
             when {
@@ -58,10 +59,13 @@ internal object Hls {
                 line.startsWith("#EXT-X-ENDLIST") -> ended = true
                 line.startsWith("#EXT-X-MAP:") -> init = Regex("""URI="([^"]+)"""").find(line)?.groupValues?.get(1)?.let { resolve(base, it) }
                 line.startsWith("#EXT-X-KEY:") -> encrypted = !line.contains("METHOD=NONE")
-                line.startsWith("#EXTINF") -> inSegment = true
+                line.startsWith("#EXTINF") -> {
+                    inSegment = true
+                    duration = ((line.substringAfter(':').substringBefore(',').trim().toDoubleOrNull() ?: 0.0) * 1000).toLong()
+                }
                 line.isEmpty() || line.startsWith("#") -> Unit
                 inSegment -> {
-                    segments += Segment(sequence + segments.size, resolve(base, line))
+                    segments += Segment(sequence + segments.size, resolve(base, line), duration)
                     inSegment = false
                 }
             }

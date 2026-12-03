@@ -8,16 +8,20 @@ import androidx.sqlite.db.SimpleSQLiteQuery
  */
 object ChannelQuery {
 
+    /** While a kids profile is on (Settings → Profiles): only its groups' channels, anywhere (the channel table as `c`). */
+    const val KIDS_OK =
+        "(NOT EXISTS (SELECT 1 FROM kids_group) OR EXISTS (SELECT 1 FROM kids_group kg WHERE kg.playlistId = c.playlistId AND kg.name = c.groupName))"
+
     /** Channels the viewer hasn't hidden, in groups they haven't hidden (the channel table as `c`). */
     const val VISIBLE =
         "c.hidden = 0 AND (c.groupName IS NULL OR c.groupName NOT IN " +
-            "(SELECT gp.name FROM group_pref gp WHERE gp.playlistId = c.playlistId AND gp.hidden = 1))"
+            "(SELECT gp.name FROM group_pref gp WHERE gp.playlistId = c.playlistId AND gp.hidden = 1)) AND " + KIDS_OK
 
     data class Parts(val from: String, val where: String, val orderBy: String, val args: List<Any>)
 
     fun parts(playlistId: Long, category: Category, sort: ChannelSort, includeHidden: Boolean = false): Parts {
         val visible = if (includeHidden) "1 = 1" else VISIBLE
-        val hiddenOnly = if (includeHidden) "1 = 1" else "c.hidden = 0"
+        val hiddenOnly = if (includeHidden) "1 = 1" else "c.hidden = 0 AND $KIDS_OK"
         return when (category) {
             Category.All -> Parts(fromFor(sort), "c.playlistId = ? AND $visible", orderFor(sort), listOf(playlistId))
             is Category.Group -> Parts(fromFor(sort), "c.playlistId = ? AND $hiddenOnly AND c.groupName = ?", orderFor(sort), listOf(playlistId, category.name))

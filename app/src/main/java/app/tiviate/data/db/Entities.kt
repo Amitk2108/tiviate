@@ -91,6 +91,8 @@ data class ChannelEntity(
     val drmScheme: String? = null,
     val drmLicense: String? = null,
     val manifestType: String? = null,
+    /** The viewer's own number for it (0.7.4, an imd-tv idea); syncs then keep [number]. */
+    val ownNumber: Int? = null,
 )
 
 /** unicode61: Cyrillic, Greek and accented names match whatever the case typed (GitHub #32). */
@@ -215,4 +217,5 @@ data class StoredChannelRow(
     val addedAt: Long,
     val epgOverride: String?,
     val renamed: Boolean,
+    val ownNumber: Int?,
 )

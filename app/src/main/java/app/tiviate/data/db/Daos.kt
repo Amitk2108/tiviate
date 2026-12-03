@@ -41,7 +41,7 @@ interface ChannelDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun insertAll(rows: List<ChannelEntity>)
 
     @Query(
-        """SELECT id, stableKey, epgRef, logoFallback, name, hidden, customSort, addedAt, epgOverride, renamed
+        """SELECT id, stableKey, epgRef, logoFallback, name, hidden, customSort, addedAt, epgOverride, renamed, ownNumber
            FROM channel WHERE playlistId = :playlistId AND stableKey IN (:keys)""",
     )
     fun storedBlocking(playlistId: Long, keys: List<String>): List<StoredChannelRow>
@@ -66,7 +66,7 @@ interface ChannelDao {
                         id = s.id, epgRef = s.epgRef, logoFallback = s.logoFallback,
                         name = if (s.renamed) s.name else r.name, renamed = s.renamed,
                         hidden = s.hidden, customSort = s.customSort, addedAt = s.addedAt.takeIf { it > 0 } ?: r.addedAt,
-                        epgOverride = s.epgOverride,
+                        epgOverride = s.epgOverride, number = s.ownNumber ?: r.number, ownNumber = s.ownNumber,
                     )
                 }
             },
@@ -109,7 +109,7 @@ interface ChannelDao {
     @Query(
         """SELECT c.groupName AS name, COUNT(*) AS count, MAX(gp.displayName) AS label FROM channel c
            LEFT JOIN group_pref gp ON gp.playlistId = c.playlistId AND gp.name = c.groupName
-           WHERE c.playlistId = :playlistId AND c.hidden = 0 AND COALESCE(gp.hidden, 0) = 0
+           WHERE c.playlistId = :playlistId AND c.hidden = 0 AND COALESCE(gp.hidden, 0) = 0 AND ${ChannelQuery.KIDS_OK}
            GROUP BY c.groupName ORDER BY COALESCE(MIN(gp.position), 1000000 + MIN(c.sortIndex))""",
     )
     fun categories(playlistId: Long): Flow<List<CategoryRow>>
@@ -163,6 +163,9 @@ interface ChannelDao {
     suspend fun clearCustomSort(playlistId: Long, group: String?)
 
     @Query("UPDATE channel SET name = :name, renamed = :renamed WHERE id = :id") suspend fun setName(id: Long, name: String, renamed: Boolean)
+    @Query("UPDATE channel SET number = :number, ownNumber = :number WHERE id = :id") suspend fun setOwnNumber(id: Long, number: Int)
+    /** Any channel of the playlist with this number, shown or not (a number is given once per playlist). */
+    @Query("SELECT * FROM channel WHERE playlistId = :playlistId AND number = :number LIMIT 1") suspend fun anyByNumber(playlistId: Long, number: Int): ChannelEntity?
 
     @Query("UPDATE channel SET epgOverride = :ref, epgRef = :ref, logoFallback = :logo WHERE id = :id")
     suspend fun setEpgOverride(id: Long, ref: String?, logo: String?)
@@ -206,7 +209,7 @@ interface ChannelDao {
     @Query("SELECT * FROM channel WHERE playlistId = :playlistId AND stableKey = :stableKey")
     fun observeByKey(playlistId: Long, stableKey: String): Flow<ChannelEntity?>
 
-    @Query("SELECT * FROM channel WHERE playlistId = :playlistId AND number = :number AND hidden = 0 ORDER BY sortIndex LIMIT 1")
+    @Query("SELECT c.* FROM channel c WHERE c.playlistId = :playlistId AND c.number = :number AND c.hidden = 0 AND ${ChannelQuery.KIDS_OK} ORDER BY c.sortIndex LIMIT 1")
     suspend fun byNumber(playlistId: Long, number: Int): ChannelEntity?
 
     @Query(
@@ -250,7 +253,7 @@ interface ChannelDao {
      */
     @Query(
         """SELECT c.* FROM channel c LEFT JOIN group_pref gp ON gp.playlistId = c.playlistId AND gp.name = c.groupName
-           WHERE c.playlistId IN (:playlistIds) AND c.hidden = 0 AND COALESCE(gp.hidden, 0) = 0
+           WHERE c.playlistId IN (:playlistIds) AND c.hidden = 0 AND COALESCE(gp.hidden, 0) = 0 AND ${ChannelQuery.KIDS_OK}
              AND (lower(trim(c.tvgId)) IN (:ids) OR lower(substr(c.epgRef, instr(c.epgRef, ':') + 1)) IN (:ids)
                   OR COALESCE(c.originalName, c.name) LIKE :namePattern)
            ORDER BY CASE WHEN lower(trim(c.tvgId)) IN (:ids) OR lower(substr(c.epgRef, instr(c.epgRef, ':') + 1)) IN (:ids) THEN 0 ELSE 1 END,
@@ -262,7 +265,7 @@ interface ChannelDao {
     /** The same channel's other rows inside its own playlist (multi-source lists): visible ones only, list order. */
     @Query(
         """SELECT c.* FROM channel c LEFT JOIN group_pref gp ON gp.playlistId = c.playlistId AND gp.name = c.groupName
-           WHERE c.playlistId = :playlistId AND c.id != :excludeId AND c.hidden = 0 AND COALESCE(gp.hidden, 0) = 0
+           WHERE c.playlistId = :playlistId AND c.id != :excludeId AND c.hidden = 0 AND COALESCE(gp.hidden, 0) = 0 AND ${ChannelQuery.KIDS_OK}
              AND (lower(trim(c.tvgId)) IN (:ids) OR lower(substr(c.epgRef, instr(c.epgRef, ':') + 1)) IN (:ids)
                   OR COALESCE(c.originalName, c.name) LIKE :namePattern)
            ORDER BY c.sortIndex

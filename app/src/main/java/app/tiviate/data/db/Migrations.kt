@@ -114,5 +114,14 @@ object Migrations {
         }
     }
 
-    val ALL = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7)
+    /** v8 (0.7.4): household profiles, and a kids profile's groups while it is on; the viewer's own channel numbers. */
+    val MIGRATION_7_8 = object : Migration(7, 8) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL("ALTER TABLE `channel` ADD COLUMN `ownNumber` INTEGER")
+            db.execSQL("CREATE TABLE IF NOT EXISTS `profile` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `name` TEXT NOT NULL, `kids` INTEGER NOT NULL, `allowed` TEXT NOT NULL, `data` TEXT, `teams` TEXT NOT NULL, `position` INTEGER NOT NULL)")
+            db.execSQL("CREATE TABLE IF NOT EXISTS `kids_group` (`playlistId` INTEGER NOT NULL, `name` TEXT NOT NULL, PRIMARY KEY(`playlistId`, `name`))")
+        }
+    }
+
+    val ALL = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8)
 }

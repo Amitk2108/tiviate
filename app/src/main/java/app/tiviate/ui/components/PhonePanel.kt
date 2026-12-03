@@ -45,12 +45,17 @@ import kotlinx.coroutines.launch
  * phone sends goes to [onReceive] (on the main thread); the page is served only while this panel is shown.
  */
 @Composable
-fun PhonePanel(form: PhoneLink.Form, onReceive: suspend (Map<String, String>) -> Unit, modifier: Modifier = Modifier) {
+fun PhonePanel(
+    form: PhoneLink.Form, onReceive: suspend (Map<String, String>) -> Unit, modifier: Modifier = Modifier,
+    /** Organise from your phone: the page's questions, answered as JSON (on the page's own thread). */
+    onAsk: (suspend (Map<String, String>) -> String)? = null,
+) {
     val scope = rememberCoroutineScope()
     val receive by rememberUpdatedState(onReceive)
+    val ask by rememberUpdatedState(onAsk)
     var status by remember { mutableStateOf<String?>(null) }
     val link = remember(form) {
-        PhoneLink(form) { fields ->
+        PhoneLink(form, onAsk = if (onAsk == null) null else { fields -> kotlinx.coroutines.runBlocking { ask?.invoke(fields) ?: "{}" } }) { fields ->
             scope.launch(Dispatchers.Main) {
                 status = t("Received from your phone.")
                 receive(fields)
@@ -84,7 +89,11 @@ fun PhonePanel(form: PhoneLink.Form, onReceive: suspend (Map<String, String>) ->
             }
         }
         Step(3, t("Enter the code shown here (scanning fills it in)."))
-        Step(4, if (form == PhoneLink.Form.PLAYLIST) t("Send your login, a link or an M3U file. The playlist then loads here.") else t("Paste your keys and send them. They're saved and checked here."))
+        Step(4, when (form) {
+            PhoneLink.Form.PLAYLIST -> t("Send your login, a link or an M3U file. The playlist then loads here.")
+            PhoneLink.Form.KEYS -> t("Paste your keys and send them. They're saved and checked here.")
+            PhoneLink.Form.ORGANISE -> t("Hide, rename and move groups and channels on the phone; changes show here at once.")
+        })
         status?.let { Text(it, modifier = Modifier.testTag("phone_status"), style = TextStyle(color = Tokens.Cyan, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold)) }
     }
 }

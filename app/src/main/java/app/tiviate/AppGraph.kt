@@ -40,10 +40,13 @@ class AppGraph(context: Context) {
     val reminderDue = kotlinx.coroutines.flow.MutableStateFlow<app.tiviate.data.Reminder?>(null)
     /** A backup file opened from a file manager: Tiviate asks whether to restore it. */
     val restoreRequest = kotlinx.coroutines.flow.MutableStateFlow<android.net.Uri?>(null)
+    /** "Who's watching?" is open (Settings → Profiles: at start and from the side menu). */
+    val askProfile = kotlinx.coroutines.flow.MutableStateFlow(false)
     val longBack = kotlinx.coroutines.flow.MutableSharedFlow<Unit>(extraBufferCapacity = 1)
 
     /** Movies & Series (Xtream). */
     val library: app.tiviate.data.LibraryRepository by lazy { app.tiviate.data.LibraryRepository(db, http) }
+    val profiles: app.tiviate.data.Profiles by lazy { app.tiviate.data.Profiles(db, settings) }
     val meta: app.tiviate.data.MetaRepository by lazy {
         val version = runCatching { appContext.packageManager.getPackageInfo(appContext.packageName, 0).versionName }.getOrNull() ?: "1"
         app.tiviate.data.MetaRepository(db, http, settings, "Tiviate v$version")

@@ -20,10 +20,15 @@ import kotlin.concurrent.thread
 /**
  * "Easier with your phone": while a screen shows it, the TV serves a small page on the home network. The phone
  * opens it (QR code or address), and with the 4-digit code shown on the TV sends a playlist (login, link or M3U
- * file) or API keys. Only the right code is accepted; after [MAX_WRONG] wrong ones the TV shows a new code.
+ * file) or API keys, or (ORGANISE) organises the channels through [onAsk], whose answer goes back as JSON.
+ * Only the right code is accepted; after [MAX_WRONG] wrong ones the TV shows a new code.
  */
-class PhoneLink(private val form: Form, private val onReceive: (Map<String, String>) -> Unit) {
-    enum class Form { PLAYLIST, KEYS }
+class PhoneLink(
+    private val form: Form,
+    private val onAsk: ((Map<String, String>) -> String)? = null,
+    private val onReceive: (Map<String, String>) -> Unit,
+) {
+    enum class Form { PLAYLIST, KEYS, ORGANISE }
 
     private val random = SecureRandom()
     private val _code = MutableStateFlow(newCode())
@@ -76,8 +81,8 @@ class PhoneLink(private val form: Form, private val onReceive: (Map<String, Stri
             if (colon > 0 && line.substring(0, colon).trim().equals("Content-Length", ignoreCase = true)) length = line.substring(colon + 1).trim().toIntOrNull() ?: 0
         }
         when {
-            method == "GET" && path == "/" -> respond(out, 200, "text/html; charset=utf-8", page())
-            method == "POST" && path == "/send" -> {
+            method == "GET" && path == "/" -> respond(out, 200, "text/html; charset=utf-8", if (form == Form.ORGANISE) organiserPage() else page())
+            method == "POST" && (path == "/send" || (path == "/api" && onAsk != null)) -> {
                 if (length !in 0..MAX_BODY) return respond(out, 413, JSON, """{"ok":false}""")
                 val body = ByteArray(length)
                 var read = 0
@@ -92,6 +97,10 @@ class PhoneLink(private val form: Form, private val onReceive: (Map<String, Stri
                     return respond(out, 403, JSON, """{"ok":false}""")
                 }
                 wrong.set(0)
+                if (path == "/api") {
+                    val answer = runCatching { onAsk!!.invoke(fields - "code") }.getOrElse { """{"error":"failed"}""" }
+                    return respond(out, 200, JSON, answer)
+                }
                 onReceive(fields - "code")
                 respond(out, 200, JSON, """{"ok":true}""")
             }
@@ -137,6 +146,7 @@ class PhoneLink(private val form: Form, private val onReceive: (Map<String, Stri
                 ${field(t("Name (optional)"), "name")}
             """
             Form.KEYS -> field("TMDB", "tmdb") + field("OMDb", "omdb") + field("OpenSubtitles", "opensubtitles")
+            Form.ORGANISE -> ""
         }
         val intro = if (form == Form.PLAYLIST) t("Send a playlist to your TV: your provider's login, a playlist link or an M3U file.")
             else t("Send your API keys to your TV. Fields you leave empty stay as they are.")
@@ -176,6 +186,87 @@ $('f').addEventListener('submit', async e => {
     status.textContent = r.ok ? ${js(t("Sent. Look at your TV."))} : r.status === 403 ? ${js(t("Wrong code. Check the code on the TV."))} : ${js(t("The TV couldn't take it. Try again."))};
   } catch (x) { status.textContent = ${js(t("Couldn't reach the TV. Is the phone on the same Wi-Fi?"))}; }
 });
+</script></body></html>"""
+    }
+
+
+    /**
+     * Organise from your phone: groups (show or hide, rename, move) with their channels (show or hide, rename,
+     * favourite), and a backup to the phone or back from it. Everything goes through /api with the code.
+     */
+    private fun organiserPage(): String {
+        fun h(s: String) = s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;")
+        fun js(s: String) = "\"" + s.replace("\\", "\\\\").replace("\"", "\\\"").replace("<", "\\u003c").replace(">", "\\u003e") + "\""
+        return """<!doctype html><html lang="${h(I18n.current)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tiviate</title><style>
+:root{color-scheme:dark}body{margin:0;font-family:system-ui,-apple-system,Roboto,sans-serif;background:#0b1220;color:#e8eef7}
+main{max-width:640px;margin:0 auto;padding:24px 14px 48px}h1{font-size:24px;margin:0 0 6px}h2{font-size:18px;margin:28px 0 8px}p{color:#9fb0c6;margin:0 0 14px;line-height:1.5}
+input{box-sizing:border-box;padding:12px;border-radius:10px;border:1px solid #2a3a52;background:#121c2e;color:#e8eef7;font-size:16px}
+button{padding:9px 12px;border:1px solid #2a3a52;border-radius:9px;background:#121c2e;color:#e8eef7;font-size:14px}
+button.main{background:#3fd0e0;color:#08131f;border:0;font-weight:600;padding:12px 18px}
+.row{display:flex;align-items:center;gap:6px;padding:10px 0;border-bottom:1px solid #1c2940;flex-wrap:wrap}.row .name{flex:1;min-width:140px}
+.off .name{color:#6b7c93;text-decoration:line-through}.count{color:#9fb0c6;font-size:13px}.channels{margin:0 0 6px 14px}.hide{display:none}#status{min-height:22px;color:#3fd0e0}
+</style></head><body><main><h1>Tiviate</h1><p>${h(t("Organise this TV's channels and groups from your phone, or copy its setup to another TV."))}</p>
+<div id="login"><input id="code" inputmode="numeric" maxlength="4" placeholder="${h(t("Code shown on the TV"))}"> <button class="main" id="open">${h(t("Open"))}</button></div>
+<div id="status" role="status"></div>
+<div id="app" class="hide"><h2>${h(t("Groups"))}</h2><div id="groups"></div>
+<h2>${h(t("Backup"))}</h2><p>${h(t("Copy this TV's setup to another TV: download the backup here, then restore it there."))}</p>
+<button id="backup">${h(t("Download backup"))}</button> <label><button id="restorePick">${h(t("Restore a backup"))}</button><input id="restoreFile" type="file" accept=".json,application/json" class="hide"></label></div>
+</main><script>
+const $ = id => document.getElementById(id);
+let code = new URLSearchParams(location.search).get('code') || '';
+const say = s => $('status').textContent = s;
+async function api(action, extra) {
+  const r = await fetch('/api', { method: 'POST', body: new URLSearchParams(Object.assign({ code, action }, extra || {})) });
+  if (r.status === 403) { $('app').classList.add('hide'); $('login').classList.remove('hide'); say(${js(t("Wrong code. Check the code on the TV."))}); throw 0; }
+  return r.json();
+}
+function button(label, onClick) { const b = document.createElement('button'); b.textContent = label; b.onclick = onClick; return b; }
+async function groups() {
+  const list = (await api('groups')).groups; const box = $('groups'); box.textContent = '';
+  for (const g of list) {
+    const row = document.createElement('div'); row.className = 'row' + (g.hidden ? ' off' : '');
+    const name = document.createElement('span'); name.className = 'name'; name.textContent = g.label + ' '; 
+    const count = document.createElement('span'); count.className = 'count'; count.textContent = g.count; name.append(count);
+    const channels = document.createElement('div'); channels.className = 'channels hide';
+    row.append(name,
+      button(g.hidden ? ${js(t("Show"))} : ${js(t("Hide"))}, async () => { await api('hideGroup', { name: g.name, hidden: g.hidden ? '0' : '1' }); groups(); }),
+      button(${js(t("Rename"))}, async () => { const n = prompt(${js(t("Group name"))}, g.label); if (n !== null) { await api('renameGroup', { name: g.name, label: n }); groups(); } }),
+      button('▲', async () => { await api('moveGroup', { name: g.name, by: '-1' }); groups(); }),
+      button('▼', async () => { await api('moveGroup', { name: g.name, by: '1' }); groups(); }),
+      button(${js(t("Channels"))}, async () => { channels.classList.toggle('hide'); if (!channels.classList.contains('hide')) showChannels(g.name, channels); }));
+    box.append(row, channels);
+  }
+}
+async function showChannels(group, box) {
+  const list = (await api('channels', { group })).channels; box.textContent = '';
+  for (const c of list) {
+    const row = document.createElement('div'); row.className = 'row' + (c.hidden ? ' off' : '');
+    const name = document.createElement('span'); name.className = 'name'; name.textContent = c.name;
+    row.append(name,
+      button(c.hidden ? ${js(t("Show"))} : ${js(t("Hide"))}, async () => { await api('hideChannel', { key: c.key, hidden: c.hidden ? '0' : '1' }); showChannels(group, box); }),
+      button(${js(t("Rename"))}, async () => { const n = prompt(${js(t("Channel name"))}, c.name); if (n !== null) { await api('renameChannel', { key: c.key, name: n }); showChannels(group, box); } }),
+      button(c.favorite ? '★' : '☆', async () => { await api('favorite', { key: c.key }); showChannels(group, box); }));
+    box.append(row);
+  }
+}
+async function open() {
+  if (!code) code = $('code').value.trim();
+  try { await groups(); $('login').classList.add('hide'); $('app').classList.remove('hide'); say(''); } catch (x) { if (x !== 0) say(${js(t("Couldn't reach the TV. Is the phone on the same Wi-Fi?"))}); code = ''; }
+}
+$('open').onclick = () => { code = $('code').value.trim(); open(); };
+$('backup').onclick = async () => {
+  const text = JSON.stringify(await api('backup'));
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' })); a.download = 'tiviate-backup.json'; a.click();
+};
+$('restorePick').onclick = () => $('restoreFile').click();
+$('restoreFile').onchange = async e => {
+  const file = e.target.files[0]; if (!file) return;
+  if (!confirm(${js(t("This replaces everything on this TV with the backup. Go on?"))})) return;
+  const r = await api('restore', { json: await file.text() });
+  say(r.ok ? ${js(t("Restored. The playlists load again on the TV."))} : ${js(t("The TV couldn't take it. Try again."))});
+};
+if (code) open();
 </script></body></html>"""
     }
 

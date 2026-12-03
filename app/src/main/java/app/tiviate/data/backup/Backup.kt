@@ -18,7 +18,7 @@ import org.json.JSONObject
 class Backup(private val db: TiviateDatabase, private val settings: SettingsStore, private val appVersion: String) {
 
     /** Tables copied row by row. */
-    private val tables = listOf("playlist", "favorite", "history", "group_pref", "custom_group", "custom_group_member")
+    private val tables = listOf("playlist", "favorite", "history", "group_pref", "custom_group", "custom_group_member", "profile", "kids_group")
 
     suspend fun toJson(nowMs: Long = System.currentTimeMillis()): String = withContext(Dispatchers.IO) {
         val sql = db.openHelper.readableDatabase
@@ -39,8 +39,8 @@ class Backup(private val db: TiviateDatabase, private val settings: SettingsStor
             "channels",
             rows(
                 sql.query(
-                    "SELECT playlistId, stableKey, hidden, customSort, name, renamed, epgOverride FROM channel " +
-                        "WHERE hidden = 1 OR customSort IS NOT NULL OR renamed = 1 OR epgOverride IS NOT NULL",
+                    "SELECT playlistId, stableKey, hidden, customSort, name, renamed, epgOverride, ownNumber FROM channel " +
+                        "WHERE hidden = 1 OR customSort IS NOT NULL OR renamed = 1 OR epgOverride IS NOT NULL OR ownNumber IS NOT NULL",
                 ),
             ),
         )
@@ -86,11 +86,13 @@ class Backup(private val db: TiviateDatabase, private val settings: SettingsStor
                     ?.let { remapGuideRef(it, oldAutoSource) }
                 sql.execSQL(
                     "UPDATE channel SET hidden = ?, customSort = ?, renamed = ?, " +
-                        "name = CASE WHEN ? = 1 THEN ? ELSE name END, epgOverride = ?, epgRef = COALESCE(?, epgRef) " +
-                        "WHERE playlistId = ? AND stableKey = ?",
+                        "name = CASE WHEN ? = 1 THEN ? ELSE name END, epgOverride = ?, epgRef = COALESCE(?, epgRef), " +
+                        "ownNumber = ?, number = COALESCE(?, number) WHERE playlistId = ? AND stableKey = ?",
                     arrayOf<Any?>(
                         c.optInt("hidden"), if (c.isNull("customSort")) null else c.getInt("customSort"), c.optInt("renamed"),
                         c.optInt("renamed"), c.optString("name"), override, override,
+                        c.optInt("ownNumber").takeIf { c.has("ownNumber") && !c.isNull("ownNumber") },
+                        c.optInt("ownNumber").takeIf { c.has("ownNumber") && !c.isNull("ownNumber") },
                         c.getLong("playlistId"), c.getString("stableKey"),
                     ),
                 )
@@ -98,24 +100,6 @@ class Backup(private val db: TiviateDatabase, private val settings: SettingsStor
         }
     }
 
-    private fun rows(cursor: Cursor): JSONArray = cursor.use { c ->
-        val arr = JSONArray()
-        while (c.moveToNext()) {
-            val o = JSONObject()
-            for (i in 0 until c.columnCount) {
-                val name = c.getColumnName(i)
-                when (c.getType(i)) {
-                    Cursor.FIELD_TYPE_NULL -> o.put(name, JSONObject.NULL)
-                    Cursor.FIELD_TYPE_INTEGER -> o.put(name, c.getLong(i))
-                    Cursor.FIELD_TYPE_FLOAT -> o.put(name, c.getDouble(i))
-                    Cursor.FIELD_TYPE_STRING -> o.put(name, c.getString(i))
-                    else -> Unit // no blobs in these tables
-                }
-            }
-            arr.put(o)
-        }
-        arr
-    }
 
     /** "oldSourceId:xmltvId" pointing at a playlist's own guide → the same channel in that guide's new source. */
     private suspend fun remapGuideRef(ref: String, oldAutoSource: Map<Long, Long>): String {
@@ -125,35 +109,56 @@ class Backup(private val db: TiviateDatabase, private val settings: SettingsStor
         return "$newId:${ref.substringAfter(':')}"
     }
 
-    private fun insertAll(sql: androidx.sqlite.db.SupportSQLiteDatabase, table: String, arr: JSONArray?, adjust: (ContentValues) -> Unit = {}) {
-        if (arr == null) return
-        // Columns this version has: a backup from a newer Tiviate may carry extra ones.
-        val columns = sql.query("PRAGMA table_info(`$table`)").use { c -> buildSet { while (c.moveToNext()) add(c.getString(c.getColumnIndexOrThrow("name"))) } }
-        for (i in 0 until arr.length()) {
-            val o = arr.getJSONObject(i)
-            val cv = ContentValues()
-            for (k in o.keys()) {
-                if (k !in columns) continue
-                when (val v = o.get(k)) {
-                    JSONObject.NULL -> cv.putNull(k)
-                    is Int -> cv.put(k, v.toLong())
-                    is Long -> cv.put(k, v)
-                    is Double -> cv.put(k, v)
-                    is Boolean -> cv.put(k, if (v) 1L else 0L)
-                    else -> cv.put(k, v.toString())
-                }
-            }
-            adjust(cv)
-            sql.insert(table, android.database.sqlite.SQLiteDatabase.CONFLICT_REPLACE, cv)
-        }
-    }
 
     companion object {
+        /** A table's rows as JSON (also how [app.tiviate.data.Profiles] keeps a profile's own rows). */
+        internal fun rows(cursor: Cursor): JSONArray = cursor.use { c ->
+            val arr = JSONArray()
+            while (c.moveToNext()) {
+                val o = JSONObject()
+                for (i in 0 until c.columnCount) {
+                    val name = c.getColumnName(i)
+                    when (c.getType(i)) {
+                        Cursor.FIELD_TYPE_NULL -> o.put(name, JSONObject.NULL)
+                        Cursor.FIELD_TYPE_INTEGER -> o.put(name, c.getLong(i))
+                        Cursor.FIELD_TYPE_FLOAT -> o.put(name, c.getDouble(i))
+                        Cursor.FIELD_TYPE_STRING -> o.put(name, c.getString(i))
+                        else -> Unit // no blobs in these tables
+                    }
+                }
+                arr.put(o)
+            }
+            arr
+        }
+
+        internal fun insertAll(sql: androidx.sqlite.db.SupportSQLiteDatabase, table: String, arr: JSONArray?, adjust: (ContentValues) -> Unit = {}) {
+            if (arr == null) return
+            // Columns this version has: a backup from a newer Tiviate may carry extra ones.
+            val columns = sql.query("PRAGMA table_info(`$table`)").use { c -> buildSet { while (c.moveToNext()) add(c.getString(c.getColumnIndexOrThrow("name"))) } }
+            for (i in 0 until arr.length()) {
+                val o = arr.getJSONObject(i)
+                val cv = ContentValues()
+                for (k in o.keys()) {
+                    if (k !in columns) continue
+                    when (val v = o.get(k)) {
+                        JSONObject.NULL -> cv.putNull(k)
+                        is Int -> cv.put(k, v.toLong())
+                        is Long -> cv.put(k, v)
+                        is Double -> cv.put(k, v)
+                        is Boolean -> cv.put(k, if (v) 1L else 0L)
+                        else -> cv.put(k, v.toString())
+                    }
+                }
+                adjust(cv)
+                sql.insert(table, android.database.sqlite.SQLiteDatabase.CONFLICT_REPLACE, cv)
+            }
+        }
+
         const val FORMAT = 1
 
         /** Every table, children before parents, cleared before a restore. */
         private val CLEAR_ORDER = listOf(
-            "custom_group_member", "custom_group", "group_pref", "history", "favorite",
+            "kids_group", "profile", "custom_group_member", "custom_group", "group_pref", "history", "favorite",
             "programme", "epg_channel", "epg_source", "channel", "playlist",
         )
 

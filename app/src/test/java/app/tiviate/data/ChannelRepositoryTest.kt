@@ -503,4 +503,24 @@ class ChannelRepositoryTest {
         assertEquals(0, repo.positionOf(pid, Category.All, own))
         assertEquals(2, repo.positionOf(pid, Category.All, db.channels().byKey(pid, "ch.one#2")!!))
     }
+
+    /** imd-tv idea (0.7.4): the viewer's own channel number; a taken one swaps, and both stay through a playlist update. */
+    @Test
+    fun ownNumbersSwapAndSurviveAnUpdate() = runBlocking {
+        val pid = seed() // A 1, B 2, C 3, D 4
+        assertEquals("swapped with B", "B", repo.setNumber(db.channels().byKey(pid, "D")!!, 2))
+        assertEquals(null, repo.setNumber(db.channels().byKey(pid, "A")!!, 40))
+        fun numbers() = runBlocking { listOf("A", "B", "C", "D").map { db.channels().byKey(pid, it)!!.number } }
+        assertEquals(listOf(40, 4, 3, 2), numbers())
+        // The playlist loads again with its own numbers.
+        db.channels().upsertBlocking(pid, listOf("A" to "News", "B" to "Sports", "C" to "News", "D" to "News").mapIndexed { i, (n, g) ->
+            ChannelEntity(
+                playlistId = pid, stableKey = n, number = i + 1, name = n, groupName = g, logoUrl = null, streamUrl = "s$n",
+                tvgId = null, tvgName = null, userAgent = null, referrer = null, epgRef = "1:$n", logoFallback = null,
+                catchupDays = null, sortIndex = i + 1, syncStamp = 2,
+            )
+        })
+        assertEquals(listOf(40, 4, 3, 2), numbers())
+        assertEquals("D", repo.byNumber(pid, 2)?.name)
+    }
 }

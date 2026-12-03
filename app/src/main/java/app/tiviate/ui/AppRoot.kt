@@ -35,6 +35,9 @@ import app.tiviate.ui.welcome.WelcomeScreen
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
+/** The screens a kids profile reaches without the PIN. */
+private val KIDS_SCREENS = setOf(Screen.Loading, Screen.Player, Screen.Guide, Screen.Search, Screen.Sports)
+
 @Composable
 fun AppRoot() {
     val graph = LocalGraph.current
@@ -154,10 +157,22 @@ fun AppRoot() {
                 val until = graph.player.unlockedUntil
                 if (unlocked && until > 0) { kotlinx.coroutines.delay((until - System.currentTimeMillis()).coerceAtLeast(0)); graph.player.unlocked.value = false }
             }
-            val settingsLocked = nav.current == Screen.Settings && appSettings.lockSettings && appSettings.pinHash != null && !unlocked
+            // A kids profile (Settings → Profiles): only live TV, the guide, Search and Sports without the PIN.
+            val kids by graph.profiles.kidsOn.collectAsState(initial = false)
+            val grownUpsOnly = kids && !unlocked && nav.current !in KIDS_SCREENS
+            val settingsLocked = grownUpsOnly || (nav.current == Screen.Settings && appSettings.lockSettings && appSettings.pinHash != null && !unlocked)
             val reminderDue by graph.reminderDue.collectAsState()
             val restoreUri by graph.restoreRequest.collectAsState()
-            val dialogOpen = app.tiviate.ui.components.UpdatePrompt.release != null || pinRequest != null || settingsLocked || reminderDue != null
+            // Profiles: "Who's watching?" once when the player first shows (with two or more), and from the side menu.
+            val askProfile by graph.askProfile.collectAsState()
+            var askedAtStart by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+            LaunchedEffect(appSettings.profiles, nav.current) {
+                if (!askedAtStart && appSettings.profiles && nav.current == Screen.Player) {
+                    askedAtStart = true
+                    if (graph.db.profiles().all().size > 1) graph.askProfile.value = true
+                }
+            }
+            val dialogOpen = app.tiviate.ui.components.UpdatePrompt.release != null || pinRequest != null || settingsLocked || reminderDue != null || askProfile
             // The dialog kept the focus away from the screen; when it closes, hand the focus back
             // (otherwise nothing is focused and the first key press is lost).
             val screensFocus = remember { androidx.compose.ui.focus.FocusRequester() }
@@ -230,6 +245,8 @@ fun AppRoot() {
                     onPin = { pin -> unlock(pin).also { ok -> if (ok) { val retry = pinRequest; graph.player.pinRequest.value = null; retry?.invoke() } } },
                     onCancel = { graph.player.pinRequest.value = null },
                 )
+                askProfile -> app.tiviate.ui.profiles.ProfilePicker(onDone = { graph.askProfile.value = false })
+                grownUpsOnly -> app.tiviate.ui.components.PinDialog(t("This is for grown-ups. Enter the PIN"), onPin = ::unlock, onCancel = { nav.back() })
                 settingsLocked -> app.tiviate.ui.components.PinDialog(t("Enter the PIN to open Settings"), onPin = ::unlock, onCancel = { nav.back() })
                 // A restore replaces the settings: with Settings locked, the PIN comes first.
                 restoreUri != null && appSettings.lockSettings && appSettings.pinHash != null && !unlocked ->

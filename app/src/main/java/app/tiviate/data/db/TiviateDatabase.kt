@@ -11,9 +11,9 @@ import androidx.room.RoomDatabase
         HistoryEntity::class, EpgSourceEntity::class, EpgChannelEntity::class, ProgrammeEntity::class,
         GroupPrefEntity::class, CustomGroupEntity::class, CustomGroupMemberEntity::class,
         MovieEntity::class, SeriesEntity::class, WatchProgressEntity::class, RecordingEntity::class,
-        VodMarkEntity::class, TitlePrefEntity::class, MetaCacheEntity::class,
+        VodMarkEntity::class, TitlePrefEntity::class, MetaCacheEntity::class, ProfileEntity::class, KidsGroupEntity::class,
     ],
-    version = 7,
+    version = 8,
     exportSchema = true,
 )
 abstract class TiviateDatabase : RoomDatabase() {
@@ -25,6 +25,7 @@ abstract class TiviateDatabase : RoomDatabase() {
     abstract fun organise(): OrganiseDao
     abstract fun vod(): VodDao
     abstract fun recordings(): RecordingDao
+    abstract fun profiles(): ProfileDao
 
     companion object {
         fun create(context: Context): TiviateDatabase =

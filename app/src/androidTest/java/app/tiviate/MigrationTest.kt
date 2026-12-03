@@ -74,6 +74,18 @@ class MigrationTest {
         }
     }
 
+    /** v8 (0.7.4): household profiles; nobody has one until Settings → Profiles is turned on. */
+    @Test
+    fun profilesTablesStartEmpty() {
+        val v7 = "migration-v7-test.db"
+        helper.createDatabase(v7, 7).apply { close() }
+        val db = helper.runMigrationsAndValidate(v7, 8, true, Migrations.MIGRATION_7_8)
+        db.query("SELECT (SELECT COUNT(*) FROM profile) + (SELECT COUNT(*) FROM kids_group)").use { c ->
+            assertTrue(c.moveToFirst())
+            assertEquals(0, c.getInt(0))
+        }
+    }
+
     @Test
     fun version1DataSurvivesEveryUpgrade() {
         helper.createDatabase(name, 1).apply {

@@ -3,6 +3,7 @@ package app.tiviate.ui.guide
 import kotlinx.coroutines.launch
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.rounded.Folder
+import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.Bookmark
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Star
@@ -249,6 +250,8 @@ fun GroupsColumn(
 fun NavRail(
     onSearch: () -> Unit, onTv: () -> Unit, onSettings: () -> Unit, onLibrary: (() -> Unit)? = null, onRecordings: () -> Unit = {},
     onSports: (() -> Unit)? = null,
+    /** Profiles on: who is watching, to switch. */
+    profileName: String? = null, onProfile: () -> Unit = {},
 ) {
     val search = remember { FocusRequester() }
     val tv = remember { FocusRequester() }
@@ -284,7 +287,14 @@ fun NavRail(
             Modifier.focusRequester(recordings).focusProperties { up = if (onLibrary != null) library else aboveLibrary; down = settings },
         )
         Spacer(Modifier.weight(1f))
-        RailRow(Icons.Rounded.Settings, t("Settings"), "rail_settings", onSettings, Modifier.focusRequester(settings).focusProperties { up = recordings; down = FocusRequester.Cancel })
+        val profile = remember { FocusRequester() }
+        profileName?.let { name ->
+            RailRow(Icons.Rounded.Person, name, "rail_profile", onProfile, Modifier.focusRequester(profile).focusProperties { up = recordings; down = settings })
+        }
+        RailRow(
+            Icons.Rounded.Settings, t("Settings"), "rail_settings", onSettings,
+            Modifier.focusRequester(settings).focusProperties { up = if (profileName != null) profile else recordings; down = FocusRequester.Cancel },
+        )
     }
 }
 

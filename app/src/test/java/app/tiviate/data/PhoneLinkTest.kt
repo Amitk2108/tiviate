@@ -60,4 +60,26 @@ class PhoneLinkTest {
     fun formsAreDecoded() {
         assertEquals(mapOf("a" to "x y", "b" to "é&=", "c" to ""), PhoneLink.parseForm("a=x+y&b=%C3%A9%26%3D&c="))
     }
+
+    /** Organise from your phone (0.7.4): the page's questions go to the TV only with the right code. */
+    @Test
+    fun theOrganiserAnswersOnlyWithTheRightCode() {
+        val asked = LinkedBlockingQueue<Map<String, String>>()
+        val organiser = PhoneLink(PhoneLink.Form.ORGANISE, onAsk = { f -> asked.add(f); """{"groups":[]}""" }) {}
+        assertTrue(organiser.start())
+        try {
+            fun ask(code: String) = http.newCall(
+                Request.Builder().url("http://127.0.0.1:${organiser.port}/api").post(FormBody.Builder().add("code", code).add("action", "groups").build()).build(),
+            ).execute().use { it.code to it.body.string() }
+            val wrong = if (organiser.code.value == "0000") "1111" else "0000"
+            assertEquals(403, ask(wrong).first)
+            assertTrue("nothing asked of the TV", asked.isEmpty())
+            assertEquals(200 to """{"groups":[]}""", ask(organiser.code.value))
+            assertEquals(mapOf("action" to "groups"), asked.poll(2, TimeUnit.SECONDS))
+            val page = http.newCall(Request.Builder().url("http://127.0.0.1:${organiser.port}/").build()).execute().use { it.body.string() }
+            assertTrue("its own page", "/api" in page && "Download backup" in page)
+        } finally {
+            organiser.stop()
+        }
+    }
 }

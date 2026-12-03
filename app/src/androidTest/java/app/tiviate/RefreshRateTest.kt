@@ -47,6 +47,10 @@ class RefreshRateTest {
         scenario = ActivityScenario.launch(MainActivity::class.java)
         rule.waitUntil(15_000) { graph.player.engine.state.value.isPlaying }
         // The test stream is 25 fps; only its frames say so.
-        rule.waitUntil(10_000) { graph.player.engine.state.value.frameRate?.let { abs(it - 25f) < 0.01f } == true }
+        val got = runCatching { rule.waitUntil(10_000) { graph.player.engine.state.value.frameRate?.let { abs(it - 25f) < 0.01f } == true } }
+        if (got.isFailure) {
+            val stats = androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().let { i -> var s: app.tiviate.player.PlaybackStats? = null; i.runOnMainSync { s = graph.player.engine.stats() }; s }
+            org.junit.Assert.fail("frame rate ${graph.player.engine.state.value.frameRate}, stats $stats")
+        }
     }
 }

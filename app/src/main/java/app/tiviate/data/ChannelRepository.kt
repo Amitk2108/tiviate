@@ -206,6 +206,17 @@ class ChannelRepository(
     }
 
     /**
+     * The viewer's own number for [channel] (an imd-tv idea, 0.7.4): kept through playlist updates and used by the
+     * number keys. A channel that has the number gets [channel]'s old one; its name is returned, to say so.
+     */
+    suspend fun setNumber(channel: ChannelEntity, number: Int): String? = db.withTransaction {
+        val other = db.channels().anyByNumber(channel.playlistId, number)?.takeIf { it.id != channel.id }
+        other?.let { db.channels().setOwnNumber(it.id, channel.number) }
+        db.channels().setOwnNumber(channel.id, number)
+        other?.name
+    }
+
+    /**
      * "Reorder channels" inside [category]: [orderedKeys] is the new order of that list. Favorites
      * and custom groups store their own positions; groups and All share the channels' manual order.
      */

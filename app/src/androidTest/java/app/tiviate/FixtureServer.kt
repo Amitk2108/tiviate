@@ -65,6 +65,12 @@ class FixtureServer {
                     // PR #27: one channel listed twice (two links, a multi-source list), then another channel.
                     // Reddit (Mi Box S): a plain MPEG-TS stream that doesn't state its frame rate (no master playlist).
                     path == "/ts.m3u" -> MockResponse().setBody("#EXTM3U\n#EXTINF:-1 group-title=\"News\",TS Channel\n${url("/hls/video/index.m3u8")}\n")
+                    // Rewind live TV (0.7.4): a plain live MPEG-TS channel (12 s of the test video per connection).
+                    path == "/livets.m3u" -> MockResponse().setBody("#EXTM3U\n#EXTINF:-1 group-title=\"News\",Live TS\n${url("/live/plain/1.ts")}\n")
+                    // Chunked, with no length, as a live channel arrives (a known length would make it a seekable file).
+                    path == "/live/plain/1.ts" -> MockResponse().setHeader("Content-Type", "video/mp2t").setChunkedBody(
+                        okio.Buffer().apply { (0..2).forEach { write(assets.open("fixture/hls/video/seg0$it.ts").use { s -> s.readBytes() }) } }, 64 * 1024,
+                    )
                     path == "/repeats.m3u" -> MockResponse().setBody(
                         "#EXTM3U\n" +
                             "#EXTINF:-1 tvg-id=\"news.one\" group-title=\"News\",News One\n${url("/hls/master.m3u8")}?src=1\n" +

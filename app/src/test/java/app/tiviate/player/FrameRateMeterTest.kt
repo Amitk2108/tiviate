@@ -54,4 +54,13 @@ class FrameRateMeterTest {
         assertNull(meter.onFrame(50_000_000))
         assertEquals(50f, meter.feed(40, 20_000, startUs = 50_020_000)!!, 0.001f)
     }
+
+    /** A slow box shows only some frames (the emulator dropped 210 of 300): the gaps are 1, 2, 3… frames, never less. */
+    @Test
+    fun aBoxThatDropsMostFramesStillFindsTheRate() {
+        val meter = FrameRateMeter(window = 30)
+        var last: Float? = null
+        for (i in 0 until 400) if (i % 10 in setOf(0, 1, 4, 7)) last = meter.onFrame(1_000_000L + i * 40_000L) // 60 % dropped
+        assertEquals(25f, last!!, 0.001f)
+    }
 }

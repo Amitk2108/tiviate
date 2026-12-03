@@ -236,6 +236,12 @@ data class AppSettings(
     val multiViewBig: Boolean = false,
     /** Films and episodes get a Download button; downloads list with the recordings (off by default). */
     val downloads: Boolean = false,
+    /** Rewind live TV (off by default): live channels play from Tiviate's own buffer on the device, this many minutes long. */
+    val liveRewind: Boolean = false,
+    val liveRewindMinutes: Int = 30,
+    /** Household profiles (Settings → Profiles, off by default) and the one watching now. */
+    val profiles: Boolean = false,
+    val activeProfileId: Long? = null,
     /** How many minutes before a programme starts its reminder comes. */
     val reminderLeadMinutes: Int = 1,
     /** Search: favourite channels above the others. */
@@ -433,6 +439,10 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
             p[FILM_SPEED] = next.filmSpeed
             p[MULTIVIEW_BIG] = next.multiViewBig
             p[DOWNLOADS] = next.downloads
+            p[LIVE_REWIND] = next.liveRewind
+            p[LIVE_REWIND_MIN] = next.liveRewindMinutes
+            p[PROFILES] = next.profiles
+            p.setOrRemove(ACTIVE_PROFILE, next.activeProfileId)
             p[REMINDER_LEAD] = next.reminderLeadMinutes
             p[SEARCH_FAVORITES_FIRST] = next.searchFavoritesFirst
             p[SEARCH_HISTORY_ON] = next.searchHistoryOn
@@ -565,6 +575,10 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         filmSpeed = p[FILM_SPEED] ?: false,
         multiViewBig = p[MULTIVIEW_BIG] ?: false,
         downloads = p[DOWNLOADS] ?: false,
+        liveRewind = p[LIVE_REWIND] ?: false,
+        liveRewindMinutes = p[LIVE_REWIND_MIN] ?: 30,
+        profiles = p[PROFILES] ?: false,
+        activeProfileId = p[ACTIVE_PROFILE],
         reminderLeadMinutes = p[REMINDER_LEAD] ?: 1,
         searchFavoritesFirst = p[SEARCH_FAVORITES_FIRST] ?: false,
         searchHistoryOn = p[SEARCH_HISTORY_ON] ?: true,
@@ -698,6 +712,10 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         private val FILM_SPEED = booleanPreferencesKey("film_speed")
         private val MULTIVIEW_BIG = booleanPreferencesKey("multiview_big")
         private val DOWNLOADS = booleanPreferencesKey("downloads")
+        private val LIVE_REWIND = booleanPreferencesKey("live_rewind")
+        private val LIVE_REWIND_MIN = intPreferencesKey("live_rewind_minutes")
+        private val PROFILES = booleanPreferencesKey("profiles")
+        private val ACTIVE_PROFILE = longPreferencesKey("active_profile")
         private val REMINDER_LEAD = intPreferencesKey("reminder_lead_minutes")
         private val SEARCH_FAVORITES_FIRST = booleanPreferencesKey("search_favorites_first")
         private val SEARCH_HISTORY_ON = booleanPreferencesKey("search_history_on")

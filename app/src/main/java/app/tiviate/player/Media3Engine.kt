@@ -32,6 +32,7 @@ import androidx.media3.ui.PlayerView
 import app.tiviate.data.AppSettings
 import java.util.Locale
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 import okhttp3.OkHttpClient
@@ -87,6 +88,13 @@ class Media3Engine(
     @Volatile private var audioOffsetUs: Long = settings.audioOffsetMs * 1_000L
     private var surroundChecked = false
     private var subtitlesChecked = false
+    /** Rewind live TV (Settings → Playback): the buffer on the device, and which link it holds (or couldn't). */
+    private var liveBuffer: LiveBuffer? = null
+    private var bufferedLink: String? = null
+    private var bufferedLocal: String? = null
+    private var unbufferable: String? = null
+    private val bufferScope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.Main.immediate)
+
     /** Reddit (Mi Box S): MPEG-TS streams don't state their frame rate, so "Match refresh rate" measures it. */
     private val frameRateMeter = FrameRateMeter()
 
@@ -384,9 +392,11 @@ class Media3Engine(
             else if (spec.uri.scheme != app.tiviate.data.stalker.StalkerLinks.SCHEME) spec
             else spec.withUri(android.net.Uri.parse(app.tiviate.data.stalker.StalkerLinks.resolve(spec.uri.toString()) ?: throw java.io.IOException("The portal gave no link for this channel")))
         }
+        // Rewind live TV: an ordinary live link plays from the buffer once it has a few seconds (else as usual).
+        val local = if (bufferable(r)) bufferedLocal?.takeIf { bufferedLink == r.url && liveBuffer?.alive == true } ?: run { startBuffer(r); return } else null
         val item = MediaItem.Builder()
-            .setUri(r.url)
-            .setMimeType(r.forcedMime ?: r.manifestMime ?: StreamType.mimeFromUrl(r.url))
+            .setUri(local ?: r.url)
+            .setMimeType(if (local != null) androidx.media3.common.MimeTypes.APPLICATION_M3U8 else r.forcedMime ?: r.manifestMime ?: StreamType.mimeFromUrl(r.url))
             .setLiveConfiguration(MediaItem.LiveConfiguration.Builder().setMinPlaybackSpeed(1f).setMaxPlaybackSpeed(1f).build())
             .apply {
                 r.subtitle?.let { s ->
@@ -406,6 +416,24 @@ class Media3Engine(
         if (place != null) player.setMediaSource(source, place) else player.setMediaSource(source, /* resetPosition = */ true)
         player.prepare()
         if (pausedAtMs == null) player.play() else player.pause()
+    }
+
+    /** Live (not a film or an archive), a web link with no DRM or DASH, and not already found unbufferable. */
+    private fun bufferable(r: Request): Boolean = settings.liveRewind && !isFilm() && r.drm == null && unbufferable != r.url &&
+        r.manifestMime != androidx.media3.common.MimeTypes.APPLICATION_MPD && (r.url.startsWith("http://") || r.url.startsWith("https://")) &&
+        !r.url.substringBefore('?').endsWith(".mpd") && UdpProxy.rewrite(r.url, settings.udpProxy) == r.url
+
+    private fun startBuffer(r: Request) {
+        val window = settings.liveRewindMinutes * 60_000L
+        val buffer = liveBuffer?.takeIf { it.windowMs == window } ?: LiveBuffer(java.io.File(context.cacheDir, "live"), http, window).also { liveBuffer?.clear(); liveBuffer = it }
+        bufferedLink = r.url
+        bufferedLocal = null
+        bufferScope.launch {
+            val local = buffer.start(r.url, r.userAgent, r.headers)
+            if (request?.url != r.url) return@launch // another channel meanwhile
+            if (local == null) unbufferable = r.url else bufferedLocal = local
+            startCurrent()
+        }
     }
 
     private fun handleError(error: PlaybackException) {
@@ -512,15 +540,17 @@ class Media3Engine(
         val duration = p.duration
         if (duration == C.TIME_UNSET || duration <= 0) return null
         val live = p.isCurrentMediaItemLive
-        if (live && duration < MIN_REWIND_MS) return null // a live list's last few segments aren't worth a bar
+        // A live list's last few segments aren't worth a bar; Tiviate's own buffer (Rewind live TV) has one from the start.
+        val ownBuffer = bufferedLocal != null && bufferedLink == request?.url
+        if (live && duration < MIN_REWIND_MS && !ownBuffer) return null
         return SeekInfo(p.currentPosition.coerceIn(0, duration), duration, live)
     }
 
     override fun seekTo(positionMs: Long) {
         val info = seekInfo() ?: return
         val target = positionMs.coerceIn(0, info.durationMs)
-        // The live end of a rewind window: back to the live edge.
-        if (info.live && target >= info.durationMs - LIVE_EDGE_MS) player.seekToDefaultPosition() else player.seekTo(target)
+        // Forward into the live end of a rewind window: back to the live edge (going back always goes back, even in a short window).
+        if (info.live && target >= info.durationMs - LIVE_EDGE_MS && target > info.positionMs) player.seekToDefaultPosition() else player.seekTo(target)
     }
 
     override fun seekBy(deltaMs: Long) {
@@ -541,10 +571,13 @@ class Media3Engine(
         player.stop()
         player.clearMediaItems()
         _state.value = PlaybackState()
+        liveBuffer?.clear()
+        bufferedLink = null
     }
 
     override fun release() {
         main.removeCallbacksAndMessages(null)
+        liveBuffer?.clear()
         player.removeListener(listener)
         player.release()
     }

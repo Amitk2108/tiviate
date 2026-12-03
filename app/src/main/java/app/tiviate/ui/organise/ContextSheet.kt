@@ -58,6 +58,7 @@ data class SheetTarget(
 
 private sealed interface SheetDialog {
     data object RenameChannel : SheetDialog
+    data object ChannelNumber : SheetDialog
     data object AssignGuide : SheetDialog
     data object AddToGroup : SheetDialog
     data object RenameGroup : SheetDialog
@@ -117,6 +118,19 @@ fun ChannelSheet(
             }, onCancel = { dialog = null }, tag = "rename_channel_dialog")
             return
         }
+        SheetDialog.ChannelNumber -> if (ch != null) {
+            TextInputDialog(t("Change number"), t("Number"), ch.number.toString(), onSave = { text ->
+                val n = text.trim().toIntOrNull()?.takeIf { it in 1..99_999 }
+                scope.launch {
+                    if (n == null) onMessage(t("Type a number from 1 to 99999"))
+                    else graph.channels.setNumber(ch, n).let { other ->
+                        onMessage(if (other == null) tf("%s is now number %d", ch.name, n) else tf("%s is now number %d; %s has its old number", ch.name, n, other))
+                    }
+                    onClose()
+                }
+            }, onCancel = { dialog = null }, tag = "channel_number_dialog")
+            return
+        }
         SheetDialog.AssignGuide -> if (ch != null) {
             AssignGuideDialog(ch, onDismiss = { dialog = null }) { onMessage(t("Guide updated")); onClose() }
             return
@@ -155,6 +169,8 @@ fun ChannelSheet(
     }
 
     val bottomSheet = app.tiviate.ui.components.usesBottomSheets()
+    // A kids profile: nothing that changes the list for everyone (Settings asks for the PIN).
+    val kids by graph.profiles.kidsOn.collectAsState(initial = false)
     val rows = buildList<SheetItem> {
         // Phones have Search and Settings in the bottom bar: the sheet starts with the channel.
         if (!bottomSheet) {
@@ -209,6 +225,7 @@ fun ChannelSheet(
                 s.copy(lockedChannels = if (lock) s.lockedChannels + channelKey else s.lockedChannels - channelKey)
             })
             add(SheetItem.Row("sheet_rename", t("Rename channel")) { dialog = SheetDialog.RenameChannel })
+            add(SheetItem.Row("sheet_number", tf("Change number (%d)", ch.number)) { dialog = SheetDialog.ChannelNumber })
             if (ch.renamed) add(SheetItem.Row("sheet_restore_name", t("Restore channel name")) { scope.launch { graph.channels.restoreChannelName(ch); onClose() } })
             add(SheetItem.Row("sheet_assign_guide", t("Assign guide")) { dialog = SheetDialog.AssignGuide })
             add(SheetItem.Row("sheet_add_to_group", t("Add to group")) { dialog = SheetDialog.AddToGroup })
@@ -250,7 +267,7 @@ fun ChannelSheet(
         }
         add(SheetItem.Row("sheet_create_group", t("Create group")) { dialog = SheetDialog.CreateGroup })
         add(SheetItem.Row("sheet_manage_groups", t("Manage groups")) { onClose(); nav.push(Screen.ManageGroups(target.playlistId)) })
-    }
+    }.filter { !kids || it !is SheetItem.Row || it.tag in KIDS_ROWS }
 
     val list: @Composable (Modifier) -> Unit = { listModifier ->
         LazyColumn(listModifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -284,6 +301,9 @@ fun ChannelSheet(
         }
     }
 }
+
+/** The rows a kids profile keeps. */
+private val KIDS_ROWS = setOf("sheet_search", "sheet_settings", "sheet_description", "sheet_remind", "sheet_programmes", "sheet_favorite", "sheet_remove_recent")
 
 private sealed interface SheetItem {
     data class Header(val title: String) : SheetItem

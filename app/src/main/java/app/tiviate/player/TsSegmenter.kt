@@ -1,0 +1,113 @@
+package app.tiviate.player
+
+import java.io.ByteArrayOutputStream
+
+/**
+ * Cuts a live MPEG-TS stream into HLS segments (Rewind live TV, 0.7.4): at a keyframe of the video (the first stream
+ * when there is no video) once [targetUs] have passed, with the time its PTS say. Each segment starts with the
+ * stream's PAT and PMT, so it plays on its own after a seek. Packets before the first keyframe are dropped.
+ */
+class TsSegmenter(private val targetUs: Long = 2_000_000, private val onSegment: (bytes: ByteArray, durationUs: Long) -> Unit) {
+    private val packet = ByteArray(PACKET)
+    private var filled = 0
+    private var pat: ByteArray? = null
+    private var pmt: ByteArray? = null
+    private var pmtPid = -1
+    private var mainPid = -1
+    private var current: ByteArrayOutputStream? = null
+    private var startPts = -1L
+    /** Seen at least once: then only keyframes start a segment. */
+    private var keyframes = false
+
+    fun write(data: ByteArray, offset: Int, length: Int) {
+        var at = offset
+        val end = offset + length
+        while (at < end) {
+            if (filled == 0) {
+                // Find the next sync byte (a stream joined mid-packet, or a lost byte).
+                while (at < end && data[at] != SYNC) at++
+                if (at == end) return
+            }
+            val n = minOf(PACKET - filled, end - at)
+            System.arraycopy(data, at, packet, filled, n)
+            filled += n
+            at += n
+            if (filled == PACKET) {
+                filled = 0
+                packet(packet)
+            }
+        }
+    }
+
+    private fun packet(p: ByteArray) {
+        val pid = ((p[1].toInt() and 0x1F) shl 8) or (p[2].toInt() and 0xFF)
+        val start = p[1].toInt() and 0x40 != 0
+        val adaptation = (p[3].toInt() shr 4) and 0x3
+        val payload = if (adaptation and 2 != 0) 5 + (p[4].toInt() and 0xFF) else 4
+        when {
+            pid == 0 && start -> { pat = p.copyOf(); readPat(p, payload) }
+            pid == pmtPid && start -> { pmt = p.copyOf(); readPmt(p, payload) }
+            pid == mainPid && start && payload + 14 <= PACKET -> pts(p, payload)?.let { pts ->
+                val keyframe = adaptation and 2 != 0 && (p[4].toInt() and 0xFF) > 0 && p[5].toInt() and 0x40 != 0
+                if (keyframe) keyframes = true
+                if (keyframe || !keyframes) cutAt(pts)
+            }
+        }
+        current?.write(p, 0, PACKET)
+    }
+
+    /** A segment may start here: the one being filled ends when it is long enough. */
+    private fun cutAt(pts: Long) {
+        val tables = listOfNotNull(pat, pmt)
+        if (tables.size < 2) return
+        val segment = current
+        if (segment != null) {
+            val elapsedUs = ((pts - startPts) and PTS_MASK) * 100 / 9
+            if (elapsedUs < targetUs) return
+            onSegment(segment.toByteArray(), elapsedUs)
+        }
+        current = ByteArrayOutputStream().also { out -> tables.forEach { out.write(it, 0, PACKET) } }
+        startPts = pts
+    }
+
+    private fun readPat(p: ByteArray, payload: Int) {
+        val section = payload + 1 + (p[payload].toInt() and 0xFF) // after the pointer field
+        var at = section + 8
+        val end = minOf(section + 3 + (((p[section + 1].toInt() and 0x0F) shl 8) or (p[section + 2].toInt() and 0xFF)) - 4, PACKET - 4)
+        while (at + 4 <= end) {
+            val program = ((p[at].toInt() and 0xFF) shl 8) or (p[at + 1].toInt() and 0xFF)
+            if (program != 0) { pmtPid = ((p[at + 2].toInt() and 0x1F) shl 8) or (p[at + 3].toInt() and 0xFF); return }
+            at += 4
+        }
+    }
+
+    private fun readPmt(p: ByteArray, payload: Int) {
+        val section = payload + 1 + (p[payload].toInt() and 0xFF)
+        val end = minOf(section + 3 + (((p[section + 1].toInt() and 0x0F) shl 8) or (p[section + 2].toInt() and 0xFF)) - 4, PACKET)
+        var at = section + 12 + (((p[section + 10].toInt() and 0x0F) shl 8) or (p[section + 11].toInt() and 0xFF))
+        var first = -1
+        while (at + 5 <= end) {
+            val type = p[at].toInt() and 0xFF
+            val pid = ((p[at + 1].toInt() and 0x1F) shl 8) or (p[at + 2].toInt() and 0xFF)
+            if (first < 0) first = pid
+            if (type in VIDEO_TYPES) { mainPid = pid; return }
+            at += 5 + (((p[at + 3].toInt() and 0x0F) shl 8) or (p[at + 4].toInt() and 0xFF))
+        }
+        mainPid = first
+    }
+
+    /** The PES header's PTS (90 kHz), or null. */
+    private fun pts(p: ByteArray, at: Int): Long? {
+        if (p[at].toInt() != 0 || p[at + 1].toInt() != 0 || p[at + 2].toInt() != 1 || p[at + 7].toInt() and 0x80 == 0) return null
+        val b = (at + 9 until at + 14).map { p[it].toLong() and 0xFF }
+        return ((b[0] shr 1) and 0x07 shl 30) or (b[1] shl 22) or ((b[2] shr 1) shl 15) or (b[3] shl 7) or (b[4] shr 1)
+    }
+
+    private companion object {
+        const val PACKET = 188
+        const val SYNC = 0x47.toByte()
+        const val PTS_MASK = (1L shl 33) - 1
+        /** MPEG-1/2, MPEG-4 part 2, H.264, H.265, AVS2/3. */
+        val VIDEO_TYPES = setOf(0x01, 0x02, 0x10, 0x1B, 0x24, 0x42, 0xD2)
+    }
+}

@@ -328,4 +328,20 @@ class SettingsTest {
         rule.waitUntil(3_000) { runBlocking { graph.settings.settings.first() }.let { it.recordEarlyMin == 2 && it.recordLateMin == 5 } }
         rule.waitUntil(3_000) { rule.textExists("5 min") }
     }
+
+    /** 0.7.4 (Tevium idea): Organise from your phone serves the TV's groups to a phone that has the code shown. */
+    @Test
+    fun organiseFromYourPhoneAnswersWithTheCode() {
+        launchWith(xtream = false)
+        rule.onNodeWithTag("section_playlists").activate()
+        rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("setting_organise_phone") }
+        rule.onNodeWithTag("setting_organise_phone").activate()
+        rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("phone_code") }
+        fun text(tag: String) = rule.onNodeWithTag(tag).fetchSemanticsNode().config[androidx.compose.ui.semantics.SemanticsProperties.Text].first().text
+        val answer = okhttp3.OkHttpClient().newCall(
+            okhttp3.Request.Builder().url(text("phone_address") + "/api")
+                .post(okhttp3.FormBody.Builder().add("code", text("phone_code")).add("action", "groups").build()).build(),
+        ).execute().use { it.body.string() }
+        org.junit.Assert.assertTrue(answer, "News & Sports" in answer && "Entertainment" in answer)
+    }
 }

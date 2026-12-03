@@ -29,6 +29,7 @@ import androidx.tv.material3.Icon
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material.icons.rounded.People
 import androidx.compose.material.icons.rounded.FiberManualRecord
 import androidx.compose.material.icons.rounded.MoreHoriz
 import androidx.compose.material.icons.rounded.SettingsRemote
@@ -61,6 +62,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -123,6 +125,7 @@ private enum class Section(val tag: String, val english: String, val icon: Image
     REMOTE("section_remote", "Remote control", Icons.Rounded.SettingsRemote),
     RECORDING("section_recording", "Recording", Icons.Rounded.FiberManualRecord),
     PARENTAL("section_parental", "Parental control", Icons.Rounded.Lock),
+    PROFILES("section_profiles", "Profiles", Icons.Rounded.People),
     API_KEYS("section_api_keys", "API keys", Icons.Rounded.Key),
     OTHER("section_other", "Other", Icons.Rounded.MoreHoriz),
     ABOUT("section_about", "About", Icons.Rounded.Info);
@@ -231,10 +234,98 @@ private fun SectionContent(section: Section) {
                 Section.REMOTE -> RemoteSection()
                 Section.RECORDING -> RecordingSection()
                 Section.PARENTAL -> ParentalSection()
+                Section.PROFILES -> ProfilesSection()
                 Section.API_KEYS -> ApiKeysSection()
                 Section.OTHER -> OtherSection()
                 Section.ABOUT -> AboutSection()
             }
+}
+
+/**
+ * Household profiles (off by default): each person's own favourites, recent channels, Continue watching, My list and
+ * teams; a kids profile sees only the groups chosen for it, and leaving it needs the PIN.
+ */
+@Composable
+private fun ProfilesSection() {
+    val graph = LocalGraph.current
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val scope = rememberCoroutineScope()
+    val settings by graph.settings.settings.collectAsStateWithLifecycle(AppSettings())
+    val profiles by graph.profiles.observe().collectAsStateWithLifecycle(emptyList())
+    var naming by remember { mutableStateOf<Boolean?>(null) } // a new profile: true = for kids
+    var acting by remember { mutableStateOf<app.tiviate.data.db.ProfileEntity?>(null) }
+    var renaming by remember { mutableStateOf<app.tiviate.data.db.ProfileEntity?>(null) }
+    var choosing by remember { mutableStateOf<app.tiviate.data.db.ProfileEntity?>(null) }
+    SectionColumn {
+        Heading(t("Profiles"))
+        ToggleRow(t("Profiles"), settings.profiles, {
+            scope.launch { if (settings.profiles) graph.profiles.disable() else graph.profiles.enable(t("Me")) }
+        }, tag = "setting_profiles")
+        Caption(t("Everyone who watches gets their own favourites, recent channels, Continue watching, My list and teams; Tiviate asks who's watching when it starts. A kids profile shows only the groups you choose, and leaving it needs the PIN."))
+        if (settings.profiles) {
+            profiles.forEach { p ->
+                val note = listOfNotNull(t("Kids").takeIf { p.kids }, t("Watching").takeIf { p.id == settings.activeProfileId }).joinToString(" · ")
+                ValueRow(p.name, note, "setting_profile_${p.id}") { acting = p }
+            }
+            ActionButton(t("Add profile"), { naming = false }, tag = "setting_add_profile")
+            ActionButton(t("Add kids profile"), {
+                if (settings.pinHash == null) android.widget.Toast.makeText(context, t("Set a PIN first: Settings → Parental control"), android.widget.Toast.LENGTH_LONG).show()
+                else naming = true
+            }, tag = "setting_add_kids_profile")
+        }
+    }
+    naming?.let { kids ->
+        app.tiviate.ui.organise.TextInputDialog(if (kids) t("Add kids profile") else t("Add profile"), t("Name"), "", onSave = { name ->
+            naming = null
+            scope.launch {
+                val id = graph.profiles.add(name.trim().ifEmpty { t("Profile") }, kids, emptySet())
+                if (kids) choosing = graph.db.profiles().get(id)
+            }
+        }, onCancel = { naming = null }, tag = "profile_name_dialog")
+    }
+    renaming?.let { p ->
+        app.tiviate.ui.organise.TextInputDialog(t("Rename profile"), t("Name"), p.name, onSave = { name ->
+            renaming = null
+            scope.launch { graph.profiles.rename(p.id, name.trim().ifEmpty { p.name }) }
+        }, onCancel = { renaming = null }, tag = "profile_name_dialog")
+    }
+    acting?.let { p ->
+        val watching = p.id == settings.activeProfileId
+        app.tiviate.ui.player.ChoiceDialog(
+            p.name,
+            buildList {
+                if (!watching) add(app.tiviate.ui.player.Choice(t("Watch as this profile"), false) { acting = null; graph.appScope.launch { app.tiviate.ui.profiles.switchProfile(graph, p) } })
+                add(app.tiviate.ui.player.Choice(t("Rename"), false) { acting = null; renaming = p })
+                if (p.kids) add(app.tiviate.ui.player.Choice(t("Choose groups"), false) { acting = null; choosing = p })
+                if (!watching) add(app.tiviate.ui.player.Choice(t("Delete"), false) { acting = null; scope.launch { graph.profiles.delete(p.id) } })
+            },
+            tag = "profile_menu", onDismiss = { acting = null },
+        )
+    }
+    choosing?.let { p -> KidsGroupsDialog(p, onDone = { choosing = null }) }
+}
+
+/** A kids profile's groups, from every playlist that is on: OK adds or removes one, Done keeps them. */
+@Composable
+private fun KidsGroupsDialog(profile: app.tiviate.data.db.ProfileEntity, onDone: () -> Unit) {
+    val graph = LocalGraph.current
+    val scope = rememberCoroutineScope()
+    var picked by remember(profile.id) { mutableStateOf(app.tiviate.data.Profiles.decode(profile.allowed)) }
+    val groups by produceState(emptyList<Pair<String, String>>()) {
+        val playlists = graph.playlists.playlists.first().filter { it.enabled }
+        value = playlists.flatMap { pl ->
+            graph.db.profiles().groups(pl.id).map { g -> app.tiviate.data.Profiles.groupKey(pl.id, g) to if (playlists.size > 1) "${pl.name} · $g" else g }
+        }
+    }
+    app.tiviate.ui.player.ChoiceDialog(
+        tf("Groups for %s", profile.name),
+        listOf(app.tiviate.ui.player.Choice(tf("Done (%d chosen)", picked.size), false) {
+            scope.launch { graph.profiles.setAllowed(profile.id, picked); onDone() }
+        }) + groups.map { (key, label) ->
+            app.tiviate.ui.player.Choice(label, key in picked) { picked = if (key in picked) picked - key else picked + key }
+        },
+        empty = t("Loading channels…"), tag = "kids_groups", onDismiss = onDone,
+    )
 }
 
 /**
@@ -640,6 +731,32 @@ private fun PlaylistsSection() {
             ActionButton(t("Stalker portal"), { nav.push(Screen.AddPlaylist(PlaylistType.STALKER)) }, tag = "add_stalker")
             ActionButton(t("Local file"), { nav.push(Screen.AddPlaylist(PlaylistType.M3U_FILE)) })
         }
+        // Organise from your phone (0.7.4): the page is served only while this panel is open.
+        val active = settings.activePlaylistId
+        if (active != null) {
+            var organising by remember { mutableStateOf(false) }
+            ActionButton(if (organising) t("Stop organising from your phone") else t("Organise from your phone"), { organising = !organising }, tag = "setting_organise_phone")
+            Caption(t("Hide, rename and move groups and channels from a phone on the same Wi-Fi, or copy this TV's setup to another TV."))
+            if (organising) {
+                val activity = androidx.compose.ui.platform.LocalContext.current as? android.app.Activity
+                val organiser = remember(active) {
+                    app.tiviate.data.PhoneOrganiser(
+                        graph.channels, active,
+                        backup = { app.tiviate.data.backup.Backup(graph.db, graph.settings, BuildConfig.VERSION_NAME).toJson() },
+                        restore = { json ->
+                            require(org.json.JSONObject(json).optString("app") == "Tiviate") { "Not a Tiviate backup" }
+                            graph.appScope.launch {
+                                graph.player.stop()
+                                app.tiviate.data.backup.Backup(graph.db, graph.settings, BuildConfig.VERSION_NAME)
+                                    .restore(json) { id -> graph.playlists.sync(id).first { it is SyncProgress.Done || it is SyncProgress.Failed } }
+                                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) { activity?.recreate() }
+                            }
+                        },
+                    )
+                }
+                app.tiviate.ui.components.PhonePanel(app.tiviate.data.PhoneLink.Form.ORGANISE, onReceive = {}, Modifier.fillMaxWidth(), onAsk = organiser::answer)
+            }
+        }
     }
 }
 
@@ -941,6 +1058,13 @@ private fun PlayerSection() {
         ToggleRow(t("Black screen while switching channels"), settings.blackOnSwitch, { update { it.copy(blackOnSwitch = !it.blackOnSwitch) } }, tag = "setting_black")
         ToggleRow(t("Use TextureView for the video"), settings.videoTextureView, { update { it.copy(videoTextureView = !it.videoTextureView) } }, tag = "setting_texture_view")
         Caption(t("Keeps the last picture on screen while switching (some TVs turn green without it); may cost HDR or overlays on others."))
+        ToggleRow(t("Rewind live TV"), settings.liveRewind, { update { it.copy(liveRewind = !it.liveRewind) } }, tag = "setting_live_rewind")
+        if (settings.liveRewind) {
+            ValueRow(t("Keep the last"), tf("%d min", settings.liveRewindMinutes), "setting_live_rewind_minutes") {
+                update { it.copy(liveRewindMinutes = listOf(15, 30, 60, 120).after(it.liveRewindMinutes)) }
+            }
+        }
+        Caption(t("Pause and go back on any live channel: Tiviate keeps the last minutes on the device while you watch (about 1 GB an hour in HD). Channels take a moment longer to start."))
         ToggleRow(t("Speed button for films and episodes"), settings.filmSpeed, { update { it.copy(filmSpeed = !it.filmSpeed) } }, tag = "setting_film_speed")
         Caption(t("Play films and episodes from 0.5× to 2×. Live channels always play at normal speed."))
         ToggleRow(t("Multi-view: one big picture and three small"), settings.multiViewBig, { update { it.copy(multiViewBig = !it.multiViewBig) } }, tag = "setting_multiview_big")

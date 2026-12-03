@@ -157,13 +157,15 @@ fun SearchScreen(sports: Boolean = false) {
     val searchSettings by graph.settings.screenSettings.collectAsStateWithLifecycle(app.tiviate.data.AppSettings())
     // Films and series whose name matches (Settings can leave them out): label, kind, where OK goes.
     var titles by remember { mutableStateOf<List<Triple<String, String, Screen>>>(emptyList()) }
-    LaunchedEffect(text, searchSettings.searchFavoritesFirst, searchSettings.searchLibrary) {
+    // A kids profile (Settings → Profiles): channels of its groups only, no films or series.
+    val kids by graph.profiles.kidsOn.collectAsStateWithLifecycle(false)
+    LaunchedEffect(text, searchSettings.searchFavoritesFirst, searchSettings.searchLibrary, kids) {
         delay(300) // debounce typing
         val pid = graph.settings.settings.first().activePlaylistId ?: return@LaunchedEffect
         userAgent = graph.playlists.get(pid)?.userAgent
         result = if (text.isBlank()) SearchResult(emptyList(), emptyList()) else graph.channels.search(pid, text, searchSettings.searchFavoritesFirst)
         val q = text.trim()
-        titles = if (q.length < 2 || !searchSettings.searchLibrary) emptyList() else {
+        titles = if (q.length < 2 || !searchSettings.searchLibrary || kids) emptyList() else {
             graph.db.vod().findMovies(pid, q).map { Triple(it.name, t("Movies"), Screen.MovieDetails(pid, it.streamId) as Screen) } +
                 graph.db.vod().findSeries(pid, q).map { Triple(it.name, t("Series"), Screen.SeriesDetails(pid, it.seriesId)) }
         }
