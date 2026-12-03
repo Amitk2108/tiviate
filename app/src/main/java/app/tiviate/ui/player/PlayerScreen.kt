@@ -374,15 +374,18 @@ fun PlayerScreen() {
     fun handleKey(native: AndroidKeyEvent): Boolean {
         val down = native.action == AndroidKeyEvent.ACTION_DOWN
         val code = native.keyCode
-        // A dialog is up (channel sheet, picker): its rows take the arrows; nothing here may zap behind it.
+        // A dialog is up (channel sheet, picker): the arrows must keep moving focus inside it, so they
+        // pass through (returning true would swallow them before Compose's own focus search). Only the
+        // zapping keys a dialog can never need — channel/page keys and digits — are consumed here.
         if (sheet != null || overlay is Overlay.Picker) {
             when (code) {
-                AndroidKeyEvent.KEYCODE_DPAD_UP, AndroidKeyEvent.KEYCODE_CHANNEL_UP, AndroidKeyEvent.KEYCODE_PAGE_UP,
-                AndroidKeyEvent.KEYCODE_DPAD_DOWN, AndroidKeyEvent.KEYCODE_CHANNEL_DOWN, AndroidKeyEvent.KEYCODE_PAGE_DOWN,
+                AndroidKeyEvent.KEYCODE_CHANNEL_UP, AndroidKeyEvent.KEYCODE_PAGE_UP,
+                AndroidKeyEvent.KEYCODE_CHANNEL_DOWN, AndroidKeyEvent.KEYCODE_PAGE_DOWN,
                 in AndroidKeyEvent.KEYCODE_0..AndroidKeyEvent.KEYCODE_9,
                 in AndroidKeyEvent.KEYCODE_NUMPAD_0..AndroidKeyEvent.KEYCODE_NUMPAD_9,
                 -> return true
             }
+            return false
         }
         // Settings → Remote buttons: a button given its own actions does those; the others work as always.
         // OK, the arrows and CH± only in advanced mode (Back never: holding it brings the normal keys back).
