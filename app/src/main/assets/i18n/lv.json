@@ -866,5 +866,6 @@
 "Try catch-up even when the playlist says nothing about it": "Mēģināt arhīvu, pat ja atskaņošanas saraksts par to neko nesaka",
 "Match guides by channel id only": "Saskaņot programmas tikai pēc kanāla ID",
 "For a guide made for your list: a channel gets a guide only when its tvg-id is the guide's channel id, never by its name.": "Programmai, kas veidota jūsu sarakstam: kanāls saņem programmu tikai tad, ja tā tvg-id ir programmas kanāla ID, nekad pēc nosaukuma.",
-"Play the last channel when Tiviate opens": "Atverot Tiviate, atskaņot pēdējo kanālu"
+"Play the last channel when Tiviate opens": "Atverot Tiviate, atskaņot pēdējo kanālu",
+"Global favorites": "Visa izlase"
 }

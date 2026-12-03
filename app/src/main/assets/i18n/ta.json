@@ -868,5 +868,6 @@
 "Try catch-up even when the playlist says nothing about it": "பிளேலிஸ்ட் எதுவும் சொல்லாவிட்டாலும் மீண்டும் பார்க்க முயல்",
 "Match guides by channel id only": "சேனல் ID மூலம் மட்டும் வழிகாட்டிகளைப் பொருத்து",
 "For a guide made for your list: a channel gets a guide only when its tvg-id is the guide's channel id, never by its name.": "உங்கள் பட்டியலுக்காக உருவாக்கிய வழிகாட்டிக்கு: ஒரு சேனலின் tvg-id வழிகாட்டியின் சேனல் ID ஆக இருந்தால் மட்டுமே அதற்கு வழிகாட்டி கிடைக்கும், பெயரால் ஒருபோதும் இல்லை.",
-"Play the last channel when Tiviate opens": "Tiviate திறக்கும்போது கடைசிச் சேனலை இயக்கு"
+"Play the last channel when Tiviate opens": "Tiviate திறக்கும்போது கடைசிச் சேனலை இயக்கு",
+"Global favorites": "அனைத்து பிடித்தவை"
 }

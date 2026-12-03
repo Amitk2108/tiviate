@@ -867,5 +867,6 @@
 "Try catch-up even when the playlist says nothing about it": "Bandyti archyvą, net jei grojaraštis apie jį nieko nesako",
 "Match guides by channel id only": "Programas susieti tik pagal kanalo ID",
 "For a guide made for your list: a channel gets a guide only when its tvg-id is the guide's channel id, never by its name.": "Programai, sukurtai jūsų sąrašui: kanalas gauna programą tik tada, kai jo tvg-id yra programos kanalo ID, niekada pagal pavadinimą.",
-"Play the last channel when Tiviate opens": "Atidarius Tiviate leisti paskutinį kanalą"
+"Play the last channel when Tiviate opens": "Atidarius Tiviate leisti paskutinį kanalą",
+"Global favorites": "Visi mėgstami"
 }

@@ -44,6 +44,9 @@ Everything new is **off until you turn it on** in Settings (or is a new choice i
 - Phones: **Play the last channel when Tiviate opens** (Settings → General, off) resumes it upright, below the list
   (#42).
 
+### Changed
+- *Favorites from all playlists* is now called **Global favorites**, as short as the other groups (kilbonitz, Reddit).
+
 ### Fixed
 - **Match refresh rate** now works on live MPEG-TS channels, which don't state their frame rate (Mi Box S, Reddit):
   Tiviate measures it from the frames, also on boxes that drop frames.

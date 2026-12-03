@@ -868,5 +868,6 @@
 "Try catch-up even when the playlist says nothing about it": "Visszanézés próbálása akkor is, ha a lejátszási lista nem jelzi",
 "Match guides by channel id only": "Műsorújság-egyeztetés csak csatornaazonosító alapján",
 "For a guide made for your list: a channel gets a guide only when its tvg-id is the guide's channel id, never by its name.": "A listájához készült műsorújsághoz: egy csatorna csak akkor kap műsorújságot, ha a tvg-id-je a műsorújság csatornaazonosítója, a neve alapján soha.",
-"Play the last channel when Tiviate opens": "Az utolsó csatorna lejátszása a Tiviate megnyitásakor"
+"Play the last channel when Tiviate opens": "Az utolsó csatorna lejátszása a Tiviate megnyitásakor",
+"Global favorites": "Összes kedvenc"
 }

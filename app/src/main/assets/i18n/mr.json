@@ -868,5 +868,6 @@
 "Try catch-up even when the playlist says nothing about it": "प्लेलिस्टमध्ये उल्लेख नसला तरी कॅच-अप वापरून पाहा",
 "Match guides by channel id only": "गाइड फक्त चॅनेल ID ने जुळवा",
 "For a guide made for your list: a channel gets a guide only when its tvg-id is the guide's channel id, never by its name.": "तुमच्या यादीसाठी बनवलेल्या गाइडसाठी: चॅनेलला गाइड तेव्हाच मिळते जेव्हा त्याचा tvg-id गाइडमधील चॅनेल ID असतो, नावाने कधीच नाही.",
-"Play the last channel when Tiviate opens": "Tiviate उघडल्यावर शेवटचा चॅनेल चालवा"
+"Play the last channel when Tiviate opens": "Tiviate उघडल्यावर शेवटचा चॅनेल चालवा",
+"Global favorites": "सर्व आवडते"
 }

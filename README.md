@@ -224,7 +224,7 @@ Every feature is free. There is no premium version, no account, no activation an
 - **Groups column** (Left) with icons and channel counts, **side menu** (Left again)
 - **Channel list** with what's on now, optional preview window, autoplay while browsing, "stay on the list"
 - **Guide over the video** (overlay mode) as an option
-- **Favorites**, **Favorites from all playlists**, **Recent** channels (count and delay adjustable), **your own groups**,
+- **Favorites**, **Global favorites** (from all playlists), **Recent** channels (count and delay adjustable), **your own groups**,
   and a **Catch-up** group with every channel that has an archive (off by default)
 - **Search** over channels and the programmes on now, with the playing channel still in view
 - **Previous channel** key and option card; **peek** at the next/previous channel's programme from the info bar (Info, then Left/Right)

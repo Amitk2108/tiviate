@@ -105,7 +105,7 @@ fun groupEntries(
     showCatchup: Boolean = false,
 ): List<GroupEntry> = buildList {
     if (showFavorites || favoritesOnly) add(GroupEntry.Pick(Category.Favorites, t("Favorites"), null))
-    if ((showFavorites || favoritesOnly) && playlists.count { it.enabled } > 1) add(GroupEntry.Pick(Category.AllFavorites, t("Favorites from all playlists"), null))
+    if ((showFavorites || favoritesOnly) && playlists.count { it.enabled } > 1) add(GroupEntry.Pick(Category.AllFavorites, t("Global favorites"), null))
     if (!favoritesOnly) {
         if (showAll) add(GroupEntry.Pick(Category.All, t("All channels"), groups.sumOf { it.count }.takeIf { it > 0 }))
         if (showRecent) add(GroupEntry.Pick(Category.Recent, t("Recent"), null))

@@ -863,5 +863,6 @@
 "Try catch-up even when the playlist says nothing about it": "Prøv Se igjen selv om spillelisten ikke sier noe om det",
 "Match guides by channel id only": "Match guider kun etter kanal-ID",
 "For a guide made for your list: a channel gets a guide only when its tvg-id is the guide's channel id, never by its name.": "For en guide laget for listen din: en kanal får bare guide når tvg-id-en er guidens kanal-ID, aldri etter navnet.",
-"Play the last channel when Tiviate opens": "Spill av siste kanal når Tiviate åpnes"
+"Play the last channel when Tiviate opens": "Spill av siste kanal når Tiviate åpnes",
+"Global favorites": "Alle favoritter"
 }

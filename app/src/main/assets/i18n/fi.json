@@ -867,5 +867,6 @@
 "Try catch-up even when the playlist says nothing about it": "Kokeile arkistoa, vaikka soittolista ei mainitse sitä",
 "Match guides by channel id only": "Yhdistä oppaat vain kanavan tunnuksella",
 "For a guide made for your list: a channel gets a guide only when its tvg-id is the guide's channel id, never by its name.": "Listallesi tehdylle oppaalle: kanava saa oppaan vain, kun sen tvg-id on oppaan kanavatunnus, ei koskaan nimen perusteella.",
-"Play the last channel when Tiviate opens": "Toista viimeisin kanava, kun Tiviate avataan"
+"Play the last channel when Tiviate opens": "Toista viimeisin kanava, kun Tiviate avataan",
+"Global favorites": "Kaikki suosikit"
 }

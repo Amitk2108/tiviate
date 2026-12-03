@@ -180,8 +180,9 @@ class Release073Test {
         }
         launch(first)
         rule.openCategories()
-        rule.waitUntil(3_000) { rule.textExists("Favorites from all playlists") }
-        rule.onNode(hasText("Favorites from all playlists")).activate()
+        // Renamed "Global favorites" in 0.7.4 (kilbonitz on Reddit: as short as the other groups).
+        rule.waitUntil(3_000) { rule.textExists("Global favorites") }
+        rule.onNode(hasText("Global favorites")).activate()
         rule.waitUntil(5_000) { rule.textExists("Sport Two") }
         rule.onNode(hasText("Sport Two") and hasClickAction()).activate() // the row, not the preview's title
         rule.waitUntil(15_000) { graph.player.current.value?.playlistId == second && graph.player.engine.currentUrl.orEmpty().endsWith("src=3") }

@@ -869,5 +869,6 @@
 "Try catch-up even when the playlist says nothing about it": "清单未标注回看时也尝试回看（自动探测）",
 "Match guides by channel id only": "仅按频道 ID 匹配节目指南",
 "For a guide made for your list: a channel gets a guide only when its tvg-id is the guide's channel id, never by its name.": "适用于为您的列表制作的节目指南：只有频道的 tvg-id 与指南中的频道 ID 一致时才会获得指南，绝不按名称匹配。",
-"Play the last channel when Tiviate opens": "打开 Tiviate 时播放上次观看的频道"
+"Play the last channel when Tiviate opens": "打开 Tiviate 时播放上次观看的频道",
+"Global favorites": "全部收藏"
 }

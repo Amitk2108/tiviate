@@ -862,5 +862,6 @@
 "Try catch-up even when the playlist says nothing about it": "Încearcă arhiva chiar dacă playlistul nu spune nimic despre ea",
 "Match guides by channel id only": "Potrivește ghidurile doar după ID-ul canalului",
 "For a guide made for your list: a channel gets a guide only when its tvg-id is the guide's channel id, never by its name.": "Pentru un ghid făcut pentru lista dvs.: un canal primește ghid doar când tvg-id-ul său este ID-ul canalului din ghid, niciodată după nume.",
-"Play the last channel when Tiviate opens": "Redă ultimul canal la deschiderea Tiviate"
+"Play the last channel when Tiviate opens": "Redă ultimul canal la deschiderea Tiviate",
+"Global favorites": "Toate favoritele"
 }
