@@ -1,6 +1,10 @@
 package app.tiviate.ui.components
 
 import android.view.KeyEvent
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 enum class KeyAction { None, Short, Long }
 
@@ -31,5 +35,34 @@ class LongPressDetector(private val thresholdMs: Long = 500) {
             if (wasDown && !longFired) KeyAction.Short else KeyAction.None
         }
         else -> KeyAction.None
+    }
+}
+
+/**
+ * Steps while Up/Down is held, faster the longer it is held — the same pace the timeshift panel
+ * uses. The remote's own key repeats are ignored (feed only non-repeat ACTION_DOWNs to [start];
+ * ACTION_UP stops), because their uneven timing makes long scrolls stutter while a single press
+ * must stay one step.
+ */
+class HoldStepper(private val step: (Int) -> Unit) {
+    private var job: Job? = null
+
+    fun start(delta: Int, scope: CoroutineScope) {
+        step(delta)
+        job?.cancel()
+        job = scope.launch {
+            delay(450)
+            var every = 150L
+            while (true) {
+                step(delta)
+                delay(every)
+                every = (every * 3 / 4).coerceAtLeast(55)
+            }
+        }
+    }
+
+    fun stop() {
+        job?.cancel()
+        job = null
     }
 }

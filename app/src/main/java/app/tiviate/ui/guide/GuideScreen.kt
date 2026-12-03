@@ -62,6 +62,7 @@ import app.tiviate.ui.LocalNavigator
 import app.tiviate.ui.LocalScreenActive
 import app.tiviate.ui.Screen
 import app.tiviate.ui.components.KeyAction
+import app.tiviate.ui.components.HoldStepper
 import app.tiviate.ui.organise.ChannelSheet
 import app.tiviate.ui.organise.SheetTarget
 import app.tiviate.ui.components.LongPressDetector
@@ -215,6 +216,18 @@ fun GuideScreen() {
         if (initialised && state.keepUpWith(System.currentTimeMillis(), rowProgrammes(state.row))) tick++
     }
 
+    // Holding Up/Down steps on its own, faster the longer it is held (same pace as the timeshift
+    // panel). The remote's uneven repeats were what made a long scroll stutter. At the top the
+    // hold just stops (a single Up there goes to the tabs, but a hold shouldn't jump into them).
+    val guideHold = remember { HoldStepper { delta ->
+        val rows = items.itemCount
+        if (delta < 0 && state.row == 0) return@HoldStepper
+        state.keepUpWith(System.currentTimeMillis(), rowProgrammes(state.row))
+        state.moveRow(delta, rows, rowProgrammes((state.row + delta).coerceIn(0, rows - 1)))
+        keepRowVisible()
+        tick++
+    } }
+
     fun openSheet() {
         val pid = playlist?.id ?: return
         sheet = SheetTarget(channelAt(state.row)?.playlistId ?: pid, channelAt(state.row), category, state.focused?.programme?.title, state.focused?.programme?.startMs, state.focused?.programme?.stopMs)
@@ -345,13 +358,20 @@ fun GuideScreen() {
             }
             return true
         }
+        // Repeats of a held Up/Down are ignored: the hold below steps on its own (faster and
+        // smoother than the remote's uneven repeats, which restarted the scroll each time).
+        if (native.action == AndroidKeyEvent.ACTION_UP &&
+            (native.keyCode == AndroidKeyEvent.KEYCODE_DPAD_UP || native.keyCode == AndroidKeyEvent.KEYCODE_DPAD_DOWN)) {
+            guideHold.stop()
+            return true
+        }
         if (native.action != AndroidKeyEvent.ACTION_DOWN) return false
         val rows = items.itemCount
         state.keepUpWith(System.currentTimeMillis(), rowProgrammes(state.row)) // Up/Down land on what is on now
         when (native.keyCode) {
             // Up on the top row: the tabs above the guide.
-            AndroidKeyEvent.KEYCODE_DPAD_UP -> if (state.row == 0) { tabsFocused = true } else state.moveRow(-1, rows, rowProgrammes((state.row - 1).coerceAtLeast(0)))
-            AndroidKeyEvent.KEYCODE_DPAD_DOWN -> state.moveRow(+1, rows, rowProgrammes((state.row + 1).coerceAtMost(rows - 1)))
+            AndroidKeyEvent.KEYCODE_DPAD_UP -> if (native.repeatCount == 0) guideHold.start(-1, scope)
+            AndroidKeyEvent.KEYCODE_DPAD_DOWN -> if (native.repeatCount == 0) guideHold.start(+1, scope)
             AndroidKeyEvent.KEYCODE_CHANNEL_UP, AndroidKeyEvent.KEYCODE_PAGE_UP ->
                 visibleRows().let { n -> state.moveRow(-n, rows, rowProgrammes((state.row - n).coerceAtLeast(0))) }
             AndroidKeyEvent.KEYCODE_CHANNEL_DOWN, AndroidKeyEvent.KEYCODE_PAGE_DOWN ->
