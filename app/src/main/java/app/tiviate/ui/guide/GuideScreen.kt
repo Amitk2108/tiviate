@@ -340,7 +340,7 @@ fun GuideScreen() {
             }
             // "Left goes back to aired programmes" (Settings): on a channel with an archive, a long Left opens the groups.
             val toArchive = settings.leftToArchive &&
-                channelAt(state.row)?.let { app.tiviate.core.catchup.Catchup.supported(it.catchupType, it.catchupSource) } == true
+                channelAt(state.row)?.let { app.tiviate.core.catchup.Catchup.supported(app.tiviate.core.catchup.Catchup.effectiveType(it.catchupType, it.catchupSource, settings.catchupGuess), it.catchupSource) } == true
             val back = { state.moveTime(-1, rowProgrammes(state.row)); keepRowVisible(); tick++ }
             when (leftPress.onKey(native)) {
                 KeyAction.Short -> if (toArchive) back() else { side = SideNav.GROUPS }
