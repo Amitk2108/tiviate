@@ -94,22 +94,27 @@ class PlayerViewModel(private val graph: AppGraph) : ViewModel() {
     /** How many links the channel has in the list (own + repeats): the Sources card shows only when there's a choice. */
     val sourceCount = MutableStateFlow(1)
 
-    /** The repeats of the current channel (own row excluded), in list order: names the line numbers in the banner and card. */
+    /** The repeats of the current channel (own row excluded), in list order: filled only when a stream fails
+     *  (for the fallback) or the Sources list opens — a normal channel switch does no extra query. */
     private var siblingCache: List<PlaylistChannel> = emptyList()
 
     /** The line number on screen now: 1 = the channel's own link, 2+ = one of its repeats. */
     fun currentLine(): Int {
         val own = controller.current.value ?: return 1
         val from = controller.playingFrom.value ?: return 1
-        if (from.playlist.id != own.playlistId) return 1
+        if (from.playlist.id != own.playlistId || from.channel.id == own.id) return 1
         val i = siblingCache.indexOfFirst { it.channel.id == from.channel.id }
         return if (i >= 0) i + 2 else 2
     }
 
-    /** The channel's sources: its own link first, then the repeats of the same channel in the same list. */
+    /** The channel's sources: its own link first, then the repeats of the same channel in the same list.
+     *  Called only when the Sources list opens; it fills the cache for the line labels. */
     suspend fun sources(channel: ChannelEntity): List<PlaylistChannel> {
         val playlist = graph.playlists.get(channel.playlistId) ?: return emptyList()
-        return listOf(PlaylistChannel(channel, playlist)) + runCatching { repo.siblingSources(channel) }.getOrDefault(emptyList())
+        val siblings = runCatching { repo.siblingSources(channel) }.getOrDefault(emptyList())
+        siblingCache = siblings
+        sourceCount.value = 1 + siblings.size
+        return listOf(PlaylistChannel(channel, playlist)) + siblings
     }
 
     /** Plays the source the viewer picked by hand; it stays until the next tune. */
@@ -285,20 +290,22 @@ class PlayerViewModel(private val graph: AppGraph) : ViewModel() {
         }
         viewModelScope.launch { repo.guideVersion().drop(1).collect { reloadNowNext(nowNext.keys.filter { it in recentRefs }) } }
         viewModelScope.launch {
-            controller.current.filterNotNull().distinctUntilChanged().collect { c ->
+            controller.current.filterNotNull().distinctUntilChanged().collect {
                 sourceCount.value = 1
                 siblingCache = emptyList()
-                runCatching { repo.siblingSources(c) }.onSuccess {
-                    sourceCount.value = 1 + it.size
-                    siblingCache = it
-                }
             }
         }
-        // Switching to another link of the same channel (by hand or after a failure) says so.
+        // Switching to another link of the same channel (by hand or after a failure) says so; the siblings
+        // are looked up here only for such a switch, never on a normal channel change.
         viewModelScope.launch {
             controller.playingFrom.collect { from ->
                 val own = controller.current.value ?: return@collect
-                if (from != null && from.playlist.id == own.playlistId) showToast(tf("Switched to link %d", currentLine()))
+                if (from == null || from.playlist.id != own.playlistId || from.channel.id == own.id) return@collect
+                if (siblingCache.isEmpty()) runCatching { repo.siblingSources(own) }.onSuccess {
+                    siblingCache = it
+                    sourceCount.value = 1 + it.size
+                }
+                showToast(tf("Switched to link %d", currentLine()))
             }
         }
     }

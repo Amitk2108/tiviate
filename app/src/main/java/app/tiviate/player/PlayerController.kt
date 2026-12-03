@@ -240,7 +240,7 @@ class PlayerController(
         attempts += listOfNotNull(from?.playlist?.name, detail).joinToString(": ")
         val started = engine.startCount
         scope.launch {
-            val sibling = if (settings.failoverWithinPlaylist) runCatching { channels.siblingSources(own) }.getOrDefault(emptyList())
+            val sibling = if (settings.repeatsAsSources && settings.failoverWithinPlaylist) runCatching { channels.siblingSources(own) }.getOrDefault(emptyList())
                 .firstOrNull { it.channel.streamUrl !in tried && allowed(it.channel) } else null
             val next = runCatching { channels.elsewhere(own) }.getOrDefault(emptyList())
                 .firstOrNull { it.channel.streamUrl !in tried && allowed(it.channel) }?.takeIf { copies < MAX_COPIES }

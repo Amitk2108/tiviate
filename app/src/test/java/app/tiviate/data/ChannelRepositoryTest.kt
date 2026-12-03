@@ -406,4 +406,49 @@ class ChannelRepositoryTest {
         repo.resetGroupOrder(pid)
         assertTrue(db.organise().groupPrefs(pid).all { it.position == null })
     }
+
+    /** One channel listed three times (multi-source): its repeats carry the "#k" suffix [StableKeyAssigner] gives them. */
+    private suspend fun seedRepeats(): Long {
+        val pid = db.playlists().insert(PlaylistEntity(name = "P", type = PlaylistType.M3U_URL, url = "u"))
+        db.channels().insertAll(
+            listOf(
+                Triple("News One", "http://logo/n.png", "ch.one"),
+                Triple("News One", "http://logo/n.png", "ch.one"),
+                Triple("News One", "http://logo/n.png", "ch.one"),
+                Triple("Sport Two", "http://logo/s.png", "ch.two"),
+            ).mapIndexed { i, (n, logo, id) ->
+                ChannelEntity(
+                    playlistId = pid,
+                    stableKey = if (i < 3) if (i == 0) "ch.one" else "ch.one#$i" else "ch.two",
+                    number = i + 1, name = n, groupName = "News", logoUrl = logo, streamUrl = "s$i",
+                    tvgId = id, tvgName = null, userAgent = null, referrer = null, epgRef = "1:$id", logoFallback = null,
+                    catchupDays = null, sortIndex = i + 1, syncStamp = 1,
+                )
+            },
+        )
+        return pid
+    }
+
+    @Test
+    fun repeatsPlayAsOneChannelWhenTheSettingIsOn() = runBlocking {
+        val pid = seedRepeats()
+        val folded = ChannelRepository(db, clock = { 1_000L }, repeatsAsSources = kotlinx.coroutines.flow.MutableStateFlow(true))
+        val own = db.channels().byKey(pid, "ch.one")!!
+        // Zapping treats the three rows as one channel: from the first link the next channel is Sport Two.
+        assertEquals("Sport Two", folded.neighbor(pid, Category.All, own, forward = true)?.name)
+        // The repeat rows don't shift positions: the first link of News One is row 0.
+        assertEquals(0, folded.positionOf(pid, Category.All, own))
+        // The same channel's repeats are its extra sources.
+        val siblings = folded.siblingSources(own)
+        assertEquals(listOf("s1", "s2"), siblings.map { it.channel.streamUrl })
+    }
+
+    @Test
+    fun repeatsKeepTheirRowsWhenTheSettingIsOff() = runBlocking {
+        val pid = seedRepeats()
+        val own = db.channels().byKey(pid, "ch.one")!!
+        assertEquals("News One", repo.neighbor(pid, Category.All, own, forward = true)?.name)
+        assertEquals(0, repo.positionOf(pid, Category.All, own))
+        assertEquals(2, repo.positionOf(pid, Category.All, db.channels().byKey(pid, "ch.one#2")!!))
+    }
 }

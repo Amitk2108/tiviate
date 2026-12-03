@@ -209,7 +209,7 @@ fun PlayerScreen() {
                 "option_quality", t("Quality"),
                 if (playback.videoHeight > 0) "${playback.videoWidth} × ${playback.videoHeight}" else t("Automatic"),
             ) { pick("option_quality", PickerKind.QUALITY) },
-            if (catchup == null && vm.sourceCount.value > 1) OptionItem("option_sources", t("Sources"), tf("Link %d / %d", vm.currentLine(), vm.sourceCount.value)) {
+            if (catchup == null && settings.repeatsAsSources) OptionItem("option_sources", t("Sources"), vm.sourceCount.value.takeIf { it > 1 }?.let { tf("Link %d / %d", vm.currentLine(), it) } ?: tf("Link %d", vm.currentLine())) {
                 pick("option_sources", PickerKind.SOURCES)
             } else null,
             OptionItem("option_stats", t("Stats"), if (showStats) t("On") else t("Off")) { vm.lastOptionTag = "option_stats"; vm.toggleStats() },
@@ -430,7 +430,7 @@ fun PlayerScreen() {
                         it, it.epgRef?.let(vm.nowNext::get), playback, settings.showChannelNumbers, requestInfo = { ref -> vm.loadNowNext(listOf(ref)) },
                         source = playingFrom?.takeIf { pending == null }?.let { from ->
                             // A link of the same channel (multi-source) shows as a line; another playlist keeps its name.
-                            if (from.playlist.id == current?.playlistId) tf("Link %d", vm.currentLine())
+                            if (from.playlist.id == current?.playlistId && vm.sourceCount.value > 1) tf("Link %d", vm.currentLine())
                             else tf("Playing from %s", from.playlist.name)
                         }
                             ?: if (settings.showPlaylistAndGroup) listOfNotNull(playlist?.name, it.groupName).joinToString("  ·  ") else null,
