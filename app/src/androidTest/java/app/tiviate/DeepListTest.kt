@@ -58,7 +58,8 @@ class DeepListTest {
         Thread.sleep(500) // let the list settle and focus land
         Remote.down()
         Remote.ok() // tunes the focused row: only right if focus started on Big 350
-        rule.waitUntil(8_000) { graph.player.current.value?.name == "Big 351" }
+        runCatching { rule.waitUntil(8_000) { graph.player.current.value?.name == "Big 351" } }
+        org.junit.Assert.assertEquals("Down then OK from the playing row", "Big 351", graph.player.current.value?.name)
     }
 
     @Test
