@@ -36,10 +36,15 @@ object ChannelQuery {
         }
     }
 
-    fun select(playlistId: Long, category: Category, sort: ChannelSort, columns: String = "c.*", includeHidden: Boolean = false): SimpleSQLiteQuery {
+    /** [foldRepeats]: a channel listed several times shows once (its first row): the repeats carry the "#k" key suffix [app.tiviate.core.match.StableKeyAssigner] gives them. */
+    fun select(playlistId: Long, category: Category, sort: ChannelSort, columns: String = "c.*", includeHidden: Boolean = false, foldRepeats: Boolean = false): SimpleSQLiteQuery {
         val p = parts(playlistId, category, sort, includeHidden)
-        return SimpleSQLiteQuery("SELECT $columns FROM ${p.from} WHERE ${p.where} ORDER BY ${p.orderBy}", p.args.toTypedArray())
+        val where = if (foldRepeats) "${p.where} AND $NOT_A_REPEAT" else p.where
+        return SimpleSQLiteQuery("SELECT $columns FROM ${p.from} WHERE $where ORDER BY ${p.orderBy}", p.args.toTypedArray())
     }
+
+    // shortcut: up to 999 rows of one channel, far beyond any real multi-source list.
+    private const val NOT_A_REPEAT = "NOT (c.stableKey GLOB '*#[0-9]' OR c.stableKey GLOB '*#[0-9][0-9]' OR c.stableKey GLOB '*#[0-9][0-9][0-9]')"
 
     private fun fromFor(sort: ChannelSort) =
         if (sort == ChannelSort.MOST_WATCHED) "channel c LEFT JOIN history h ON h.playlistId = c.playlistId AND h.stableKey = c.stableKey" else "channel c"

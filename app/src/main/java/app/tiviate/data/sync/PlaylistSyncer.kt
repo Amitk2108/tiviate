@@ -90,7 +90,7 @@ class PlaylistSyncer(
                 ChannelEntity(
                     playlistId = writer.playlistId,
                     stableKey = key,
-                    number = e.tvgChno ?: (if (keepOneNumber) numbers.getOrPut(key.replace(Regex("""#\d+$"""), "")) { ++autoNumber } else position),
+                    number = e.tvgChno ?: (if (keepOneNumber) numbers.getOrPut(key.replace(REPEAT_SUFFIX, "")) { ++autoNumber } else position),
                     name = e.name,
                     groupName = e.groupTitle,
                     logoUrl = e.tvgLogo,
@@ -229,5 +229,7 @@ class PlaylistSyncer(
 
     private companion object {
         const val BATCH = 500
+        /** The "#k" StableKeyAssigner gives the k-th row of the same channel (compiled once: lists run to 100,000 rows). */
+        val REPEAT_SUFFIX = Regex("""#\d+$""")
     }
 }

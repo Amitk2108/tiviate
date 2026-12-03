@@ -461,6 +461,16 @@ class ChannelRepositoryTest {
         assertEquals(listOf("s1", "s2"), siblings.map { it.channel.streamUrl })
     }
 
+    /** The browsing list is folded by its query, so its size (placeholders included) and positions match zapping's. */
+    @Test
+    fun theFoldedListCountsOneRowPerChannel() = runBlocking {
+        val pid = seedRepeats()
+        val source = db.channels().pageChannelsRaw(ChannelQuery.select(pid, Category.All, ChannelSort.PLAYLIST, foldRepeats = true))
+        val page = source.load(androidx.paging.PagingSource.LoadParams.Refresh(0, 60, true)) as androidx.paging.PagingSource.LoadResult.Page
+        assertEquals(listOf("News One", "Sport Two"), page.data.map { it.name })
+        assertEquals(0, page.itemsAfter)
+    }
+
     @Test
     fun repeatsKeepTheirRowsWhenTheSettingIsOff() = runBlocking {
         val pid = seedRepeats()

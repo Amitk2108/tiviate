@@ -109,6 +109,7 @@ fun PlayerScreen() {
     val activeRecordings by remember { graph.db.recordings().observeActive() }.collectAsStateWithLifecycle(emptyList())
     // The channel couldn't play and plays from another playlist: record and "Other player" use the link that works.
     val playingFrom by graph.player.playingFrom.collectAsStateWithLifecycle()
+    val sourceCount by vm.sourceCount.collectAsStateWithLifecycle()
     val served = playingFrom?.channel
     val recordingNow = current?.let { c ->
         activeRecordings.firstOrNull { r ->
@@ -209,7 +210,7 @@ fun PlayerScreen() {
                 "option_quality", t("Quality"),
                 if (playback.videoHeight > 0) "${playback.videoWidth} × ${playback.videoHeight}" else t("Automatic"),
             ) { pick("option_quality", PickerKind.QUALITY) },
-            if (catchup == null && settings.repeatsAsSources) OptionItem("option_sources", t("Sources"), vm.sourceCount.value.takeIf { it > 1 }?.let { tf("Link %d / %d", vm.currentLine(), it) } ?: tf("Link %d", vm.currentLine())) {
+            if (catchup == null && settings.repeatsAsSources) OptionItem("option_sources", t("Sources"), sourceCount.takeIf { it > 1 }?.let { tf("Link %d / %d", vm.currentLine(), it) } ?: tf("Link %d", vm.currentLine())) {
                 pick("option_sources", PickerKind.SOURCES)
             } else null,
             OptionItem("option_stats", t("Stats"), if (showStats) t("On") else t("Off")) { vm.lastOptionTag = "option_stats"; vm.toggleStats() },
@@ -430,7 +431,7 @@ fun PlayerScreen() {
                         it, it.epgRef?.let(vm.nowNext::get), playback, settings.showChannelNumbers, requestInfo = { ref -> vm.loadNowNext(listOf(ref)) },
                         source = playingFrom?.takeIf { pending == null }?.let { from ->
                             // A link of the same channel (multi-source) shows as a line; another playlist keeps its name.
-                            if (from.playlist.id == current?.playlistId && vm.sourceCount.value > 1) tf("Link %d", vm.currentLine())
+                            if (from.playlist.id == current?.playlistId && sourceCount > 1) tf("Link %d", vm.currentLine())
                             else tf("Playing from %s", from.playlist.name)
                         }
                             ?: if (settings.showPlaylistAndGroup) listOfNotNull(playlist?.name, it.groupName).joinToString("  ·  ") else null,
@@ -626,9 +627,9 @@ fun PlayerScreen() {
                         val sources = produceState<List<PlaylistChannel>?>(null, o, playback.channelKey) {
                             value = ch?.let { vm.sources(it) }
                         }
-                        when (val list = sources.value) {
-                            null -> done()
-                            else -> ChoiceDialog(
+                        // Nothing until the links are looked up (closing here would shut the list before it opens).
+                        sources.value?.let { list ->
+                            ChoiceDialog(
                                 title = t("Sources"),
                                 choices = list.mapIndexed { i, src ->
                                     Choice(

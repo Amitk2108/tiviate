@@ -62,6 +62,13 @@ class FixtureServer {
                         if (rest.matches(Regex("""\d+\.m3u8"""))) asset("fixture/hls/master.m3u8") else asset("fixture/hls/$rest")
                     }
                     path == "/list.m3u" -> MockResponse().setBody(playlist())
+                    // PR #27: one channel listed twice (two links, a multi-source list), then another channel.
+                    path == "/repeats.m3u" -> MockResponse().setBody(
+                        "#EXTM3U\n" +
+                            "#EXTINF:-1 tvg-id=\"news.one\" group-title=\"News\",News One\n${url("/hls/master.m3u8")}?src=1\n" +
+                            "#EXTINF:-1 tvg-id=\"news.one\" group-title=\"News\",News One\n${url("/hls/master.m3u8")}?src=2\n" +
+                            "#EXTINF:-1 group-title=\"News\",Sport Two\n${url("/hls/master.m3u8")}?src=3\n",
+                    )
                     // The same list as an Xtream panel's M3U link (…/get.php?username=u&password=p): Movies & Series come from player_api.php.
                     path == "/get.php" -> MockResponse().setBody(playlist())
                     // GitHub issue #4: the reporter's playlist line (Cyrillic, no tvg-id), on a server that answers the

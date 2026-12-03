@@ -3,7 +3,6 @@ package app.tiviate.data
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.PagingData
-import androidx.paging.filter
 import androidx.room.withTransaction
 import app.tiviate.core.match.ChannelMatch
 import app.tiviate.core.match.NameEditor
@@ -107,30 +106,22 @@ class ChannelRepository(
     fun page(playlistId: Long, category: Category, includeHidden: Boolean = false): Flow<PagingData<ChannelEntity>> =
         combine(sortSetting.distinctUntilChanged(), repeatsAsSources.distinctUntilChanged()) { sort, fold -> sort to fold }
             .distinctUntilChanged().flatMapLatest { (sort, fold) ->
-            val query = ChannelQuery.select(playlistId, category, sort, includeHidden = includeHidden)
+            // With the setting on the viewer browses one row per channel: repeats of the same channel (multi-source
+            // lists) stay out of the list and play as its extra sources. Favorites, recents and managers keep their rows.
+            val folded = fold && !includeHidden && (category == Category.All || category is Category.Group)
+            val query = ChannelQuery.select(playlistId, category, sort, includeHidden = includeHidden, foldRepeats = folded)
             val channelsOnly = (category == Category.All || category is Category.Group) && sort != ChannelSort.MOST_WATCHED
-            val flow = Pager(PagingConfig(pageSize = 60, prefetchDistance = 40, enablePlaceholders = true, maxSize = 600, jumpThreshold = 180)) {
+            Pager(PagingConfig(pageSize = 60, prefetchDistance = 40, enablePlaceholders = true, maxSize = 600, jumpThreshold = 180)) {
                 // A history write every minute used to reload every open list (a stutter 5 s after each tune).
                 if (channelsOnly) db.channels().pageChannelsRaw(query) else db.channels().pageRaw(query)
             }.flow
-            // With the setting on the viewer browses one row per channel: repeats of the same channel (multi-source
-            // lists) stay out of the list and play as its extra sources. Favorites, recents and managers keep their rows.
-            if (fold && !includeHidden && (category == Category.All || category is Category.Group)) flow.map { data ->
-                val seen = HashSet<String>()
-                data.filter { seen.add(repeatKey(it)) }
-            } else flow
         }
 
     /** Channels of [category] in list order (ids only), for zapping and positions. */
+    // With the setting on, the browsing lists show one row per channel (repeats play as extra sources): zapping skips the repeats too.
     private suspend fun orderedIds(playlistId: Long, category: Category): List<Long> {
-        // With the setting on, the viewer's browsing lists show one row per channel (repeats play as extra
-        // sources): zapping skips the repeats. Off by default: every row is a channel, as before.
-        if (!repeatsAsSources.first() || (category != Category.All && category !is Category.Group))
-            return db.channels().idsRaw(ChannelQuery.select(playlistId, category, sort(), columns = "c.id"))
-        val seen = HashSet<String>()
-        return db.channels().listRaw(ChannelQuery.select(playlistId, category, sort()))
-            .filter { seen.add(repeatKey(it)) }
-            .map { it.id }
+        val fold = repeatsAsSources.first() && (category == Category.All || category is Category.Group)
+        return db.channels().idsRaw(ChannelQuery.select(playlistId, category, sort(), columns = "c.id", foldRepeats = fold))
     }
 
     /** All channels of [category] in list order (managers and pickers). */
@@ -279,10 +270,6 @@ class ChannelRepository(
             text.lowercase().split(NON_WORD).filter { it.isNotEmpty() }.takeIf { it.isNotEmpty() }?.joinToString(" ") { "$it*" }
 
         private val NON_WORD = Regex("""[^\p{L}\p{N}]+""")
-
-        /** Strips the "#k" repeat suffix [StableKeyAssigner] gives the k-th row of the same channel. */
-        private val REPEAT = Regex("""#\d+$""")
-        private fun repeatKey(c: ChannelEntity) = REPEAT.replace(c.stableKey, "")
     }
 
     /** The same channel in the viewer's other playlists: the best copy per provider account, best first; never the channel's own account. */
