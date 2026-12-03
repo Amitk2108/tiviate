@@ -864,5 +864,9 @@
 "Nations League": "دوري الأمم",
 "Club World Cup": "كأس العالم للأندية",
 "Africa Cup of Nations": "كأس الأمم الأفريقية",
-"Asian Cup": "كأس آسيا"
+"Asian Cup": "كأس آسيا",
+"Try catch-up even when the playlist says nothing about it": "محاولة إعادة المشاهدة حتى لو لم تذكرها قائمة التشغيل",
+"Match guides by channel id only": "مطابقة الأدلة بمعرّف القناة فقط",
+"For a guide made for your list: a channel gets a guide only when its tvg-id is the guide's channel id, never by its name.": "لدليل مُعدّ لقائمتك: لا تحصل القناة على دليل إلا عندما يكون tvg-id الخاص بها هو معرّف القناة في الدليل، وليس باسمها أبدًا.",
+"Play the last channel when Tiviate opens": "تشغيل آخر قناة عند فتح Tiviate"
 }

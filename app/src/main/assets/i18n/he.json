@@ -864,5 +864,9 @@
 "Nations League": "ליגת האומות",
 "Club World Cup": "גביע העולם לקבוצות",
 "Africa Cup of Nations": "גביע אפריקה לאומות",
-"Asian Cup": "גביע אסיה"
+"Asian Cup": "גביע אסיה",
+"Try catch-up even when the playlist says nothing about it": "ניסיון צפייה חוזרת גם כשרשימת ההשמעה לא מציינת זאת",
+"Match guides by channel id only": "התאמת מדריכים לפי מזהה ערוץ בלבד",
+"For a guide made for your list: a channel gets a guide only when its tvg-id is the guide's channel id, never by its name.": "למדריך שנבנה עבור הרשימה שלך: ערוץ מקבל מדריך רק כשה-tvg-id שלו הוא מזהה הערוץ במדריך, אף פעם לא לפי שמו.",
+"Play the last channel when Tiviate opens": "הפעלת הערוץ האחרון בפתיחת Tiviate"
 }

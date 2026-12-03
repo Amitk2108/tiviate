@@ -864,5 +864,9 @@
 "Nations League": "Nations League",
 "Club World Cup": "Παγκόσμιο Κύπελλο Συλλόγων",
 "Africa Cup of Nations": "Κύπελλο Εθνών Αφρικής",
-"Asian Cup": "Κύπελλο Ασίας"
+"Asian Cup": "Κύπελλο Ασίας",
+"Try catch-up even when the playlist says nothing about it": "Δοκιμή catch-up ακόμη κι αν η λίστα δεν αναφέρει τίποτα",
+"Match guides by channel id only": "Αντιστοίχιση οδηγών μόνο με το ID καναλιού",
+"For a guide made for your list: a channel gets a guide only when its tvg-id is the guide's channel id, never by its name.": "Για οδηγό φτιαγμένο για τη λίστα σας: ένα κανάλι παίρνει οδηγό μόνο όταν το tvg-id του είναι το ID καναλιού του οδηγού, ποτέ με βάση το όνομά του.",
+"Play the last channel when Tiviate opens": "Αναπαραγωγή του τελευταίου καναλιού όταν ανοίγει το Tiviate"
 }

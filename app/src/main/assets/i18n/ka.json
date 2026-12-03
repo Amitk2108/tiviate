@@ -864,5 +864,9 @@
 "Nations League": "ერთა ლიგა",
 "Club World Cup": "საკლუბო მსოფლიო ჩემპიონატი",
 "Africa Cup of Nations": "აფრიკის ერთა თასი",
-"Asian Cup": "აზიის თასი"
+"Asian Cup": "აზიის თასი",
+"Try catch-up even when the playlist says nothing about it": "არქივის ცდა მაშინაც, როცა პლეილისტი ამაზე არაფერს ამბობს",
+"Match guides by channel id only": "ტელეგიდების დამთხვევა მხოლოდ არხის ID-ით",
+"For a guide made for your list: a channel gets a guide only when its tvg-id is the guide's channel id, never by its name.": "თქვენი სიისთვის შექმნილი ტელეგიდისთვის: არხი ტელეგიდს იღებს მხოლოდ მაშინ, როცა მისი tvg-id ტელეგიდის არხის ID-ია, სახელით არასდროს.",
+"Play the last channel when Tiviate opens": "ბოლო არხის ჩართვა Tiviate-ის გახსნისას"
 }

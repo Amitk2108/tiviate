@@ -864,5 +864,9 @@
 "Nations League": "UEFA Nations League",
 "Club World Cup": "FIFA Club World Cup",
 "Africa Cup of Nations": "Cúp các quốc gia châu Phi",
-"Asian Cup": "Asian Cup"
+"Asian Cup": "Asian Cup",
+"Try catch-up even when the playlist says nothing about it": "Thử xem lại ngay cả khi danh sách phát không nói gì",
+"Match guides by channel id only": "Chỉ khớp lịch phát sóng theo ID kênh",
+"For a guide made for your list: a channel gets a guide only when its tvg-id is the guide's channel id, never by its name.": "Cho lịch phát sóng làm riêng cho danh sách của bạn: kênh chỉ nhận lịch phát sóng khi tvg-id của kênh là ID kênh trong lịch, không bao giờ theo tên.",
+"Play the last channel when Tiviate opens": "Phát kênh cuối cùng khi mở Tiviate"
 }

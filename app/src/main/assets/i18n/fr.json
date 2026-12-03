@@ -859,5 +859,9 @@
 "Nations League": "Ligue des nations",
 "Club World Cup": "Coupe du monde des clubs",
 "Africa Cup of Nations": "Coupe d'Afrique des nations",
-"Asian Cup": "Coupe d'Asie des nations"
+"Asian Cup": "Coupe d'Asie des nations",
+"Try catch-up even when the playlist says nothing about it": "Essayer le replay même si la playlist n'en dit rien",
+"Match guides by channel id only": "Associer les guides uniquement par ID de chaîne",
+"For a guide made for your list: a channel gets a guide only when its tvg-id is the guide's channel id, never by its name.": "Pour un guide fait pour votre liste : une chaîne n'obtient un guide que si son tvg-id est l'ID de chaîne du guide, jamais par son nom.",
+"Play the last channel when Tiviate opens": "Lire la dernière chaîne à l'ouverture de Tiviate"
 }

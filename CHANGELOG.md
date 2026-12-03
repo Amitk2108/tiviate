@@ -37,12 +37,22 @@ Everything new is **off until you turn it on** in Settings (or is a new choice i
 - **Held Up/Down** scrolls the channel list and the guide smoothly, faster the longer it is held, and stops when you let
   go (yuxi1989, #35).
 - Long programme titles wrap onto up to three lines in the guide's *This channel* list (#33).
+- **Match guides by channel id only** (Settings → Playlists, off): for a guide made for your list, a channel gets a guide
+  only by its `tvg-id`, never by its name (#19).
+- **Try catch-up even when the playlist says nothing about it** (Settings → Playback, off): many servers keep an archive
+  anyway; the guide's ↺, *This channel* and *Archive* follow it (yuxi1989, #39).
+- Phones: **Play the last channel when Tiviate opens** (Settings → General, off) resumes it upright, below the list
+  (#42).
 
 ### Fixed
 - **Match refresh rate** now works on live MPEG-TS channels, which don't state their frame rate (Mi Box S, Reddit):
   Tiviate measures it from the frames, also on boxes that drop frames.
 - Going back in a short live rewind window jumped to live instead.
 - CH± and the number keys no longer change the channel behind the channel menu (yuxi1989, #34).
+- **The options menu and the channel list hide after 10 s** without a key by default (Settings → Appearance can keep them
+  open); a phone's tap controls hide after 5 s unless paused (#42).
+- **Multi-view's channel list** has a channel selected again on long playlists, so the remote can pick one (#38).
+- Phones: turning off **Show the TV guide** also removes the TV guide tab and chip (#42).
 - Catch-up on Huawei/ZTE links (most China IPTV lists) without a catch-up type: their `playseek` form is tried first
   (yuxi1989, #36).
 

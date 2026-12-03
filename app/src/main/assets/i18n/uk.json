@@ -864,5 +864,9 @@
 "Nations League": "Ліга націй",
 "Club World Cup": "Клубний чемпіонат світу",
 "Africa Cup of Nations": "Кубок африканських націй",
-"Asian Cup": "Кубок Азії"
+"Asian Cup": "Кубок Азії",
+"Try catch-up even when the playlist says nothing about it": "Пробувати архів, навіть якщо плейлист про нього мовчить",
+"Match guides by channel id only": "Підбирати телегід лише за ID каналу",
+"For a guide made for your list: a channel gets a guide only when its tvg-id is the guide's channel id, never by its name.": "Для телегіду, створеного під ваш список: канал отримує телегід, лише якщо його tvg-id збігається з ID каналу в телегіді, ніколи за назвою.",
+"Play the last channel when Tiviate opens": "Вмикати останній канал під час відкриття Tiviate"
 }

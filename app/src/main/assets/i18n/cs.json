@@ -863,5 +863,9 @@
 "Nations League": "Liga národů",
 "Club World Cup": "Mistrovství světa klubů",
 "Africa Cup of Nations": "Africký pohár národů",
-"Asian Cup": "Asijský pohár"
+"Asian Cup": "Asijský pohár",
+"Try catch-up even when the playlist says nothing about it": "Zkoušet archiv, i když o něm playlist nic neříká",
+"Match guides by channel id only": "Párovat průvodce jen podle ID kanálu",
+"For a guide made for your list: a channel gets a guide only when its tvg-id is the guide's channel id, never by its name.": "Pro průvodce vytvořeného pro váš seznam: kanál dostane průvodce, jen když je jeho tvg-id ID kanálu v průvodci, nikdy podle názvu.",
+"Play the last channel when Tiviate opens": "Při otevření Tiviate přehrát poslední kanál"
 }

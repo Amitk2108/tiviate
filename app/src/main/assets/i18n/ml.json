@@ -864,5 +864,9 @@
 "Nations League": "നേഷൻസ് ലീഗ്",
 "Club World Cup": "ക്ലബ് ലോകകപ്പ്",
 "Africa Cup of Nations": "ആഫ്രിക്ക കപ്പ് ഓഫ് നേഷൻസ്",
-"Asian Cup": "ഏഷ്യൻ കപ്പ്"
+"Asian Cup": "ഏഷ്യൻ കപ്പ്",
+"Try catch-up even when the playlist says nothing about it": "പ്ലേലിസ്റ്റ് ഒന്നും പറയുന്നില്ലെങ്കിലും ക്യാച്ച്-അപ്പ് ശ്രമിക്കുക",
+"Match guides by channel id only": "ചാനൽ ID കൊണ്ട് മാത്രം ഗൈഡുകൾ പൊരുത്തപ്പെടുത്തുക",
+"For a guide made for your list: a channel gets a guide only when its tvg-id is the guide's channel id, never by its name.": "നിങ്ങളുടെ ലിസ്റ്റിനായി തയ്യാറാക്കിയ ഗൈഡിന്: ഒരു ചാനലിന്റെ tvg-id ഗൈഡിലെ ചാനൽ ID ആണെങ്കിൽ മാത്രമേ അതിന് ഗൈഡ് ലഭിക്കൂ, പേരുകൊണ്ട് ഒരിക്കലുമില്ല.",
+"Play the last channel when Tiviate opens": "Tiviate തുറക്കുമ്പോൾ അവസാന ചാനൽ പ്ലേ ചെയ്യുക"
 }

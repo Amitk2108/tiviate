@@ -858,5 +858,9 @@
 "Nations League": "Nations League",
 "Club World Cup": "VM for klubhold",
 "Africa Cup of Nations": "Afrikamesterskabet",
-"Asian Cup": "Asienmesterskabet"
+"Asian Cup": "Asienmesterskabet",
+"Try catch-up even when the playlist says nothing about it": "Prøv arkiv, selv når playlisten ikke nævner det",
+"Match guides by channel id only": "Match guider kun efter kanal-id",
+"For a guide made for your list: a channel gets a guide only when its tvg-id is the guide's channel id, never by its name.": "Til en guide lavet til din liste: en kanal får kun en guide, når dens tvg-id er guidens kanal-id, aldrig efter navnet.",
+"Play the last channel when Tiviate opens": "Afspil seneste kanal, når Tiviate åbner"
 }

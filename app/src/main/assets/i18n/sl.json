@@ -863,5 +863,9 @@
 "Nations League": "Liga narodov",
 "Club World Cup": "Svetovno klubsko prvenstvo",
 "Africa Cup of Nations": "Afriški pokal narodov",
-"Asian Cup": "Azijski pokal"
+"Asian Cup": "Azijski pokal",
+"Try catch-up even when the playlist says nothing about it": "Poskusi arhiv, tudi ko seznam predvajanja o tem nič ne pove",
+"Match guides by channel id only": "Ujemanje vodnika samo po ID-ju kanala",
+"For a guide made for your list: a channel gets a guide only when its tvg-id is the guide's channel id, never by its name.": "Za vodnik, narejen za vaš seznam: kanal dobi vodnik samo, ko je njegov tvg-id ID kanala v vodniku, nikoli po imenu.",
+"Play the last channel when Tiviate opens": "Ob odprtju Tiviate predvajaj zadnji kanal"
 }
