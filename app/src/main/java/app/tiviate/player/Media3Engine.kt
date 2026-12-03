@@ -355,6 +355,9 @@ class Media3Engine(
         // A film reconnecting mid-way carries on where it was (at its end it starts again, as before).
         val place = if (keepPlace && isFilm() && player.playbackState != Player.STATE_ENDED) player.currentPosition
             else r.startAtMs.takeIf { it > 0 && !r.played }
+                // An archive starts at the programme's start: some servers hand it as a list the player reads as live, whose
+                // default place is its live end, "now" (GitHub #16, EDEM). 1 ms, not 0: Media3 reads a start of 0 as "no start given".
+                ?: 1L.takeIf { archiveSpan != null }
         // (A reconnecting archive stays where it was too: starting over would replay what was seen.)
         startCount++
         main.removeCallbacks(retryRunnable)

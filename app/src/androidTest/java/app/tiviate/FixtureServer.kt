@@ -71,6 +71,19 @@ class FixtureServer {
                             "#EXTINF:0 catchup=\"flussonic\" catchup-days=\"3\" tvg-name=\"НТВ HD\" group-title=\"Россия\",НТВ HD\n" +
                             "${url("/channel/n595c8c2e/index.m3u8")}?q=a\n",
                     )
+                    // GitHub issue #16: an EDEM-style line (tvg-rec only, /iptv/<token>/<id>/index.m3u8). Its archive (?utc=…) is a
+                    // growing list from the programme's start up to now, which a player reads as live.
+                    path == "/edem.m3u" -> MockResponse().setBody(
+                        "#EXTM3U url-tvg=\"${url("/ru-epg.xml")}\"\n#EXTINF:0 tvg-rec=\"3\",Первый канал HD\n#EXTGRP:Общие\n" +
+                            "${url("/iptv/T0K3N/101/index.m3u8")}\n",
+                    )
+                    path == "/iptv/T0K3N/101/index.m3u8" ->
+                        if (request.requestUrl?.queryParameter("utc") == null) asset("fixture/hls/video/index.m3u8")
+                        else MockResponse().setBody(
+                            "#EXTM3U\n#EXT-X-VERSION:3\n#EXT-X-TARGETDURATION:4\n#EXT-X-MEDIA-SEQUENCE:0\n#EXT-X-PLAYLIST-TYPE:EVENT\n" +
+                                (0 until 60).joinToString("") { "#EXTINF:4.000000,\nseg0${it % 3}.ts\n" },
+                        )
+                    path.startsWith("/iptv/T0K3N/101/seg") -> asset("fixture/hls/video/" + path.substringAfterLast('/'))
                     path == "/ru-epg.xml" -> MockResponse().setBody(guide(listOf("perviy" to "Первый канал HD", "ntv" to "НТВ")))
                     path.matches(Regex("""/channel/n595c8c2e/(index|timeshift_abs-\d+)\.m3u8""")) -> asset("fixture/hls/master.m3u8")
                     path.matches(Regex("""/channel/n595c8c2e/(archive|index)-\d+-\d+\.m3u8""")) ->
