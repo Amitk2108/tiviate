@@ -22,6 +22,7 @@ import androidx.media3.datasource.okhttp.OkHttpDataSource
 import androidx.media3.exoplayer.DefaultLoadControl
 import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.video.VideoFrameMetadataListener
 import androidx.media3.exoplayer.mediacodec.MediaCodecSelector
 import androidx.media3.exoplayer.mediacodec.MediaCodecUtil
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
@@ -79,6 +80,31 @@ class Media3Engine(
 
     private val main = Handler(Looper.getMainLooper())
     private val _state = MutableStateFlow(PlaybackState())
+    /**
+     * The rate frames are actually rendered at, counted over the last two seconds; null until enough
+     * frames have been seen. The stream's declared [Format.frameRate] always wins where it exists.
+     */
+    private fun measuredFps(): Float? {
+        val now = System.nanoTime()
+        val count = synchronized(fpsLock) {
+            while (frameTimes.isNotEmpty() && now - frameTimes.first() > FPS_WINDOW_NS) frameTimes.removeFirst()
+            frameTimes.size
+        }
+        val rate = count / FPS_WINDOW_SECONDS
+        val shown = rate.takeIf { it >= MIN_MEASURED_FPS } ?: return null
+        return (shown * 10).toInt() / 10f
+    }
+
+    /** Counts the frames about to be rendered; called on the playback thread, so the deque locks. */
+    private val fpsLock = Any()
+    private val frameTimes = ArrayDeque<Long>()
+    private val frameListener = VideoFrameMetadataListener { _, _, _, _ ->
+        val now = System.nanoTime()
+        synchronized(fpsLock) {
+            frameTimes.addLast(now)
+            while (frameTimes.size > 0 && now - frameTimes.first() > FPS_WINDOW_NS) frameTimes.removeFirst()
+        }
+    }
     override val state: StateFlow<PlaybackState> = _state
 
     private var request: Request? = null
@@ -173,6 +199,13 @@ class Media3Engine(
             if (request != null && pausedAtMs == null) {
                 reconnector.onSample(SystemClock.elapsedRealtime(), p.isPlaying, p.playbackState == Player.STATE_BUFFERING, p.currentPosition)
             }
+            // The fps badge: live TS containers don't declare the rate, so count the frames that render
+            // while the picture is moving, and clear the value when they stop (buffering, pause, channel).
+            if (request != null && pausedAtMs == null && p.isPlaying) {
+                _state.update { it.copy(measuredFps = measuredFps()) }
+            } else {
+                _state.update { s -> if (s.measuredFps != null) s.copy(measuredFps = null) else s }
+            }
             main.postDelayed(this, 1_000)
         }
     }
@@ -231,6 +264,7 @@ class Media3Engine(
 
     init {
         applyPreferences(settings)
+        player.setVideoFrameMetadataListener(frameListener)
         main.post(tick)
     }
 
@@ -322,6 +356,7 @@ class Media3Engine(
         player.removeListener(listener)
         player.release()
         player = buildPlayer(newSettings)
+        player.setVideoFrameMetadataListener(frameListener) // the rebuild drops it (fps badge)
         applyPreferences(newSettings)
         boundView?.player = player
         if (request != null) startCurrent(keepPlace = true)
@@ -342,6 +377,7 @@ class Media3Engine(
         applyPreferences(settings) // a new channel starts from the "for all channels" choices
         surroundChecked = false
         subtitlesChecked = false
+        synchronized(fpsLock) { frameTimes.clear() }
         _state.value = PlaybackState(channelKey = channelKey, isBuffering = true)
         startCurrent()
     }
@@ -524,6 +560,7 @@ class Media3Engine(
         request = null
         pausedAtMs = null
         handingOver = false
+        synchronized(fpsLock) { frameTimes.clear() }
         player.stop()
         player.clearMediaItems()
         _state.value = PlaybackState()
@@ -531,6 +568,7 @@ class Media3Engine(
 
     override fun release() {
         main.removeCallbacksAndMessages(null)
+        player.clearVideoFrameMetadataListener(frameListener)
         player.removeListener(listener)
         player.release()
     }
@@ -560,7 +598,7 @@ class Media3Engine(
             videoCodec = v?.let { codecName(it) },
             width = v?.width?.takeIf { it > 0 } ?: 0,
             height = v?.height?.takeIf { it > 0 } ?: 0,
-            frameRate = v?.frameRate?.takeIf { it > 0 },
+            frameRate = v?.frameRate?.takeIf { it > 0 } ?: measuredFps(),
             videoBitrate = v?.bitrate?.takeIf { it > 0 },
             audioCodec = a?.let { codecName(it) },
             audioChannels = a?.channelCount?.takeIf { it > 0 } ?: 0,
@@ -573,6 +611,7 @@ class Media3Engine(
 
     private fun codecName(f: Format): String =
         (f.codecs?.substringBefore('.')?.takeIf { it.isNotBlank() } ?: f.sampleMimeType?.substringAfter('/') ?: "?").uppercase(Locale.ROOT)
+
 
     override fun selectAudio(option: TrackOption) {
         val group = player.currentTracks.groups.getOrNull(option.groupIndex) ?: return
@@ -643,6 +682,10 @@ class Media3Engine(
         /** Live channels get a seek bar only when the provider keeps at least this much to rewind. */
         private const val MIN_REWIND_MS = 2 * 60_000L
         private const val LIVE_EDGE_MS = 10_000L
+        /** The window the fps badge averages over, and the floor below which it shows nothing. */
+        private const val FPS_WINDOW_NS = 2_000_000_000L
+        private const val FPS_WINDOW_SECONDS = 2f
+        private const val MIN_MEASURED_FPS = 5f
         private const val BUSY_NOTICE = "Your account is busy on another device — waiting for it to free up…"
 
         private val EXTRACTORS = DefaultExtractorsFactory()

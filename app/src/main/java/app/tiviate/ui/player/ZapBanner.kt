@@ -96,7 +96,8 @@ fun ChannelInfo(channel: ChannelEntity, info: NowNext?, playback: PlaybackState,
 private fun Badges(p: PlaybackState) {
     val labels = buildList {
         if (p.videoHeight > 0) add(resolutionLabel(p.videoHeight))
-        p.frameRate?.let { add("${"%.0f".format(it)} fps") }
+        // The stream's declared rate wins; TS containers don't declare one, so fall back to the measured rate.
+        (p.frameRate ?: p.measuredFps)?.let { add("${"%.0f".format(it)} fps") }
         p.audioLabel?.let { add(it) }
     }
     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {

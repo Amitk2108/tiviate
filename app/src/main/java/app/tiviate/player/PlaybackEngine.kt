@@ -14,6 +14,8 @@ data class PlaybackStats(
     val width: Int = 0,
     val height: Int = 0,
     val frameRate: Float? = null,
+    /** Measured over the last couple of seconds, as a fallback for streams that don't declare the rate. */
+    val measuredFps: Float? = null,
     val videoBitrate: Int? = null,
     val audioCodec: String? = null,
     val audioChannels: Int = 0,
@@ -35,6 +37,8 @@ data class PlaybackState(
     val videoWidth: Int = 0,
     val videoHeight: Int = 0,
     val frameRate: Float? = null,
+    /** Frames the decoder actually renders per second, measured while the stream plays; live TS carries no rate metadata. */
+    val measuredFps: Float? = null,
     val audioLabel: String? = null,
     val retrying: Int = 0,
     /** Short status shown under the spinner while recovering (e.g. provider busy). */
