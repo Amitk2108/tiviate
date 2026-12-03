@@ -390,7 +390,6 @@ fun PlayerScreen() {
                 -> true
                 else -> false
             }
-            return false
         }
         // Settings → Remote buttons: a button given its own actions does those; the others work as always.
         // OK, the arrows and CH± only in advanced mode (Back never: holding it brings the normal keys back).
