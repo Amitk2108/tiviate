@@ -154,7 +154,8 @@ phone (same Wi-Fi), and send the login, a link or an M3U file from the phone; th
 Every feature is free. There is no premium version, no account, no activation and no ads.
 
 ### 🆕 Watch more
-- **Catch-up**: programmes that already aired play from the provider's archive (↺ in the TV guide)
+- **Catch-up**: programmes that already aired play from the provider's archive (↺ in the TV guide); Huawei/ZTE
+  `playseek` links, and an option to try catch-up on channels whose playlist doesn't announce it
 - **Sports**: the games on now and later today from your TV guide, one OK from playing (or a reminder); turn on
   **scores and fixtures** (Settings → Sports, off by default) for live scores, yesterday to tomorrow, in the leagues
   you pick, with the channels that show each game (*SHOWING IT* / *MAYBE*), and follow your teams; football down to
@@ -250,7 +251,8 @@ Every feature is free. There is no premium version, no account, no activation an
 - **XMLTV guides**: found automatically from the playlist, plus your own links (plain, `.gz`, `.xz`); rename, remove
   and order sources, **clear guide data**, list the **channels without a guide**, leave out descriptions on big guides
 - Channel matching by `tvg-id`, then by name; **match more loosely** (off by default): `&` as *and*, names one letter
-  apart, and a channel without a guide takes its other copy's
+  apart, and a channel without a guide takes its other copy's; or **match by channel id only** (off by default), for a
+  guide made for your list
 - **What to load** per account: Live TV, Movies and Series, so a live-only account skips thousands of films
 - **Logos**: playlist logo → guide icon → letter tile (or the guide's first), pictures from your own **logos folder**; saved on the device, remembered links, pre-loaded, crisp on 4K screens
 - Per-playlist and default **User-Agent**
@@ -387,7 +389,7 @@ Bug reports, ideas, translations and pull requests are welcome — see **[CONTRI
 
 - **[Amit Kumar](https://github.com/Amitk2108)** (@Amitk2108): creator and maintainer
 - **[Ricardo Simões](https://github.com/Ricardo-Simoes)** (@Ricardo-Simoes): European Portuguese translation ([#11](https://github.com/Amitk2108/tiviate/pull/11))
-- **[yuxi1989](https://github.com/yuxi1989)** (@yuxi1989): channel switching that keeps the last picture, the TextureView option, hold-to-sweep seeking, catch-up recordings, and multi-source lists (a channel's repeats as its sources, one number for repeats) ([#23](https://github.com/Amitk2108/tiviate/pull/23), [#24](https://github.com/Amitk2108/tiviate/pull/24), [#25](https://github.com/Amitk2108/tiviate/pull/25), [#26](https://github.com/Amitk2108/tiviate/pull/26), [#27](https://github.com/Amitk2108/tiviate/pull/27), [#28](https://github.com/Amitk2108/tiviate/pull/28))
+- **[yuxi1989](https://github.com/yuxi1989)** (@yuxi1989): channel switching that keeps the last picture, the TextureView option, hold-to-sweep seeking, catch-up recordings, and multi-source lists (a channel's repeats as its sources, one number for repeats), no zapping behind the channel menu, smooth held scrolling, Huawei/ZTE playseek and the catch-up guess ([#23](https://github.com/Amitk2108/tiviate/pull/23), [#24](https://github.com/Amitk2108/tiviate/pull/24), [#25](https://github.com/Amitk2108/tiviate/pull/25), [#26](https://github.com/Amitk2108/tiviate/pull/26), [#27](https://github.com/Amitk2108/tiviate/pull/27), [#28](https://github.com/Amitk2108/tiviate/pull/28), [#34](https://github.com/Amitk2108/tiviate/pull/34), [#35](https://github.com/Amitk2108/tiviate/pull/35), [#36](https://github.com/Amitk2108/tiviate/pull/36), [#39](https://github.com/Amitk2108/tiviate/pull/39))
 
 [![Contributors](https://contrib.rocks/image?repo=Amitk2108/tiviate)](https://github.com/Amitk2108/tiviate/graphs/contributors)
 
