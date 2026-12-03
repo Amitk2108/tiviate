@@ -482,6 +482,10 @@ private fun GeneralSection() {
         Heading(t("General"))
         ValueRow(t("Language"), settings.language?.let { tag -> app.tiviate.ui.I18n.LANGUAGES.firstOrNull { it.first == tag }?.second } ?: t("TV's language"), "setting_language") { pickLanguage = true }
         ToggleRow(t("Open last channel fullscreen on start"), settings.startFullscreen, { update { it.copy(startFullscreen = !it.startFullscreen) } }, tag = "setting_start_fullscreen")
+        // Phones upright (GitHub discussion #42): the last channel plays below the list; a TV always resumes it.
+        if (LocalFormFactor.current != FormFactor.TV) {
+            ToggleRow(t("Play the last channel when Tiviate opens"), settings.resumeOnPhone, { update { it.copy(resumeOnPhone = !it.resumeOnPhone) } }, tag = "setting_resume_phone")
+        }
         Caption(t("When off, Tiviate starts on the TV guide; OK on a channel plays it."))
         ToggleRow(t("Show the TV guide"), settings.guideScreen, { update { it.copy(guideScreen = !it.guideScreen) } }, tag = "setting_guide_screen")
         Caption(t("When off, Tiviate opens fullscreen, Right opens the channel list and Back leaves the app."))
@@ -728,9 +732,14 @@ private fun PlaylistsSection() {
         Caption(t("Styled letters such as ⓋⒾⓅ or ᴿᴬᵂ become plain, symbols go, and rows like \"##### UK SPORTS #####\" that only separate the list are hidden."))
         ToggleRow(t("Match guides more loosely"), settings.looseGuideMatch, {
             val on = !settings.looseGuideMatch
-            scope.launch { graph.settings.update { it.copy(looseGuideMatch = on) }; graph.playlists.relinkGuides(on) }
+            scope.launch { graph.settings.update { it.copy(looseGuideMatch = on) }; graph.playlists.relinkGuides(on, settings.guideIdOnly) }
         }, tag = "setting_loose_guide")
         Caption(t("More channels find their guide: \"&\" counts as \"and\", long names one letter apart match, and a channel without a guide takes its other copy's. Hold OK on a channel → Assign guide to fix one."))
+        ToggleRow(t("Match guides by channel id only"), settings.guideIdOnly, {
+            val on = !settings.guideIdOnly
+            scope.launch { graph.settings.update { it.copy(guideIdOnly = on) }; graph.playlists.relinkGuides(settings.looseGuideMatch, on) }
+        }, tag = "setting_guide_id_only")
+        Caption(t("For a guide made for your list: a channel gets a guide only when its tvg-id is the guide's channel id, never by its name."))
         ValueRow(t("Sort channels"), settings.channelSort.label, "setting_channel_sort") {
             scope.launch { graph.settings.update { it.copy(channelSort = ChannelSort.entries.after(it.channelSort)) } }
         }

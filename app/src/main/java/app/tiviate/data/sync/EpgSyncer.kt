@@ -40,6 +40,8 @@ class EpgSyncer(
     private val descriptions: suspend () -> Boolean = { true },
     /** "Match guides more loosely" (Settings, off by default). */
     private val looseMatch: suspend () -> Boolean = { false },
+    /** "Match guides by channel id only" (Settings, off by default). */
+    private val idOnlyMatch: suspend () -> Boolean = { false },
     /** Hold OK on a channel → Guide time (an imd-tv idea, 0.7.4): minutes by guide channel ("sourceId:xmltvId"). */
     private val channelOffsets: suspend () -> Map<String, Int> = { emptyMap() },
 ) {
@@ -84,7 +86,8 @@ class EpgSyncer(
         }
         val relinked = if (shared != null) everyPlaylist else playlists.map { it.id }
         val loose = looseMatch()
-        relinked.forEach { EpgLinker(db, clock, loose).relink(it) }
+        val idOnly = idOnlyMatch()
+        relinked.forEach { EpgLinker(db, clock, loose, idOnly).relink(it) }
         db.epg().deleteEndedBefore(clock() - pastMs, clock() - archiveMs)
         EpgSyncResult(total, ok, failed)
     }
@@ -233,7 +236,11 @@ class EpgSyncer(
  * ("Match guides more loosely"): also "&" as "and", names one letter apart, and a channel with no guide takes its
  * other copy's ("BBC One FHD" the guide of "UK: BBC One HD"). A channel set to "No guide" ([NO_GUIDE]) gets none.
  */
-class EpgLinker(private val db: TiviateDatabase, private val clock: () -> Long = System::currentTimeMillis, private val loose: Boolean = false) {
+class EpgLinker(
+    private val db: TiviateDatabase, private val clock: () -> Long = System::currentTimeMillis, private val loose: Boolean = false,
+    /** "Match guides by channel id only" (GitHub discussion #19): no names, no copies' guides. */
+    private val idOnly: Boolean = false,
+) {
 
     suspend fun relink(playlistId: Long) {
         val sources = db.epg().sourcesFor(playlistId)
@@ -241,7 +248,7 @@ class EpgLinker(private val db: TiviateDatabase, private val clock: () -> Long =
         // A guide with programmes for a channel wins over one that only names it (GitHub issue #9: a playlist's
         // own guides come first, and one of them knowing the name took channels from the guide the viewer added).
         val listed = db.epg().refsWithProgrammesAfter(clock()).toHashSet()
-        val matcher = EpgMatcher(loose)
+        val matcher = EpgMatcher(loose, idOnly)
         val icons = HashMap<String, String?>()
         sources.forEachIndexed { priority, source ->
             for (row in db.epg().channels(source.id)) {
@@ -260,7 +267,7 @@ class EpgLinker(private val db: TiviateDatabase, private val clock: () -> Long =
             }
         }
         // Loose: a channel left without a guide takes the one its other copy found (same name without country and quality).
-        val copies = if (!loose) emptyMap() else rows.filter { refs[it.id] != null }.groupBy { NameNormalizer.normalize(it.name) }.mapValues { refs[it.value.first().id] }
+        val copies = if (!loose || idOnly) emptyMap() else rows.filter { refs[it.id] != null }.groupBy { NameNormalizer.normalize(it.name) }.mapValues { refs[it.value.first().id] }
         val updates = rows.mapNotNull { row ->
             val ref = refs[row.id] ?: copies[NameNormalizer.normalize(row.name)].takeIf { row.epgOverride == null }
             val icon = ref?.let(icons::get)

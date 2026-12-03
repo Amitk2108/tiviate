@@ -100,8 +100,8 @@ fun PhoneHome() {
     val channels = vm.channels.collectAsLazyPagingItems()
     val now = rememberNow()
     var sheet by remember { mutableStateOf<SheetTarget?>(null) }
-    // The playlist and group load; the last channel plays if "Open last channel fullscreen on start" says so
-    // (GitHub issue #8), else a tap plays.
+    // The playlist and group load; the last channel plays if "Open last channel fullscreen on start" (GitHub issue #8)
+    // or "Play the last channel when Tiviate opens" (discussion #42) says so, else a tap plays.
     LifecycleStartEffect(Unit) {
         vm.ensurePlaying(autoplay = null)
         onStopOrDispose { }
@@ -163,7 +163,7 @@ fun PhoneHome() {
 
         // ---- Below the video: the channels, this channel's programmes or the guide (the video keeps playing) ----
         val view = PhoneHomeView.current
-        ViewChips(view)
+        ViewChips(view, guide = settings.guideScreen)
         if (view == PhoneView.GUIDE) {
             PhoneGuide(Modifier.weight(1f).fillMaxWidth(), embedded = true)
         } else if (view == PhoneView.PROGRAMMES) {
@@ -244,7 +244,7 @@ private fun ThisChannel(
     playlist: app.tiviate.data.db.PlaylistEntity?, settings: AppSettings, now: Long, modifier: Modifier,
 ) {
     val graph = LocalGraph.current
-    val programmes = app.tiviate.ui.guide.rememberChannelProgrammes(channel, settings.epgPastDays, now)
+    val programmes = app.tiviate.ui.guide.rememberChannelProgrammes(channel, settings.epgPastDays, now, settings.catchupGuess)
     val state = rememberLazyListState()
     LaunchedEffect(channel?.stableKey, programmes.isNotEmpty()) {
         if (programmes.isNotEmpty()) state.scrollToItem((app.tiviate.ui.guide.onAirIndex(programmes, System.currentTimeMillis()) - 2).coerceAtLeast(0))
@@ -260,7 +260,7 @@ private fun ThisChannel(
                 if (other) app.tiviate.ui.components.ActionButton(t("Watch"), { vm.tune(channel) }, tag = "phone_programmes_watch")
             }
         }
-        app.tiviate.ui.guide.ChannelProgrammes(channel, programmes, now, selected = null, state = state, modifier = Modifier.weight(1f).fillMaxWidth()) { p ->
+        app.tiviate.ui.guide.ChannelProgrammes(channel, programmes, now, selected = null, state = state, guessCatchup = settings.catchupGuess, modifier = Modifier.weight(1f).fillMaxWidth()) { p ->
             val nowMs = System.currentTimeMillis()
             // What's on now plays at once; the others show their card.
             if (channel != null && p.startMs <= nowMs && nowMs < p.stopMs) { if (other || graph.player.catchup.value != null) vm.tune(channel) } else details = app.tiviate.ui.guide.FocusBlock(p.startMs, p.stopMs, p)

@@ -38,6 +38,7 @@ class PlaylistSyncer(
     private val plainNames: suspend () -> Boolean = { false },
     /** "Match guides more loosely" (Settings, off by default). */
     private val looseGuideMatch: suspend () -> Boolean = { false },
+    private val guideIdOnly: suspend () -> Boolean = { false },
     private val stalker: app.tiviate.data.stalker.StalkerPortal = app.tiviate.data.stalker.StalkerPortal(http),
 ) {
 
@@ -74,7 +75,7 @@ class PlaylistSyncer(
             db.channels().deleteStale(playlist.id, keepStamp = stamp)
             db.playlists().markSynced(playlist.id, stamp, result.detectedEpgUrl)
             result.serverTimezone?.let { db.playlists().setServerTimezone(playlist.id, it) }
-            EpgLinker(db, clock, looseGuideMatch()).relink(playlist.id)
+            EpgLinker(db, clock, looseGuideMatch(), guideIdOnly()).relink(playlist.id)
             result
         } catch (e: CancellationException) {
             throw e

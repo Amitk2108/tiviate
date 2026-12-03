@@ -263,7 +263,7 @@ fun GuideScreen() {
         }
     }
 
-    val listProgrammes = rememberChannelProgrammes(if (listView) listChannel else null, settings.epgPastDays, now)
+    val listProgrammes = rememberChannelProgrammes(if (listView) listChannel else null, settings.epgPastDays, now, settings.catchupGuess)
     // The list starts on what is on now and keeps the selected programme in view.
     LaunchedEffect(listProgrammes) {
         if (listView && listIndex < 0 && listProgrammes.isNotEmpty()) {
@@ -515,7 +515,7 @@ fun GuideScreen() {
             Column(Modifier.fillMaxSize()) {
                 GuideTabs(listView, tabsFocused)
                 if (listView) {
-                    ChannelProgrammes(listChannel, listProgrammes, now, listIndex.takeIf { !tabsFocused }, programmeList, Modifier.fillMaxSize())
+                    ChannelProgrammes(listChannel, listProgrammes, now, listIndex.takeIf { !tabsFocused }, programmeList, guessCatchup = settings.catchupGuess, modifier = Modifier.fillMaxSize())
                     return@Column
                 }
                 GuideHeader(viewStart, state.windowMs, state.slotMs, stripWidth, dayLabel(viewStart, now) + "  ·  " + categoryLabel(category))
@@ -577,6 +577,7 @@ fun GuideScreen() {
                                 focused = if (isFocusedRow) focusedBlock else null,
                                 highlight = settings.guideHighlight,
                                 reminders = reminders,
+                                guessCatchup = settings.catchupGuess,
                             )
                             }
                         }

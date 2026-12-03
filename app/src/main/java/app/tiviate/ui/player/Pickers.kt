@@ -50,12 +50,19 @@ fun ChoiceDialog(
 ) {
     val first = remember { FocusRequester() }
     val start = choices.indexOfFirst { it.selected }.coerceAtLeast(0)
-    LaunchedEffect(Unit) { focusSoon(first) }
+    val listState = androidx.compose.foundation.lazy.rememberLazyListState()
+    // Focus once the choices are there (multi-view's channels load after the list opens, GitHub #38), with the
+    // ticked row scrolled into the list first: a row far down isn't composed, so it can't take focus.
+    LaunchedEffect(choices.isNotEmpty()) {
+        if (choices.isEmpty()) return@LaunchedEffect
+        listState.scrollToItem((start - 2).coerceAtLeast(0))
+        focusSoon(first)
+    }
     val body: @Composable (Modifier) -> Unit = { listModifier ->
             Text(title, style = TextStyle(color = Tokens.Text, fontSize = Tokens.HeadingSize, fontWeight = FontWeight.SemiBold))
             message?.let { Text(it, style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize)) }
             if (choices.isEmpty() && empty != null) Text(empty, style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize))
-            LazyColumn(listModifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            LazyColumn(listModifier, state = listState, verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 itemsIndexed(choices, key = { i, c -> "$i-${c.label}" }) { i, c ->
                     ChoiceRow(c.label, c.selected, (if (i == start) Modifier.focusRequester(first) else Modifier).testTag("choice_${c.label}"), c.onClick)
                 }

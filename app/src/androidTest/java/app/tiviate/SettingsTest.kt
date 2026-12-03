@@ -305,11 +305,11 @@ class SettingsTest {
         launchWith(xtream = false)
         rule.onNodeWithTag("section_appearance").activate()
         rule.waitUntil(3_000) { rule.onAllNodesWithTagExists("setting_panel_timeout") }
-        rule.onNodeWithTag("setting_panel_timeout").activate() // Never → 10 s
+        rule.onNodeWithTag("setting_panel_timeout").activate() // 10 s → 20 s
         rule.onNodeWithTag("setting_guide_highlight").activate() // On-air → Progress only
         rule.onNodeWithTag("setting_list_programme").activate()
         rule.waitUntil(3_000) {
-            runBlocking { graph.settings.settings.first().let { it.panelTimeoutSec == 10 && it.guideHighlight == app.tiviate.data.GuideHighlight.PROGRESS && !it.listShowProgramme } }
+            runBlocking { graph.settings.settings.first().let { it.panelTimeoutSec == 20 && it.guideHighlight == app.tiviate.data.GuideHighlight.PROGRESS && !it.listShowProgramme } }
         }
         rule.onNodeWithTag("section_other").activate()
         rule.waitUntil(3_000) { rule.onAllNodesWithTagExists("setting_recent_count") }

@@ -153,10 +153,15 @@ fun PlayerScreen() {
     }
     var lastInputAt by remember { mutableLongStateOf(SystemClock.uptimeMillis()) }
     // "Close the channel list and options after N s": an idle panel closes by itself.
-    LaunchedEffect(overlay, settings.panelTimeoutSec, lastInputAt) {
+    LaunchedEffect(overlay, settings.panelTimeoutSec, lastInputAt, playback.isPaused) {
         val seconds = settings.panelTimeoutSec
         if (seconds > 0 && (overlay is Overlay.Panel || overlay == Overlay.Options)) {
             delay(seconds * 1_000L)
+            vm.close()
+        }
+        // Phones: the tap controls go after 5 s untouched, as in other players (GitHub discussion #42); not while paused.
+        if (overlay == Overlay.TouchControls && !playback.isPaused) {
+            delay(5_000)
             vm.close()
         }
     }
@@ -184,7 +189,7 @@ fun PlayerScreen() {
             OptionItem("option_channels", t("Channels"), null) { vm.lastOptionTag = "option_channels"; openPanel(categories = false) },
             if (settings.guideScreen) OptionItem("option_guide", t("TV guide"), null) { vm.close(); nav.push(Screen.Guide) } else null,
             // The channel's archive in one step (GitHub #16): the guide's "This channel" list, on what aired last.
-            ch?.takeIf { settings.guideScreen && !phoneFullscreen && app.tiviate.core.catchup.Catchup.supported(it.catchupType, it.catchupSource) }?.let { c ->
+            ch?.takeIf { settings.guideScreen && !phoneFullscreen && app.tiviate.core.catchup.Catchup.supported(app.tiviate.core.catchup.Catchup.effectiveType(it.catchupType, it.catchupSource, settings.catchupGuess), it.catchupSource) }?.let { c ->
                 OptionItem("option_archive", t("Archive"), null) { vm.close(); app.tiviate.ui.guide.GuideLaunch.archiveOf = c.stableKey; nav.push(Screen.Guide) }
             },
             OptionItem("option_playpause", if (playback.isPaused) t("Play") else t("Pause"), if (playback.isPaused) t("Paused") else if (catchup != null) t("Catch-up") else t("Live")) {
@@ -444,6 +449,15 @@ fun PlayerScreen() {
             .focusable()
             .onKeyEvent { if (inFullscreen) handleKey(it.nativeKeyEvent) else false }
             // Phones/tablets: tap shows touch controls, vertical swipe zaps. TVs never send these.
+            // Any touch, also on a control, counts as use for the idle timers (seen first, never consumed).
+            .pointerInput(Unit) {
+                awaitPointerEventScope {
+                    while (true) {
+                        val e = awaitPointerEvent(androidx.compose.ui.input.pointer.PointerEventPass.Initial)
+                        if (e.changes.any { it.pressed }) lastInputAt = SystemClock.uptimeMillis() // a hovering mouse isn't use
+                    }
+                }
+            }
             .pointerInput(Unit) {
                 detectTapGestures(onTap = { if (overlay == Overlay.TouchControls) vm.close() else vm.open(Overlay.TouchControls) })
             }

@@ -161,7 +161,7 @@ class PlayerViewModel(private val graph: AppGraph) : ViewModel() {
             // picked, also after switching playlist in the guide.
             _category.value = if (settings.favoritesOnly) Category.Favorites else Category.restore(settings.lastGroup)
             savedGroup = settings.lastGroup
-            if (!(autoplay ?: settings.startFullscreen) || (controller.current.value != null && controller.engine.state.value.channelKey != null)) return@launch
+            if (!(autoplay ?: (settings.startFullscreen || settings.resumeOnPhone)) || (controller.current.value != null && controller.engine.state.value.channelKey != null)) return@launch
             val channel = settings.lastChannelKey?.let { repo.byKey(pid, it) }
                 ?: repo.first(pid, Category.All)
                 ?: return@launch

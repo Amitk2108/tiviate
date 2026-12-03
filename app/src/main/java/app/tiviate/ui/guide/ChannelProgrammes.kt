@@ -47,10 +47,10 @@ private val ON_AIR = Color(0xFF0F1A2E)
  * Reloaded every five minutes of [now].
  */
 @Composable
-fun rememberChannelProgrammes(channel: ChannelEntity?, pastDays: Int, now: Long): List<ProgrammeEntity> {
+fun rememberChannelProgrammes(channel: ChannelEntity?, pastDays: Int, now: Long, guessCatchup: Boolean = false): List<ProgrammeEntity> {
     val graph = LocalGraph.current
     val ref = channel?.epgRef
-    val archive = channel != null && Catchup.supported(channel.catchupType, channel.catchupSource)
+    val archive = channel != null && Catchup.supported(Catchup.effectiveType(channel.catchupType, channel.catchupSource, guessCatchup), channel.catchupSource)
     val back = maxOf(pastDays, if (archive) channel?.catchupDays?.takeIf { it > 0 } ?: Catchup.DEFAULT_DAYS else 0)
     val list by produceState(emptyList<ProgrammeEntity>(), ref, back, now / 300_000) {
         value = if (ref == null) emptyList() else graph.db.epg().programmesFor(listOf(ref), now - back * DAY, now + 2 * DAY)
@@ -74,6 +74,8 @@ fun ChannelProgrammes(
     selected: Int?,
     state: LazyListState,
     modifier: Modifier = Modifier,
+    /** Settings → Playback → Try catch-up even when the playlist says nothing about it (PR #39). */
+    guessCatchup: Boolean = false,
     onClick: ((ProgrammeEntity) -> Unit)? = null,
 ) {
     Box(modifier.testTag("guide_channel_programmes")) {
@@ -88,7 +90,7 @@ fun ChannelProgrammes(
                     if (i == 0 || dayLabel(programmes[i - 1].startMs, now) != day) {
                         Text(day, modifier = Modifier.padding(start = 12.dp, top = 8.dp, bottom = 4.dp), style = TextStyle(color = Tokens.Cyan, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold))
                     }
-                    ProgrammeLine(channel, p, now, i == selected, if (onClick == null) Modifier else Modifier.clickable { onClick(p) })
+                    ProgrammeLine(channel, p, now, i == selected, guessCatchup, if (onClick == null) Modifier else Modifier.clickable { onClick(p) })
                 }
             }
         }
@@ -96,9 +98,9 @@ fun ChannelProgrammes(
 }
 
 @Composable
-private fun ProgrammeLine(channel: ChannelEntity, p: ProgrammeEntity, now: Long, selected: Boolean, modifier: Modifier) {
+private fun ProgrammeLine(channel: ChannelEntity, p: ProgrammeEntity, now: Long, selected: Boolean, guessCatchup: Boolean, modifier: Modifier) {
     val live = p.startMs <= now && now < p.stopMs
-    val replay = Catchup.available(channel.catchupType, channel.catchupSource, channel.catchupDays, p.startMs, p.stopMs, now)
+    val replay = Catchup.available(Catchup.effectiveType(channel.catchupType, channel.catchupSource, guessCatchup), channel.catchupSource, channel.catchupDays, p.startMs, p.stopMs, now)
     Row(
         modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 2.dp)
             .background(if (selected) Tokens.Raised else if (live) ON_AIR else Color.Transparent, Tokens.SmallShape)

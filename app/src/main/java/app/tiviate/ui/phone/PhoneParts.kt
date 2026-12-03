@@ -76,13 +76,16 @@ fun PhoneBottomBar(selected: PhoneTab, onHome: Boolean = false) {
             PhoneHomeView.current = PhoneView.CHANNELS
             if (!onHome) nav.replaceAll(Screen.Player)
         }
-        // The guide opens below the video, which keeps playing.
-        BarItem(Icons.Rounded.CalendarMonth, t("TV guide"), selected == PhoneTab.GUIDE, "tab_guide") {
-            PhoneHomeView.current = PhoneView.GUIDE
-            if (!onHome) nav.replaceAll(Screen.Player)
+        // The guide opens below the video, which keeps playing; Settings → General → Show the TV guide off: no tab (discussion #42).
+        val graph = app.tiviate.ui.LocalGraph.current
+        val guideOn by graph.settings.screenSettings.map { it.guideScreen }.collectAsState(initial = true)
+        if (guideOn || selected == PhoneTab.GUIDE) {
+            BarItem(Icons.Rounded.CalendarMonth, t("TV guide"), selected == PhoneTab.GUIDE, "tab_guide") {
+                PhoneHomeView.current = PhoneView.GUIDE
+                if (!onHome) nav.replaceAll(Screen.Player)
+            }
         }
         // Movies & Series: Xtream accounts that have them.
-        val graph = app.tiviate.ui.LocalGraph.current
         val pid by graph.settings.screenSettings.map { it.activePlaylistId }.collectAsState(initial = null)
         val library by remember(pid) { pid?.let { graph.library.count(it) } ?: kotlinx.coroutines.flow.flowOf(0) }.collectAsState(initial = 0)
         if (library > 0 || selected == PhoneTab.LIBRARY) {
@@ -148,13 +151,13 @@ private fun Pill(label: String, selected: Boolean, modifier: Modifier = Modifier
 
 /** Channels · This channel · TV guide: what the Live screen shows below the video. */
 @Composable
-fun ViewChips(selected: PhoneView) {
+fun ViewChips(selected: PhoneView, guide: Boolean = true) {
     Row(Modifier.fillMaxWidth().background(Tokens.Background).padding(horizontal = 12.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         for ((view, label, tag) in listOf(
             Triple(PhoneView.CHANNELS, t("Channels"), "phone_view_channels"),
             Triple(PhoneView.PROGRAMMES, t("This channel"), "phone_view_programmes"),
-            Triple(PhoneView.GUIDE, t("TV guide"), "phone_view_guide"),
-        )) {
+            Triple(PhoneView.GUIDE, t("TV guide"), "phone_view_guide").takeIf { guide || selected == PhoneView.GUIDE },
+        ).filterNotNull()) {
             Pill(label, view == selected, Modifier.testTag(tag)) { if (view == PhoneView.PROGRAMMES) PhoneHomeView.showProgrammes(null) else PhoneHomeView.current = view }
         }
     }

@@ -12,8 +12,9 @@ data class EpgRef(val sourceId: Long, val xmltvId: String) {
  * normalized display name. When several sources know a channel, the lowest priority number wins;
  * on equal priority the first one added wins. [loose] ("Match guides more loosely", an imd-tv idea): "&" is "and",
  * and a long name one letter away matches when it is the only one so close (never when a number differs).
+ * [idOnly] ("Match guides by channel id only", GitHub discussion #19): only the `tvg-id`, never a name.
  */
-class EpgMatcher(private val loose: Boolean = false) {
+class EpgMatcher(private val loose: Boolean = false, private val idOnly: Boolean = false) {
 
     private class Candidate(val priority: Int, val ref: EpgRef)
 
@@ -35,6 +36,7 @@ class EpgMatcher(private val loose: Boolean = false) {
 
     fun match(tvgId: String?, names: List<String>): EpgRef? {
         if (!tvgId.isNullOrBlank()) byId[tvgId.trim().lowercase()]?.let { return it.ref }
+        if (idOnly) return null
         for (name in names) for (key in keys(name)) byName[key]?.let { return it.ref }
         if (loose) for (name in names) close(NameNormalizer.guideKey(name))?.let { return it }
         return null

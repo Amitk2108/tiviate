@@ -58,6 +58,20 @@ class PlayerExtrasTest {
     private fun focusedTag(): String? = rule.onAllNodes(androidx.compose.ui.test.isFocused(), useUnmergedTree = true).fetchSemanticsNodes()
         .firstNotNullOfOrNull { it.config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.TestTag) }
 
+    /** Owner (on his TV) and GitHub discussion #42: the options menu hides by itself after 10 s without a key, by default. */
+    @Test
+    fun theOptionsMenuHidesAfterTenQuietSeconds() {
+        launch()
+        Remote.ok() // options
+        rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("options_panel") }
+        rule.waitForIdle()
+        // Effect delays run on the test clock, which only moves with frames: move it past the 10 s.
+        rule.mainClock.advanceTimeBy(8_000)
+        assertTrue("still open before its time", rule.onAllNodesWithTagExists("options_panel"))
+        rule.mainClock.advanceTimeBy(3_000)
+        rule.waitUntil(5_000) { !rule.onAllNodesWithTagExists("options_panel") }
+    }
+
     /** PR #34 (yuxi1989): the channel menu over the video takes the arrows; CH± and the number keys don't zap behind it. */
     @Test
     fun theChannelMenuOverTheVideoKeepsTheChannel() {

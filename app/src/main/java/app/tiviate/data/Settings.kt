@@ -131,6 +131,8 @@ data class AppSettings(
     val lastGroup: String? = null,
     /** Open straight into the last channel fullscreen; off = start on the TV guide with the preview. */
     val startFullscreen: Boolean = false,
+    /** Phones upright: the last channel plays on start below the list, without going fullscreen (GitHub discussion #42). */
+    val resumeOnPhone: Boolean = false,
     /** Back on the guide asks for a second press before leaving. */
     val confirmExit: Boolean = true,
     val upDownMode: UpDownMode = UpDownMode.UP_NEXT_DOWN_OPTIONS,
@@ -171,8 +173,8 @@ data class AppSettings(
     val listShowProgramme: Boolean = true,
     val listShowDescription: Boolean = true,
     val guideHighlight: GuideHighlight = GuideHighlight.ON_AIR,
-    /** Channel list and options close after this many idle seconds; 0 = stay until closed. */
-    val panelTimeoutSec: Int = 0,
+    /** Channel list and options close after this many idle seconds; 0 = stay until closed (10 by default: owner, discussion #42). */
+    val panelTimeoutSec: Int = 10,
     /** Display mode chosen for single channels ("<playlistId>:<stableKey>"), overriding [displayMode]. */
     val channelDisplayModes: Map<String, DisplayMode> = emptyMap(),
     // --- B2: organising
@@ -330,6 +332,8 @@ data class AppSettings(
     val plainChannelNames: Boolean = false,
     /** Guide matching that finds more (an imd-tv idea, off by default): "&" = "and", one letter apart, a copy's guide. */
     val looseGuideMatch: Boolean = false,
+    /** Guides only by `tvg-id`, never by name (GitHub discussion #19). */
+    val guideIdOnly: Boolean = false,
     /** Films and episodes not finished in the Android TV home screen's Watch Next row (an imd-tv idea, off by default). */
     val homeWatchNext: Boolean = false,
     /** Guide time per guide channel (an imd-tv idea): "sourceId:xmltvId␟minutes" (␟ = ). */
@@ -392,6 +396,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
             p.setOrRemove(LAST_CHANNEL, next.lastChannelKey)
             p.setOrRemove(LAST_GROUP, next.lastGroup)
             p[START_FULLSCREEN] = next.startFullscreen
+            p[RESUME_ON_PHONE] = next.resumeOnPhone
             p[CONFIRM_EXIT] = next.confirmExit
             p[UP_DOWN] = next.upDownMode.name
             p[LEFT_RIGHT_ZAP] = next.leftRightZap
@@ -510,6 +515,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
             p[SHOW_CATCHUP] = next.showCatchupGroup
             p[PLAIN_NAMES] = next.plainChannelNames
             p[LOOSE_GUIDE] = next.looseGuideMatch
+            p[GUIDE_ID_ONLY] = next.guideIdOnly
             p[HOME_WATCH_NEXT] = next.homeWatchNext
             p[GUIDE_OFFSETS] = next.guideOffsets
             p[ANIMATIONS] = next.animations
@@ -531,6 +537,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         lastChannelKey = p[LAST_CHANNEL],
         lastGroup = p[LAST_GROUP],
         startFullscreen = p[START_FULLSCREEN] ?: false,
+        resumeOnPhone = p[RESUME_ON_PHONE] ?: false,
         confirmExit = p[CONFIRM_EXIT] ?: true,
         upDownMode = p[UP_DOWN]?.let { runCatching { UpDownMode.valueOf(it) }.getOrNull() } ?: UpDownMode.UP_NEXT_DOWN_OPTIONS,
         leftRightZap = p[LEFT_RIGHT_ZAP] ?: false,
@@ -558,7 +565,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         listShowProgramme = p[LIST_SHOW_PROGRAMME] ?: true,
         listShowDescription = p[LIST_SHOW_DESCRIPTION] ?: true,
         guideHighlight = p[GUIDE_HIGHLIGHT]?.let { runCatching { GuideHighlight.valueOf(it) }.getOrNull() } ?: GuideHighlight.ON_AIR,
-        panelTimeoutSec = p[PANEL_TIMEOUT] ?: 0,
+        panelTimeoutSec = p[PANEL_TIMEOUT] ?: 10,
         channelDisplayModes = p[CHANNEL_DISPLAY].orEmpty().mapNotNull { entry ->
             val mode = runCatching { DisplayMode.valueOf(entry.substringBefore('=')) }.getOrNull() ?: return@mapNotNull null
             entry.substringAfter('=') to mode
@@ -654,6 +661,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         showCatchupGroup = p[SHOW_CATCHUP] ?: false,
         plainChannelNames = p[PLAIN_NAMES] ?: false,
         looseGuideMatch = p[LOOSE_GUIDE] ?: false,
+        guideIdOnly = p[GUIDE_ID_ONLY] ?: false,
         homeWatchNext = p[HOME_WATCH_NEXT] ?: false,
         guideOffsets = p[GUIDE_OFFSETS] ?: emptySet(),
         animations = p[ANIMATIONS] ?: true,
@@ -681,6 +689,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         private val LAST_CHANNEL = stringPreferencesKey("last_channel_key")
         private val LAST_GROUP = stringPreferencesKey("last_group")
         private val START_FULLSCREEN = booleanPreferencesKey("start_fullscreen")
+        private val RESUME_ON_PHONE = booleanPreferencesKey("resume_on_phone")
         private val CONFIRM_EXIT = booleanPreferencesKey("confirm_exit")
         private val UP_DOWN = stringPreferencesKey("up_down_mode")
         private val LEFT_RIGHT_ZAP = booleanPreferencesKey("left_right_zap")
@@ -799,6 +808,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         private val SHOW_CATCHUP = booleanPreferencesKey("show_catchup_group")
         private val PLAIN_NAMES = booleanPreferencesKey("plain_channel_names")
         private val LOOSE_GUIDE = booleanPreferencesKey("loose_guide_match")
+        private val GUIDE_ID_ONLY = booleanPreferencesKey("guide_id_only")
         private val HOME_WATCH_NEXT = booleanPreferencesKey("home_watch_next")
         private val GUIDE_OFFSETS = stringSetPreferencesKey("guide_channel_offsets")
         private val ANIMATIONS = booleanPreferencesKey("animations")

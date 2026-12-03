@@ -195,6 +195,20 @@ class PhoneFeaturesTest {
         start(xtream = false) { it.copy(guideScreen = false) }
         rule.waitUntil(10_000) { rule.onAllNodesWithTagExists("phone_channel_0") }
         assertTrue("no guide below the video", !rule.onAllNodesWithTagExists("phone_guide"))
+        // GitHub discussion #42: the setting works on phones, so no TV guide tab or chip either.
+        assertTrue("no guide tab", !rule.onAllNodesWithTagExists("tab_guide"))
+        assertTrue("no guide chip", !rule.onAllNodesWithTagExists("phone_view_guide"))
+    }
+
+    /** GitHub discussion #42: "Play the last channel when Tiviate opens" resumes it upright, below the list, without turning the screen. */
+    @Test
+    fun theLastChannelResumesUprightWhenTheSettingIsOn() {
+        start(xtream = false) { it.copy(resumeOnPhone = true) }
+        rule.waitUntil(15_000) { graph.player.current.value != null && graph.player.engine.state.value.isPlaying }
+        var orientation = -1
+        scenario!!.onActivity { orientation = it.requestedOrientation }
+        assertTrue("stays upright", orientation != android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE)
+        assertTrue("on the Live screen", rule.onAllNodesWithTagExists("phone_home"))
     }
 
     /** Reddit report: phones have no Up/Down keys, so the picked row of a reorder list gets ▲ / ▼ to tap. */

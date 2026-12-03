@@ -76,6 +76,8 @@ fun GuideRow(
     channelWidth: Dp = GUIDE_CHANNEL_WIDTH,
     /** Programmes with a reminder ([app.tiviate.data.Reminders.key]): a bell before the title. */
     reminders: Set<String> = emptySet(),
+    /** Settings → Playback → Try catch-up even when the playlist says nothing about it (PR #39). */
+    guessCatchup: Boolean = false,
 ) {
     Row(
         Modifier.fillMaxWidth().height(GUIDE_ROW_HEIGHT).padding(vertical = 2.dp)
@@ -85,9 +87,10 @@ fun GuideRow(
         ChannelCell(channel, isPlaying, showNumber, rowFocused = focused != null, width = channelWidth)
         Box(Modifier.width(stripWidth).fillMaxHeight().clipToBounds()) {
             val viewEnd = viewStartMs + windowMs
-            val archive = channel != null && (channel.catchupType != null || !channel.catchupSource.isNullOrBlank())
+            val type = channel?.let { app.tiviate.core.catchup.Catchup.effectiveType(it.catchupType, it.catchupSource, guessCatchup) }
+            val archive = channel != null && (type != null || !channel.catchupSource.isNullOrBlank())
             fun replay(startMs: Long, stopMs: Long) =
-                archive && app.tiviate.core.catchup.Catchup.available(channel!!.catchupType, channel.catchupSource, channel.catchupDays, startMs, stopMs, nowMs)
+                archive && app.tiviate.core.catchup.Catchup.available(type, channel!!.catchupSource, channel.catchupDays, startMs, stopMs, nowMs)
             for (p in programmes) {
                 if (p.stopMs <= viewStartMs || p.startMs >= viewEnd) continue
                 val isFocused = focused?.programme?.id == p.id && focused.programme != null

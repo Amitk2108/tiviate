@@ -119,8 +119,8 @@ class PlaylistRepository(
     suspend fun setLoad(id: Long, live: Boolean, movies: Boolean, series: Boolean) = edit(id) { it.copy(loadLive = live, loadMovies = movies, loadSeries = series) }
 
     /** "Match guides more loosely" turned on or off: every playlist's channels matched to their guides again. */
-    suspend fun relinkGuides(loose: Boolean) {
-        for (p in db.playlists().all()) app.tiviate.data.sync.EpgLinker(db, clock, loose).relink(p.id)
+    suspend fun relinkGuides(loose: Boolean, idOnly: Boolean) {
+        for (p in db.playlists().all()) app.tiviate.data.sync.EpgLinker(db, clock, loose, idOnly).relink(p.id)
     }
 
     private suspend fun renameAll(p: PlaylistEntity, plain: Boolean) {
