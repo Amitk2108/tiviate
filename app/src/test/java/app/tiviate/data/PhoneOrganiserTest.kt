@@ -82,4 +82,15 @@ class PhoneOrganiserTest {
         assertEquals("""{"app":"Tiviate","x":1}""", restored)
         assertTrue("anything else is refused", JSONObject(o.answer(mapOf("action" to "dropTables"))).has("error"))
     }
+
+    /** imd-tv idea (0.7.4): a guide link typed on the phone is added; anything but a web link is refused. */
+    @Test
+    fun aGuideLinkFromThePhoneIsAdded() = runBlocking {
+        val pid = db.playlists().insert(PlaylistEntity(name = "P", type = PlaylistType.M3U_URL, url = "u"))
+        val added = ArrayList<String>()
+        val o = PhoneOrganiser(repo, pid, backup = { "{}" }, restore = {}, addGuide = { added += it })
+        assertTrue(JSONObject(o.answer(mapOf("action" to "addGuide", "url" to " https://epg.example/guide.xml.gz "))).getBoolean("ok"))
+        assertTrue(JSONObject(o.answer(mapOf("action" to "addGuide", "url" to "file:///sdcard/x"))).has("error"))
+        assertEquals(listOf("https://epg.example/guide.xml.gz"), added)
+    }
 }

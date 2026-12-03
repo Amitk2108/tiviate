@@ -210,6 +210,8 @@ button.main{background:#3fd0e0;color:#08131f;border:0;font-weight:600;padding:12
 <div id="login"><input id="code" inputmode="numeric" maxlength="4" placeholder="${h(t("Code shown on the TV"))}"> <button class="main" id="open">${h(t("Open"))}</button></div>
 <div id="status" role="status"></div>
 <div id="app" class="hide"><h2>${h(t("Groups"))}</h2><div id="groups"></div>
+<h2>${h(t("TV guide"))}</h2><p>${h(t("Add a guide (XMLTV) link to the TV."))}</p>
+<input id="guide" type="url" placeholder="https://…/guide.xml.gz" style="width:100%"> <button id="addGuide">${h(t("Add"))}</button>
 <h2>${h(t("Backup"))}</h2><p>${h(t("Copy this TV's setup to another TV: download the backup here, then restore it there."))}</p>
 <button id="backup">${h(t("Download backup"))}</button> <label><button id="restorePick">${h(t("Restore a backup"))}</button><input id="restoreFile" type="file" accept=".json,application/json" class="hide"></label></div>
 </main><script>
@@ -258,6 +260,12 @@ $('open').onclick = () => { code = $('code').value.trim(); open(); };
 $('backup').onclick = async () => {
   const text = JSON.stringify(await api('backup'));
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' })); a.download = 'tiviate-backup.json'; a.click();
+};
+$('addGuide').onclick = async () => {
+  const url = $('guide').value.trim(); if (!url) return;
+  const r = await api('addGuide', { url });
+  say(r.ok ? ${js(t("Guide link added. It loads with the next guide update."))} : ${js(t("Only web links (http or https) can be added."))});
+  if (r.ok) $('guide').value = '';
 };
 $('restorePick').onclick = () => $('restoreFile').click();
 $('restoreFile').onchange = async e => {

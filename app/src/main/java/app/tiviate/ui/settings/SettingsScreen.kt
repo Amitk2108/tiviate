@@ -30,6 +30,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.People
+import androidx.compose.material.icons.rounded.Public
 import androidx.compose.material.icons.rounded.FiberManualRecord
 import androidx.compose.material.icons.rounded.MoreHoriz
 import androidx.compose.material.icons.rounded.SettingsRemote
@@ -303,6 +304,28 @@ private fun ProfilesSection() {
         )
     }
     choosing?.let { p -> KidsGroupsDialog(p, onDone = { choosing = null }) }
+}
+
+/** Choose countries: the groups of the countries left out are hidden (and shown again when picked); groups with no country stay. */
+@Composable
+private fun CountriesDialog(playlistId: Long, countries: Map<String, List<String>>, onDone: () -> Unit) {
+    val graph = LocalGraph.current
+    val scope = rememberCoroutineScope()
+    val groups by produceState(emptyList<app.tiviate.data.db.GroupRow>(), playlistId) { value = graph.channels.allGroups(playlistId).first() }
+    var picked by remember(groups) { mutableStateOf(countries.filterValues { names -> groups.any { it.name in names && !it.hidden } }.keys) }
+    app.tiviate.ui.player.ChoiceDialog(
+        t("Choose countries"),
+        listOf(app.tiviate.ui.player.Choice(tf("Done (%d chosen)", picked.size), false) {
+            scope.launch {
+                countries.forEach { (country, names) -> graph.channels.setGroupsHidden(playlistId, names, hidden = country !in picked) }
+                onDone()
+            }
+        }) + countries.keys.sorted().map { c ->
+            app.tiviate.ui.player.Choice(tf("%s · %d groups", c, countries.getValue(c).size), c in picked) { picked = if (c in picked) picked - c else picked + c }
+        },
+        message = t("The groups of the countries you leave out are hidden. Groups without a country stay as they are."),
+        tag = "countries_dialog", onDismiss = onDone,
+    )
 }
 
 /** A kids profile's groups, from every playlist that is on: OK adds or removes one, Done keeps them. */
@@ -773,6 +796,7 @@ private fun PlaylistsSection() {
                                 kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) { activity?.recreate() }
                             }
                         },
+                        addGuide = { url -> graph.playlists.addEpgSource(url) },
                     )
                 }
                 app.tiviate.ui.components.PhonePanel(app.tiviate.data.PhoneLink.Form.ORGANISE, onReceive = {}, Modifier.fillMaxWidth(), onAsk = organiser::answer)
@@ -790,6 +814,13 @@ private fun PlaylistCard(index: Int, p: PlaylistEntity, active: Boolean, movable
     var account by remember(p.id) { mutableStateOf<XtreamAccount?>(null) }
     var syncing by remember(p.id) { mutableStateOf(false) }
     var namesEditor by remember(p.id) { mutableStateOf(false) }
+    // Choose countries (an imd-tv idea, 0.7.4): offered when the groups name two countries or more.
+    var choosingCountries by remember { mutableStateOf(false) }
+    val countries by produceState(emptyMap<String, List<String>>(), p.id, p.lastSyncAt) {
+        value = graph.channels.allGroups(p.id).first().mapNotNull { g -> app.tiviate.core.match.GroupCountry.of(g.name)?.let { it to g.name } }
+            .groupBy({ it.first }, { it.second })
+    }
+    if (choosingCountries) CountriesDialog(p.id, countries) { choosingCountries = false }
     // What to load (an imd-tv idea, 0.7.4): only accounts with films and series offer it.
     var loadChoices by remember { mutableStateOf(false) }
     val hasLibrary = remember(p) { runCatching { app.tiviate.data.LibraryRepository.libraryCreds(p) }.getOrNull() != null }
@@ -880,6 +911,7 @@ private fun PlaylistCard(index: Int, p: PlaylistEntity, active: Boolean, movable
             ActionButton(t("Edit"), { nav.push(Screen.AddPlaylist(p.type, editId = p.id)) }, tag = "playlist_edit_$index", icon = Icons.Rounded.Edit)
             ActionButton(t("Names editor"), { namesEditor = !namesEditor }, tag = "playlist_names_$index", icon = Icons.Rounded.TextFields)
             if (hasLibrary) ActionButton(t("What to load"), { loadChoices = !loadChoices }, tag = "playlist_load_$index", icon = Icons.Rounded.Tune)
+            if (countries.size > 1) ActionButton(t("Choose countries"), { choosingCountries = true }, tag = "playlist_countries_$index", icon = Icons.Rounded.Public)
             if (!active) ActionButton(if (p.enabled) t("Turn off") else t("Turn on"), { scope.launch { graph.playlists.setEnabled(p.id, !p.enabled) } }, tag = "playlist_enabled_$index", icon = Icons.Rounded.PowerSettingsNew)
             if (movable) {
                 // Always shown (a no-op at the ends) so the focused button never vanishes on TV.

@@ -207,6 +207,15 @@ fun MultiViewScreen() {
         ChoiceDialog(
             tf("Tile %d", selected + 1),
             buildList {
+                // One big and three small: a small tile's channel can swap into the big one (an imd-tv idea).
+                if (big && selected != 0 && tiles[selected] != null) add(Choice(t("Make main picture"), false) {
+                    val small = tiles[selected]
+                    tiles[selected] = tiles[0]
+                    tiles[0] = small
+                    selected = 0
+                    picking = false
+                    root.requestFocusSafely()
+                })
                 if (tiles[selected] != null) add(Choice(t("Empty"), false) {
                     picks[selected]?.cancel()
                     tiles[selected] = null; picking = false; root.requestFocusSafely()

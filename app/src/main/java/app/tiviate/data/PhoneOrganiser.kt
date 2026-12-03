@@ -15,6 +15,8 @@ class PhoneOrganiser(
     private val playlistId: Long,
     private val backup: suspend () -> String,
     private val restore: suspend (String) -> Unit,
+    /** A guide (XMLTV) link typed on the phone (an imd-tv idea). */
+    private val addGuide: suspend (String) -> Unit = {},
 ) {
     suspend fun answer(f: Map<String, String>): String = when (f["action"]) {
         "groups" -> JSONObject().put("groups", JSONArray().apply {
@@ -50,6 +52,7 @@ class PhoneOrganiser(
         "favorite" -> JSONObject().put("favorite", channels.toggleFavorite(playlistId, need(f, "key"))).toString()
         "backup" -> backup()
         "restore" -> done { restore(need(f, "json")) }
+        "addGuide" -> need(f, "url").trim().let { url -> if (url.startsWith("http://") || url.startsWith("https://")) done { addGuide(url) } else ERROR }
         else -> ERROR
     }
 
