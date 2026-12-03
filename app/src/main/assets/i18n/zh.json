@@ -193,6 +193,8 @@
 "Refresh-rate matching removes judder on 25/50 fps channels; the screen may blink when it switches.": "刷新率匹配可消除 25/50 fps 频道的画面抖动；切换时屏幕可能会闪烁。",
 "Prefer surround sound (5.1/7.1) when a channel has it": "频道支持时优先使用环绕声（5.1/7.1）",
 "Black screen while switching channels": "切换频道时显示黑屏",
+"Keep the last picture while switching (two surfaces)": "换台时保留上一频道画面（双 surface）",
+"Draws the next channel on a hidden second surface and shows it only after its first frame — the same continuity as TextureView, on the hardware path (fixes the green frame on some TVs).": "把下一个频道画到隐藏的第二块 surface 上，出首帧后才切换显示——在硬件路径上实现 TextureView 的换台连续性（可解决部分电视换台绿屏）。",
 "Use TextureView for the video": "视频使用 TextureView 渲染",
 "Keeps the last picture on screen while switching (some TVs turn green without it); may cost HDR or overlays on others.": "换台时保留上一频道画面（部分电视不用它会绿屏）；在其他电视上可能失去 HDR 或画面叠加。",
 

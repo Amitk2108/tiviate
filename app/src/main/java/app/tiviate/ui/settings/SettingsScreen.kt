@@ -1133,6 +1133,8 @@ private fun PlayerSection() {
         ToggleRow(t("Black screen while switching channels"), settings.blackOnSwitch, { update { it.copy(blackOnSwitch = !it.blackOnSwitch) } }, tag = "setting_black")
         ToggleRow(t("Use TextureView for the video"), settings.videoTextureView, { update { it.copy(videoTextureView = !it.videoTextureView) } }, tag = "setting_texture_view")
         Caption(t("Keeps the last picture on screen while switching (some TVs turn green without it); may cost HDR or overlays on others."))
+        ToggleRow(t("Keep the last picture while switching (two surfaces)"), settings.twoSurfaceSwitch, { update { it.copy(twoSurfaceSwitch = !it.twoSurfaceSwitch) } }, tag = "setting_two_surface")
+        Caption(t("Draws the next channel on a hidden second surface and shows it only after its first frame — the same continuity as TextureView, on the hardware path (fixes the green frame on some TVs)."))
         ToggleRow(t("Rewind live TV"), settings.liveRewind, { update { it.copy(liveRewind = !it.liveRewind) } }, tag = "setting_live_rewind")
         if (settings.liveRewind) {
             ValueRow(t("Keep the last"), tf("%d min", settings.liveRewindMinutes), "setting_live_rewind_minutes") {
