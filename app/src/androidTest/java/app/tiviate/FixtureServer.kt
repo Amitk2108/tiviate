@@ -63,6 +63,8 @@ class FixtureServer {
                     }
                     path == "/list.m3u" -> MockResponse().setBody(playlist())
                     // PR #27: one channel listed twice (two links, a multi-source list), then another channel.
+                    // Reddit (Mi Box S): a plain MPEG-TS stream that doesn't state its frame rate (no master playlist).
+                    path == "/ts.m3u" -> MockResponse().setBody("#EXTM3U\n#EXTINF:-1 group-title=\"News\",TS Channel\n${url("/hls/video/index.m3u8")}\n")
                     path == "/repeats.m3u" -> MockResponse().setBody(
                         "#EXTM3U\n" +
                             "#EXTINF:-1 tvg-id=\"news.one\" group-title=\"News\",News One\n${url("/hls/master.m3u8")}?src=1\n" +

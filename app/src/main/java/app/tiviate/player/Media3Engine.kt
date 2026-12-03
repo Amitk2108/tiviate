@@ -87,6 +87,8 @@ class Media3Engine(
     @Volatile private var audioOffsetUs: Long = settings.audioOffsetMs * 1_000L
     private var surroundChecked = false
     private var subtitlesChecked = false
+    /** Reddit (Mi Box S): MPEG-TS streams don't state their frame rate, so "Match refresh rate" measures it. */
+    private val frameRateMeter = FrameRateMeter()
 
     /** "Select surround audio track by default": once per channel, switch to a 5.1/7.1 track if there is one. */
     private fun preferSurround(tracks: Tracks) {
@@ -218,7 +220,7 @@ class Media3Engine(
             val video = tracks.selectedFormat(C.TRACK_TYPE_VIDEO)
             val audio = tracks.selectedFormat(C.TRACK_TYPE_AUDIO)
             _state.update {
-                it.copy(frameRate = video?.frameRate?.takeIf { f -> f > 0 }, audioLabel = audio?.let(::audioBadge))
+                it.copy(frameRate = video?.frameRate?.takeIf { f -> f > 0 } ?: it.frameRate, audioLabel = audio?.let(::audioBadge))
             }
         }
 
@@ -296,6 +298,12 @@ class Media3Engine(
             .build()
             .apply {
                 videoChangeFrameRateStrategy = C.VIDEO_CHANGE_FRAME_RATE_STRATEGY_ONLY_IF_SEAMLESS
+                // shortcut: tunnelled playback reports no frames here, so a TS stream's rate stays unknown with tunnelling on.
+                setVideoFrameMetadataListener { presentationTimeUs, _, format, _ ->
+                    if (format.frameRate <= 0) frameRateMeter.onFrame(presentationTimeUs)?.let { fps ->
+                        if (_state.value.frameRate != fps) _state.update { s -> s.copy(frameRate = fps) }
+                    }
+                }
                 playWhenReady = true
                 addListener(listener)
             }
@@ -342,6 +350,7 @@ class Media3Engine(
         applyPreferences(settings) // a new channel starts from the "for all channels" choices
         surroundChecked = false
         subtitlesChecked = false
+        frameRateMeter.reset()
         _state.value = PlaybackState(channelKey = channelKey, isBuffering = true)
         startCurrent()
     }
@@ -560,7 +569,7 @@ class Media3Engine(
             videoCodec = v?.let { codecName(it) },
             width = v?.width?.takeIf { it > 0 } ?: 0,
             height = v?.height?.takeIf { it > 0 } ?: 0,
-            frameRate = v?.frameRate?.takeIf { it > 0 },
+            frameRate = v?.frameRate?.takeIf { it > 0 } ?: _state.value.frameRate,
             videoBitrate = v?.bitrate?.takeIf { it > 0 },
             audioCodec = a?.let { codecName(it) },
             audioChannels = a?.channelCount?.takeIf { it > 0 } ?: 0,
