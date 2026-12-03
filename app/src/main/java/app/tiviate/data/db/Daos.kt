@@ -258,6 +258,17 @@ interface ChannelDao {
            LIMIT 200""",
     )
     suspend fun sameChannelCandidates(playlistIds: List<Long>, ids: List<String>, namePattern: String?): List<ChannelEntity>
+
+    /** The same channel's other rows inside its own playlist (multi-source lists): visible ones only, list order. */
+    @Query(
+        """SELECT c.* FROM channel c LEFT JOIN group_pref gp ON gp.playlistId = c.playlistId AND gp.name = c.groupName
+           WHERE c.playlistId = :playlistId AND c.id != :excludeId AND c.hidden = 0 AND COALESCE(gp.hidden, 0) = 0
+             AND (lower(trim(c.tvgId)) IN (:ids) OR lower(substr(c.epgRef, instr(c.epgRef, ':') + 1)) IN (:ids)
+                  OR COALESCE(c.originalName, c.name) LIKE :namePattern)
+           ORDER BY c.sortIndex
+           LIMIT 50""",
+    )
+    suspend fun siblingCandidates(playlistId: Long, excludeId: Long, ids: List<String>, namePattern: String?): List<ChannelEntity>
 }
 
 @Dao

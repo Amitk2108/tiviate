@@ -3,6 +3,7 @@ package app.tiviate.data
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.PagingData
+import androidx.paging.filter
 import androidx.room.withTransaction
 import app.tiviate.core.match.ChannelMatch
 import app.tiviate.core.match.NameEditor
@@ -21,6 +22,7 @@ import app.tiviate.data.db.accountKey
 import app.tiviate.data.db.chunkedIn
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -88,6 +90,8 @@ class ChannelRepository(
     private val clock: () -> Long = System::currentTimeMillis,
     /** The viewer's sort order for channels in a group (Settings → Playlists → Sort channels). */
     private val sortSetting: Flow<ChannelSort> = flowOf(ChannelSort.PLAYLIST),
+    /** "Play a channel's repeats as its sources" (Settings): off by default, so every list keeps its rows. */
+    private val repeatsAsSources: Flow<Boolean> = flowOf(false),
 ) {
 
     private suspend fun sort() = sortSetting.first()
@@ -101,18 +105,33 @@ class ChannelRepository(
 
     @OptIn(ExperimentalCoroutinesApi::class)
     fun page(playlistId: Long, category: Category, includeHidden: Boolean = false): Flow<PagingData<ChannelEntity>> =
-        sortSetting.distinctUntilChanged().flatMapLatest { sort ->
+        combine(sortSetting.distinctUntilChanged(), repeatsAsSources.distinctUntilChanged()) { sort, fold -> sort to fold }
+            .distinctUntilChanged().flatMapLatest { (sort, fold) ->
             val query = ChannelQuery.select(playlistId, category, sort, includeHidden = includeHidden)
             val channelsOnly = (category == Category.All || category is Category.Group) && sort != ChannelSort.MOST_WATCHED
-            Pager(PagingConfig(pageSize = 60, prefetchDistance = 40, enablePlaceholders = true, maxSize = 600, jumpThreshold = 180)) {
+            val flow = Pager(PagingConfig(pageSize = 60, prefetchDistance = 40, enablePlaceholders = true, maxSize = 600, jumpThreshold = 180)) {
                 // A history write every minute used to reload every open list (a stutter 5 s after each tune).
                 if (channelsOnly) db.channels().pageChannelsRaw(query) else db.channels().pageRaw(query)
             }.flow
+            // With the setting on the viewer browses one row per channel: repeats of the same channel (multi-source
+            // lists) stay out of the list and play as its extra sources. Favorites, recents and managers keep their rows.
+            if (fold && !includeHidden && (category == Category.All || category is Category.Group)) flow.map { data ->
+                val seen = HashSet<String>()
+                data.filter { seen.add(repeatKey(it)) }
+            } else flow
         }
 
     /** Channels of [category] in list order (ids only), for zapping and positions. */
-    private suspend fun orderedIds(playlistId: Long, category: Category): List<Long> =
-        db.channels().idsRaw(ChannelQuery.select(playlistId, category, sort(), columns = "c.id"))
+    private suspend fun orderedIds(playlistId: Long, category: Category): List<Long> {
+        // With the setting on, the viewer's browsing lists show one row per channel (repeats play as extra
+        // sources): zapping skips the repeats. Off by default: every row is a channel, as before.
+        if (!repeatsAsSources.first() || (category != Category.All && category !is Category.Group))
+            return db.channels().idsRaw(ChannelQuery.select(playlistId, category, sort(), columns = "c.id"))
+        val seen = HashSet<String>()
+        return db.channels().listRaw(ChannelQuery.select(playlistId, category, sort()))
+            .filter { seen.add(repeatKey(it)) }
+            .map { it.id }
+    }
 
     /** All channels of [category] in list order (managers and pickers). */
     suspend fun list(playlistId: Long, category: Category, includeHidden: Boolean = false): List<ChannelEntity> =
@@ -260,6 +279,10 @@ class ChannelRepository(
             text.lowercase().split(NON_WORD).filter { it.isNotEmpty() }.takeIf { it.isNotEmpty() }?.joinToString(" ") { "$it*" }
 
         private val NON_WORD = Regex("""[^\p{L}\p{N}]+""")
+
+        /** Strips the "#k" repeat suffix [StableKeyAssigner] gives the k-th row of the same channel. */
+        private val REPEAT = Regex("""#\d+$""")
+        private fun repeatKey(c: ChannelEntity) = REPEAT.replace(c.stableKey, "")
     }
 
     /** The same channel in the viewer's other playlists: the best copy per provider account, best first; never the channel's own account. */
@@ -281,6 +304,19 @@ class ChannelRepository(
             )
             .map { it.second }
             .distinctBy { it.playlist.accountKey }
+    }
+
+    /** The same channel's other streams inside its own playlist (multi-source lists): list order, only rows that really match. */
+    suspend fun siblingSources(channel: ChannelEntity): List<PlaylistChannel> {
+        val own = matchIds(channel)
+        val ids = listOfNotNull(ChannelMatch.usable(own.tvgId), ChannelMatch.usable(own.guideId)).distinct()
+        val pattern = NameNormalizer.words(own.name).takeIf { it.isNotEmpty() }?.joinToString("%", prefix = "%", postfix = "%")
+        if (ids.isEmpty() && pattern == null) return emptyList()
+        val playlist = db.playlists().get(channel.playlistId) ?: return emptyList()
+        return db.channels().siblingCandidates(channel.playlistId, channel.id, ids, pattern)
+            .filter { ChannelMatch.rank(own, matchIds(it)) != null }
+            .distinctBy { it.streamUrl }
+            .map { PlaylistChannel(it, playlist) }
     }
 
     /** The provider's own ids and name ([ChannelEntity.name] may be the viewer's). */
