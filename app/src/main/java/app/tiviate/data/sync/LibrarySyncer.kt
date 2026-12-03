@@ -48,8 +48,9 @@ class LibrarySyncer(
             return@withContext 0
         }
         val stamp = clock()
-        val movies = runCatching { syncMovies(p, creds, stamp) }
-        val series = runCatching { syncSeries(p, creds, stamp) }
+        // What to load (Settings → Playlists): a list turned off is emptied, not asked for.
+        val movies = if (p.loadMovies) runCatching { syncMovies(p, creds, stamp) } else runCatching { db.vod().deleteMovies(p.id); 0 }
+        val series = if (p.loadSeries) runCatching { syncSeries(p, creds, stamp) } else runCatching { db.vod().deleteSeries(p.id); 0 }
         val failure = movies.exceptionOrNull() ?: series.exceptionOrNull()
         _problems.update { if (failure == null) it - p.id else it + (p.id to (failure.message ?: failure.javaClass.simpleName)) }
         if (failure is CancellationException) throw failure

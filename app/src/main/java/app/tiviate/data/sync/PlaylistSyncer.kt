@@ -44,6 +44,12 @@ class PlaylistSyncer(
     suspend fun sync(playlistId: Long, onProgress: (Int) -> Unit = {}): PlaylistSyncResult = withContext(Dispatchers.IO) {
         val playlist = db.playlists().get(playlistId) ?: throw SyncException("Playlist not found")
         val stamp = clock()
+        // What to load: Live TV off (a films-only account) keeps no channels and asks for none.
+        if (!playlist.loadLive) {
+            db.channels().deleteAll(playlist.id)
+            db.playlists().markSynced(playlist.id, stamp, null)
+            return@withContext PlaylistSyncResult(0, 0, null)
+        }
         try {
             val writer = ChannelWriter(playlist.id, stamp, onProgress)
             val keepOneNumber = oneNumberForRepeats()

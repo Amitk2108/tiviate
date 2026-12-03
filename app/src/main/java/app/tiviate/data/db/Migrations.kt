@@ -118,6 +118,7 @@ object Migrations {
     val MIGRATION_7_8 = object : Migration(7, 8) {
         override fun migrate(db: SupportSQLiteDatabase) {
             db.execSQL("ALTER TABLE `channel` ADD COLUMN `ownNumber` INTEGER")
+            for (c in listOf("loadLive", "loadMovies", "loadSeries")) db.execSQL("ALTER TABLE `playlist` ADD COLUMN `$c` INTEGER NOT NULL DEFAULT 1")
             db.execSQL("CREATE TABLE IF NOT EXISTS `profile` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `name` TEXT NOT NULL, `kids` INTEGER NOT NULL, `allowed` TEXT NOT NULL, `data` TEXT, `teams` TEXT NOT NULL, `position` INTEGER NOT NULL)")
             db.execSQL("CREATE TABLE IF NOT EXISTS `kids_group` (`playlistId` INTEGER NOT NULL, `name` TEXT NOT NULL, PRIMARY KEY(`playlistId`, `name`))")
         }

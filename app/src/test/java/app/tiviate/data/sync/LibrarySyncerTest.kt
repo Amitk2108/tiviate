@@ -118,4 +118,17 @@ class LibrarySyncerTest {
         assertEquals("Dark", h.db.vod().seriesItem(id, 9)?.name)
         assertTrue("the reason is kept", again.problems.value[id].orEmpty().contains("subscription"))
     }
+
+    /** imd-tv idea (0.7.4): What to load. Movies off: the films go, and are not asked for; series still load. */
+    @Test
+    fun moviesTurnedOffAreNotLoaded() = runBlocking {
+        val id = account()
+        serve("""[{"stream_id":1,"name":"Fast","category_id":"1"}]""")
+        LibrarySyncer(h.db, h.http, clock = { 100 }).sync(id)
+        h.db.playlists().update(h.db.playlists().get(id)!!.copy(loadMovies = false))
+        h.routes.remove(api + "get_vod_streams") // asking for films would now fail
+        assertEquals(1, LibrarySyncer(h.db, h.http, clock = { 200 }).sync(id))
+        assertEquals(emptyList<String>(), h.db.vod().movieCategories(id).first().map { it.name })
+        assertEquals("Dark", h.db.vod().seriesItem(id, 9)?.name)
+    }
 }

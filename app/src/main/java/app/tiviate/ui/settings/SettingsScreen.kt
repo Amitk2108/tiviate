@@ -779,6 +779,13 @@ private fun PlaylistCard(index: Int, p: PlaylistEntity, active: Boolean, movable
     var account by remember(p.id) { mutableStateOf<XtreamAccount?>(null) }
     var syncing by remember(p.id) { mutableStateOf(false) }
     var namesEditor by remember(p.id) { mutableStateOf(false) }
+    // What to load (an imd-tv idea, 0.7.4): only accounts with films and series offer it.
+    var loadChoices by remember { mutableStateOf(false) }
+    val hasLibrary = remember(p) { runCatching { app.tiviate.data.LibraryRepository.libraryCreds(p) }.getOrNull() != null }
+    fun setLoad(live: Boolean = p.loadLive, movies: Boolean = p.loadMovies, series: Boolean = p.loadSeries) = graph.appScope.launch {
+        graph.playlists.setLoad(p.id, live, movies, series)
+        graph.playlists.sync(p.id).collect { }
+    }
     var prefixes by remember(p.id, p.namePrefixes) { mutableStateOf(p.namePrefixes.orEmpty()) }
     var suffixes by remember(p.id, p.nameSuffixes) { mutableStateOf(p.nameSuffixes.orEmpty()) }
     LaunchedEffect(p.id, p.lastSyncAt) {
@@ -841,6 +848,12 @@ private fun PlaylistCard(index: Int, p: PlaylistEntity, active: Boolean, movable
                 scope.launch { graph.playlists.setNameEditor(p.id, prefixes, suffixes) }
             }, primary = true, tag = "names_apply_$index")
         }
+        if (loadChoices && hasLibrary) {
+            Caption(t("Turn off what you don't watch from this account: it loads faster and uses less storage. The playlist updates now."))
+            ToggleRow(t("Live TV"), p.loadLive, { setLoad(live = !p.loadLive) }, tag = "playlist_load_live_$index")
+            ToggleRow(t("Movies"), p.loadMovies, { setLoad(movies = !p.loadMovies) }, tag = "playlist_load_movies_$index")
+            ToggleRow(t("Series"), p.loadSeries, { setLoad(series = !p.loadSeries) }, tag = "playlist_load_series_$index")
+        }
         // Wraps onto a second line when the buttons do not fit (long translations, narrow screens).
         FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             if (!active && p.enabled) ActionButton(t("Use this playlist"), onUse, primary = true, tag = "playlist_use_$index", icon = Icons.Rounded.PlayArrow)
@@ -855,6 +868,7 @@ private fun PlaylistCard(index: Int, p: PlaylistEntity, active: Boolean, movable
             }, tag = "playlist_refresh_$index")
             ActionButton(t("Edit"), { nav.push(Screen.AddPlaylist(p.type, editId = p.id)) }, tag = "playlist_edit_$index", icon = Icons.Rounded.Edit)
             ActionButton(t("Names editor"), { namesEditor = !namesEditor }, tag = "playlist_names_$index", icon = Icons.Rounded.TextFields)
+            if (hasLibrary) ActionButton(t("What to load"), { loadChoices = !loadChoices }, tag = "playlist_load_$index", icon = Icons.Rounded.Tune)
             if (!active) ActionButton(if (p.enabled) t("Turn off") else t("Turn on"), { scope.launch { graph.playlists.setEnabled(p.id, !p.enabled) } }, tag = "playlist_enabled_$index", icon = Icons.Rounded.PowerSettingsNew)
             if (movable) {
                 // Always shown (a no-op at the ends) so the focused button never vanishes on TV.

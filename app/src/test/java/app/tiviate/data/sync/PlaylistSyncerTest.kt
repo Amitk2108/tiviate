@@ -302,4 +302,15 @@ class PlaylistSyncerTest {
         assertEquals(listOf(true, false), channels.map { it.hidden })
         assertEquals("the playlist's own name is kept", "ⓋⒾⓅ Sky Sports ᴿᴬᵂ", channels[1].originalName)
     }
+
+    /** imd-tv idea (0.7.4): What to load. Live TV off (a films-only account): no channels, and no error. */
+    @Test
+    fun liveTvTurnedOffKeepsNoChannels() = runBlocking {
+        h.routes["/list.m3u"] = { text(repeatedM3u("a")) }
+        val id = addM3u()
+        h.playlistSyncer().sync(id)
+        h.db.playlists().update(h.db.playlists().get(id)!!.copy(loadLive = false))
+        assertEquals(0, h.playlistSyncer().sync(id).channels)
+        assertEquals(emptyList<String>(), h.db.channels().allInPlaylist(id).map { it.name })
+    }
 }

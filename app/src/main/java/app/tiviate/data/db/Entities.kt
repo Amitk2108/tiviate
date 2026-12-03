@@ -32,6 +32,10 @@ data class PlaylistEntity(
     val lastSyncAt: Long? = null,
     val lastError: String? = null,
     val enabled: Boolean = true,
+    /** What to load (an imd-tv idea, 0.7.4): a live-only account skips its films and series, a films-only one its channels. */
+    @ColumnInfo(defaultValue = "1") val loadLive: Boolean = true,
+    @ColumnInfo(defaultValue = "1") val loadMovies: Boolean = true,
+    @ColumnInfo(defaultValue = "1") val loadSeries: Boolean = true,
     val sortIndex: Int = 0,
     /** Names editor: comma-separated prefixes / suffixes removed from channel names (e.g. "UK:", "| FHD"). */
     val namePrefixes: String? = null,

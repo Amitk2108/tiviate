@@ -115,6 +115,9 @@ class PlaylistRepository(
         }
     }
 
+    /** What to load from a playlist (Live TV, Movies, Series); the next update follows it. */
+    suspend fun setLoad(id: Long, live: Boolean, movies: Boolean, series: Boolean) = edit(id) { it.copy(loadLive = live, loadMovies = movies, loadSeries = series) }
+
     /** "Match guides more loosely" turned on or off: every playlist's channels matched to their guides again. */
     suspend fun relinkGuides(loose: Boolean) {
         for (p in db.playlists().all()) app.tiviate.data.sync.EpgLinker(db, clock, loose).relink(p.id)
