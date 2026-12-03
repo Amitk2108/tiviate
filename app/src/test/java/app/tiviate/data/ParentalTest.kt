@@ -54,4 +54,13 @@ class ParentalTest {
         now += 15_000
         assertEquals(0L, guard.waitMs())
     }
+
+    /** imd-tv idea (0.7.4): the recovery word opens a forgotten PIN; its case and spaces don't matter. */
+    @Test
+    fun theRecoveryWordOpensAForgottenPin() {
+        val s = AppSettings(pinHash = Parental.hash("2468"), pinRecoveryHash = Parental.recoveryHash("Sunflower"))
+        org.junit.Assert.assertTrue(Parental.recovers(s, "  sunflower "))
+        org.junit.Assert.assertFalse(Parental.recovers(s, "sunflowers"))
+        org.junit.Assert.assertFalse("none set, none works", Parental.recovers(AppSettings(pinHash = Parental.hash("2468")), "sunflower"))
+    }
 }

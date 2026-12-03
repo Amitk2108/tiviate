@@ -40,6 +40,8 @@ class EpgSyncer(
     private val descriptions: suspend () -> Boolean = { true },
     /** "Match guides more loosely" (Settings, off by default). */
     private val looseMatch: suspend () -> Boolean = { false },
+    /** Hold OK on a channel → Guide time (an imd-tv idea, 0.7.4): minutes by guide channel ("sourceId:xmltvId"). */
+    private val channelOffsets: suspend () -> Map<String, Int> = { emptyMap() },
 ) {
 
     suspend fun syncForPlaylist(playlistId: Long, onProgress: (Int) -> Unit = {}): EpgSyncResult =
@@ -111,7 +113,7 @@ class EpgSyncer(
         val now = clock()
         // Channels assigned to this guide by hand are always wanted, even when no name or tvg-id matches.
         val assigned = db.channels().overridesForSource(source.id).map { it.substringAfter(':') }.toSet()
-        val handler = Writer(source, generation, wanted, onProgress, assigned, descriptions())
+        val handler = Writer(source, generation, wanted, onProgress, assigned, descriptions(), channelOffsets())
         // A playlist may list several guide links (comma-separated): each is read, one that fails doesn't stop the rest.
         val links = source.url.split(',').map { it.trim() }.filter { it.isNotEmpty() }
         var failure: Exception? = null
@@ -146,6 +148,7 @@ class EpgSyncer(
         private val onProgress: (Int) -> Unit,
         assigned: Set<String> = emptySet(),
         private val keepDescriptions: Boolean = true,
+        private val channelOffsets: Map<String, Int> = emptyMap(),
     ) : XmltvHandler {
         val channels = ArrayList<EpgChannelEntity>()
         private val channelIds = HashSet<String>()
@@ -168,11 +171,13 @@ class EpgSyncer(
 
         override fun onProgramme(p: XmltvProgramme) {
             filling += p.channelId
+            val ref = "${source.id}:${p.channelId}"
+            val shift = offsetMs + (channelOffsets[ref] ?: 0) * 60_000L
             buffer += ProgrammeEntity(
                 sourceId = source.id,
-                epgRef = "${source.id}:${p.channelId}",
-                startMs = p.startMs + offsetMs,
-                stopMs = p.stopMs + offsetMs,
+                epgRef = ref,
+                startMs = p.startMs + shift,
+                stopMs = p.stopMs + shift,
                 title = p.title,
                 subtitle = p.subtitle,
                 description = p.description.takeIf { keepDescriptions },

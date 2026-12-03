@@ -455,6 +455,9 @@ interface EpgDao {
 
     @Query("SELECT COUNT(*) FROM programme WHERE sourceId = :sourceId") suspend fun countProgrammes(sourceId: Long): Int
 
+    @Query("UPDATE programme SET startMs = startMs + :deltaMs, stopMs = stopMs + :deltaMs WHERE epgRef = :epgRef")
+    suspend fun shiftProgrammesOf(epgRef: String, deltaMs: Long)
+
     @Query("UPDATE programme SET startMs = startMs + :deltaMs, stopMs = stopMs + :deltaMs WHERE sourceId = :sourceId")
     suspend fun shiftProgrammes(sourceId: Long, deltaMs: Long)
 

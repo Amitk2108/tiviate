@@ -59,6 +59,7 @@ data class SheetTarget(
 private sealed interface SheetDialog {
     data object RenameChannel : SheetDialog
     data object ChannelNumber : SheetDialog
+    data object GuideTime : SheetDialog
     data object AssignGuide : SheetDialog
     data object AddToGroup : SheetDialog
     data object RenameGroup : SheetDialog
@@ -129,6 +130,25 @@ fun ChannelSheet(
                     onClose()
                 }
             }, onCancel = { dialog = null }, tag = "channel_number_dialog")
+            return
+        }
+        SheetDialog.GuideTime -> if (ch?.epgRef != null) {
+            val ref = ch.epgRef!!
+            val now = app.tiviate.data.GuideOffsets.decode(settings.guideOffsets)[ref] ?: 0
+            app.tiviate.ui.player.ChoiceDialog(
+                tf("Guide time for %s", ch.name),
+                app.tiviate.data.GuideOffsets.STEPS.map { m ->
+                    app.tiviate.ui.player.Choice(if (m == 0) t("As the guide says") else (if (m > 0) "+" else "−") + tf("%d min", kotlin.math.abs(m)), m == now) {
+                        scope.launch {
+                            graph.channels.shiftGuide(ref, now, m)
+                            graph.settings.update { it.copy(guideOffsets = app.tiviate.data.GuideOffsets.with(it.guideOffsets, ref, m)) }
+                            onMessage(t("Guide time changed"))
+                            onClose()
+                        }
+                    }
+                },
+                tag = "guide_time_dialog", onDismiss = { dialog = null },
+            )
             return
         }
         SheetDialog.AssignGuide -> if (ch != null) {
@@ -228,6 +248,7 @@ fun ChannelSheet(
             add(SheetItem.Row("sheet_number", tf("Change number (%d)", ch.number)) { dialog = SheetDialog.ChannelNumber })
             if (ch.renamed) add(SheetItem.Row("sheet_restore_name", t("Restore channel name")) { scope.launch { graph.channels.restoreChannelName(ch); onClose() } })
             add(SheetItem.Row("sheet_assign_guide", t("Assign guide")) { dialog = SheetDialog.AssignGuide })
+            if (ch.epgRef != null) add(SheetItem.Row("sheet_guide_time", t("Guide time")) { dialog = SheetDialog.GuideTime })
             add(SheetItem.Row("sheet_add_to_group", t("Add to group")) { dialog = SheetDialog.AddToGroup })
             if (cat is Category.Custom) {
                 add(SheetItem.Row("sheet_remove_from_group", tf("Remove from %s", cat.name)) {

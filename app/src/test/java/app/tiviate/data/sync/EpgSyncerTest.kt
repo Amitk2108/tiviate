@@ -376,4 +376,18 @@ class EpgSyncerTest {
         assertEquals("Headlines", programme().title)
         assertNull(programme().description)
     }
+
+    /** imd-tv idea (0.7.4): Guide time for one channel moves its programmes, at every update; the others stay. */
+    @Test
+    fun aChannelsGuideTimeMovesOnlyItsProgrammes() = runBlocking {
+        val hour = 3_600_000L
+        val id = setUpPlaylist()
+        h.routes["/epg.xml.gz"] = { gzipOctet(guideOf(Triple(h.now, h.now + hour, "Show"))) }
+        h.epgSyncer().syncForPlaylist(id)
+        val news = h.db.channels().allInPlaylist(id).first { it.name == "News One HD" }.epgRef!!
+        val sport = h.db.channels().allInPlaylist(id).first { it.name == "UK: Sport Two FHD" }.epgRef!!
+        h.epgSyncer(channelOffsets = mapOf(news to 60)).syncForPlaylist(id)
+        assertEquals(h.now + hour, h.db.epg().programmesFor(listOf(news), 0, Long.MAX_VALUE).single().startMs)
+        assertEquals(h.now, h.db.epg().programmesFor(listOf(sport), 0, Long.MAX_VALUE).single().startMs)
+    }
 }

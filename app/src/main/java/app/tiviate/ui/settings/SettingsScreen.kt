@@ -580,6 +580,15 @@ private fun ParentalSection() {
     var step by remember { mutableStateOf<PinStep?>(null) }
     var firstPin by remember { mutableStateOf("") }
     var note by remember { mutableStateOf<String?>(null) }
+    var settingWord by remember { mutableStateOf(false) }
+    if (settingWord) {
+        app.tiviate.ui.organise.TextInputDialog(t("Recovery word"), t("A word only grown-ups know (empty: none)"), "", onSave = { word ->
+            settingWord = false
+            scope.launch { graph.settings.update { it.copy(pinRecoveryHash = word.takeIf(String::isNotBlank)?.let(Parental::recoveryHash)) } }
+            note = if (word.isBlank()) t("Recovery word removed") else t("Recovery word saved")
+        }, onCancel = { settingWord = false }, tag = "pin_recovery_dialog")
+        return
+    }
     SectionColumn {
         Heading(t("Parental control"))
         Caption(t("A 4-digit PIN locks the channels and groups you choose. Long-press OK on a channel (or in a group) and pick Lock. Locked channels ask for the PIN before they play."))
@@ -611,6 +620,8 @@ private fun ParentalSection() {
             }
             ToggleRow(t("Pause the PIN after 5 wrong tries"), settings.pinLockout, { scope.launch { graph.settings.update { it.copy(pinLockout = !it.pinLockout) } } }, tag = "setting_pin_lockout")
             ActionButton(t("Change PIN"), { note = null; step = PinStep.CHECK_THEN_NEW }, tag = "setting_pin_change")
+            ValueRow(t("Recovery word"), if (settings.pinRecoveryHash != null) t("Set") else t("None"), "setting_pin_recovery") { settingWord = true }
+            Caption(t("If the PIN is forgotten, the PIN pad's Forgot PIN? takes this word instead: it opens the lock and removes the PIN, to choose a new one."))
             ActionButton(t("Turn off parental control"), { note = null; step = PinStep.CHECK_THEN_OFF }, tag = "setting_pin_off", danger = true)
         }
         note?.let { Caption(it) }
@@ -634,7 +645,7 @@ private fun ParentalSection() {
                 if (step == PinStep.CHECK_THEN_NEW) {
                     step = PinStep.NEW
                 } else {
-                    scope.launch { graph.settings.update { it.copy(pinHash = null, lockedChannels = emptySet(), lockedGroups = emptySet(), lockSettings = false) } }
+                    scope.launch { graph.settings.update { it.copy(pinHash = null, pinRecoveryHash = null, lockedChannels = emptySet(), lockedGroups = emptySet(), lockSettings = false) } }
                     note = t("Parental control is off")
                     step = null
                 }

@@ -174,7 +174,8 @@ fun AppRoot() {
             }
             // A kids profile (Settings → Profiles): only live TV, the guide, Search and Sports without the PIN.
             val kids by graph.profiles.kidsOn.collectAsState(initial = false)
-            val grownUpsOnly = kids && !unlocked && nav.current !in KIDS_SCREENS
+            // With no PIN (forgotten and recovered) nothing could open it: the kids profile then asks nothing.
+            val grownUpsOnly = kids && !unlocked && appSettings.pinHash != null && nav.current !in KIDS_SCREENS
             val settingsLocked = grownUpsOnly || (nav.current == Screen.Settings && appSettings.lockSettings && appSettings.pinHash != null && !unlocked)
             val reminderDue by graph.reminderDue.collectAsState()
             val restoreUri by graph.restoreRequest.collectAsState()

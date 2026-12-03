@@ -38,6 +38,7 @@ import androidx.tv.material3.Text
 import app.tiviate.data.Parental
 import app.tiviate.ui.player.focusSoon
 import app.tiviate.ui.t
+import kotlinx.coroutines.launch
 import app.tiviate.ui.tf
 import app.tiviate.ui.theme.Tokens
 
@@ -78,8 +79,30 @@ fun PinDialog(title: String, onPin: (String) -> Boolean, onCancel: () -> Unit) {
         else -> " "
     }
 
+    // Forgot PIN? (an imd-tv idea): the recovery word set in Settings → Parental control opens the lock and removes the PIN.
+    var recovering by remember { mutableStateOf(false) }
+    val graph = app.tiviate.ui.LocalGraph.current
+    val context = androidx.compose.ui.platform.LocalContext.current
+    if (recovering) {
+        app.tiviate.ui.organise.TextInputDialog(t("Forgot PIN?"), t("Recovery word"), "", onSave = { word ->
+            recovering = false
+            if (Parental.recovers(prefs, word)) {
+                graph.appScope.launch { graph.settings.update { it.copy(pinHash = null, pinRecoveryHash = null) } }
+                graph.player.unlock()
+                android.widget.Toast.makeText(context, t("PIN removed. Choose a new one in Settings → Parental control."), android.widget.Toast.LENGTH_LONG).show()
+                cancel()
+            } else {
+                android.widget.Toast.makeText(context, t("That's not the recovery word"), android.widget.Toast.LENGTH_LONG).show()
+            }
+        }, onCancel = { recovering = false }, tag = "pin_recovery_check")
+        return
+    }
     val sheet = usesBottomSheets()
-    val pad = @Composable { PinPad(title, digits.length, message, first, onCancel, onDelete = { digits = digits.dropLast(1) }, onDigit = ::add) }
+    val forgot = prefs.pinRecoveryHash != null
+    val pad = @Composable {
+        PinPad(title, digits.length, message, first, onCancel, onDelete = { digits = digits.dropLast(1) }, onDigit = ::add)
+        if (forgot) ActionButton(t("Forgot PIN?"), { recovering = true }, tag = "pin_forgot")
+    }
     if (sheet) {
         BottomSheet(onCancel, "pin_dialog") { Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) { pad() } }
         return

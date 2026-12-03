@@ -13,6 +13,13 @@ object Parental {
 
     fun matches(settings: AppSettings, pin: String): Boolean = settings.pinHash != null && settings.pinHash == hash(pin)
 
+    /** The recovery word as stored; case and spaces around it don't matter. */
+    fun recoveryHash(word: String): String =
+        MessageDigest.getInstance("SHA-256").digest("tiviate-recovery:${word.trim().lowercase()}".toByteArray()).joinToString("") { String.format(java.util.Locale.ROOT, "%02x", it) }
+
+    /** "Forgot PIN?": the word set in Settings → Parental control. */
+    fun recovers(settings: AppSettings, word: String): Boolean = settings.pinRecoveryHash != null && word.isNotBlank() && settings.pinRecoveryHash == recoveryHash(word)
+
     /** Wrong PINs in a row are counted for every PIN pad in the app. */
     val guard = PinGuard()
 

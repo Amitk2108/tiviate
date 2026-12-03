@@ -197,6 +197,8 @@ data class AppSettings(
     // --- Parental control
     /** Hash of the parental PIN (see [Parental]); null = no PIN. */
     val pinHash: String? = null,
+    /** A word that opens the parental lock when the PIN is forgotten (an imd-tv idea, 0.7.4); stored hashed, like the PIN. */
+    val pinRecoveryHash: String? = null,
     /** Locked channels as "playlistId:stableKey" and groups as "playlistId|group": they need the PIN to play. */
     val lockedChannels: Set<String> = emptySet(),
     val lockedGroups: Set<String> = emptySet(),
@@ -328,6 +330,8 @@ data class AppSettings(
     val looseGuideMatch: Boolean = false,
     /** Films and episodes not finished in the Android TV home screen's Watch Next row (an imd-tv idea, off by default). */
     val homeWatchNext: Boolean = false,
+    /** Guide time per guide channel (an imd-tv idea): "sourceId:xmltvId␟minutes" (␟ = ). */
+    val guideOffsets: Set<String> = emptySet(),
     val animations: Boolean = true,
     /** UI language tag, null = the TV's language. */
     val language: String? = null,
@@ -428,6 +432,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
             p[ENGLISH_SUBTITLES] = next.englishSubtitles
             p[CHECK_UPDATES] = next.checkUpdates
             p.setOrRemove(PIN_HASH, next.pinHash)
+            p.setOrRemove(PIN_RECOVERY, next.pinRecoveryHash)
             p[LOCKED_CHANNELS] = next.lockedChannels
             p[LOCKED_GROUPS] = next.lockedGroups
             p[LOCK_SETTINGS] = next.lockSettings
@@ -503,6 +508,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
             p[PLAIN_NAMES] = next.plainChannelNames
             p[LOOSE_GUIDE] = next.looseGuideMatch
             p[HOME_WATCH_NEXT] = next.homeWatchNext
+            p[GUIDE_OFFSETS] = next.guideOffsets
             p[ANIMATIONS] = next.animations
             p.setOrRemove(LANGUAGE, next.language)
         }
@@ -569,6 +575,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         englishSubtitles = p[ENGLISH_SUBTITLES] ?: true,
         checkUpdates = p[CHECK_UPDATES] ?: true,
         pinHash = p[PIN_HASH],
+        pinRecoveryHash = p[PIN_RECOVERY],
         lockedChannels = p[LOCKED_CHANNELS] ?: emptySet(),
         lockedGroups = p[LOCKED_GROUPS] ?: emptySet(),
         lockSettings = p[LOCK_SETTINGS] ?: false,
@@ -644,6 +651,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         plainChannelNames = p[PLAIN_NAMES] ?: false,
         looseGuideMatch = p[LOOSE_GUIDE] ?: false,
         homeWatchNext = p[HOME_WATCH_NEXT] ?: false,
+        guideOffsets = p[GUIDE_OFFSETS] ?: emptySet(),
         animations = p[ANIMATIONS] ?: true,
         language = p[LANGUAGE],
     )
@@ -711,6 +719,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         private val ENGLISH_SUBTITLES = booleanPreferencesKey("english_subtitles")
         private val CHECK_UPDATES = booleanPreferencesKey("check_updates")
         private val PIN_HASH = stringPreferencesKey("parental_pin_hash")
+        private val PIN_RECOVERY = stringPreferencesKey("parental_recovery_hash")
         private val LOCKED_CHANNELS = stringSetPreferencesKey("locked_channels")
         private val LOCKED_GROUPS = stringSetPreferencesKey("locked_groups")
         private val LOCK_SETTINGS = booleanPreferencesKey("lock_settings")
@@ -786,6 +795,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         private val PLAIN_NAMES = booleanPreferencesKey("plain_channel_names")
         private val LOOSE_GUIDE = booleanPreferencesKey("loose_guide_match")
         private val HOME_WATCH_NEXT = booleanPreferencesKey("home_watch_next")
+        private val GUIDE_OFFSETS = stringSetPreferencesKey("guide_channel_offsets")
         private val ANIMATIONS = booleanPreferencesKey("animations")
         private val LANGUAGE = stringPreferencesKey("language")
 

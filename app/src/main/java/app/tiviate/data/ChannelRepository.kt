@@ -395,6 +395,11 @@ class ChannelRepository(
         db.epg().updateSource(source.copy(timeOffsetMin = next))
     }
 
+    /** Guide time for one guide channel ([epgRef]): its stored programmes move by the change; the next guide update keeps it. */
+    suspend fun shiftGuide(epgRef: String, fromMinutes: Int, toMinutes: Int) {
+        if (fromMinutes != toMinutes) db.epg().shiftProgrammesOf(epgRef, (toMinutes - fromMinutes) * 60_000L)
+    }
+
     /** Programmes for the guide grid window. */
     suspend fun programmes(refs: List<String>, fromMs: Long, toMs: Long): Map<String, List<ProgrammeEntity>> =
         chunkedIn(refs.distinct()) { db.epg().programmesFor(it, fromMs, toMs) }.groupBy { it.epgRef }
