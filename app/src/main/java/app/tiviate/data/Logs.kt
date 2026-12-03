@@ -21,17 +21,47 @@ object Logs {
         .replace(LINK, "$1/…")
         .replace(SECRET, "$1=•••")
 
-    /** Opens the share sheet with the log; false when the log couldn't be written or nothing can receive it. */
+    private const val CRASH = "last-crash.txt"
+
+    /**
+     * A crash's error, kept on the device (logins taken out) for the next Send logs: after a restart the log no longer
+     * has it (an imd-tv idea, 0.7.4). Nothing is sent anywhere by itself.
+     */
+    fun keepCrash(dir: File, e: Throwable, version: String, atMs: Long) {
+        runCatching { File(dir, CRASH).writeText(clean("Tiviate $version crashed at ${java.util.Date(atMs)}\n" + e.stackTraceToString()).take(100_000)) }
+    }
+
+    fun lastCrash(dir: File): String? = File(dir, CRASH).takeIf { it.exists() }?.readText()
+
+    fun forgetCrash(dir: File) {
+        File(dir, CRASH).delete()
+    }
+
+    /** At start: a crash is written down before the app closes, then handled as before. */
+    fun keepCrashes(context: Context) {
+        val before = Thread.getDefaultUncaughtExceptionHandler()
+        Thread.setDefaultUncaughtExceptionHandler { thread, e ->
+            keepCrash(context.filesDir, e, BuildConfig.VERSION_NAME, System.currentTimeMillis())
+            before?.uncaughtException(thread, e)
+        }
+    }
+
+    /** Opens the share sheet with the log (and the last crash, once); false when the log couldn't be written or nothing can receive it. */
     suspend fun share(context: Context): Boolean {
+        val crash = lastCrash(context.filesDir)
         val file = withContext(Dispatchers.IO) {
             runCatching {
                 val log = ProcessBuilder("logcat", "-d", "-v", "time", "--pid=${android.os.Process.myPid()}")
                     .redirectErrorStream(true).start().inputStream.bufferedReader().use { it.readText() }
                 File(context.cacheDir, "logs").apply { mkdirs() }.resolve("tiviate-log.txt").apply {
-                    writeText("Tiviate ${BuildConfig.VERSION_NAME} · Android ${Build.VERSION.RELEASE} · ${Build.MANUFACTURER} ${Build.MODEL}\n\n" + clean(log).takeLast(500_000))
+                    writeText(
+                        "Tiviate ${BuildConfig.VERSION_NAME} · Android ${Build.VERSION.RELEASE} · ${Build.MANUFACTURER} ${Build.MODEL}\n\n" +
+                            (crash?.let { "Last crash:\n$it\n\n" } ?: "") + clean(log).takeLast(500_000),
+                    )
                 }
             }.getOrNull()
         } ?: return false
+        forgetCrash(context.filesDir)
         val uri = FileProvider.getUriForFile(context, "${context.packageName}.files", file)
         val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_STREAM, uri)
             .putExtra(Intent.EXTRA_SUBJECT, "Tiviate log").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
