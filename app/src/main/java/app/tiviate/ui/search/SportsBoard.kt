@@ -4,6 +4,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.getValue
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -50,10 +53,12 @@ internal fun SportsBoardRows(
     onCardFocused: (FocusRequester) -> Unit = {},
     /** Spoiler-free: the cards whose score stays hidden. */
     hidden: (BoardGame) -> Boolean = { false },
+    /** The game whose card has the focus (Preview on focus). */
+    onGameFocused: (BoardGame) -> Unit = {},
 ) {
     val secondary = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize)
     if (board != null && board.mine.isNotEmpty()) {
-        Section(t("My teams")) { GameRow(board.mine, "sports_mine", mine = true, first, onOk, onHold, onCardFocused, hidden) }
+        Section(t("My teams")) { GameRow(board.mine, "sports_mine", mine = true, first, onOk, onHold, onCardFocused, hidden, onGameFocused) }
     }
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         SportsDay.entries.forEach { d -> DayTab(d, d == day, if (d == SportsDay.TODAY) Modifier.focusRequester(todayTab) else Modifier) { onDay(d) } }
@@ -68,7 +73,7 @@ internal fun SportsBoardRows(
     board?.leagues?.forEachIndexed { i, (league, games) ->
         // A row keeps its cards, and the focus, when its league goes live and moves up.
         key(league.id) {
-            Section(t(league.name)) { GameRow(games, "sports_game", mine = false, first.takeIf { i == 0 && board.mine.isEmpty() }, onOk, onHold, onCardFocused, hidden) }
+            Section(t(league.name)) { GameRow(games, "sports_game", mine = false, first.takeIf { i == 0 && board.mine.isEmpty() }, onOk, onHold, onCardFocused, hidden, onGameFocused) }
         }
     }
 }
@@ -107,6 +112,7 @@ private fun GameRow(
     games: List<BoardGame>, tag: String, mine: Boolean, first: FocusRequester?, onOk: (BoardGame) -> Unit, onHold: (BoardGame) -> Unit,
     onCardFocused: (FocusRequester) -> Unit,
     hidden: (BoardGame) -> Boolean,
+    onGameFocused: (BoardGame) -> Unit,
 ) {
     LazyRow(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
         itemsIndexed(games, key = { _, g -> g.game.id }) { i, g ->
@@ -114,7 +120,7 @@ private fun GameRow(
             GameCard(
                 g, mine, hidden(g),
                 (if (i == 0 && first != null) Modifier.focusRequester(first) else Modifier).focusRequester(self)
-                    .onFocusChanged { if (it.isFocused) onCardFocused(self) }.testTag("${tag}_${g.game.id}"),
+                    .onFocusChanged { if (it.isFocused) { onCardFocused(self); onGameFocused(g) } }.testTag("${tag}_${g.game.id}"),
                 { onOk(g) }, { onHold(g) },
             )
         }
@@ -183,5 +189,56 @@ private fun SideLine(side: Side, withScore: Boolean) {
             style = TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize, fontWeight = if (side.winner && withScore) FontWeight.Bold else FontWeight.Medium),
         )
         if (withScore) side.score?.let { Text(it, maxLines = 1, style = TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold)) }
+    }
+}
+
+/**
+ * A game's page (hold OK → Game details, an imd-tv idea): its moments, line-ups, form and the league table, loaded now.
+ * With its score hidden (spoiler-free) the moments and the table, which tell it, are left out.
+ */
+@Composable
+internal fun GameDetailsDialog(g: BoardGame, scoreHidden: Boolean, onClose: () -> Unit) {
+    val graph = app.tiviate.ui.LocalGraph.current
+    val details by androidx.compose.runtime.produceState<app.tiviate.data.GameDetails?>(null, g.game.id) { value = graph.scores.details(g.game) ?: app.tiviate.data.GameDetails() }
+    val lines = details?.let { d ->
+        buildList {
+            if (!scoreHidden && d.moments.isNotEmpty()) {
+                add(true to t("Moments"))
+                d.moments.forEach { add(false to listOf(it.clock, t(it.kind), it.text).filter(String::isNotEmpty).joinToString("  ·  ")) }
+            }
+            if (d.lineUps.isNotEmpty()) {
+                add(true to t("Line-ups"))
+                d.lineUps.forEach { (team, players) -> add(false to "$team: ${players.joinToString(", ")}") }
+            }
+            if (d.form.isNotEmpty()) {
+                add(true to t("Recent form"))
+                d.form.forEach { (team, results) -> add(false to "$team: $results") }
+            }
+            if (!scoreHidden && d.table.isNotEmpty()) {
+                add(true to t("Table"))
+                d.table.forEach { add(false to tf("%d. %s · %d played · %d pts", it.position, it.team, it.played, it.points)) }
+            }
+        }
+    }
+    app.tiviate.ui.organise.DialogFrame(gameName(g), "game_details", width = 760, onDismiss = onClose) {
+        when {
+            lines == null -> Text(t("Loading…"), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize))
+            lines.isEmpty() -> Text(t("No details for this game yet."), modifier = Modifier.testTag("game_details_empty"), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize))
+            else -> {
+                if (scoreHidden) Text(t("Score hidden: the moments and the table are left out."), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
+                androidx.compose.foundation.lazy.LazyColumn(Modifier.heightIn(max = 460.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    items(lines.size) { i ->
+                        val (heading, text) = lines[i]
+                        // Rows take the focus so the remote scrolls the page.
+                        FocusSurface(onClick = {}, modifier = Modifier.fillMaxWidth().testTag("game_details_$i"), shape = Tokens.SmallShape, scale = 1.0f) {
+                            Text(
+                                text, modifier = Modifier.padding(horizontal = 12.dp, vertical = if (heading) 10.dp else 6.dp),
+                                style = TextStyle(color = if (heading) Tokens.Cyan else Tokens.Text, fontSize = if (heading) Tokens.BodySize else Tokens.CaptionSize, fontWeight = if (heading) FontWeight.SemiBold else FontWeight.Normal),
+                            )
+                        }
+                    }
+                }
+            }
+        }
     }
 }

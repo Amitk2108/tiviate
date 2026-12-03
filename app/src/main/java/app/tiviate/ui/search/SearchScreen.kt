@@ -93,6 +93,10 @@ fun SearchScreen(sports: Boolean = false) {
     var menu by remember { mutableStateOf<BoardGame?>(null) }
     // Spoiler-free: the games whose score the viewer asked to see (this visit only).
     var revealed by remember { mutableStateOf(emptySet<String>()) }
+    // A game's page (hold OK → Game details).
+    var detailsFor by remember { mutableStateOf<BoardGame?>(null) }
+    // Preview on focus (Settings → Sports, an imd-tv idea): resting on a live game plays its channel beside the board.
+    var focusedGame by remember { mutableStateOf<BoardGame?>(null) }
     val firstGame = remember { FocusRequester() }
     val firstCard = remember { FocusRequester() }
     val todayTab = remember { FocusRequester() }
@@ -181,6 +185,15 @@ fun SearchScreen(sports: Boolean = false) {
         if (channel.stableKey == current?.stableKey && channel.playlistId == current?.playlistId) nav.back() else graph.player.tune(channel, userAgent)
     }
 
+    // Preview on focus: after a moment on a live game's card, its best channel plays beside the board.
+    LaunchedEffect(focusedGame?.game?.id, searchSettings.sportsPreview) {
+        val g = focusedGame ?: return@LaunchedEffect
+        if (!searchSettings.sportsPreview || g.game.state != GameState.LIVE) return@LaunchedEffect
+        kotlinx.coroutines.delay(1_500)
+        val best = g.channels.firstOrNull()?.channel ?: return@LaunchedEffect
+        if (best.stableKey != current?.stableKey || best.playlistId != current?.playlistId) graph.player.tune(best, userAgent)
+    }
+
     // A game on several channels asks which one first.
     fun choose(rows: List<Pair<String, ChannelEntity>>) {
         if (rows.size > 1) choosing = rows else play(rows.first().second)
@@ -233,10 +246,10 @@ fun SearchScreen(sports: Boolean = false) {
         }
     }
 
-    // Hold OK: show a hidden score, follow or unfollow its teams (races, tournaments and fight cards have none).
+    // Hold OK: show a hidden score, the game's page, follow or unfollow its teams (races, tournaments and fight cards have none).
     fun holdGame(g: BoardGame) {
         opener[0] = focusedCard[0]
-        if (hidden(g) || sides(g).any { it.id != null }) menu = g
+        menu = g
     }
 
     fun hits(list: List<SportsGame>) = list.map { ProgrammeHit(it.programme, it.channels.first()) }
@@ -313,7 +326,7 @@ fun SearchScreen(sports: Boolean = false) {
             val secondary = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize)
             val withBoard = showBoard && scoresOn == true
             if (withBoard) {
-                SportsBoardRows(board, day, { if (it != day) { day = it; board = null } }, firstCard, todayTab, ::openGame, ::holdGame, { focusedCard[0] = it }, ::hidden)
+                SportsBoardRows(board, day, { if (it != day) { day = it; board = null } }, firstCard, todayTab, ::openGame, ::holdGame, { focusedCard[0] = it }, ::hidden) { focusedGame = it }
             }
             // The guide's own rows are today's; under the board they leave out what it shows as SHOWING IT.
             if (!withBoard || day == SportsDay.TODAY) {
@@ -410,10 +423,18 @@ fun SearchScreen(sports: Boolean = false) {
                         reload++
                     }
                 }
-            },
+            } + Choice(t("Game details"), false) { menu = null; detailsFor = g } +
+                // An imd-tv idea: the game beside what's playing, in multi-view.
+                (g.channels.firstOrNull()?.takeIf { g.game.state != GameState.POST }?.let { best ->
+                    listOf(Choice(t("Watch in multi-view"), false) { closeMenu(); graph.multiViewExtra.value = best.channel; nav.push(app.tiviate.ui.Screen.MultiView) })
+                } ?: emptyList()),
             tag = "sports_game_menu", onDismiss = ::closeMenu,
         )
         BackHandler { closeMenu() }
+    }
+    detailsFor?.let { g ->
+        GameDetailsDialog(g, hidden(g)) { detailsFor = null; closeMenu() }
+        BackHandler { detailsFor = null; closeMenu() }
     }
     }
 }

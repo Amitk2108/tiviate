@@ -302,6 +302,8 @@ data class AppSettings(
     val sportsBestQuality: Boolean = false,
     /** Spoiler-free: scores hidden until asked. */
     val sportsHideScores: ScoreSpoilers = ScoreSpoilers.OFF,
+    /** Resting on a live game's card plays its channel beside the board (an imd-tv idea, off by default). */
+    val sportsPreview: Boolean = false,
     // --- B2: appearance
     val accent: AccentColor = AccentColor.CYAN,
     val backgroundTheme: BackgroundTheme = BackgroundTheme.DARK,
@@ -324,6 +326,8 @@ data class AppSettings(
     val plainChannelNames: Boolean = false,
     /** Guide matching that finds more (an imd-tv idea, off by default): "&" = "and", one letter apart, a copy's guide. */
     val looseGuideMatch: Boolean = false,
+    /** Films and episodes not finished in the Android TV home screen's Watch Next row (an imd-tv idea, off by default). */
+    val homeWatchNext: Boolean = false,
     val animations: Boolean = true,
     /** UI language tag, null = the TV's language. */
     val language: String? = null,
@@ -480,6 +484,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
             p[SPORTS_TEAMS] = next.sportsTeams
             p[SPORTS_BEST_QUALITY] = next.sportsBestQuality
             p[SPORTS_HIDE_SCORES] = next.sportsHideScores.name
+            p[SPORTS_PREVIEW] = next.sportsPreview
             p[ACCENT] = next.accent.name
             p[BACKGROUND] = next.backgroundTheme.name
             p[FONT_SIZE] = next.fontSize.name
@@ -497,6 +502,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
             p[SHOW_CATCHUP] = next.showCatchupGroup
             p[PLAIN_NAMES] = next.plainChannelNames
             p[LOOSE_GUIDE] = next.looseGuideMatch
+            p[HOME_WATCH_NEXT] = next.homeWatchNext
             p[ANIMATIONS] = next.animations
             p.setOrRemove(LANGUAGE, next.language)
         }
@@ -619,6 +625,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         sportsTeams = p[SPORTS_TEAMS] ?: emptySet(),
         sportsBestQuality = p[SPORTS_BEST_QUALITY] ?: false,
         sportsHideScores = enumOr(p[SPORTS_HIDE_SCORES], ScoreSpoilers.OFF),
+        sportsPreview = p[SPORTS_PREVIEW] ?: false,
         accent = enumOr(p[ACCENT], AccentColor.CYAN),
         backgroundTheme = enumOr(p[BACKGROUND], BackgroundTheme.DARK),
         fontSize = enumOr(p[FONT_SIZE], FontSize.MEDIUM),
@@ -636,6 +643,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         showCatchupGroup = p[SHOW_CATCHUP] ?: false,
         plainChannelNames = p[PLAIN_NAMES] ?: false,
         looseGuideMatch = p[LOOSE_GUIDE] ?: false,
+        homeWatchNext = p[HOME_WATCH_NEXT] ?: false,
         animations = p[ANIMATIONS] ?: true,
         language = p[LANGUAGE],
     )
@@ -759,6 +767,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         private val SPORTS_TEAMS = stringSetPreferencesKey("sports_teams")
         private val SPORTS_BEST_QUALITY = booleanPreferencesKey("sports_best_quality")
         private val SPORTS_HIDE_SCORES = stringPreferencesKey("sports_hide_scores")
+        private val SPORTS_PREVIEW = booleanPreferencesKey("sports_preview")
         private val ACCENT = stringPreferencesKey("accent")
         private val BACKGROUND = stringPreferencesKey("background_theme")
         private val FONT_SIZE = stringPreferencesKey("font_size")
@@ -776,6 +785,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         private val SHOW_CATCHUP = booleanPreferencesKey("show_catchup_group")
         private val PLAIN_NAMES = booleanPreferencesKey("plain_channel_names")
         private val LOOSE_GUIDE = booleanPreferencesKey("loose_guide_match")
+        private val HOME_WATCH_NEXT = booleanPreferencesKey("home_watch_next")
         private val ANIMATIONS = booleanPreferencesKey("animations")
         private val LANGUAGE = stringPreferencesKey("language")
 

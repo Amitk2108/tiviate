@@ -144,4 +144,18 @@ class SportsTest {
         Remote.ok()
         rule.waitUntil(5_000) { rule.textExists("12'") }
     }
+
+    /** 0.7.4 (imd-tv idea): hold OK → Game details shows the line-ups and the league table. */
+    @Test
+    fun aGamesPageShowsLineUpsAndTheTable() {
+        runBlocking { graph.settings.update { it.copy(sportsScores = true, sportsLeagues = setOf("soccer/eng.1")) } }
+        openSports()
+        rule.waitUntil(10_000) { rule.onAllNodesWithTagExists("sports_game_9001") }
+        rule.waitForIdle()
+        rule.onNodeWithTag("sports_game_9001").assertIsFocused()
+        Remote.longOk()
+        rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("sports_game_menu") && rule.textExists("Game details") }
+        rule.onNodeWithTag("choice_Game details", useUnmergedTree = true).activate()
+        rule.waitUntil(10_000) { rule.textExists("Line-ups") && rule.textExists("David Raya") && rule.textExists("1. Arsenal") }
+    }
 }

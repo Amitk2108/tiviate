@@ -34,6 +34,7 @@ import app.tiviate.ui.welcome.SyncingScreen
 import app.tiviate.ui.welcome.WelcomeScreen
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
 
 /** The screens a kids profile reaches without the PIN. */
 private val KIDS_SCREENS = setOf(Screen.Loading, Screen.Player, Screen.Guide, Screen.Search, Screen.Sports)
@@ -96,6 +97,20 @@ fun AppRoot() {
             if (latest != null && app.tiviate.data.update.UpdateChecker.shouldOffer(latest.version, app.tiviate.BuildConfig.VERSION_NAME, s.skippedUpdate)) {
                 app.tiviate.ui.components.UpdatePrompt.release = latest
             }
+        }
+    }
+
+    // A film or episode picked in the home screen's Watch Next row: its page (Resume is there).
+    LaunchedEffect(Unit) {
+        graph.openTitle.collect { pick ->
+            val (playlistId, key) = pick ?: return@collect
+            graph.openTitle.value = null
+            val screen = when {
+                key.startsWith("movie:") -> key.removePrefix("movie:").toLongOrNull()?.let { Screen.MovieDetails(playlistId, it) }
+                else -> graph.library.progress(playlistId, key)?.seriesId?.let { Screen.SeriesDetails(playlistId, it) }
+            } ?: return@collect
+            if (graph.settings.settings.first().activePlaylistId != playlistId) graph.settings.update { it.copy(activePlaylistId = playlistId) }
+            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main.immediate) { nav.push(screen) }
         }
     }
 
@@ -172,7 +187,10 @@ fun AppRoot() {
                     if (graph.db.profiles().all().size > 1) graph.askProfile.value = true
                 }
             }
-            val dialogOpen = app.tiviate.ui.components.UpdatePrompt.release != null || pinRequest != null || settingsLocked || reminderDue != null || askProfile
+            // Tiviate closed with a crash last time: offer to send the report, once (an imd-tv idea, 0.7.4).
+            val appContext = androidx.compose.ui.platform.LocalContext.current
+            var crashOffer by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(app.tiviate.data.Logs.lastCrash(appContext.filesDir) != null) }
+            val dialogOpen = app.tiviate.ui.components.UpdatePrompt.release != null || pinRequest != null || settingsLocked || reminderDue != null || askProfile || crashOffer
             // The dialog kept the focus away from the screen; when it closes, hand the focus back
             // (otherwise nothing is focused and the first key press is lost).
             val screensFocus = remember { androidx.compose.ui.focus.FocusRequester() }
@@ -246,6 +264,18 @@ fun AppRoot() {
                     onCancel = { graph.player.pinRequest.value = null },
                 )
                 askProfile -> app.tiviate.ui.profiles.ProfilePicker(onDone = { graph.askProfile.value = false })
+                crashOffer -> app.tiviate.ui.player.ChoiceDialog(
+                    t("Tiviate closed unexpectedly last time"),
+                    listOf(
+                        app.tiviate.ui.player.Choice(t("Send a report"), false) {
+                            crashOffer = false
+                            graph.appScope.launch(kotlinx.coroutines.Dispatchers.Main) { app.tiviate.data.Logs.share(appContext) }
+                        },
+                        app.tiviate.ui.player.Choice(t("Not now"), false) { crashOffer = false; app.tiviate.data.Logs.forgetCrash(appContext.filesDir) },
+                    ),
+                    message = t("A report helps fix it. Logins are taken out of it, and you choose where it goes."),
+                    tag = "crash_offer", onDismiss = { crashOffer = false; app.tiviate.data.Logs.forgetCrash(appContext.filesDir) },
+                )
                 grownUpsOnly -> app.tiviate.ui.components.PinDialog(t("This is for grown-ups. Enter the PIN"), onPin = ::unlock, onCancel = { nav.back() })
                 settingsLocked -> app.tiviate.ui.components.PinDialog(t("Enter the PIN to open Settings"), onPin = ::unlock, onCancel = { nav.back() })
                 // A restore replaces the settings: with Settings locked, the PIN comes first.

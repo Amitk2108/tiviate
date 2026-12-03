@@ -136,6 +136,13 @@ fun MultiViewScreen() {
             val playing = from ?: graph.playlists.get(current.playlistId)?.let { PlaylistChannel(current, it) }
             tiles[0] = TileChoice(current, playing, from?.let { tf("Playing from %s", it.playlist.name) })
         }
+        // Sports → Watch in multi-view: the game's channel in the next tile (within the account's connections).
+        graph.multiViewExtra.value?.let { extra ->
+            graph.multiViewExtra.value = null
+            if (extra.stableKey != current?.stableKey || extra.playlistId != current?.playlistId) {
+                tiles[1] = withinLimit(graph, extra, tiles.filterIndexed { i, _ -> i != 1 }.filterNotNull(), limits)
+            }
+        }
         focusSoon(root)
     }
     if (LocalFormFactor.current == FormFactor.PHONE) {

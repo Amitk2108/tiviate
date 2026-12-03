@@ -36,12 +36,16 @@ class AppGraph(context: Context) {
     /** Long press of Back: return to fullscreen from anywhere (TiviMate's "Long Back"). */
     /** A channel picked on the TV home screen (playlist id, channel key), until the app opens it. */
     val openChannel = kotlinx.coroutines.flow.MutableStateFlow<Pair<Long, String>?>(null)
+    /** A film or episode picked in the home screen's Watch Next row (playlist id, item key): its page opens. */
+    val openTitle = kotlinx.coroutines.flow.MutableStateFlow<Pair<Long, String>?>(null)
     /** A programme reminder that is due while the app is on screen. */
     val reminderDue = kotlinx.coroutines.flow.MutableStateFlow<app.tiviate.data.Reminder?>(null)
     /** A backup file opened from a file manager: Tiviate asks whether to restore it. */
     val restoreRequest = kotlinx.coroutines.flow.MutableStateFlow<android.net.Uri?>(null)
     /** "Who's watching?" is open (Settings → Profiles: at start and from the side menu). */
     val askProfile = kotlinx.coroutines.flow.MutableStateFlow(false)
+    /** Sports → Watch in multi-view: the game's channel for the tile beside the one on screen (taken once). */
+    val multiViewExtra = kotlinx.coroutines.flow.MutableStateFlow<app.tiviate.data.db.ChannelEntity?>(null)
     val longBack = kotlinx.coroutines.flow.MutableSharedFlow<Unit>(extraBufferCapacity = 1)
 
     /** Movies & Series (Xtream). */

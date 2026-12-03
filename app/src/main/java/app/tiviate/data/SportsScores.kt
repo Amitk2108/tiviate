@@ -102,6 +102,17 @@ class SportsScores(
         lock.withLock { build(s, playlistId, day) }
     }
 
+    /** A game's page (hold OK → Game details, an imd-tv idea): ESPN's summary, asked only now; null while scores are off or when it can't be had. */
+    suspend fun details(game: Game): GameDetails? = withContext(Dispatchers.IO) {
+        if (!settings.settings.first().sportsScores || game.league == Leagues.CRICKET_INTL) return@withContext null
+        runCatching {
+            http.newCall(Request.Builder().url("${SportsEndpoints.espn}/${game.league}/summary?event=${game.id}").build()).execute().use { r ->
+                check(r.isSuccessful) { "HTTP ${r.code}" }
+                GameDetails.parse(r.body.string())
+            }
+        }.getOrNull()
+    }
+
     /** Follows [side] of [game] in every competition of its family ([Leagues.family]), or stops; true when it is now followed. */
     suspend fun toggleFollow(game: Game, side: Side): Boolean {
         val id = side.id ?: return false

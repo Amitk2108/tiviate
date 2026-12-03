@@ -1027,6 +1027,8 @@ private fun SportsSection() {
                 update { it.copy(sportsHideScores = app.tiviate.data.ScoreSpoilers.entries.after(it.sportsHideScores)) }
             }
             Caption(t("Spoiler-free: scores stay hidden until you ask. OK on a finished game, or hold OK on any game, shows its score."))
+            ToggleRow(t("Preview a game while choosing"), settings.sportsPreview, { update { it.copy(sportsPreview = !it.sportsPreview) } }, tag = "setting_sports_preview")
+            Caption(t("Resting on a live game for a moment plays its channel beside the scores."))
             Heading(t("Leagues"))
             val picked = app.tiviate.data.SportsScores.leagues(settings, country)
             app.tiviate.core.sports.Leagues.ALL.groupBy { it.group }.forEach { (group, leagues) ->
@@ -1223,6 +1225,8 @@ private fun AppearanceSection() {
         ToggleRow(t("Show \"Favorites\""), settings.showFavoritesGroup, { update { it.copy(showFavoritesGroup = !it.showFavoritesGroup) } }, tag = "setting_show_favorites")
         ToggleRow(t("Show \"Recent\""), settings.showRecentGroup, { update { it.copy(showRecentGroup = !it.showRecentGroup) } }, tag = "setting_show_recent")
         ToggleRow(t("Show \"Catch-up\": every channel with an archive"), settings.showCatchupGroup, { update { it.copy(showCatchupGroup = !it.showCatchupGroup) } }, tag = "setting_show_catchup")
+        ToggleRow(t("Continue watching on the TV's home screen"), settings.homeWatchNext, { update { it.copy(homeWatchNext = !it.homeWatchNext) } }, tag = "setting_home_watch_next")
+        Caption(t("Films and episodes you haven't finished appear in the home screen's Watch Next row (Android TV, not Fire TV)."))
         ToggleRow(t("Show Favorites only"), settings.favoritesOnly, { update { it.copy(favoritesOnly = !it.favoritesOnly) } }, tag = "setting_favorites_only")
         Caption(t("The groups list offers only your favorites, and every playlist opens on them."))
         // Hide, show and order the playlist's groups (also in a channel's menu): where people coming from other players look.

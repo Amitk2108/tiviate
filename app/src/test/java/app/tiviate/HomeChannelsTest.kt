@@ -21,4 +21,13 @@ class HomeChannelsTest {
         assertNull(HomeChannels.parse("not a link %%"))
         assertNull(HomeChannels.parse(null))
     }
+
+    /** imd-tv idea (0.7.4): a Watch Next entry opens its film's or series' page; a channel link never reads as one. */
+    @Test
+    fun watchNextLinksGoBackToTheirTitle() {
+        val link = HomeChannels.titleLink(3, "episode:77")
+        org.junit.Assert.assertEquals(3L to "episode:77", HomeChannels.parseTitle(link))
+        org.junit.Assert.assertNull(HomeChannels.parse(link))
+        org.junit.Assert.assertNull(HomeChannels.parseTitle(HomeChannels.link(3, "Sport One")))
+    }
 }

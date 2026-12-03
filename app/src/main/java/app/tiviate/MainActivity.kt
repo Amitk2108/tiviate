@@ -53,6 +53,7 @@ class TiviateActivity : ComponentActivity() {
             }
         }
         HomeChannels.parse(intent?.dataString)?.let { graph.openChannel.value = it }
+        HomeChannels.parseTitle(intent?.dataString)?.let { graph.openTitle.value = it }
         if (savedInstanceState == null) backupFileIn(intent)?.let { graph.restoreRequest.value = it } // not again after a restore restarts the screen
         HomeChannels.start(this, graph)
         if (Build.VERSION.SDK_INT >= 33) {
@@ -147,6 +148,7 @@ class TiviateActivity : ComponentActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         HomeChannels.parse(intent.dataString)?.let { graph.openChannel.value = it }
+        HomeChannels.parseTitle(intent.dataString)?.let { graph.openTitle.value = it }
         backupFileIn(intent)?.let { graph.restoreRequest.value = it }
     }
 

@@ -234,6 +234,12 @@ class FixtureServer {
     /** ESPN's scoreboards: Arsenal 1–0 Chelsea in the Premier League since this half-hour, listed on Aurora News; no other games. */
     private fun espn(path: String): MockResponse {
         espnRequests.incrementAndGet()
+        // A game's page (0.7.4): line-ups and the table for Arsenal v Chelsea.
+        if (path == "/espn/soccer/eng.1/summary") return MockResponse().setBody(
+            """{"rosters":[{"team":{"displayName":"Arsenal"},"roster":[{"starter":true,"athlete":{"displayName":"David Raya"}}]},""" +
+                """{"team":{"displayName":"Chelsea"},"roster":[{"starter":true,"athlete":{"displayName":"Robert Sanchez"}}]}],""" +
+                """"standings":{"groups":[{"standings":{"entries":[{"team":"Arsenal","stats":[{"name":"gamesPlayed","displayValue":"13"},{"name":"points","displayValue":"30"}]}]}}]}}""",
+        )
         if (path != "/espn/soccer/eng.1/scoreboard") return MockResponse().setBody("""{"events":[]}""")
         val now = System.currentTimeMillis()
         val kickoff = java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm'Z'", java.util.Locale.US)
