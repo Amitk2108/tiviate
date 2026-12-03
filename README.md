@@ -157,21 +157,29 @@ Every feature is free. There is no premium version, no account, no activation an
 - **Catch-up**: programmes that already aired play from the provider's archive (↺ in the TV guide)
 - **Sports**: the games on now and later today from your TV guide, one OK from playing (or a reminder); turn on
   **scores and fixtures** (Settings → Sports, off by default) for live scores, yesterday to tomorrow, in the leagues
-  you pick, with the channels that show each game (*SHOWING IT* / *MAYBE*), and follow your teams
+  you pick, with the channels that show each game (*SHOWING IT* / *MAYBE*), and follow your teams; football down to
+  the lower divisions, cups and international tournaments, rugby, golf, NASCAR and more; **game details** (line-ups,
+  goals and cards, form, the league table), **spoiler-free scores**, **best quality first** and a **preview** of a game
+  while you choose (each off until you turn it on)
 - **Movies & Series** for Xtream accounts and M3U links from Xtream panels: a large picture of the highlighted
   title, rows (Continue watching, Recently added, My list, Favorites, one per group), search, sorting and genres;
   pages with backdrop, trailer, cast, seasons and episodes with pictures; resume where you stopped, **Continue
   watching offers the next episode** (hold OK to remove a card), the next episode plays by itself (with *Still
   watching?* after three in a row), skip intro, "New episodes" badges, **hide the groups you don't want**, and the
-  sound and subtitles you chose are kept per title
+  sound and subtitles you chose are kept per title; **download** films and episodes, and a **Speed** button (0.5×–2×)
+  (both off until you turn them on)
 - **Play from another playlist**: a channel that can't play plays from the same channel in your other playlists
 - **Optional extras with your own free keys** ([how to get them](docs/API_KEYS.md)): IMDb and Rotten Tomatoes
   ratings, cast pages, **Top 10 today**, **Because you watched…** and subtitles from the internet
-- **Recording**: the channel you watch, or programmes from the TV guide, to the device or a **USB drive**
-- **Multi-view**: up to **four channels** at once; the selected one has the sound; never more streams than your
-  account allows
+- **Recording**: the channel you watch, or programmes from the TV guide, to the device or a **USB drive**, starting
+  early and ending late by the minutes you choose
+- **Rewind live TV** on any channel (off by default): Tiviate keeps the last 15 minutes to 2 hours on the device
+- **Profiles** (off by default): each person's own favourites, recent channels, Continue watching, My list and teams,
+  and a **kids profile** that shows only the groups you choose and needs the PIN to leave
+- **Multi-view**: up to **four channels** at once, as four equal pictures or **one big and three small** (*Make main
+  picture* swaps them); the selected one has the sound; never more streams than your account allows
 - **Parental control**: a PIN for chosen channels, groups and Settings; stay unlocked for a while or ask every time,
-  and a pause after five wrong PINs
+  a pause after five wrong PINs, and a **recovery word** for a forgotten PIN
 - **Reminders** for programmes still to come (1–15 minutes early, with a countdown; Settings lists them); **search**
   finds later programmes, the archive, films and series, keeps your recent searches and the programmes you watched
   (replay them from catch-up), with a **voice search** button where the device can listen
@@ -206,7 +214,8 @@ Every feature is free. There is no premium version, no account, no activation an
 - **Display mode** (Fit, Stretch, Fill, 16:9, 4:3) and **zoom**, per channel or for all
 - **Video quality** (automatic or a fixed resolution), **stats** overlay (codec, bitrate, buffer, dropped frames)
 - **Sleep timer**, **picture-in-picture** (option card, or on the Home button), always-open-in-another-player
-- **Android TV home screen rows**: your **Favorites** and **Recent** channels on the home screen; pick one to start watching it
+- **Android TV home screen rows**: your **Favorites** and **Recent** channels on the home screen; pick one to start watching it;
+  films and episodes you haven't finished in the **Watch Next** row (off by default)
 
 ### 🧭 Browsing
 - **TV guide** with a live preview, the programme on now, **minutes left**, descriptions and images; the playing channel has a **green "live" border**
@@ -214,16 +223,21 @@ Every feature is free. There is no premium version, no account, no activation an
 - **Groups column** (Left) with icons and channel counts, **side menu** (Left again)
 - **Channel list** with what's on now, optional preview window, autoplay while browsing, "stay on the list"
 - **Guide over the video** (overlay mode) as an option
-- **Favorites**, **Favorites from all playlists**, **Recent** channels (count and delay adjustable), **your own groups**
+- **Favorites**, **Favorites from all playlists**, **Recent** channels (count and delay adjustable), **your own groups**,
+  and a **Catch-up** group with every channel that has an archive (off by default)
 - **Search** over channels and the programmes on now, with the playing channel still in view
 - **Previous channel** key and option card; **peek** at the next/previous channel's programme from the info bar (Info, then Left/Right)
 - Opens on the **last group** you used (Favorites, Recent, your own groups included); **no autoplay** on start — OK plays
 
 ### 🗂️ Organising
-- **Long-press OK** on any channel: hide, rename / restore name, add to favorites, add to your groups, **assign the guide by hand**, see the programme description
+- **Long-press OK** on any channel: hide, rename / restore name, **your own channel number** (a taken one swaps), add to favorites, add to your groups, **assign the guide by hand** (with what's on now, or *No guide*), **guide time** for that channel, see the programme description
+- **Organise from your phone**: hide, rename and move groups and channels from a phone on the same Wi-Fi, add a guide
+  link, and copy the whole setup from one TV to another
 - **Manage visibility** (with *Invert*), **reorder** channels and groups (and *Reset order*), hide or rename groups;
   **Show Favorites only**; remove several favourites one after another; remove a channel from Recent
-- **Names editor**: strip prefixes and suffixes like `UK:` or `| FHD` from channel names
+- **Names editor**: strip prefixes and suffixes like `UK:` or `| FHD` from channel names; **tidier names** turn
+  styled letters like ⓋⒾⓅ plain and hide separator rows like `##### UK SPORTS #####` (off by default)
+- **Choose countries**: keep the countries you watch and hide the other countries' groups in one step
 - **Sort**: playlist order, name, number, newest, most watched or your own order
 - **Option cards**: choose which player options show and in what order
 
@@ -235,7 +249,9 @@ Every feature is free. There is no premium version, no account, no activation an
 - **Update playlists** when Tiviate starts, every day, week or month; the guide every 6/12/24 hours
 - **XMLTV guides**: found automatically from the playlist, plus your own links (plain, `.gz`, `.xz`); rename, remove
   and order sources, **clear guide data**, list the **channels without a guide**, leave out descriptions on big guides
-- Channel matching by `tvg-id`, then by name
+- Channel matching by `tvg-id`, then by name; **match more loosely** (off by default): `&` as *and*, names one letter
+  apart, and a channel without a guide takes its other copy's
+- **What to load** per account: Live TV, Movies and Series, so a live-only account skips thousands of films
 - **Logos**: playlist logo → guide icon → letter tile (or the guide's first), pictures from your own **logos folder**; saved on the device, remembered links, pre-loaded, crisp on 4K screens
 - Per-playlist and default **User-Agent**
 

@@ -2,6 +2,44 @@
 
 All notable changes to Tiviate. Versions follow `versionName` in `app/build.gradle.kts`.
 
+## 0.7.4 — 2026-12-03
+
+Everything new is **off until you turn it on** in Settings (or is a new choice in a menu), so nothing changes by itself.
+
+### Added
+- **Profiles** (Settings → Profiles): each person's own favourites, recent channels, Continue watching, My list and
+  followed teams; *Who's watching?* when Tiviate starts and from the side menu. A **kids profile** shows only the
+  groups you choose, everywhere, and needs the PIN to leave it or to open anything but live TV, the guide, Search
+  and Sports.
+- **Rewind live TV** on any channel (Settings → Playback; keep 15, 30, 60 or 120 minutes): Tiviate keeps the stream
+  on the device while you watch, so you can pause and go back even where the provider has no archive.
+- **Organise from your phone** (Settings → Playlists): hide, rename and move groups and channels, favourite channels
+  and add a guide link from a phone on the same Wi-Fi with the TV's code; **copy the setup to another TV** (backup
+  to the phone, restore there).
+- **Downloads** (Settings → Recording): films and episodes, kept and played with the recordings; a stopped download
+  goes on where it stopped.
+- **Sports**: **best quality first** (4K, FHD, HD, SD by the names), **spoiler-free scores** (all games or the teams
+  you follow), **Game details** (hold OK: goals and cards, line-ups, form, the league table), a **preview** of a live
+  game while you choose, **Watch in multi-view**; **rugby**, **golf**, **NASCAR**, football's **lower divisions,
+  cups and international tournaments** (pick them in Settings → Sports).
+- **Multi-view: one big and three small**, with *Make main picture*.
+- **Speed button** for films and episodes (0.5× to 2×).
+- **Recording padding**: start early and end late by the minutes you choose (1 and 2 by default, as before).
+- **Your own channel numbers** (hold OK → Change number): a taken number swaps, the number keys use them, and they
+  stay through playlist updates and in backups.
+- **Catch-up group** with every channel that has an archive; **Continue watching** in the Android TV home screen's
+  Watch Next row.
+- **Tidier channel names** (styled letters made plain, separator rows hidden), **match guides more loosely**, **guide
+  time per channel**, *No guide* and what's on now in *Assign guide*, **Choose countries**, **What to load** per
+  account (Live TV, Movies, Series).
+- A **recovery word** for a forgotten parental PIN; a **crash report** kept for the next start (logins taken out, sent
+  only if you choose).
+
+### Fixed
+- **Match refresh rate** now works on live MPEG-TS channels, which don't state their frame rate (Mi Box S, Reddit):
+  Tiviate measures it from the frames, also on boxes that drop frames.
+- Going back in a short live rewind window jumped to live instead.
+
 ## 0.7.3 — 2026-12-03
 
 ### Added
