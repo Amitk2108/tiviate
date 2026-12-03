@@ -22,17 +22,24 @@ class CatchupTest {
     private fun best(type: String?, source: String?, live: String, start: Long, end: Long, now: Long, zone: ZoneId = java.time.ZoneOffset.UTC) =
         Catchup.urls(type, source, live, start, end, now, zone).firstOrNull()
 
-    /** GitHub issue #7: days of archive without a type: Xtream, Flussonic or "shift", from the look of the link. */
+    /** GitHub issue #7: days of archive without a type: playseek (cn: Huawei/ZTE first), Xtream, Flussonic or "shift", from the look of the link. */
     @Test
     fun anArchiveWithoutATypeFollowsTheLink() {
         val start = 1_792_756_800_000L
         val end = start + 3_600_000L
         val now = end + 600_000L
-        assertTrue(best("auto", null, "http://h:8080/live/u/p/123.ts", start, end, now)!!.startsWith("http://h:8080/timeshift/u/p/60/"))
-        val fs = Catchup.urls("auto", null, "http://h/ch/index.m3u8?q=1", start, end, now)
-        assertEquals("http://h/ch/archive-${start / 1000}-3600.m3u8?q=1", fs.first())
-        assertEquals("and the common form last", "http://h/ch/index.m3u8?q=1&utc=${start / 1000}&lutc=${now / 1000}", fs.last())
-        assertEquals(listOf("http://h/tv/5.m3u8?utc=${start / 1000}&lutc=${now / 1000}"), Catchup.urls("auto", null, "http://h/tv/5.m3u8", start, end, now))
+        val s = start / 1000
+        val xtreamForm = "http://h:8080/timeshift/u/p/60/2026-10-23:12-00/123.ts"
+        // cn: the playseek probe leads (GitHub issue #21's CDN form); the Xtream form follows.
+        val xt = Catchup.urls("auto", null, "http://h:8080/live/u/p/123.ts", start, end, now, local = java.time.ZoneOffset.UTC)
+        assertEquals(xtreamForm, xt.first { it.startsWith("http://h:8080/timeshift/") })
+        assertEquals("http://h:8080/live/u/p/123.ts?playseek=20261023120000-20261023130000", xt.first())
+        val fs = Catchup.urls("auto", null, "http://h/ch/index.m3u8?q=1", start, end, now, local = java.time.ZoneOffset.UTC)
+        assertEquals("the flussonic form follows playseek", "http://h/ch/archive-$s-3600.m3u8?q=1", fs.first { it.contains("archive-") })
+        assertEquals("and the common form last", "http://h/ch/index.m3u8?q=1&utc=$s&lutc=${now / 1000}", fs.last())
+        val plain = Catchup.urls("auto", null, "http://h/tv/5.m3u8", start, end, now, local = java.time.ZoneOffset.UTC)
+        assertEquals("http://h/tv/5.m3u8?playseek=20261023120000-20261023130000", plain.first())
+        assertEquals("http://h/tv/5.m3u8?utc=$s&lutc=${now / 1000}", plain.last())
         assertTrue(Catchup.available("auto", null, 3, start, end, now))
     }
 
