@@ -53,6 +53,8 @@ Everything new is **off until you turn it on** in Settings (or is a new choice i
   open); a phone's tap controls hide after 5 s unless paused (#42).
 - **Multi-view's channel list** has a channel selected again on long playlists, so the remote can pick one (#38).
 - Phones: turning off **Show the TV guide** also removes the TV guide tab and chip (#42).
+- The **seek bar** of a channel you can rewind sits right above the channel info, not across the middle of the picture
+  (phones held sideways).
 - Catch-up on Huawei/ZTE links (most China IPTV lists) without a catch-up type: their `playseek` form is tried first
   (yuxi1989, #36).
 
