@@ -37,4 +37,23 @@ class NameEditorTest {
     fun noListsKeepsTheNameUntouched() {
         assertEquals("  Odd  Name ", NameEditor.clean("  Odd  Name ", emptyList(), emptyList()))
     }
+
+    /** imd-tv idea (0.7.4): styled letters become plain ones, decorations go. */
+    @Test
+    fun plainLettersReplaceStyledOnes() {
+        assertEquals("VIP Sky Sports RAW", NameEditor.plain("ⓋⒾⓅ Sky Sports ᴿᴬᵂ ◉"))
+        assertEquals("HBO HD", NameEditor.plain("ＨＢＯ 𝐇𝐃"))
+        assertEquals("BBC One", NameEditor.plain("BBC One"))
+        assertEquals("Canal+ Sport 2", NameEditor.plain("★ Canal+ Sport 2 ★"))
+    }
+
+    @Test
+    fun separatorRowsAreRecognised() {
+        listOf("##### UK SPORTS #####", "★★★ NEWS ★★★", "------------", "=== VIP ===", "▬▬▬ 4K ▬▬▬").forEach {
+            org.junit.Assert.assertTrue(it, NameEditor.isSeparator(it))
+        }
+        listOf("BBC One", "Sky Sports #1", "#1 Music", "E!", "News 24 -").forEach {
+            org.junit.Assert.assertFalse(it, NameEditor.isSeparator(it))
+        }
+    }
 }

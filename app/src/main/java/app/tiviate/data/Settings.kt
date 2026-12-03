@@ -318,6 +318,10 @@ data class AppSettings(
     val showAllChannels: Boolean = true,
     val showFavoritesGroup: Boolean = true,
     val showRecentGroup: Boolean = true,
+    /** A Catch-up group with every channel that has an archive (an imd-tv idea, off by default). */
+    val showCatchupGroup: Boolean = false,
+    /** Tidier channel names (an imd-tv idea, off by default): plain letters for styled ones, separator rows hidden. */
+    val plainChannelNames: Boolean = false,
     val animations: Boolean = true,
     /** UI language tag, null = the TV's language. */
     val language: String? = null,
@@ -488,6 +492,8 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
             p[SHOW_ALL] = next.showAllChannels
             p[SHOW_FAVORITES] = next.showFavoritesGroup
             p[SHOW_RECENT] = next.showRecentGroup
+            p[SHOW_CATCHUP] = next.showCatchupGroup
+            p[PLAIN_NAMES] = next.plainChannelNames
             p[ANIMATIONS] = next.animations
             p.setOrRemove(LANGUAGE, next.language)
         }
@@ -624,6 +630,8 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         showAllChannels = p[SHOW_ALL] ?: true,
         showFavoritesGroup = p[SHOW_FAVORITES] ?: true,
         showRecentGroup = p[SHOW_RECENT] ?: true,
+        showCatchupGroup = p[SHOW_CATCHUP] ?: false,
+        plainChannelNames = p[PLAIN_NAMES] ?: false,
         animations = p[ANIMATIONS] ?: true,
         language = p[LANGUAGE],
     )
@@ -761,6 +769,8 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         private val SHOW_ALL = booleanPreferencesKey("show_all_channels")
         private val SHOW_FAVORITES = booleanPreferencesKey("show_favorites_group")
         private val SHOW_RECENT = booleanPreferencesKey("show_recent_group")
+        private val SHOW_CATCHUP = booleanPreferencesKey("show_catchup_group")
+        private val PLAIN_NAMES = booleanPreferencesKey("plain_channel_names")
         private val ANIMATIONS = booleanPreferencesKey("animations")
         private val LANGUAGE = stringPreferencesKey("language")
 

@@ -45,6 +45,8 @@ class PlaylistRepository(
     private val scope: kotlinx.coroutines.CoroutineScope? = null,
     /** When this version of Tiviate was installed: playlists loaded before that are loaded again once. */
     private val appUpdatedAt: () -> Long = { 0L },
+    /** "Tidier channel names" (Settings, off by default). */
+    private val plainNames: suspend () -> Boolean = { false },
 ) {
     val playlists: Flow<List<PlaylistEntity>> = db.playlists().observeAll()
 
@@ -99,12 +101,27 @@ class PlaylistRepository(
     suspend fun setNameEditor(id: Long, prefixes: String?, suffixes: String?) {
         edit(id) { it.copy(namePrefixes = prefixes.blankToNull(), nameSuffixes = suffixes.blankToNull()) }
         val p = db.playlists().get(id) ?: return
+        renameAll(p, plainNames())
+    }
+
+    /**
+     * "Tidier channel names" turned on or off ([on]): every playlist's names again (renames kept), and the rows that
+     * only separate the list ("##### UK SPORTS #####") hidden, or shown again.
+     */
+    suspend fun applyPlainNames(on: Boolean) {
+        for (p in db.playlists().all()) {
+            renameAll(p, on)
+            db.channels().setSeparatorsHidden(p.id, on, db.channels().nameRows(p.id).filter { NameEditor.isSeparator(it.originalName ?: it.name) }.map { it.id })
+        }
+    }
+
+    private suspend fun renameAll(p: PlaylistEntity, plain: Boolean) {
         val pre = NameEditor.parse(p.namePrefixes)
         val suf = NameEditor.parse(p.nameSuffixes)
         db.withTransaction {
-            for (row in db.channels().nameRows(id)) {
+            for (row in db.channels().nameRows(p.id)) {
                 if (row.renamed) continue
-                val cleaned = NameEditor.clean(row.originalName ?: row.name, pre, suf)
+                val cleaned = NameEditor.clean(row.originalName ?: row.name, pre, suf, plain)
                 if (cleaned != row.name) db.channels().setName(row.id, cleaned, renamed = false)
             }
         }

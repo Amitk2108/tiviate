@@ -164,6 +164,7 @@ interface ChannelDao {
 
     @Query("UPDATE channel SET name = :name, renamed = :renamed WHERE id = :id") suspend fun setName(id: Long, name: String, renamed: Boolean)
     @Query("UPDATE channel SET number = :number, ownNumber = :number WHERE id = :id") suspend fun setOwnNumber(id: Long, number: Int)
+    @Query("UPDATE channel SET hidden = :hidden WHERE playlistId = :playlistId AND id IN (:ids)") suspend fun setSeparatorsHidden(playlistId: Long, hidden: Boolean, ids: List<Long>)
     /** Any channel of the playlist with this number, shown or not (a number is given once per playlist). */
     @Query("SELECT * FROM channel WHERE playlistId = :playlistId AND number = :number LIMIT 1") suspend fun anyByNumber(playlistId: Long, number: Int): ChannelEntity?
 

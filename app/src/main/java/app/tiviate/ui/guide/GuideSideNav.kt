@@ -102,12 +102,14 @@ fun groupEntries(
     showFavorites: Boolean = true,
     showRecent: Boolean = true,
     favoritesOnly: Boolean = false,
+    showCatchup: Boolean = false,
 ): List<GroupEntry> = buildList {
     if (showFavorites || favoritesOnly) add(GroupEntry.Pick(Category.Favorites, t("Favorites"), null))
     if ((showFavorites || favoritesOnly) && playlists.count { it.enabled } > 1) add(GroupEntry.Pick(Category.AllFavorites, t("Favorites from all playlists"), null))
     if (!favoritesOnly) {
         if (showAll) add(GroupEntry.Pick(Category.All, t("All channels"), groups.sumOf { it.count }.takeIf { it > 0 }))
         if (showRecent) add(GroupEntry.Pick(Category.Recent, t("Recent"), null))
+        if (showCatchup) add(GroupEntry.Pick(Category.CatchUp, t("Catch-up"), null))
         custom.forEach { add(GroupEntry.Pick(Category.Custom(it.id, it.name), it.name, null)) }
         groups.forEach { g -> g.name?.let { add(GroupEntry.Pick(Category.Group(it), g.shownName ?: it, g.count)) } }
     }
@@ -195,7 +197,7 @@ fun GroupsColumn(
                     is GroupEntry.Pick -> when (e.category) {
                         Category.Favorites, Category.AllFavorites -> Icons.Rounded.Star
                         Category.All -> Icons.Rounded.LiveTv
-                        Category.Recent -> Icons.Rounded.History
+                        Category.Recent, Category.CatchUp -> Icons.Rounded.History
                         is Category.Custom -> Icons.Rounded.Bookmark
                         is Category.Group -> Icons.Rounded.Folder
                     }

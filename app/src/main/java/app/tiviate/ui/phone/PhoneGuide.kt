@@ -97,8 +97,8 @@ fun PhoneGuide(modifier: Modifier = Modifier.fillMaxSize(), embedded: Boolean = 
 
     Column(modifier.background(Tokens.Background).testTag("phone_guide")) {
         GroupChips(
-            entries = remember(groups, playlists, playlist?.id, customGroups, settings.showAllChannels, settings.showFavoritesGroup, settings.showRecentGroup, settings.favoritesOnly) {
-                groupEntries(groups, playlists, playlist?.id, customGroups, settings.showAllChannels, settings.showFavoritesGroup, settings.showRecentGroup, settings.favoritesOnly)
+            entries = remember(groups, playlists, playlist?.id, customGroups, settings.showAllChannels, settings.showFavoritesGroup, settings.showRecentGroup, settings.favoritesOnly, settings.showCatchupGroup) {
+                groupEntries(groups, playlists, playlist?.id, customGroups, settings.showAllChannels, settings.showFavoritesGroup, settings.showRecentGroup, settings.favoritesOnly, settings.showCatchupGroup)
             },
             selected = category,
             onPick = { vm.selectCategory(it) },

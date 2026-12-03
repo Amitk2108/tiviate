@@ -32,7 +32,7 @@ class AppGraph(context: Context) {
             // e.g. storage full while saving watch history: log it, keep playing.
             kotlinx.coroutines.CoroutineExceptionHandler { _, e -> android.util.Log.w("Tiviate", "Background task failed", e) },
     )
-    val channels: ChannelRepository by lazy { ChannelRepository(db, sortSetting = settings.settings.map { it.channelSort }, repeatsAsSources = settings.settings.map { it.repeatsAsSources }) }
+    val channels: ChannelRepository by lazy { ChannelRepository(db, sortSetting = settings.settings.map { it.channelSort }, repeatsAsSources = settings.settings.map { it.repeatsAsSources }, plainNames = settings.settings.map { it.plainChannelNames }) }
     /** Long press of Back: return to fullscreen from anywhere (TiviMate's "Long Back"). */
     /** A channel picked on the TV home screen (playlist id, channel key), until the app opens it. */
     val openChannel = kotlinx.coroutines.flow.MutableStateFlow<Pair<Long, String>?>(null)
@@ -72,11 +72,12 @@ class AppGraph(context: Context) {
         PlaylistRepository(
             db = db,
             http = http,
-            playlistSyncer = PlaylistSyncer(db, http, openLocal = ::openLocal, skipHiddenGroups = { settings.settings.first().skipHiddenGroups }, oneNumberForRepeats = { settings.settings.first().oneNumberForRepeats }, stalker = stalker),
+            playlistSyncer = PlaylistSyncer(db, http, openLocal = ::openLocal, skipHiddenGroups = { settings.settings.first().skipHiddenGroups }, oneNumberForRepeats = { settings.settings.first().oneNumberForRepeats }, plainNames = { settings.settings.first().plainChannelNames }, stalker = stalker),
             epgSyncer = EpgSyncer(db, http, newPullParser = { Xml.newPullParser() }, pastDays = { settings.settings.first().epgPastDays }, descriptions = { settings.settings.first().guideDescriptions }),
             librarySyncer = app.tiviate.data.sync.LibrarySyncer(db, http),
             scope = appScope,
             appUpdatedAt = { appContext.packageManager.getPackageInfo(appContext.packageName, 0).lastUpdateTime },
+            plainNames = { settings.settings.first().plainChannelNames },
         )
     }
 

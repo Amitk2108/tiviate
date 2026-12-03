@@ -288,4 +288,18 @@ class PlaylistSyncerTest {
         assertEquals(listOf("News One HD", "News One HD", "Sport Two"), channels.map { it.name })
         assertEquals("the repeat is the same channel: it keeps the first link's number", listOf(1, 1, 2), channels.map { it.number })
     }
+
+    /** imd-tv idea (0.7.4): with "Tidier channel names", plain letters and the separator rows hidden; off, as before. */
+    @Test
+    fun tidierNamesArePlainAndSeparatorsHidden() = runBlocking {
+        h.routes["/list.m3u"] = {
+            text("#EXTM3U\n#EXTINF:-1 group-title=\"UK\",##### UK SPORTS #####\nhttp://x/sep\n#EXTINF:-1 group-title=\"UK\",ⓋⒾⓅ Sky Sports ᴿᴬᵂ\nhttp://x/1\n")
+        }
+        val id = addM3u()
+        h.playlistSyncer(plainNames = true).sync(id)
+        val channels = h.db.channels().allInPlaylist(id)
+        assertEquals(listOf("##### UK SPORTS #####", "VIP Sky Sports RAW"), channels.map { it.name })
+        assertEquals(listOf(true, false), channels.map { it.hidden })
+        assertEquals("the playlist's own name is kept", "ⓋⒾⓅ Sky Sports ᴿᴬᵂ", channels[1].originalName)
+    }
 }

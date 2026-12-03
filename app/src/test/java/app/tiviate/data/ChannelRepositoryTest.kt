@@ -523,4 +523,21 @@ class ChannelRepositoryTest {
         assertEquals(listOf(40, 4, 3, 2), numbers())
         assertEquals("D", repo.byNumber(pid, 2)?.name)
     }
+
+    /** imd-tv idea (0.7.4): a Catch-up group with every channel that has an archive. */
+    @Test
+    fun catchUpListsTheChannelsWithAnArchive() = runBlocking {
+        val pid = seed() // A, B, C, D: no archive
+        db.channels().insertAll(
+            listOf(Triple("E", 3, null), Triple("F", null, "xc"), Triple("G", 0, null)).mapIndexed { i, (n, days, type) ->
+                ChannelEntity(
+                    playlistId = pid, stableKey = n, number = 10 + i, name = n, groupName = "Films", logoUrl = null, streamUrl = "s$n",
+                    tvgId = null, tvgName = null, userAgent = null, referrer = null, epgRef = null, logoFallback = null,
+                    catchupDays = days, sortIndex = 10 + i, syncStamp = 1, catchupType = type,
+                )
+            },
+        )
+        assertEquals(listOf("E", "F"), repo.list(pid, Category.CatchUp).map { it.name })
+        assertEquals(Category.CatchUp, Category.restore(Category.remember(Category.CatchUp)))
+    }
 }

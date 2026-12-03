@@ -34,6 +34,11 @@ object ChannelQuery {
                 "channel c JOIN favorite f ON f.playlistId = c.playlistId AND f.stableKey = c.stableKey JOIN playlist p ON p.id = c.playlistId",
                 "p.enabled = 1 AND $hiddenOnly", "p.sortIndex, p.id, f.position, f.addedAt", emptyList(),
             )
+            // imd-tv idea (0.7.4): every channel with an archive (a type, a link or days of catch-up).
+            Category.CatchUp -> Parts(
+                fromFor(sort), "c.playlistId = ? AND $visible AND (c.catchupType IS NOT NULL OR c.catchupSource IS NOT NULL OR COALESCE(c.catchupDays, 0) > 0)",
+                orderFor(sort), listOf(playlistId),
+            )
             Category.Recent -> Parts(
                 "channel c JOIN history h ON h.playlistId = c.playlistId AND h.stableKey = c.stableKey",
                 "c.playlistId = ? AND $hiddenOnly", "h.lastWatchedAt DESC", listOf(playlistId),

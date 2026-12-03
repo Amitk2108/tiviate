@@ -34,6 +34,8 @@ sealed interface Category {
     data object Favorites : Category
     /** The favourites of every enabled playlist, playlist by playlist (Reddit: a Mi Box user's idea). */
     data object AllFavorites : Category
+    /** Every channel with an archive (an imd-tv idea, 0.7.4). */
+    data object CatchUp : Category
     data object Recent : Category
     data class Group(val name: String) : Category
     /** A group the viewer made. */
@@ -47,6 +49,7 @@ sealed interface Category {
             All -> null
             Favorites -> "${TAG}favorites"
             AllFavorites -> "${TAG}allfavorites"
+            CatchUp -> "${TAG}catchup"
             Recent -> "${TAG}recent"
             is Group -> c.name
             is Custom -> "${TAG}custom:${c.id}:${c.name}"
@@ -56,6 +59,7 @@ sealed interface Category {
             saved == null -> All
             saved == "${TAG}favorites" -> Favorites
             saved == "${TAG}allfavorites" -> AllFavorites
+            saved == "${TAG}catchup" -> CatchUp
             saved == "${TAG}recent" -> Recent
             saved.startsWith("${TAG}custom:") -> saved.removePrefix("${TAG}custom:").let { rest ->
                 rest.substringBefore(':').toLongOrNull()?.let { Custom(it, rest.substringAfter(':')) } ?: All
@@ -95,6 +99,8 @@ class ChannelRepository(
     private val sortSetting: Flow<ChannelSort> = flowOf(ChannelSort.PLAYLIST),
     /** "Play a channel's repeats as its sources" (Settings): off by default, so every list keeps its rows. */
     private val repeatsAsSources: Flow<Boolean> = flowOf(false),
+    /** "Tidier channel names" (Settings, off by default). */
+    private val plainNames: Flow<Boolean> = flowOf(false),
 ) {
 
     private suspend fun sort() = sortSetting.first()
@@ -201,7 +207,7 @@ class ChannelRepository(
     suspend fun restoreChannelName(channel: ChannelEntity) {
         val p = db.playlists().get(channel.playlistId)
         val original = channel.originalName ?: channel.name
-        val name = NameEditor.clean(original, NameEditor.parse(p?.namePrefixes), NameEditor.parse(p?.nameSuffixes))
+        val name = NameEditor.clean(original, NameEditor.parse(p?.namePrefixes), NameEditor.parse(p?.nameSuffixes), plainNames.first())
         db.channels().setName(channel.id, name, renamed = false)
     }
 
@@ -224,7 +230,7 @@ class ChannelRepository(
         when (category) {
             Category.Favorites -> orderedKeys.forEachIndexed { i, k -> db.favorites().setPosition(playlistId, k, i) }
             is Category.Custom -> orderedKeys.forEachIndexed { i, k -> db.organise().setMemberPosition(category.id, k, i) }
-            Category.Recent, Category.AllFavorites -> Unit
+            Category.Recent, Category.AllFavorites, Category.CatchUp -> Unit
             Category.All, is Category.Group -> {
                 // Reuse the list's current sort keys so channels outside this list keep their places.
                 val current = db.channels().listRaw(ChannelQuery.select(playlistId, category, ChannelSort.MANUAL, includeHidden = true))

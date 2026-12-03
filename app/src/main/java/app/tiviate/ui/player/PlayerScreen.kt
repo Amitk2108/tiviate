@@ -495,10 +495,10 @@ fun PlayerScreen() {
                     category = category,
                     current = current,
                     categoriesFocused = o.categoriesFocused,
-                    railEntries = remember(groups, playlists, playlist?.id, customGroups, settings.showAllChannels, settings.showFavoritesGroup, settings.showRecentGroup, hasGuide, settings.sportsScores, settings.favoritesOnly) {
+                    railEntries = remember(groups, playlists, playlist?.id, customGroups, settings.showAllChannels, settings.showFavoritesGroup, settings.showRecentGroup, hasGuide, settings.sportsScores, settings.favoritesOnly, settings.showCatchupGroup) {
                         railEntries(
                             groups, playlists, playlist?.id, customGroups,
-                            settings.showAllChannels, settings.showFavoritesGroup, settings.showRecentGroup, sports = hasGuide || settings.sportsScores, favoritesOnly = settings.favoritesOnly,
+                            settings.showAllChannels, settings.showFavoritesGroup, settings.showRecentGroup, sports = hasGuide || settings.sportsScores, favoritesOnly = settings.favoritesOnly, showCatchup = settings.showCatchupGroup,
                         )
                     },
                     onRowMenu = { ch -> sheet = SheetTarget(ch.playlistId, ch, category) },

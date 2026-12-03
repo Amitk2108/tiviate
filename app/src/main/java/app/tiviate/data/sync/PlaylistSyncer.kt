@@ -34,6 +34,8 @@ class PlaylistSyncer(
     private val skipHiddenGroups: suspend () -> Boolean = { false },
     /** "Give a channel's repeats one number" (Settings): off by default, so learned numbers never move. */
     private val oneNumberForRepeats: suspend () -> Boolean = { false },
+    /** "Tidier channel names" (Settings, off by default): plain letters, and separator rows hidden as they arrive. */
+    private val plainNames: suspend () -> Boolean = { false },
     private val stalker: app.tiviate.data.stalker.StalkerPortal = app.tiviate.data.stalker.StalkerPortal(http),
 ) {
 
@@ -45,7 +47,9 @@ class PlaylistSyncer(
             val keepOneNumber = oneNumberForRepeats()
             val prefixes = NameEditor.parse(playlist.namePrefixes)
             val suffixes = NameEditor.parse(playlist.nameSuffixes)
-            writer.cleanName = { NameEditor.clean(it, prefixes, suffixes) }
+            val plain = plainNames()
+            writer.cleanName = { NameEditor.clean(it, prefixes, suffixes, plain) }
+            writer.hideSeparators = plain
             if (skipHiddenGroups()) writer.skipGroups = db.organise().hiddenGroupNames(playlist.id).toHashSet()
             val result = when (playlist.type) {
                 PlaylistType.M3U_URL -> http.getOrThrow(requireNotNull(playlist.url), playlist.userAgent, "Playlist").use {
@@ -208,13 +212,14 @@ class PlaylistSyncer(
         private val buffer = ArrayList<ChannelEntity>(BATCH)
         var cleanName: (String) -> String = { it }
         var skipGroups: Set<String> = emptySet()
+        var hideSeparators = false
         var count = 0
             private set
 
         /** Keeps the playlist's own name, shows the cleaned one, and dates new channels. */
         fun add(row: ChannelEntity) {
             if (row.groupName != null && row.groupName in skipGroups) return
-            buffer += row.copy(originalName = row.name, name = cleanName(row.name), addedAt = stamp)
+            buffer += row.copy(originalName = row.name, name = cleanName(row.name), addedAt = stamp, hidden = row.hidden || (hideSeparators && NameEditor.isSeparator(row.name)))
             count++
             if (buffer.size >= BATCH) flush()
         }

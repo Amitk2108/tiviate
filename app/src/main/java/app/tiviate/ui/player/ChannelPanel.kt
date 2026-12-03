@@ -85,6 +85,7 @@ fun railEntries(
     /** The playlist has a guide, or scores are on: Sports is offered. */
     sports: Boolean = false,
     favoritesOnly: Boolean = false,
+    showCatchup: Boolean = false,
 ): List<RailEntry> = buildList {
     add(RailEntry.Search)
     if (sports) add(RailEntry.Sports)
@@ -93,6 +94,7 @@ fun railEntries(
     if ((showFavorites || favoritesOnly) && playlists.count { it.enabled } > 1) add(RailEntry.Pick(Category.AllFavorites, t("Favorites from all playlists"), null))
     if (!favoritesOnly) {
         if (showRecent) add(RailEntry.Pick(Category.Recent, t("Recent"), null))
+        if (showCatchup) add(RailEntry.Pick(Category.CatchUp, t("Catch-up"), null))
         custom.forEach { add(RailEntry.Pick(Category.Custom(it.id, it.name), it.name, null)) }
         groups.forEach { g -> g.name?.let { add(RailEntry.Pick(Category.Group(it), g.shownName ?: it, g.count)) } }
     }
@@ -105,6 +107,7 @@ fun categoryLabel(c: Category) = when (c) {
     Category.Favorites -> t("Favorites")
     Category.AllFavorites -> t("Favorites from all playlists")
     Category.Recent -> t("Recent")
+    Category.CatchUp -> t("Catch-up")
     is Category.Group -> c.name
     is Category.Custom -> c.name
 }
