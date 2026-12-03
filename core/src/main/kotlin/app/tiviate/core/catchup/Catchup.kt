@@ -15,6 +15,13 @@ object Catchup {
     /** How far back a channel that announces catch-up without `catchup-days` is assumed to reach. */
     const val DEFAULT_DAYS = 7
 
+    /**
+     * The type to work with: the announced one, or an auto probe when the playlist entry says nothing
+     * about the archive and [guess] is on — many servers (Xtream, Flussonic, shift forms) keep one anyway.
+     */
+    fun effectiveType(type: String?, source: String?, guess: Boolean): String? =
+        if ((type == null || type.isBlank()) && source.isNullOrBlank() && guess) "auto" else type
+
     /** Whether a programme from [startMs] to [endMs] can be watched from the archive. */
     fun available(type: String?, source: String?, days: Int?, startMs: Long, endMs: Long, nowMs: Long): Boolean {
         if (!supported(type, source) || endMs > nowMs) return false

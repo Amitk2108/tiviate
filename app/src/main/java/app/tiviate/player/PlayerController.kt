@@ -287,11 +287,12 @@ class PlayerController(
     fun playCatchup(channel: ChannelEntity, playlist: PlaylistEntity?, title: String?, startMs: Long, stopMs: Long): Boolean {
         if (!foreground) return false
         val now = System.currentTimeMillis()
-        if (!Catchup.available(channel.catchupType, channel.catchupSource, channel.catchupDays, startMs, stopMs, now)) return false
+        val type = Catchup.effectiveType(channel.catchupType, channel.catchupSource, settings.catchupGuess)
+        if (!Catchup.available(type, channel.catchupSource, channel.catchupDays, startMs, stopMs, now)) return false
         if (needsPin(channel) { playCatchup(channel, playlist, title, startMs, stopMs) }) return true
         val zone = playlist?.serverTimezone?.let { runCatching { java.time.ZoneId.of(it) }.getOrNull() } ?: java.time.ZoneOffset.UTC
         val serverZone = playlist?.serverTimezone?.let { runCatching { java.time.ZoneId.of(it) }.getOrNull() }
-        val urls = Catchup.urls(channel.catchupType, channel.catchupSource, channel.streamUrl, startMs, stopMs, now, zone, local = serverZone ?: java.time.ZoneId.systemDefault())
+        val urls = Catchup.urls(type, channel.catchupSource, channel.streamUrl, startMs, stopMs, now, zone, local = serverZone ?: java.time.ZoneId.systemDefault())
             .ifEmpty { return false }
         _current.value?.takeIf { it.stableKey != channel.stableKey }?.let { _previous.value = it }
         _current.value = channel

@@ -197,6 +197,8 @@ data class AppSettings(
     /** Locked channels as "playlistId:stableKey" and groups as "playlistId|group": they need the PIN to play. */
     val lockedChannels: Set<String> = emptySet(),
     val lockedGroups: Set<String> = emptySet(),
+    /** Probe catch-up on channels whose playlist says nothing about it (many servers keep one anyway). */
+    val catchupGuess: Boolean = false,
     /** Settings open only with the PIN. */
     val lockSettings: Boolean = false,
     /** Programme reminders, as [Reminders.encode] writes them. */
@@ -397,6 +399,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
             p.setOrRemove(PIN_HASH, next.pinHash)
             p[LOCKED_CHANNELS] = next.lockedChannels
             p[LOCKED_GROUPS] = next.lockedGroups
+            p[CATCHUP_GUESS] = next.catchupGuess
             p[LOCK_SETTINGS] = next.lockSettings
             p[REMINDERS] = next.reminders
             p.setOrRemove(RECORDING_FOLDER, next.recordingFolder)
@@ -522,6 +525,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         pinHash = p[PIN_HASH],
         lockedChannels = p[LOCKED_CHANNELS] ?: emptySet(),
         lockedGroups = p[LOCKED_GROUPS] ?: emptySet(),
+        catchupGuess = p[CATCHUP_GUESS] ?: false,
         lockSettings = p[LOCK_SETTINGS] ?: false,
         reminders = p[REMINDERS] ?: emptySet(),
         recordingFolder = p[RECORDING_FOLDER],
@@ -648,6 +652,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         private val PIN_HASH = stringPreferencesKey("parental_pin_hash")
         private val LOCKED_CHANNELS = stringSetPreferencesKey("locked_channels")
         private val LOCKED_GROUPS = stringSetPreferencesKey("locked_groups")
+        private val CATCHUP_GUESS = booleanPreferencesKey("catchup_guess")
         private val LOCK_SETTINGS = booleanPreferencesKey("lock_settings")
         private val REMINDERS = stringSetPreferencesKey("reminders")
         private val RECORDING_FOLDER = stringPreferencesKey("recording_folder")

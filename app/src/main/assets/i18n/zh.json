@@ -747,5 +747,6 @@
 "Previous playlist": "上一个播放列表",
 "Press": "短按",
 "Double press": "双击",
-"Hold": "长按"
+"Hold": "长按",
+"Try catch-up even when the playlist says nothing about it": "清单未标注回看时也尝试回看（自动探测）"
 }
