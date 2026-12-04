@@ -2,7 +2,7 @@
 
 All notable changes to Tiviate. Versions follow `versionName` in `app/build.gradle.kts`.
 
-## 0.7.6 — unreleased
+## 0.7.6 — 2026-12-04
 
 ### Changed
 - **Search** shows the channels found in columns of three instead of one long row, so a TV screen shows many more at

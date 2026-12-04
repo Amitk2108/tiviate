@@ -1,0 +1,1 @@
+Search shows the channels found in columns of three. Fixed: archive on EDEM links played live TV; a device whose clock isn't set no longer empties the TV guide (Settings says the date is wrong); Send logs now names each archive link tried, without addresses or logins.
