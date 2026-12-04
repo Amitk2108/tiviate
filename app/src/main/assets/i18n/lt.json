@@ -870,5 +870,8 @@
 "Play the last channel when Tiviate opens": "Atidarius Tiviate leisti paskutinį kanalą",
 "Global favorites": "Visi mėgstami",
 "Updating guide… %d%%": "Atnaujinama programa… %d %%",
-"Updating guide… %d programmes": "Atnaujinama programa… laidos: %d"
+"Updating guide… %d programmes": "Atnaujinama programa… laidos: %d",
+"Sort favorites": "Rikiuoti mėgstamus",
+"Number favorites 1, 2, 3…": "Numeruoti mėgstamus 1, 2, 3…",
+"In Favorites the list counts from 1, and the number keys pick from it.": "Mėgstamuose sąrašas skaičiuojamas nuo 1, o skaičių mygtukai renkasi iš jo."
 }

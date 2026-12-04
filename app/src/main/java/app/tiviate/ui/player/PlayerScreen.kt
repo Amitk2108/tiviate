@@ -530,6 +530,7 @@ fun PlayerScreen() {
                     favorites = favorites,
                     nowNext = vm.nowNext,
                     showNumbers = settings.showChannelNumbers,
+                    numberFromOne = settings.numberFavorites && category == Category.Favorites,
                     showProgramme = settings.listShowProgramme,
                     showDescription = settings.listShowDescription,
                     initialIndex = panelIndex,

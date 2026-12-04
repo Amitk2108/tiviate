@@ -129,6 +129,8 @@ fun ChannelPanel(
     favorites: Set<String>,
     nowNext: Map<String, NowNext>,
     showNumbers: Boolean,
+    /** Number the rows 1, 2, 3… instead of the channels' own numbers ("Number favorites", in Favorites). */
+    numberFromOne: Boolean = false,
     showProgramme: Boolean,
     showDescription: Boolean,
     initialIndex: Int,
@@ -246,6 +248,7 @@ fun ChannelPanel(
                         info = if (showProgramme) channel?.epgRef?.let(nowNext::get) else null,
                         now = now,
                         showNumber = showNumbers,
+                        number = if (numberFromOne) index + 1 else null,
                         modifier = (if (isTarget) Modifier.focusRequester(rowFocus) else Modifier)
                             .then(if (channel != null) Modifier.focusRequester(rowHandles.getOrPut(channel.id) { FocusRequester() }) else Modifier)
                             .onFocusChanged { if (it.isFocused && channel != null) focused = channel },
@@ -269,6 +272,8 @@ internal fun ChannelRow(
     showNumber: Boolean,
     modifier: Modifier,
     onClick: () -> Unit,
+    /** Shown instead of the channel's own number (favourites counted from 1). */
+    number: Int? = null,
     onLongClick: () -> Unit = {},
     /** Touch screens: a tap on the logo (instead of the row) shows the channel's programmes. */
     onLogoClick: (() -> Unit)? = null,
@@ -281,7 +286,7 @@ internal fun ChannelRow(
         if (channel == null) return@FocusSurface
         Row(Modifier.fillMaxSize().padding(horizontal = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             if (showNumber) {
-                Text("${channel.number}", modifier = Modifier.width(40.dp), style = TextStyle(color = if (isPlaying) Tokens.Cyan else Tokens.TextSecondary, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold))
+                Text("${number ?: channel.number}", modifier = Modifier.width(40.dp), style = TextStyle(color = if (isPlaying) Tokens.Cyan else Tokens.TextSecondary, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold))
             }
             if (onLogoClick == null) {
                 ChannelLogo(channel, 48.dp)

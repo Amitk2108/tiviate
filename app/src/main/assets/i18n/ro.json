@@ -865,5 +865,8 @@
 "Play the last channel when Tiviate opens": "Redă ultimul canal la deschiderea Tiviate",
 "Global favorites": "Toate favoritele",
 "Updating guide… %d%%": "Se actualizează ghidul… %d%%",
-"Updating guide… %d programmes": "Se actualizează ghidul… emisiuni: %d"
+"Updating guide… %d programmes": "Se actualizează ghidul… emisiuni: %d",
+"Sort favorites": "Sortați favoritele",
+"Number favorites 1, 2, 3…": "Numerotați favoritele 1, 2, 3…",
+"In Favorites the list counts from 1, and the number keys pick from it.": "În Favorite lista începe de la 1, iar tastele numerice aleg din ea."
 }

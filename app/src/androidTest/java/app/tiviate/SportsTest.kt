@@ -90,6 +90,23 @@ class SportsTest {
         rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("guide_screen") && !rule.onAllNodesWithTagExists("sports_screen") }
     }
 
+    /**
+     * Owner, on his TV: in Sports (opened from the guide) a second OK on the playing game goes fullscreen (it went back
+     * to the guide), and the preview names its channel and goes fullscreen on OK too.
+     */
+    @Test
+    fun aSecondOkOnThePlayingGameGoesFullscreen() {
+        openSports()
+        rule.waitUntil(10_000) { rule.onAllNodesWithTagExists("sports_now_0") && rule.textExists("Beacon Sports Show") }
+        rule.waitForIdle()
+        Remote.ok()
+        rule.waitUntil(5_000) { graph.player.current.value?.name == "Beacon Sports" }
+        rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("search_video_channel") }
+        rule.waitForIdle()
+        Remote.ok()
+        rule.waitUntil(5_000) { !rule.onAllNodesWithTagExists("sports_screen") && !rule.onAllNodesWithTagExists("guide_screen") && rule.onAllNodesWithTagExists("player_screen") }
+    }
+
     @Test
     fun withScoresOffTheScoresServiceIsNeverAsked() {
         openSports()

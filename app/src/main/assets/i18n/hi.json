@@ -871,5 +871,8 @@
 "Play the last channel when Tiviate opens": "Tiviate खुलने पर पिछला चैनल चलाएँ",
 "Global favorites": "सभी पसंदीदा",
 "Updating guide… %d%%": "गाइड अपडेट हो रही है… %d%%",
-"Updating guide… %d programmes": "गाइड अपडेट हो रही है… कार्यक्रम: %d"
+"Updating guide… %d programmes": "गाइड अपडेट हो रही है… कार्यक्रम: %d",
+"Sort favorites": "पसंदीदा का क्रम",
+"Number favorites 1, 2, 3…": "पसंदीदा को 1, 2, 3… नंबर दें",
+"In Favorites the list counts from 1, and the number keys pick from it.": "पसंदीदा में सूची 1 से गिनी जाती है, और नंबर बटन उसी में से चुनते हैं।"
 }

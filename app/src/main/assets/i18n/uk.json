@@ -871,5 +871,8 @@
 "Play the last channel when Tiviate opens": "Вмикати останній канал під час відкриття Tiviate",
 "Global favorites": "Усе вибране",
 "Updating guide… %d%%": "Оновлення телегіда… %d%%",
-"Updating guide… %d programmes": "Оновлення телегіда… програм: %d"
+"Updating guide… %d programmes": "Оновлення телегіда… програм: %d",
+"Sort favorites": "Сортування вибраного",
+"Number favorites 1, 2, 3…": "Нумерація вибраного 1, 2, 3…",
+"In Favorites the list counts from 1, and the number keys pick from it.": "У Вибраному список рахується з 1, і цифрові кнопки вибирають з нього."
 }

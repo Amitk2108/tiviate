@@ -871,5 +871,8 @@
 "Play the last channel when Tiviate opens": "Odtwarzaj ostatni kanał po otwarciu Tiviate",
 "Global favorites": "Wszystkie ulubione",
 "Updating guide… %d%%": "Aktualizowanie przewodnika… %d%%",
-"Updating guide… %d programmes": "Aktualizowanie przewodnika… programy: %d"
+"Updating guide… %d programmes": "Aktualizowanie przewodnika… programy: %d",
+"Sort favorites": "Sortuj ulubione",
+"Number favorites 1, 2, 3…": "Numeruj ulubione 1, 2, 3…",
+"In Favorites the list counts from 1, and the number keys pick from it.": "W Ulubionych lista liczy się od 1, a przyciski numeryczne wybierają z niej."
 }

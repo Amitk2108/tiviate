@@ -869,5 +869,8 @@
 "Play the last channel when Tiviate opens": "Atverot Tiviate, atskaņot pēdējo kanālu",
 "Global favorites": "Visa izlase",
 "Updating guide… %d%%": "Atjaunina programmu… %d%%",
-"Updating guide… %d programmes": "Atjaunina programmu… raidījumi: %d"
+"Updating guide… %d programmes": "Atjaunina programmu… raidījumi: %d",
+"Sort favorites": "Kārtot izlasi",
+"Number favorites 1, 2, 3…": "Numurēt izlasi 1, 2, 3…",
+"In Favorites the list counts from 1, and the number keys pick from it.": "Izlasē saraksts skaitās no 1, un ciparu taustiņi izvēlas no tā."
 }

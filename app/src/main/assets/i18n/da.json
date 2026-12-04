@@ -865,5 +865,8 @@
 "Play the last channel when Tiviate opens": "Afspil seneste kanal, når Tiviate åbner",
 "Global favorites": "Alle favoritter",
 "Updating guide… %d%%": "Opdaterer guiden… %d %%",
-"Updating guide… %d programmes": "Opdaterer guiden… programmer: %d"
+"Updating guide… %d programmes": "Opdaterer guiden… programmer: %d",
+"Sort favorites": "Sortér favoritter",
+"Number favorites 1, 2, 3…": "Nummerér favoritter 1, 2, 3…",
+"In Favorites the list counts from 1, and the number keys pick from it.": "I Favoritter tæller listen fra 1, og taltasterne vælger fra den."
 }

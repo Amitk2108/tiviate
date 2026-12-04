@@ -871,5 +871,8 @@
 "Play the last channel when Tiviate opens": "Tiviate açıldığında son kanalı oynat",
 "Global favorites": "Tüm favoriler",
 "Updating guide… %d%%": "Rehber güncelleniyor… %%%d",
-"Updating guide… %d programmes": "Rehber güncelleniyor… program: %d"
+"Updating guide… %d programmes": "Rehber güncelleniyor… program: %d",
+"Sort favorites": "Favorileri sırala",
+"Number favorites 1, 2, 3…": "Favorileri 1, 2, 3… diye numarala",
+"In Favorites the list counts from 1, and the number keys pick from it.": "Favoriler'de liste 1'den sayılır ve rakam tuşları ondan seçer."
 }

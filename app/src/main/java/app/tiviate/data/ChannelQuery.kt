@@ -27,12 +27,12 @@ object ChannelQuery {
             is Category.Group -> Parts(fromFor(sort), "c.playlistId = ? AND $hiddenOnly AND c.groupName = ?", orderFor(sort), listOf(playlistId, category.name))
             Category.Favorites -> Parts(
                 "channel c JOIN favorite f ON f.playlistId = c.playlistId AND f.stableKey = c.stableKey",
-                "c.playlistId = ? AND $hiddenOnly", "f.position, f.addedAt", listOf(playlistId),
+                "c.playlistId = ? AND $hiddenOnly", favoritesOrder(sort), listOf(playlistId),
             )
             // Every enabled playlist's favourites ([playlistId] isn't used): playlist by playlist, each in its own order.
             Category.AllFavorites -> Parts(
                 "channel c JOIN favorite f ON f.playlistId = c.playlistId AND f.stableKey = c.stableKey JOIN playlist p ON p.id = c.playlistId",
-                "p.enabled = 1 AND $hiddenOnly", "p.sortIndex, p.id, f.position, f.addedAt", emptyList(),
+                "p.enabled = 1 AND $hiddenOnly", "p.sortIndex, p.id, " + favoritesOrder(sort), emptyList(),
             )
             // imd-tv idea (0.7.4): every channel with an archive (a type, a link or days of catch-up).
             Category.CatchUp -> Parts(
@@ -62,6 +62,12 @@ object ChannelQuery {
 
     private fun fromFor(sort: ChannelSort) =
         if (sort == ChannelSort.MOST_WATCHED) "channel c LEFT JOIN history h ON h.playlistId = c.playlistId AND h.stableKey = c.stableKey" else "channel c"
+
+    /** Favorites: as added or moved ("My order"), or by name or number (Sort favorites). */
+    private fun favoritesOrder(sort: ChannelSort) = when (sort) {
+        ChannelSort.NAME, ChannelSort.NUMBER -> orderFor(sort)
+        else -> "f.position, f.addedAt"
+    }
 
     fun orderFor(sort: ChannelSort): String = when (sort) {
         ChannelSort.PLAYLIST -> "c.sortIndex"

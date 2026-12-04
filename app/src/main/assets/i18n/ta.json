@@ -871,5 +871,8 @@
 "Play the last channel when Tiviate opens": "Tiviate திறக்கும்போது கடைசிச் சேனலை இயக்கு",
 "Global favorites": "அனைத்து பிடித்தவை",
 "Updating guide… %d%%": "வழிகாட்டி புதுப்பிக்கப்படுகிறது… %d%%",
-"Updating guide… %d programmes": "வழிகாட்டி புதுப்பிக்கப்படுகிறது… நிகழ்ச்சிகள்: %d"
+"Updating guide… %d programmes": "வழிகாட்டி புதுப்பிக்கப்படுகிறது… நிகழ்ச்சிகள்: %d",
+"Sort favorites": "பிடித்தவற்றை வரிசைப்படுத்து",
+"Number favorites 1, 2, 3…": "பிடித்தவற்றுக்கு 1, 2, 3… எண்ணிடு",
+"In Favorites the list counts from 1, and the number keys pick from it.": "பிடித்தவையில் பட்டியல் 1 இலிருந்து எண்ணப்படும், எண் பொத்தான்கள் அதிலிருந்து தேர்ந்தெடுக்கும்."
 }

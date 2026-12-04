@@ -870,5 +870,8 @@
 "Play the last channel when Tiviate opens": "Pusti posljednji kanal kad se Tiviate otvori",
 "Global favorites": "Svi favoriti",
 "Updating guide… %d%%": "Ažuriranje vodiča… %d %%",
-"Updating guide… %d programmes": "Ažuriranje vodiča… emisije: %d"
+"Updating guide… %d programmes": "Ažuriranje vodiča… emisije: %d",
+"Sort favorites": "Razvrstavanje favorita",
+"Number favorites 1, 2, 3…": "Numeriranje favorita 1, 2, 3…",
+"In Favorites the list counts from 1, and the number keys pick from it.": "U Favoritima popis broji od 1, a brojčane tipke biraju iz njega."
 }

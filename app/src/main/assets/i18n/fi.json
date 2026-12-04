@@ -870,5 +870,8 @@
 "Play the last channel when Tiviate opens": "Toista viimeisin kanava, kun Tiviate avataan",
 "Global favorites": "Kaikki suosikit",
 "Updating guide… %d%%": "Päivitetään opasta… %d %%",
-"Updating guide… %d programmes": "Päivitetään opasta… ohjelmia: %d"
+"Updating guide… %d programmes": "Päivitetään opasta… ohjelmia: %d",
+"Sort favorites": "Lajittele suosikit",
+"Number favorites 1, 2, 3…": "Numeroi suosikit 1, 2, 3…",
+"In Favorites the list counts from 1, and the number keys pick from it.": "Suosikeissa lista alkaa numerosta 1, ja numeronäppäimet valitsevat siitä."
 }

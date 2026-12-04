@@ -872,5 +872,8 @@
 "Play the last channel when Tiviate opens": "打开 Tiviate 时播放上次观看的频道",
 "Global favorites": "全部收藏",
 "Updating guide… %d%%": "正在更新节目指南… %d%%",
-"Updating guide… %d programmes": "正在更新节目指南… 已读取 %d 个节目"
+"Updating guide… %d programmes": "正在更新节目指南… 已读取 %d 个节目",
+"Sort favorites": "收藏排序",
+"Number favorites 1, 2, 3…": "收藏按 1, 2, 3… 编号",
+"In Favorites the list counts from 1, and the number keys pick from it.": "在收藏中列表从 1 开始计数，数字键从中选择。"
 }

@@ -871,5 +871,8 @@
 "Play the last channel when Tiviate opens": "ბოლო არხის ჩართვა Tiviate-ის გახსნისას",
 "Global favorites": "ყველა რჩეული",
 "Updating guide… %d%%": "ტელეგიდის განახლება… %d%%",
-"Updating guide… %d programmes": "ტელეგიდის განახლება… გადაცემები: %d"
+"Updating guide… %d programmes": "ტელეგიდის განახლება… გადაცემები: %d",
+"Sort favorites": "რჩეულების დალაგება",
+"Number favorites 1, 2, 3…": "რჩეულების დანომვრა 1, 2, 3…",
+"In Favorites the list counts from 1, and the number keys pick from it.": "რჩეულებში სია 1-დან ითვლება და ციფრული ღილაკები მისგან ირჩევს."
 }

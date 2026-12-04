@@ -871,5 +871,8 @@
 "Play the last channel when Tiviate opens": "Az utolsó csatorna lejátszása a Tiviate megnyitásakor",
 "Global favorites": "Összes kedvenc",
 "Updating guide… %d%%": "Műsorújság frissítése… %d%%",
-"Updating guide… %d programmes": "Műsorújság frissítése… műsorok: %d"
+"Updating guide… %d programmes": "Műsorújság frissítése… műsorok: %d",
+"Sort favorites": "Kedvencek rendezése",
+"Number favorites 1, 2, 3…": "Kedvencek számozása 1, 2, 3…",
+"In Favorites the list counts from 1, and the number keys pick from it.": "A Kedvencekben a lista 1-től számoz, és a számgombok abból választanak."
 }

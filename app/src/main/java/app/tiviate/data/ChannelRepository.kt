@@ -101,9 +101,18 @@ class ChannelRepository(
     private val repeatsAsSources: Flow<Boolean> = flowOf(false),
     /** "Tidier channel names" (Settings, off by default). */
     private val plainNames: Flow<Boolean> = flowOf(false),
+    /** Settings → Playlists → Sort favorites (Reddit, r/Tiviate): "My order" keeps them as added or moved. */
+    private val favoritesSort: Flow<ChannelSort> = flowOf(ChannelSort.MANUAL),
 ) {
 
     private suspend fun sort() = sortSetting.first()
+
+    /** Favorites follow their own sort; every other list the channels' sort. */
+    private fun isFavorites(category: Category) = category == Category.Favorites || category == Category.AllFavorites
+    private suspend fun sortFor(category: Category) = if (isFavorites(category)) favoritesSort.first() else sort()
+
+    /** The [position]th favourite (from 1) in the list's order: "Number favorites 1, 2, 3…" picks it with the number keys. */
+    suspend fun favoriteAt(playlistId: Long, position: Int): ChannelEntity? = list(playlistId, Category.Favorites).getOrNull(position - 1)
 
     fun groups(playlistId: Long): Flow<List<CategoryRow>> =
         db.channels().categories(playlistId).map { rows -> rows.filter { it.name != null } }.distinctUntilChanged()
@@ -114,7 +123,9 @@ class ChannelRepository(
 
     @OptIn(ExperimentalCoroutinesApi::class)
     fun page(playlistId: Long, category: Category, includeHidden: Boolean = false): Flow<PagingData<ChannelEntity>> =
-        combine(sortSetting.distinctUntilChanged(), repeatsAsSources.distinctUntilChanged()) { sort, fold -> sort to fold }
+        combine(sortSetting.distinctUntilChanged(), favoritesSort.distinctUntilChanged(), repeatsAsSources.distinctUntilChanged()) { s, fav, fold ->
+            (if (isFavorites(category)) fav else s) to fold
+        }
             .distinctUntilChanged().flatMapLatest { (sort, fold) ->
             // With the setting on the viewer browses one row per channel: repeats of the same channel (multi-source
             // lists) stay out of the list and play as its extra sources. Favorites, recents and managers keep their rows.
@@ -131,12 +142,12 @@ class ChannelRepository(
     // With the setting on, the browsing lists show one row per channel (repeats play as extra sources): zapping skips the repeats too.
     private suspend fun orderedIds(playlistId: Long, category: Category): List<Long> {
         val fold = repeatsAsSources.first() && (category == Category.All || category is Category.Group)
-        return db.channels().idsRaw(ChannelQuery.select(playlistId, category, sort(), columns = "c.id", foldRepeats = fold))
+        return db.channels().idsRaw(ChannelQuery.select(playlistId, category, sortFor(category), columns = "c.id", foldRepeats = fold))
     }
 
     /** All channels of [category] in list order (managers and pickers). */
     suspend fun list(playlistId: Long, category: Category, includeHidden: Boolean = false): List<ChannelEntity> =
-        db.channels().listRaw(ChannelQuery.select(playlistId, category, sort(), includeHidden = includeHidden))
+        db.channels().listRaw(ChannelQuery.select(playlistId, category, sortFor(category), includeHidden = includeHidden))
 
     suspend fun first(playlistId: Long, category: Category): ChannelEntity? =
         orderedIds(playlistId, category).firstOrNull()?.let { db.channels().byId(it) }

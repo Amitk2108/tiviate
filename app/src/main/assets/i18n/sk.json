@@ -871,5 +871,8 @@
 "Play the last channel when Tiviate opens": "Pri otvorení Tiviate prehrať posledný kanál",
 "Global favorites": "Všetky obľúbené",
 "Updating guide… %d%%": "Aktualizácia sprievodcu… %d %%",
-"Updating guide… %d programmes": "Aktualizácia sprievodcu… relácie: %d"
+"Updating guide… %d programmes": "Aktualizácia sprievodcu… relácie: %d",
+"Sort favorites": "Zoradiť obľúbené",
+"Number favorites 1, 2, 3…": "Číslovať obľúbené 1, 2, 3…",
+"In Favorites the list counts from 1, and the number keys pick from it.": "V Obľúbených sa zoznam čísluje od 1 a číselné tlačidlá z neho vyberajú."
 }

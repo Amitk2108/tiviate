@@ -235,6 +235,24 @@ class PlayerNavigationTest {
         rule.waitUntil(5_000) { current() == "Delta Kids" }
     }
 
+    /** Reddit (r/Tiviate): with "Number favorites 1, 2, 3…" on, in Favorites a number picks the favourite at that place. */
+    @Test
+    fun numberKeysPickTheFavoriteAtThatPlace() {
+        scenario.close()
+        runBlocking {
+            val pid = graph.settings.settings.first().activePlaylistId!!
+            val rows = graph.db.channels().allInPlaylist(pid)
+            graph.db.favorites().toggle(pid, rows.first { it.name == "Delta Kids" }.stableKey, nowMs = 1)
+            graph.db.favorites().toggle(pid, rows.first { it.name == "Cobalt Movies" }.stableKey, nowMs = 2)
+            graph.settings.update { it.copy(numberFavorites = true, lastGroup = "tiviate:favorites") }
+        }
+        scenario = ActivityScenario.launch(MainActivity::class.java)
+        rule.waitUntil(15_000) { graph.player.engine.state.value.isPlaying }
+        rule.waitForIdle()
+        Remote.press(KeyEvent.KEYCODE_1) // channel 1 is Aurora News; the 1st favourite is Delta Kids
+        rule.waitUntil(5_000) { current() == "Delta Kids" }
+    }
+
     @Test
     fun relaunchResumesLastChannel() {
         Remote.up()

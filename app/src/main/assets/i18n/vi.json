@@ -871,5 +871,8 @@
 "Play the last channel when Tiviate opens": "Phát kênh cuối cùng khi mở Tiviate",
 "Global favorites": "Tất cả yêu thích",
 "Updating guide… %d%%": "Đang cập nhật lịch phát sóng… %d%%",
-"Updating guide… %d programmes": "Đang cập nhật lịch phát sóng… chương trình: %d"
+"Updating guide… %d programmes": "Đang cập nhật lịch phát sóng… chương trình: %d",
+"Sort favorites": "Sắp xếp yêu thích",
+"Number favorites 1, 2, 3…": "Đánh số yêu thích 1, 2, 3…",
+"In Favorites the list counts from 1, and the number keys pick from it.": "Trong Yêu thích danh sách đếm từ 1, và các phím số chọn trong đó."
 }

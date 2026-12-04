@@ -4,7 +4,14 @@ All notable changes to Tiviate. Versions follow `versionName` in `app/build.grad
 
 ## 0.7.5 — 2026-12-04
 
+### Added
+- **Sort favorites** (Settings → Playlists): My order, Name or Number (r/Tiviate).
+- **Number favorites 1, 2, 3…** (Settings → Playlists, off by default): in Favorites the list counts from 1 and the
+  remote's number keys pick from it (r/Tiviate).
+
 ### Changed
+- **Sports**: the preview names its channel, and OK on it, or a second OK on the game playing, goes fullscreen; from
+  Sports opened in the guide it went back to the guide.
 - Phones: **one tap on the video opens the full menu** with the programme on now, Channels, TV guide and a new
   **Exit fullscreen** card, instead of a small row of buttons first (#48).
 - **Update guide now** shows how far it is (a percentage, or the programmes read so far) and keeps showing it when you

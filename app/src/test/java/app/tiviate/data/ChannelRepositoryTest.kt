@@ -56,6 +56,23 @@ class ChannelRepositoryTest {
         assertEquals("B", repo.neighbor(pid, Category.All, a, forward = true)?.name)
     }
 
+    /** Reddit (r/Tiviate): favourites sorted by name or number (Settings), and numbered from 1 for the number keys. */
+    @Test
+    fun favoritesSortAndNumberFromOne() = runBlocking {
+        val sort = kotlinx.coroutines.flow.MutableStateFlow(ChannelSort.MANUAL)
+        val favRepo = ChannelRepository(db, clock = { 1_000L }, favoritesSort = sort)
+        val pid = seed()
+        db.favorites().toggle(pid, "D", nowMs = 1)
+        db.favorites().toggle(pid, "B", nowMs = 2)
+        db.favorites().toggle(pid, "C", nowMs = 3)
+        assertEquals("my order: as added", listOf("D", "B", "C"), favRepo.list(pid, Category.Favorites).map { it.name })
+        sort.value = ChannelSort.NAME
+        assertEquals(listOf("B", "C", "D"), favRepo.list(pid, Category.Favorites).map { it.name })
+        assertEquals("the 2nd favourite in that order", "C", favRepo.favoriteAt(pid, 2)?.name)
+        assertEquals(null, favRepo.favoriteAt(pid, 4))
+        assertEquals("the channels' own sort is untouched", listOf("A", "B", "C", "D"), favRepo.list(pid, Category.All).map { it.name })
+    }
+
     @Test
     fun neighborInFavoritesFollowsFavoriteOrder() = runBlocking {
         val pid = seed()
