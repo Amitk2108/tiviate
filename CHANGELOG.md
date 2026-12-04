@@ -2,7 +2,7 @@
 
 All notable changes to Tiviate. Versions follow `versionName` in `app/build.gradle.kts`.
 
-## 0.7.8 — unreleased
+## 0.7.8 — 2026-12-05
 
 ### Added
 - **Organise from your phone** takes a **Stalker portal** too (portal address and MAC address): before, the phone page had
