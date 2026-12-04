@@ -155,6 +155,8 @@ fun AppRoot() {
                 val screen = nav.current
                 when {
                     screen is Screen.VodPlayer || screen == Screen.MultiView -> Unit
+                    // "Keep the channel playing in Settings" holds for its own screens too (Remote buttons, Option cards…; Reddit).
+                    playInSettings && screen.isPartOfSettings() -> Unit
                     opaque -> graph.player.pauseForScreen()
                     else -> graph.player.resumeAfterScreen()
                 }

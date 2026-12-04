@@ -880,5 +880,6 @@
 "Couldn't send the report: %s": "Impossibile inviare il rapporto: %s",
 "Send to the developer": "Invia allo sviluppatore",
 "Always send crash reports": "Invia sempre i rapporti sugli arresti anomali",
-"Share the log": "Condividi il log"
+"Share the log": "Condividi il log",
+"%s · this device can't play another picture at once": "%s · questo dispositivo non può riprodurre un altro video contemporaneamente"
 }

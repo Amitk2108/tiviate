@@ -886,5 +886,6 @@
 "Couldn't send the report: %s": "ანგარიშის გაგზავნა ვერ მოხერხდა: %s",
 "Send to the developer": "დეველოპერისთვის გაგზავნა",
 "Always send crash reports": "ავარიის ანგარიშების ყოველთვის გაგზავნა",
-"Share the log": "ჟურნალის გაზიარება"
+"Share the log": "ჟურნალის გაზიარება",
+"%s · this device can't play another picture at once": "%s · ეს მოწყობილობა ერთდროულად კიდევ ერთ ვიდეოს ვერ დაუკრავს"
 }

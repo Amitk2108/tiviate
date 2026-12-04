@@ -879,5 +879,6 @@
 "Couldn't send the report: %s": "Kan het rapport niet versturen: %s",
 "Send to the developer": "Naar de ontwikkelaar versturen",
 "Always send crash reports": "Crashrapporten altijd versturen",
-"Share the log": "Logboek delen"
+"Share the log": "Logboek delen",
+"%s · this device can't play another picture at once": "%s · dit apparaat kan niet nog een video tegelijk afspelen"
 }

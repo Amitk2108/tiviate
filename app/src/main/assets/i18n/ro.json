@@ -880,5 +880,6 @@
 "Couldn't send the report: %s": "Raportul nu a putut fi trimis: %s",
 "Send to the developer": "Trimite dezvoltatorului",
 "Always send crash reports": "Trimite mereu rapoarte de blocare",
-"Share the log": "Partajează jurnalul"
+"Share the log": "Partajează jurnalul",
+"%s · this device can't play another picture at once": "%s · acest dispozitiv nu poate reda încă un videoclip în același timp"
 }

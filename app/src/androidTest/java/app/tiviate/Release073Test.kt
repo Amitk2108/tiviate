@@ -17,6 +17,9 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import androidx.compose.ui.test.isFocused
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasTestTag
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -140,6 +143,43 @@ class Release073Test {
         rule.waitUntil(3_000) { rule.onAllNodesWithTagExists("button_actions") }
         rule.onNode(hasText("Info bar")).activate()
         rule.waitUntil(3_000) { settingsNow().buttonLongActions[KeyEvent.KEYCODE_DPAD_CENTER] == RemoteButtons.INFO }
+    }
+
+    /**
+     * Reddit (Cool_Preference4053): in Remote buttons, Back in a press's list went to Settings instead of one step back,
+     * Left took the focus out of the list, and the channel stopped although "Keep the channel playing in Settings" was on.
+     */
+    @Test
+    fun remoteButtonsMenusGoBackOneStepKeepTheFocusAndThePicture() {
+        launch(addM3u("/list.m3u")) { it.copy(playInSettings = true) }
+        rule.openCategories()
+        rule.downUntilFocused("Settings")
+        Remote.ok()
+        rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("settings_screen") }
+        rule.onNodeWithTag("section_remote").activate()
+        rule.waitUntil(3_000) { rule.onAllNodesWithTagExists("setting_remote_buttons") }
+        rule.onNodeWithTag("setting_remote_buttons").activate()
+        rule.waitUntil(3_000) { rule.onAllNodesWithTagExists("remote_buttons") }
+        rule.waitForIdle()
+        Remote.ok() // the first button's presses
+        rule.waitUntil(3_000) { rule.onAllNodesWithTagExists("button_presses") }
+        rule.waitForIdle()
+        Remote.ok() // its press: the actions
+        rule.waitUntil(3_000) { rule.onAllNodesWithTagExists("button_actions") }
+        rule.waitForIdle()
+        Remote.left()
+        rule.waitForIdle()
+        assertTrue(
+            "Left keeps the focus in the list",
+            rule.onAllNodes(isFocused() and hasAnyAncestor(hasTestTag("button_actions")), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty(),
+        )
+        Remote.back()
+        rule.waitUntil(3_000) { !rule.onAllNodesWithTagExists("button_actions") }
+        assertTrue("back to the button's presses", rule.onAllNodesWithTagExists("button_presses"))
+        Remote.back()
+        rule.waitUntil(3_000) { !rule.onAllNodesWithTagExists("button_presses") }
+        assertTrue("still in Remote buttons", rule.onAllNodesWithTagExists("remote_buttons"))
+        assertTrue("the channel plays on", graph.player.engine.state.value.isPlaying)
     }
 
     /** Reddit (Tokyotree): in fullscreen, Left keeps going: the channel list, the groups, then the other playlists. */

@@ -280,13 +280,19 @@ private fun Tile(choice: TileChoice?, index: Int, selected: Boolean, http: OkHtt
     var playing by remember { mutableStateOf(false) }
     // Keyed by row: the same stable key from another account is another stream.
     var failed by remember(stream?.channel?.id) { mutableStateOf(false) }
+    // The device ran out of video decoders (a TV box often has one or two): no use blaming the provider (Reddit, JoaoMelo71).
+    var noDecoder by remember(stream?.channel?.id) { mutableStateOf(false) }
     val player = remember(stream?.channel?.id) {
         stream?.let { tilePlayer(context, http, it.channel.userAgent ?: it.playlist.userAgent ?: HttpClients.defaultUserAgent, it.channel) }
     }
     DisposableEffect(player) {
         val listener = object : Player.Listener {
             override fun onIsPlayingChanged(isPlaying: Boolean) { playing = isPlaying; if (isPlaying) failed = false }
-            override fun onPlayerError(error: PlaybackException) { failed = true }
+            override fun onPlayerError(error: PlaybackException) {
+                failed = true
+                noDecoder = error.errorCode in PlaybackException.ERROR_CODE_DECODER_INIT_FAILED..PlaybackException.ERROR_CODE_DECODING_FORMAT_UNSUPPORTED
+                app.tiviate.data.EventLog.note("Multi-view", "tile ${index + 1} (${choice?.picked?.name}): ${error.errorCodeName}")
+            }
             // Live TV never "ends": the provider closed the connection, so open it again.
             override fun onPlaybackStateChanged(state: Int) {
                 if (state == Player.STATE_ENDED) player?.let { it.seekToDefaultPosition(); it.prepare(); it.play() }
@@ -316,6 +322,7 @@ private fun Tile(choice: TileChoice?, index: Int, selected: Boolean, http: OkHtt
         Text(
             when {
                 choice == null -> t("Empty · OK to choose a channel")
+                failed && noDecoder -> tf("%s · this device can't play another picture at once", choice.picked.name)
                 failed -> tf("%s · can't play (connection limit?)", choice.picked.name)
                 else -> listOfNotNull(choice.picked.name, choice.note).joinToString(" · ")
             },

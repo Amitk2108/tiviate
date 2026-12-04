@@ -885,5 +885,6 @@
 "Couldn't send the report: %s": "Slanje izvješća nije uspjelo: %s",
 "Send to the developer": "Pošalji programeru",
 "Always send crash reports": "Uvijek šalji izvješća o rušenju",
-"Share the log": "Podijeli zapisnik"
+"Share the log": "Podijeli zapisnik",
+"%s · this device can't play another picture at once": "%s · ovaj uređaj ne može istodobno reproducirati još jedan video"
 }

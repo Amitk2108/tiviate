@@ -885,5 +885,6 @@
 "Couldn't send the report: %s": "Raporttia ei voitu lähettää: %s",
 "Send to the developer": "Lähetä kehittäjälle",
 "Always send crash reports": "Lähetä kaatumisraportit aina",
-"Share the log": "Jaa loki"
+"Share the log": "Jaa loki",
+"%s · this device can't play another picture at once": "%s · tämä laite ei pysty toistamaan vielä yhtä videota samanaikaisesti"
 }

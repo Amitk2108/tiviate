@@ -69,3 +69,7 @@ val LocalNavigator = staticCompositionLocalOf<Navigator> { error("Navigator not 
 
 /** False for a screen drawn underneath another (Settings over the guide): it must not take Back or focus. */
 val LocalScreenActive = androidx.compose.runtime.compositionLocalOf { true }
+
+/** Settings and the screens it opens (Remote buttons, Option cards, the group and channel managers). */
+fun Screen.isPartOfSettings(): Boolean = this == Screen.Settings || this == Screen.RemoteButtonSettings || this == Screen.OptionCards ||
+    this is Screen.ManageGroups || this is Screen.ManageChannels || this is Screen.ManageLibraryGroups

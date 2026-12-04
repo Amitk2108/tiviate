@@ -139,10 +139,12 @@ class PhoneLink(
                   <label><input type="radio" name="type" value="xtream" checked><span>${h(t("Xtream Codes"))}</span></label>
                   <label><input type="radio" name="type" value="m3u"><span>${h(t("M3U link"))}</span></label>
                   <label><input type="radio" name="type" value="file"><span>${h(t("M3U file"))}</span></label>
+                  <label><input type="radio" name="type" value="stalker"><span>${h(t("Stalker portal"))}</span></label>
                 </div>
                 <div id="xtream">${field(t("Server"), "server", "url", "http://provider.example:8080")}${field(t("Username"), "username")}${field(t("Password"), "password", "password")}</div>
                 <div id="m3u" class="hide">${field(t("Playlist address"), "url", "url", "http://…/playlist.m3u")}</div>
                 <div id="file" class="hide"><label for="m3ufile">${h(t("M3U file"))}</label><input id="m3ufile" type="file" accept=".m3u,.m3u8,.txt"></div>
+                <div id="stalker" class="hide">${field(t("Portal address"), "portal", "url", "http://portal.example/c/")}${field(t("MAC address"), "mac", "text", "00:1A:79:12:34:56")}</div>
                 ${field(t("Name (optional)"), "name")}
             """
             Form.KEYS -> field("TMDB", "tmdb") + field("OMDb", "omdb") + field("OpenSubtitles", "opensubtitles")
@@ -169,7 +171,7 @@ const $ = id => document.getElementById(id);
 const q = new URLSearchParams(location.search); if (q.get('code')) $('code').value = q.get('code');
 $('code').setAttribute('inputmode', 'numeric'); $('code').setAttribute('maxlength', '4');
 document.querySelectorAll('input[name=type]').forEach(r => r.addEventListener('change', () => {
-  for (const id of ['xtream', 'm3u', 'file']) $(id).classList.toggle('hide', id !== r.value);
+  for (const id of ['xtream', 'm3u', 'file', 'stalker']) $(id).classList.toggle('hide', id !== r.value);
 }));
 $('f').addEventListener('submit', async e => {
   e.preventDefault();

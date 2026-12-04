@@ -885,5 +885,6 @@
 "Couldn't send the report: %s": "Poročila ni bilo mogoče poslati: %s",
 "Send to the developer": "Pošlji razvijalcu",
 "Always send crash reports": "Vedno pošiljaj poročila o zrušitvah",
-"Share the log": "Deli dnevnik"
+"Share the log": "Deli dnevnik",
+"%s · this device can't play another picture at once": "%s · ta naprava ne more hkrati predvajati še enega videa"
 }

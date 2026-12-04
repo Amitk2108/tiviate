@@ -886,5 +886,6 @@
 "Couldn't send the report: %s": "റിപ്പോർട്ട് അയയ്ക്കാനായില്ല: %s",
 "Send to the developer": "ഡെവലപ്പർക്ക് അയയ്ക്കുക",
 "Always send crash reports": "എപ്പോഴും ക്രാഷ് റിപ്പോർട്ടുകൾ അയയ്ക്കുക",
-"Share the log": "ലോഗ് പങ്കിടുക"
+"Share the log": "ലോഗ് പങ്കിടുക",
+"%s · this device can't play another picture at once": "%s · ഈ ഉപകരണത്തിന് ഒരേസമയം മറ്റൊരു വീഡിയോ പ്ലേ ചെയ്യാനാകില്ല"
 }

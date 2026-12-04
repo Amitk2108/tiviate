@@ -1,5 +1,7 @@
 package app.tiviate.ui.player
 
+import androidx.compose.foundation.focusGroup
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -89,7 +91,19 @@ fun ChoiceDialog(
         return
     }
     Box(Modifier.fillMaxSize().background(Tokens.ScrimSoft).testTag(tag), contentAlignment = Alignment.Center) {
-        Column(Modifier.width(560.dp).background(Tokens.Surface, Tokens.Shape).padding(24.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(
+            Modifier.width(560.dp).background(Tokens.Surface, Tokens.Shape).padding(24.dp)
+                // The arrows stay in the list (Reddit: Left took the focus out, onto the screen behind); OK and Back close it.
+                .focusProperties {
+                    onExit = {
+                        if (requestedFocusDirection == androidx.compose.ui.focus.FocusDirection.Left || requestedFocusDirection == androidx.compose.ui.focus.FocusDirection.Right ||
+                            requestedFocusDirection == androidx.compose.ui.focus.FocusDirection.Up || requestedFocusDirection == androidx.compose.ui.focus.FocusDirection.Down
+                        ) cancelFocusChange()
+                    }
+                }
+                .focusGroup(),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
             body(Modifier.heightIn(max = 420.dp))
         }
     }

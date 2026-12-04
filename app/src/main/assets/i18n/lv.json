@@ -884,5 +884,6 @@
 "Couldn't send the report: %s": "Neizdevās nosūtīt ziņojumu: %s",
 "Send to the developer": "Nosūtīt izstrādātājam",
 "Always send crash reports": "Vienmēr sūtīt avāriju ziņojumus",
-"Share the log": "Kopīgot žurnālu"
+"Share the log": "Kopīgot žurnālu",
+"%s · this device can't play another picture at once": "%s · šī ierīce nevar vienlaikus atskaņot vēl vienu video"
 }

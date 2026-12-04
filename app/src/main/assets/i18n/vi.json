@@ -886,5 +886,6 @@
 "Couldn't send the report: %s": "Không gửi được báo cáo: %s",
 "Send to the developer": "Gửi cho nhà phát triển",
 "Always send crash reports": "Luôn gửi báo cáo sự cố",
-"Share the log": "Chia sẻ nhật ký"
+"Share the log": "Chia sẻ nhật ký",
+"%s · this device can't play another picture at once": "%s · thiết bị này không thể phát thêm một video cùng lúc"
 }

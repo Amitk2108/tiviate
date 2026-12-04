@@ -886,5 +886,6 @@
 "Couldn't send the report: %s": "تعذّر إرسال التقرير: %s",
 "Send to the developer": "إرسال إلى المطوّر",
 "Always send crash reports": "إرسال تقارير الأعطال دائمًا",
-"Share the log": "مشاركة السجل"
+"Share the log": "مشاركة السجل",
+"%s · this device can't play another picture at once": "%s · لا يستطيع هذا الجهاز تشغيل فيديو آخر في الوقت نفسه"
 }

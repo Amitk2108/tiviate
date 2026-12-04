@@ -148,6 +148,13 @@ fun AddPlaylistScreen(type: PlaylistType, editId: Long? = null) {
                 val file = File(context.filesDir, "playlists/phone-${System.currentTimeMillis()}.m3u").apply { parentFile?.mkdirs(); writeText(text) }
                 repo.addM3uFile(given.ifBlank { f["filename"]?.substringBeforeLast('.')?.ifBlank { null } ?: t("Local playlist") }, file.absolutePath, null)
             }
+            // Reddit (ImmediateArm7686): a Stalker portal from the phone, as Add playlist takes it here.
+            "stalker" -> {
+                val portal = f["portal"].orEmpty().trim()
+                if (portal.isBlank()) { error = t("Enter the portal address your provider gave you"); return }
+                val mac = StalkerUrls.mac(f["mac"].orEmpty()) ?: run { error = t("Enter the MAC address, for example 00:1A:79:12:34:56"); return }
+                repo.addStalker(given.ifBlank { defaultName(portal) }, portal, mac)
+            }
             else -> return
         }
         nav.push(Screen.Syncing(id))

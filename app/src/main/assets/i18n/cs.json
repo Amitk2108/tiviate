@@ -885,5 +885,6 @@
 "Couldn't send the report: %s": "Hlášení se nepodařilo odeslat: %s",
 "Send to the developer": "Odeslat vývojáři",
 "Always send crash reports": "Vždy odesílat hlášení o pádech",
-"Share the log": "Sdílet záznam"
+"Share the log": "Sdílet záznam",
+"%s · this device can't play another picture at once": "%s · toto zařízení nezvládne přehrát další video současně"
 }

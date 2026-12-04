@@ -886,5 +886,6 @@
 "Couldn't send the report: %s": "Nem sikerült elküldeni a jelentést: %s",
 "Send to the developer": "Küldés a fejlesztőnek",
 "Always send crash reports": "Összeomlási jelentések küldése mindig",
-"Share the log": "Napló megosztása"
+"Share the log": "Napló megosztása",
+"%s · this device can't play another picture at once": "%s · ez az eszköz nem tud egyszerre még egy videót lejátszani"
 }

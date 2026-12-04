@@ -886,5 +886,6 @@
 "Couldn't send the report: %s": "Докладът не можа да бъде изпратен: %s",
 "Send to the developer": "Изпращане до разработчика",
 "Always send crash reports": "Винаги да се изпращат доклади за сривове",
-"Share the log": "Споделяне на дневника"
+"Share the log": "Споделяне на дневника",
+"%s · this device can't play another picture at once": "%s · това устройство не може да пусне още едно видео едновременно"
 }

@@ -886,5 +886,6 @@
 "Couldn't send the report: %s": "לא ניתן היה לשלוח את הדוח: %s",
 "Send to the developer": "שליחה למפתח",
 "Always send crash reports": "תמיד לשלוח דוחות קריסה",
-"Share the log": "שיתוף היומן"
+"Share the log": "שיתוף היומן",
+"%s · this device can't play another picture at once": "%s · המכשיר הזה לא יכול לנגן עוד וידאו בו-זמנית"
 }

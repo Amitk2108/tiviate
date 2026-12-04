@@ -886,5 +886,6 @@
 "Couldn't send the report: %s": "அறிக்கையை அனுப்ப முடியவில்லை: %s",
 "Send to the developer": "டெவலப்பருக்கு அனுப்பு",
 "Always send crash reports": "செயலிழப்பு அறிக்கைகளை எப்போதும் அனுப்பு",
-"Share the log": "பதிவைப் பகிர்"
+"Share the log": "பதிவைப் பகிர்",
+"%s · this device can't play another picture at once": "%s · இந்தச் சாதனத்தால் ஒரே நேரத்தில் இன்னொரு வீடியோவை இயக்க முடியாது"
 }

@@ -881,5 +881,6 @@
 "Couldn't send the report: %s": "Impossible d'envoyer le rapport : %s",
 "Send to the developer": "Envoyer au développeur",
 "Always send crash reports": "Toujours envoyer les rapports de plantage",
-"Share the log": "Partager le journal"
+"Share the log": "Partager le journal",
+"%s · this device can't play another picture at once": "%s · cet appareil ne peut pas lire une vidéo de plus en même temps"
 }

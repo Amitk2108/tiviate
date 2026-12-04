@@ -887,5 +887,6 @@
 "Couldn't send the report: %s": "无法发送报告：%s",
 "Send to the developer": "发送给开发者",
 "Always send crash reports": "始终发送崩溃报告",
-"Share the log": "分享日志"
+"Share the log": "分享日志",
+"%s · this device can't play another picture at once": "%s · 此设备无法同时再播放一路视频"
 }

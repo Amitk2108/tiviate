@@ -886,5 +886,6 @@
 "Couldn't send the report: %s": "Rapor gönderilemedi: %s",
 "Send to the developer": "Geliştiriciye gönder",
 "Always send crash reports": "Çökme raporlarını her zaman gönder",
-"Share the log": "Günlüğü paylaş"
+"Share the log": "Günlüğü paylaş",
+"%s · this device can't play another picture at once": "%s · bu cihaz aynı anda bir video daha oynatamıyor"
 }

@@ -35,6 +35,16 @@ class PhoneLinkTest {
         assertTrue(page.contains("Xtream") && page.contains("M3U"))
     }
 
+    /** Reddit (ImmediateArm7686): a Stalker portal sent from the phone never reached the TV; the page had no place for it. */
+    @Test
+    fun thePhonePageTakesAStalkerPortal() {
+        assertTrue(link.start())
+        val page = http.newCall(Request.Builder().url(base() + "/?code=1234").build()).execute().use { it.body!!.string() }
+        assertTrue("a Stalker choice", page.contains("value=\"stalker\""))
+        assertTrue("its portal and MAC fields", page.contains("name=\"portal\"") && page.contains("name=\"mac\""))
+        assertTrue("shown when chosen", page.contains("'stalker'"))
+    }
+
     @Test
     fun onlyTheRightCodeIsAccepted() {
         assertTrue(link.start())

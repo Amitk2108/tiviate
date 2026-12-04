@@ -886,5 +886,6 @@
 "Couldn't send the report: %s": "रिपोर्ट पाठवता आला नाही: %s",
 "Send to the developer": "डेव्हलपरला पाठवा",
 "Always send crash reports": "क्रॅश रिपोर्ट नेहमी पाठवा",
-"Share the log": "लॉग शेअर करा"
+"Share the log": "लॉग शेअर करा",
+"%s · this device can't play another picture at once": "%s · हे डिव्हाइस एकाच वेळी आणखी एक व्हिडिओ प्ले करू शकत नाही"
 }

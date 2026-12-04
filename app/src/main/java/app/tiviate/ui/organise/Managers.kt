@@ -443,7 +443,6 @@ fun RemoteButtonsScreen() {
         kind = null // back to the button's presses
     }
     fun closeAll() { picking?.let { scope.launch { focusSoon(rows.getValue(it)) } }; picking = null; kind = null }
-    BackHandler(enabled = picking != null || warning) { if (warning) warning = false else if (kind != null) kind = null else closeAll() }
     Box(Modifier.fillMaxSize()) {
         ManagerFrame(
             t("Remote buttons"),
@@ -485,6 +484,9 @@ fun RemoteButtonsScreen() {
                 }
             }
         }
+        // After the frame's own Back (leave the screen): the newest handler wins, so a press's list closes one step at a
+        // time instead of leaving for Settings (Reddit, Cool_Preference4053).
+        BackHandler(enabled = picking != null || warning) { if (warning) warning = false else if (kind != null) kind = null else closeAll() }
         val code = picking
         val k = kind
         when {

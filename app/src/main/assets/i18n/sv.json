@@ -882,5 +882,6 @@
 "Couldn't send the report: %s": "Det gick inte att skicka rapporten: %s",
 "Send to the developer": "Skicka till utvecklaren",
 "Always send crash reports": "Skicka alltid kraschrapporter",
-"Share the log": "Dela loggen"
+"Share the log": "Dela loggen",
+"%s · this device can't play another picture at once": "%s · den här enheten kan inte spela upp ännu en video samtidigt"
 }

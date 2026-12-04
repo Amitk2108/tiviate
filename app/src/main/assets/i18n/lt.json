@@ -885,5 +885,6 @@
 "Couldn't send the report: %s": "Nepavyko išsiųsti ataskaitos: %s",
 "Send to the developer": "Siųsti kūrėjui",
 "Always send crash reports": "Visada siųsti strigčių ataskaitas",
-"Share the log": "Bendrinti žurnalą"
+"Share the log": "Bendrinti žurnalą",
+"%s · this device can't play another picture at once": "%s · šis įrenginys negali vienu metu leisti dar vieno vaizdo įrašo"
 }

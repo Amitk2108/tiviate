@@ -886,5 +886,6 @@
 "Couldn't send the report: %s": "Δεν ήταν δυνατή η αποστολή της αναφοράς: %s",
 "Send to the developer": "Αποστολή στον προγραμματιστή",
 "Always send crash reports": "Πάντα αποστολή αναφορών κατάρρευσης",
-"Share the log": "Κοινοποίηση αρχείου καταγραφής"
+"Share the log": "Κοινοποίηση αρχείου καταγραφής",
+"%s · this device can't play another picture at once": "%s · αυτή η συσκευή δεν μπορεί να παίξει άλλο ένα βίντεο ταυτόχρονα"
 }
