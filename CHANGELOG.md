@@ -11,6 +11,7 @@ All notable changes to Tiviate. Versions follow `versionName` in `app/build.grad
   leave Settings and come back, instead of offering to start another update (#44).
 
 ### Fixed
+- Turning on **Match guides more loosely** or **Match guides by channel id only** no longer closes Tiviate (#50).
 - **Restoring a backup** no longer waits for every guide to download: the channels come back, the screens restart, and
   the guides and Movies & Series load in the background. Back closes the restore question on a TV, a restore cut short
   loads the playlists at the next start, and reopening Tiviate from Recents no longer asks again (#45).
