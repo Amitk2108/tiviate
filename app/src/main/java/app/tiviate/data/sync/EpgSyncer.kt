@@ -16,7 +16,9 @@ import app.tiviate.data.db.TiviateDatabase
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import org.xmlpull.v1.XmlPullParser
@@ -46,6 +48,12 @@ class EpgSyncer(
     private val channelOffsets: suspend () -> Map<String, Int> = { emptyMap() },
 ) {
 
+    /** A guide being read: how far into the file (when the server gives its size) and the programmes so far. */
+    data class GuideProgress(val percent: Int?, val programmes: Int)
+
+    /** The guide update running now, null when none: Settings shows it, also after leaving and coming back (GitHub #44). */
+    val progress = MutableStateFlow<GuideProgress?>(null)
+
     suspend fun syncForPlaylist(playlistId: Long, onProgress: (Int) -> Unit = {}): EpgSyncResult =
         syncPlaylists(listOf(playlistId), onProgress)
 
@@ -55,8 +63,13 @@ class EpgSyncer(
      * playlist, so refreshing one playlist never drops another playlist's guide.
      */
     suspend fun syncPlaylists(playlistIds: List<Long>, onProgress: (Int) -> Unit = {}): EpgSyncResult = withContext(Dispatchers.IO) {
+        progress.value = GuideProgress(null, 0)
+        try { syncAll(playlistIds, onProgress) } finally { progress.value = null }
+    }
+
+    private suspend fun syncAll(playlistIds: List<Long>, onProgress: (Int) -> Unit): EpgSyncResult {
         val playlists = playlistIds.distinct().mapNotNull { db.playlists().get(it) }
-        if (playlists.isEmpty()) return@withContext EpgSyncResult(0, 0, 0)
+        if (playlists.isEmpty()) return EpgSyncResult(0, 0, 0)
         val pastMs = pastDays().coerceIn(1, 14) * DAY
         playlists.forEach { ensureAutoSource(it) }
         val sources = playlists.flatMap { db.epg().sourcesFor(it.id) }.distinctBy { it.id }
@@ -73,7 +86,10 @@ class EpgSyncer(
             val wanted = if (owner != null) wantedFor(listOf(owner.id)) else shared ?: wantedFor(everyPlaylist).also { shared = it }
             try {
                 val base = total
-                total += syncSource(source, owner?.userAgent, wanted, pastMs, archiveMs) { onProgress(base + it) }
+                total += syncSource(source, owner?.userAgent, wanted, pastMs, archiveMs) { n ->
+                    onProgress(base + n)
+                    progress.update { it?.copy(programmes = base + n) }
+                }
                 ok++
             } catch (e: CancellationException) {
                 withContext(NonCancellable) { discardNextGeneration(source.id) }
@@ -89,7 +105,7 @@ class EpgSyncer(
         val idOnly = idOnlyMatch()
         relinked.forEach { EpgLinker(db, clock, loose, idOnly).relink(it) }
         db.epg().deleteEndedBefore(clock() - pastMs, clock() - archiveMs)
-        EpgSyncResult(total, ok, failed)
+        return EpgSyncResult(total, ok, failed)
     }
 
     private suspend fun wantedFor(playlistIds: List<Long>) =
@@ -110,6 +126,18 @@ class EpgSyncer(
         }
     }
 
+    /** Counts what is read of a guide file of [size] bytes (the packed size for .gz), for [progress]; unknown size: no percent. */
+    private fun counted(input: java.io.InputStream, size: Long): java.io.InputStream = if (size <= 0) input else object : java.io.FilterInputStream(input) {
+        private var read = 0L
+        override fun read(b: ByteArray, off: Int, len: Int): Int = super.read(b, off, len).also { n ->
+            if (n > 0) {
+                read += n
+                val percent = (read * 100 / size).toInt().coerceAtMost(100)
+                if (progress.value?.percent != percent) progress.update { it?.copy(percent = percent) }
+            }
+        }
+    }
+
     private suspend fun syncSource(source: EpgSourceEntity, userAgent: String?, wanted: WantedChannels, pastMs: Long, archiveMs: Long, onProgress: (Int) -> Unit): Int {
         val generation = source.activeGeneration + 1
         db.epg().deleteGeneration(source.id, generation)
@@ -124,7 +152,7 @@ class EpgSyncer(
             try {
                 http.getOrThrow(link, userAgent, "Guide").use { response ->
                     XmltvParser(newPullParser, windowStartMs = now - archiveMs, windowEndMs = now + futureMs)
-                        .parse(Decompress.wrap(response.body.byteStream()), handler)
+                        .parse(Decompress.wrap(counted(response.body.byteStream(), response.body.contentLength())), handler)
                 }
                 handler.linkDone()
             } catch (e: CancellationException) {

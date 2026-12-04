@@ -94,6 +94,15 @@ class BackupTest {
         assertEquals(setOf("option_stats"), s.hiddenOptionCards)
     }
 
+    /** GitHub #45: a restore cut short (the app closed, the provider slow) leaves its playlists to load at the next start. */
+    @Test
+    fun aRestoredPlaylistLoadsAgainWhenItsReloadDidNotFinish() = runBlocking {
+        val pid = source.playlists().insert(PlaylistEntity(name = "My IPTV", type = PlaylistType.M3U_URL, url = "http://x/l.m3u", lastSyncAt = 1_000))
+        val json = Backup(source, newSettings(), "0.1.0").toJson(nowMs = 42)
+        Backup(target, newSettings(), "0.1.0").restore(json) { throw java.io.IOException("provider unreachable") }
+        assertEquals("not loaded yet, so the next start loads it", null, target.playlists().get(pid)!!.lastSyncAt)
+    }
+
     @Test
     fun aBackupThatCantBeWrittenLeavesEverythingAsItWas() = runBlocking {
         val pid = target.playlists().insert(PlaylistEntity(name = "Mine", type = PlaylistType.M3U_URL, url = "http://x/list.m3u"))

@@ -52,6 +52,17 @@ class UiLogicTest {
         )
     }
 
+    /** GitHub #48: a phone's Exit fullscreen card sits right after TV guide, whatever order was saved. */
+    @Test
+    fun exitFullscreenSitsRightAfterTheGuide() {
+        val order = listOf("option_channels", "option_guide", "option_playpause")
+        val tags = listOf("option_playpause", "option_exit_fullscreen", "option_guide", "option_channels")
+        assertEquals(
+            listOf("option_channels", "option_guide", "option_exit_fullscreen", "option_playpause"),
+            tags.sortedBy { optionOrder(order, it) },
+        )
+    }
+
     @Test
     fun logoModelFallsBackInOrder() {
         // Plain-http logos are tried over https first: some networks stall plain http to CDNs.

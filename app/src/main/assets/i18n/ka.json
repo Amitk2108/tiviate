@@ -869,5 +869,7 @@
 "Match guides by channel id only": "ტელეგიდების დამთხვევა მხოლოდ არხის ID-ით",
 "For a guide made for your list: a channel gets a guide only when its tvg-id is the guide's channel id, never by its name.": "თქვენი სიისთვის შექმნილი ტელეგიდისთვის: არხი ტელეგიდს იღებს მხოლოდ მაშინ, როცა მისი tvg-id ტელეგიდის არხის ID-ია, სახელით არასდროს.",
 "Play the last channel when Tiviate opens": "ბოლო არხის ჩართვა Tiviate-ის გახსნისას",
-"Global favorites": "ყველა რჩეული"
+"Global favorites": "ყველა რჩეული",
+"Updating guide… %d%%": "ტელეგიდის განახლება… %d%%",
+"Updating guide… %d programmes": "ტელეგიდის განახლება… გადაცემები: %d"
 }

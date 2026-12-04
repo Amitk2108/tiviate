@@ -4,6 +4,7 @@ import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.material.icons.rounded.MoreHoriz
+import androidx.compose.material.icons.rounded.FullscreenExit
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Tune
@@ -150,6 +151,7 @@ fun OptionsPanel(
 fun optionIcon(tag: String): ImageVector = when (tag) {
     "option_channels" -> Icons.Rounded.ViewList
     "option_guide" -> Icons.Rounded.CalendarMonth
+    "option_exit_fullscreen" -> Icons.Rounded.FullscreenExit
     "option_archive" -> Icons.Rounded.History // the guide's ↺ (GitHub #16)
     "option_playpause" -> Icons.Rounded.Pause
     "option_live" -> Icons.Rounded.LiveTv

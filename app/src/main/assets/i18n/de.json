@@ -866,5 +866,7 @@
 "Match guides by channel id only": "Programmführer nur über die Sender-ID zuordnen",
 "For a guide made for your list: a channel gets a guide only when its tvg-id is the guide's channel id, never by its name.": "Für einen Programmführer, der für Ihre Liste erstellt wurde: Ein Sender bekommt nur dann einen Programmführer, wenn seine tvg-id die Sender-ID im Programmführer ist, nie über seinen Namen.",
 "Play the last channel when Tiviate opens": "Beim Öffnen von Tiviate den letzten Sender abspielen",
-"Global favorites": "Alle Favoriten"
+"Global favorites": "Alle Favoriten",
+"Updating guide… %d%%": "Programmführer wird aktualisiert… %d %%",
+"Updating guide… %d programmes": "Programmführer wird aktualisiert… Sendungen: %d"
 }

@@ -57,7 +57,6 @@ import app.tiviate.ui.LocalGraph
 import app.tiviate.ui.LocalNavigator
 import app.tiviate.ui.LocalScreenActive
 import app.tiviate.ui.Screen
-import app.tiviate.ui.components.ActionButton
 import app.tiviate.ui.components.KeyAction
 import app.tiviate.ui.components.LongPressDetector
 import app.tiviate.ui.theme.Tokens
@@ -159,11 +158,6 @@ fun PlayerScreen() {
             delay(seconds * 1_000L)
             vm.close()
         }
-        // Phones: the tap controls go after 5 s untouched, as in other players (GitHub discussion #42); not while paused.
-        if (overlay == Overlay.TouchControls && !playback.isPaused) {
-            delay(5_000)
-            vm.close()
-        }
     }
     LaunchedEffect(inFullscreen, playback.error) {
         if (inFullscreen && playback.error == null) focusSoon(rootFocus)
@@ -188,6 +182,8 @@ fun PlayerScreen() {
         return listOfNotNull(
             OptionItem("option_channels", t("Channels"), null) { vm.lastOptionTag = "option_channels"; openPanel(categories = false) },
             if (settings.guideScreen) OptionItem("option_guide", t("TV guide"), null) { vm.close(); nav.push(Screen.Guide) } else null,
+            // Phones: a tap opens this menu straight away (GitHub #48), so leaving fullscreen is one of its first cards.
+            if (phoneFullscreen) OptionItem("option_exit_fullscreen", t("Exit fullscreen"), null) { vm.close(); leaveFullscreen() } else null,
             // The channel's archive in one step (GitHub #16): the guide's "This channel" list, on what aired last.
             ch?.takeIf { settings.guideScreen && !phoneFullscreen && app.tiviate.core.catchup.Catchup.supported(app.tiviate.core.catchup.Catchup.effectiveType(it.catchupType, it.catchupSource, settings.catchupGuess), it.catchupSource) }?.let { c ->
                 OptionItem("option_archive", t("Archive"), null) { vm.close(); app.tiviate.ui.guide.GuideLaunch.archiveOf = c.stableKey; nav.push(Screen.Guide) }
@@ -459,7 +455,8 @@ fun PlayerScreen() {
                 }
             }
             .pointerInput(Unit) {
-                detectTapGestures(onTap = { if (overlay == Overlay.TouchControls) vm.close() else vm.open(Overlay.TouchControls) })
+                // A tap opens the options with the programme on now (GitHub #48); another tap on the video closes them.
+                detectTapGestures(onTap = { if (overlay == Overlay.None || overlay == Overlay.Banner) vm.open(Overlay.Options) else vm.close() })
             }
             .pointerInput(Unit) {
                 var total = 0f
@@ -726,14 +723,6 @@ fun PlayerScreen() {
                     )
                 }
             }
-            Overlay.TouchControls -> TouchControls(
-                engine = engine,
-                onChannels = { openPanel(categories = false) },
-                onGuide = { vm.close(); openGuide() },
-                onMenu = { vm.open(Overlay.Options) },
-                onPlayPause = { vm.togglePause() },
-                onExitFullscreen = if (phoneFullscreen) ({ vm.close(); leaveFullscreen() }) else null,
-            )
         }
 
         playback.issue?.let { issue ->
@@ -764,20 +753,6 @@ fun PlayerScreen() {
         }
         if (numberText.isNotEmpty()) NumberBadge(numberText)
         toast?.let { Toast(it) }
-    }
-}
-
-@Composable
-private fun TouchControls(engine: app.tiviate.player.PlaybackEngine, onChannels: () -> Unit, onGuide: () -> Unit, onMenu: () -> Unit, onPlayPause: () -> Unit, onExitFullscreen: (() -> Unit)? = null) {
-    Column(Modifier.fillMaxSize().padding(Tokens.SafeMargin), verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.Bottom), horizontalAlignment = Alignment.CenterHorizontally) {
-        SeekBar(engine, Modifier.background(Tokens.Scrim, Tokens.Shape).padding(horizontal = 12.dp, vertical = 4.dp))
-        Row(Modifier.background(Tokens.Scrim, Tokens.Shape).padding(12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            ActionButton(t("Channels"), onChannels)
-            ActionButton(t("Guide"), onGuide)
-            ActionButton("⏯", onPlayPause)
-            ActionButton(t("Menu"), onMenu)
-            onExitFullscreen?.let { ActionButton(t("Exit fullscreen"), it) }
-        }
     }
 }
 
@@ -820,8 +795,12 @@ fun audioSyncLabel(ms: Int): String = when {
     else -> tf("Sound %d ms earlier", -ms)
 }
 
-/** Position of an option card: the viewer's order; "Back to live" sits right after Pause; unknown cards go last. */
+/**
+ * Position of an option card: the viewer's order; "Back to live" sits right after Pause and a phone's "Exit fullscreen"
+ * right after TV guide (GitHub #48); unknown cards go last.
+ */
 internal fun optionOrder(order: List<String>, tag: String): Double {
-    val i = order.indexOf(if (tag == "option_live") "option_playpause" else tag)
-    return if (i < 0) Double.MAX_VALUE else i + if (tag == "option_live") 0.5 else 0.0
+    val after = mapOf("option_live" to "option_playpause", "option_exit_fullscreen" to "option_guide")[tag]
+    val i = order.indexOf(after ?: tag)
+    return if (i < 0) Double.MAX_VALUE else i + if (after != null) 0.5 else 0.0
 }

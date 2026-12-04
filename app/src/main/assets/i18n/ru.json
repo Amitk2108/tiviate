@@ -869,5 +869,7 @@
 "Match guides by channel id only": "Подбирать телегид только по ID канала",
 "For a guide made for your list: a channel gets a guide only when its tvg-id is the guide's channel id, never by its name.": "Для телегида, сделанного под ваш список: канал получает телегид, только если его tvg-id совпадает с ID канала в телегиде, никогда по названию.",
 "Play the last channel when Tiviate opens": "Включать последний канал при открытии Tiviate",
-"Global favorites": "Всё избранное"
+"Global favorites": "Всё избранное",
+"Updating guide… %d%%": "Обновление телегида… %d%%",
+"Updating guide… %d programmes": "Обновление телегида… программ: %d"
 }

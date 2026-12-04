@@ -46,7 +46,6 @@ sealed interface Overlay {
     data object Options : Overlay
     /** A choice list opened from an options card; closing it returns to the options. */
     data class Picker(val kind: PickerKind) : Overlay
-    data object TouchControls : Overlay
 }
 
 enum class PickerKind { AUDIO, SUBTITLES, DISPLAY, ZOOM, QUALITY, SLEEP, AUDIO_SYNC, SOURCES }

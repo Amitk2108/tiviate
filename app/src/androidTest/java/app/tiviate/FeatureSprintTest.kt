@@ -260,8 +260,8 @@ class FeatureSprintTest {
         rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("library_details") }
     }
 
-    @Test
-    fun aBackupOpenedFromAFileManagerOffersRestore() {
+    /** A backup of this TV opened as a file manager would open it: the restore question comes up. */
+    private fun openBackupFile(): Long {
         val id = addM3u()
         runBlocking { graph.settings.update { it.copy(activePlaylistId = id) } }
         val context = ApplicationProvider.getApplicationContext<TiviateApp>()
@@ -272,6 +272,30 @@ class FeatureSprintTest {
             .setDataAndType(uri, "application/json").addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
         scenario = ActivityScenario.launch(open)
         rule.waitUntil(10_000) { rule.onAllNodesWithTagExists("restore_backup_dialog") }
+        return id
+    }
+
+    /** GitHub #45: on a TV, Back closes the restore question (it had no way out). */
+    @Test
+    fun backClosesTheRestoreQuestion() {
+        openBackupFile()
+        rule.waitForIdle()
+        Remote.back()
+        rule.waitUntil(3_000) { !rule.onAllNodesWithTagExists("restore_backup_dialog") }
+    }
+
+    /** GitHub #45: a restore ends with the channels back, without waiting for the guides. */
+    @Test
+    fun aRestoreBringsTheChannelsBack() {
+        val id = openBackupFile()
+        rule.onNodeWithTag("restore_backup_confirm").activate()
+        rule.waitUntil(20_000) { !rule.onAllNodesWithTagExists("restore_backup_dialog") }
+        rule.waitUntil(10_000) { runBlocking { graph.db.channels().allInPlaylist(id).isNotEmpty() && graph.db.playlists().get(id)?.lastSyncAt != null } }
+    }
+
+    @Test
+    fun aBackupOpenedFromAFileManagerOffersRestore() {
+        openBackupFile()
         rule.onNodeWithTag("restore_backup_cancel").activate()
         rule.waitUntil(3_000) { !rule.onAllNodesWithTagExists("restore_backup_dialog") }
         assertEquals(null, graph.restoreRequest.value)

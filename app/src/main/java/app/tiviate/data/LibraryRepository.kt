@@ -79,7 +79,10 @@ class LibraryRepository(private val db: TiviateDatabase, private val http: OkHtt
     )
 
     suspend fun progress(playlistId: Long, key: String): WatchProgressEntity? = db.vod().progress(playlistId, key)
-    fun progressFor(playlistId: Long, keys: List<String>) = db.vod().progressFor(playlistId, keys)
+    /** In parts: Android 9's SQLite takes at most 999 values in one query, and a long series has more episodes. */
+    fun progressFor(playlistId: Long, keys: List<String>): kotlinx.coroutines.flow.Flow<List<app.tiviate.data.db.WatchProgressEntity>> =
+        if (keys.size <= 900) db.vod().progressFor(playlistId, keys)
+        else kotlinx.coroutines.flow.combine(keys.chunked(900).map { db.vod().progressFor(playlistId, it) }) { parts -> parts.flatMap { it } }
     /** The episode after [item] (by season, then number), from where the viewer stopped in it; null after the last. */
     suspend fun nextEpisode(item: VodPlay): VodPlay? {
         val seriesId = item.seriesId ?: return null

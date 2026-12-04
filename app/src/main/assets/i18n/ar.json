@@ -869,5 +869,7 @@
 "Match guides by channel id only": "مطابقة الأدلة بمعرّف القناة فقط",
 "For a guide made for your list: a channel gets a guide only when its tvg-id is the guide's channel id, never by its name.": "لدليل مُعدّ لقائمتك: لا تحصل القناة على دليل إلا عندما يكون tvg-id الخاص بها هو معرّف القناة في الدليل، وليس باسمها أبدًا.",
 "Play the last channel when Tiviate opens": "تشغيل آخر قناة عند فتح Tiviate",
-"Global favorites": "كل المفضلة"
+"Global favorites": "كل المفضلة",
+"Updating guide… %d%%": "جارٍ تحديث الدليل… %d%%",
+"Updating guide… %d programmes": "جارٍ تحديث الدليل… البرامج: %d"
 }

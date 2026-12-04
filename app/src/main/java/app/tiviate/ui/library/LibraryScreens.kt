@@ -1,5 +1,7 @@
 package app.tiviate.ui.library
 
+import app.tiviate.ui.components.roomForFocus
+import app.tiviate.ui.components.FocusRoom
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -96,7 +98,7 @@ fun LibraryAllScreen(series: Boolean, category: String?, all: Boolean, newestFir
                 if (everything) (if (series) t("Series") else t("Movies")) else chosen ?: t("Other"),
                 style = TextStyle(color = Tokens.Text, fontSize = Tokens.TitleSize, fontWeight = FontWeight.SemiBold),
             )
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            LazyRow(Modifier.roomForFocus(), contentPadding = FocusRoom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 item(key = "sort") { Chip(tf("Sort: %s", sortNames[sort]), sort != VodSort.PROVIDER, "library_sort") { sort = (sort + 1) % sortNames.size } }
                 item(key = "all") {
                     Chip(t("All"), everything && sort != VodSort.NEWEST, "library_cat_all", Modifier.focusRequester(first)) {
@@ -110,7 +112,7 @@ fun LibraryAllScreen(series: Boolean, category: String?, all: Boolean, newestFir
                 }
             }
             if (series && genres.isNotEmpty()) {
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                LazyRow(Modifier.roomForFocus(), contentPadding = FocusRoom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     item(key = "any") { Chip(t("Every genre"), genre == null, "library_genre_any") { genre = null } }
                     items(genres, key = { "g:$it" }) { g -> Chip(g, genre == g, "library_genre_$g") { genre = if (genre == g) null else g } }
                 }

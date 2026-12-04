@@ -1,5 +1,7 @@
 package app.tiviate.ui.search
 
+import app.tiviate.ui.components.roomForFocus
+import app.tiviate.ui.components.FocusRoom
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.aspectRatio
@@ -362,7 +364,7 @@ fun SearchScreen(sports: Boolean = false) {
         }
         if (result.channels.isNotEmpty()) {
             Section(t("Channels")) {
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                LazyRow(Modifier.roomForFocus(), contentPadding = FocusRoom, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                     itemsIndexed(result.channels, key = { _, c -> c.id }) { i, c ->
                         FocusSurface(onClick = { play(c) }, modifier = Modifier.width(220.dp).testTag("search_channel_$i")) {
                             Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -379,7 +381,7 @@ fun SearchScreen(sports: Boolean = false) {
         ProgrammeSection(t("Catch-up"), result.archive, "search_archive", withDay = true, onClick = ::playArchive)
         if (titles.isNotEmpty()) {
             Section(t("Movies & Series")) {
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                LazyRow(Modifier.roomForFocus(), contentPadding = FocusRoom, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                     itemsIndexed(titles, key = { i, _ -> i }) { i, (name, kind, screen) ->
                         FocusSurface(onClick = {
                             if (searchSettings.searchHistoryOn) { val q = text; graph.appScope.launch { graph.settings.update { it.copy(recentSearches = app.tiviate.data.rememberSearch(it.recentSearches, q)) } } }
@@ -451,7 +453,7 @@ private fun ProgrammeSection(
     if (hits.isEmpty()) return
     val now = System.currentTimeMillis()
     Section(title) {
-        LazyRow(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+        LazyRow(Modifier.roomForFocus(), contentPadding = FocusRoom, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             itemsIndexed(hits, key = { _, h -> h.programme.id }) { i, hit ->
                 FocusSurface(onClick = { onClick(hit) }, modifier = (if (i == 0 && first != null) Modifier.focusRequester(first) else Modifier).width(300.dp).testTag("${tag}_$i")) {
                     Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {

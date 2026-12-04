@@ -1,5 +1,7 @@
 package app.tiviate.ui.library
 
+import app.tiviate.ui.components.roomForFocus
+import app.tiviate.ui.components.FocusRoom
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -197,7 +199,7 @@ private fun ratingBadges(r: Ratings?) = listOfNotNull(r?.imdb?.let { "details_im
 private fun CastRow(cast: List<TmdbCast>, onPerson: (Long) -> Unit) {
     val graph = LocalGraph.current
     Text(t("Cast"), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold))
-    LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+    LazyRow(Modifier.roomForFocus(), contentPadding = FocusRoom, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         itemsIndexed(cast.take(15), key = { _, c -> c.id }) { i, c ->
             FocusSurface(onClick = { onPerson(c.id) }, modifier = Modifier.width(100.dp).testTag("details_cast_$i"), shape = Tokens.SmallShape, scale = 1.05f) {
                 Column(Modifier.fillMaxWidth().padding(8.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -224,7 +226,7 @@ private fun ExtraButtons(playlistId: Long, itemKey: String, trailer: String?, ti
     val scope = rememberCoroutineScope()
     val onList by remember(playlistId, itemKey) { graph.library.isMarked(playlistId, itemKey, LibraryRepository.MY_LIST) }.collectAsStateWithLifecycle(false)
     val favorite by remember(playlistId, itemKey) { graph.library.isMarked(playlistId, itemKey, LibraryRepository.FAVORITE) }.collectAsStateWithLifecycle(false)
-    LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+    LazyRow(Modifier.roomForFocus(), contentPadding = FocusRoom, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         if (trailer != null) item { ActionButton(t("Trailer"), { Trailer.open(context, trailer, title) }, tag = "details_trailer", icon = Icons.Rounded.Movie) }
         item {
             ActionButton(
@@ -302,7 +304,7 @@ private fun Episodes(
     } else {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             if (seasons.size > 1) {
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                LazyRow(Modifier.roomForFocus(), contentPadding = FocusRoom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     items(seasons, key = { it }) { n -> Chip(tf("Season %d", n), n == season, "series_season_$n") { season = n } }
                 }
             }

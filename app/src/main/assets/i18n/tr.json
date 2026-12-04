@@ -869,5 +869,7 @@
 "Match guides by channel id only": "Rehberleri yalnızca kanal kimliğiyle eşleştir",
 "For a guide made for your list: a channel gets a guide only when its tvg-id is the guide's channel id, never by its name.": "Listeniz için hazırlanmış bir rehber için: bir kanal yalnızca tvg-id'si rehberdeki kanal kimliği olduğunda rehber alır, asla adıyla değil.",
 "Play the last channel when Tiviate opens": "Tiviate açıldığında son kanalı oynat",
-"Global favorites": "Tüm favoriler"
+"Global favorites": "Tüm favoriler",
+"Updating guide… %d%%": "Rehber güncelleniyor… %%%d",
+"Updating guide… %d programmes": "Rehber güncelleniyor… program: %d"
 }

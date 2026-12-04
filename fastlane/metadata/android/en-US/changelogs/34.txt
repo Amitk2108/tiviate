@@ -1,0 +1,1 @@
+Phones: one tap on the video opens the full menu with the programme on now and Exit fullscreen. Update guide now shows its progress. Restoring a backup no longer hangs on loading the guides, and Back closes it. Movies & Series rows keep their names in view, and focused cards are no longer cut off.

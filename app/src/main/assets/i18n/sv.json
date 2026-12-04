@@ -865,5 +865,7 @@
 "Match guides by channel id only": "Matcha guider bara efter kanal-id",
 "For a guide made for your list: a channel gets a guide only when its tvg-id is the guide's channel id, never by its name.": "För en guide gjord för din lista: en kanal får bara guide när dess tvg-id är guidens kanal-id, aldrig efter namnet.",
 "Play the last channel when Tiviate opens": "Spela senaste kanalen när Tiviate öppnas",
-"Global favorites": "Alla favoriter"
+"Global favorites": "Alla favoriter",
+"Updating guide… %d%%": "Uppdaterar guiden… %d %%",
+"Updating guide… %d programmes": "Uppdaterar guiden… program: %d"
 }

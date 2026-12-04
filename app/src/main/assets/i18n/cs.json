@@ -868,5 +868,7 @@
 "Match guides by channel id only": "Párovat průvodce jen podle ID kanálu",
 "For a guide made for your list: a channel gets a guide only when its tvg-id is the guide's channel id, never by its name.": "Pro průvodce vytvořeného pro váš seznam: kanál dostane průvodce, jen když je jeho tvg-id ID kanálu v průvodci, nikdy podle názvu.",
 "Play the last channel when Tiviate opens": "Při otevření Tiviate přehrát poslední kanál",
-"Global favorites": "Všechny oblíbené"
+"Global favorites": "Všechny oblíbené",
+"Updating guide… %d%%": "Aktualizace průvodce… %d %%",
+"Updating guide… %d programmes": "Aktualizace průvodce… pořady: %d"
 }

@@ -869,5 +869,7 @@
 "Match guides by channel id only": "ఛానెల్ ID ద్వారా మాత్రమే గైడ్‌లను సరిపోల్చు",
 "For a guide made for your list: a channel gets a guide only when its tvg-id is the guide's channel id, never by its name.": "మీ జాబితా కోసం తయారైన గైడ్ కోసం: ఛానెల్ tvg-id గైడ్‌లోని ఛానెల్ ID అయినప్పుడే దానికి గైడ్ వస్తుంది, పేరుతో ఎప్పుడూ కాదు.",
 "Play the last channel when Tiviate opens": "Tiviate తెరిచినప్పుడు చివరి ఛానెల్‌ను ప్లే చేయి",
-"Global favorites": "అన్ని ఇష్టమైనవి"
+"Global favorites": "అన్ని ఇష్టమైనవి",
+"Updating guide… %d%%": "గైడ్ అప్‌డేట్ అవుతోంది… %d%%",
+"Updating guide… %d programmes": "గైడ్ అప్‌డేట్ అవుతోంది… కార్యక్రమాలు: %d"
 }

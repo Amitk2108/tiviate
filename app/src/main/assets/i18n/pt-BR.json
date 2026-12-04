@@ -867,5 +867,7 @@
 "Match guides by channel id only": "Combinar guias só pelo ID do canal",
 "For a guide made for your list: a channel gets a guide only when its tvg-id is the guide's channel id, never by its name.": "Para um guia feito para a sua lista: um canal só recebe guia quando o tvg-id dele é o ID do canal no guia, nunca pelo nome.",
 "Play the last channel when Tiviate opens": "Reproduzir o último canal ao abrir o Tiviate",
-"Global favorites": "Todos os favoritos"
+"Global favorites": "Todos os favoritos",
+"Updating guide… %d%%": "Atualizando guia… %d%%",
+"Updating guide… %d programmes": "Atualizando guia… programas: %d"
 }

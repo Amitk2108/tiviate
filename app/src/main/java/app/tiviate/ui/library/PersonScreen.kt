@@ -1,5 +1,7 @@
 package app.tiviate.ui.library
 
+import app.tiviate.ui.components.roomForFocus
+import app.tiviate.ui.components.FocusRoom
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -67,7 +69,7 @@ fun PersonScreen(playlistId: Long, personId: Long) {
         if (inPlaylist.isEmpty()) {
             Text(t("None of their films or series are in this playlist."), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize))
         }
-        LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        LazyRow(Modifier.roomForFocus(), contentPadding = FocusRoom, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             itemsIndexed(inPlaylist) { i, item ->
                 val modifier = if (i == 0) Modifier.focusRequester(first) else Modifier
                 Box(modifier) {

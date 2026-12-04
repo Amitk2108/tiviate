@@ -10,6 +10,7 @@ import androidx.tv.material3.Border
 import androidx.tv.material3.ClickableSurfaceDefaults
 import androidx.tv.material3.Glow
 import androidx.tv.material3.Surface
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.ui.input.InputMode
@@ -105,3 +106,18 @@ internal class OkPress {
         }
     }
 }
+
+/**
+ * Room for a focused card to grow (scale and ring) past a row's edges: a lazy row clips at its bounds, which cut the
+ * first card's side off (Sports, Movies & Series; owner and GitHub #49). Pair with [FocusRoom] as the row's contentPadding
+ * so the cards stay where they were.
+ */
+fun Modifier.roomForFocus(): Modifier = layout { measurable, constraints ->
+    val extra = FOCUS_ROOM.roundToPx()
+    val wide = if (constraints.hasBoundedWidth) constraints.copy(minWidth = constraints.minWidth + 2 * extra, maxWidth = constraints.maxWidth + 2 * extra) else constraints
+    val p = measurable.measure(wide)
+    layout((p.width - 2 * extra).coerceAtLeast(0), p.height) { p.place(-extra, 0) }
+}
+
+private val FOCUS_ROOM = 14.dp
+val FocusRoom = androidx.compose.foundation.layout.PaddingValues(horizontal = FOCUS_ROOM)

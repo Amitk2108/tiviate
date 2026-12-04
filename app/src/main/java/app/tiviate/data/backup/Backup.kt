@@ -63,7 +63,9 @@ class Backup(private val db: TiviateDatabase, private val settings: SettingsStor
             sql.beginTransaction()
             try {
                 for (table in CLEAR_ORDER) sql.execSQL("DELETE FROM `$table`")
-                for (table in tables) insertAll(sql, table, t.optJSONArray(table))
+                // A restored playlist counts as not loaded until its reload finishes: a restore cut short (GitHub #45)
+                // then loads it at the next start, instead of it looking loaded with no channels.
+                for (table in tables) insertAll(sql, table, t.optJSONArray(table)) { if (table == "playlist") it.putNull("lastSyncAt") }
                 insertAll(sql, "epg_source", t.optJSONArray("epg_source")) { it.put("activeGeneration", 0); it.putNull("lastSyncAt") }
                 sql.setTransactionSuccessful()
             } finally {

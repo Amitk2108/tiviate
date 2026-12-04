@@ -869,5 +869,7 @@
 "Match guides by channel id only": "Dopasowuj przewodnik tylko po ID kanału",
 "For a guide made for your list: a channel gets a guide only when its tvg-id is the guide's channel id, never by its name.": "Dla przewodnika zrobionego pod Twoją listę: kanał dostaje przewodnik tylko wtedy, gdy jego tvg-id to ID kanału w przewodniku, nigdy po nazwie.",
 "Play the last channel when Tiviate opens": "Odtwarzaj ostatni kanał po otwarciu Tiviate",
-"Global favorites": "Wszystkie ulubione"
+"Global favorites": "Wszystkie ulubione",
+"Updating guide… %d%%": "Aktualizowanie przewodnika… %d%%",
+"Updating guide… %d programmes": "Aktualizowanie przewodnika… programy: %d"
 }

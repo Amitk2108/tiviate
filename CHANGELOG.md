@@ -2,6 +2,23 @@
 
 All notable changes to Tiviate. Versions follow `versionName` in `app/build.gradle.kts`.
 
+## 0.7.5 — 2026-12-04
+
+### Changed
+- Phones: **one tap on the video opens the full menu** with the programme on now, Channels, TV guide and a new
+  **Exit fullscreen** card, instead of a small row of buttons first (#48).
+- **Update guide now** shows how far it is (a percentage, or the programmes read so far) and keeps showing it when you
+  leave Settings and come back, instead of offering to start another update (#44).
+
+### Fixed
+- **Restoring a backup** no longer waits for every guide to download: the channels come back, the screens restart, and
+  the guides and Movies & Series load in the background. Back closes the restore question on a TV, a restore cut short
+  loads the playlists at the next start, and reopening Tiviate from Recents no longer asks again (#45).
+- **Movies & Series**: a focused poster no longer pushes its row's name under the featured title (#49).
+- Rows of cards (Movies & Series, Sports, Search, film and person pages) no longer cut off the edge of the focused card.
+- Android 9 TVs (Fire TV, Mi Box): a series with very many episodes no longer fails to show where you stopped in them
+  (found on a TV emulator: that Android's database takes at most 999 values in one query).
+
 ## 0.7.4 — 2026-12-03
 
 Everything new is **off until you turn it on** in Settings (or is a new choice in a menu), so nothing changes by itself.

@@ -862,5 +862,7 @@
 "Match guides by channel id only": "Gidsen alleen op zender-ID koppelen",
 "For a guide made for your list: a channel gets a guide only when its tvg-id is the guide's channel id, never by its name.": "Voor een gids die voor je lijst is gemaakt: een zender krijgt alleen een gids als zijn tvg-id de zender-ID van de gids is, nooit op naam.",
 "Play the last channel when Tiviate opens": "Laatste zender afspelen als Tiviate opent",
-"Global favorites": "Alle favorieten"
+"Global favorites": "Alle favorieten",
+"Updating guide… %d%%": "Gids bijwerken… %d%%",
+"Updating guide… %d programmes": "Gids bijwerken… programma's: %d"
 }

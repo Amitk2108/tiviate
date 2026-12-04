@@ -191,7 +191,7 @@ fun AppRoot() {
             // Tiviate closed with a crash last time: offer to send the report, once (an imd-tv idea, 0.7.4).
             val appContext = androidx.compose.ui.platform.LocalContext.current
             var crashOffer by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(app.tiviate.data.Logs.lastCrash(appContext.filesDir) != null) }
-            val dialogOpen = app.tiviate.ui.components.UpdatePrompt.release != null || pinRequest != null || settingsLocked || reminderDue != null || askProfile || crashOffer
+            val dialogOpen = app.tiviate.ui.components.UpdatePrompt.release != null || pinRequest != null || settingsLocked || reminderDue != null || askProfile || crashOffer || restoreUri != null
             // The dialog kept the focus away from the screen; when it closes, hand the focus back
             // (otherwise nothing is focused and the first key press is lost).
             val screensFocus = remember { androidx.compose.ui.focus.FocusRequester() }
@@ -215,6 +215,8 @@ fun AppRoot() {
                     // Phones and tablets: keep clear of the status bar, navigation bar and camera cut-out.
                     .then(if (formFactor != FormFactor.TV && !immersive) Modifier.safeDrawingPadding() else Modifier),
             ) {
+            // The restore question takes Back over the screens behind it (GitHub #45): theirs give way while it is up.
+            androidx.compose.runtime.CompositionLocalProvider(LocalScreenActive provides (restoreUri == null)) {
             when (val screen = nav.current) {
                 Screen.Loading -> Unit
                 Screen.Welcome -> WelcomeScreen()
@@ -238,6 +240,7 @@ fun AppRoot() {
                 is Screen.VodPlayer -> app.tiviate.ui.library.VodPlayerScreen(screen.item)
                 Screen.Recordings -> app.tiviate.ui.library.RecordingsScreen()
                 Screen.MultiView -> app.tiviate.ui.player.MultiViewScreen()
+            }
             }
             }
             // The channel couldn't play and another playlist's copy took over: said once, when it starts playing

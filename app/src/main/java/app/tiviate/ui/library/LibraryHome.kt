@@ -1,5 +1,7 @@
 package app.tiviate.ui.library
 
+import app.tiviate.ui.components.roomForFocus
+import app.tiviate.ui.components.FocusRoom
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.Key
@@ -329,7 +331,9 @@ private fun HomeRows(
     BoxWithConstraints(modifier) {
         // Rows stay one poster row high at least; the hero takes what is left (and drops its description first).
         val card: Dp = if (phone) 104.dp else if (maxHeight < 380.dp) 84.dp else 100.dp
-        val rowHeight = card * 1.5f + 64.dp
+        // A row: its name, the poster and its title, plus the focused poster's growth and ring. With less, the list
+        // scrolled a little to fit the focused poster and cut the row's name under the hero (GitHub #49).
+        val rowHeight = card * 1.5f + 88.dp
         val heroHeight = if (phone) 0.dp else (maxHeight - rowHeight - 12.dp).coerceIn(0.dp, 300.dp)
         Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             if (!phone && shown != null && heroHeight >= 110.dp) Hero(pid, shown, filmDetails, Modifier.height(heroHeight), full = heroHeight >= 190.dp)
@@ -498,7 +502,7 @@ private fun TitleRow(
     val nav = LocalNavigator.current
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(name, style = TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold))
-        LazyRow(Modifier.testTag("library_row_$key"), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        LazyRow(Modifier.roomForFocus().testTag("library_row_$key"), contentPadding = FocusRoom, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             itemsIndexed(titles, key = { _, it -> if (it is MovieEntity) "m${it.streamId}" else "s${(it as SeriesEntity).seriesId}" }) { i, item ->
                 val tag = "library_row_${key}_item_$i"
                 when (item) {
@@ -546,7 +550,7 @@ private fun ResumeRow(pid: Long, resume: List<Resume>, cardWidth: Dp, onHold: (R
     }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(t("Continue watching"), style = TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold))
-        LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        LazyRow(Modifier.roomForFocus(), contentPadding = FocusRoom, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             itemsIndexed(resume, key = { _, r -> r.progress.itemKey }) { i, r ->
                 val p = r.progress
                 val next = r.next

@@ -188,6 +188,17 @@ class PlaylistRepository(
 
     suspend fun refreshGuide(playlistId: Long) = syncLock.withLock { epgSyncer.syncForPlaylist(playlistId) }
 
+    /** The guide update running now (any of them: Settings, the daily one, a playlist's), null when none. */
+    val guideProgress get() = epgSyncer.progress
+
+    /** The playlist's channels only (a restore applies its channel choices to them; the guide can come later). */
+    suspend fun syncChannels(playlistId: Long) = syncLock.withLock { playlistSyncer.sync(playlistId) {} }
+
+    /** After a restore: each playlist's guide and Movies & Series, in the background. */
+    fun loadGuidesAndLibraries() {
+        scope?.launch { for (p in db.playlists().all()) { runCatching { refreshGuide(p.id) }; syncLibraryLater(p.id) } }
+    }
+
     @Volatile private var guideLastsUntil = 0L
 
     /**

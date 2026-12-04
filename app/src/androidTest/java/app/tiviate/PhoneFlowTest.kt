@@ -197,13 +197,14 @@ class PhoneFlowTest {
         // A real phone hands rotation back to its motion sensor once it is held upright; the emulator has none.
         scenario?.onActivity { app.tiviate.ui.phone.Rotation.release(); it.requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED }
 
-        // Sideways: fullscreen video; a tap shows the touch controls.
+        // Sideways: fullscreen video; a tap opens the options with the programme on now and Exit fullscreen (GitHub #48).
         ui.setRotation(UiAutomation.ROTATION_FREEZE_90)
         rule.waitUntil(5_000) { !rule.onAllNodesWithTagExists("phone_home") }
         shot("08-fullscreen")
         ui.executeShellCommand("input tap 1200 400").close()
-        Thread.sleep(800)
+        Thread.sleep(1_000)
         shot("09-fullscreen-controls")
+        rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("options_panel") && rule.onAllNodesWithTagExists("option_exit_fullscreen") }
         ui.setRotation(UiAutomation.ROTATION_FREEZE_0)
         rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("phone_home") }
     }

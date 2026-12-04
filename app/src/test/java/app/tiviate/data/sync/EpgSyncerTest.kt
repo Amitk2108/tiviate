@@ -6,6 +6,7 @@ import app.tiviate.data.db.EpgSourceEntity
 import app.tiviate.data.db.PlaylistEntity
 import app.tiviate.data.db.PlaylistType
 import java.util.concurrent.CountDownLatch
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -59,6 +60,20 @@ class EpgSyncerTest {
         } + listOf("news.one", "9001").joinToString("") { id ->
             programmes.joinToString("") { (a, b, t) -> "<programme start=\"${fmt(a)}\" stop=\"${fmt(b)}\" channel=\"$id\"><title>$t</title></programme>" }
         } + "</tv>"
+    }
+
+    /** GitHub #44: a guide update says how far it is (by the file's size) while it runs, and nothing once it's done. */
+    @Test
+    fun aGuideUpdateReportsHowFarItIs() = runBlocking {
+        h.routes["/epg.xml.gz"] = { gzipOctet(epg("Show")) }
+        val id = setUpPlaylist()
+        val syncer = h.epgSyncer()
+        val seen = java.util.Collections.synchronizedList(mutableListOf<EpgSyncer.GuideProgress?>()) as MutableList<EpgSyncer.GuideProgress?>
+        val watch = launch(kotlinx.coroutines.Dispatchers.Unconfined) { syncer.progress.collect { seen += it } }
+        syncer.syncForPlaylist(id)
+        watch.cancel()
+        assertTrue("a percentage while reading: $seen", seen.any { (it?.percent ?: -1) in 1..100 })
+        assertNull("nothing once done", syncer.progress.value)
     }
 
     /** Free-TV's playlist lists over a hundred guide links: each one is read, and one that fails doesn't stop the rest. */

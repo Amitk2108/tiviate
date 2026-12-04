@@ -12,6 +12,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performScrollToKey
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -173,6 +174,22 @@ class LibraryTest {
         Remote.ok()
         rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("library_all_screen") }
         rule.waitUntil(5_000) { shows("library_item_0", "Big Buck Bunny") }
+    }
+
+    /** GitHub #49 (and the owner): with a poster focused, its row's name above it stays in view, not under the hero. */
+    @Test
+    fun aFocusedRowsNameStaysInView() {
+        openLibrary()
+        repeat(8) { if (!focusedTag().startsWith("library_row_")) { Remote.down(); rule.waitForIdle() } }
+        Thread.sleep(800)
+        rule.waitForIdle()
+        androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand("screencap -p /sdcard/tiviate-library-home.png").close()
+        Thread.sleep(800)
+        val rowTag = focusedTag().substringBefore("_item_")
+        val list = rule.onNodeWithTag("library_rows").fetchSemanticsNode().boundsInRoot
+        val row = rule.onNodeWithTag(rowTag, useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+        val nameRoom = with(rule.density) { 22.dp.toPx() }
+        assertTrue("$rowTag's name is cut off: posters at ${row.top}, list from ${list.top}", row.top - list.top >= nameRoom)
     }
 
     @Test

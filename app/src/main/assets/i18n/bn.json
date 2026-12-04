@@ -869,5 +869,7 @@
 "Match guides by channel id only": "শুধু চ্যানেল আইডি দিয়ে গাইড মেলান",
 "For a guide made for your list: a channel gets a guide only when its tvg-id is the guide's channel id, never by its name.": "আপনার তালিকার জন্য তৈরি গাইডের ক্ষেত্রে: কোনো চ্যানেল গাইড পায় কেবল তখনই, যখন তার tvg-id গাইডের চ্যানেল আইডি হয়, নাম দিয়ে কখনও নয়।",
 "Play the last channel when Tiviate opens": "Tiviate খুললে শেষ চ্যানেলটি চালান",
-"Global favorites": "সব পছন্দের"
+"Global favorites": "সব পছন্দের",
+"Updating guide… %d%%": "গাইড আপডেট হচ্ছে… %d%%",
+"Updating guide… %d programmes": "গাইড আপডেট হচ্ছে… প্রোগ্রাম: %d"
 }

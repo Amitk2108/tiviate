@@ -1,5 +1,7 @@
 package app.tiviate.ui.search
 
+import app.tiviate.ui.components.roomForFocus
+import app.tiviate.ui.components.FocusRoom
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -114,7 +116,7 @@ private fun GameRow(
     hidden: (BoardGame) -> Boolean,
     onGameFocused: (BoardGame) -> Unit,
 ) {
-    LazyRow(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+    LazyRow(Modifier.roomForFocus(), contentPadding = FocusRoom, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
         itemsIndexed(games, key = { _, g -> g.game.id }) { i, g ->
             val self = remember { FocusRequester() }
             GameCard(
