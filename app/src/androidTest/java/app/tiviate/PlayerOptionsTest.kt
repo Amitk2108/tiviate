@@ -2,6 +2,7 @@ package app.tiviate
 
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
@@ -17,6 +18,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -109,6 +111,18 @@ class PlayerOptionsTest {
         rule.waitUntil(3_000) { rule.onAllNodesWithTagExists("zoom_dialog") }
         rule.onNodeWithTag("choice_120%").activate()
         rule.waitUntil(3_000) { settings().zoomPercent == 120 }
+    }
+
+    /** GitHub #48 on TV: OK opens the options with Channels, TV guide and Exit in view, in that order, before Pause. */
+    @Test
+    fun okOpensTheOptionsWithChannelsGuideAndExitInView() {
+        Remote.ok()
+        rule.waitUntil(3_000) { rule.onAllNodesWithTagExists("options_panel") }
+        rule.waitForIdle()
+        val lefts = listOf("option_channels", "option_guide", "option_exit", "option_playpause")
+            .map { rule.onNodeWithTag(it).assertIsDisplayed().fetchSemanticsNode().boundsInRoot.left }
+        assertEquals(lefts.sorted(), lefts)
+        assertTrue("the row starts at the screen's edge", lefts[0] < 200f)
     }
 
     /** Reddit report: after a picker closed, the cards row jumped (the card used moved to third place). */

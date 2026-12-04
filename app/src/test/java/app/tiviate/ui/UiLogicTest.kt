@@ -63,6 +63,16 @@ class UiLogicTest {
         )
     }
 
+    /** GitHub #48 on TV: the options open with Channels, TV guide and Exit in view, while the focused card is on screen. */
+    @Test
+    fun theOptionsRowShowsItsFirstCardsOnTv() {
+        val cards = app.tiviate.data.DEFAULT_OPTION_CARDS
+        assertEquals(cards.indexOf("option_guide") + 1, cards.indexOf("option_exit"))
+        assertEquals(0, app.tiviate.ui.player.firstCardShown(cards.indexOf("option_playpause")))
+        assertEquals(0, app.tiviate.ui.player.firstCardShown(5))
+        assertEquals(10, app.tiviate.ui.player.firstCardShown(12))
+    }
+
     @Test
     fun logoModelFallsBackInOrder() {
         // Plain-http logos are tried over https first: some networks stall plain http to CDNs.

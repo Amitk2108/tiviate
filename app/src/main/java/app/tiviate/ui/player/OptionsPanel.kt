@@ -5,6 +5,7 @@ import androidx.compose.material.icons.rounded.History
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.material.icons.rounded.MoreHoriz
 import androidx.compose.material.icons.rounded.FullscreenExit
+import androidx.compose.material.icons.automirrored.rounded.ExitToApp
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Tune
@@ -98,7 +99,7 @@ fun OptionsPanel(
     val start = options.indexOfFirst { it.tag == focusTag }.coerceAtLeast(0)
     // Back from a picker: the row as it was (only if the focused card is still in that view).
     val saved = savedScroll?.takeIf { start - it.first in 0..9 }
-    val rowState = rememberLazyListState(saved?.first ?: (start - 2).coerceAtLeast(0), saved?.second ?: 0)
+    val rowState = rememberLazyListState(saved?.first ?: firstCardShown(start), saved?.second ?: 0)
     DisposableEffect(Unit) { onDispose { onLeave(rowState.firstVisibleItemIndex to rowState.firstVisibleItemScrollOffset) } }
     LaunchedEffect(channel?.epgRef) { channel?.epgRef?.let(requestInfo) }
     LaunchedEffect(Unit) { focusSoon(focus) }
@@ -147,11 +148,15 @@ fun OptionsPanel(
     }
 }
 
+/** The first card in view when the options open: the row's start while the focused card is still on screen there (GitHub #48). */
+internal fun firstCardShown(focused: Int): Int = if (focused < 6) 0 else focused - 2
+
 /** The icon for an options tile, by its tag. */
 fun optionIcon(tag: String): ImageVector = when (tag) {
     "option_channels" -> Icons.Rounded.ViewList
     "option_guide" -> Icons.Rounded.CalendarMonth
     "option_exit_fullscreen" -> Icons.Rounded.FullscreenExit
+    "option_exit" -> Icons.AutoMirrored.Rounded.ExitToApp
     "option_archive" -> Icons.Rounded.History // the guide's ↺ (GitHub #16)
     "option_playpause" -> Icons.Rounded.Pause
     "option_live" -> Icons.Rounded.LiveTv

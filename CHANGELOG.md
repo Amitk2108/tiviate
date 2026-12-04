@@ -16,6 +16,8 @@ All notable changes to Tiviate. Versions follow `versionName` in `app/build.grad
   Sports opened in the guide it went back to the guide.
 - Phones: **one tap on the video opens the full menu** with the programme on now, Channels, TV guide and a new
   **Exit fullscreen** card, instead of a small row of buttons first (#48).
+- TVs: the options open with **Channels, TV guide and a new Exit Tiviate card** in view (the row no longer starts
+  scrolled past them); Exit also gives touch screens in the TV layout a way out (#48, discussion #43).
 - **Update guide now** shows how far it is (a percentage, or the programmes read so far) and keeps showing it when you
   leave Settings and come back, instead of offering to start another update (#44).
 
