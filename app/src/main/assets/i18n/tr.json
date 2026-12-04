@@ -874,5 +874,6 @@
 "Updating guide… %d programmes": "Rehber güncelleniyor… program: %d",
 "Sort favorites": "Favorileri sırala",
 "Number favorites 1, 2, 3…": "Favorileri 1, 2, 3… diye numarala",
-"In Favorites the list counts from 1, and the number keys pick from it.": "Favoriler'de liste 1'den sayılır ve rakam tuşları ondan seçer."
+"In Favorites the list counts from 1, and the number keys pick from it.": "Favoriler'de liste 1'den sayılır ve rakam tuşları ondan seçer.",
+"This device's date is wrong, so the guide wasn't updated. Set the date and time in the device's settings.": "Bu cihazın tarihi yanlış, bu yüzden rehber güncellenmedi. Tarihi ve saati cihazın ayarlarından ayarlayın."
 }

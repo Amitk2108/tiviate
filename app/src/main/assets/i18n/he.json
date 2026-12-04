@@ -874,5 +874,6 @@
 "Updating guide… %d programmes": "עדכון המדריך… תוכניות: %d",
 "Sort favorites": "מיון מועדפים",
 "Number favorites 1, 2, 3…": "מספור מועדפים 1, 2, 3…",
-"In Favorites the list counts from 1, and the number keys pick from it.": "במועדפים הרשימה מתחילה מ-1, ומקשי המספרים בוחרים ממנה."
+"In Favorites the list counts from 1, and the number keys pick from it.": "במועדפים הרשימה מתחילה מ-1, ומקשי המספרים בוחרים ממנה.",
+"This device's date is wrong, so the guide wasn't updated. Set the date and time in the device's settings.": "התאריך במכשיר הזה שגוי, ולכן המדריך לא עודכן. יש להגדיר את התאריך והשעה בהגדרות המכשיר."
 }

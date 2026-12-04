@@ -868,5 +868,6 @@
 "Updating guide… %d programmes": "Se actualizează ghidul… emisiuni: %d",
 "Sort favorites": "Sortați favoritele",
 "Number favorites 1, 2, 3…": "Numerotați favoritele 1, 2, 3…",
-"In Favorites the list counts from 1, and the number keys pick from it.": "În Favorite lista începe de la 1, iar tastele numerice aleg din ea."
+"In Favorites the list counts from 1, and the number keys pick from it.": "În Favorite lista începe de la 1, iar tastele numerice aleg din ea.",
+"This device's date is wrong, so the guide wasn't updated. Set the date and time in the device's settings.": "Data acestui dispozitiv este greșită, așa că ghidul nu a fost actualizat. Setează data și ora din setările dispozitivului."
 }

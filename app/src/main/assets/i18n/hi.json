@@ -874,5 +874,6 @@
 "Updating guide… %d programmes": "गाइड अपडेट हो रही है… कार्यक्रम: %d",
 "Sort favorites": "पसंदीदा का क्रम",
 "Number favorites 1, 2, 3…": "पसंदीदा को 1, 2, 3… नंबर दें",
-"In Favorites the list counts from 1, and the number keys pick from it.": "पसंदीदा में सूची 1 से गिनी जाती है, और नंबर बटन उसी में से चुनते हैं।"
+"In Favorites the list counts from 1, and the number keys pick from it.": "पसंदीदा में सूची 1 से गिनी जाती है, और नंबर बटन उसी में से चुनते हैं।",
+"This device's date is wrong, so the guide wasn't updated. Set the date and time in the device's settings.": "इस डिवाइस की तारीख गलत है, इसलिए गाइड अपडेट नहीं हुई। डिवाइस की सेटिंग्स में तारीख और समय सेट करें।"
 }

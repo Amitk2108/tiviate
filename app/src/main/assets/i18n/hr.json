@@ -873,5 +873,6 @@
 "Updating guide… %d programmes": "Ažuriranje vodiča… emisije: %d",
 "Sort favorites": "Razvrstavanje favorita",
 "Number favorites 1, 2, 3…": "Numeriranje favorita 1, 2, 3…",
-"In Favorites the list counts from 1, and the number keys pick from it.": "U Favoritima popis broji od 1, a brojčane tipke biraju iz njega."
+"In Favorites the list counts from 1, and the number keys pick from it.": "U Favoritima popis broji od 1, a brojčane tipke biraju iz njega.",
+"This device's date is wrong, so the guide wasn't updated. Set the date and time in the device's settings.": "Datum na ovom uređaju nije točan, pa vodič nije ažuriran. Postavite datum i vrijeme u postavkama uređaja."
 }

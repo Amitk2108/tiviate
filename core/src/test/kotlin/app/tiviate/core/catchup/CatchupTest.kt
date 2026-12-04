@@ -45,6 +45,19 @@ class CatchupTest {
         assertTrue(Catchup.available("auto", null, 3, start, end, now))
     }
 
+    /**
+     * GitHub #47: EDEM links (/iptv/<token>/<id>/index.m3u8, tvg-rec only) answer any file name in that folder with the
+     * live stream, so a Flussonic name tried first "opened" and played live. Their own ?utc= form leads.
+     */
+    @Test
+    fun edemLinksTryTheirUtcFormFirst() {
+        val live = "http://xx.kazaktelekom.com/iptv/ABCD1234/106/index.m3u8"
+        val links = Catchup.urls("auto", null, live, start, end, now)
+        assertEquals("$live?utc=$s&lutc=$n", links.first())
+        assertTrue("the other forms still follow", links.any { it.endsWith("/archive-$s-1800.m3u8") })
+        assertEquals("a Flussonic stream named iptv keeps its own form first", "http://fs/iptv/ch/archive-$s-1800.m3u8", Catchup.urls("auto", null, "http://fs/iptv/ch/index.m3u8", start, end, now).first())
+    }
+
     @Test
     fun xtreamUsesTheServersLocalTime() {
         assertEquals(

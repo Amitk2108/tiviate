@@ -873,5 +873,6 @@
 "Updating guide… %d programmes": "Aktualizace průvodce… pořady: %d",
 "Sort favorites": "Řadit oblíbené",
 "Number favorites 1, 2, 3…": "Číslovat oblíbené 1, 2, 3…",
-"In Favorites the list counts from 1, and the number keys pick from it.": "V Oblíbených se seznam čísluje od 1 a číselná tlačítka z něj vybírají."
+"In Favorites the list counts from 1, and the number keys pick from it.": "V Oblíbených se seznam čísluje od 1 a číselná tlačítka z něj vybírají.",
+"This device's date is wrong, so the guide wasn't updated. Set the date and time in the device's settings.": "Datum tohoto zařízení není správné, proto se průvodce neaktualizoval. Nastavte datum a čas v nastavení zařízení."
 }

@@ -202,6 +202,7 @@ class Media3Engine(
                 reconnector.onPlaying()
                 request?.let {
                     if (!it.played) {
+                        android.util.Log.i("Tiviate", "Playing ${app.tiviate.data.Logs.archiveForm(it.url)}")
                         val film = player.isCurrentMediaItemSeekable && !player.isCurrentMediaItemLive && player.duration != C.TIME_UNSET
                         request = it.copy(played = true, film = film)
                     }
@@ -456,6 +457,7 @@ class Media3Engine(
         // The server doesn't know this link: the next form of it.
         val next = r.alternatives.firstOrNull()
         if (next != null && !r.played && StreamFallback.worthTrying(issue, alreadyTried = false)) {
+            android.util.Log.i("Tiviate", "${app.tiviate.data.Logs.archiveForm(r.url)} failed (${status?.let { "HTTP $it" } ?: error.errorCodeName}); next: ${app.tiviate.data.Logs.archiveForm(next)}")
             request = r.copy(url = next, originalUrl = next, forcedMime = null, alternatives = r.alternatives.drop(1))
             startCurrent()
             return

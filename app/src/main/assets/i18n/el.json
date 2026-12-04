@@ -874,5 +874,6 @@
 "Updating guide… %d programmes": "Ενημέρωση οδηγού… εκπομπές: %d",
 "Sort favorites": "Ταξινόμηση αγαπημένων",
 "Number favorites 1, 2, 3…": "Αρίθμηση αγαπημένων 1, 2, 3…",
-"In Favorites the list counts from 1, and the number keys pick from it.": "Στα Αγαπημένα η λίστα μετράει από το 1 και τα αριθμητικά πλήκτρα επιλέγουν από αυτήν."
+"In Favorites the list counts from 1, and the number keys pick from it.": "Στα Αγαπημένα η λίστα μετράει από το 1 και τα αριθμητικά πλήκτρα επιλέγουν από αυτήν.",
+"This device's date is wrong, so the guide wasn't updated. Set the date and time in the device's settings.": "Η ημερομηνία αυτής της συσκευής είναι λάθος, γι' αυτό ο οδηγός δεν ενημερώθηκε. Ορίστε την ημερομηνία και την ώρα στις ρυθμίσεις της συσκευής."
 }

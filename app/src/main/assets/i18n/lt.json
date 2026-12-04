@@ -873,5 +873,6 @@
 "Updating guide… %d programmes": "Atnaujinama programa… laidos: %d",
 "Sort favorites": "Rikiuoti mėgstamus",
 "Number favorites 1, 2, 3…": "Numeruoti mėgstamus 1, 2, 3…",
-"In Favorites the list counts from 1, and the number keys pick from it.": "Mėgstamuose sąrašas skaičiuojamas nuo 1, o skaičių mygtukai renkasi iš jo."
+"In Favorites the list counts from 1, and the number keys pick from it.": "Mėgstamuose sąrašas skaičiuojamas nuo 1, o skaičių mygtukai renkasi iš jo.",
+"This device's date is wrong, so the guide wasn't updated. Set the date and time in the device's settings.": "Šio įrenginio data neteisinga, todėl programa nebuvo atnaujinta. Nustatykite datą ir laiką įrenginio nustatymuose."
 }

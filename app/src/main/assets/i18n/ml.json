@@ -874,5 +874,6 @@
 "Updating guide… %d programmes": "ഗൈഡ് അപ്ഡേറ്റ് ചെയ്യുന്നു… പരിപാടികൾ: %d",
 "Sort favorites": "പ്രിയപ്പെട്ടവ അടുക്കുക",
 "Number favorites 1, 2, 3…": "പ്രിയപ്പെട്ടവയ്ക്ക് 1, 2, 3… നമ്പർ നൽകുക",
-"In Favorites the list counts from 1, and the number keys pick from it.": "പ്രിയപ്പെട്ടവയിൽ ലിസ്റ്റ് 1 മുതൽ എണ്ണുന്നു, നമ്പർ ബട്ടണുകൾ അതിൽ നിന്ന് തിരഞ്ഞെടുക്കുന്നു."
+"In Favorites the list counts from 1, and the number keys pick from it.": "പ്രിയപ്പെട്ടവയിൽ ലിസ്റ്റ് 1 മുതൽ എണ്ണുന്നു, നമ്പർ ബട്ടണുകൾ അതിൽ നിന്ന് തിരഞ്ഞെടുക്കുന്നു.",
+"This device's date is wrong, so the guide wasn't updated. Set the date and time in the device's settings.": "ഈ ഉപകരണത്തിലെ തീയതി തെറ്റാണ്, അതിനാൽ ഗൈഡ് അപ്ഡേറ്റ് ചെയ്തില്ല. ഉപകരണത്തിന്റെ ക്രമീകരണത്തിൽ തീയതിയും സമയവും സജ്ജമാക്കുക."
 }

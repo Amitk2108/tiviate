@@ -872,5 +872,6 @@
 "Updating guide… %d programmes": "Atjaunina programmu… raidījumi: %d",
 "Sort favorites": "Kārtot izlasi",
 "Number favorites 1, 2, 3…": "Numurēt izlasi 1, 2, 3…",
-"In Favorites the list counts from 1, and the number keys pick from it.": "Izlasē saraksts skaitās no 1, un ciparu taustiņi izvēlas no tā."
+"In Favorites the list counts from 1, and the number keys pick from it.": "Izlasē saraksts skaitās no 1, un ciparu taustiņi izvēlas no tā.",
+"This device's date is wrong, so the guide wasn't updated. Set the date and time in the device's settings.": "Šīs ierīces datums ir nepareizs, tāpēc programma netika atjaunināta. Iestatiet datumu un laiku ierīces iestatījumos."
 }

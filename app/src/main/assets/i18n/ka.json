@@ -874,5 +874,6 @@
 "Updating guide… %d programmes": "ტელეგიდის განახლება… გადაცემები: %d",
 "Sort favorites": "რჩეულების დალაგება",
 "Number favorites 1, 2, 3…": "რჩეულების დანომვრა 1, 2, 3…",
-"In Favorites the list counts from 1, and the number keys pick from it.": "რჩეულებში სია 1-დან ითვლება და ციფრული ღილაკები მისგან ირჩევს."
+"In Favorites the list counts from 1, and the number keys pick from it.": "რჩეულებში სია 1-დან ითვლება და ციფრული ღილაკები მისგან ირჩევს.",
+"This device's date is wrong, so the guide wasn't updated. Set the date and time in the device's settings.": "ამ მოწყობილობის თარიღი არასწორია, ამიტომ ტელეგიდი არ განახლდა. დააყენეთ თარიღი და დრო მოწყობილობის პარამეტრებში."
 }

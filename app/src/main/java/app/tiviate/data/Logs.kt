@@ -23,6 +23,15 @@ object Logs {
 
     private const val CRASH = "last-crash.txt"
 
+    /** A link as the log names it (archive forms, GitHub #31/#47): its file and query, number values (times) only; never server, path or login. */
+    fun archiveForm(url: String): String {
+        val file = url.substringBefore('?').trimEnd('/').substringAfterLast('/')
+        val query = url.substringAfter('?', "").ifEmpty { return file }
+        return file + "?" + query.split('&').joinToString("&") { p ->
+            if (p.substringAfter('=', "").all { it.isDigit() || it == '-' }) p else p.substringBefore('=') + "=•••"
+        }
+    }
+
     /**
      * A crash's error, kept on the device (logins taken out) for the next Send logs: after a restart the log no longer
      * has it (an imd-tv idea, 0.7.4). Nothing is sent anywhere by itself.

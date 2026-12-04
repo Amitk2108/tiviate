@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.tiviate.ui.player.VideoSlot
 import app.tiviate.ui.player.backgroundWithHole
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Column
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.foundation.layout.Row
@@ -384,12 +385,20 @@ fun SearchScreen(sports: Boolean = false) {
         }
         if (result.channels.isNotEmpty()) {
             Section(t("Channels")) {
-                LazyRow(Modifier.roomForFocus(), contentPadding = FocusRoom, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                    itemsIndexed(result.channels, key = { _, c -> c.id }) { i, c ->
-                        FocusSurface(onClick = { play(c) }, modifier = Modifier.width(220.dp).testTag("search_channel_$i")) {
-                            Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                                ChannelLogo(c, 44.dp)
-                                Text(c.name, maxLines = 2, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize, fontWeight = FontWeight.Medium))
+                // Columns of three, not one long row (GitHub #46); at most 50 are found, so no lazy list is needed.
+                Row(
+                    Modifier.roomForFocus().horizontalScroll(androidx.compose.foundation.rememberScrollState()).padding(FocusRoom),
+                    horizontalArrangement = Arrangement.spacedBy(14.dp),
+                ) {
+                    result.channels.withIndex().chunked(3).forEach { column ->
+                        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            column.forEach { (i, c) ->
+                                FocusSurface(onClick = { play(c) }, modifier = Modifier.width(220.dp).testTag("search_channel_$i")) {
+                                    Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                        ChannelLogo(c, 44.dp)
+                                        Text(c.name, maxLines = 2, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize, fontWeight = FontWeight.Medium))
+                                    }
+                                }
                             }
                         }
                     }

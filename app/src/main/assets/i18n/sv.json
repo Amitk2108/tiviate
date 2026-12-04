@@ -870,5 +870,6 @@
 "Updating guide… %d programmes": "Uppdaterar guiden… program: %d",
 "Sort favorites": "Sortera favoriter",
 "Number favorites 1, 2, 3…": "Numrera favoriter 1, 2, 3…",
-"In Favorites the list counts from 1, and the number keys pick from it.": "I Favoriter räknas listan från 1, och siffertangenterna väljer ur den."
+"In Favorites the list counts from 1, and the number keys pick from it.": "I Favoriter räknas listan från 1, och siffertangenterna väljer ur den.",
+"This device's date is wrong, so the guide wasn't updated. Set the date and time in the device's settings.": "Datumet på den här enheten är fel, så guiden uppdaterades inte. Ställ in datum och tid i enhetens inställningar."
 }

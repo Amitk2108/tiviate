@@ -73,6 +73,11 @@ class EpgSyncer(
         val pastMs = pastDays().coerceIn(1, 14) * DAY
         playlists.forEach { ensureAutoSource(it) }
         val sources = playlists.flatMap { db.epg().sourcesFor(it.id) }.distinctBy { it.id }
+        // A clock not set yet (GitHub #51: a TV said March 2007) would keep no programmes: the guide stays as it is.
+        if (clock() < CLOCK_SET) {
+            sources.forEach { db.epg().updateSource(it.copy(lastError = CLOCK_WRONG)) }
+            return EpgSyncResult(0, 0, sources.size)
+        }
         val everyPlaylist = (db.playlists().all().filter { it.enabled }.map { it.id } + playlists.map { it.id }).distinct()
         // Channels with an archive keep their programmes for as long as the archive reaches (catch-up).
         val archiveMs = maxOf(pastMs, (everyPlaylist.maxOfOrNull { db.channels().archiveDays(it).first() } ?: 0).coerceAtMost(14) * DAY)
@@ -256,6 +261,10 @@ class EpgSyncer(
     companion object {
         const val DAY = 86_400_000L
         private const val BATCH = 500
+        /** The guide's error while the device's clock isn't set (Settings shows it translated). */
+        const val CLOCK_WRONG = "This device's date is wrong, so the guide wasn't updated. Set the date and time in the device's settings."
+        // shortcut: a fixed date before this release; a clock earlier than it is unset. Move it on in a later release if needed.
+        private const val CLOCK_SET = 1_767_225_600_000L // 2026-01-01
     }
 }
 

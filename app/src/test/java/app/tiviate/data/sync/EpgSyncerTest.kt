@@ -291,6 +291,25 @@ class EpgSyncerTest {
         assertTrue(source.lastError!!.contains("404"))
     }
 
+    /** GitHub #51: a TV whose clock said March 2007 "updated" the guide; it would keep no programmes. It waits for the clock. */
+    @Test
+    fun aGuideUpdateWaitsForTheTvsClock() = runBlocking {
+        h.routes["/epg.xml.gz"] = { gzipOctet(epg("First")) }
+        val id = setUpPlaylist()
+        h.epgSyncer().syncForPlaylist(id)
+        val updatedAt = h.db.epg().autoSource(id)!!.lastSyncAt
+        val asked = h.server.requestCount
+        h.now = java.time.Instant.parse("2007-03-19T22:41:00Z").toEpochMilli()
+        val result = h.epgSyncer().syncForPlaylist(id)
+        assertEquals(1, result.failedSources)
+        assertEquals("nothing downloaded", asked, h.server.requestCount)
+        val ref = h.db.channels().allInPlaylist(id).first { it.name == "News One HD" }.epgRef!!
+        assertEquals(listOf("First A", "First B"), h.db.epg().programmesFor(listOf(ref), 0, Long.MAX_VALUE).map { it.title })
+        val source = h.db.epg().autoSource(id)!!
+        assertEquals(updatedAt, source.lastSyncAt)
+        assertEquals(EpgSyncer.CLOCK_WRONG, source.lastError)
+    }
+
     @Test
     fun playlistResyncKeepsEpgLinks() = runBlocking {
         h.routes["/epg.xml.gz"] = { gzipOctet(epg("First")) }

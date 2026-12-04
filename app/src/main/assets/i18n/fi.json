@@ -873,5 +873,6 @@
 "Updating guide… %d programmes": "Päivitetään opasta… ohjelmia: %d",
 "Sort favorites": "Lajittele suosikit",
 "Number favorites 1, 2, 3…": "Numeroi suosikit 1, 2, 3…",
-"In Favorites the list counts from 1, and the number keys pick from it.": "Suosikeissa lista alkaa numerosta 1, ja numeronäppäimet valitsevat siitä."
+"In Favorites the list counts from 1, and the number keys pick from it.": "Suosikeissa lista alkaa numerosta 1, ja numeronäppäimet valitsevat siitä.",
+"This device's date is wrong, so the guide wasn't updated. Set the date and time in the device's settings.": "Tämän laitteen päivämäärä on väärä, joten opasta ei päivitetty. Aseta päivämäärä ja kellonaika laitteen asetuksista."
 }

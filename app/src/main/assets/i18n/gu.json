@@ -874,5 +874,6 @@
 "Updating guide… %d programmes": "ગાઇડ અપડેટ થઈ રહી છે… કાર્યક્રમો: %d",
 "Sort favorites": "મનપસંદનો ક્રમ",
 "Number favorites 1, 2, 3…": "મનપસંદને 1, 2, 3… નંબર આપો",
-"In Favorites the list counts from 1, and the number keys pick from it.": "મનપસંદમાં સૂચિ 1 થી ગણાય છે, અને નંબર બટન તેમાંથી પસંદ કરે છે."
+"In Favorites the list counts from 1, and the number keys pick from it.": "મનપસંદમાં સૂચિ 1 થી ગણાય છે, અને નંબર બટન તેમાંથી પસંદ કરે છે.",
+"This device's date is wrong, so the guide wasn't updated. Set the date and time in the device's settings.": "આ ડિવાઇસની તારીખ ખોટી છે, તેથી ગાઇડ અપડેટ થઈ નથી. ડિવાઇસના સેટિંગમાં તારીખ અને સમય સેટ કરો."
 }

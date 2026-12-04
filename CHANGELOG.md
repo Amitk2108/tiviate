@@ -2,6 +2,20 @@
 
 All notable changes to Tiviate. Versions follow `versionName` in `app/build.gradle.kts`.
 
+## 0.7.6 — unreleased
+
+### Changed
+- **Search** shows the channels found in columns of three instead of one long row, so a TV screen shows many more at
+  once (#46).
+
+### Fixed
+- **Archive on EDEM links** (`/iptv/<token>/<id>/index.m3u8` with `tvg-rec`) played live TV: the server answers other
+  archive file names with the live stream, so its own `?utc=` form is now tried first (#47).
+- **A device whose clock isn't set** (one TV said March 2007) no longer empties the TV guide with an update: the guide
+  stays as it is, and Settings → TV guide says the date is wrong (#51).
+- **Send logs** now names each archive link tried and what the server answered, by file name and times only (no server
+  address or login), to find why an archive doesn't play (#31).
+
 ## 0.7.5 — 2026-12-04
 
 ### Added

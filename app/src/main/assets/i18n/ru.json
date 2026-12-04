@@ -874,5 +874,6 @@
 "Updating guide… %d programmes": "Обновление телегида… программ: %d",
 "Sort favorites": "Сортировка избранного",
 "Number favorites 1, 2, 3…": "Нумерация избранного 1, 2, 3…",
-"In Favorites the list counts from 1, and the number keys pick from it.": "В Избранном список считается с 1, и цифровые кнопки выбирают из него."
+"In Favorites the list counts from 1, and the number keys pick from it.": "В Избранном список считается с 1, и цифровые кнопки выбирают из него.",
+"This device's date is wrong, so the guide wasn't updated. Set the date and time in the device's settings.": "На этом устройстве неверная дата, поэтому телегид не обновлён. Установите дату и время в настройках устройства."
 }

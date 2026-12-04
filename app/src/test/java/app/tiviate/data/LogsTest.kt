@@ -14,6 +14,15 @@ class LogsTest {
         assertFalse("secret" in cleaned)
     }
 
+    /** GitHub #31/#47: the log names each archive form tried, by its file and times only, never the server, path or a login. */
+    @Test
+    fun anArchiveLinkIsLoggedByItsFormOnly() {
+        assertEquals("index.m3u8?utc=1795165200&lutc=1795172400", Logs.archiveForm("http://h.tv/iptv/T0K3N/106/index.m3u8?utc=1795165200&lutc=1795172400"))
+        assertEquals("archive-1795165200-1800.m3u8?token=•••", Logs.archiveForm("http://u:p@fs.tv/ch1/archive-1795165200-1800.m3u8?token=abc"))
+        assertEquals("antik_archive.php?channel=•••&utc=1795165200&duration=1800", Logs.archiveForm("http://46.0.0.1/antik_archive.php?channel=ns1&utc=1795165200&duration=1800"))
+        assertEquals("12.ts?playseek=20261023120000-20261023130000", Logs.archiveForm("http://cdn/PLTV/8/224/12.ts?playseek=20261023120000-20261023130000"))
+    }
+
     /** imd-tv idea (0.7.4): a crash is kept for the next Send logs, without the logins its message may carry. */
     @Test
     fun aCrashIsKeptForTheNextSendLogsWithoutLogins() {

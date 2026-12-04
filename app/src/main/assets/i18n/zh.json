@@ -875,5 +875,6 @@
 "Updating guide… %d programmes": "正在更新节目指南… 已读取 %d 个节目",
 "Sort favorites": "收藏排序",
 "Number favorites 1, 2, 3…": "收藏按 1, 2, 3… 编号",
-"In Favorites the list counts from 1, and the number keys pick from it.": "在收藏中列表从 1 开始计数，数字键从中选择。"
+"In Favorites the list counts from 1, and the number keys pick from it.": "在收藏中列表从 1 开始计数，数字键从中选择。",
+"This device's date is wrong, so the guide wasn't updated. Set the date and time in the device's settings.": "此设备的日期不正确，因此节目指南未更新。请在设备设置中设置日期和时间。"
 }

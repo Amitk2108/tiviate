@@ -77,10 +77,13 @@ object Catchup {
         val playseek = liveUrl + (if ('?' in liveUrl) "&" else "?") + "playseek=" + ymdhms(t.start, local) + "-" + ymdhms(t.end, local)
         val huawei = HUAWEI_PATH.containsMatchIn(liveUrl.substringBefore('?'))
         val usual = listOfNotNull(xtream(liveUrl, t, zone)) + (if (flussonic) flussonic(liveUrl, t, preferTs = file == "mpegts") else emptyList()) + shift(liveUrl, t)
+        // EDEM (GitHub #47) answers any file name in the channel's folder with live TV: its own ?utc= form must lead.
+        if (EDEM_PATH.containsMatchIn(liveUrl.substringBefore('?'))) return listOf(shift(liveUrl, t)) + usual.dropLast(1) + playseek
         return if (huawei) listOf(playseek) + usual else usual + playseek
     }
 
     private val HUAWEI_PATH = Regex("/(?:PLTV|TVOD)/", RegexOption.IGNORE_CASE)
+    private val EDEM_PATH = Regex("""/iptv/[^/]+/\d+/index\.m3u8$""")
 
     /** The playseek stamp the Huawei/ZTE servers want: four digits a piece, in the server's own clock. */
     private fun ymdhms(sec: Long, zone: ZoneId): String {

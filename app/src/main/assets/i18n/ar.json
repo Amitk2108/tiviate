@@ -874,5 +874,6 @@
 "Updating guide… %d programmes": "جارٍ تحديث الدليل… البرامج: %d",
 "Sort favorites": "ترتيب المفضلة",
 "Number favorites 1, 2, 3…": "ترقيم المفضلة 1, 2, 3…",
-"In Favorites the list counts from 1, and the number keys pick from it.": "في المفضلة تبدأ القائمة من 1، وأزرار الأرقام تختار منها."
+"In Favorites the list counts from 1, and the number keys pick from it.": "في المفضلة تبدأ القائمة من 1، وأزرار الأرقام تختار منها.",
+"This device's date is wrong, so the guide wasn't updated. Set the date and time in the device's settings.": "تاريخ هذا الجهاز غير صحيح، لذلك لم يتم تحديث الدليل. اضبط التاريخ والوقت في إعدادات الجهاز."
 }

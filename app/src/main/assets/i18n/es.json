@@ -874,5 +874,6 @@
 "Updating guide… %d programmes": "Actualizando la guía… programas: %d",
 "Sort favorites": "Ordenar favoritos",
 "Number favorites 1, 2, 3…": "Numerar favoritos 1, 2, 3…",
-"In Favorites the list counts from 1, and the number keys pick from it.": "En Favoritos la lista empieza en 1 y las teclas numéricas eligen de ella."
+"In Favorites the list counts from 1, and the number keys pick from it.": "En Favoritos la lista empieza en 1 y las teclas numéricas eligen de ella.",
+"This device's date is wrong, so the guide wasn't updated. Set the date and time in the device's settings.": "La fecha de este dispositivo es incorrecta, así que la guía no se actualizó. Ajusta la fecha y la hora en los ajustes del dispositivo."
 }

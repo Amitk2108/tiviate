@@ -874,5 +874,6 @@
 "Updating guide… %d programmes": "Обновяване на програмата… предавания: %d",
 "Sort favorites": "Сортиране на любимите",
 "Number favorites 1, 2, 3…": "Номериране на любимите 1, 2, 3…",
-"In Favorites the list counts from 1, and the number keys pick from it.": "В Любими списъкът започва от 1 и цифровите бутони избират от него."
+"In Favorites the list counts from 1, and the number keys pick from it.": "В Любими списъкът започва от 1 и цифровите бутони избират от него.",
+"This device's date is wrong, so the guide wasn't updated. Set the date and time in the device's settings.": "Датата на това устройство е грешна, затова програмата не беше обновена. Задайте датата и часа в настройките на устройството."
 }

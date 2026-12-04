@@ -874,5 +874,6 @@
 "Updating guide… %d programmes": "గైడ్ అప్‌డేట్ అవుతోంది… కార్యక్రమాలు: %d",
 "Sort favorites": "ఇష్టమైనవాటిని క్రమపరచు",
 "Number favorites 1, 2, 3…": "ఇష్టమైనవాటికి 1, 2, 3… నంబర్లు ఇవ్వు",
-"In Favorites the list counts from 1, and the number keys pick from it.": "ఇష్టమైనవిలో జాబితా 1 నుండి లెక్కిస్తుంది, నంబర్ బటన్‌లు దాని నుండే ఎంచుకుంటాయి."
+"In Favorites the list counts from 1, and the number keys pick from it.": "ఇష్టమైనవిలో జాబితా 1 నుండి లెక్కిస్తుంది, నంబర్ బటన్‌లు దాని నుండే ఎంచుకుంటాయి.",
+"This device's date is wrong, so the guide wasn't updated. Set the date and time in the device's settings.": "ఈ పరికరంలో తేదీ తప్పుగా ఉంది, కాబట్టి గైడ్ అప్‌డేట్ కాలేదు. పరికరం సెట్టింగ్‌లలో తేదీ, సమయాన్ని సెట్ చేయండి."
 }
