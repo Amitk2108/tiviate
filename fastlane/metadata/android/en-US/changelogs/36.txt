@@ -1,0 +1,1 @@
+In the archive, Left/Right skip back and ahead (Settings → Playback sets how far). Movies & Series: Left opens the menu beside the groups, Back returns to it. Useful features are on from the start. Fixed: search finding nothing, guides whose ids differ in capitals. Send logs now holds Tiviate's own event log.

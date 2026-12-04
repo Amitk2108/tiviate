@@ -2,7 +2,7 @@
 
 All notable changes to Tiviate. Versions follow `versionName` in `app/build.gradle.kts`.
 
-## 0.7.7 — unreleased
+## 0.7.7 — 2026-12-04
 
 ### Added
 - **Left/Right skip in the archive**: watching a programme from the archive, Left and Right jump back and ahead (the
