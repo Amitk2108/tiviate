@@ -75,7 +75,12 @@ private fun PlayerSurface(engine: PlaybackEngine, modifier: Modifier, blackOnSwi
     LaunchedEffect(playback.channelKey) {
         val k = playback.channelKey ?: return@LaunchedEffect
         if (k == shownKey) return@LaunchedEffect
-        if (shownKey != null) {
+        // Rotate only when the current holder already shows a picture. Two switches in quick
+        // succession would retire a holder that is still waiting for its first frame — that surface
+        // holds only the decoder's warm-up buffer (black/green), and showing it is the black flash
+        // seen while zapping. While waiting, keep the live holder (it is hidden anyway) and let the
+        // newest stream draw there; the dormant holder keeps the last real picture until that frame.
+        if (shownKey != null && !waiting) {
             holder = 1 - holder
             waiting = true
             onFreeze(true)
