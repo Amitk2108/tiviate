@@ -104,7 +104,11 @@ fun GuideScreen() {
     var initialised by remember(category) { mutableStateOf(false) }
     LaunchedEffect(ready) { if (!ready) initialised = false }
     var details by remember { mutableStateOf<FocusBlock?>(null) }
-    var side by remember { mutableStateOf(SideNav.GRID) }
+    // Back from Movies & Series (opened from the menu) comes back to the menu, on Movies & Series (a viewer's email).
+    var side by remember { mutableStateOf(if (GuideLaunch.menuOnLibrary) SideNav.RAIL else SideNav.GRID) }
+    var railStart by remember { mutableStateOf(if (GuideLaunch.menuOnLibrary) RailItem.LIBRARY else RailItem.TV) }
+    LaunchedEffect(Unit) { GuideLaunch.menuOnLibrary = false }
+    LaunchedEffect(side) { if (side == SideNav.GRID) railStart = RailItem.TV }
     val playlists by vm.playlists.collectAsStateWithLifecycle()
     val playlist by vm.playlist.collectAsStateWithLifecycle()
     val archiveDays by remember(playlist?.id) { playlist?.id?.let { graph.db.channels().archiveDays(it) } ?: kotlinx.coroutines.flow.flowOf(0) }
@@ -441,11 +445,12 @@ fun GuideScreen() {
                     onSearch = { side = SideNav.GRID; nav.push(Screen.Search) },
                     onTv = { side = SideNav.GROUPS },
                     onSettings = { side = SideNav.GRID; nav.push(Screen.Settings) },
-                    onLibrary = if (libraryCount > 0 && !kids) ({ side = SideNav.GRID; nav.push(Screen.Library) }) else null,
+                    onLibrary = if (libraryCount > 0 && !kids) ({ side = SideNav.GRID; GuideLaunch.menuOnLibrary = true; nav.push(Screen.Library) }) else null,
                     onRecordings = { side = SideNav.GRID; nav.push(Screen.Recordings) },
                     onSports = if (hasGuide || settings.sportsScores) ({ side = SideNav.GRID; nav.push(Screen.Sports) }) else null,
                     profileName = if (settings.profiles) activeProfile?.name ?: t("Profiles") else null,
                     onProfile = { graph.askProfile.value = true },
+                    focusFirst = railStart,
                 )
             }
             GroupsColumn(
@@ -655,4 +660,6 @@ private fun ProgrammeDetailsDialog(block: FocusBlock, onClose: () -> Unit) {
 /** A one-shot request from the player: open the guide on this channel's archive ("This channel", what aired last). */
 object GuideLaunch {
     var archiveOf: String? = null
+    /** Movies & Series was opened from the side menu: coming back opens the menu on it. */
+    var menuOnLibrary = false
 }

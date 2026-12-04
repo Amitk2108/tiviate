@@ -1140,6 +1140,10 @@ private fun PlayerSection() {
             }
         }
         Caption(t("Pause and go back on any live channel: Tiviate keeps the last minutes on the device while you watch (about 1 GB an hour in HD). Channels take a moment longer to start."))
+        // GitHub #53: how far Left/Right skip in the archive (to jump past adverts).
+        ValueRow(t("Skip with Left/Right in the archive"), settings.archiveSkipSec.let { if (it < 60) tf("%d s", it) else tf("%d min", it / 60) }, "setting_archive_skip") {
+            update { it.copy(archiveSkipSec = listOf(5, 10, 15, 30, 60, 120, 300).after(it.archiveSkipSec)) }
+        }
         ToggleRow(t("Speed button for films and episodes"), settings.filmSpeed, { update { it.copy(filmSpeed = !it.filmSpeed) } }, tag = "setting_film_speed")
         Caption(t("Play films and episodes from 0.5× to 2×. Live channels always play at normal speed."))
         ToggleRow(t("Multi-view: one big picture and three small"), settings.multiViewBig, { update { it.copy(multiViewBig = !it.multiViewBig) } }, tag = "setting_multiview_big")
@@ -1373,6 +1377,19 @@ private fun AboutSection() {
         var logNote by remember { mutableStateOf<String?>(null) }
         ActionButton(t("Send logs"), { scope.launch { if (!app.tiviate.data.Logs.share(context)) logNote = t("No app on this device can receive the log.") } }, tag = "about_send_logs")
         Caption(logNote ?: t("Shares Tiviate's recent log as a text file for a bug report. Links are cut down to their server name and logins are taken out."))
+        // Owner (4 Dec 2026): a report straight to the developer, also from a TV with no app to share to (GitHub #31).
+        if (app.tiviate.data.Reports.available) {
+            val graph = LocalGraph.current
+            val settings by graph.settings.screenSettings.collectAsStateWithLifecycle(AppSettings())
+            var reporting by remember { mutableStateOf(false) }
+            ActionButton(t("Send a report to the developer"), { reporting = true }, tag = "about_send_report")
+            Caption(t("Sends what Tiviate did lately (what played, errors), the Tiviate version and the device model to the developer. Logins and links are taken out."))
+            ToggleRow(
+                t("Send crash reports automatically"), settings.autoCrashReports,
+                { scope.launch { graph.settings.update { it.copy(autoCrashReports = !it.autoCrashReports) } } }, tag = "setting_auto_crash_reports",
+            )
+            if (reporting) ReportDialog { reporting = false }
+        }
         Heading(t("Legal"))
         Caption(t("Tiviate is a player only. It does not provide, host or store any channels, playlists or streams."))
         Caption(t("You add your own subscription from your own provider, and you are responsible for having the right to watch it."))
@@ -1512,6 +1529,40 @@ internal fun RestoreBackupDialog(uri: android.net.Uri, onClose: () -> Unit) {
                 }, Modifier.focusRequester(first), primary = true, tag = "restore_backup_confirm")
                 ActionButton(t("Cancel"), onClose, tag = "restore_backup_cancel")
             }
+        }
+    }
+}
+
+/** "Send a report to the developer": what happened, in the viewer's words, then Send. */
+@Composable
+private fun ReportDialog(onClose: () -> Unit) {
+    val graph = LocalGraph.current
+    val context = androidx.compose.ui.platform.LocalContext.current
+    var note by remember { mutableStateOf("") }
+    var status by remember { mutableStateOf<String?>(null) }
+    var busy by remember { mutableStateOf(false) }
+    var sent by remember { mutableStateOf(false) }
+    val first = remember { FocusRequester() }
+    LaunchedEffect(Unit) { focusSoon(first) }
+    androidx.activity.compose.BackHandler { onClose() }
+    app.tiviate.ui.organise.DialogFrame(t("Send a report to the developer"), "report_dialog", onDismiss = { onClose() }) {
+        if (!sent) {
+            TvTextField(t("What happened? (you can leave it empty)"), note, { note = it }, Modifier.fillMaxWidth().focusRequester(first), tag = "report_note", keyboardType = androidx.compose.ui.text.input.KeyboardType.Text)
+        }
+        Caption(status ?: t("Sends what Tiviate did lately (what played, errors), the Tiviate version and the device model to the developer. Logins and links are taken out."))
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            if (!sent) ActionButton(if (busy) t("Sending…") else t("Send"), {
+                if (busy) return@ActionButton
+                busy = true
+                graph.appScope.launch(kotlinx.coroutines.Dispatchers.Main) {
+                    status = runCatching { app.tiviate.data.Reports.send(context, graph.http, "report", note) }.fold(
+                        { n -> sent = true; tf("Sent, report number %d. Mention it when you write about the problem.", n) },
+                        { e -> tf("Couldn't send the report: %s", e.message ?: "") },
+                    )
+                    busy = false
+                }
+            }, primary = true, tag = "report_send")
+            ActionButton(if (sent) t("Close") else t("Cancel"), onClose, tag = "report_close")
         }
     }
 }

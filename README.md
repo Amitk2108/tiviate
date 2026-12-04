@@ -283,7 +283,8 @@ Every feature is free. There is no premium version, no account, no activation an
   way round) and remembers the one that worked
 - **Quick start-up**: a baseline profile ships with the app, so it opens fast from the first launch
 - No accounts, no ads, no analytics, no tracking — nothing leaves your TV except the requests to your own
-  provider, the update check and what you turn on yourself (your API keys, sports scores)
+  provider, the update check and what you turn on yourself (your API keys, sports scores, a bug report you
+  choose to send: see [PRIVACY.md](PRIVACY.md))
 
 ---
 

@@ -1,0 +1,19 @@
+# Tiviate's report relay (see src/index.js and ../PRIVACY.md).
+name = "tiviate-reports"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+# The private repository reports are filed in.
+REPORTS_REPO = "Amitk2108/tiviate-reports"
+
+# At most 5 reports a minute from one address.
+[[ratelimits]]
+name = "LIMITER"
+namespace_id = "1001"
+
+  [ratelimits.simple]
+  limit = 5
+  period = 60
+
+# The GitHub token is a secret, never in this file: npx wrangler secret put GITHUB_TOKEN

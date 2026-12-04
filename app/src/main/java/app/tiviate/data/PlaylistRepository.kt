@@ -165,10 +165,12 @@ class PlaylistRepository(
                 send(SyncProgress.Guide(0))
                 epgSyncer.syncForPlaylist(playlistId) { trySend(SyncProgress.Guide(it)) }
                 send(SyncProgress.Done)
+                EventLog.note("Playlist", "$playlistId loaded")
                 syncLibraryLater(playlistId)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
+                EventLog.note("Playlist", "$playlistId failed: ${e.message ?: e.javaClass.simpleName}")
                 send(SyncProgress.Failed(e.message ?: "Sync failed"))
             }
         }

@@ -875,5 +875,16 @@
 "Sort favorites": "ಮೆಚ್ಚಿನವನ್ನು ವಿಂಗಡಿಸಿ",
 "Number favorites 1, 2, 3…": "ಮೆಚ್ಚಿನವಕ್ಕೆ 1, 2, 3… ಸಂಖ್ಯೆ ನೀಡಿ",
 "In Favorites the list counts from 1, and the number keys pick from it.": "ಮೆಚ್ಚಿನವುಗಳಲ್ಲಿ ಪಟ್ಟಿ 1 ರಿಂದ ಎಣಿಕೆಯಾಗುತ್ತದೆ, ಮತ್ತು ಸಂಖ್ಯೆ ಬಟನ್‌ಗಳು ಅದರಿಂದ ಆಯ್ಕೆಮಾಡುತ್ತವೆ.",
-"This device's date is wrong, so the guide wasn't updated. Set the date and time in the device's settings.": "ಈ ಸಾಧನದ ದಿನಾಂಕ ತಪ್ಪಾಗಿದೆ, ಆದ್ದರಿಂದ ಗೈಡ್ ಅಪ್‌ಡೇಟ್ ಆಗಿಲ್ಲ. ಸಾಧನದ ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ ದಿನಾಂಕ ಮತ್ತು ಸಮಯವನ್ನು ಹೊಂದಿಸಿ."
+"This device's date is wrong, so the guide wasn't updated. Set the date and time in the device's settings.": "ಈ ಸಾಧನದ ದಿನಾಂಕ ತಪ್ಪಾಗಿದೆ, ಆದ್ದರಿಂದ ಗೈಡ್ ಅಪ್‌ಡೇಟ್ ಆಗಿಲ್ಲ. ಸಾಧನದ ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ ದಿನಾಂಕ ಮತ್ತು ಸಮಯವನ್ನು ಹೊಂದಿಸಿ.",
+"Skip with Left/Right in the archive": "ಆರ್ಕೈವ್‌ನಲ್ಲಿ ಎಡ/ಬಲದಿಂದ ಸ್ಕಿಪ್",
+"Send a report to the developer": "ಡೆವಲಪರ್‌ಗೆ ವರದಿ ಕಳುಹಿಸಿ",
+"Sends what Tiviate did lately (what played, errors), the Tiviate version and the device model to the developer. Logins and links are taken out.": "Tiviate ಇತ್ತೀಚೆಗೆ ಏನು ಮಾಡಿತು (ಏನು ಪ್ಲೇ ಆಯಿತು, ದೋಷಗಳು), Tiviate ಆವೃತ್ತಿ ಮತ್ತು ಸಾಧನದ ಮಾದರಿಯನ್ನು ಡೆವಲಪರ್‌ಗೆ ಕಳುಹಿಸುತ್ತದೆ. ಲಾಗಿನ್‌ಗಳು ಮತ್ತು ಲಿಂಕ್‌ಗಳನ್ನು ತೆಗೆಯಲಾಗುತ್ತದೆ.",
+"Send crash reports automatically": "ಕ್ರ್ಯಾಶ್ ವರದಿಗಳನ್ನು ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಕಳುಹಿಸಿ",
+"What happened? (you can leave it empty)": "ಏನಾಯಿತು? (ನೀವು ಇದನ್ನು ಖಾಲಿ ಬಿಡಬಹುದು)",
+"Send": "ಕಳುಹಿಸಿ",
+"Sent, report number %d. Mention it when you write about the problem.": "ಕಳುಹಿಸಲಾಗಿದೆ, ವರದಿ ಸಂಖ್ಯೆ %d. ಸಮಸ್ಯೆಯ ಬಗ್ಗೆ ಬರೆಯುವಾಗ ಇದನ್ನು ತಿಳಿಸಿ.",
+"Couldn't send the report: %s": "ವರದಿ ಕಳುಹಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ: %s",
+"Send to the developer": "ಡೆವಲಪರ್‌ಗೆ ಕಳುಹಿಸಿ",
+"Always send crash reports": "ಯಾವಾಗಲೂ ಕ್ರ್ಯಾಶ್ ವರದಿಗಳನ್ನು ಕಳುಹಿಸಿ",
+"Share the log": "ಲಾಗ್ ಹಂಚಿಕೊಳ್ಳಿ"
 }

@@ -122,7 +122,7 @@ class Release073Test {
     fun advancedModeAsksFirstThenListsOkWithItsThreePresses() {
         launch(addM3u("/list.m3u"))
         rule.openCategories()
-        Remote.down(5) // Settings is the last entry
+        rule.downUntilFocused("Settings") // the last entry
         Remote.ok()
         rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("settings_screen") }
         rule.onNodeWithTag("section_remote").activate()

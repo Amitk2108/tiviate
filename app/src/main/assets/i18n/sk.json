@@ -875,5 +875,16 @@
 "Sort favorites": "Zoradiť obľúbené",
 "Number favorites 1, 2, 3…": "Číslovať obľúbené 1, 2, 3…",
 "In Favorites the list counts from 1, and the number keys pick from it.": "V Obľúbených sa zoznam čísluje od 1 a číselné tlačidlá z neho vyberajú.",
-"This device's date is wrong, so the guide wasn't updated. Set the date and time in the device's settings.": "Dátum v tomto zariadení je nesprávny, preto sa sprievodca neaktualizoval. Nastavte dátum a čas v nastaveniach zariadenia."
+"This device's date is wrong, so the guide wasn't updated. Set the date and time in the device's settings.": "Dátum v tomto zariadení je nesprávny, preto sa sprievodca neaktualizoval. Nastavte dátum a čas v nastaveniach zariadenia.",
+"Skip with Left/Right in the archive": "Skok šípkami vľavo/vpravo v archíve",
+"Send a report to the developer": "Odoslať hlásenie vývojárovi",
+"Sends what Tiviate did lately (what played, errors), the Tiviate version and the device model to the developer. Logins and links are taken out.": "Odošle vývojárovi, čo Tiviate v poslednom čase robil (čo sa prehrávalo, chyby), verziu Tiviate a model zariadenia. Prihlasovacie údaje a odkazy sa odstránia.",
+"Send crash reports automatically": "Automaticky odosielať hlásenia o zlyhaniach",
+"What happened? (you can leave it empty)": "Čo sa stalo? (môžete nechať prázdne)",
+"Send": "Odoslať",
+"Sent, report number %d. Mention it when you write about the problem.": "Odoslané, hlásenie číslo %d. Uveďte ho, keď budete o probléme písať.",
+"Couldn't send the report: %s": "Hlásenie sa nepodarilo odoslať: %s",
+"Send to the developer": "Odoslať vývojárovi",
+"Always send crash reports": "Vždy odosielať hlásenia o zlyhaniach",
+"Share the log": "Zdieľať záznam"
 }

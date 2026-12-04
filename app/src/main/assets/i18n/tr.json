@@ -875,5 +875,16 @@
 "Sort favorites": "Favorileri sırala",
 "Number favorites 1, 2, 3…": "Favorileri 1, 2, 3… diye numarala",
 "In Favorites the list counts from 1, and the number keys pick from it.": "Favoriler'de liste 1'den sayılır ve rakam tuşları ondan seçer.",
-"This device's date is wrong, so the guide wasn't updated. Set the date and time in the device's settings.": "Bu cihazın tarihi yanlış, bu yüzden rehber güncellenmedi. Tarihi ve saati cihazın ayarlarından ayarlayın."
+"This device's date is wrong, so the guide wasn't updated. Set the date and time in the device's settings.": "Bu cihazın tarihi yanlış, bu yüzden rehber güncellenmedi. Tarihi ve saati cihazın ayarlarından ayarlayın.",
+"Skip with Left/Right in the archive": "Arşivde Sol/Sağ ile atlama",
+"Send a report to the developer": "Geliştiriciye rapor gönder",
+"Sends what Tiviate did lately (what played, errors), the Tiviate version and the device model to the developer. Logins and links are taken out.": "Tiviate'in son zamanlarda ne yaptığını (ne oynatıldı, hatalar), Tiviate sürümünü ve cihaz modelini geliştiriciye gönderir. Giriş bilgileri ve bağlantılar çıkarılır.",
+"Send crash reports automatically": "Çökme raporlarını otomatik gönder",
+"What happened? (you can leave it empty)": "Ne oldu? (boş bırakabilirsiniz)",
+"Send": "Gönder",
+"Sent, report number %d. Mention it when you write about the problem.": "Gönderildi, rapor numarası %d. Sorun hakkında yazarken bunu belirtin.",
+"Couldn't send the report: %s": "Rapor gönderilemedi: %s",
+"Send to the developer": "Geliştiriciye gönder",
+"Always send crash reports": "Çökme raporlarını her zaman gönder",
+"Share the log": "Günlüğü paylaş"
 }

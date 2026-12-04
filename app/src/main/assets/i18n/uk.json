@@ -875,5 +875,16 @@
 "Sort favorites": "Сортування вибраного",
 "Number favorites 1, 2, 3…": "Нумерація вибраного 1, 2, 3…",
 "In Favorites the list counts from 1, and the number keys pick from it.": "У Вибраному список рахується з 1, і цифрові кнопки вибирають з нього.",
-"This device's date is wrong, so the guide wasn't updated. Set the date and time in the device's settings.": "На цьому пристрої неправильна дата, тому телегід не оновлено. Установіть дату й час у налаштуваннях пристрою."
+"This device's date is wrong, so the guide wasn't updated. Set the date and time in the device's settings.": "На цьому пристрої неправильна дата, тому телегід не оновлено. Установіть дату й час у налаштуваннях пристрою.",
+"Skip with Left/Right in the archive": "Перемотування Вліво/Вправо в архіві",
+"Send a report to the developer": "Надіслати звіт розробнику",
+"Sends what Tiviate did lately (what played, errors), the Tiviate version and the device model to the developer. Logins and links are taken out.": "Надсилає розробнику, що Tiviate робив останнім часом (що відтворювалося, помилки), версію Tiviate і модель пристрою. Логіни й посилання вилучаються.",
+"Send crash reports automatically": "Автоматично надсилати звіти про збої",
+"What happened? (you can leave it empty)": "Що сталося? (можна залишити порожнім)",
+"Send": "Надіслати",
+"Sent, report number %d. Mention it when you write about the problem.": "Надіслано, номер звіту %d. Вкажіть його, коли писатимете про проблему.",
+"Couldn't send the report: %s": "Не вдалося надіслати звіт: %s",
+"Send to the developer": "Надіслати розробнику",
+"Always send crash reports": "Завжди надсилати звіти про збої",
+"Share the log": "Поділитися журналом"
 }

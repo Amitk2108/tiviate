@@ -75,6 +75,7 @@ class EpgSyncer(
         val sources = playlists.flatMap { db.epg().sourcesFor(it.id) }.distinctBy { it.id }
         // A clock not set yet (GitHub #51: a TV said March 2007) would keep no programmes: the guide stays as it is.
         if (clock() < CLOCK_SET) {
+            app.tiviate.data.EventLog.note("Guide", "not updated: the device's clock says ${java.util.Date(clock())}")
             sources.forEach { db.epg().updateSource(it.copy(lastError = CLOCK_WRONG)) }
             return EpgSyncResult(0, 0, sources.size)
         }
@@ -96,11 +97,13 @@ class EpgSyncer(
                     progress.update { it?.copy(programmes = base + n) }
                 }
                 ok++
+                app.tiviate.data.EventLog.note("Guide", "source ${source.id} (${source.origin}): ${total - base} programmes")
             } catch (e: CancellationException) {
                 withContext(NonCancellable) { discardNextGeneration(source.id) }
                 throw e
             } catch (e: Exception) {
                 failed++
+                app.tiviate.data.EventLog.note("Guide", "source ${source.id} (${source.origin}) failed: ${e.message ?: e.javaClass.simpleName}")
                 discardNextGeneration(source.id)
                 db.epg().source(source.id)?.let { db.epg().updateSource(it.copy(lastError = e.message ?: e.javaClass.simpleName)) }
             }

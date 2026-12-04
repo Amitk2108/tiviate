@@ -875,5 +875,16 @@
 "Sort favorites": "Sắp xếp yêu thích",
 "Number favorites 1, 2, 3…": "Đánh số yêu thích 1, 2, 3…",
 "In Favorites the list counts from 1, and the number keys pick from it.": "Trong Yêu thích danh sách đếm từ 1, và các phím số chọn trong đó.",
-"This device's date is wrong, so the guide wasn't updated. Set the date and time in the device's settings.": "Ngày trên thiết bị này không đúng nên lịch phát sóng chưa được cập nhật. Hãy đặt ngày giờ trong phần cài đặt của thiết bị."
+"This device's date is wrong, so the guide wasn't updated. Set the date and time in the device's settings.": "Ngày trên thiết bị này không đúng nên lịch phát sóng chưa được cập nhật. Hãy đặt ngày giờ trong phần cài đặt của thiết bị.",
+"Skip with Left/Right in the archive": "Tua bằng Trái/Phải trong kho lưu trữ",
+"Send a report to the developer": "Gửi báo cáo cho nhà phát triển",
+"Sends what Tiviate did lately (what played, errors), the Tiviate version and the device model to the developer. Logins and links are taken out.": "Gửi cho nhà phát triển những gì Tiviate đã làm gần đây (nội dung đã phát, lỗi), phiên bản Tiviate và kiểu máy của thiết bị. Thông tin đăng nhập và liên kết được loại bỏ.",
+"Send crash reports automatically": "Tự động gửi báo cáo sự cố",
+"What happened? (you can leave it empty)": "Đã xảy ra chuyện gì? (bạn có thể để trống)",
+"Send": "Gửi",
+"Sent, report number %d. Mention it when you write about the problem.": "Đã gửi, báo cáo số %d. Hãy nhắc đến số này khi bạn viết về sự cố.",
+"Couldn't send the report: %s": "Không gửi được báo cáo: %s",
+"Send to the developer": "Gửi cho nhà phát triển",
+"Always send crash reports": "Luôn gửi báo cáo sự cố",
+"Share the log": "Chia sẻ nhật ký"
 }

@@ -873,5 +873,16 @@
 "Sort favorites": "Kārtot izlasi",
 "Number favorites 1, 2, 3…": "Numurēt izlasi 1, 2, 3…",
 "In Favorites the list counts from 1, and the number keys pick from it.": "Izlasē saraksts skaitās no 1, un ciparu taustiņi izvēlas no tā.",
-"This device's date is wrong, so the guide wasn't updated. Set the date and time in the device's settings.": "Šīs ierīces datums ir nepareizs, tāpēc programma netika atjaunināta. Iestatiet datumu un laiku ierīces iestatījumos."
+"This device's date is wrong, so the guide wasn't updated. Set the date and time in the device's settings.": "Šīs ierīces datums ir nepareizs, tāpēc programma netika atjaunināta. Iestatiet datumu un laiku ierīces iestatījumos.",
+"Skip with Left/Right in the archive": "Pārlēkšana ar Pa kreisi/Pa labi arhīvā",
+"Send a report to the developer": "Nosūtīt ziņojumu izstrādātājam",
+"Sends what Tiviate did lately (what played, errors), the Tiviate version and the device model to the developer. Logins and links are taken out.": "Nosūta izstrādātājam, ko Tiviate nesen darīja (kas tika atskaņots, kļūdas), Tiviate versiju un ierīces modeli. Pieteikšanās dati un saites tiek izņemti.",
+"Send crash reports automatically": "Automātiski sūtīt avāriju ziņojumus",
+"What happened? (you can leave it empty)": "Kas notika? (varat atstāt tukšu)",
+"Send": "Sūtīt",
+"Sent, report number %d. Mention it when you write about the problem.": "Nosūtīts, ziņojuma numurs %d. Norādiet to, kad rakstāt par problēmu.",
+"Couldn't send the report: %s": "Neizdevās nosūtīt ziņojumu: %s",
+"Send to the developer": "Nosūtīt izstrādātājam",
+"Always send crash reports": "Vienmēr sūtīt avāriju ziņojumus",
+"Share the log": "Kopīgot žurnālu"
 }

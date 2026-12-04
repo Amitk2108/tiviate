@@ -16,7 +16,10 @@ class TiviateApp : Application(), SingletonImageLoader.Factory {
     override fun onCreate() {
         super.onCreate()
         app.tiviate.data.Logs.keepCrashes(this)
+        app.tiviate.data.EventLog.init(this)
         graph = AppGraph(this)
+        // Owner (0.7.7): useful features on by default, also for earlier installs, once.
+        graph.appScope.launch(kotlinx.coroutines.Dispatchers.IO) { graph.settings.turnOnNewDefaults() }
         // "Logos folder": its pictures are read at start and whenever another folder is picked.
         graph.appScope.launch(kotlinx.coroutines.Dispatchers.IO) {
             graph.settings.settings.map { it.logoFolder }.distinctUntilChanged().collect { app.tiviate.ui.components.LocalLogos.index(this@TiviateApp, it) }

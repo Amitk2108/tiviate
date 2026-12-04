@@ -875,5 +875,16 @@
 "Sort favorites": "რჩეულების დალაგება",
 "Number favorites 1, 2, 3…": "რჩეულების დანომვრა 1, 2, 3…",
 "In Favorites the list counts from 1, and the number keys pick from it.": "რჩეულებში სია 1-დან ითვლება და ციფრული ღილაკები მისგან ირჩევს.",
-"This device's date is wrong, so the guide wasn't updated. Set the date and time in the device's settings.": "ამ მოწყობილობის თარიღი არასწორია, ამიტომ ტელეგიდი არ განახლდა. დააყენეთ თარიღი და დრო მოწყობილობის პარამეტრებში."
+"This device's date is wrong, so the guide wasn't updated. Set the date and time in the device's settings.": "ამ მოწყობილობის თარიღი არასწორია, ამიტომ ტელეგიდი არ განახლდა. დააყენეთ თარიღი და დრო მოწყობილობის პარამეტრებში.",
+"Skip with Left/Right in the archive": "გადახვევა მარცხნივ/მარჯვნივ ღილაკით არქივში",
+"Send a report to the developer": "ანგარიშის გაგზავნა დეველოპერისთვის",
+"Sends what Tiviate did lately (what played, errors), the Tiviate version and the device model to the developer. Logins and links are taken out.": "დეველოპერს უგზავნის, რას აკეთებდა Tiviate ბოლო დროს (რა ჩაირთო, შეცდომები), Tiviate-ის ვერსიას და მოწყობილობის მოდელს. შესვლის მონაცემები და ბმულები ამოღებულია.",
+"Send crash reports automatically": "ავარიის ანგარიშების ავტომატური გაგზავნა",
+"What happened? (you can leave it empty)": "რა მოხდა? (შეგიძლიათ ცარიელი დატოვოთ)",
+"Send": "გაგზავნა",
+"Sent, report number %d. Mention it when you write about the problem.": "გაიგზავნა, ანგარიშის ნომერი %d. მიუთითეთ ის, როცა პრობლემის შესახებ დაწერთ.",
+"Couldn't send the report: %s": "ანგარიშის გაგზავნა ვერ მოხერხდა: %s",
+"Send to the developer": "დეველოპერისთვის გაგზავნა",
+"Always send crash reports": "ავარიის ანგარიშების ყოველთვის გაგზავნა",
+"Share the log": "ჟურნალის გაზიარება"
 }

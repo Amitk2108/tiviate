@@ -100,6 +100,21 @@ fun androidx.compose.ui.test.junit4.ComposeTestRule.sendFromPhone(vararg fields:
 /** In the guide's side menu: Down until Settings (Sports, Movies & Series and Recordings sit above it). */
 fun androidx.compose.ui.test.junit4.ComposeTestRule.downToRailSettings() = downToRail("rail_settings")
 
+/**
+ * In a list or side menu: Down until the entry showing [text] has the focus (the entries above it depend on the
+ * playlist and on what is turned on, e.g. the Catch-up group).
+ */
+fun androidx.compose.ui.test.junit4.ComposeTestRule.downUntilFocused(text: String, tries: Int = 12) {
+    val focused = androidx.compose.ui.test.isFocused() and
+        (androidx.compose.ui.test.hasText(text, substring = true) or androidx.compose.ui.test.hasAnyDescendant(androidx.compose.ui.test.hasText(text, substring = true)))
+    repeat(tries) {
+        if (onAllNodes(focused, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()) return
+        Remote.down()
+        waitForIdle()
+    }
+    throw AssertionError("never reached \"$text\"")
+}
+
 /** In the guide's side menu: Down until [tag] has the focus (which entries sit above it depends on the playlist). */
 fun androidx.compose.ui.test.junit4.ComposeTestRule.downToRail(tag: String) {
     repeat(6) {

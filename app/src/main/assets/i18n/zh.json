@@ -876,5 +876,16 @@
 "Sort favorites": "收藏排序",
 "Number favorites 1, 2, 3…": "收藏按 1, 2, 3… 编号",
 "In Favorites the list counts from 1, and the number keys pick from it.": "在收藏中列表从 1 开始计数，数字键从中选择。",
-"This device's date is wrong, so the guide wasn't updated. Set the date and time in the device's settings.": "此设备的日期不正确，因此节目指南未更新。请在设备设置中设置日期和时间。"
+"This device's date is wrong, so the guide wasn't updated. Set the date and time in the device's settings.": "此设备的日期不正确，因此节目指南未更新。请在设备设置中设置日期和时间。",
+"Skip with Left/Right in the archive": "回看中用左/右键跳转",
+"Send a report to the developer": "向开发者发送报告",
+"Sends what Tiviate did lately (what played, errors), the Tiviate version and the device model to the developer. Logins and links are taken out.": "将 Tiviate 最近的活动（播放内容、错误）、Tiviate 版本和设备型号发送给开发者。登录信息和链接会被移除。",
+"Send crash reports automatically": "自动发送崩溃报告",
+"What happened? (you can leave it empty)": "发生了什么？（可留空）",
+"Send": "发送",
+"Sent, report number %d. Mention it when you write about the problem.": "已发送，报告编号 %d。描述问题时请提及此编号。",
+"Couldn't send the report: %s": "无法发送报告：%s",
+"Send to the developer": "发送给开发者",
+"Always send crash reports": "始终发送崩溃报告",
+"Share the log": "分享日志"
 }

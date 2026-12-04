@@ -256,6 +256,7 @@ fun PlayerScreen() {
         )
     }
 
+    val kidsProfile by graph.profiles.kidsOn.collectAsStateWithLifecycle(false)
     // Settings → Remote buttons: an action of the viewer's for a button.
     fun runAction(action: String) {
         when (action) {
@@ -264,6 +265,7 @@ fun PlayerScreen() {
             RemoteButtons.INFO -> vm.showInfo()
             RemoteButtons.GROUPS -> openPanel(categories = true)
             RemoteButtons.EXIT -> (context as? Activity)?.finish()
+            RemoteButtons.LIBRARY -> if (!kidsProfile) { vm.close(); nav.push(Screen.Library) } // a viewer's email: no key went there
             RemoteButtons.CHANNEL_UP -> vm.zap(forward = true)
             RemoteButtons.CHANNEL_DOWN -> vm.zap(forward = false)
             RemoteButtons.NEXT_PLAYLIST, RemoteButtons.PREVIOUS_PLAYLIST -> {
@@ -314,6 +316,8 @@ fun PlayerScreen() {
                 when {
                     settings.leftRightZap -> if (down && native.repeatCount % 3 == 0) vm.zap(forward = false)
                     !down -> Unit
+                    // In the archive Left/Right skip back and ahead (GitHub #53); the channel list and guide are in the options.
+                    catchup != null && engine.seekInfo() != null -> { engine.seekBy(-settings.archiveSkipSec * 1_000L); vm.showBanner() }
                     overlay == Overlay.Banner && vm.canPeek -> vm.peek(forward = false)
                     // The channel list first; Left again opens the categories.
                     else -> openPanel(categories = false)
@@ -327,6 +331,7 @@ fun PlayerScreen() {
                 when {
                     right && settings.leftRightZap -> if (down && native.repeatCount % 3 == 0) vm.zap(forward = true)
                     !down -> Unit
+                    right && catchup != null && engine.seekInfo() != null -> { engine.seekBy(settings.archiveSkipSec * 1_000L); vm.showBanner() }
                     right && overlay == Overlay.Banner && vm.canPeek -> vm.peek(forward = true)
                     else -> openGuide()
                 }
@@ -349,7 +354,8 @@ fun PlayerScreen() {
                 if (engine.seekInfo() == null) return false
                 if (down) {
                     val forward = native.keyCode == AndroidKeyEvent.KEYCODE_MEDIA_FAST_FORWARD || native.keyCode == AndroidKeyEvent.KEYCODE_MEDIA_SKIP_FORWARD
-                    engine.seekBy(if (forward) 10_000L else -10_000L)
+                    val step = if (catchup != null) settings.archiveSkipSec * 1_000L else 10_000L
+                    engine.seekBy(if (forward) step else -step)
                     vm.showBanner()
                 }
                 return true

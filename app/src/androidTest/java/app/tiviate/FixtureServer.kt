@@ -27,6 +27,9 @@ class FixtureServer {
     /** When true the Xtream account's status (max_connections) takes 3 s to answer. */
     @Volatile var slowAccount = false
 
+    /** Reports posted to the stand-in relay (/report), as sent. */
+    val reports = java.util.concurrent.CopyOnWriteArrayList<String>()
+
     fun start(): FixtureServer {
         server.dispatcher = object : Dispatcher() {
             override fun dispatch(request: RecordedRequest): MockResponse {
@@ -36,6 +39,8 @@ class FixtureServer {
                 val seriesId = request.requestUrl?.queryParameter("series_id")?.toLongOrNull()
                 return when {
                     path == "/portal.php" -> stalker(request)
+                    // The report relay (report-relay/): it files the report and answers with its number.
+                    path == "/report" && request.method == "POST" -> { reports += request.body.readUtf8(); MockResponse().setBody("""{"number":7}""") }
                     path == "/player_api.php" && query == "get_live_categories" ->
                         MockResponse().setBody("""[{"category_id":"1","category_name":"News & Sports"},{"category_id":"2","category_name":"Entertainment"}]""")
                     path == "/player_api.php" && query == "get_live_streams" -> MockResponse().setBody(xtreamStreams())
@@ -96,7 +101,8 @@ class FixtureServer {
                         if (request.requestUrl?.queryParameter("utc") == null) asset("fixture/hls/video/index.m3u8")
                         else MockResponse().setBody(
                             "#EXTM3U\n#EXT-X-VERSION:3\n#EXT-X-TARGETDURATION:4\n#EXT-X-MEDIA-SEQUENCE:0\n#EXT-X-PLAYLIST-TYPE:EVENT\n" +
-                                (0 until 60).joinToString("") { "#EXTINF:4.000000,\nseg0${it % 3}.ts\n" },
+                                // The three test segments repeat, their clock starting over each time: marked, as HLS wants.
+                                (0 until 60).joinToString("") { (if (it > 0) "#EXT-X-DISCONTINUITY\n" else "") + "#EXTINF:4.000000,\nseg0${it % 3}.ts\n" },
                         )
                     path.startsWith("/iptv/T0K3N/101/seg") -> asset("fixture/hls/video/" + path.substringAfterLast('/'))
                     path == "/ru-epg.xml" -> MockResponse().setBody(guide(listOf("perviy" to "Первый канал HD", "ntv" to "НТВ")))

@@ -872,5 +872,16 @@
 "Sort favorites": "Favoriten sortieren",
 "Number favorites 1, 2, 3…": "Favoriten 1, 2, 3… nummerieren",
 "In Favorites the list counts from 1, and the number keys pick from it.": "In Favoriten zählt die Liste ab 1, und die Zifferntasten wählen daraus.",
-"This device's date is wrong, so the guide wasn't updated. Set the date and time in the device's settings.": "Das Datum dieses Geräts ist falsch, deshalb wurde der Programmführer nicht aktualisiert. Stelle Datum und Uhrzeit in den Einstellungen des Geräts ein."
+"This device's date is wrong, so the guide wasn't updated. Set the date and time in the device's settings.": "Das Datum dieses Geräts ist falsch, deshalb wurde der Programmführer nicht aktualisiert. Stelle Datum und Uhrzeit in den Einstellungen des Geräts ein.",
+"Skip with Left/Right in the archive": "Springen mit Links/Rechts im Archiv",
+"Send a report to the developer": "Bericht an den Entwickler senden",
+"Sends what Tiviate did lately (what played, errors), the Tiviate version and the device model to the developer. Logins and links are taken out.": "Sendet, was Tiviate zuletzt getan hat (was lief, Fehler), die Tiviate-Version und das Gerätemodell an den Entwickler. Zugangsdaten und Links werden entfernt.",
+"Send crash reports automatically": "Absturzberichte automatisch senden",
+"What happened? (you can leave it empty)": "Was ist passiert? (du kannst es leer lassen)",
+"Send": "Senden",
+"Sent, report number %d. Mention it when you write about the problem.": "Gesendet, Berichtsnummer %d. Nenne sie, wenn du über das Problem schreibst.",
+"Couldn't send the report: %s": "Bericht konnte nicht gesendet werden: %s",
+"Send to the developer": "An den Entwickler senden",
+"Always send crash reports": "Absturzberichte immer senden",
+"Share the log": "Protokoll teilen"
 }

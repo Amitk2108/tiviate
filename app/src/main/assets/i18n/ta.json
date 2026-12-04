@@ -875,5 +875,16 @@
 "Sort favorites": "பிடித்தவற்றை வரிசைப்படுத்து",
 "Number favorites 1, 2, 3…": "பிடித்தவற்றுக்கு 1, 2, 3… எண்ணிடு",
 "In Favorites the list counts from 1, and the number keys pick from it.": "பிடித்தவையில் பட்டியல் 1 இலிருந்து எண்ணப்படும், எண் பொத்தான்கள் அதிலிருந்து தேர்ந்தெடுக்கும்.",
-"This device's date is wrong, so the guide wasn't updated. Set the date and time in the device's settings.": "இந்தச் சாதனத்தின் தேதி தவறாக உள்ளது, அதனால் வழிகாட்டி புதுப்பிக்கப்படவில்லை. சாதன அமைப்புகளில் தேதியையும் நேரத்தையும் அமைக்கவும்."
+"This device's date is wrong, so the guide wasn't updated. Set the date and time in the device's settings.": "இந்தச் சாதனத்தின் தேதி தவறாக உள்ளது, அதனால் வழிகாட்டி புதுப்பிக்கப்படவில்லை. சாதன அமைப்புகளில் தேதியையும் நேரத்தையும் அமைக்கவும்.",
+"Skip with Left/Right in the archive": "காப்பகத்தில் இடது/வலது மூலம் தாவல்",
+"Send a report to the developer": "டெவலப்பருக்கு அறிக்கையை அனுப்பு",
+"Sends what Tiviate did lately (what played, errors), the Tiviate version and the device model to the developer. Logins and links are taken out.": "Tiviate சமீபத்தில் செய்தவை (என்ன இயங்கியது, பிழைகள்), Tiviate பதிப்பு, சாதன மாடல் ஆகியவற்றை டெவலப்பருக்கு அனுப்பும். உள்நுழைவு விவரங்களும் இணைப்புகளும் நீக்கப்படும்.",
+"Send crash reports automatically": "செயலிழப்பு அறிக்கைகளைத் தானாக அனுப்பு",
+"What happened? (you can leave it empty)": "என்ன நடந்தது? (இதைக் காலியாக விடலாம்)",
+"Send": "அனுப்பு",
+"Sent, report number %d. Mention it when you write about the problem.": "அனுப்பப்பட்டது, அறிக்கை எண் %d. சிக்கலைப் பற்றி எழுதும்போது இதைக் குறிப்பிடவும்.",
+"Couldn't send the report: %s": "அறிக்கையை அனுப்ப முடியவில்லை: %s",
+"Send to the developer": "டெவலப்பருக்கு அனுப்பு",
+"Always send crash reports": "செயலிழப்பு அறிக்கைகளை எப்போதும் அனுப்பு",
+"Share the log": "பதிவைப் பகிர்"
 }

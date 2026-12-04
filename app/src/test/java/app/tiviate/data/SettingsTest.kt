@@ -15,6 +15,29 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class SettingsTest {
 
+    /** Owner (0.7.7): features most viewers never find in Settings are on, also on earlier installs, once. */
+    @Test
+    fun usefulFeaturesAreOnAlsoForEarlierInstallsOnce() = runBlocking {
+        val context = ApplicationProvider.getApplicationContext<android.content.Context>()
+        fun AppSettings.allOn() = searchFavoritesFirst && showCatchupGroup && plainChannelNames && looseGuideMatch &&
+            sportsBestQuality && homeWatchNext && filmSpeed && downloads
+        val fresh = SettingsStore.forFile(File(context.filesDir, "settings-on-${System.nanoTime()}.preferences_pb"))
+        assertTrue("a new install", fresh.settings.first().allOn())
+
+        val earlier = SettingsStore.forFile(File(context.filesDir, "settings-old-${System.nanoTime()}.preferences_pb"))
+        // An earlier Tiviate saved every setting, these as off.
+        earlier.importRaw(
+            listOf("search_favorites_first", "show_catchup_group", "plain_channel_names", "loose_guide_match", "sports_best_quality",
+                "home_watch_next", "film_speed", "downloads").associateWith { false } + mapOf("tunneling" to false),
+        )
+        earlier.turnOnNewDefaults()
+        assertTrue("turned on once", earlier.settings.first().allOn())
+        assertFalse("other settings stay", earlier.settings.first().tunneling)
+        earlier.update { it.copy(downloads = false) } // the viewer turns one off again
+        earlier.turnOnNewDefaults()
+        assertFalse("not turned on twice", earlier.settings.first().downloads)
+    }
+
     @Test
     fun defaultsThenUpdatePersists() = runBlocking {
         val context = ApplicationProvider.getApplicationContext<android.content.Context>()
@@ -197,13 +220,13 @@ class SettingsTest {
         val context = ApplicationProvider.getApplicationContext<android.content.Context>()
         val store = SettingsStore.forFile(File(context.filesDir, "settings-search-${System.nanoTime()}.preferences_pb"))
         val defaults = store.settings.first()
-        assertFalse(defaults.searchFavoritesFirst)
+        assertTrue("on since 0.7.7", defaults.searchFavoritesFirst)
         assertTrue(defaults.searchHistoryOn)
         assertTrue(defaults.guideDescriptions)
         assertFalse(defaults.preferSoftwareAudio)
-        store.update { it.copy(searchFavoritesFirst = true, recentSearches = listOf("news", "sport"), guideDescriptions = false, preferSoftwareAudio = true) }
+        store.update { it.copy(searchFavoritesFirst = false, recentSearches = listOf("news", "sport"), guideDescriptions = false, preferSoftwareAudio = true) }
         val saved = store.settings.first()
-        assertTrue(saved.searchFavoritesFirst)
+        assertFalse(saved.searchFavoritesFirst)
         assertEquals(listOf("news", "sport"), saved.recentSearches)
         assertFalse(saved.guideDescriptions)
         assertTrue(saved.preferSoftwareAudio)

@@ -875,5 +875,16 @@
 "Sort favorites": "מיון מועדפים",
 "Number favorites 1, 2, 3…": "מספור מועדפים 1, 2, 3…",
 "In Favorites the list counts from 1, and the number keys pick from it.": "במועדפים הרשימה מתחילה מ-1, ומקשי המספרים בוחרים ממנה.",
-"This device's date is wrong, so the guide wasn't updated. Set the date and time in the device's settings.": "התאריך במכשיר הזה שגוי, ולכן המדריך לא עודכן. יש להגדיר את התאריך והשעה בהגדרות המכשיר."
+"This device's date is wrong, so the guide wasn't updated. Set the date and time in the device's settings.": "התאריך במכשיר הזה שגוי, ולכן המדריך לא עודכן. יש להגדיר את התאריך והשעה בהגדרות המכשיר.",
+"Skip with Left/Right in the archive": "דילוג עם שמאלה/ימינה בארכיון",
+"Send a report to the developer": "שליחת דוח למפתח",
+"Sends what Tiviate did lately (what played, errors), the Tiviate version and the device model to the developer. Logins and links are taken out.": "שולח למפתח מה Tiviate עשה לאחרונה (מה הופעל, שגיאות), את גרסת Tiviate ואת דגם המכשיר. פרטי ההתחברות והקישורים מוסרים.",
+"Send crash reports automatically": "שליחה אוטומטית של דוחות קריסה",
+"What happened? (you can leave it empty)": "מה קרה? (אפשר להשאיר ריק)",
+"Send": "שליחה",
+"Sent, report number %d. Mention it when you write about the problem.": "נשלח, מספר דוח %d. כדאי לציין אותו כשכותבים על הבעיה.",
+"Couldn't send the report: %s": "לא ניתן היה לשלוח את הדוח: %s",
+"Send to the developer": "שליחה למפתח",
+"Always send crash reports": "תמיד לשלוח דוחות קריסה",
+"Share the log": "שיתוף היומן"
 }

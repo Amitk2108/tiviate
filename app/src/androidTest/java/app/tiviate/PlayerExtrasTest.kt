@@ -170,7 +170,7 @@ class PlayerExtrasTest {
     fun longBackFromSettingsGoesStraightBackToThePlayer() {
         launch()
         rule.openCategories()
-        Remote.down(5)
+        rule.downUntilFocused("Settings")
         Remote.ok()
         rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("settings_screen") }
         rule.onNodeWithTag("section_appearance").activate()
@@ -186,7 +186,7 @@ class PlayerExtrasTest {
         launch(language = "de")
         rule.openCategories()
         rule.waitUntil(3_000) { rule.textExists("Alle Sender") }
-        Remote.down(5)
+        rule.downUntilFocused("Einstellungen")
         Remote.ok()
         rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("settings_screen") }
         rule.waitUntil(3_000) { rule.textExists("Allgemein") && rule.textExists("Darstellung") }

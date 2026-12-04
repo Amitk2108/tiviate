@@ -869,5 +869,16 @@
 "Sort favorites": "Sortați favoritele",
 "Number favorites 1, 2, 3…": "Numerotați favoritele 1, 2, 3…",
 "In Favorites the list counts from 1, and the number keys pick from it.": "În Favorite lista începe de la 1, iar tastele numerice aleg din ea.",
-"This device's date is wrong, so the guide wasn't updated. Set the date and time in the device's settings.": "Data acestui dispozitiv este greșită, așa că ghidul nu a fost actualizat. Setează data și ora din setările dispozitivului."
+"This device's date is wrong, so the guide wasn't updated. Set the date and time in the device's settings.": "Data acestui dispozitiv este greșită, așa că ghidul nu a fost actualizat. Setează data și ora din setările dispozitivului.",
+"Skip with Left/Right in the archive": "Salt cu Stânga/Dreapta în arhivă",
+"Send a report to the developer": "Trimite un raport dezvoltatorului",
+"Sends what Tiviate did lately (what played, errors), the Tiviate version and the device model to the developer. Logins and links are taken out.": "Trimite dezvoltatorului ce a făcut Tiviate în ultima vreme (ce s-a redat, erori), versiunea Tiviate și modelul dispozitivului. Datele de autentificare și linkurile sunt eliminate.",
+"Send crash reports automatically": "Trimite automat rapoarte de blocare",
+"What happened? (you can leave it empty)": "Ce s-a întâmplat? (poți lăsa gol)",
+"Send": "Trimite",
+"Sent, report number %d. Mention it when you write about the problem.": "Trimis, raportul numărul %d. Menționează-l când scrii despre problemă.",
+"Couldn't send the report: %s": "Raportul nu a putut fi trimis: %s",
+"Send to the developer": "Trimite dezvoltatorului",
+"Always send crash reports": "Trimite mereu rapoarte de blocare",
+"Share the log": "Partajează jurnalul"
 }

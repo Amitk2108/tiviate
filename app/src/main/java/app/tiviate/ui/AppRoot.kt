@@ -191,6 +191,13 @@ fun AppRoot() {
             // Tiviate closed with a crash last time: offer to send the report, once (an imd-tv idea, 0.7.4).
             val appContext = androidx.compose.ui.platform.LocalContext.current
             var crashOffer by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(app.tiviate.data.Logs.lastCrash(appContext.filesDir) != null) }
+            // "Send crash reports automatically" (Settings → About): no question, the report goes by itself.
+            LaunchedEffect(Unit) {
+                if (crashOffer && app.tiviate.data.Reports.available && graph.settings.settings.first().autoCrashReports) {
+                    crashOffer = false
+                    graph.appScope.launch(kotlinx.coroutines.Dispatchers.IO) { runCatching { app.tiviate.data.Reports.send(appContext, graph.http, "crash", "") } }
+                }
+            }
             val dialogOpen = app.tiviate.ui.components.UpdatePrompt.release != null || pinRequest != null || settingsLocked || reminderDue != null || askProfile || crashOffer || restoreUri != null
             // The dialog kept the focus away from the screen; when it closes, hand the focus back
             // (otherwise nothing is focused and the first key press is lost).
@@ -270,8 +277,20 @@ fun AppRoot() {
                 askProfile -> app.tiviate.ui.profiles.ProfilePicker(onDone = { graph.askProfile.value = false })
                 crashOffer -> app.tiviate.ui.player.ChoiceDialog(
                     t("Tiviate closed unexpectedly last time"),
-                    listOf(
-                        app.tiviate.ui.player.Choice(t("Send a report"), false) {
+                    listOfNotNull(
+                        // With the relay running: straight to the developer, now or every time (owner, 4 Dec 2026).
+                        if (app.tiviate.data.Reports.available) app.tiviate.ui.player.Choice(t("Send to the developer"), false) {
+                            crashOffer = false
+                            graph.appScope.launch(kotlinx.coroutines.Dispatchers.IO) { runCatching { app.tiviate.data.Reports.send(appContext, graph.http, "crash", "") } }
+                        } else null,
+                        if (app.tiviate.data.Reports.available) app.tiviate.ui.player.Choice(t("Always send crash reports"), false) {
+                            crashOffer = false
+                            graph.appScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+                                graph.settings.update { it.copy(autoCrashReports = true) }
+                                runCatching { app.tiviate.data.Reports.send(appContext, graph.http, "crash", "") }
+                            }
+                        } else null,
+                        app.tiviate.ui.player.Choice(if (app.tiviate.data.Reports.available) t("Share the log") else t("Send a report"), false) {
                             crashOffer = false
                             graph.appScope.launch(kotlinx.coroutines.Dispatchers.Main) { app.tiviate.data.Logs.share(appContext) }
                         },

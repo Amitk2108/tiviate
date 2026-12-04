@@ -871,5 +871,16 @@
 "Sort favorites": "Sortera favoriter",
 "Number favorites 1, 2, 3…": "Numrera favoriter 1, 2, 3…",
 "In Favorites the list counts from 1, and the number keys pick from it.": "I Favoriter räknas listan från 1, och siffertangenterna väljer ur den.",
-"This device's date is wrong, so the guide wasn't updated. Set the date and time in the device's settings.": "Datumet på den här enheten är fel, så guiden uppdaterades inte. Ställ in datum och tid i enhetens inställningar."
+"This device's date is wrong, so the guide wasn't updated. Set the date and time in the device's settings.": "Datumet på den här enheten är fel, så guiden uppdaterades inte. Ställ in datum och tid i enhetens inställningar.",
+"Skip with Left/Right in the archive": "Hoppa med vänster/höger i arkivet",
+"Send a report to the developer": "Skicka en rapport till utvecklaren",
+"Sends what Tiviate did lately (what played, errors), the Tiviate version and the device model to the developer. Logins and links are taken out.": "Skickar vad Tiviate har gjort på sistone (vad som spelades, fel), Tiviate-versionen och enhetens modell till utvecklaren. Inloggningar och länkar tas bort.",
+"Send crash reports automatically": "Skicka kraschrapporter automatiskt",
+"What happened? (you can leave it empty)": "Vad hände? (du kan lämna det tomt)",
+"Send": "Skicka",
+"Sent, report number %d. Mention it when you write about the problem.": "Skickad, rapportnummer %d. Nämn det när du skriver om problemet.",
+"Couldn't send the report: %s": "Det gick inte att skicka rapporten: %s",
+"Send to the developer": "Skicka till utvecklaren",
+"Always send crash reports": "Skicka alltid kraschrapporter",
+"Share the log": "Dela loggen"
 }

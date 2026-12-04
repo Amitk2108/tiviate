@@ -875,5 +875,16 @@
 "Sort favorites": "ترتيب المفضلة",
 "Number favorites 1, 2, 3…": "ترقيم المفضلة 1, 2, 3…",
 "In Favorites the list counts from 1, and the number keys pick from it.": "في المفضلة تبدأ القائمة من 1، وأزرار الأرقام تختار منها.",
-"This device's date is wrong, so the guide wasn't updated. Set the date and time in the device's settings.": "تاريخ هذا الجهاز غير صحيح، لذلك لم يتم تحديث الدليل. اضبط التاريخ والوقت في إعدادات الجهاز."
+"This device's date is wrong, so the guide wasn't updated. Set the date and time in the device's settings.": "تاريخ هذا الجهاز غير صحيح، لذلك لم يتم تحديث الدليل. اضبط التاريخ والوقت في إعدادات الجهاز.",
+"Skip with Left/Right in the archive": "التخطي بزرّي اليسار/اليمين في الأرشيف",
+"Send a report to the developer": "إرسال تقرير إلى المطوّر",
+"Sends what Tiviate did lately (what played, errors), the Tiviate version and the device model to the developer. Logins and links are taken out.": "يرسل إلى المطوّر ما فعله Tiviate مؤخرًا (ما تم تشغيله والأخطاء) وإصدار Tiviate وطراز الجهاز. تُحذف منه بيانات تسجيل الدخول والروابط.",
+"Send crash reports automatically": "إرسال تقارير الأعطال تلقائيًا",
+"What happened? (you can leave it empty)": "ماذا حدث؟ (يمكنك تركه فارغًا)",
+"Send": "إرسال",
+"Sent, report number %d. Mention it when you write about the problem.": "تم الإرسال، رقم التقرير %d. اذكره عندما تكتب عن المشكلة.",
+"Couldn't send the report: %s": "تعذّر إرسال التقرير: %s",
+"Send to the developer": "إرسال إلى المطوّر",
+"Always send crash reports": "إرسال تقارير الأعطال دائمًا",
+"Share the log": "مشاركة السجل"
 }

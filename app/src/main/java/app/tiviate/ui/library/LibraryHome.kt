@@ -116,11 +116,13 @@ fun LibraryScreen() {
     var heroImage by remember { mutableStateOf<String?>(null) }
     val first = remember { FocusRequester() }
     LaunchedEffect(Unit) { focusSoon(first) }
-    // TV: Left from the rows opens the groups (like Live TV); closing it goes back to the poster.
+    // TV: Left from the rows or the Movies tab opens the groups beside the menu (like Live TV); closing it goes back there.
     var drawer by remember { mutableStateOf(false) }
     var drawerUsed by remember { mutableStateOf(false) }
+    var drawerFromTabs by remember { mutableStateOf(false) }
     val rowsFocus = remember { FocusRequester() }
-    LaunchedEffect(drawer) { if (!drawer && drawerUsed) focusSoon(rowsFocus) }
+    LaunchedEffect(drawer) { if (!drawer && drawerUsed) focusSoon(if (drawerFromTabs) first else rowsFocus) }
+    fun openDrawer(fromTabs: Boolean) { drawer = true; drawerUsed = true; drawerFromTabs = fromTabs }
     // Hold OK on a Continue watching card: its menu; closing it goes back to the rows.
     var holding by remember { mutableStateOf<Resume?>(null) }
     var held by remember { mutableStateOf(false) }
@@ -144,7 +146,11 @@ fun LibraryScreen() {
             Column(Modifier.weight(1f).padding(horizontal = Tokens.SafeMargin).padding(top = Tokens.SafeMargin), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     if (!phone) Text(t("Movies & Series"), modifier = Modifier.padding(end = 12.dp), style = TextStyle(color = Tokens.Text, fontSize = Tokens.HeadingSize, fontWeight = FontWeight.SemiBold))
-                    Chip(t("Movies"), !seriesTab, "library_tab_movies", Modifier.focusRequester(first)) { seriesTab = false }
+                    // Left on the first tab led nowhere (a viewer's email): it opens the groups and the menu too.
+                    val leftOpens = if (tv) Modifier.onPreviewKeyEvent { e ->
+                        (e.type == KeyEventType.KeyDown && e.key == Key.DirectionLeft).also { if (it) openDrawer(fromTabs = true) }
+                    } else Modifier
+                    Chip(t("Movies"), !seriesTab, "library_tab_movies", Modifier.focusRequester(first).then(leftOpens)) { seriesTab = false }
                     Chip(t("Series"), seriesTab, "library_tab_series") { seriesTab = true }
                     if (!phone) {
                         Box(Modifier.weight(1f))
@@ -157,7 +163,7 @@ fun LibraryScreen() {
                 } else {
                     HomeRows(
                         pid, seriesTab, onHeroImage = { heroImage = it }, modifier = Modifier.weight(1f), rowsFocus = rowsFocus,
-                        onLeft = if (tv) ({ drawer = true; drawerUsed = true }) else null,
+                        onLeft = if (tv) ({ openDrawer(fromTabs = false) }) else null,
                         onResumeHold = { holding = it; held = true },
                         removing = removing, onRemoved = { removing = null },
                     )
@@ -199,6 +205,10 @@ private fun LibraryDrawer(pid: Long, series: Boolean, onClose: () -> Unit) {
     val first = remember { FocusRequester() }
     LaunchedEffect(categories.isNotEmpty()) { focusSoon(first) }
     androidx.activity.compose.BackHandler(onBack = onClose)
+    val settings by graph.settings.screenSettings.collectAsStateWithLifecycle(AppSettings())
+    val hasGuide by remember(pid) { graph.db.channels().hasGuide(pid) }.collectAsStateWithLifecycle(false)
+    val profiles by graph.profiles.observe().collectAsStateWithLifecycle(emptyList())
+    fun go(screen: Screen) { onClose(); nav.push(screen) }
     @Composable
     fun Entry(label: String, count: Int?, tag: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
         FocusSurface(onClick = onClick, modifier = modifier.fillMaxWidth().testTag(tag), container = Color.Transparent, shape = Tokens.SmallShape, scale = 1.02f) {
@@ -209,11 +219,38 @@ private fun LibraryDrawer(pid: Long, series: Boolean, onClose: () -> Unit) {
         }
     }
     Box(Modifier.fillMaxSize().background(Tokens.Scrim)) {
+        Row(Modifier.fillMaxHeight()) {
+        // The menu beside the groups, as in the TV guide: TV, Search and Settings are one Left away (a viewer's email).
+        app.tiviate.ui.guide.NavRail(
+            onSearch = { go(Screen.Search) },
+            onTv = {
+                onClose()
+                app.tiviate.ui.guide.GuideLaunch.menuOnLibrary = false // straight to the guide, not to its menu
+                nav.back()
+                if (nav.current != Screen.Guide) nav.push(Screen.Guide)
+            },
+            onSettings = { go(Screen.Settings) },
+            onLibrary = onClose,
+            onRecordings = { go(Screen.Recordings) },
+            onSports = if (hasGuide || settings.sportsScores) ({ go(Screen.Sports) }) else null,
+            profileName = if (settings.profiles) profiles.firstOrNull { it.id == settings.activeProfileId }?.name ?: t("Profiles") else null,
+            onProfile = { graph.askProfile.value = true },
+            here = app.tiviate.ui.guide.RailItem.LIBRARY, focusFirst = null,
+            onRight = { runCatching { first.requestFocus() } },
+        )
         Column(
             Modifier.fillMaxHeight().width(360.dp).background(Tokens.Surface)
                 .padding(horizontal = 16.dp, vertical = Tokens.SafeMargin)
-                // Right (or Back) closes; focus stays in here otherwise.
-                .focusProperties { onExit = { cancelFocusChange(); if (requestedFocusDirection == FocusDirection.Right) onClose() } }
+                // Left goes to the menu; Right (or Back) closes; focus stays in here otherwise.
+                .focusProperties {
+                    onExit = {
+                        when (requestedFocusDirection) {
+                            FocusDirection.Left -> Unit
+                            FocusDirection.Right -> { cancelFocusChange(); onClose() }
+                            else -> cancelFocusChange()
+                        }
+                    }
+                }
                 .focusGroup()
                 .testTag("library_drawer"),
             verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -234,6 +271,7 @@ private fun LibraryDrawer(pid: Long, series: Boolean, onClose: () -> Unit) {
                     }
                 }
             }
+        }
         }
     }
 }

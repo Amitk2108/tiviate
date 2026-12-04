@@ -875,5 +875,16 @@
 "Sort favorites": "ਮਨਪਸੰਦ ਦਾ ਕ੍ਰਮ",
 "Number favorites 1, 2, 3…": "ਮਨਪਸੰਦ ਨੂੰ 1, 2, 3… ਨੰਬਰ ਦਿਓ",
 "In Favorites the list counts from 1, and the number keys pick from it.": "ਮਨਪਸੰਦ ਵਿੱਚ ਸੂਚੀ 1 ਤੋਂ ਗਿਣੀ ਜਾਂਦੀ ਹੈ, ਅਤੇ ਨੰਬਰ ਬਟਨ ਉਸੇ ਵਿੱਚੋਂ ਚੁਣਦੇ ਹਨ।",
-"This device's date is wrong, so the guide wasn't updated. Set the date and time in the device's settings.": "ਇਸ ਡਿਵਾਈਸ ਦੀ ਤਾਰੀਖ ਗਲਤ ਹੈ, ਇਸ ਲਈ ਗਾਈਡ ਅੱਪਡੇਟ ਨਹੀਂ ਹੋਈ। ਡਿਵਾਈਸ ਦੀਆਂ ਸੈਟਿੰਗਾਂ ਵਿੱਚ ਤਾਰੀਖ ਅਤੇ ਸਮਾਂ ਸੈੱਟ ਕਰੋ।"
+"This device's date is wrong, so the guide wasn't updated. Set the date and time in the device's settings.": "ਇਸ ਡਿਵਾਈਸ ਦੀ ਤਾਰੀਖ ਗਲਤ ਹੈ, ਇਸ ਲਈ ਗਾਈਡ ਅੱਪਡੇਟ ਨਹੀਂ ਹੋਈ। ਡਿਵਾਈਸ ਦੀਆਂ ਸੈਟਿੰਗਾਂ ਵਿੱਚ ਤਾਰੀਖ ਅਤੇ ਸਮਾਂ ਸੈੱਟ ਕਰੋ।",
+"Skip with Left/Right in the archive": "ਪੁਰਾਲੇਖ ਵਿੱਚ ਖੱਬੇ/ਸੱਜੇ ਨਾਲ ਸਕਿੱਪ",
+"Send a report to the developer": "ਡਿਵੈਲਪਰ ਨੂੰ ਰਿਪੋਰਟ ਭੇਜੋ",
+"Sends what Tiviate did lately (what played, errors), the Tiviate version and the device model to the developer. Logins and links are taken out.": "Tiviate ਨੇ ਹਾਲ ਹੀ ਵਿੱਚ ਕੀ ਕੀਤਾ (ਕੀ ਚੱਲਿਆ, ਗਲਤੀਆਂ), Tiviate ਦਾ ਵਰਜਨ ਅਤੇ ਡਿਵਾਈਸ ਦਾ ਮਾਡਲ ਡਿਵੈਲਪਰ ਨੂੰ ਭੇਜਦਾ ਹੈ। ਲੌਗਇਨ ਅਤੇ ਲਿੰਕ ਹਟਾ ਦਿੱਤੇ ਜਾਂਦੇ ਹਨ।",
+"Send crash reports automatically": "ਕ੍ਰੈਸ਼ ਰਿਪੋਰਟਾਂ ਆਪਣੇ-ਆਪ ਭੇਜੋ",
+"What happened? (you can leave it empty)": "ਕੀ ਹੋਇਆ? (ਤੁਸੀਂ ਇਸਨੂੰ ਖਾਲੀ ਛੱਡ ਸਕਦੇ ਹੋ)",
+"Send": "ਭੇਜੋ",
+"Sent, report number %d. Mention it when you write about the problem.": "ਭੇਜ ਦਿੱਤੀ ਗਈ, ਰਿਪੋਰਟ ਨੰਬਰ %d। ਸਮੱਸਿਆ ਬਾਰੇ ਲਿਖਦੇ ਸਮੇਂ ਇਸਦਾ ਜ਼ਿਕਰ ਕਰੋ।",
+"Couldn't send the report: %s": "ਰਿਪੋਰਟ ਨਹੀਂ ਭੇਜੀ ਜਾ ਸਕੀ: %s",
+"Send to the developer": "ਡਿਵੈਲਪਰ ਨੂੰ ਭੇਜੋ",
+"Always send crash reports": "ਕ੍ਰੈਸ਼ ਰਿਪੋਰਟਾਂ ਹਮੇਸ਼ਾ ਭੇਜੋ",
+"Share the log": "ਲੌਗ ਸਾਂਝਾ ਕਰੋ"
 }

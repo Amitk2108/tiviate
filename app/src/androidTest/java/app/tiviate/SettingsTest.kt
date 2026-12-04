@@ -17,6 +17,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -58,7 +59,7 @@ class SettingsTest {
         rule.waitForIdle()
         // Left opens the rail on "All channels"; Settings is the last entry (after 2 groups).
         rule.openCategories()
-        Remote.down(5)
+        rule.downUntilFocused("Settings")
         Remote.ok()
         rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("settings_screen") }
         rule.waitForIdle()
@@ -104,6 +105,29 @@ class SettingsTest {
         rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("support_paypal") && rule.onAllNodesWithTagExists("support_upi") }
         rule.onNodeWithTag("support_paypal").assertContentDescriptionEquals("https://paypal.me/amitoo7")
         rule.onNodeWithTag("support_upi").assertContentDescriptionEquals("upi://pay?pa=amitk2108@ptyes&pn=Amit%20Kumar&cu=INR")
+    }
+
+    /** Owner (4 Dec 2026): Settings → About → Send a report to the developer, with a note; the relay's number is shown. */
+    @Test
+    fun aReportGoesToTheDeveloperWithTheViewersNote() {
+        app.tiviate.data.Reports.relay = fixtures.url("/").trimEnd('/')
+        try {
+            launchWith(xtream = false)
+            rule.onNodeWithTag("section_about").activate()
+            rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("about_send_report") }
+            rule.onNodeWithTag("about_send_report").activate()
+            rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("report_dialog") }
+            rule.onNodeWithTag("report_note").activate()
+            rule.onNodeWithTag("report_note_input").performTextInput("Archive stays live")
+            rule.onNodeWithTag("report_send").activate()
+            rule.waitUntil(10_000) { fixtures.reports.isNotEmpty() && rule.onAllNodes(androidx.compose.ui.test.hasText("report number 7", substring = true)).fetchSemanticsNodes().isNotEmpty() }
+            val sent = org.json.JSONObject(fixtures.reports.single())
+            assertEquals("report", sent.getString("kind"))
+            assertEquals("Archive stays live", sent.getString("note"))
+            assertTrue("Tiviate's own events go with it", sent.getString("log").contains("Tiviate events:"))
+        } finally {
+            app.tiviate.data.Reports.relay = app.tiviate.data.Reports.RELAY
+        }
     }
 
     @Test

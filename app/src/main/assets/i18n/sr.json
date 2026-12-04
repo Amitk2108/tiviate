@@ -875,5 +875,16 @@
 "Sort favorites": "Сортирање омиљених",
 "Number favorites 1, 2, 3…": "Нумерисање омиљених 1, 2, 3…",
 "In Favorites the list counts from 1, and the number keys pick from it.": "У Омиљеном листа броји од 1, а нумеричка дугмад бирају из ње.",
-"This device's date is wrong, so the guide wasn't updated. Set the date and time in the device's settings.": "Датум на овом уређају није тачан, па водич није ажуриран. Подесите датум и време у подешавањима уређаја."
+"This device's date is wrong, so the guide wasn't updated. Set the date and time in the device's settings.": "Датум на овом уређају није тачан, па водич није ажуриран. Подесите датум и време у подешавањима уређаја.",
+"Skip with Left/Right in the archive": "Прескакање лево/десно у архиви",
+"Send a report to the developer": "Пошаљи извештај програмеру",
+"Sends what Tiviate did lately (what played, errors), the Tiviate version and the device model to the developer. Logins and links are taken out.": "Шаље програмеру шта је Tiviate недавно радио (шта је пуштано, грешке), верзију Tiviate-а и модел уређаја. Подаци за пријаву и везе се уклањају.",
+"Send crash reports automatically": "Аутоматски шаљи извештаје о падовима",
+"What happened? (you can leave it empty)": "Шта се десило? (можете оставити празно)",
+"Send": "Пошаљи",
+"Sent, report number %d. Mention it when you write about the problem.": "Послато, број извештаја %d. Наведите га када пишете о проблему.",
+"Couldn't send the report: %s": "Слање извештаја није успело: %s",
+"Send to the developer": "Пошаљи програмеру",
+"Always send crash reports": "Увек шаљи извештаје о падовима",
+"Share the log": "Подели дневник"
 }

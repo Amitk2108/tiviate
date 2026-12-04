@@ -211,7 +211,7 @@ class GuideTest {
         Remote.left()
         rule.waitUntil(3_000) { rule.onAllNodesWithTagExists("guide_groups") }
         rule.waitForIdle()
-        Remote.down(3) // All channels → Recent → News & Sports → Entertainment
+        rule.downUntilFocused("Entertainment")
         Remote.ok()
         rule.waitUntil(5_000) { !rule.onAllNodesWithTagExists("guide_groups") && rule.textExists("Cobalt Movies") && !rule.textExists("Beacon Sports") }
     }
@@ -223,8 +223,7 @@ class GuideTest {
         Remote.left()
         rule.waitUntil(3_000) { rule.onAllNodesWithTagExists("guide_groups") }
         rule.waitForIdle()
-        Remote.down(2) // All channels → Recent → News & Sports
-        rule.waitForIdle()
+        rule.downUntilFocused("News & Sports")
         Remote.longOk()
         rule.waitUntil(3_000) { rule.onAllNodesWithTagExists("sheet_rename_group") }
         Thread.sleep(800)

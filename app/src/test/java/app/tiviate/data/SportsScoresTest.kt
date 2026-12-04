@@ -140,7 +140,7 @@ class SportsScoresTest {
         assertEquals("the guide row leaves it out", setOf(game.channels.single().programme!!.id), board.seenProgrammes)
     }
 
-    /** Tevium idea (0.7.4): "Best quality first" lists a game's channels 4K, FHD, HD, untagged, SD. */
+    /** Tevium idea (0.7.4, on by default since 0.7.7): "Best quality first" lists a game's channels 4K, FHD, HD, untagged, SD. */
     @Test
     fun bestQualityFirstListsAGamesChannelsFrom4kDown() = runBlocking {
         scoresOn("soccer/eng.1")
@@ -149,9 +149,9 @@ class SportsScoresTest {
         db.epg().insertProgrammes(listOf("s", "h", "k").map { programme("$src:$it", "Premier League", now - 40 * MIN, subtitle = "Arsenal v Chelsea") })
         answers["soccer/eng.1|20261129"] = day(event("1", at = now - 30 * MIN, home = ARSENAL, away = CHELSEA, state = "in"))
         suspend fun names() = scores.board(pid, SportsDay.TODAY)!!.leagues.single().second.single().channels.map { it.channel.name }
-        assertEquals("the list's own order while it's off", listOf("Beacon Sports SD", "Beacon Sports HD", "Beacon Sports 4K"), names())
-        store.update { it.copy(sportsBestQuality = true) }
-        assertEquals("at once, not after the 10-minute cache", listOf("Beacon Sports 4K", "Beacon Sports HD", "Beacon Sports SD"), names())
+        assertEquals("on by default since 0.7.7", listOf("Beacon Sports 4K", "Beacon Sports HD", "Beacon Sports SD"), names())
+        store.update { it.copy(sportsBestQuality = false) }
+        assertEquals("off: the list's own order, at once, not after the 10-minute cache", listOf("Beacon Sports SD", "Beacon Sports HD", "Beacon Sports 4K"), names())
     }
 
     @Test

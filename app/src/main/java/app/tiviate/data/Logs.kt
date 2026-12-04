@@ -55,20 +55,26 @@ object Logs {
         }
     }
 
+    /**
+     * The report: version and device, the last crash, Tiviate's own events (what played, archive links tried, syncs) and
+     * the end of the system log, all with logins taken out. [maxSystemLog] keeps a sent report small.
+     */
+    suspend fun reportText(context: Context, maxSystemLog: Int = 500_000): String = withContext(Dispatchers.IO) {
+        val crash = lastCrash(context.filesDir)
+        val log = runCatching {
+            ProcessBuilder("logcat", "-d", "-v", "time", "--pid=${android.os.Process.myPid()}")
+                .redirectErrorStream(true).start().inputStream.bufferedReader().use { it.readText() }
+        }.getOrDefault("")
+        "Tiviate ${BuildConfig.VERSION_NAME} · Android ${Build.VERSION.RELEASE} · ${Build.MANUFACTURER} ${Build.MODEL}\n\n" +
+            (crash?.let { "Last crash:\n$it\n\n" } ?: "") +
+            "Tiviate events:\n${EventLog.text()}\n\nSystem log:\n" + clean(log).takeLast(maxSystemLog)
+    }
+
     /** Opens the share sheet with the log (and the last crash, once); false when the log couldn't be written or nothing can receive it. */
     suspend fun share(context: Context): Boolean {
-        val crash = lastCrash(context.filesDir)
+        val text = reportText(context)
         val file = withContext(Dispatchers.IO) {
-            runCatching {
-                val log = ProcessBuilder("logcat", "-d", "-v", "time", "--pid=${android.os.Process.myPid()}")
-                    .redirectErrorStream(true).start().inputStream.bufferedReader().use { it.readText() }
-                File(context.cacheDir, "logs").apply { mkdirs() }.resolve("tiviate-log.txt").apply {
-                    writeText(
-                        "Tiviate ${BuildConfig.VERSION_NAME} · Android ${Build.VERSION.RELEASE} · ${Build.MANUFACTURER} ${Build.MODEL}\n\n" +
-                            (crash?.let { "Last crash:\n$it\n\n" } ?: "") + clean(log).takeLast(500_000),
-                    )
-                }
-            }.getOrNull()
+            runCatching { File(context.cacheDir, "logs").apply { mkdirs() }.resolve("tiviate-log.txt").apply { writeText(text) } }.getOrNull()
         } ?: return false
         forgetCrash(context.filesDir)
         val uri = FileProvider.getUriForFile(context, "${context.packageName}.files", file)

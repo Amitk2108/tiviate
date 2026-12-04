@@ -390,7 +390,7 @@ class ChannelRepository(
         // shortcut: only an index that finds nothing is checked; one missing some channels isn't noticed.
         if (found.isEmpty() && db.channels().visibleNames(playlistId).any { nameMatches(it, text) }) {
             // The index missed channels that are there (GitHub #52: a TV found nothing for "ТНТ"): it is built again.
-            android.util.Log.w("Tiviate", "Search: the index missed channels, rebuilding it")
+            EventLog.note("Search", "the index missed channels, rebuilding it")
             kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { db.openHelper.writableDatabase.execSQL("INSERT INTO channel_fts(channel_fts) VALUES('rebuild')") }
             found = db.channels().search(playlistId, fts)
         }

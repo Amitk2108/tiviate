@@ -240,22 +240,26 @@ data class AppSettings(
     val recordEarlyMin: Int = 1,
     /** …and runs this many minutes past the guide's end. */
     val recordLateMin: Int = 2,
-    /** Films and episodes get a Speed button, 0.5× to 2× (off by default). */
-    val filmSpeed: Boolean = false,
+    /** Films and episodes get a Speed button, 0.5× to 2×. */
+    val filmSpeed: Boolean = true,
     /** Multi-view: one big tile and three small ones, instead of 2 × 2 (off by default). */
     val multiViewBig: Boolean = false,
-    /** Films and episodes get a Download button; downloads list with the recordings (off by default). */
-    val downloads: Boolean = false,
+    /** Films and episodes get a Download button; downloads list with the recordings. */
+    val downloads: Boolean = true,
     /** Rewind live TV (off by default): live channels play from Tiviate's own buffer on the device, this many minutes long. */
     val liveRewind: Boolean = false,
     val liveRewindMinutes: Int = 30,
+    /** How far Left/Right (and the remote's rewind and fast-forward keys) skip in the archive, in seconds (GitHub #53). */
+    val archiveSkipSec: Int = 10,
+    /** A crash is sent to the developer by itself at the next start (Settings → About; off until the viewer turns it on). */
+    val autoCrashReports: Boolean = false,
     /** Household profiles (Settings → Profiles, off by default) and the one watching now. */
     val profiles: Boolean = false,
     val activeProfileId: Long? = null,
     /** How many minutes before a programme starts its reminder comes. */
     val reminderLeadMinutes: Int = 1,
     /** Search: favourite channels above the others. */
-    val searchFavoritesFirst: Boolean = false,
+    val searchFavoritesFirst: Boolean = true,
     /** Search: the last searches show under the empty field. */
     val searchHistoryOn: Boolean = true,
     /** Newest first, at most [MAX_RECENT_SEARCHES]. */
@@ -308,8 +312,8 @@ data class AppSettings(
     val sportsLeagues: Set<String>? = null,
     /** Followed teams, each "league␟teamId␟name" (␟ = \u001F). */
     val sportsTeams: Set<String> = emptySet(),
-    /** A game's channels list 4K first, then FHD, HD, the untagged and SD, as their names say (off by default). */
-    val sportsBestQuality: Boolean = false,
+    /** A game's channels list 4K first, then FHD, HD, the untagged and SD, as their names say. */
+    val sportsBestQuality: Boolean = true,
     /** Spoiler-free: scores hidden until asked. */
     val sportsHideScores: ScoreSpoilers = ScoreSpoilers.OFF,
     /** Resting on a live game's card plays its channel beside the board (an imd-tv idea, off by default). */
@@ -330,16 +334,16 @@ data class AppSettings(
     val showAllChannels: Boolean = true,
     val showFavoritesGroup: Boolean = true,
     val showRecentGroup: Boolean = true,
-    /** A Catch-up group with every channel that has an archive (an imd-tv idea, off by default). */
-    val showCatchupGroup: Boolean = false,
-    /** Tidier channel names (an imd-tv idea, off by default): plain letters for styled ones, separator rows hidden. */
-    val plainChannelNames: Boolean = false,
-    /** Guide matching that finds more (an imd-tv idea, off by default): "&" = "and", one letter apart, a copy's guide. */
-    val looseGuideMatch: Boolean = false,
+    /** A Catch-up group with every channel that has an archive (an imd-tv idea). */
+    val showCatchupGroup: Boolean = true,
+    /** Tidier channel names (an imd-tv idea): plain letters for styled ones, separator rows hidden. */
+    val plainChannelNames: Boolean = true,
+    /** Guide matching that finds more (an imd-tv idea): "&" = "and", one letter apart, a copy's guide. */
+    val looseGuideMatch: Boolean = true,
     /** Guides only by `tvg-id`, never by name (GitHub discussion #19). */
     val guideIdOnly: Boolean = false,
-    /** Films and episodes not finished in the Android TV home screen's Watch Next row (an imd-tv idea, off by default). */
-    val homeWatchNext: Boolean = false,
+    /** Films and episodes not finished in the Android TV home screen's Watch Next row (an imd-tv idea). */
+    val homeWatchNext: Boolean = true,
     /** Guide time per guide channel (an imd-tv idea): "sourceId:xmltvId␟minutes" (␟ = ). */
     val guideOffsets: Set<String> = emptySet(),
     val animations: Boolean = true,
@@ -380,6 +384,18 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
                     is Set<*> -> p[androidx.datastore.preferences.core.stringSetPreferencesKey(k)] = v as Set<String>
                 }
             }
+        }
+    }
+
+    /**
+     * Owner (0.7.7): useful features most viewers never find in Settings are on by default. An earlier install saved them
+     * as off with every other setting, so they are turned on there once; one the viewer turns off again stays off.
+     */
+    suspend fun turnOnNewDefaults() {
+        store.edit { p ->
+            if ((p[DEFAULTS_VERSION] ?: 0) >= 1) return@edit
+            for (key in listOf(SEARCH_FAVORITES_FIRST, SHOW_CATCHUP, PLAIN_NAMES, LOOSE_GUIDE, SPORTS_BEST_QUALITY, HOME_WATCH_NEXT, FILM_SPEED, DOWNLOADS)) p[key] = true
+            p[DEFAULTS_VERSION] = 1
         }
     }
 
@@ -470,6 +486,8 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
             p[DOWNLOADS] = next.downloads
             p[LIVE_REWIND] = next.liveRewind
             p[LIVE_REWIND_MIN] = next.liveRewindMinutes
+            p[ARCHIVE_SKIP] = next.archiveSkipSec
+            p[AUTO_CRASH_REPORTS] = next.autoCrashReports
             p[PROFILES] = next.profiles
             p.setOrRemove(ACTIVE_PROFILE, next.activeProfileId)
             p[REMINDER_LEAD] = next.reminderLeadMinutes
@@ -613,15 +631,17 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         recordingAllowed = p[RECORDING_ALLOWED] ?: true,
         recordEarlyMin = p[RECORD_EARLY] ?: 1,
         recordLateMin = p[RECORD_LATE] ?: 2,
-        filmSpeed = p[FILM_SPEED] ?: false,
+        filmSpeed = p[FILM_SPEED] ?: true,
         multiViewBig = p[MULTIVIEW_BIG] ?: false,
-        downloads = p[DOWNLOADS] ?: false,
+        downloads = p[DOWNLOADS] ?: true,
         liveRewind = p[LIVE_REWIND] ?: false,
         liveRewindMinutes = p[LIVE_REWIND_MIN] ?: 30,
+        archiveSkipSec = p[ARCHIVE_SKIP] ?: 10,
+        autoCrashReports = p[AUTO_CRASH_REPORTS] ?: false,
         profiles = p[PROFILES] ?: false,
         activeProfileId = p[ACTIVE_PROFILE],
         reminderLeadMinutes = p[REMINDER_LEAD] ?: 1,
-        searchFavoritesFirst = p[SEARCH_FAVORITES_FIRST] ?: false,
+        searchFavoritesFirst = p[SEARCH_FAVORITES_FIRST] ?: true,
         searchHistoryOn = p[SEARCH_HISTORY_ON] ?: true,
         recentSearches = p[RECENT_SEARCHES]?.split('')?.filter { it.isNotBlank() }.orEmpty(),
         preferSoftwareAudio = p[PREFER_SOFTWARE_AUDIO] ?: false,
@@ -649,7 +669,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         sportsScores = p[SPORTS_SCORES] ?: false,
         sportsLeagues = p[SPORTS_LEAGUES],
         sportsTeams = p[SPORTS_TEAMS] ?: emptySet(),
-        sportsBestQuality = p[SPORTS_BEST_QUALITY] ?: false,
+        sportsBestQuality = p[SPORTS_BEST_QUALITY] ?: true,
         sportsHideScores = enumOr(p[SPORTS_HIDE_SCORES], ScoreSpoilers.OFF),
         sportsPreview = p[SPORTS_PREVIEW] ?: false,
         accent = enumOr(p[ACCENT], AccentColor.CYAN),
@@ -666,11 +686,11 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         showAllChannels = p[SHOW_ALL] ?: true,
         showFavoritesGroup = p[SHOW_FAVORITES] ?: true,
         showRecentGroup = p[SHOW_RECENT] ?: true,
-        showCatchupGroup = p[SHOW_CATCHUP] ?: false,
-        plainChannelNames = p[PLAIN_NAMES] ?: false,
-        looseGuideMatch = p[LOOSE_GUIDE] ?: false,
+        showCatchupGroup = p[SHOW_CATCHUP] ?: true,
+        plainChannelNames = p[PLAIN_NAMES] ?: true,
+        looseGuideMatch = p[LOOSE_GUIDE] ?: true,
         guideIdOnly = p[GUIDE_ID_ONLY] ?: false,
-        homeWatchNext = p[HOME_WATCH_NEXT] ?: false,
+        homeWatchNext = p[HOME_WATCH_NEXT] ?: true,
         guideOffsets = p[GUIDE_OFFSETS] ?: emptySet(),
         animations = p[ANIMATIONS] ?: true,
         language = p[LANGUAGE],
@@ -765,8 +785,11 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         private val FILM_SPEED = booleanPreferencesKey("film_speed")
         private val MULTIVIEW_BIG = booleanPreferencesKey("multiview_big")
         private val DOWNLOADS = booleanPreferencesKey("downloads")
+        private val DEFAULTS_VERSION = intPreferencesKey("defaults_version")
         private val LIVE_REWIND = booleanPreferencesKey("live_rewind")
         private val LIVE_REWIND_MIN = intPreferencesKey("live_rewind_minutes")
+        private val ARCHIVE_SKIP = intPreferencesKey("archive_skip_sec")
+        private val AUTO_CRASH_REPORTS = booleanPreferencesKey("auto_crash_reports")
         private val PROFILES = booleanPreferencesKey("profiles")
         private val ACTIVE_PROFILE = longPreferencesKey("active_profile")
         private val REMINDER_LEAD = intPreferencesKey("reminder_lead_minutes")

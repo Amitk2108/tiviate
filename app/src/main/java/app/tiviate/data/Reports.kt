@@ -1,0 +1,52 @@
+package app.tiviate.data
+
+import android.content.Context
+import android.os.Build
+import app.tiviate.BuildConfig
+import java.io.IOException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import okhttp3.RequestBody.Companion.toRequestBody
+import org.json.JSONObject
+
+/**
+ * "Send a report to the developer" (owner, 4 Dec 2026): the report goes to Tiviate's relay (report-relay/ in the
+ * source), which files it in the developer's private reports repository. Only when the viewer sends it, or turned on
+ * automatic crash reports. What it holds: see PRIVACY.md.
+ */
+object Reports {
+    /** The relay; empty until it runs, and then only Send logs (the share sheet) is offered. */
+    const val RELAY = ""
+
+    /** The relay in use (tests point it at their own server). */
+    @Volatile var relay: String = RELAY
+
+    val available: Boolean get() = relay.isNotEmpty()
+
+    /** Sends a [kind] ("report" or "crash") report with the viewer's [note]; the report's number, or an [IOException]. */
+    suspend fun send(context: Context, http: OkHttpClient, kind: String, note: String): Int {
+        val log = Logs.reportText(context, maxSystemLog = 60_000).takeLast(200_000)
+        val number = post(http, relay, kind, note, log, BuildConfig.VERSION_NAME, Build.VERSION.RELEASE, "${Build.MANUFACTURER} ${Build.MODEL}")
+        Logs.forgetCrash(context.filesDir)
+        EventLog.note("Report", "sent as number $number")
+        return number
+    }
+
+    internal suspend fun post(
+        http: OkHttpClient, relay: String, kind: String, note: String, log: String, version: String, android: String, device: String,
+    ): Int = withContext(Dispatchers.IO) {
+        val body = JSONObject()
+            .put("kind", kind).put("version", version).put("android", android).put("device", device)
+            .put("note", Logs.clean(note).take(2_000)).put("log", log)
+            .toString().toRequestBody("application/json".toMediaType())
+        http.newCall(Request.Builder().url("$relay/report").post(body).build()).execute().use { response ->
+            val text = response.body.string()
+            val json = runCatching { JSONObject(text) }.getOrNull()
+            if (!response.isSuccessful) throw IOException(json?.optString("error")?.takeIf { it.isNotEmpty() } ?: "HTTP ${response.code}")
+            json?.optInt("number", 0)?.takeIf { it > 0 } ?: throw IOException("The relay gave no report number")
+        }
+    }
+}

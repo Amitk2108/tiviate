@@ -875,5 +875,16 @@
 "Sort favorites": "ఇష్టమైనవాటిని క్రమపరచు",
 "Number favorites 1, 2, 3…": "ఇష్టమైనవాటికి 1, 2, 3… నంబర్లు ఇవ్వు",
 "In Favorites the list counts from 1, and the number keys pick from it.": "ఇష్టమైనవిలో జాబితా 1 నుండి లెక్కిస్తుంది, నంబర్ బటన్‌లు దాని నుండే ఎంచుకుంటాయి.",
-"This device's date is wrong, so the guide wasn't updated. Set the date and time in the device's settings.": "ఈ పరికరంలో తేదీ తప్పుగా ఉంది, కాబట్టి గైడ్ అప్‌డేట్ కాలేదు. పరికరం సెట్టింగ్‌లలో తేదీ, సమయాన్ని సెట్ చేయండి."
+"This device's date is wrong, so the guide wasn't updated. Set the date and time in the device's settings.": "ఈ పరికరంలో తేదీ తప్పుగా ఉంది, కాబట్టి గైడ్ అప్‌డేట్ కాలేదు. పరికరం సెట్టింగ్‌లలో తేదీ, సమయాన్ని సెట్ చేయండి.",
+"Skip with Left/Right in the archive": "ఆర్కైవ్‌లో ఎడమ/కుడితో స్కిప్",
+"Send a report to the developer": "డెవలపర్‌కు రిపోర్ట్ పంపు",
+"Sends what Tiviate did lately (what played, errors), the Tiviate version and the device model to the developer. Logins and links are taken out.": "Tiviate ఇటీవల ఏం చేసిందో (ఏం ప్లే అయింది, ఎర్రర్‌లు), Tiviate వెర్షన్, పరికరం మోడల్‌ను డెవలపర్‌కు పంపుతుంది. లాగిన్‌లు, లింక్‌లు తీసివేయబడతాయి.",
+"Send crash reports automatically": "క్రాష్ రిపోర్ట్‌లను ఆటోమేటిక్‌గా పంపు",
+"What happened? (you can leave it empty)": "ఏం జరిగింది? (దీన్ని ఖాళీగా వదిలేయవచ్చు)",
+"Send": "పంపు",
+"Sent, report number %d. Mention it when you write about the problem.": "పంపబడింది, రిపోర్ట్ నంబర్ %d. సమస్య గురించి రాసేటప్పుడు దీన్ని పేర్కొనండి.",
+"Couldn't send the report: %s": "రిపోర్ట్‌ను పంపడం సాధ్యపడలేదు: %s",
+"Send to the developer": "డెవలపర్‌కు పంపు",
+"Always send crash reports": "క్రాష్ రిపోర్ట్‌లను ఎల్లప్పుడూ పంపు",
+"Share the log": "లాగ్‌ను షేర్ చేయి"
 }

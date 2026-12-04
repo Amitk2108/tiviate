@@ -8,6 +8,7 @@ import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
+import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performScrollToKey
 import androidx.compose.ui.test.performTextClearance
@@ -174,6 +175,44 @@ class LibraryTest {
         Remote.ok()
         rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("library_all_screen") }
         rule.waitUntil(5_000) { shows("library_item_0", "Big Buck Bunny") }
+    }
+
+    /** A viewer's email (Harry): Left on the Movies tab did nothing; it opens the menu (Search, TV…) beside the groups. */
+    @Test
+    fun leftOnTheMoviesTabOpensTheMenuBesideTheGroups() {
+        openLibrary()
+        rule.onNodeWithTag("library_tab_movies").assertIsFocused()
+        Remote.left()
+        rule.waitUntil(3_000) { rule.onAllNodesWithTagExists("library_drawer") && rule.onAllNodesWithTagExists("rail_tv") }
+        rule.waitForIdle()
+        Remote.left() // from the groups to the menu
+        rule.waitForIdle()
+        assertTrue("the menu has the focus: ${focusedTag()}", focusedTag().startsWith("rail_"))
+        Remote.up(4) // to the top of the menu, then down to TV
+        rule.downToRail("rail_tv")
+        Remote.ok()
+        rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("guide_screen") }
+    }
+
+    /** A viewer's email (Harry): Settings → Remote buttons had no Movies & Series; a button can open it now. */
+    @Test
+    fun aRemoteButtonOpensMoviesAndSeries() {
+        runBlocking { graph.settings.update { it.copy(buttonActions = mapOf(android.view.KeyEvent.KEYCODE_PROG_RED to "library")) } }
+        rule.waitForIdle()
+        Remote.press(android.view.KeyEvent.KEYCODE_PROG_RED)
+        rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("library_screen") }
+    }
+
+    /** A viewer's email (Harry): Back from Movies & Series went to the TV guide; it goes back to the menu, on Movies & Series. */
+    @Test
+    fun backFromMoviesAndSeriesReturnsToTheMenu() {
+        openLibrary()
+        Remote.back()
+        rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("guide_rail") }
+        rule.waitForIdle()
+        rule.onNodeWithTag("rail_library").assertIsFocused()
+        Remote.ok()
+        rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("library_screen") }
     }
 
     /** GitHub #49 (and the owner): with a poster focused, its row's name above it stays in view, not under the hero. */

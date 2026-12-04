@@ -166,7 +166,7 @@ class PlayerNavigationTest {
         rule.onNodeWithText("Entertainment", substring = true, useUnmergedTree = true).assertExistsCompat()
         // Rail order: Search, Sports, All channels, Favorites, Recent, News & Sports, Entertainment, Settings.
         // It opens focused on the current category (All channels).
-        Remote.down(4)
+        rule.downUntilFocused("Entertainment")
         Remote.ok()
         rule.waitUntil(3_000) { rule.onAllNodesWithTagExists("channel_panel") }
         Remote.ok() // first channel of "Entertainment"
@@ -178,7 +178,7 @@ class PlayerNavigationTest {
     fun liveTvStopsBehindSettingsAndPlaysAgainOnTheWayBack() {
         assertEquals("Aurora News", current())
         rule.openCategories()
-        Remote.down(5) // Settings, the last entry
+        rule.downUntilFocused("Settings") // the last entry
         Remote.ok()
         rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("settings_screen") }
         rule.waitUntil(5_000) { !graph.player.engine.state.value.isPlaying }

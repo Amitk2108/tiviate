@@ -4,6 +4,26 @@ All notable changes to Tiviate. Versions follow `versionName` in `app/build.grad
 
 ## 0.7.7 — unreleased
 
+### Added
+- **Left/Right skip in the archive**: watching a programme from the archive, Left and Right jump back and ahead (the
+  channel list and TV guide are in the options). How far: **Settings → Playback → Skip with Left/Right in the archive**,
+  5 s to 5 min; the remote's rewind and fast-forward keys use it too (#53).
+- **Movies & Series**: Left (also on the Movies tab) opens the menu (Search, TV, Sports, Movies & Series, Recordings,
+  Settings) beside the groups, as in the TV guide; Back from Movies & Series returns to that menu, and a remote button
+  can open Movies & Series (Settings → Remote buttons). From a viewer's email.
+- **Tiviate keeps its own event log** for bug reports: what played, the archive links it tried and the servers'
+  answers, playlist and guide updates, errors (logins and links taken out). **Send logs** includes it: a phone's system
+  log kept only minutes of other apps' noise (#31).
+- **Send a report to the developer** (Settings → About) and a question after a crash, with an opt-in **Send crash
+  reports automatically**; reports go through a small open relay (`report-relay/`) to the developer's private reports.
+  Shown once the relay is running. What a report holds: [PRIVACY.md](PRIVACY.md).
+
+### Changed
+- **On by default** (most viewers never open Settings): favourite channels first in search, the Catch-up group, tidier
+  channel names, matching guides more loosely, the best quality first in Sports, Continue watching on the Android TV
+  home screen, the Speed and Download buttons for films and episodes. Earlier installs get them once; turn any off in
+  Settings.
+
 ### Fixed
 - **Search** found nothing for a channel that was there (a TV searching "ТНТ"): when the search index misses channels
   whose names match, it is built again and the search runs once more (#52).

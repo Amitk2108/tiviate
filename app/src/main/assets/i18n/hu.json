@@ -875,5 +875,16 @@
 "Sort favorites": "Kedvencek rendezése",
 "Number favorites 1, 2, 3…": "Kedvencek számozása 1, 2, 3…",
 "In Favorites the list counts from 1, and the number keys pick from it.": "A Kedvencekben a lista 1-től számoz, és a számgombok abból választanak.",
-"This device's date is wrong, so the guide wasn't updated. Set the date and time in the device's settings.": "Az eszköz dátuma hibás, ezért a műsorújság nem frissült. Állítsa be a dátumot és az időt az eszköz beállításaiban."
+"This device's date is wrong, so the guide wasn't updated. Set the date and time in the device's settings.": "Az eszköz dátuma hibás, ezért a műsorújság nem frissült. Állítsa be a dátumot és az időt az eszköz beállításaiban.",
+"Skip with Left/Right in the archive": "Ugrás Balra/Jobbra gombbal az archívumban",
+"Send a report to the developer": "Jelentés küldése a fejlesztőnek",
+"Sends what Tiviate did lately (what played, errors), the Tiviate version and the device model to the developer. Logins and links are taken out.": "Elküldi a fejlesztőnek, mit csinált mostanában a Tiviate (mi ment, hibák), a Tiviate verzióját és az eszköz típusát. A bejelentkezési adatok és a linkek kikerülnek belőle.",
+"Send crash reports automatically": "Összeomlási jelentések automatikus küldése",
+"What happened? (you can leave it empty)": "Mi történt? (üresen is hagyhatja)",
+"Send": "Küldés",
+"Sent, report number %d. Mention it when you write about the problem.": "Elküldve, a jelentés száma %d. Említse meg, amikor a problémáról ír.",
+"Couldn't send the report: %s": "Nem sikerült elküldeni a jelentést: %s",
+"Send to the developer": "Küldés a fejlesztőnek",
+"Always send crash reports": "Összeomlási jelentések küldése mindig",
+"Share the log": "Napló megosztása"
 }

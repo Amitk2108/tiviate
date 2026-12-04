@@ -294,6 +294,10 @@ class PlayerController(
         val serverZone = playlist?.serverTimezone?.let { runCatching { java.time.ZoneId.of(it) }.getOrNull() }
         val urls = Catchup.urls(type, channel.catchupSource, channel.streamUrl, startMs, stopMs, now, zone, local = serverZone ?: java.time.ZoneId.systemDefault())
             .ifEmpty { return false }
+        app.tiviate.data.EventLog.note(
+            "Archive", "${channel.name}: type ${type ?: "none"}, ${(stopMs - startMs) / 60_000} min, ${(now - startMs) / 60_000} min ago; " +
+                urls.joinToString { app.tiviate.data.Logs.archiveForm(it) },
+        )
         _current.value?.takeIf { it.stableKey != channel.stableKey }?.let { _previous.value = it }
         _current.value = channel
         _catchup.value = CatchupPlay(title, startMs, stopMs)

@@ -875,5 +875,16 @@
 "Sort favorites": "Сортировка избранного",
 "Number favorites 1, 2, 3…": "Нумерация избранного 1, 2, 3…",
 "In Favorites the list counts from 1, and the number keys pick from it.": "В Избранном список считается с 1, и цифровые кнопки выбирают из него.",
-"This device's date is wrong, so the guide wasn't updated. Set the date and time in the device's settings.": "На этом устройстве неверная дата, поэтому телегид не обновлён. Установите дату и время в настройках устройства."
+"This device's date is wrong, so the guide wasn't updated. Set the date and time in the device's settings.": "На этом устройстве неверная дата, поэтому телегид не обновлён. Установите дату и время в настройках устройства.",
+"Skip with Left/Right in the archive": "Перемотка Влево/Вправо в архиве",
+"Send a report to the developer": "Отправить отчёт разработчику",
+"Sends what Tiviate did lately (what played, errors), the Tiviate version and the device model to the developer. Logins and links are taken out.": "Отправляет разработчику, что Tiviate делал в последнее время (что воспроизводилось, ошибки), версию Tiviate и модель устройства. Логины и ссылки удаляются.",
+"Send crash reports automatically": "Автоматически отправлять отчёты о сбоях",
+"What happened? (you can leave it empty)": "Что случилось? (можно оставить пустым)",
+"Send": "Отправить",
+"Sent, report number %d. Mention it when you write about the problem.": "Отправлено, номер отчёта %d. Укажите его, когда будете писать о проблеме.",
+"Couldn't send the report: %s": "Не удалось отправить отчёт: %s",
+"Send to the developer": "Отправить разработчику",
+"Always send crash reports": "Всегда отправлять отчёты о сбоях",
+"Share the log": "Поделиться журналом"
 }

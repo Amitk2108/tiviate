@@ -875,5 +875,16 @@
 "Sort favorites": "Ταξινόμηση αγαπημένων",
 "Number favorites 1, 2, 3…": "Αρίθμηση αγαπημένων 1, 2, 3…",
 "In Favorites the list counts from 1, and the number keys pick from it.": "Στα Αγαπημένα η λίστα μετράει από το 1 και τα αριθμητικά πλήκτρα επιλέγουν από αυτήν.",
-"This device's date is wrong, so the guide wasn't updated. Set the date and time in the device's settings.": "Η ημερομηνία αυτής της συσκευής είναι λάθος, γι' αυτό ο οδηγός δεν ενημερώθηκε. Ορίστε την ημερομηνία και την ώρα στις ρυθμίσεις της συσκευής."
+"This device's date is wrong, so the guide wasn't updated. Set the date and time in the device's settings.": "Η ημερομηνία αυτής της συσκευής είναι λάθος, γι' αυτό ο οδηγός δεν ενημερώθηκε. Ορίστε την ημερομηνία και την ώρα στις ρυθμίσεις της συσκευής.",
+"Skip with Left/Right in the archive": "Μεταπήδηση με Αριστερά/Δεξιά στο αρχείο",
+"Send a report to the developer": "Αποστολή αναφοράς στον προγραμματιστή",
+"Sends what Tiviate did lately (what played, errors), the Tiviate version and the device model to the developer. Logins and links are taken out.": "Στέλνει στον προγραμματιστή τι έκανε πρόσφατα το Tiviate (τι παίχτηκε, σφάλματα), την έκδοση του Tiviate και το μοντέλο της συσκευής. Τα στοιχεία σύνδεσης και οι σύνδεσμοι αφαιρούνται.",
+"Send crash reports automatically": "Αυτόματη αποστολή αναφορών κατάρρευσης",
+"What happened? (you can leave it empty)": "Τι συνέβη; (μπορείτε να το αφήσετε κενό)",
+"Send": "Αποστολή",
+"Sent, report number %d. Mention it when you write about the problem.": "Στάλθηκε, αριθμός αναφοράς %d. Αναφέρετέ τον όταν γράφετε για το πρόβλημα.",
+"Couldn't send the report: %s": "Δεν ήταν δυνατή η αποστολή της αναφοράς: %s",
+"Send to the developer": "Αποστολή στον προγραμματιστή",
+"Always send crash reports": "Πάντα αποστολή αναφορών κατάρρευσης",
+"Share the log": "Κοινοποίηση αρχείου καταγραφής"
 }

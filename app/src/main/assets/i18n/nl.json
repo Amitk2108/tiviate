@@ -868,5 +868,16 @@
 "Sort favorites": "Favorieten sorteren",
 "Number favorites 1, 2, 3…": "Favorieten nummeren 1, 2, 3…",
 "In Favorites the list counts from 1, and the number keys pick from it.": "In Favorieten telt de lijst vanaf 1 en kiezen de cijfertoetsen daaruit.",
-"This device's date is wrong, so the guide wasn't updated. Set the date and time in the device's settings.": "De datum van dit apparaat klopt niet, dus de gids is niet bijgewerkt. Stel de datum en tijd in bij de instellingen van het apparaat."
+"This device's date is wrong, so the guide wasn't updated. Set the date and time in the device's settings.": "De datum van dit apparaat klopt niet, dus de gids is niet bijgewerkt. Stel de datum en tijd in bij de instellingen van het apparaat.",
+"Skip with Left/Right in the archive": "Springen met Links/Rechts in het archief",
+"Send a report to the developer": "Rapport naar de ontwikkelaar versturen",
+"Sends what Tiviate did lately (what played, errors), the Tiviate version and the device model to the developer. Logins and links are taken out.": "Verstuurt wat Tiviate de laatste tijd deed (wat er speelde, fouten), de Tiviate-versie en het apparaatmodel naar de ontwikkelaar. Inloggegevens en links worden eruit gehaald.",
+"Send crash reports automatically": "Crashrapporten automatisch versturen",
+"What happened? (you can leave it empty)": "Wat is er gebeurd? (je mag het leeg laten)",
+"Send": "Versturen",
+"Sent, report number %d. Mention it when you write about the problem.": "Verstuurd, rapportnummer %d. Noem het als je over het probleem schrijft.",
+"Couldn't send the report: %s": "Kan het rapport niet versturen: %s",
+"Send to the developer": "Naar de ontwikkelaar versturen",
+"Always send crash reports": "Crashrapporten altijd versturen",
+"Share the log": "Logboek delen"
 }
