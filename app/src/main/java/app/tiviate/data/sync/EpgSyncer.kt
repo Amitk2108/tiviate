@@ -302,7 +302,8 @@ class EpgLinker(
             if (ref == row.epgRef && icon == row.logoFallback) null else Triple(row.id, ref, icon)
         }
         if (updates.isEmpty()) return
-        db.runInTransaction { for ((id, ref, icon) in updates) db.channels().setEpgBlocking(id, ref, icon) }
+        // Off the main thread: Settings relinks from it, and this transaction blocks (a crash, GitHub discussion #50).
+        withContext(Dispatchers.IO) { db.runInTransaction { for ((id, ref, icon) in updates) db.channels().setEpgBlocking(id, ref, icon) } }
     }
 
     companion object {
