@@ -156,6 +156,7 @@ fun GroupsColumn(
     val playlistFocus = remember { FocusRequester() }
     val leftPress = remember { app.tiviate.ui.components.LongPressDetector() }
     val scope = androidx.compose.runtime.rememberCoroutineScope()
+    val browse = app.tiviate.ui.player.rememberSettledBrowse(onBrowse)
     Column(
         Modifier
             .width(280.dp)
@@ -172,7 +173,7 @@ fun GroupsColumn(
                 }
                 true
             }
-            .leftRight(onLeft, onRight)
+            .leftRight(onLeft) { browse.flush(); onRight() }
             .testTag("guide_groups"),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
@@ -204,12 +205,12 @@ fun GroupsColumn(
                 }
                 val count = (e as? GroupEntry.Pick)?.count
                 FocusSurface(
-                    onClick = { when (e) { is GroupEntry.Pick -> onPick(e.category); is GroupEntry.SwitchPlaylist -> onSwitch(e.playlist) } },
+                    onClick = { browse.flush(); when (e) { is GroupEntry.Pick -> onPick(e.category); is GroupEntry.SwitchPlaylist -> onSwitch(e.playlist) } },
                     onLongClick = (e as? GroupEntry.Pick)?.let { p -> { onHold(p.category) } },
                     modifier = (if (i == selectedIndex) Modifier.focusRequester(first) else Modifier)
                         .then(if (i == playlistsAt) Modifier.focusRequester(playlistFocus) else Modifier)
                         .fillMaxWidth()
-                        .onFocusChanged { if (it.isFocused && e is GroupEntry.Pick) onBrowse(e.category) }
+                        .onFocusChanged { if (it.isFocused && e is GroupEntry.Pick) browse.focus(e.category) }
                         .testTag("group_" + (if (e is GroupEntry.Pick) e.label else "playlist_${(e as GroupEntry.SwitchPlaylist).playlist.id}")),
                     container = if (isSelected) Tokens.Selected else Color.Transparent,
                     shape = Tokens.SmallShape,

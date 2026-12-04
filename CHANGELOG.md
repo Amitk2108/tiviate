@@ -10,6 +10,8 @@ All notable changes to Tiviate. Versions follow `versionName` in `app/build.grad
   remote's number keys pick from it (r/Tiviate).
 
 ### Changed
+- **Moving through the groups** (channel list and TV guide) is smooth: a group's channels load once you stop on it for a
+  moment, not for every group on the way; Right or OK loads it at once.
 - **Sports**: the preview names its channel, and OK on it, or a second OK on the game playing, goes fullscreen; from
   Sports opened in the guide it went back to the guide.
 - Phones: **one tap on the video opens the full menu** with the programme on now, Channels, TV guide and a new
