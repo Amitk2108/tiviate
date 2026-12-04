@@ -75,15 +75,22 @@ private fun PlayerSurface(engine: PlaybackEngine, modifier: Modifier, blackOnSwi
     LaunchedEffect(playback.channelKey) {
         val k = playback.channelKey ?: return@LaunchedEffect
         if (k == shownKey) return@LaunchedEffect
-        // Rotate only when the current holder already shows a picture. Two switches in quick
-        // succession would retire a holder that is still waiting for its first frame — that surface
-        // holds only the decoder's warm-up buffer (black/green), and showing it is the black flash
-        // seen while zapping. While waiting, keep the live holder (it is hidden anyway) and let the
-        // newest stream draw there; the dormant holder keeps the last real picture until that frame.
-        if (shownKey != null && !waiting) {
-            holder = 1 - holder
-            waiting = true
+        if (shownKey != null) {
+            // Any switch keeps the last picture on screen until the new frame: hold the spinner
+            // regardless of whether we rotate (the spinner must not flash on a rapid re-zap).
             onFreeze(true)
+            if (!waiting) {
+                // The live holder has a picture: rotate so it retires with its last frame on
+                // screen. The new live holder's update() calls surfaceReady() to start the stream.
+                holder = 1 - holder
+                waiting = true
+            } else {
+                // Still waiting for the live holder's first frame. Rotating now would expose the
+                // half-drawn holder's warm-up buffer (black/green) — the flash seen while zapping.
+                // Keep the same holder (hidden) and start the newest stream here: no update() runs
+                // because live/waiting did not change, so surfaceReady() must be called.
+                engine.surfaceReady()
+            }
         }
         shownKey = k
     }
