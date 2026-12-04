@@ -224,6 +224,10 @@ interface ChannelDao {
     )
     suspend fun search(playlistId: Long, ftsQuery: String, limit: Int = 50): List<ChannelEntity>
 
+    /** The names of a playlist's visible channels: search checks its index against them (GitHub #52). */
+    @Query("SELECT c.name FROM channel c WHERE c.playlistId = :playlistId AND ${ChannelQuery.VISIBLE}")
+    suspend fun visibleNames(playlistId: Long): List<String>
+
     /** [search] with the shortest names first, so a network's own channels ("FOX 5") aren't cut off by its many others in a big list. */
     @Query(
         """SELECT c.* FROM channel c JOIN channel_fts ON c.id = channel_fts.rowid

@@ -168,6 +168,25 @@ class ChannelRepositoryTest {
         assertEquals(listOf("Markíza"), repo.search(pid, "markiza").channels.map { it.name })
     }
 
+    /** GitHub #52 (after #46): a TV found nothing for "ТНТ" although the channel was there. A search index out of step mends itself. */
+    @Test
+    fun aSearchIndexOutOfStepIsRebuilt() = runBlocking {
+        val pid = db.playlists().insert(PlaylistEntity(name = "P", type = PlaylistType.M3U_URL, url = "u"))
+        db.channels().insertAll(
+            listOf("ТНТ HD", "ТНТ4", "Первый канал").mapIndexed { i, n ->
+                ChannelEntity(
+                    playlistId = pid, stableKey = n, number = i + 1, name = n, groupName = "G", logoUrl = null, streamUrl = "s$i",
+                    tvgId = null, tvgName = null, userAgent = null, referrer = null, epgRef = null, logoFallback = null,
+                    catchupDays = null, sortIndex = i + 1, syncStamp = 1,
+                )
+            },
+        )
+        db.openHelper.writableDatabase.execSQL("DELETE FROM channel_fts WHERE docid IN (SELECT id FROM channel)") // the index loses its entries
+        assertEquals(listOf("ТНТ HD", "ТНТ4"), repo.search(pid, "тнт").channels.map { it.name })
+        assertEquals("nothing is made up", emptyList<String>(), repo.search(pid, "zzz").channels.map { it.name })
+        assertEquals("the index works again", listOf("Первый канал"), db.channels().search(pid, "перв*").map { it.name })
+    }
+
     @Test
     fun searchListsLaterProgrammesAndOnesStillInTheArchive() = runBlocking {
         val day = 86_400_000L

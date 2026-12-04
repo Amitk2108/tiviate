@@ -5,6 +5,8 @@ All notable changes to Tiviate. Versions follow `versionName` in `app/build.grad
 ## 0.7.7 — unreleased
 
 ### Fixed
+- **Search** found nothing for a channel that was there (a TV searching "ТНТ"): when the search index misses channels
+  whose names match, it is built again and the search runs once more (#52).
 - **TV guide**: a guide that spells a channel's id with other capitals in its programmes than in its channel list
   (common in guides merged from several files) showed no programmes for that channel, although it was linked
   (discussion #19).

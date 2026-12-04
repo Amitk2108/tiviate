@@ -305,6 +305,15 @@ class ChannelRepository(
             text.lowercase().split(NON_WORD).filter { it.isNotEmpty() }.takeIf { it.isNotEmpty() }?.joinToString(" ") { "$it*" }
 
         private val NON_WORD = Regex("""[^\p{L}\p{N}]+""")
+        private val MARKS = Regex("""\p{Mn}+""")
+
+        /** As the search index matches: every word typed starts a word of [name], whatever its case or accents. */
+        internal fun nameMatches(name: String, text: String): Boolean {
+            fun fold(s: String) = java.text.Normalizer.normalize(s.lowercase(), java.text.Normalizer.Form.NFD).replace(MARKS, "")
+            val words = fold(text).split(NON_WORD).filter { it.isNotEmpty() }
+            val tokens = fold(name).split(NON_WORD)
+            return words.isNotEmpty() && words.all { w -> tokens.any { it.startsWith(w) } }
+        }
     }
 
     /** The same channel in the viewer's other playlists: the best copy per provider account, best first; never the channel's own account. */
@@ -377,7 +386,14 @@ class ChannelRepository(
     /** Channels whose name starts with the typed words, and programmes on now or in the next 3 hours. */
     suspend fun search(playlistId: Long, text: String, favoritesFirst: Boolean = false): SearchResult {
         val fts = ftsQuery(text) ?: return SearchResult(emptyList(), emptyList())
-        val found = db.channels().search(playlistId, fts)
+        var found = db.channels().search(playlistId, fts)
+        // shortcut: only an index that finds nothing is checked; one missing some channels isn't noticed.
+        if (found.isEmpty() && db.channels().visibleNames(playlistId).any { nameMatches(it, text) }) {
+            // The index missed channels that are there (GitHub #52: a TV found nothing for "ТНТ"): it is built again.
+            android.util.Log.w("Tiviate", "Search: the index missed channels, rebuilding it")
+            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { db.openHelper.writableDatabase.execSQL("INSERT INTO channel_fts(channel_fts) VALUES('rebuild')") }
+            found = db.channels().search(playlistId, fts)
+        }
         // "Favorites first in search" (Settings): a stable sort keeps the match order within each part.
         val channels = if (!favoritesFirst) found else db.favorites().observeKeys(playlistId).first().toSet().let { favs -> found.sortedByDescending { it.stableKey in favs } }
         val now = clock()
