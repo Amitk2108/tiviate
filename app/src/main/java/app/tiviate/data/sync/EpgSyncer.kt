@@ -192,22 +192,27 @@ class EpgSyncer(
         /** Channels an earlier link of the same source already filled: later links don't add them twice. */
         private val filled = HashSet<String>()
         private val filling = HashSet<String>()
+        /** One spelling per guide id, the first seen: merged guides write "fox.news.hd" for "Fox.News.HD" (discussion #19). */
+        private val spelling = HashMap<String, String>()
+        private fun canon(id: String) = spelling.getOrPut(id.lowercase()) { id }
         private val buffer = ArrayList<ProgrammeEntity>(BATCH)
         private val offsetMs = source.timeOffsetMin * 60_000L
         var count = 0
             private set
 
         override fun onChannel(c: XmltvChannel) {
-            if (channelIds.add(c.id)) channels += EpgChannelEntity(source.id, c.id, c.displayNames.joinToString(EpgChannelEntity.NAME_SEPARATOR), c.iconUrl)
-            if (wanted.matches(c)) wantedIds += c.id
+            val id = canon(c.id)
+            if (channelIds.add(id)) channels += EpgChannelEntity(source.id, id, c.displayNames.joinToString(EpgChannelEntity.NAME_SEPARATOR), c.iconUrl)
+            if (wanted.matches(c)) wantedIds += id
         }
 
         // Programmes listed before their <channel> element can still match directly by tvg-id.
-        override fun wantsChannel(channelId: String) = channelId !in filled && (channelId in wantedIds || wanted.hasTvgId(channelId))
+        override fun wantsChannel(channelId: String) = canon(channelId).let { it !in filled && (it in wantedIds || wanted.hasTvgId(it)) }
 
         override fun onProgramme(p: XmltvProgramme) {
-            filling += p.channelId
-            val ref = "${source.id}:${p.channelId}"
+            val id = canon(p.channelId)
+            filling += id
+            val ref = "${source.id}:$id"
             val shift = offsetMs + (channelOffsets[ref] ?: 0) * 60_000L
             buffer += ProgrammeEntity(
                 sourceId = source.id,

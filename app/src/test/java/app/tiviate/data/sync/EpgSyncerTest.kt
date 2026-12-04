@@ -291,6 +291,34 @@ class EpgSyncerTest {
         assertTrue(source.lastError!!.contains("404"))
     }
 
+    /**
+     * Discussion #19: a guide merged from several files spelled a channel's id in its programmes with other capitals
+     * than in its <channel> ("fox.news.hd" for "Fox.News.HD"). The channel was linked, yet showed no programmes.
+     */
+    @Test
+    fun programmesFindTheirChannelWhateverItsCapitals() = runBlocking {
+        val hour = 3_600_000L
+        fun fmt(ms: Long) = java.text.SimpleDateFormat("yyyyMMddHHmmss Z", java.util.Locale.US).apply { timeZone = java.util.TimeZone.getTimeZone("UTC") }.format(java.util.Date(ms))
+        fun programme(channel: String, title: String) = "<programme start=\"${fmt(h.now)}\" stop=\"${fmt(h.now + hour)}\" channel=\"$channel\"><title>$title</title></programme>"
+        h.routes["/epg.xml"] = {
+            text(
+                "<tv><channel id=\"Fox.News.HD\"><display-name>Fox News Channel HD</display-name></channel>" +
+                    "<channel id=\"Sky.Two\"><display-name>Sky Two</display-name></channel>" +
+                    programme("fox.news.hd", "Jesse Watters Primetime") + programme("SKY.TWO", "Late News") + "</tv>",
+            )
+        }
+        h.routes["/list.m3u"] = {
+            text("#EXTM3U url-tvg=\"${h.url("/epg.xml")}\"\n#EXTINF:-1 tvg-id=\"Fox.News.HD\",FOX News\nhttp://h/1.m3u8\n#EXTINF:-1,Sky Two\nhttp://h/2.m3u8\n")
+        }
+        val id = h.db.playlists().insert(PlaylistEntity(name = "P", type = PlaylistType.M3U_URL, url = h.url("/list.m3u")))
+        h.playlistSyncer().sync(id)
+        h.epgSyncer().syncForPlaylist(id)
+        suspend fun titles(name: String) = h.db.channels().allInPlaylist(id).first { it.name == name }.epgRef
+            ?.let { ref -> h.db.epg().programmesFor(listOf(ref), 0, Long.MAX_VALUE).map { it.title } }
+        assertEquals("by tvg-id", listOf("Jesse Watters Primetime"), titles("FOX News"))
+        assertEquals("by name", listOf("Late News"), titles("Sky Two"))
+    }
+
     /** GitHub #51: a TV whose clock said March 2007 "updated" the guide; it would keep no programmes. It waits for the clock. */
     @Test
     fun aGuideUpdateWaitsForTheTvsClock() = runBlocking {

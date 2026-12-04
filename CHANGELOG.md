@@ -2,6 +2,13 @@
 
 All notable changes to Tiviate. Versions follow `versionName` in `app/build.gradle.kts`.
 
+## 0.7.7 — unreleased
+
+### Fixed
+- **TV guide**: a guide that spells a channel's id with other capitals in its programmes than in its channel list
+  (common in guides merged from several files) showed no programmes for that channel, although it was linked
+  (discussion #19).
+
 ## 0.7.6 — 2026-12-04
 
 ### Changed
