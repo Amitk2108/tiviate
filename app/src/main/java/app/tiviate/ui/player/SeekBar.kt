@@ -227,6 +227,7 @@ internal fun clock(ms: Long): String {
 
 /** An epoch time as the clock reads it to the second (20:05:30), for an archived programme's ends. */
 internal fun clockOfDay(epochMs: Long): String {
-    val t = java.time.Instant.ofEpochMilli(epochMs).atZone(java.time.ZoneId.systemDefault())
-    return String.format(Locale.ROOT, "%02d:%02d:%02d", t.hour, t.minute, t.second)
+    // java.util, not java.time: Android 7 boxes have no java.time (GitHub #55).
+    val t = java.util.Calendar.getInstance().apply { timeInMillis = epochMs }
+    return String.format(Locale.ROOT, "%02d:%02d:%02d", t.get(java.util.Calendar.HOUR_OF_DAY), t.get(java.util.Calendar.MINUTE), t.get(java.util.Calendar.SECOND))
 }

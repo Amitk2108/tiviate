@@ -1,0 +1,1 @@
+Fixed: playing a programme from the archive closed Tiviate on Android 7 boxes (Amlogic TX9S, Formuler Z8 Pro and others); ClearKey channels on those boxes are fixed too.

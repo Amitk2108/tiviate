@@ -2,7 +2,8 @@ package app.tiviate.core.drm
 
 import java.net.URLDecoder
 import java.nio.ByteBuffer
-import java.util.Base64
+import okio.ByteString.Companion.decodeBase64
+import okio.ByteString.Companion.toByteString
 
 /**
  * How a protected channel is unlocked, as a playlist describes it (Kodi's `#KODIPROP` lines): a licence
@@ -94,12 +95,13 @@ object Drm {
     private fun cleanHex(s: String): String? = s.trim().replace("-", "").lowercase().takeIf { it.length == 32 && it.all { c -> c in '0'..'9' || c in 'a'..'f' } }
 
     private fun fromB64OrHex(s: String): String? = cleanHex(s) ?: runCatching {
-        Base64.getUrlDecoder().decode(s.trim().replace('+', '-').replace('/', '_').trimEnd('=')).takeIf { it.size == 16 }?.joinToString("") { String.format(java.util.Locale.ROOT, "%02x", it) }
+        // Okio, not java.util.Base64: Android 7 boxes don't have it (GitHub #55). Okio reads both base64 alphabets.
+        s.trim().decodeBase64()?.takeIf { it.size == 16 }?.hex()
     }.getOrNull()
 
     private fun hex(s: String): ByteArray = ByteArray(s.length / 2) { i -> s.substring(i * 2, i * 2 + 2).toInt(16).toByte() }
 
-    private fun b64url(bytes: ByteArray): String = Base64.getUrlEncoder().withoutPadding().encodeToString(bytes)
+    private fun b64url(bytes: ByteArray): String = bytes.toByteString().base64Url().trimEnd('=')
 
     private fun decode(s: String): String = runCatching { URLDecoder.decode(s, "UTF-8") }.getOrDefault(s)
 }

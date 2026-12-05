@@ -290,9 +290,9 @@ class PlayerController(
         val type = Catchup.effectiveType(channel.catchupType, channel.catchupSource, settings.catchupGuess)
         if (!Catchup.available(type, channel.catchupSource, channel.catchupDays, startMs, stopMs, now)) return false
         if (needsPin(channel) { playCatchup(channel, playlist, title, startMs, stopMs) }) return true
-        val zone = playlist?.serverTimezone?.let { runCatching { java.time.ZoneId.of(it) }.getOrNull() } ?: java.time.ZoneOffset.UTC
-        val serverZone = playlist?.serverTimezone?.let { runCatching { java.time.ZoneId.of(it) }.getOrNull() }
-        val urls = Catchup.urls(type, channel.catchupSource, channel.streamUrl, startMs, stopMs, now, zone, local = serverZone ?: java.time.ZoneId.systemDefault())
+        // java.util time zones: Android 7 boxes have no java.time (GitHub #55: archive playback closed Tiviate there).
+        val serverZone = Catchup.zone(playlist?.serverTimezone)
+        val urls = Catchup.urls(type, channel.catchupSource, channel.streamUrl, startMs, stopMs, now, serverZone ?: Catchup.UTC, local = serverZone ?: java.util.TimeZone.getDefault())
             .ifEmpty { return false }
         app.tiviate.data.EventLog.note(
             "Archive", "${channel.name}: type ${type ?: "none"}, ${(stopMs - startMs) / 60_000} min, ${(now - startMs) / 60_000} min ago; " +

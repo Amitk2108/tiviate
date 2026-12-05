@@ -3,7 +3,6 @@ package app.tiviate.core.catchup
 import app.tiviate.core.m3u.M3uEntry
 import app.tiviate.core.m3u.M3uParser
 import java.time.Instant
-import java.time.ZoneId
 import okio.Buffer
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -19,7 +18,7 @@ class CatchupTest {
     private val e = end / 1000
     private val n = now / 1000
 
-    private fun best(type: String?, source: String?, live: String, start: Long, end: Long, now: Long, zone: ZoneId = java.time.ZoneOffset.UTC) =
+    private fun best(type: String?, source: String?, live: String, start: Long, end: Long, now: Long, zone: java.util.TimeZone = Catchup.UTC) =
         Catchup.urls(type, source, live, start, end, now, zone).firstOrNull()
 
     /** GitHub issue #7: days of archive without a type: playseek (cn: Huawei/ZTE first), Xtream, Flussonic or "shift", from the look of the link. */
@@ -29,7 +28,7 @@ class CatchupTest {
         val end = start + 3_600_000L
         val now = end + 600_000L
         val s = start / 1000
-        val utc = java.time.ZoneOffset.UTC
+        val utc = Catchup.UTC
         // Xtream and Flussonic servers ignore a query they don't know and play live, so their own forms come first.
         val xt = Catchup.urls("auto", null, "http://h:8080/live/u/p/123.ts", start, end, now, local = utc)
         assertEquals("http://h:8080/timeshift/u/p/60/2026-10-23:12-00/123.ts", xt.first())
@@ -40,7 +39,7 @@ class CatchupTest {
         val plain = Catchup.urls("auto", null, "http://h/tv/5.m3u8", start, end, now, local = utc)
         assertEquals(listOf("http://h/tv/5.m3u8?utc=$s&lutc=${now / 1000}", "http://h/tv/5.m3u8?playseek=20261023120000-20261023130000"), plain)
         // PR #36 (yuxi1989): Huawei/ZTE links (/PLTV/, /TVOD/, GitHub #21) take playseek, in the server's clock, first; the query (often a token) stays.
-        val hw = Catchup.urls("auto", null, "http://cdn/PLTV/88888888/224/3221227262/index.m3u8?token=t", start, end, now, local = java.time.ZoneOffset.ofHours(8))
+        val hw = Catchup.urls("auto", null, "http://cdn/PLTV/88888888/224/3221227262/index.m3u8?token=t", start, end, now, local = java.util.TimeZone.getTimeZone("GMT+08:00"))
         assertEquals("http://cdn/PLTV/88888888/224/3221227262/index.m3u8?token=t&playseek=20261023200000-20261023210000", hw.first())
         assertTrue(Catchup.available("auto", null, 3, start, end, now))
     }
@@ -62,7 +61,7 @@ class CatchupTest {
     fun xtreamUsesTheServersLocalTime() {
         assertEquals(
             "http://host:8080/timeshift/user/p%40ss/30/2026-11-20:10-00/123.ts",
-            best("xc", null, "http://host:8080/live/user/p%40ss/123.m3u8", start, end, now, ZoneId.of("Europe/Amsterdam")),
+            best("xc", null, "http://host:8080/live/user/p%40ss/123.m3u8", start, end, now, java.util.TimeZone.getTimeZone("Europe/Amsterdam")),
         )
         // Links without /live/ work too.
         assertEquals("http://host/timeshift/u/p/30/2026-11-20:09-00/7.ts", best("xc", null, "http://host/u/p/7", start, end, now))
@@ -148,7 +147,7 @@ class CatchupTest {
     /** GitHub issue #21: TiviMate's ${(b)…}/${(e)…} templates and {local:…}, in the box's own time; the UTC forms stay UTC. */
     @Test
     fun localTimeTemplatesUseTheDevicesClock() {
-        val china = ZoneId.of("Asia/Shanghai") // 09:00Z is 17:00 there
+        val china = java.util.TimeZone.getTimeZone("Asia/Shanghai") // 09:00Z is 17:00 there
         val tivimate = "http://cdn/TVOD/1.m3u8?playseek=\${(b)yyyyMMddHHmmss}-\${(e)yyyyMMddHHmmss}"
         assertEquals("http://cdn/TVOD/1.m3u8?playseek=20261120170000-20261120173000",
             Catchup.urls("default", tivimate, "http://cdn/PLTV/1.m3u8", start, end, now, local = china).single())

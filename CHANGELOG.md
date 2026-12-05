@@ -2,6 +2,13 @@
 
 All notable changes to Tiviate. Versions follow `versionName` in `app/build.gradle.kts`.
 
+## 0.7.9 — 2026-12-05
+
+### Fixed
+- **Archive closed Tiviate on Android 7 boxes** (Amlogic TX9S, Formuler Z8 Pro): the archive links and the seek bar
+  used `java.time`, which Android only has from version 8. They use Android 7's own time classes now. The same went
+  for **ClearKey** channels (`java.util.Base64`). A test now fails if app code uses either again (#55).
+
 ## 0.7.8 — 2026-12-05
 
 ### Added

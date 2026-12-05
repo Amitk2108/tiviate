@@ -1,9 +1,8 @@
 package app.tiviate.core.catchup
 
-import java.time.Instant
-import java.time.ZoneId
-import java.time.ZoneOffset
+import java.util.Calendar
 import java.util.Locale
+import java.util.TimeZone
 
 /**
  * Archive ("catch-up") links for programmes that already aired. Covers the formats IPTV playlists use:
@@ -41,7 +40,7 @@ object Catchup {
      */
     fun urls(
         type: String?, source: String?, liveUrl: String, startMs: Long, endMs: Long, nowMs: Long,
-        zone: ZoneId = ZoneOffset.UTC, local: ZoneId = ZoneId.systemDefault(),
+        zone: TimeZone = UTC, local: TimeZone = TimeZone.getDefault(),
     ): List<String> {
         if (!supported(type, source)) return emptyList()
         val t = Times(startMs / 1000, endMs / 1000, nowMs / 1000)
@@ -69,7 +68,7 @@ object Catchup {
      * look like Flussonic get its forms, then the "shift" form; Huawei/ZTE's playseek leads on their links and ends the others
      * (the player tries them in turn).
      */
-    private fun auto(liveUrl: String, t: Times, zone: ZoneId, local: ZoneId): List<String> {
+    private fun auto(liveUrl: String, t: Times, zone: TimeZone, local: TimeZone): List<String> {
         val file = liveUrl.substringBefore('?').trimEnd('/').substringAfterLast('/')
         val flussonic = file == "mpegts" || file in setOf("index.m3u8", "mono.m3u8", "video.m3u8")
         // Huawei/ZTE platforms (most China IPTV lists, PR #36): the live link plus playseek, in server-local time. It leads only
@@ -86,15 +85,12 @@ object Catchup {
     private val EDEM_PATH = Regex("""/iptv/[^/]+/\d+/index\.m3u8$""")
 
     /** The playseek stamp the Huawei/ZTE servers want: four digits a piece, in the server's own clock. */
-    private fun ymdhms(sec: Long, zone: ZoneId): String {
-        val v = Instant.ofEpochSecond(sec).atZone(zone)
-        return String.format(Locale.ROOT, "%04d%02d%02d%02d%02d%02d", v.year, v.monthValue, v.dayOfMonth, v.hour, v.minute, v.second)
-    }
+    private fun ymdhms(sec: Long, zone: TimeZone): String = format(sec, "YmdHMS", zone)
 
     private val XTREAM_LIVE = Regex("""^(https?://[^/]+)/(?:live/)?([^/]+)/([^/]+)/(\d+)(?:\.\w+)?(?:\?.*)?$""")
 
     /** `http://host/live/user/pass/123.ts` → `http://host/timeshift/user/pass/<minutes>/<Y-m-d:H-M>/123.ts`. */
-    private fun xtream(liveUrl: String, t: Times, zone: ZoneId): String? {
+    private fun xtream(liveUrl: String, t: Times, zone: TimeZone): String? {
         val m = XTREAM_LIVE.find(liveUrl) ?: return null
         val (base, user, pass, id) = m.destructured
         val minutes = (t.duration + 59) / 60
@@ -133,11 +129,11 @@ object Catchup {
     private val LOCAL_PATTERN = Regex("""\$\{\(([ben])\)([^}]*)\}""")
 
     /** Fills a `catchup-source` template ({utc}, {utcend}, {lutc}, {duration}, {Y}{m}{d}{H}{M}{S}, ${start}, …). */
-    private fun expand(template: String, t: Times, local: ZoneId): String = PLACEHOLDER.replace(localTimes(template, t, local)) { m ->
+    private fun expand(template: String, t: Times, local: TimeZone): String = PLACEHOLDER.replace(localTimes(template, t, local)) { m ->
         val name = m.groupValues[1]
         val arg = m.groupValues[2]
         val divisor = arg.toLongOrNull()?.takeIf { it > 0 }
-        fun time(sec: Long) = if (arg.isNotEmpty() && divisor == null) format(sec, arg, ZoneOffset.UTC) else sec.toString()
+        fun time(sec: Long) = if (arg.isNotEmpty() && divisor == null) format(sec, arg, UTC) else sec.toString()
         when (name) {
             "utc", "start", "timestamp-start" -> time(t.start)
             "utcend", "end" -> time(t.end)
@@ -148,32 +144,43 @@ object Catchup {
             "localnow" -> format(t.now, arg.ifEmpty { "YmdHMS" }, local)
             "duration" -> (t.duration / (divisor ?: 1)).toString()
             "offset" -> ((t.now - t.start) / (divisor ?: 1)).toString()
-            "Y", "m", "d", "H", "M", "S" -> format(t.start, name, ZoneOffset.UTC)
+            "Y", "m", "d", "H", "M", "S" -> format(t.start, name, UTC)
             else -> m.value // unknown: left as written
         }
     }
 
-    private fun localTimes(template: String, t: Times, local: ZoneId): String = LOCAL_PATTERN.replace(template) { m ->
+    private fun localTimes(template: String, t: Times, local: TimeZone): String = LOCAL_PATTERN.replace(template) { m ->
         val sec = when (m.groupValues[1]) { "b" -> t.start; "e" -> t.end; else -> t.now }
-        runCatching { java.time.format.DateTimeFormatter.ofPattern(m.groupValues[2]).format(Instant.ofEpochSecond(sec).atZone(local)) }
+        runCatching { java.text.SimpleDateFormat(m.groupValues[2], Locale.ROOT).apply { timeZone = local }.format(java.util.Date(sec * 1000)) }
             .getOrDefault(m.value) // not a date pattern: left as written
     }
 
     /** Formats epoch seconds with Y m d H M S letters (anything else is copied). */
-    private fun format(sec: Long, pattern: String, zone: ZoneId): String {
-        val d = Instant.ofEpochSecond(sec).atZone(zone)
+    private fun format(sec: Long, pattern: String, zone: TimeZone): String {
+        // java.util time, not java.time: Tiviate runs on Android 7, which has no java.time (GitHub #55).
+        val d = Calendar.getInstance(zone, Locale.ROOT).apply { timeInMillis = sec * 1000 }
+        fun two(field: Int, plus: Int = 0) = String.format(Locale.ROOT, "%02d", d.get(field) + plus)
         return buildString {
             for (c in pattern) append(
                 when (c) {
-                    'Y' -> d.year.toString()
-                    'm' -> String.format(Locale.ROOT, "%02d", d.monthValue)
-                    'd' -> String.format(Locale.ROOT, "%02d", d.dayOfMonth)
-                    'H' -> String.format(Locale.ROOT, "%02d", d.hour)
-                    'M' -> String.format(Locale.ROOT, "%02d", d.minute)
-                    'S' -> String.format(Locale.ROOT, "%02d", d.second)
+                    'Y' -> String.format(Locale.ROOT, "%04d", d.get(Calendar.YEAR))
+                    'm' -> two(Calendar.MONTH, 1)
+                    'd' -> two(Calendar.DAY_OF_MONTH)
+                    'H' -> two(Calendar.HOUR_OF_DAY)
+                    'M' -> two(Calendar.MINUTE)
+                    'S' -> two(Calendar.SECOND)
                     else -> c.toString()
                 },
             )
         }
+    }
+
+    /** Coordinated universal time. */
+    val UTC: TimeZone = TimeZone.getTimeZone("UTC")
+
+    /** A playlist's time zone by its id ("Europe/Berlin"), or null when the id isn't one (java.util answers GMT then). */
+    fun zone(id: String?): TimeZone? {
+        val name = id?.trim()?.takeIf { it.isNotEmpty() } ?: return null
+        return TimeZone.getTimeZone(name).takeIf { it.id != "GMT" || name.equals("GMT", ignoreCase = true) }
     }
 }
