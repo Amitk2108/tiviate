@@ -149,8 +149,18 @@ class Media3Engine(
         private set
     private var pausedAtMs: Long? = null
     private var boundView: PlayerView? = null
+    /** Bounded delayed retries left for a decoder that failed to initialise (see [handleError]). */
+    private var decoderRetries = 0
 
     private val retryRunnable = Runnable { startCurrent(keepPlace = true) }
+    // A channel switch waits for the UI to point the player at the other surface (see VideoSurface
+    // SurfaceHolder) before the new stream is allowed to start: the retired surface keeps the last
+    // picture, and the live one is hidden until its first frame, so the decoder's warm-up (green)
+    // buffers never reach the screen. The timeout only covers a switch where the UI never reports
+    // in (e.g. the screen is gone).
+    private val startRunnable = Runnable { startCurrent() }
+    private var pendingStart = false
+    private val SWITCH_GRACE_MS = 400L
     private val reconnector: Reconnector = Reconnector(
         watchdog,
         schedule = { delay, issue ->
@@ -199,6 +209,7 @@ class Media3Engine(
 
         override fun onIsPlayingChanged(isPlaying: Boolean) {
             if (isPlaying) {
+                decoderRetries = 0
                 reconnector.onPlaying()
                 request?.let {
                     if (!it.played) {
@@ -221,6 +232,11 @@ class Media3Engine(
 
         override fun onVideoSizeChanged(videoSize: VideoSize) {
             _state.update { it.copy(videoWidth = videoSize.width, videoHeight = videoSize.height) }
+        }
+
+        /** READY comes before the decoder has drawn anything: only this means the picture is back. */
+        override fun onRenderedFirstFrame() {
+            _state.update { it.copy(firstFrame = true) }
         }
 
         override fun onTracksChanged(tracks: Tracks) {
@@ -349,6 +365,9 @@ class Media3Engine(
         alternatives: List<String>, subtitle: ExternalSubtitle?, quick: Boolean,
     ) {
         main.removeCallbacks(retryRunnable)
+        // Was something playing? Then the switch must wait for the UI to hand the player its new
+        // surface first (see pendingStart). Starting from idle (first tune, fail-over) can go at once.
+        val hadPicture = request != null && player.playbackState != Player.STATE_IDLE
         request = Request(
             workingUrl[channelKey]?.takeIf { StreamFallback.otherFormat(it) == url } ?: url, headers, userAgent, channelKey,
             originalUrl = url, startAtMs = startAtMs, drm = drm, manifestMime = manifestMime, alternatives = alternatives, subtitle = subtitle,
@@ -362,7 +381,22 @@ class Media3Engine(
         frameRateMeter.reset()
         if (player.playbackParameters.speed != 1f) player.setPlaybackSpeed(1f) // a film's speed never carries over
         _state.value = PlaybackState(channelKey = channelKey, isBuffering = true)
-        startCurrent()
+        // Only the two-surface path waits for the UI to hand the player its new surface; the simple
+        // path (the setting off, TextureView, black switch) starts at once — zapping stays instant.
+        if (hadPicture && settings.twoSurfaceSwitch) {
+            pendingStart = true
+            main.removeCallbacks(startRunnable)
+            main.postDelayed(startRunnable, SWITCH_GRACE_MS)
+        } else startCurrent()
+    }
+
+    /** The UI has pointed the player at the switch's new surface: the new stream may start now. */
+    override fun surfaceReady() {
+        if (Looper.myLooper() != player.applicationLooper) { main.post { surfaceReady() }; return }
+        if (!pendingStart) return
+        pendingStart = false
+        main.removeCallbacks(startRunnable)
+        if (request != null) startCurrent()
     }
 
     /** A film keeps its place when reconnecting or resuming after a long pause. */
@@ -380,6 +414,8 @@ class Media3Engine(
         // (A reconnecting archive stays where it was too: starting over would replay what was seen.)
         startCount++
         main.removeCallbacks(retryRunnable)
+        main.removeCallbacks(startRunnable)
+        pendingStart = false
         reconnector.onStarted()
         // A player-side client: same pool as the app's, plus the catch-up end tag (see SealCatchupInterceptor).
         val network = OkHttpDataSource.Factory(http.newBuilder().addInterceptor(SealCatchupInterceptor()).build())
@@ -449,6 +485,18 @@ class Media3Engine(
                 // URL without an extension that is actually HLS: retry once as HLS.
                 request = r.copy(forcedMime = MimeTypes.APPLICATION_M3U8)
                 startCurrent()
+                return
+            }
+            error.errorCode == PlaybackException.ERROR_CODE_DECODER_INIT_FAILED && decoderRetries < 3 -> {
+                // On SoCs whose OMX release runs a beat behind the next codec's configure (MStar Mi TV,
+                // measured), a codec init can fail with nativeWindowConnect -22 while the previous
+                // codec is still detaching from the surface. The release does complete, so a short
+                // delay and a restart clears it; bounded, and reset when a stream actually plays, so
+                // a genuinely unsupported stream still reaches the error card.
+                decoderRetries++
+                app.tiviate.data.EventLog.note("Player", "Decoder init failed (attempt $decoderRetries/3), retrying shortly")
+                main.postDelayed(retryRunnable, 600)
+                _state.update { it.copy(isBuffering = true) }
                 return
             }
         }
@@ -569,6 +617,8 @@ class Media3Engine(
         // Callers may arrive from a background coroutine (e.g. after a playlist sync): the player only runs on its own thread.
         if (Looper.myLooper() != player.applicationLooper) { main.post { stop() }; return }
         main.removeCallbacks(retryRunnable)
+        main.removeCallbacks(startRunnable)
+        pendingStart = false
         request = null
         pausedAtMs = null
         handingOver = false

@@ -490,9 +490,12 @@ fun PlayerScreen() {
         VideoSlot(settings.displayModeFor(channelKey), settings.zoomPercent, videoModifier, blackOnSwitch = settings.blackOnSwitch, onBounds = { videoRect = it })
         if (showStats) StatsOverlay(engine)
 
-        // Switching: the previous channel's picture is still on screen (TextureView), so the spinner waits.
-        val holdingLastFrame = settings.videoTextureView && !settings.blackOnSwitch &&
-            playback.retrying == 0 && playback.notice == null && ChannelSwitch.holdingRecent()
+        // Switching: the previous channel's picture is still on screen (TextureView, or the frozen
+        // SurfaceView copy), so the spinner waits.
+        val freezeHolding = LocalVideoLayout.current.freezeHolding
+        val holdingLastFrame = !settings.blackOnSwitch &&
+            playback.retrying == 0 && playback.notice == null &&
+            (freezeHolding || (settings.videoTextureView && ChannelSwitch.holdingRecent()))
         if (playback.isBuffering && !playback.isPaused && playback.error == null && !holdingLastFrame) BufferingIndicator(playback.retrying, playback.notice)
         if (playback.isPaused) PausedBadge()
         if (recordingNow != null && inFullscreen) {
