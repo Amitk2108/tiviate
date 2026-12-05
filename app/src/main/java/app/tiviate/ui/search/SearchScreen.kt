@@ -68,6 +68,8 @@ import app.tiviate.ui.components.formatTime
 import app.tiviate.ui.player.focusSoon
 import app.tiviate.ui.theme.Tokens
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.heightIn
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.first
@@ -273,19 +275,17 @@ fun SearchScreen(sports: Boolean = false) {
 
     Box(Modifier.fillMaxSize()) {
     Column(
-        Modifier.fillMaxSize().backgroundWithHole(Tokens.Background, { videoRect.takeIf { current != null } }).testTag(if (sports) "sports_screen" else "search_screen")
+        Modifier.fillMaxSize().backgroundWithHole(Tokens.Background, { videoRect.takeIf { current != null } }).imePadding().testTag(if (sports) "sports_screen" else "search_screen")
             .onPreviewKeyEvent { if (it.type == KeyEventType.KeyDown) moved = true; false }
             // While a dialog is open, the cards behind it can't take the focus.
             .focusProperties { onEnter = { if (choosing != null || menu != null) cancelFocusChange() } }.focusGroup(),
     ) {
     if (phone && current != null) {
-        VideoSlot(app.tiviate.data.DisplayMode.FIT, 100, Modifier.fillMaxWidth().aspectRatio(16f / 9f).testTag("search_video"), onBounds = { videoRect = it })
+        VideoSlot(app.tiviate.data.DisplayMode.FIT, 100, Modifier.fillMaxWidth().heightIn(max = 280.dp).aspectRatio(16f / 9f).testTag("search_video"), onBounds = { videoRect = it })
     }
-    Column(
-        Modifier.weight(1f).fillMaxWidth().verticalScroll(androidx.compose.foundation.rememberScrollState()).padding(Tokens.SafeMargin)
-            .focusRequester(body).focusRestorer().focusGroup(),
-        verticalArrangement = Arrangement.spacedBy(24.dp),
-    ) {
+    // The title and the field stay put while the results scroll beneath them: after a search scrolled
+    // down, typing again needed scrolling all the way back up to reach the field.
+    Column(Modifier.fillMaxWidth().padding(Tokens.SafeMargin), verticalArrangement = Arrangement.spacedBy(24.dp)) {
         Row(verticalAlignment = Alignment.Top) {
             Text(if (sports) t("Sports") else t("Search"), modifier = Modifier.weight(1f), style = TextStyle(color = Tokens.Text, fontSize = Tokens.TitleSize, fontWeight = FontWeight.SemiBold))
             if (!phone && current != null) {
@@ -310,11 +310,21 @@ fun SearchScreen(sports: Boolean = false) {
         }
         if (!sports) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                TvTextField(t("Channel or programme"), text, { text = it }, Modifier.weight(1f).focusRequester(field), tag = "search_field", hint = t("Type a name…"), keyboardType = KeyboardType.Text)
+                TvTextField(
+                    t("Channel or programme"), text, { text = it }, Modifier.weight(1f).focusRequester(field),
+                    tag = "search_field", hint = t("Type a name…"), keyboardType = KeyboardType.Text,
+                    onSearch = { }, clearable = true,
+                )
                 // Voice search, where the device has a speech recognizer (many Fire TVs don't: the button stays away there).
                 if (canSpeak) app.tiviate.ui.components.ActionButton(t("Voice search"), { runCatching { listen.launch(speech) } }, tag = "search_voice", icon = androidx.compose.material.icons.Icons.Rounded.Mic)
             }
         }
+    }
+    Column(
+        Modifier.weight(1f).fillMaxWidth().verticalScroll(androidx.compose.foundation.rememberScrollState()).padding(horizontal = Tokens.SafeMargin).padding(bottom = Tokens.SafeMargin)
+            .focusRequester(body).focusRestorer().focusGroup(),
+        verticalArrangement = Arrangement.spacedBy(24.dp),
+    ) {
         // Recent searches under the empty field: OK fills it in.
         if (!sports && text.isBlank() && searchSettings.searchHistoryOn && searchSettings.recentSearches.isNotEmpty()) {
             androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
