@@ -185,6 +185,17 @@ fun PhoneHome() {
                 .collect { indices -> vm.loadNowNext(indices.filter { it < channels.itemCount }.mapNotNull { channels.peek(it)?.epgRef }) }
         }
         LaunchedEffect(category) { listState.scrollToItem(0) }
+        // Open on the playing channel: the list state is new whenever this view re-enters
+        // the composition (e.g. after switching between the channels and the guide below
+        // the video), and without this the playing channel must be found by scrolling.
+        var openedOnPlaying by remember { mutableStateOf(false) }
+        LaunchedEffect(channels, current) {
+            val ch = current ?: return@LaunchedEffect
+            if (openedOnPlaying || channels.itemCount == 0) return@LaunchedEffect
+            val pos = vm.positionOf(category, ch)
+            if (pos > 0) listState.scrollToItem((pos - 2).coerceAtLeast(0))
+            // Marked even at pos 0: otherwise later zaps would keep dragging the list to each new channel.
+        }
         BoxWithConstraints(Modifier.weight(1f).fillMaxWidth().background(Tokens.Background)) {
             // Tablets held upright have room for what's on next beside each channel.
             val wide = maxWidth >= 600.dp
