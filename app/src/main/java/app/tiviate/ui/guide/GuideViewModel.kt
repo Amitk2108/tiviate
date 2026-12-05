@@ -46,6 +46,12 @@ class GuideViewModel(private val graph: AppGraph) : ViewModel() {
     var initialRow = 0
         private set
 
+    /** Row of [channel] in the current playlist and category, for screens that position themselves. */
+    suspend fun rowOf(channel: ChannelEntity?): Int {
+        val p = _playlist.value ?: return 0
+        return channel?.let { repo.positionOf(p.id, _category.value, it) } ?: 0
+    }
+
     val playlists: StateFlow<List<PlaylistEntity>> = graph.playlists.playlists
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 

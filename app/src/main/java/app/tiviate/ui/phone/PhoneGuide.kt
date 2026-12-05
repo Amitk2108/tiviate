@@ -121,6 +121,17 @@ fun PhoneGuide(modifier: Modifier = Modifier.fillMaxSize(), embedded: Boolean = 
             val slot = state.floorToSlot(viewStart)
             LaunchedEffect(slot, visibleRefs) { vm.ensureProgrammes(visibleRefs, slot, slot + windowMs + state.slotMs) }
             LaunchedEffect(category) { listState.scrollToItem(0) }
+            // Open on the playing channel, like the TV guide does: the phone guide otherwise always
+            // started at the top of the list, including every time the bottom bar switched to it.
+            // The state resets when the guide leaves the composition, so re-entering the tab
+            // repositions on the channel playing at that moment.
+            var positioned by remember { mutableStateOf(false) }
+            LaunchedEffect(items.loadState.refresh, items.itemCount) {
+                if (positioned || items.itemCount == 0) return@LaunchedEffect
+                val row = vm.rowOf(playing).coerceIn(0, items.itemCount - 1)
+                if (row > 0) listState.scrollToItem((row - 2).coerceAtLeast(0)) // a couple of rows of context above
+                positioned = true
+            }
 
             Column(Modifier.fillMaxSize()) {
                 Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
