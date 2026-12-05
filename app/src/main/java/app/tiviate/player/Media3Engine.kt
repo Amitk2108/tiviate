@@ -149,6 +149,8 @@ class Media3Engine(
         private set
     private var pausedAtMs: Long? = null
     private var boundView: PlayerView? = null
+    /** Bounded delayed retries left for a decoder that failed to initialise (see [handleError]). */
+    private var decoderRetries = 0
 
     private val retryRunnable = Runnable { startCurrent(keepPlace = true) }
     // A channel switch waits for the UI to point the player at the other surface (see VideoSurface
@@ -207,6 +209,7 @@ class Media3Engine(
 
         override fun onIsPlayingChanged(isPlaying: Boolean) {
             if (isPlaying) {
+                decoderRetries = 0
                 reconnector.onPlaying()
                 request?.let {
                     if (!it.played) {
@@ -484,6 +487,19 @@ class Media3Engine(
                 startCurrent()
                 return
             }
+            error.errorCode == PlaybackException.ERROR_CODE_DECODER_INIT_FAILED && decoderRetries < 3 -> {
+                // Surface-switching chips rebuild the codec on every surface change, and on MStar OMX
+                // the previous codec's release finishes ~a moment after the next one configures the
+                // same or the other surface: nativeWindowConnect fails (-22) and Media3 reports the
+                // codec as init-failed. The release does complete, so a short-delay restart clears it.
+                // The count is bounded (reset when a stream actually plays) so a genuinely unsupported
+                // stream still reaches the error card; during the wait the retired picture stays up.
+                decoderRetries++
+                app.tiviate.data.EventLog.note("Player", "Decoder init failed (attempt $decoderRetries/3), retrying shortly")
+                main.postDelayed(retryRunnable, 600)
+                _state.update { it.copy(isBuffering = true) }
+                return
+            }
         }
         val status = httpStatus(error)
         val issue = PlaybackIssue.classify(status, error.errorCode)
@@ -693,6 +709,7 @@ class Media3Engine(
         // binding the next holder would leave the video on the previous surface. switchTargetView
         // detaches the old view and re-points the player at this one in one call; the old view keeps
         // its last frame via setKeepContentOnPlayerReset(true).
+        android.util.Log.d("Tiviate", "switchView: ${if (old != null) System.identityHashCode(old) else "none"} -> ${System.identityHashCode(view)}")
         PlayerView.switchTargetView(player, old, view)
         boundView = view
     }
