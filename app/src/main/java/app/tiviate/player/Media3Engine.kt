@@ -685,6 +685,18 @@ class Media3Engine(
         view.player = player
     }
 
+    override fun switchView(view: PlayerView) {
+        if (Looper.myLooper() != player.applicationLooper) { main.post { switchView(view) }; return }
+        val old = boundView
+        if (old === view) return
+        // PlayerView.setPlayer() returns early when the view already holds this player, so simply
+        // binding the next holder would leave the video on the previous surface. switchTargetView
+        // detaches the old view and re-points the player at this one in one call; the old view keeps
+        // its last frame via setKeepContentOnPlayerReset(true).
+        PlayerView.switchTargetView(player, old, view)
+        boundView = view
+    }
+
     private fun options(type: Int): List<TrackOption> {
         val out = ArrayList<TrackOption>()
         player.currentTracks.groups.forEachIndexed { gi, group ->

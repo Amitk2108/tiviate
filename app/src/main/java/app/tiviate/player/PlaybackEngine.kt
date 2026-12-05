@@ -80,6 +80,13 @@ interface PlaybackEngine {
     /** Null turns subtitles off. */
     fun selectText(option: TrackOption?)
     fun bindView(view: PlayerView)
+    /**
+     * Point the player at [view] for a switch. Unlike [bindView], this detaches the previously
+     * bound view first, so Media3 really re-points the video output even when the view still holds
+     * the same player (PlayerView.setPlayer returns early in that case). The detached view keeps its
+     * last frame via setKeepContentOnPlayerReset(true). Safe to call again for the same view.
+     */
+    fun switchView(view: PlayerView) {}
     /** Null for ordinary live channels, which can't be moved through. */
     fun seekInfo(): SeekInfo?
     fun seekTo(positionMs: Long)

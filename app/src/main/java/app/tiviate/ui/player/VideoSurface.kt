@@ -152,7 +152,13 @@ private fun SurfaceHolder(engine: PlaybackEngine, live: Boolean, waiting: Boolea
                 val sv = it.videoSurfaceView as? android.view.SurfaceView
                 if (sv != null && android.os.Build.VERSION.SDK_INT >= 26) sv.setAlpha(if (hide) 0f else 1f)
                 else it.visibility = if (hide) android.view.View.INVISIBLE else android.view.View.VISIBLE
-                if (live) engine.surfaceReady() // the player's surface points here: the new stream may start
+                if (live) {
+                    // Explicitly re-point the player at this holder on every switch. setPlayer()
+                    // alone is a no-op once the view already holds the same player, which left the
+                    // video stuck on the last-bound holder from the second switch on.
+                    engine.switchView(it)
+                    engine.surfaceReady() // the player's surface now points here: the new stream may start
+                }
             },
             // Detach from the shared player when this view goes away (guide ⇄ fullscreen hand-over).
             onRelease = { it.player = null },
