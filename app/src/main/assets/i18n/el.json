@@ -889,5 +889,13 @@
 "Send crash and problem reports automatically": "Αυτόματη αποστολή αναφορών κατάρρευσης και προβλημάτων",
 "Always send crash and problem reports": "Πάντα αποστολή αναφορών κατάρρευσης και προβλημάτων",
 "This channel sends no subtitles.": "Αυτό το κανάλι δεν στέλνει υπότιτλους.",
-"Smaller video preview in the TV guide": "Μικρότερη προεπισκόπηση βίντεο στον οδηγό τηλεόρασης"
+"Smaller video preview in the TV guide": "Μικρότερη προεπισκόπηση βίντεο στον οδηγό τηλεόρασης",
+"Brightness and volume gestures": "Χειρονομίες φωτεινότητας και έντασης",
+"Phones and tablets: swipe up/down in the left quarter of the screen to change brightness and in the right quarter for volume; the middle of the screen still changes channels.": "Τηλέφωνα και tablet: σύρετε πάνω/κάτω στο αριστερό τέταρτο της οθόνης για τη φωτεινότητα και στο δεξί τέταρτο για την ένταση· η μέση της οθόνης εξακολουθεί να αλλάζει κανάλια.",
+"Keep the last picture while switching (two surfaces)": "Διατήρηση της τελευταίας εικόνας κατά την αλλαγή (δύο επιφάνειες)",
+"Draws the next channel on a hidden second surface and shows it only after its first frame — the same continuity as TextureView, on the hardware path (fixes the green frame on some TVs).": "Σχεδιάζει το επόμενο κανάλι σε μια κρυφή δεύτερη επιφάνεια και το δείχνει μόνο μετά το πρώτο του καρέ — η ίδια συνέχεια με το TextureView, μέσω υλικού (διορθώνει το πράσινο καρέ σε κάποιες τηλεοράσεις).",
+"Showing the first %d channel matches — type more of the name to narrow them": "Εμφανίζονται τα πρώτα %d κανάλια που ταιριάζουν — πληκτρολογήστε περισσότερο από το όνομα για να τα περιορίσετε",
+"Clear": "Εκκαθάριση",
+"Number every group 1, 2, 3…": "Αρίθμηση κάθε ομάδας 1, 2, 3…",
+"Each group counts its channels from 1, and the number keys pick from the group you are in. All channels keeps the playlist's numbers.": "Κάθε ομάδα μετράει τα κανάλια της από το 1 και τα αριθμητικά πλήκτρα επιλέγουν από την ομάδα όπου βρίσκεστε. Η ομάδα «Όλα τα κανάλια» κρατά τους αριθμούς της λίστας αναπαραγωγής."
 }

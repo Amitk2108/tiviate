@@ -15,11 +15,25 @@ All notable changes to Tiviate. Versions follow `versionName` in `app/build.grad
 - **Smaller video preview in the TV guide** (Settings → Appearance): more channels and programmes in view (Reddit).
 - **Turn off a TV guide source** (Settings → TV guide): a playlist's own guide can be turned off, so the guide you
   added is used for its channels instead (#54).
+- **Number every group 1, 2, 3…** (Settings → Playlists): each group counts its channels from 1 in the list, the TV
+  guide and the channel banner, and the number keys pick from the group you are in (discussion #56).
+- From @yuxi1989's pull requests:
+  - **Catch-up badge**: watching from the archive, a small "Catch-up" in the corner says it isn't live (#59).
+  - **Brightness and volume gestures** for phones and tablets (Settings → Playback, off until turned on): swipe up
+    or down at the left edge for brightness, at the right edge for volume (#60).
+  - **Phone**: the TV guide and the channel list open on the playing channel (#61, #62).
+  - **Search**: on phones the field is visible again (it sat under the keyboard), with a clear button and a Search
+    key (#64); a channel's repeats fold into one result when they play as its sources (#65); a note says when the
+    matches stop at 50 (#66).
 
 ### Fixed
 - **Back in the TV guide opened while watching** (Right, the Guide key or the Archive card) returns to the video
   instead of asking to exit; backing out of the video into the guide still leaves with two Backs (#63).
 - **Subtitles** on a channel without any say so, instead of showing a lone "Off" (Reddit).
+- **Archive**: when the first link for a programme is refused (HTTP 403, a server that can't be reached), Tiviate tries
+  the programme's other links before giving up; before, a refusal stopped there (#31).
+- **Catch-up**: the "on now" progress line no longer shows next to the archive's seek bar (#57), and an archive link
+  with `playseek=` is no longer swapped to `.ts`, which some servers refuse (#58).
 
 ## 0.7.9 — 2026-12-05
 

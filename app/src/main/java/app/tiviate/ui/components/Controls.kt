@@ -21,7 +21,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -150,7 +150,8 @@ fun TvTextField(
                 // A fixed height and the caller modifier on the field itself: a RowScope weight passed in
                 // would be honored by this Column on the wrong axis and stretch the row over half the
                 // screen (measured on a phone), pushing the text under whatever comes next.
-                Box(Modifier.weight(1f).height(52.dp), contentAlignment = Alignment.CenterStart) {
+                // At least 52 dp: a large system font still fits (review of PR #64).
+                Box(Modifier.weight(1f).heightIn(min = 52.dp), contentAlignment = Alignment.CenterStart) {
                     field(Modifier.fillMaxWidth().then(modifier))
                 }
                 // Clear: wipes the field at once (typing and deleting work, but a hidden caret made it look stuck).

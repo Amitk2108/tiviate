@@ -889,5 +889,13 @@
 "Send crash and problem reports automatically": "ავარიისა და პრობლემების ანგარიშების ავტომატური გაგზავნა",
 "Always send crash and problem reports": "ავარიისა და პრობლემების ანგარიშების ყოველთვის გაგზავნა",
 "This channel sends no subtitles.": "ეს არხი სუბტიტრებს არ აგზავნის.",
-"Smaller video preview in the TV guide": "ვიდეოს უფრო პატარა გადახედვა სატელევიზიო გიდში"
+"Smaller video preview in the TV guide": "ვიდეოს უფრო პატარა გადახედვა სატელევიზიო გიდში",
+"Brightness and volume gestures": "სიკაშკაშისა და ხმის ჟესტები",
+"Phones and tablets: swipe up/down in the left quarter of the screen to change brightness and in the right quarter for volume; the middle of the screen still changes channels.": "ტელეფონები და პლანშეტები: სიკაშკაშის შესაცვლელად გადაუსვით ზემოთ/ქვემოთ ეკრანის მარცხენა მეოთხედში, ხმისთვის კი — მარჯვენა მეოთხედში; ეკრანის შუა ნაწილი კვლავ არხებს ცვლის.",
+"Keep the last picture while switching (two surfaces)": "ბოლო კადრის შენარჩუნება გადართვისას (ორი ზედაპირი)",
+"Draws the next channel on a hidden second surface and shows it only after its first frame — the same continuity as TextureView, on the hardware path (fixes the green frame on some TVs).": "შემდეგ არხს ხატავს დამალულ მეორე ზედაპირზე და აჩვენებს მხოლოდ მისი პირველი კადრის შემდეგ — იგივე უწყვეტობა, რაც TextureView-ს, აპარატურული გზით (ასწორებს მწვანე კადრს ზოგიერთ ტელევიზორზე).",
+"Showing the first %d channel matches — type more of the name to narrow them": "ნაჩვენებია პირველი %d შესაბამისი არხი — შესამცირებლად აკრიფეთ სახელის მეტი ნაწილი",
+"Clear": "გასუფთავება",
+"Number every group 1, 2, 3…": "ყველა ჯგუფის დანომვრა 1, 2, 3…",
+"Each group counts its channels from 1, and the number keys pick from the group you are in. All channels keeps the playlist's numbers.": "თითოეული ჯგუფი თავის არხებს 1-დან ითვლის და ციფრული ღილაკები იმ ჯგუფიდან ირჩევს, რომელშიც ხართ. „ყველა არხი“ ინარჩუნებს პლეილისტის ნომრებს."
 }

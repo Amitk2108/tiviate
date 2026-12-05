@@ -214,4 +214,14 @@ class FormatFallbackTest {
         assertFalse(StreamFallback.worthTrying(PlaybackIssue.ACCESS_DENIED, alreadyTried = false))
         assertFalse(StreamFallback.worthTrying(PlaybackIssue.NO_CONNECTION, alreadyTried = false))
     }
+
+    /** GitHub #31: an archive's next form can be on another server, so a "denied" from the first says nothing about it. */
+    @Test
+    fun anArchivesNextFormIsTriedWhateverTheFirstAnswered() {
+        assertTrue(StreamFallback.nextFormWorthTrying(PlaybackIssue.ACCESS_DENIED))
+        assertTrue(StreamFallback.nextFormWorthTrying(PlaybackIssue.NO_CONNECTION))
+        assertTrue(StreamFallback.nextFormWorthTrying(PlaybackIssue.CHANNEL_UNAVAILABLE))
+        assertTrue(StreamFallback.nextFormWorthTrying(PlaybackIssue.UNKNOWN))
+        assertFalse("a busy account stays busy", StreamFallback.nextFormWorthTrying(PlaybackIssue.ACCOUNT_BUSY))
+    }
 }

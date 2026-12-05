@@ -889,5 +889,13 @@
 "Send crash and problem reports automatically": "క్రాష్, సమస్య రిపోర్ట్‌లను ఆటోమేటిక్‌గా పంపు",
 "Always send crash and problem reports": "క్రాష్, సమస్య రిపోర్ట్‌లను ఎల్లప్పుడూ పంపు",
 "This channel sends no subtitles.": "ఈ ఛానెల్ ఉపశీర్షికలను పంపదు.",
-"Smaller video preview in the TV guide": "టీవీ గైడ్‌లో చిన్న వీడియో ప్రివ్యూ"
+"Smaller video preview in the TV guide": "టీవీ గైడ్‌లో చిన్న వీడియో ప్రివ్యూ",
+"Brightness and volume gestures": "బ్రైట్‌నెస్, వాల్యూమ్ సంజ్ఞలు",
+"Phones and tablets: swipe up/down in the left quarter of the screen to change brightness and in the right quarter for volume; the middle of the screen still changes channels.": "ఫోన్‌లు మరియు టాబ్లెట్‌లు: బ్రైట్‌నెస్ మార్చడానికి స్క్రీన్ ఎడమ పావు భాగంలో పైకి/కిందికి స్వైప్ చేయండి, వాల్యూమ్ కోసం కుడి పావు భాగంలో; స్క్రీన్ మధ్యభాగం ఇప్పటికీ ఛానెల్ మారుస్తుంది.",
+"Keep the last picture while switching (two surfaces)": "మారుస్తున్నప్పుడు చివరి చిత్రాన్ని ఉంచు (రెండు సర్ఫేస్‌లు)",
+"Draws the next channel on a hidden second surface and shows it only after its first frame — the same continuity as TextureView, on the hardware path (fixes the green frame on some TVs).": "తదుపరి ఛానెల్‌ను దాచిన రెండవ సర్ఫేస్‌పై గీసి, దాని మొదటి ఫ్రేమ్ వచ్చాకే చూపుతుంది — TextureView లాంటి అదే నిరంతరత, హార్డ్‌వేర్ మార్గంలో (కొన్ని టీవీలలో ఆకుపచ్చ ఫ్రేమ్‌ను సరిచేస్తుంది).",
+"Showing the first %d channel matches — type more of the name to narrow them": "సరిపోలిన మొదటి %d ఛానెల్స్ చూపబడుతున్నాయి — తగ్గించడానికి పేరులో మరింత టైప్ చేయండి",
+"Clear": "క్లియర్ చేయి",
+"Number every group 1, 2, 3…": "ప్రతి గ్రూప్‌కు 1, 2, 3… నంబర్లు ఇవ్వు",
+"Each group counts its channels from 1, and the number keys pick from the group you are in. All channels keeps the playlist's numbers.": "ప్రతి గ్రూప్ తన ఛానెల్స్‌ను 1 నుండి లెక్కిస్తుంది, నంబర్ బటన్‌లు మీరు ఉన్న గ్రూప్ నుండే ఎంచుకుంటాయి. ‘అన్ని ఛానెల్స్’ ప్లేలిస్ట్ నంబర్లనే ఉంచుతుంది."
 }

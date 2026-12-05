@@ -888,5 +888,13 @@
 "Send crash and problem reports automatically": "Lähetä kaatumis- ja ongelmaraportit automaattisesti",
 "Always send crash and problem reports": "Lähetä kaatumis- ja ongelmaraportit aina",
 "This channel sends no subtitles.": "Tämä kanava ei lähetä tekstityksiä.",
-"Smaller video preview in the TV guide": "Pienempi videon esikatselu TV-oppaassa"
+"Smaller video preview in the TV guide": "Pienempi videon esikatselu TV-oppaassa",
+"Brightness and volume gestures": "Kirkkaus- ja äänenvoimakkuuseleet",
+"Phones and tablets: swipe up/down in the left quarter of the screen to change brightness and in the right quarter for volume; the middle of the screen still changes channels.": "Puhelimet ja tabletit: pyyhkäise ylös/alas näytön vasemmassa neljänneksessä muuttaaksesi kirkkautta ja oikeassa neljänneksessä äänenvoimakkuutta; näytön keskiosa vaihtaa edelleen kanavaa.",
+"Keep the last picture while switching (two surfaces)": "Pidä viimeinen kuva vaihdon ajan (kaksi pintaa)",
+"Draws the next channel on a hidden second surface and shows it only after its first frame — the same continuity as TextureView, on the hardware path (fixes the green frame on some TVs).": "Piirtää seuraavan kanavan piilotetulle toiselle pinnalle ja näyttää sen vasta ensimmäisen kuvan jälkeen — sama jatkuvuus kuin TextureView'llä, laitteistopolulla (korjaa vihreän kuvan joissakin televisioissa).",
+"Showing the first %d channel matches — type more of the name to narrow them": "Näytetään ensimmäiset %d osuvaa kanavaa — kirjoita nimeä pidemmälle rajataksesi niitä",
+"Clear": "Tyhjennä",
+"Number every group 1, 2, 3…": "Numeroi jokainen ryhmä 1, 2, 3…",
+"Each group counts its channels from 1, and the number keys pick from the group you are in. All channels keeps the playlist's numbers.": "Jokainen ryhmä numeroi kanavansa 1:stä alkaen, ja numeronäppäimet valitsevat siitä ryhmästä, jossa olet. Kaikki kanavat -ryhmä säilyttää soittolistan numerot."
 }

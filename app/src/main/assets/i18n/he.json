@@ -889,5 +889,13 @@
 "Send crash and problem reports automatically": "שליחה אוטומטית של דוחות קריסה ובעיות",
 "Always send crash and problem reports": "תמיד לשלוח דוחות קריסה ובעיות",
 "This channel sends no subtitles.": "הערוץ הזה לא שולח כתוביות.",
-"Smaller video preview in the TV guide": "תצוגה מקדימה קטנה יותר של הווידאו במדריך הטלוויזיה"
+"Smaller video preview in the TV guide": "תצוגה מקדימה קטנה יותר של הווידאו במדריך הטלוויזיה",
+"Brightness and volume gestures": "מחוות בהירות ועוצמת קול",
+"Phones and tablets: swipe up/down in the left quarter of the screen to change brightness and in the right quarter for volume; the middle of the screen still changes channels.": "טלפונים וטאבלטים: החלקה למעלה/למטה ברבע השמאלי של המסך משנה את הבהירות, וברבע הימני את עוצמת הקול; מרכז המסך עדיין מחליף ערוצים.",
+"Keep the last picture while switching (two surfaces)": "שמירת התמונה האחרונה בזמן ההחלפה (שני משטחים)",
+"Draws the next channel on a hidden second surface and shows it only after its first frame — the same continuity as TextureView, on the hardware path (fixes the green frame on some TVs).": "מצייר את הערוץ הבא על משטח שני מוסתר ומציג אותו רק אחרי הפריים הראשון שלו — אותה רציפות כמו TextureView, בנתיב החומרה (מתקן את הפריים הירוק בחלק מהטלוויזיות).",
+"Showing the first %d channel matches — type more of the name to narrow them": "מוצגים %d הערוצים התואמים הראשונים — הקלידו עוד מהשם כדי לצמצם",
+"Clear": "ניקוי",
+"Number every group 1, 2, 3…": "מספור כל קבוצה 1, 2, 3…",
+"Each group counts its channels from 1, and the number keys pick from the group you are in. All channels keeps the playlist's numbers.": "כל קבוצה סופרת את הערוצים שלה מ-1, ומקשי המספרים בוחרים מהקבוצה שבה נמצאים. בקבוצה \"כל הערוצים\" נשמרים המספרים מרשימת ההשמעה."
 }

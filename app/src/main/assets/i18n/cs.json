@@ -888,5 +888,13 @@
 "Send crash and problem reports automatically": "Automaticky odesílat hlášení o pádech a problémech",
 "Always send crash and problem reports": "Vždy odesílat hlášení o pádech a problémech",
 "This channel sends no subtitles.": "Tento kanál neposílá titulky.",
-"Smaller video preview in the TV guide": "Menší náhled videa v TV průvodci"
+"Smaller video preview in the TV guide": "Menší náhled videa v TV průvodci",
+"Brightness and volume gestures": "Gesta pro jas a hlasitost",
+"Phones and tablets: swipe up/down in the left quarter of the screen to change brightness and in the right quarter for volume; the middle of the screen still changes channels.": "Telefony a tablety: tažením nahoru/dolů v levé čtvrtině obrazovky měníte jas a v pravé čtvrtině hlasitost; střed obrazovky dál přepíná kanály.",
+"Keep the last picture while switching (two surfaces)": "Při přepínání ponechat poslední obraz (dvě plochy)",
+"Draws the next channel on a hidden second surface and shows it only after its first frame — the same continuity as TextureView, on the hardware path (fixes the green frame on some TVs).": "Vykreslí další kanál na skrytou druhou plochu a zobrazí ho až po jeho prvním snímku — stejná plynulost jako u TextureView, ale hardwarovou cestou (opravuje zelený snímek na některých televizích).",
+"Showing the first %d channel matches — type more of the name to narrow them": "Zobrazuje se prvních %d odpovídajících kanálů — napište víc z názvu a zúžíte je",
+"Clear": "Vymazat",
+"Number every group 1, 2, 3…": "Číslovat každou skupinu 1, 2, 3…",
+"Each group counts its channels from 1, and the number keys pick from the group you are in. All channels keeps the playlist's numbers.": "Každá skupina čísluje své kanály od 1 a číselná tlačítka vybírají ze skupiny, ve které jste. Všechny kanály si ponechají čísla z playlistu."
 }

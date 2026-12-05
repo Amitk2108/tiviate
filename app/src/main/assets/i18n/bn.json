@@ -889,5 +889,13 @@
 "Send crash and problem reports automatically": "ক্র্যাশ ও সমস্যার রিপোর্ট স্বয়ংক্রিয়ভাবে পাঠান",
 "Always send crash and problem reports": "সবসময় ক্র্যাশ ও সমস্যার রিপোর্ট পাঠান",
 "This channel sends no subtitles.": "এই চ্যানেল কোনো সাবটাইটেল পাঠায় না।",
-"Smaller video preview in the TV guide": "টিভি গাইডে ছোট ভিডিও প্রিভিউ"
+"Smaller video preview in the TV guide": "টিভি গাইডে ছোট ভিডিও প্রিভিউ",
+"Brightness and volume gestures": "উজ্জ্বলতা ও ভলিউম জেসচার",
+"Phones and tablets: swipe up/down in the left quarter of the screen to change brightness and in the right quarter for volume; the middle of the screen still changes channels.": "ফোন ও ট্যাবলেট: উজ্জ্বলতা বদলাতে স্ক্রিনের বাঁ দিকের এক-চতুর্থাংশে উপরে/নিচে সোয়াইপ করুন, আর ভলিউমের জন্য ডান দিকের এক-চতুর্থাংশে; স্ক্রিনের মাঝখান আগের মতোই চ্যানেল বদলায়।",
+"Keep the last picture while switching (two surfaces)": "চ্যানেল বদলানোর সময় শেষ ছবি ধরে রাখুন (দুটি সারফেস)",
+"Draws the next channel on a hidden second surface and shows it only after its first frame — the same continuity as TextureView, on the hardware path (fixes the green frame on some TVs).": "পরের চ্যানেলটি একটি লুকানো দ্বিতীয় সারফেসে আঁকে এবং তার প্রথম ফ্রেমের পরেই দেখায় — TextureView-এর মতোই ধারাবাহিকতা, তবে হার্ডওয়্যার পথে (কিছু টিভিতে সবুজ ফ্রেম ঠিক করে)।",
+"Showing the first %d channel matches — type more of the name to narrow them": "মিলে যাওয়া প্রথম %dটি চ্যানেল দেখানো হচ্ছে — তালিকা ছোট করতে নামের আরও অংশ লিখুন",
+"Clear": "মুছুন",
+"Number every group 1, 2, 3…": "প্রতিটি গ্রুপের নম্বর 1, 2, 3…",
+"Each group counts its channels from 1, and the number keys pick from the group you are in. All channels keeps the playlist's numbers.": "প্রতিটি গ্রুপ তার চ্যানেল 1 থেকে গোনে, আর নম্বর বোতাম আপনি যে গ্রুপে আছেন সেখান থেকে বেছে নেয়। ‘সব চ্যানেল’ প্লেলিস্টের নম্বরই রাখে।"
 }

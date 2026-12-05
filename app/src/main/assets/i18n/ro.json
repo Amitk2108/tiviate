@@ -883,5 +883,13 @@
 "Send crash and problem reports automatically": "Trimite automat rapoarte de blocare și de probleme",
 "Always send crash and problem reports": "Trimite mereu rapoarte de blocare și de probleme",
 "This channel sends no subtitles.": "Acest canal nu trimite subtitrări.",
-"Smaller video preview in the TV guide": "Previzualizare video mai mică în ghidul TV"
+"Smaller video preview in the TV guide": "Previzualizare video mai mică în ghidul TV",
+"Brightness and volume gestures": "Gesturi pentru luminozitate și volum",
+"Phones and tablets: swipe up/down in the left quarter of the screen to change brightness and in the right quarter for volume; the middle of the screen still changes channels.": "Telefoane și tablete: glisați în sus/jos în sfertul stâng al ecranului pentru luminozitate și în sfertul drept pentru volum; mijlocul ecranului schimbă în continuare canalele.",
+"Keep the last picture while switching (two surfaces)": "Păstrați ultima imagine la comutare (două suprafețe)",
+"Draws the next channel on a hidden second surface and shows it only after its first frame — the same continuity as TextureView, on the hardware path (fixes the green frame on some TVs).": "Desenează canalul următor pe o a doua suprafață ascunsă și îl arată doar după primul său cadru — aceeași continuitate ca TextureView, pe calea hardware (repară cadrul verde pe unele televizoare).",
+"Showing the first %d channel matches — type more of the name to narrow them": "Se afișează primele %d canale potrivite — scrieți mai mult din nume pentru a le restrânge",
+"Clear": "Ștergeți",
+"Number every group 1, 2, 3…": "Numerotați fiecare grup 1, 2, 3…",
+"Each group counts its channels from 1, and the number keys pick from the group you are in. All channels keeps the playlist's numbers.": "Fiecare grup își numără canalele de la 1, iar tastele numerice aleg din grupul în care vă aflați. Toate canalele păstrează numerele din listă."
 }

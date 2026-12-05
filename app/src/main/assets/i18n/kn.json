@@ -889,5 +889,13 @@
 "Send crash and problem reports automatically": "ಕ್ರ್ಯಾಶ್ ಮತ್ತು ಸಮಸ್ಯೆ ವರದಿಗಳನ್ನು ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಕಳುಹಿಸಿ",
 "Always send crash and problem reports": "ಯಾವಾಗಲೂ ಕ್ರ್ಯಾಶ್ ಮತ್ತು ಸಮಸ್ಯೆ ವರದಿಗಳನ್ನು ಕಳುಹಿಸಿ",
 "This channel sends no subtitles.": "ಈ ಚಾನಲ್ ಯಾವುದೇ ಉಪಶೀರ್ಷಿಕೆಗಳನ್ನು ಕಳುಹಿಸುವುದಿಲ್ಲ.",
-"Smaller video preview in the TV guide": "ಟಿವಿ ಗೈಡ್‌ನಲ್ಲಿ ಚಿಕ್ಕ ವೀಡಿಯೊ ಪೂರ್ವವೀಕ್ಷಣೆ"
+"Smaller video preview in the TV guide": "ಟಿವಿ ಗೈಡ್‌ನಲ್ಲಿ ಚಿಕ್ಕ ವೀಡಿಯೊ ಪೂರ್ವವೀಕ್ಷಣೆ",
+"Brightness and volume gestures": "ಬ್ರೈಟ್‌ನೆಸ್ ಮತ್ತು ವಾಲ್ಯೂಮ್ ಸನ್ನೆಗಳು",
+"Phones and tablets: swipe up/down in the left quarter of the screen to change brightness and in the right quarter for volume; the middle of the screen still changes channels.": "ಫೋನ್ ಮತ್ತು ಟ್ಯಾಬ್ಲೆಟ್‌ಗಳು: ಬ್ರೈಟ್‌ನೆಸ್ ಬದಲಿಸಲು ಸ್ಕ್ರೀನ್‌ನ ಎಡ ಕಾಲು ಭಾಗದಲ್ಲಿ ಮೇಲೆ/ಕೆಳಗೆ ಸ್ವೈಪ್ ಮಾಡಿ, ವಾಲ್ಯೂಮ್‌ಗಾಗಿ ಬಲ ಕಾಲು ಭಾಗದಲ್ಲಿ; ಸ್ಕ್ರೀನ್‌ನ ಮಧ್ಯಭಾಗ ಈಗಲೂ ಚಾನಲ್ ಬದಲಿಸುತ್ತದೆ.",
+"Keep the last picture while switching (two surfaces)": "ಬದಲಿಸುವಾಗ ಕೊನೆಯ ಚಿತ್ರವನ್ನು ಉಳಿಸಿ (ಎರಡು ಸರ್ಫೇಸ್‌ಗಳು)",
+"Draws the next channel on a hidden second surface and shows it only after its first frame — the same continuity as TextureView, on the hardware path (fixes the green frame on some TVs).": "ಮುಂದಿನ ಚಾನಲ್ ಅನ್ನು ಮರೆಯಾದ ಎರಡನೇ ಸರ್ಫೇಸ್‌ನಲ್ಲಿ ಚಿತ್ರಿಸಿ, ಅದರ ಮೊದಲ ಫ್ರೇಮ್ ಬಂದ ನಂತರವೇ ತೋರಿಸುತ್ತದೆ — TextureView ನಂತೆಯೇ ನಿರಂತರತೆ, ಹಾರ್ಡ್‌ವೇರ್ ಮಾರ್ಗದಲ್ಲಿ (ಕೆಲವು ಟಿವಿಗಳಲ್ಲಿ ಹಸಿರು ಫ್ರೇಮ್ ಸರಿಪಡಿಸುತ್ತದೆ).",
+"Showing the first %d channel matches — type more of the name to narrow them": "ಹೊಂದಿಕೆಯಾಗುವ ಮೊದಲ %d ಚಾನಲ್‌ಗಳನ್ನು ತೋರಿಸಲಾಗುತ್ತಿದೆ — ಕಿರಿದಾಗಿಸಲು ಹೆಸರಿನ ಇನ್ನಷ್ಟು ಭಾಗ ಟೈಪ್ ಮಾಡಿ",
+"Clear": "ಅಳಿಸಿ",
+"Number every group 1, 2, 3…": "ಪ್ರತಿ ಗುಂಪಿಗೆ 1, 2, 3… ಸಂಖ್ಯೆ ನೀಡಿ",
+"Each group counts its channels from 1, and the number keys pick from the group you are in. All channels keeps the playlist's numbers.": "ಪ್ರತಿ ಗುಂಪು ತನ್ನ ಚಾನಲ್‌ಗಳನ್ನು 1 ರಿಂದ ಎಣಿಸುತ್ತದೆ, ಮತ್ತು ಸಂಖ್ಯೆ ಬಟನ್‌ಗಳು ನೀವು ಇರುವ ಗುಂಪಿನಿಂದ ಆಯ್ಕೆಮಾಡುತ್ತವೆ. ‘ಎಲ್ಲಾ ಚಾನಲ್‌ಗಳು’ ಪ್ಲೇಲಿಸ್ಟ್‌ನ ಸಂಖ್ಯೆಗಳನ್ನೇ ಉಳಿಸಿಕೊಳ್ಳುತ್ತದೆ."
 }

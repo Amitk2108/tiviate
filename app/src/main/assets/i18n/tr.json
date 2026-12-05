@@ -889,5 +889,13 @@
 "Send crash and problem reports automatically": "Çökme ve sorun raporlarını otomatik gönder",
 "Always send crash and problem reports": "Çökme ve sorun raporlarını her zaman gönder",
 "This channel sends no subtitles.": "Bu kanal altyazı göndermiyor.",
-"Smaller video preview in the TV guide": "TV rehberinde daha küçük video önizlemesi"
+"Smaller video preview in the TV guide": "TV rehberinde daha küçük video önizlemesi",
+"Brightness and volume gestures": "Parlaklık ve ses hareketleri",
+"Phones and tablets: swipe up/down in the left quarter of the screen to change brightness and in the right quarter for volume; the middle of the screen still changes channels.": "Telefonlar ve tabletler: parlaklığı değiştirmek için ekranın sol çeyreğinde, ses için sağ çeyreğinde yukarı/aşağı kaydırın; ekranın ortası yine kanal değiştirir.",
+"Keep the last picture while switching (two surfaces)": "Geçişte son görüntüyü tut (iki yüzey)",
+"Draws the next channel on a hidden second surface and shows it only after its first frame — the same continuity as TextureView, on the hardware path (fixes the green frame on some TVs).": "Sonraki kanalı gizli ikinci bir yüzeye çizer ve yalnızca ilk karesinden sonra gösterir — TextureView ile aynı süreklilik, donanım yolunda (bazı TV'lerdeki yeşil kareyi düzeltir).",
+"Showing the first %d channel matches — type more of the name to narrow them": "Eşleşen ilk %d kanal gösteriliyor — daraltmak için adın daha fazlasını yazın",
+"Clear": "Temizle",
+"Number every group 1, 2, 3…": "Her grubu 1, 2, 3… diye numarala",
+"Each group counts its channels from 1, and the number keys pick from the group you are in. All channels keeps the playlist's numbers.": "Her grup kanallarını 1'den sayar ve rakam tuşları bulunduğunuz gruptan seçer. Tüm kanallar, oynatma listesinin numaralarını korur."
 }

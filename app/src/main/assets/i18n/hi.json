@@ -889,5 +889,13 @@
 "Send crash and problem reports automatically": "क्रैश और समस्या की रिपोर्ट अपने-आप भेजें",
 "Always send crash and problem reports": "क्रैश और समस्या की रिपोर्ट हमेशा भेजें",
 "This channel sends no subtitles.": "यह चैनल कोई सबटाइटल नहीं भेजता।",
-"Smaller video preview in the TV guide": "टीवी गाइड में छोटा वीडियो प्रीव्यू"
+"Smaller video preview in the TV guide": "टीवी गाइड में छोटा वीडियो प्रीव्यू",
+"Brightness and volume gestures": "ब्राइटनेस और वॉल्यूम जेस्चर",
+"Phones and tablets: swipe up/down in the left quarter of the screen to change brightness and in the right quarter for volume; the middle of the screen still changes channels.": "फ़ोन और टैबलेट: ब्राइटनेस बदलने के लिए स्क्रीन के बाएँ चौथाई हिस्से में ऊपर/नीचे स्वाइप करें और वॉल्यूम के लिए दाएँ चौथाई हिस्से में; स्क्रीन का बीच वाला हिस्सा अब भी चैनल बदलता है।",
+"Keep the last picture while switching (two surfaces)": "चैनल बदलते समय आख़िरी तस्वीर बनाए रखें (दो सरफ़ेस)",
+"Draws the next channel on a hidden second surface and shows it only after its first frame — the same continuity as TextureView, on the hardware path (fixes the green frame on some TVs).": "अगले चैनल को एक छिपी हुई दूसरी सरफ़ेस पर बनाता है और उसका पहला फ़्रेम आने के बाद ही दिखाता है — TextureView जैसी ही निरंतरता, हार्डवेयर रास्ते पर (कुछ टीवी पर हरा फ़्रेम ठीक करता है)।",
+"Showing the first %d channel matches — type more of the name to narrow them": "मेल खाते पहले %d चैनल दिखाए जा रहे हैं — छाँटने के लिए नाम का और हिस्सा लिखें",
+"Clear": "साफ़ करें",
+"Number every group 1, 2, 3…": "हर ग्रुप को 1, 2, 3… नंबर दें",
+"Each group counts its channels from 1, and the number keys pick from the group you are in. All channels keeps the playlist's numbers.": "हर ग्रुप अपने चैनल 1 से गिनता है, और नंबर बटन उसी ग्रुप में से चुनते हैं जिसमें आप हैं। ‘सभी चैनल’ प्लेलिस्ट के नंबर ही रखता है।"
 }

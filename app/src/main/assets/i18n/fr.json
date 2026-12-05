@@ -884,5 +884,13 @@
 "Send crash and problem reports automatically": "Envoyer automatiquement les rapports de plantage et de problème",
 "Always send crash and problem reports": "Toujours envoyer les rapports de plantage et de problème",
 "This channel sends no subtitles.": "Cette chaîne n'envoie pas de sous-titres.",
-"Smaller video preview in the TV guide": "Aperçu vidéo plus petit dans le guide TV"
+"Smaller video preview in the TV guide": "Aperçu vidéo plus petit dans le guide TV",
+"Brightness and volume gestures": "Gestes de luminosité et de volume",
+"Phones and tablets: swipe up/down in the left quarter of the screen to change brightness and in the right quarter for volume; the middle of the screen still changes channels.": "Téléphones et tablettes : glissez vers le haut/bas dans le quart gauche de l'écran pour régler la luminosité et dans le quart droit pour le volume ; le milieu de l'écran change toujours de chaîne.",
+"Keep the last picture while switching (two surfaces)": "Garder la dernière image pendant le changement (deux surfaces)",
+"Draws the next channel on a hidden second surface and shows it only after its first frame — the same continuity as TextureView, on the hardware path (fixes the green frame on some TVs).": "Dessine la chaîne suivante sur une seconde surface cachée et ne l'affiche qu'après sa première image — la même continuité que TextureView, sur la voie matérielle (corrige l'image verte sur certaines TV).",
+"Showing the first %d channel matches — type more of the name to narrow them": "Affichage des %d premières chaînes correspondantes — tapez davantage du nom pour affiner",
+"Clear": "Effacer",
+"Number every group 1, 2, 3…": "Numéroter chaque groupe 1, 2, 3…",
+"Each group counts its channels from 1, and the number keys pick from the group you are in. All channels keeps the playlist's numbers.": "Chaque groupe numérote ses chaînes à partir de 1, et les touches numériques choisissent dans le groupe où vous êtes. Dans Toutes les chaînes, les numéros de la playlist sont conservés."
 }

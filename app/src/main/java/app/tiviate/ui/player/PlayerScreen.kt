@@ -552,6 +552,11 @@ fun PlayerScreen() {
         }
 
         val bannerChannel = pending ?: current
+        // Groups that count from 1 (discussion #56): the banner and the options show the channel's place there too.
+        val fromOne = app.tiviate.data.numbersFromOne(category, settings.numberEachGroup, settings.numberFavorites)
+        val bannerPlace by androidx.compose.runtime.produceState<Int?>(null, bannerChannel?.id, category, fromOne) {
+            value = bannerChannel?.takeIf { fromOne }?.let { vm.placeOf(category, it) }
+        }
         when (val o = overlay) {
             Overlay.None -> Unit
             Overlay.Banner -> bannerChannel?.let {
@@ -566,6 +571,7 @@ fun PlayerScreen() {
                             ?: if (settings.showPlaylistAndGroup) listOfNotNull(playlist?.name, it.groupName).joinToString("  ·  ") else null,
                         above = { SeekBar(engine, interactive = false, span = catchup?.let { it.startMs to it.stopMs }) },
                         inCatchup = catchup != null,
+                        number = bannerPlace,
                     )
                 }
             }
@@ -588,7 +594,7 @@ fun PlayerScreen() {
                     favorites = favorites,
                     nowNext = vm.nowNext,
                     showNumbers = settings.showChannelNumbers,
-                    numberFromOne = settings.numberFavorites && category == Category.Favorites,
+                    numberFromOne = fromOne,
                     showProgramme = settings.listShowProgramme,
                     showDescription = settings.listShowDescription,
                     initialIndex = panelIndex,
@@ -655,6 +661,7 @@ fun PlayerScreen() {
                     onUse = { vm.lastOptionTag = it },
                     top = { SeekBar(engine, onUse = { lastInputAt = SystemClock.uptimeMillis() }, span = catchup?.let { it.startMs to it.stopMs }) },
                     inCatchup = catchup != null,
+                    number = bannerPlace.takeIf { ch?.id == bannerChannel?.id },
                     options = optionItems(subtitle).filter { it.tag !in settings.hiddenOptionCards }
                         .sortedBy { optionOrder(settings.optionCards, it.tag) },
                 )

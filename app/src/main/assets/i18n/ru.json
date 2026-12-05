@@ -889,5 +889,13 @@
 "Send crash and problem reports automatically": "Автоматически отправлять отчёты о сбоях и проблемах",
 "Always send crash and problem reports": "Всегда отправлять отчёты о сбоях и проблемах",
 "This channel sends no subtitles.": "Этот канал не передаёт субтитры.",
-"Smaller video preview in the TV guide": "Уменьшенный предпросмотр видео в телегиде"
+"Smaller video preview in the TV guide": "Уменьшенный предпросмотр видео в телегиде",
+"Brightness and volume gestures": "Жесты яркости и громкости",
+"Phones and tablets: swipe up/down in the left quarter of the screen to change brightness and in the right quarter for volume; the middle of the screen still changes channels.": "Телефоны и планшеты: проведите вверх/вниз в левой четверти экрана, чтобы изменить яркость, и в правой четверти — громкость; середина экрана по-прежнему переключает каналы.",
+"Keep the last picture while switching (two surfaces)": "Сохранять последний кадр при переключении (две поверхности)",
+"Draws the next channel on a hidden second surface and shows it only after its first frame — the same continuity as TextureView, on the hardware path (fixes the green frame on some TVs).": "Рисует следующий канал на скрытой второй поверхности и показывает его только после первого кадра — та же непрерывность, что у TextureView, но на аппаратном пути (убирает зелёный кадр на некоторых ТВ).",
+"Showing the first %d channel matches — type more of the name to narrow them": "Показаны первые %d подходящих каналов — введите больше букв названия, чтобы сузить список",
+"Clear": "Очистить",
+"Number every group 1, 2, 3…": "Нумерация каждой группы 1, 2, 3…",
+"Each group counts its channels from 1, and the number keys pick from the group you are in. All channels keeps the playlist's numbers.": "Каждая группа нумерует свои каналы с 1, и цифровые кнопки выбирают из группы, в которой вы находитесь. В группе «Все каналы» сохраняются номера из плейлиста."
 }

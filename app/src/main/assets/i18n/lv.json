@@ -887,5 +887,13 @@
 "Send crash and problem reports automatically": "Automātiski sūtīt avāriju un problēmu ziņojumus",
 "Always send crash and problem reports": "Vienmēr sūtīt avāriju un problēmu ziņojumus",
 "This channel sends no subtitles.": "Šis kanāls nesūta subtitrus.",
-"Smaller video preview in the TV guide": "Mazāks video priekšskatījums TV programmā"
+"Smaller video preview in the TV guide": "Mazāks video priekšskatījums TV programmā",
+"Brightness and volume gestures": "Spilgtuma un skaļuma žesti",
+"Phones and tablets: swipe up/down in the left quarter of the screen to change brightness and in the right quarter for volume; the middle of the screen still changes channels.": "Tālruņi un planšetdatori: velciet augšup/lejup ekrāna kreisajā ceturtdaļā, lai mainītu spilgtumu, un labajā ceturtdaļā – skaļumu; ekrāna vidus joprojām pārslēdz kanālus.",
+"Keep the last picture while switching (two surfaces)": "Pārslēdzot paturēt pēdējo attēlu (divas virsmas)",
+"Draws the next channel on a hidden second surface and shows it only after its first frame — the same continuity as TextureView, on the hardware path (fixes the green frame on some TVs).": "Nākamo kanālu zīmē slēptā otrā virsmā un parāda tikai pēc tā pirmā kadra — tāda pati nepārtrauktība kā ar TextureView, aparatūras ceļā (novērš zaļo kadru dažos televizoros).",
+"Showing the first %d channel matches — type more of the name to narrow them": "Rāda pirmos %d atbilstošos kanālus — ierakstiet vairāk no nosaukuma, lai tos sašaurinātu",
+"Clear": "Notīrīt",
+"Number every group 1, 2, 3…": "Numurēt katru grupu 1, 2, 3…",
+"Each group counts its channels from 1, and the number keys pick from the group you are in. All channels keeps the playlist's numbers.": "Katra grupa skaita savus kanālus no 1, un ciparu taustiņi izvēlas no grupas, kurā esat. Grupā „Visi kanāli“ paliek saraksta numuri."
 }

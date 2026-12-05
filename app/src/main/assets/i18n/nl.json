@@ -882,5 +882,13 @@
 "Send crash and problem reports automatically": "Crash- en probleemrapporten automatisch versturen",
 "Always send crash and problem reports": "Crash- en probleemrapporten altijd versturen",
 "This channel sends no subtitles.": "Deze zender stuurt geen ondertiteling.",
-"Smaller video preview in the TV guide": "Kleinere videovoorvertoning in de tv-gids"
+"Smaller video preview in the TV guide": "Kleinere videovoorvertoning in de tv-gids",
+"Brightness and volume gestures": "Gebaren voor helderheid en volume",
+"Phones and tablets: swipe up/down in the left quarter of the screen to change brightness and in the right quarter for volume; the middle of the screen still changes channels.": "Telefoons en tablets: veeg omhoog/omlaag in het linkerkwart van het scherm om de helderheid te wijzigen en in het rechterkwart voor het volume; het midden van het scherm wisselt nog steeds van zender.",
+"Keep the last picture while switching (two surfaces)": "Laatste beeld vasthouden tijdens wisselen (twee oppervlakken)",
+"Draws the next channel on a hidden second surface and shows it only after its first frame — the same continuity as TextureView, on the hardware path (fixes the green frame on some TVs).": "Tekent de volgende zender op een verborgen tweede oppervlak en toont hem pas na zijn eerste frame — dezelfde continuïteit als TextureView, via de hardwareroute (verhelpt het groene beeld op sommige tv's).",
+"Showing the first %d channel matches — type more of the name to narrow them": "De eerste %d overeenkomende zenders worden getoond — typ meer van de naam om ze te beperken",
+"Clear": "Wissen",
+"Number every group 1, 2, 3…": "Elke groep nummeren 1, 2, 3…",
+"Each group counts its channels from 1, and the number keys pick from the group you are in. All channels keeps the playlist's numbers.": "Elke groep telt zijn zenders vanaf 1, en de cijfertoetsen kiezen uit de huidige groep. In Alle zenders blijven de nummers van de playlist."
 }

@@ -889,5 +889,13 @@
 "Send crash and problem reports automatically": "Tự động gửi báo cáo sự cố và lỗi",
 "Always send crash and problem reports": "Luôn gửi báo cáo sự cố và lỗi",
 "This channel sends no subtitles.": "Kênh này không gửi phụ đề.",
-"Smaller video preview in the TV guide": "Xem trước video nhỏ hơn trong hướng dẫn TV"
+"Smaller video preview in the TV guide": "Xem trước video nhỏ hơn trong hướng dẫn TV",
+"Brightness and volume gestures": "Cử chỉ độ sáng và âm lượng",
+"Phones and tablets: swipe up/down in the left quarter of the screen to change brightness and in the right quarter for volume; the middle of the screen still changes channels.": "Điện thoại và máy tính bảng: vuốt lên/xuống ở một phần tư bên trái màn hình để đổi độ sáng và ở một phần tư bên phải để chỉnh âm lượng; giữa màn hình vẫn chuyển kênh.",
+"Keep the last picture while switching (two surfaces)": "Giữ hình cuối khi chuyển kênh (hai bề mặt)",
+"Draws the next channel on a hidden second surface and shows it only after its first frame — the same continuity as TextureView, on the hardware path (fixes the green frame on some TVs).": "Vẽ kênh tiếp theo lên một bề mặt thứ hai ẩn và chỉ hiện nó sau khung hình đầu tiên — cùng độ liền mạch như TextureView, trên đường phần cứng (sửa khung hình xanh lá trên một số TV).",
+"Showing the first %d channel matches — type more of the name to narrow them": "Đang hiện %d kênh khớp đầu tiên — gõ thêm tên để thu hẹp",
+"Clear": "Xóa",
+"Number every group 1, 2, 3…": "Đánh số mỗi nhóm 1, 2, 3…",
+"Each group counts its channels from 1, and the number keys pick from the group you are in. All channels keeps the playlist's numbers.": "Mỗi nhóm đếm kênh của nó từ 1, và các phím số chọn trong nhóm bạn đang ở. Tất cả kênh giữ số của danh sách phát."
 }

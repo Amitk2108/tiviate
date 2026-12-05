@@ -884,5 +884,13 @@
 "Send crash and problem reports automatically": "Send krasj- og problemrapporter automatisk",
 "Always send crash and problem reports": "Send alltid krasj- og problemrapporter",
 "This channel sends no subtitles.": "Denne kanalen sender ingen undertekster.",
-"Smaller video preview in the TV guide": "Mindre videoforhåndsvisning i TV-guiden"
+"Smaller video preview in the TV guide": "Mindre videoforhåndsvisning i TV-guiden",
+"Brightness and volume gestures": "Bevegelser for lysstyrke og volum",
+"Phones and tablets: swipe up/down in the left quarter of the screen to change brightness and in the right quarter for volume; the middle of the screen still changes channels.": "Telefoner og nettbrett: sveip opp/ned i venstre fjerdedel av skjermen for å endre lysstyrken og i høyre fjerdedel for volumet; midten av skjermen bytter fortsatt kanal.",
+"Keep the last picture while switching (two surfaces)": "Behold det siste bildet under bytte (to flater)",
+"Draws the next channel on a hidden second surface and shows it only after its first frame — the same continuity as TextureView, on the hardware path (fixes the green frame on some TVs).": "Tegner neste kanal på en skjult andre flate og viser den først etter det første bildet — samme kontinuitet som TextureView, via maskinvareveien (retter det grønne bildet på noen TV-er).",
+"Showing the first %d channel matches — type more of the name to narrow them": "Viser de første %d kanalene som passer — skriv mer av navnet for å snevre dem inn",
+"Clear": "Tøm",
+"Number every group 1, 2, 3…": "Nummerer hver gruppe 1, 2, 3…",
+"Each group counts its channels from 1, and the number keys pick from the group you are in. All channels keeps the playlist's numbers.": "Hver gruppe teller kanalene sine fra 1, og talltastene velger fra gruppen du er i. Alle kanaler beholder spillelistens numre."
 }

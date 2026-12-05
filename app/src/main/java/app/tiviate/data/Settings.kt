@@ -135,6 +135,8 @@ data class AppSettings(
     val favoritesSort: ChannelSort = ChannelSort.MANUAL,
     /** Favorites counted 1, 2, 3… in their list, and the number keys pick from them there (Reddit, r/Tiviate). */
     val numberFavorites: Boolean = false,
+    /** Every group counts its channels from 1, and a number picks that place in the group (GitHub discussion #56). */
+    val numberEachGroup: Boolean = false,
     /** Phones upright: the last channel plays on start below the list, without going fullscreen (GitHub discussion #42). */
     val resumeOnPhone: Boolean = false,
     /** Back on the guide asks for a second press before leaving. */
@@ -422,6 +424,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
             p[START_FULLSCREEN] = next.startFullscreen
             p[FAVORITES_SORT] = next.favoritesSort.name
             p[NUMBER_FAVORITES] = next.numberFavorites
+            p[NUMBER_EACH_GROUP] = next.numberEachGroup
             p[RESUME_ON_PHONE] = next.resumeOnPhone
             p[CONFIRM_EXIT] = next.confirmExit
             p[UP_DOWN] = next.upDownMode.name
@@ -569,6 +572,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         startFullscreen = p[START_FULLSCREEN] ?: false,
         favoritesSort = p[FAVORITES_SORT]?.let { s -> ChannelSort.entries.firstOrNull { it.name == s } } ?: ChannelSort.MANUAL,
         numberFavorites = p[NUMBER_FAVORITES] ?: false,
+        numberEachGroup = p[NUMBER_EACH_GROUP] ?: false,
         resumeOnPhone = p[RESUME_ON_PHONE] ?: false,
         confirmExit = p[CONFIRM_EXIT] ?: true,
         upDownMode = p[UP_DOWN]?.let { runCatching { UpDownMode.valueOf(it) }.getOrNull() } ?: UpDownMode.UP_NEXT_DOWN_OPTIONS,
@@ -727,6 +731,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         private val START_FULLSCREEN = booleanPreferencesKey("start_fullscreen")
         private val FAVORITES_SORT = stringPreferencesKey("favorites_sort")
         private val NUMBER_FAVORITES = booleanPreferencesKey("number_favorites")
+        private val NUMBER_EACH_GROUP = booleanPreferencesKey("number_each_group")
         private val RESUME_ON_PHONE = booleanPreferencesKey("resume_on_phone")
         private val CONFIRM_EXIT = booleanPreferencesKey("confirm_exit")
         private val UP_DOWN = stringPreferencesKey("up_down_mode")

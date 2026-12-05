@@ -886,5 +886,13 @@
 "Send crash and problem reports automatically": "Absturz- und Problemberichte automatisch senden",
 "Always send crash and problem reports": "Absturz- und Problemberichte immer senden",
 "This channel sends no subtitles.": "Dieser Sender liefert keine Untertitel.",
-"Smaller video preview in the TV guide": "Kleinere Videovorschau im TV-Guide"
+"Smaller video preview in the TV guide": "Kleinere Videovorschau im TV-Guide",
+"Brightness and volume gestures": "Gesten für Helligkeit und Lautstärke",
+"Phones and tablets: swipe up/down in the left quarter of the screen to change brightness and in the right quarter for volume; the middle of the screen still changes channels.": "Handys und Tablets: Wischen nach oben/unten im linken Viertel des Bildschirms ändert die Helligkeit, im rechten Viertel die Lautstärke; die Bildschirmmitte schaltet weiterhin die Sender um.",
+"Keep the last picture while switching (two surfaces)": "Letztes Bild beim Umschalten behalten (zwei Oberflächen)",
+"Draws the next channel on a hidden second surface and shows it only after its first frame — the same continuity as TextureView, on the hardware path (fixes the green frame on some TVs).": "Zeichnet den nächsten Sender auf eine verborgene zweite Oberfläche und zeigt ihn erst nach seinem ersten Bild — dieselbe Kontinuität wie TextureView, auf dem Hardware-Weg (behebt das grüne Bild auf manchen Fernsehern).",
+"Showing the first %d channel matches — type more of the name to narrow them": "Die ersten %d passenden Sender werden angezeigt — mehr vom Namen eingeben, um sie einzugrenzen",
+"Clear": "Löschen",
+"Number every group 1, 2, 3…": "Jede Gruppe 1, 2, 3… nummerieren",
+"Each group counts its channels from 1, and the number keys pick from the group you are in. All channels keeps the playlist's numbers.": "Jede Gruppe zählt ihre Sender ab 1, und die Zifferntasten wählen aus der aktuellen Gruppe. „Alle Sender“ behält die Nummern der Playlist."
 }

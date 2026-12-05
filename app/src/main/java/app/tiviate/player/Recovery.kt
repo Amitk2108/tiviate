@@ -215,4 +215,10 @@ object StreamFallback {
     fun worthTrying(issue: PlaybackIssue, alreadyTried: Boolean): Boolean = !alreadyTried && issue in setOf(
         PlaybackIssue.CHANNEL_UNAVAILABLE, PlaybackIssue.UNSUPPORTED_FORMAT, PlaybackIssue.UNKNOWN,
     )
+
+    /**
+     * An archive's next form (another link for the same programme) can be on another server: a "denied" or an
+     * unreachable host from the first says nothing about it (GitHub #31). Only a busy account stays busy.
+     */
+    fun nextFormWorthTrying(issue: PlaybackIssue): Boolean = issue != PlaybackIssue.ACCOUNT_BUSY
 }

@@ -889,5 +889,13 @@
 "Send crash and problem reports automatically": "செயலிழப்பு, சிக்கல் அறிக்கைகளைத் தானாக அனுப்பு",
 "Always send crash and problem reports": "செயலிழப்பு, சிக்கல் அறிக்கைகளை எப்போதும் அனுப்பு",
 "This channel sends no subtitles.": "இந்த சேனல் வசனங்களை அனுப்புவதில்லை.",
-"Smaller video preview in the TV guide": "டிவி வழிகாட்டியில் சிறிய வீடியோ முன்னோட்டம்"
+"Smaller video preview in the TV guide": "டிவி வழிகாட்டியில் சிறிய வீடியோ முன்னோட்டம்",
+"Brightness and volume gestures": "பிரைட்னஸ் மற்றும் ஒலியளவு சைகைகள்",
+"Phones and tablets: swipe up/down in the left quarter of the screen to change brightness and in the right quarter for volume; the middle of the screen still changes channels.": "ஃபோன்கள் மற்றும் டேப்லெட்கள்: பிரைட்னஸை மாற்ற திரையின் இடது கால் பகுதியில் மேலே/கீழே ஸ்வைப் செய்யவும், ஒலியளவுக்கு வலது கால் பகுதியில்; திரையின் நடுப்பகுதி இன்னும் சேனலை மாற்றும்.",
+"Keep the last picture while switching (two surfaces)": "மாற்றும்போது கடைசி படத்தை வைத்திரு (இரண்டு சர்ஃபேஸ்கள்)",
+"Draws the next channel on a hidden second surface and shows it only after its first frame — the same continuity as TextureView, on the hardware path (fixes the green frame on some TVs).": "அடுத்த சேனலை மறைந்திருக்கும் இரண்டாவது சர்ஃபேஸில் வரைந்து, அதன் முதல் ஃபிரேம் வந்த பிறகே காட்டும் — TextureView போன்ற அதே தொடர்ச்சி, வன்பொருள் வழியில் (சில டிவிகளில் பச்சை ஃபிரேமைச் சரிசெய்யும்).",
+"Showing the first %d channel matches — type more of the name to narrow them": "பொருந்தும் முதல் %d சேனல்கள் காட்டப்படுகின்றன — குறைக்க பெயரின் மேலும் பகுதியை உள்ளிடவும்",
+"Clear": "அழி",
+"Number every group 1, 2, 3…": "ஒவ்வொரு குழுவுக்கும் 1, 2, 3… எண்ணிடு",
+"Each group counts its channels from 1, and the number keys pick from the group you are in. All channels keeps the playlist's numbers.": "ஒவ்வொரு குழுவும் தன் சேனல்களை 1 இலிருந்து எண்ணும், எண் பொத்தான்கள் நீங்கள் இருக்கும் குழுவிலிருந்து தேர்ந்தெடுக்கும். ‘அனைத்துச் சேனல்கள்’ பிளேலிஸ்ட்டின் எண்களையே வைத்திருக்கும்."
 }

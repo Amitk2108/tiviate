@@ -889,5 +889,13 @@
 "Send crash and problem reports automatically": "Összeomlási és hibajelentések automatikus küldése",
 "Always send crash and problem reports": "Összeomlási és hibajelentések küldése mindig",
 "This channel sends no subtitles.": "Ez a csatorna nem küld feliratot.",
-"Smaller video preview in the TV guide": "Kisebb videóelőnézet a TV-műsorújságban"
+"Smaller video preview in the TV guide": "Kisebb videóelőnézet a TV-műsorújságban",
+"Brightness and volume gestures": "Fényerő- és hangerő-gesztusok",
+"Phones and tablets: swipe up/down in the left quarter of the screen to change brightness and in the right quarter for volume; the middle of the screen still changes channels.": "Telefonok és táblagépek: a képernyő bal negyedében fel/le húzva a fényerő, a jobb negyedében a hangerő változik; a képernyő közepe továbbra is csatornát vált.",
+"Keep the last picture while switching (two surfaces)": "Az utolsó kép megtartása váltáskor (két felület)",
+"Draws the next channel on a hidden second surface and shows it only after its first frame — the same continuity as TextureView, on the hardware path (fixes the green frame on some TVs).": "A következő csatornát egy rejtett második felületre rajzolja, és csak az első képkockája után mutatja — ugyanaz a folytonosság, mint a TextureView-nál, hardveres úton (javítja a zöld képkockát egyes tévéken).",
+"Showing the first %d channel matches — type more of the name to narrow them": "Az első %d egyező csatorna látható — írjon be többet a névből a szűkítéshez",
+"Clear": "Törlés",
+"Number every group 1, 2, 3…": "Minden csoport számozása 1, 2, 3…",
+"Each group counts its channels from 1, and the number keys pick from the group you are in. All channels keeps the playlist's numbers.": "Minden csoport 1-től számozza a csatornáit, és a számgombok abból a csoportból választanak, amelyikben éppen van. Az Összes csatorna megtartja a lejátszási lista számait."
 }

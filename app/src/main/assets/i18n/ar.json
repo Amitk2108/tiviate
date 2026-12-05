@@ -889,5 +889,13 @@
 "Send crash and problem reports automatically": "إرسال تقارير الأعطال والمشكلات تلقائيًا",
 "Always send crash and problem reports": "إرسال تقارير الأعطال والمشكلات دائمًا",
 "This channel sends no subtitles.": "لا ترسل هذه القناة ترجمات.",
-"Smaller video preview in the TV guide": "معاينة فيديو أصغر في دليل التلفزيون"
+"Smaller video preview in the TV guide": "معاينة فيديو أصغر في دليل التلفزيون",
+"Brightness and volume gestures": "إيماءات السطوع ومستوى الصوت",
+"Phones and tablets: swipe up/down in the left quarter of the screen to change brightness and in the right quarter for volume; the middle of the screen still changes channels.": "الهواتف والأجهزة اللوحية: اسحب لأعلى/لأسفل في الربع الأيسر من الشاشة لتغيير السطوع، وفي الربع الأيمن لمستوى الصوت؛ ويظل منتصف الشاشة يبدّل القنوات.",
+"Keep the last picture while switching (two surfaces)": "الإبقاء على آخر صورة أثناء التبديل (سطحان)",
+"Draws the next channel on a hidden second surface and shows it only after its first frame — the same continuity as TextureView, on the hardware path (fixes the green frame on some TVs).": "يرسم القناة التالية على سطح ثانٍ مخفي ولا يعرضها إلا بعد إطارها الأول — الاستمرارية نفسها التي يوفرها TextureView، ولكن عبر مسار العتاد (يصلح الإطار الأخضر على بعض أجهزة التلفاز).",
+"Showing the first %d channel matches — type more of the name to narrow them": "عرض أول %d قناة مطابقة — اكتب المزيد من الاسم لتضييق النتائج",
+"Clear": "مسح",
+"Number every group 1, 2, 3…": "ترقيم كل مجموعة 1, 2, 3…",
+"Each group counts its channels from 1, and the number keys pick from the group you are in. All channels keeps the playlist's numbers.": "كل مجموعة تبدأ ترقيم قنواتها من 1، وأزرار الأرقام تختار من المجموعة التي أنت فيها. أما «كل القنوات» فتحتفظ بأرقام قائمة التشغيل."
 }

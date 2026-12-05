@@ -589,6 +589,7 @@ fun GuideScreen() {
                                 highlight = settings.guideHighlight,
                                 reminders = reminders,
                                 guessCatchup = settings.catchupGuess,
+                                number = if (app.tiviate.data.numbersFromOne(category, settings.numberEachGroup, settings.numberFavorites)) i + 1 else null,
                             )
                             }
                         }

@@ -78,13 +78,15 @@ fun GuideRow(
     reminders: Set<String> = emptySet(),
     /** Settings → Playback → Try catch-up even when the playlist says nothing about it (PR #39). */
     guessCatchup: Boolean = false,
+    /** The row's place in a group that counts from 1 (discussion #56); null shows the channel's own number. */
+    number: Int? = null,
 ) {
     Row(
         Modifier.fillMaxWidth().height(GUIDE_ROW_HEIGHT).padding(vertical = 2.dp)
             // The selected row: one big yellow frame around the channel and its programmes (drawn over them).
             .then(if (focused != null) Modifier.border(3.dp, Tokens.Selector, Tokens.SmallShape).testTag("guide_selected_row") else Modifier),
     ) {
-        ChannelCell(channel, isPlaying, showNumber, rowFocused = focused != null, width = channelWidth)
+        ChannelCell(channel, isPlaying, showNumber, rowFocused = focused != null, width = channelWidth, number = number)
         Box(Modifier.width(stripWidth).fillMaxHeight().clipToBounds()) {
             val viewEnd = viewStartMs + windowMs
             val type = channel?.let { app.tiviate.core.catchup.Catchup.effectiveType(it.catchupType, it.catchupSource, guessCatchup) }
@@ -113,7 +115,7 @@ fun GuideRow(
 }
 
 @Composable
-private fun ChannelCell(channel: ChannelEntity?, isPlaying: Boolean, showNumber: Boolean, rowFocused: Boolean, width: Dp = GUIDE_CHANNEL_WIDTH) {
+private fun ChannelCell(channel: ChannelEntity?, isPlaying: Boolean, showNumber: Boolean, rowFocused: Boolean, width: Dp = GUIDE_CHANNEL_WIDTH, number: Int? = null) {
     val logoOnly = width < 120.dp // phones: a narrow column with just the logo
     Row(
         Modifier
@@ -129,7 +131,7 @@ private fun ChannelCell(channel: ChannelEntity?, isPlaying: Boolean, showNumber:
     ) {
         if (channel == null) return@Row
         if (logoOnly) { ChannelLogo(channel, 40.dp); return@Row }
-        if (showNumber) Text("${channel.number}", modifier = Modifier.width(34.dp), style = TextStyle(color = if (isPlaying) Tokens.Cyan else Tokens.TextSecondary, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold))
+        if (showNumber) Text("${number ?: channel.number}", modifier = Modifier.width(34.dp), style = TextStyle(color = if (isPlaying) Tokens.Cyan else Tokens.TextSecondary, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold))
         ChannelLogo(channel, 40.dp)
         Text(
             channel.name, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis,

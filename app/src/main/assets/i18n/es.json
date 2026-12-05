@@ -889,5 +889,13 @@
 "Send crash and problem reports automatically": "Enviar informes de fallos y problemas automáticamente",
 "Always send crash and problem reports": "Enviar siempre informes de fallos y problemas",
 "This channel sends no subtitles.": "Este canal no envía subtítulos.",
-"Smaller video preview in the TV guide": "Vista previa de vídeo más pequeña en la guía de TV"
+"Smaller video preview in the TV guide": "Vista previa de vídeo más pequeña en la guía de TV",
+"Brightness and volume gestures": "Gestos de brillo y volumen",
+"Phones and tablets: swipe up/down in the left quarter of the screen to change brightness and in the right quarter for volume; the middle of the screen still changes channels.": "Móviles y tablets: desliza arriba/abajo en el cuarto izquierdo de la pantalla para cambiar el brillo y en el cuarto derecho para el volumen; el centro de la pantalla sigue cambiando de canal.",
+"Keep the last picture while switching (two surfaces)": "Mantener la última imagen al cambiar (dos superficies)",
+"Draws the next channel on a hidden second surface and shows it only after its first frame — the same continuity as TextureView, on the hardware path (fixes the green frame on some TVs).": "Dibuja el siguiente canal en una segunda superficie oculta y solo lo muestra tras su primer fotograma — la misma continuidad que TextureView, por la vía de hardware (corrige el fotograma verde en algunas teles).",
+"Showing the first %d channel matches — type more of the name to narrow them": "Se muestran los primeros %d canales que coinciden — escribe más del nombre para acotarlos",
+"Clear": "Borrar",
+"Number every group 1, 2, 3…": "Numerar cada grupo 1, 2, 3…",
+"Each group counts its channels from 1, and the number keys pick from the group you are in. All channels keeps the playlist's numbers.": "Cada grupo cuenta sus canales desde 1 y las teclas numéricas eligen del grupo en el que estás. En Todos los canales se mantienen los números de la lista."
 }

@@ -885,5 +885,13 @@
 "Send crash and problem reports automatically": "Skicka krasch- och problemrapporter automatiskt",
 "Always send crash and problem reports": "Skicka alltid krasch- och problemrapporter",
 "This channel sends no subtitles.": "Den här kanalen skickar inga undertexter.",
-"Smaller video preview in the TV guide": "Mindre förhandsvisning av video i tv-guiden"
+"Smaller video preview in the TV guide": "Mindre förhandsvisning av video i tv-guiden",
+"Brightness and volume gestures": "Gester för ljusstyrka och volym",
+"Phones and tablets: swipe up/down in the left quarter of the screen to change brightness and in the right quarter for volume; the middle of the screen still changes channels.": "Telefoner och surfplattor: svep upp/ned i vänstra fjärdedelen av skärmen för att ändra ljusstyrkan och i högra fjärdedelen för volymen; mitten av skärmen byter fortfarande kanal.",
+"Keep the last picture while switching (two surfaces)": "Behåll den senaste bilden vid byte (två ytor)",
+"Draws the next channel on a hidden second surface and shows it only after its first frame — the same continuity as TextureView, on the hardware path (fixes the green frame on some TVs).": "Ritar nästa kanal på en dold andra yta och visar den först efter dess första bildruta — samma kontinuitet som TextureView, via hårdvaruvägen (åtgärdar den gröna bildrutan på vissa tv-apparater).",
+"Showing the first %d channel matches — type more of the name to narrow them": "Visar de första %d kanalerna som matchar — skriv mer av namnet för att begränsa dem",
+"Clear": "Rensa",
+"Number every group 1, 2, 3…": "Numrera varje grupp 1, 2, 3…",
+"Each group counts its channels from 1, and the number keys pick from the group you are in. All channels keeps the playlist's numbers.": "Varje grupp räknar sina kanaler från 1, och siffertangenterna väljer ur gruppen du är i. Alla kanaler behåller spellistans nummer."
 }

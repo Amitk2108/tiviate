@@ -888,5 +888,13 @@
 "Send crash and problem reports automatically": "Samodejno pošiljaj poročila o zrušitvah in težavah",
 "Always send crash and problem reports": "Vedno pošiljaj poročila o zrušitvah in težavah",
 "This channel sends no subtitles.": "Ta kanal ne pošilja podnapisov.",
-"Smaller video preview in the TV guide": "Manjši predogled videa v TV vodniku"
+"Smaller video preview in the TV guide": "Manjši predogled videa v TV vodniku",
+"Brightness and volume gestures": "Kretnje za svetlost in glasnost",
+"Phones and tablets: swipe up/down in the left quarter of the screen to change brightness and in the right quarter for volume; the middle of the screen still changes channels.": "Telefoni in tablice: povlecite gor/dol v levi četrtini zaslona za spremembo svetlosti in v desni četrtini za glasnost; sredina zaslona še vedno preklaplja kanale.",
+"Keep the last picture while switching (two surfaces)": "Med preklapljanjem ohrani zadnjo sliko (dve površini)",
+"Draws the next channel on a hidden second surface and shows it only after its first frame — the same continuity as TextureView, on the hardware path (fixes the green frame on some TVs).": "Naslednji kanal nariše na skrito drugo površino in ga pokaže šele po prvi sličici — enaka neprekinjenost kot pri TextureView, po strojni poti (odpravi zeleno sličico na nekaterih televizorjih).",
+"Showing the first %d channel matches — type more of the name to narrow them": "Prikazanih je prvih %d ujemajočih se kanalov — vnesite več imena, da jih zožite",
+"Clear": "Počisti",
+"Number every group 1, 2, 3…": "Oštevilčenje vsake skupine 1, 2, 3…",
+"Each group counts its channels from 1, and the number keys pick from the group you are in. All channels keeps the playlist's numbers.": "Vsaka skupina šteje svoje kanale od 1, številske tipke pa izbirajo iz skupine, v kateri ste. Vsi kanali ohranijo številke s seznama."
 }

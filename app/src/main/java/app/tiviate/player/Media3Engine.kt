@@ -457,7 +457,7 @@ class Media3Engine(
         val issue = PlaybackIssue.classify(status, error.errorCode)
         // The server doesn't know this link: the next form of it.
         val next = r.alternatives.firstOrNull()
-        if (next != null && !r.played && StreamFallback.worthTrying(issue, alreadyTried = false)) {
+        if (next != null && !r.played && StreamFallback.nextFormWorthTrying(issue)) {
             app.tiviate.data.EventLog.note("Player", "${app.tiviate.data.Logs.archiveForm(r.url)} failed (${status?.let { "HTTP $it" } ?: error.errorCodeName}); next: ${app.tiviate.data.Logs.archiveForm(next)}")
             request = r.copy(url = next, originalUrl = next, forcedMime = null, alternatives = r.alternatives.drop(1))
             startCurrent()

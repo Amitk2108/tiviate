@@ -73,6 +73,21 @@ class ChannelRepositoryTest {
         assertEquals("the channels' own sort is untouched", listOf("A", "B", "C", "D"), favRepo.list(pid, Category.All).map { it.name })
     }
 
+    /** GitHub discussion #56: "Number every group 1, 2, 3…": a group counts from 1, and a number picks that place. */
+    @Test
+    fun everyGroupCanCountFromOne() = runBlocking {
+        val pid = seed()
+        assertTrue(numbersFromOne(Category.Group("News"), eachGroup = true, favorites = false))
+        assertTrue("favourites alone, as before", numbersFromOne(Category.Favorites, eachGroup = false, favorites = true))
+        assertFalse(numbersFromOne(Category.Group("News"), eachGroup = false, favorites = true))
+        assertFalse("All channels keeps the playlist's numbers", numbersFromOne(Category.All, eachGroup = true, favorites = true))
+        assertEquals("the 2nd channel of News", "C", repo.channelAt(pid, Category.Group("News"), 2)?.name)
+        assertEquals(null, repo.channelAt(pid, Category.Group("News"), 4))
+        val c = repo.channelAt(pid, Category.Group("News"), 2)!!
+        assertEquals("C is 2nd in News", 2, repo.placeOf(pid, Category.Group("News"), c))
+        assertEquals("and not in Sports", null, repo.placeOf(pid, Category.Group("Sports"), c))
+    }
+
     @Test
     fun neighborInFavoritesFollowsFavoriteOrder() = runBlocking {
         val pid = seed()
