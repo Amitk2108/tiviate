@@ -546,8 +546,10 @@ fun PlayerScreen() {
         // corner opposite the REC one says which one it is.
         if (catchup != null && inFullscreen) {
             androidx.tv.material3.Text(
-                t("Catch-up"), modifier = Modifier.align(Alignment.TopEnd).padding(28.dp).testTag("catchup_badge"),
-                style = androidx.compose.ui.text.TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold),
+                // On a dark backing: grey text alone vanished on bright pictures (checked on screen).
+                t("Catch-up"), modifier = Modifier.align(Alignment.TopEnd).padding(28.dp)
+                    .background(Color.Black.copy(alpha = 0.6f), Tokens.SmallShape).padding(horizontal = 10.dp, vertical = 4.dp).testTag("catchup_badge"),
+                style = androidx.compose.ui.text.TextStyle(color = Tokens.Text, fontSize = Tokens.CaptionSize, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold),
             )
         }
 
