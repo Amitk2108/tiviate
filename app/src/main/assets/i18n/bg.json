@@ -879,13 +879,15 @@
 "Skip with Left/Right in the archive": "Прескачане с Наляво/Надясно в архива",
 "Send a report to the developer": "Изпращане на доклад до разработчика",
 "Sends what Tiviate did lately (what played, errors), the Tiviate version and the device model to the developer. Logins and links are taken out.": "Изпраща на разработчика какво е правил Tiviate напоследък (какво е пускано, грешки), версията на Tiviate и модела на устройството. Данните за вход и линковете се премахват.",
-"Send crash reports automatically": "Автоматично изпращане на доклади за сривове",
 "What happened? (you can leave it empty)": "Какво се случи? (може да оставите празно)",
 "Send": "Изпрати",
 "Sent, report number %d. Mention it when you write about the problem.": "Изпратено, доклад номер %d. Посочете го, когато пишете за проблема.",
 "Couldn't send the report: %s": "Докладът не можа да бъде изпратен: %s",
 "Send to the developer": "Изпращане до разработчика",
-"Always send crash reports": "Винаги да се изпращат доклади за сривове",
 "Share the log": "Споделяне на дневника",
-"%s · this device can't play another picture at once": "%s · това устройство не може да пусне още едно видео едновременно"
+"%s · this device can't play another picture at once": "%s · това устройство не може да пусне още едно видео едновременно",
+"Send crash and problem reports automatically": "Автоматично изпращане на доклади за сривове и проблеми",
+"Always send crash and problem reports": "Винаги да се изпращат доклади за сривове и проблеми",
+"This channel sends no subtitles.": "Този канал не изпраща субтитри.",
+"Smaller video preview in the TV guide": "По-малък преглед на видеото в телевизионния справочник"
 }

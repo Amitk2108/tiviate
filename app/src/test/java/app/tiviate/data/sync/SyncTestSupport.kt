@@ -42,6 +42,8 @@ class SyncHarness {
     fun epgSyncer(channelOffsets: Map<String, Int> = emptyMap()) =
         EpgSyncer(db, http, newPullParser = { Xml.newPullParser() }, clock = { now }, channelOffsets = { channelOffsets })
 
+    fun repo() = app.tiviate.data.PlaylistRepository(db, http, playlistSyncer(), epgSyncer(), clock = { now })
+
     fun close() {
         server.shutdown()
         db.close()

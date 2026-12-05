@@ -879,13 +879,15 @@
 "Skip with Left/Right in the archive": "Skok w lewo/prawo w archiwum",
 "Send a report to the developer": "Wyślij raport do twórcy",
 "Sends what Tiviate did lately (what played, errors), the Tiviate version and the device model to the developer. Logins and links are taken out.": "Wysyła twórcy, co Tiviate ostatnio robił (co było odtwarzane, błędy), wersję Tiviate i model urządzenia. Dane logowania i linki są usuwane.",
-"Send crash reports automatically": "Automatycznie wysyłaj raporty o awariach",
 "What happened? (you can leave it empty)": "Co się stało? (możesz zostawić puste)",
 "Send": "Wyślij",
 "Sent, report number %d. Mention it when you write about the problem.": "Wysłano, numer raportu %d. Podaj go, gdy będziesz pisać o problemie.",
 "Couldn't send the report: %s": "Nie udało się wysłać raportu: %s",
 "Send to the developer": "Wyślij do twórcy",
-"Always send crash reports": "Zawsze wysyłaj raporty o awariach",
 "Share the log": "Udostępnij dziennik",
-"%s · this device can't play another picture at once": "%s · to urządzenie nie może jednocześnie odtworzyć kolejnego wideo"
+"%s · this device can't play another picture at once": "%s · to urządzenie nie może jednocześnie odtworzyć kolejnego wideo",
+"Send crash and problem reports automatically": "Automatycznie wysyłaj raporty o awariach i problemach",
+"Always send crash and problem reports": "Zawsze wysyłaj raporty o awariach i problemach",
+"This channel sends no subtitles.": "Ten kanał nie wysyła napisów.",
+"Smaller video preview in the TV guide": "Mniejszy podgląd wideo w przewodniku TV"
 }

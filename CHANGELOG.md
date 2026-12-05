@@ -2,6 +2,25 @@
 
 All notable changes to Tiviate. Versions follow `versionName` in `app/build.gradle.kts`.
 
+## 0.8.0 — 2026-12-05
+
+### Added
+- **Send a report to the developer** (Settings → About): what happened, in your words, goes to the developer with
+  Tiviate's own recent events, so problems can be fixed without attaching logs. After a crash, the same choice is
+  offered. **Send crash and problem reports automatically** (off until you turn it on) sends crashes, and problems
+  Tiviate notices itself (a stream it can't decode, a broken search index; at most one a day), without asking. What a
+  report holds and where it goes: [PRIVACY.md](PRIVACY.md). The relay that files reports is in `report-relay/`.
+- **Closed captions (CC)** on live channels: captions carried inside the video are offered in **Subtitles** even when
+  the stream doesn't announce them. They stay off until chosen (**Turn on for all channels** keeps them on) (Reddit).
+- **Smaller video preview in the TV guide** (Settings → Appearance): more channels and programmes in view (Reddit).
+- **Turn off a TV guide source** (Settings → TV guide): a playlist's own guide can be turned off, so the guide you
+  added is used for its channels instead (#54).
+
+### Fixed
+- **Back in the TV guide opened while watching** (Right, the Guide key or the Archive card) returns to the video
+  instead of asking to exit; backing out of the video into the guide still leaves with two Backs (#63).
+- **Subtitles** on a channel without any say so, instead of showing a lone "Off" (Reddit).
+
 ## 0.7.9 — 2026-12-05
 
 ### Fixed

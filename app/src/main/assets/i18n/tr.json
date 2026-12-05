@@ -879,13 +879,15 @@
 "Skip with Left/Right in the archive": "Arşivde Sol/Sağ ile atlama",
 "Send a report to the developer": "Geliştiriciye rapor gönder",
 "Sends what Tiviate did lately (what played, errors), the Tiviate version and the device model to the developer. Logins and links are taken out.": "Tiviate'in son zamanlarda ne yaptığını (ne oynatıldı, hatalar), Tiviate sürümünü ve cihaz modelini geliştiriciye gönderir. Giriş bilgileri ve bağlantılar çıkarılır.",
-"Send crash reports automatically": "Çökme raporlarını otomatik gönder",
 "What happened? (you can leave it empty)": "Ne oldu? (boş bırakabilirsiniz)",
 "Send": "Gönder",
 "Sent, report number %d. Mention it when you write about the problem.": "Gönderildi, rapor numarası %d. Sorun hakkında yazarken bunu belirtin.",
 "Couldn't send the report: %s": "Rapor gönderilemedi: %s",
 "Send to the developer": "Geliştiriciye gönder",
-"Always send crash reports": "Çökme raporlarını her zaman gönder",
 "Share the log": "Günlüğü paylaş",
-"%s · this device can't play another picture at once": "%s · bu cihaz aynı anda bir video daha oynatamıyor"
+"%s · this device can't play another picture at once": "%s · bu cihaz aynı anda bir video daha oynatamıyor",
+"Send crash and problem reports automatically": "Çökme ve sorun raporlarını otomatik gönder",
+"Always send crash and problem reports": "Çökme ve sorun raporlarını her zaman gönder",
+"This channel sends no subtitles.": "Bu kanal altyazı göndermiyor.",
+"Smaller video preview in the TV guide": "TV rehberinde daha küçük video önizlemesi"
 }

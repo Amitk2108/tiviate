@@ -878,13 +878,15 @@
 "Skip with Left/Right in the archive": "Skok šipkami vlevo/vpravo v archivu",
 "Send a report to the developer": "Odeslat hlášení vývojáři",
 "Sends what Tiviate did lately (what played, errors), the Tiviate version and the device model to the developer. Logins and links are taken out.": "Odešle vývojáři, co Tiviate v poslední době dělal (co se přehrávalo, chyby), verzi Tiviate a model zařízení. Přihlašovací údaje a odkazy se odstraní.",
-"Send crash reports automatically": "Automaticky odesílat hlášení o pádech",
 "What happened? (you can leave it empty)": "Co se stalo? (můžete nechat prázdné)",
 "Send": "Odeslat",
 "Sent, report number %d. Mention it when you write about the problem.": "Odesláno, hlášení číslo %d. Uveďte ho, když budete o problému psát.",
 "Couldn't send the report: %s": "Hlášení se nepodařilo odeslat: %s",
 "Send to the developer": "Odeslat vývojáři",
-"Always send crash reports": "Vždy odesílat hlášení o pádech",
 "Share the log": "Sdílet záznam",
-"%s · this device can't play another picture at once": "%s · toto zařízení nezvládne přehrát další video současně"
+"%s · this device can't play another picture at once": "%s · toto zařízení nezvládne přehrát další video současně",
+"Send crash and problem reports automatically": "Automaticky odesílat hlášení o pádech a problémech",
+"Always send crash and problem reports": "Vždy odesílat hlášení o pádech a problémech",
+"This channel sends no subtitles.": "Tento kanál neposílá titulky.",
+"Smaller video preview in the TV guide": "Menší náhled videa v TV průvodci"
 }

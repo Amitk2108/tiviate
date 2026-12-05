@@ -188,6 +188,8 @@ data class AppSettings(
     // --- B2: screens
     /** TV guide drawn over the full-screen video (instead of the preview window). */
     val guideOverlay: Boolean = false,
+    /** A smaller video preview at the top of the TV guide, so more of the guide fits (Reddit, 5 Dec 2026). */
+    val guideSmallPreview: Boolean = false,
     /** Channel list with the video in a small window (instead of over the full-screen video). */
     val listPreview: Boolean = false,
     val stayOnList: Boolean = false,
@@ -452,6 +454,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
             p[PLAYLIST_UPDATE] = next.playlistUpdate.name
             p[OPEN_ON] = next.openPlaylistOn.name
             p[GUIDE_OVERLAY] = next.guideOverlay
+            p[GUIDE_SMALL_PREVIEW] = next.guideSmallPreview
             p[LIST_PREVIEW] = next.listPreview
             p[STAY_ON_LIST] = next.stayOnList
             p[AUTOPLAY] = next.autoplayDelaySec
@@ -600,6 +603,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         playlistUpdate = enumOr(p[PLAYLIST_UPDATE], PlaylistUpdate.DAILY),
         openPlaylistOn = enumOr(p[OPEN_ON], OpenOn.ALL),
         guideOverlay = p[GUIDE_OVERLAY] ?: false,
+        guideSmallPreview = p[GUIDE_SMALL_PREVIEW] ?: false,
         listPreview = p[LIST_PREVIEW] ?: false,
         stayOnList = p[STAY_ON_LIST] ?: false,
         autoplayDelaySec = p[AUTOPLAY] ?: 0,
@@ -753,6 +757,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         private val PLAYLIST_UPDATE = stringPreferencesKey("playlist_update")
         private val OPEN_ON = stringPreferencesKey("open_playlist_on")
         private val GUIDE_OVERLAY = booleanPreferencesKey("guide_overlay")
+        private val GUIDE_SMALL_PREVIEW = booleanPreferencesKey("guide_small_preview")
         private val LIST_PREVIEW = booleanPreferencesKey("list_preview")
         private val STAY_ON_LIST = booleanPreferencesKey("stay_on_list")
         private val AUTOPLAY = intPreferencesKey("autoplay_delay_sec")

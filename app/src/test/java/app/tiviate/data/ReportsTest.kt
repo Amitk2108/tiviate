@@ -41,6 +41,21 @@ class ReportsTest {
         assertFalse("no login in the note: ${body.getString("note")}", body.getString("note").contains("secret"))
     }
 
+    /** Owner (5 Dec 2026): problems Tiviate notices go by themselves (when turned on), at most one a day per device. */
+    @Test
+    fun anAutomaticProblemReportGoesAtMostOnceADay() {
+        val dir = java.nio.file.Files.createTempDirectory("reports").toFile()
+        try {
+            val day = 86_400_000L
+            assertTrue("the first one goes", Reports.problemDue(dir, nowMs = 10 * day))
+            Reports.problemSent(dir, nowMs = 10 * day)
+            assertFalse("not again the same day", Reports.problemDue(dir, nowMs = 10 * day + day / 2))
+            assertTrue("the next day it may", Reports.problemDue(dir, nowMs = 11 * day + 1))
+        } finally {
+            dir.deleteRecursively()
+        }
+    }
+
     @Test
     fun aRelayThatSaysNoIsAnError() = runBlocking {
         server.enqueue(MockResponse().setResponseCode(429).setBody("""{"error":"too many reports, try again in a minute"}"""))

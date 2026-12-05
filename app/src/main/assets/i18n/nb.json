@@ -874,13 +874,15 @@
 "Skip with Left/Right in the archive": "Hopp med venstre/høyre i arkivet",
 "Send a report to the developer": "Send en rapport til utvikleren",
 "Sends what Tiviate did lately (what played, errors), the Tiviate version and the device model to the developer. Logins and links are taken out.": "Sender det Tiviate har gjort i det siste (hva som ble spilt av, feil), Tiviate-versjonen og enhetsmodellen til utvikleren. Innlogginger og lenker fjernes.",
-"Send crash reports automatically": "Send krasjrapporter automatisk",
 "What happened? (you can leave it empty)": "Hva skjedde? (du kan la det stå tomt)",
 "Send": "Send",
 "Sent, report number %d. Mention it when you write about the problem.": "Sendt, rapportnummer %d. Nevn det når du skriver om problemet.",
 "Couldn't send the report: %s": "Kunne ikke sende rapporten: %s",
 "Send to the developer": "Send til utvikleren",
-"Always send crash reports": "Send alltid krasjrapporter",
 "Share the log": "Del loggen",
-"%s · this device can't play another picture at once": "%s · denne enheten kan ikke spille av enda en video samtidig"
+"%s · this device can't play another picture at once": "%s · denne enheten kan ikke spille av enda en video samtidig",
+"Send crash and problem reports automatically": "Send krasj- og problemrapporter automatisk",
+"Always send crash and problem reports": "Send alltid krasj- og problemrapporter",
+"This channel sends no subtitles.": "Denne kanalen sender ingen undertekster.",
+"Smaller video preview in the TV guide": "Mindre videoforhåndsvisning i TV-guiden"
 }

@@ -41,5 +41,14 @@ class EventLog(private val dir: File, private val maxBytes: Long = 300_000L) {
         }
 
         fun text(): String = current?.text().orEmpty()
+
+        /** Where [problem] reports go (set at start: sent when the viewer turned automatic reports on). */
+        @Volatile var onProblem: ((String) -> Unit)? = null
+
+        /** Something that shouldn't happen, written down and, when the viewer allows it, reported (owner, 5 Dec 2026). */
+        fun problem(area: String, message: String) {
+            note(area, "PROBLEM $message")
+            onProblem?.invoke("$area: $message")
+        }
     }
 }

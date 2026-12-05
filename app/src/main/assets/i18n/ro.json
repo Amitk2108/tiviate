@@ -873,13 +873,15 @@
 "Skip with Left/Right in the archive": "Salt cu Stânga/Dreapta în arhivă",
 "Send a report to the developer": "Trimite un raport dezvoltatorului",
 "Sends what Tiviate did lately (what played, errors), the Tiviate version and the device model to the developer. Logins and links are taken out.": "Trimite dezvoltatorului ce a făcut Tiviate în ultima vreme (ce s-a redat, erori), versiunea Tiviate și modelul dispozitivului. Datele de autentificare și linkurile sunt eliminate.",
-"Send crash reports automatically": "Trimite automat rapoarte de blocare",
 "What happened? (you can leave it empty)": "Ce s-a întâmplat? (poți lăsa gol)",
 "Send": "Trimite",
 "Sent, report number %d. Mention it when you write about the problem.": "Trimis, raportul numărul %d. Menționează-l când scrii despre problemă.",
 "Couldn't send the report: %s": "Raportul nu a putut fi trimis: %s",
 "Send to the developer": "Trimite dezvoltatorului",
-"Always send crash reports": "Trimite mereu rapoarte de blocare",
 "Share the log": "Partajează jurnalul",
-"%s · this device can't play another picture at once": "%s · acest dispozitiv nu poate reda încă un videoclip în același timp"
+"%s · this device can't play another picture at once": "%s · acest dispozitiv nu poate reda încă un videoclip în același timp",
+"Send crash and problem reports automatically": "Trimite automat rapoarte de blocare și de probleme",
+"Always send crash and problem reports": "Trimite mereu rapoarte de blocare și de probleme",
+"This channel sends no subtitles.": "Acest canal nu trimite subtitrări.",
+"Smaller video preview in the TV guide": "Previzualizare video mai mică în ghidul TV"
 }

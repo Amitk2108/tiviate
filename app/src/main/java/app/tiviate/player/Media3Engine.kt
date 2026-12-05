@@ -123,8 +123,9 @@ class Media3Engine(
         val audio = tracks.selectedFormat(C.TRACK_TYPE_AUDIO) ?: return
         subtitlesChecked = true
         if (!autoSubtitles(audio.language, settings.englishSubtitles, settings.subtitlesForAll)) return
+        // Closed captions only when chosen: they would otherwise cover every US channel that carries them.
         val texts = tracks.groups.filter { it.type == C.TRACK_TYPE_TEXT }
-            .flatMap { g -> (0 until g.length).filter(g::isTrackSupported).map { g to it } }
+            .flatMap { g -> (0 until g.length).filter { g.isTrackSupported(it) && !isClosedCaptions(g.getTrackFormat(it)) }.map { g to it } }
         val pick = pickSubtitle(texts.map { (g, i) -> g.getTrackFormat(i).language }) ?: return
         val (group, index) = texts[pick]
         player.trackSelectionParameters = player.trackSelectionParameters.buildUpon()
@@ -474,7 +475,9 @@ class Media3Engine(
             workingUrl.remove(r.channelKey)
             request = r.copy(url = r.originalUrl, forcedMime = null)
         }
-        app.tiviate.data.EventLog.note("Player", "${app.tiviate.data.Logs.archiveForm(r.url)}: ${status?.let { "HTTP $it" } ?: error.errorCodeName} (${issue.name}), played=${r.played}")
+        val what = "${app.tiviate.data.Logs.archiveForm(r.url)}: ${status?.let { "HTTP $it" } ?: error.errorCodeName} (${issue.name}), played=${r.played}"
+        // A stream Tiviate can't decode is Tiviate's to fix; dead channels and busy accounts are the provider's.
+        if (issue == PlaybackIssue.UNSUPPORTED_FORMAT) app.tiviate.data.EventLog.problem("Player", what) else app.tiviate.data.EventLog.note("Player", what)
         reconnector.onIssue(issue, status?.let { "HTTP $it" } ?: error.errorCodeName)
     }
 
@@ -657,7 +660,7 @@ class Media3Engine(
             for (ti in 0 until group.length) {
                 if (!group.isTrackSupported(ti)) continue
                 val f = group.getTrackFormat(ti)
-                val name = f.label ?: f.language?.let { Locale.forLanguageTag(it).displayLanguage.takeIf(String::isNotBlank) } ?: "Track ${out.size + 1}"
+                val name = f.label ?: if (isClosedCaptions(f)) "CC" else f.language?.let { Locale.forLanguageTag(it).displayLanguage.takeIf(String::isNotBlank) } ?: "Track ${out.size + 1}"
                 val label = when (type) {
                     C.TRACK_TYPE_AUDIO -> listOfNotNull(name, audioBadge(f)).joinToString(" · ")
                     C.TRACK_TYPE_VIDEO -> listOfNotNull(
@@ -699,6 +702,9 @@ class Media3Engine(
         private val EXTRACTORS = DefaultExtractorsFactory()
             .setTsExtractorFlags(DefaultTsPayloadReaderFactory.FLAG_ALLOW_NON_IDR_KEYFRAMES or DefaultTsPayloadReaderFactory.FLAG_DETECT_ACCESS_UNITS)
             .setConstantBitrateSeekingEnabled(true)
+            // Closed captions ride inside the video, and IPTV streams seldom announce them: offer them anyway, as
+            // ExoPlayer once did (Reddit, 5 Dec 2026). A channel without any shows nothing when they are chosen.
+            .setTsSubtitleFormats(listOf(Format.Builder().setSampleMimeType(MimeTypes.APPLICATION_CEA608).build()))
 
         private val SOFTWARE_FIRST = MediaCodecSelector { mimeType, secure, tunneling ->
             MediaCodecUtil.getDecoderInfos(mimeType, secure, tunneling).sortedBy { it.hardwareAccelerated }
@@ -735,6 +741,9 @@ private fun isEnglish(language: String?) = language?.lowercase()?.let { it == "e
 /** Subtitles on by default? Only for English sound, when the setting is on and "for all channels" is not deciding. */
 internal fun autoSubtitles(audioLanguage: String?, enabled: Boolean, forAll: Boolean): Boolean =
     enabled && !forAll && isEnglish(audioLanguage)
+
+internal fun isClosedCaptions(f: Format): Boolean =
+    listOf(f.sampleMimeType, f.codecs).any { it == MimeTypes.APPLICATION_CEA608 || it == MimeTypes.APPLICATION_CEA708 }
 
 /** Which subtitle track: English first, then one without a language; none otherwise. */
 internal fun pickSubtitle(languages: List<String?>): Int? =

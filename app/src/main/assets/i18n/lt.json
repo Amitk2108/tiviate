@@ -878,13 +878,15 @@
 "Skip with Left/Right in the archive": "Peršokimas kairėn/dešinėn archyve",
 "Send a report to the developer": "Siųsti ataskaitą kūrėjui",
 "Sends what Tiviate did lately (what played, errors), the Tiviate version and the device model to the developer. Logins and links are taken out.": "Siunčia kūrėjui, ką Tiviate neseniai darė (kas buvo leidžiama, klaidos), Tiviate versiją ir įrenginio modelį. Prisijungimo duomenys ir nuorodos pašalinami.",
-"Send crash reports automatically": "Automatiškai siųsti strigčių ataskaitas",
 "What happened? (you can leave it empty)": "Kas nutiko? (galite palikti tuščią)",
 "Send": "Siųsti",
 "Sent, report number %d. Mention it when you write about the problem.": "Išsiųsta, ataskaitos numeris %d. Nurodykite jį, kai rašysite apie problemą.",
 "Couldn't send the report: %s": "Nepavyko išsiųsti ataskaitos: %s",
 "Send to the developer": "Siųsti kūrėjui",
-"Always send crash reports": "Visada siųsti strigčių ataskaitas",
 "Share the log": "Bendrinti žurnalą",
-"%s · this device can't play another picture at once": "%s · šis įrenginys negali vienu metu leisti dar vieno vaizdo įrašo"
+"%s · this device can't play another picture at once": "%s · šis įrenginys negali vienu metu leisti dar vieno vaizdo įrašo",
+"Send crash and problem reports automatically": "Automatiškai siųsti strigčių ir problemų ataskaitas",
+"Always send crash and problem reports": "Visada siųsti strigčių ir problemų ataskaitas",
+"This channel sends no subtitles.": "Šis kanalas nesiunčia subtitrų.",
+"Smaller video preview in the TV guide": "Mažesnė vaizdo peržiūra TV programoje"
 }

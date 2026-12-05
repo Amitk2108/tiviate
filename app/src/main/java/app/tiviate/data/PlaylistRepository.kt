@@ -233,6 +233,15 @@ class PlaylistRepository(
         db.epg().source(id)?.let { db.epg().updateSource(it.copy(name = clean)) }
     }
 
+    /**
+     * Turns a guide source off or on, also the playlist's own (GitHub #54: its guide kept the channels from the one
+     * the viewer added). The channels are linked again at once; an updated guide follows on the next update.
+     */
+    suspend fun setEpgSourceEnabled(id: Long, enabled: Boolean, loose: Boolean = false, idOnly: Boolean = false) {
+        db.epg().source(id)?.let { db.epg().updateSource(it.copy(enabled = enabled)) }
+        relinkGuides(loose, idOnly)
+    }
+
     /** Moves an added guide link one place up or down: when two links have the same channel, the higher one wins. */
     suspend fun moveEpgSource(id: Long, up: Boolean) {
         val manual = db.epg().observeSources().first().filter { it.origin == EpgOrigin.MANUAL }.toMutableList()

@@ -364,6 +364,25 @@ class EpgSyncerTest {
         return h.db.epg().programmesFor(listOf(ref), 0, Long.MAX_VALUE).map { it.title }
     }
 
+    /** GitHub #54: with the playlist's own guide turned off, its channels take the guide the viewer added. */
+    @Test
+    fun aGuideTurnedOffGivesWayToTheOneAdded() = runBlocking {
+        h.routes["/epg.xml.gz"] = { gzipOctet(epg("Own")) }
+        h.routes["/manual.xml"] = { text(epg("Added")) }
+        val id = setUpPlaylist() // its own guide (url-tvg) and the same channel ids as the added one
+        addManualSource()
+        h.epgSyncer().syncForPlaylist(id)
+        suspend fun titles() = h.db.channels().allInPlaylist(id).first { it.name == "News One HD" }.epgRef
+            ?.let { ref -> h.db.epg().programmesFor(listOf(ref), 0, Long.MAX_VALUE).map { it.title } }
+        assertEquals("the playlist's own guide comes first", listOf("Own A", "Own B"), titles())
+
+        val own = h.db.epg().autoSource(id)!!
+        h.repo().setEpgSourceEnabled(own.id, false)
+        assertEquals("the added guide at once", listOf("Added A", "Added B"), titles())
+        h.repo().setEpgSourceEnabled(own.id, true)
+        assertEquals("on again: back to the playlist's", listOf("Own A", "Own B"), titles())
+    }
+
     @Test
     fun sharedManualSourceKeepsProgrammesForEveryPlaylist() = runBlocking {
         h.routes["/manual.xml"] = { text(epg("M")) }

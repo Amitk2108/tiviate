@@ -6,6 +6,7 @@ import coil3.ImageLoader
 import coil3.PlatformContext
 import coil3.SingletonImageLoader
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
@@ -20,6 +21,12 @@ class TiviateApp : Application(), SingletonImageLoader.Factory {
         graph = AppGraph(this)
         // Owner (0.7.7): useful features on by default, also for earlier installs, once.
         graph.appScope.launch(kotlinx.coroutines.Dispatchers.IO) { graph.settings.turnOnNewDefaults() }
+        // Problems Tiviate notices go to the developer when the viewer turned automatic reports on (Settings → About).
+        app.tiviate.data.EventLog.onProblem = { note ->
+            graph.appScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+                if (graph.settings.settings.first().autoCrashReports) app.tiviate.data.Reports.sendProblem(this@TiviateApp, graph.http, note)
+            }
+        }
         // "Logos folder": its pictures are read at start and whenever another folder is picked.
         graph.appScope.launch(kotlinx.coroutines.Dispatchers.IO) {
             graph.settings.settings.map { it.logoFolder }.distinctUntilChanged().collect { app.tiviate.ui.components.LocalLogos.index(this@TiviateApp, it) }

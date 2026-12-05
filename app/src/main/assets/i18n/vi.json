@@ -879,13 +879,15 @@
 "Skip with Left/Right in the archive": "Tua bằng Trái/Phải trong kho lưu trữ",
 "Send a report to the developer": "Gửi báo cáo cho nhà phát triển",
 "Sends what Tiviate did lately (what played, errors), the Tiviate version and the device model to the developer. Logins and links are taken out.": "Gửi cho nhà phát triển những gì Tiviate đã làm gần đây (nội dung đã phát, lỗi), phiên bản Tiviate và kiểu máy của thiết bị. Thông tin đăng nhập và liên kết được loại bỏ.",
-"Send crash reports automatically": "Tự động gửi báo cáo sự cố",
 "What happened? (you can leave it empty)": "Đã xảy ra chuyện gì? (bạn có thể để trống)",
 "Send": "Gửi",
 "Sent, report number %d. Mention it when you write about the problem.": "Đã gửi, báo cáo số %d. Hãy nhắc đến số này khi bạn viết về sự cố.",
 "Couldn't send the report: %s": "Không gửi được báo cáo: %s",
 "Send to the developer": "Gửi cho nhà phát triển",
-"Always send crash reports": "Luôn gửi báo cáo sự cố",
 "Share the log": "Chia sẻ nhật ký",
-"%s · this device can't play another picture at once": "%s · thiết bị này không thể phát thêm một video cùng lúc"
+"%s · this device can't play another picture at once": "%s · thiết bị này không thể phát thêm một video cùng lúc",
+"Send crash and problem reports automatically": "Tự động gửi báo cáo sự cố và lỗi",
+"Always send crash and problem reports": "Luôn gửi báo cáo sự cố và lỗi",
+"This channel sends no subtitles.": "Kênh này không gửi phụ đề.",
+"Smaller video preview in the TV guide": "Xem trước video nhỏ hơn trong hướng dẫn TV"
 }

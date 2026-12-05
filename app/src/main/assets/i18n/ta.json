@@ -879,13 +879,15 @@
 "Skip with Left/Right in the archive": "காப்பகத்தில் இடது/வலது மூலம் தாவல்",
 "Send a report to the developer": "டெவலப்பருக்கு அறிக்கையை அனுப்பு",
 "Sends what Tiviate did lately (what played, errors), the Tiviate version and the device model to the developer. Logins and links are taken out.": "Tiviate சமீபத்தில் செய்தவை (என்ன இயங்கியது, பிழைகள்), Tiviate பதிப்பு, சாதன மாடல் ஆகியவற்றை டெவலப்பருக்கு அனுப்பும். உள்நுழைவு விவரங்களும் இணைப்புகளும் நீக்கப்படும்.",
-"Send crash reports automatically": "செயலிழப்பு அறிக்கைகளைத் தானாக அனுப்பு",
 "What happened? (you can leave it empty)": "என்ன நடந்தது? (இதைக் காலியாக விடலாம்)",
 "Send": "அனுப்பு",
 "Sent, report number %d. Mention it when you write about the problem.": "அனுப்பப்பட்டது, அறிக்கை எண் %d. சிக்கலைப் பற்றி எழுதும்போது இதைக் குறிப்பிடவும்.",
 "Couldn't send the report: %s": "அறிக்கையை அனுப்ப முடியவில்லை: %s",
 "Send to the developer": "டெவலப்பருக்கு அனுப்பு",
-"Always send crash reports": "செயலிழப்பு அறிக்கைகளை எப்போதும் அனுப்பு",
 "Share the log": "பதிவைப் பகிர்",
-"%s · this device can't play another picture at once": "%s · இந்தச் சாதனத்தால் ஒரே நேரத்தில் இன்னொரு வீடியோவை இயக்க முடியாது"
+"%s · this device can't play another picture at once": "%s · இந்தச் சாதனத்தால் ஒரே நேரத்தில் இன்னொரு வீடியோவை இயக்க முடியாது",
+"Send crash and problem reports automatically": "செயலிழப்பு, சிக்கல் அறிக்கைகளைத் தானாக அனுப்பு",
+"Always send crash and problem reports": "செயலிழப்பு, சிக்கல் அறிக்கைகளை எப்போதும் அனுப்பு",
+"This channel sends no subtitles.": "இந்த சேனல் வசனங்களை அனுப்புவதில்லை.",
+"Smaller video preview in the TV guide": "டிவி வழிகாட்டியில் சிறிய வீடியோ முன்னோட்டம்"
 }

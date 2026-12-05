@@ -19,7 +19,7 @@ import org.json.JSONObject
  */
 object Reports {
     /** The relay; empty until it runs, and then only Send logs (the share sheet) is offered. */
-    const val RELAY = ""
+    const val RELAY = "https://tiviate-reports.tiviate-report-relay.workers.dev"
 
     /** The relay in use (tests point it at their own server). */
     @Volatile var relay: String = RELAY
@@ -34,6 +34,26 @@ object Reports {
         EventLog.note("Report", "sent as number $number")
         return number
     }
+
+    /**
+     * Something went wrong that Tiviate noticed itself (a stream it can't decode, a broken search index): with
+     * "Send crash and problem reports automatically" on, it goes to the developer, at most one a day per device.
+     */
+    suspend fun sendProblem(context: Context, http: OkHttpClient, note: String) {
+        if (!available || !problemDue(context.filesDir, System.currentTimeMillis())) return
+        problemSent(context.filesDir, System.currentTimeMillis()) // before sending: a failing relay isn't asked again and again
+        runCatching { send(context, http, "problem", note) }
+    }
+
+    internal fun problemDue(dir: java.io.File, nowMs: Long): Boolean =
+        java.io.File(dir, LAST_PROBLEM).takeIf { it.exists() }?.readText()?.trim()?.toLongOrNull()?.let { nowMs - it >= DAY } ?: true
+
+    internal fun problemSent(dir: java.io.File, nowMs: Long) {
+        runCatching { java.io.File(dir, LAST_PROBLEM).writeText(nowMs.toString()) }
+    }
+
+    private const val LAST_PROBLEM = "last-problem-report"
+    private const val DAY = 86_400_000L
 
     internal suspend fun post(
         http: OkHttpClient, relay: String, kind: String, note: String, log: String, version: String, android: String, device: String,

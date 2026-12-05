@@ -879,13 +879,15 @@
 "Skip with Left/Right in the archive": "Ugrás Balra/Jobbra gombbal az archívumban",
 "Send a report to the developer": "Jelentés küldése a fejlesztőnek",
 "Sends what Tiviate did lately (what played, errors), the Tiviate version and the device model to the developer. Logins and links are taken out.": "Elküldi a fejlesztőnek, mit csinált mostanában a Tiviate (mi ment, hibák), a Tiviate verzióját és az eszköz típusát. A bejelentkezési adatok és a linkek kikerülnek belőle.",
-"Send crash reports automatically": "Összeomlási jelentések automatikus küldése",
 "What happened? (you can leave it empty)": "Mi történt? (üresen is hagyhatja)",
 "Send": "Küldés",
 "Sent, report number %d. Mention it when you write about the problem.": "Elküldve, a jelentés száma %d. Említse meg, amikor a problémáról ír.",
 "Couldn't send the report: %s": "Nem sikerült elküldeni a jelentést: %s",
 "Send to the developer": "Küldés a fejlesztőnek",
-"Always send crash reports": "Összeomlási jelentések küldése mindig",
 "Share the log": "Napló megosztása",
-"%s · this device can't play another picture at once": "%s · ez az eszköz nem tud egyszerre még egy videót lejátszani"
+"%s · this device can't play another picture at once": "%s · ez az eszköz nem tud egyszerre még egy videót lejátszani",
+"Send crash and problem reports automatically": "Összeomlási és hibajelentések automatikus küldése",
+"Always send crash and problem reports": "Összeomlási és hibajelentések küldése mindig",
+"This channel sends no subtitles.": "Ez a csatorna nem küld feliratot.",
+"Smaller video preview in the TV guide": "Kisebb videóelőnézet a TV-műsorújságban"
 }

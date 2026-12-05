@@ -56,7 +56,8 @@ fun ChoiceDialog(
     // Focus once the choices are there (multi-view's channels load after the list opens, GitHub #38; an "Empty" row
     // can be there before them), with the ticked row scrolled into the list first: a row far down isn't composed.
     LaunchedEffect(choices.size, start) {
-        if (choices.isEmpty()) return@LaunchedEffect
+        // Nothing to choose: the switch takes the remote, not the screen behind the dialog (Reddit, 5 Dec 2026).
+        if (choices.isEmpty()) { if (toggle != null) focusSoon(first); return@LaunchedEffect }
         listState.scrollToItem((start - 2).coerceAtLeast(0))
         focusSoon(first)
     }
@@ -73,7 +74,7 @@ fun ChoiceDialog(
                 var checked by remember(t.checked) { mutableStateOf(t.checked) }
                 FocusSurface(
                     onClick = { checked = !checked; t.onToggle(checked) },
-                    modifier = Modifier.fillMaxWidth().padding(top = 6.dp).testTag("picker_toggle"),
+                    modifier = Modifier.fillMaxWidth().padding(top = 6.dp).then(if (choices.isEmpty()) Modifier.focusRequester(first) else Modifier).testTag("picker_toggle"),
                     container = Tokens.Raised,
                     scale = 1.02f,
                 ) {

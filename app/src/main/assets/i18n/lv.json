@@ -877,13 +877,15 @@
 "Skip with Left/Right in the archive": "Pārlēkšana ar Pa kreisi/Pa labi arhīvā",
 "Send a report to the developer": "Nosūtīt ziņojumu izstrādātājam",
 "Sends what Tiviate did lately (what played, errors), the Tiviate version and the device model to the developer. Logins and links are taken out.": "Nosūta izstrādātājam, ko Tiviate nesen darīja (kas tika atskaņots, kļūdas), Tiviate versiju un ierīces modeli. Pieteikšanās dati un saites tiek izņemti.",
-"Send crash reports automatically": "Automātiski sūtīt avāriju ziņojumus",
 "What happened? (you can leave it empty)": "Kas notika? (varat atstāt tukšu)",
 "Send": "Sūtīt",
 "Sent, report number %d. Mention it when you write about the problem.": "Nosūtīts, ziņojuma numurs %d. Norādiet to, kad rakstāt par problēmu.",
 "Couldn't send the report: %s": "Neizdevās nosūtīt ziņojumu: %s",
 "Send to the developer": "Nosūtīt izstrādātājam",
-"Always send crash reports": "Vienmēr sūtīt avāriju ziņojumus",
 "Share the log": "Kopīgot žurnālu",
-"%s · this device can't play another picture at once": "%s · šī ierīce nevar vienlaikus atskaņot vēl vienu video"
+"%s · this device can't play another picture at once": "%s · šī ierīce nevar vienlaikus atskaņot vēl vienu video",
+"Send crash and problem reports automatically": "Automātiski sūtīt avāriju un problēmu ziņojumus",
+"Always send crash and problem reports": "Vienmēr sūtīt avāriju un problēmu ziņojumus",
+"This channel sends no subtitles.": "Šis kanāls nesūta subtitrus.",
+"Smaller video preview in the TV guide": "Mazāks video priekšskatījums TV programmā"
 }

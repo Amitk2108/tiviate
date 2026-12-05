@@ -173,7 +173,8 @@ fun PlayerScreen() {
     }
 
     // The TV guide, or the channel list when the viewer turned the guide off.
-    fun openGuide() { if (settings.guideScreen) nav.push(Screen.Guide) else openPanel(categories = false) }
+    // Opened from the video (Right, the Guide key, a card or button): Back in the guide comes back here (GitHub #63).
+    fun openGuide() { if (settings.guideScreen) { app.tiviate.ui.guide.GuideLaunch.fromVideo = true; nav.push(Screen.Guide) } else openPanel(categories = false) }
 
     // The player options: the cards in the options row, and the actions remote buttons can be given (Settings → Remote buttons).
     fun optionItems(subtitle: String): List<OptionItem> {
@@ -181,14 +182,14 @@ fun PlayerScreen() {
         val ch = current
         return listOfNotNull(
             OptionItem("option_channels", t("Channels"), null) { vm.lastOptionTag = "option_channels"; openPanel(categories = false) },
-            if (settings.guideScreen) OptionItem("option_guide", t("TV guide"), null) { vm.close(); nav.push(Screen.Guide) } else null,
+            if (settings.guideScreen) OptionItem("option_guide", t("TV guide"), null) { vm.close(); openGuide() } else null,
             // Phones: a tap opens this menu straight away (GitHub #48), so leaving fullscreen is one of its first cards.
             if (phoneFullscreen) OptionItem("option_exit_fullscreen", t("Exit fullscreen"), null) { vm.close(); leaveFullscreen() } else null,
             // TVs: the same way out, also for touch screens in the TV layout that have no Back key (discussion #43).
             if (!phoneFullscreen) OptionItem("option_exit", t("Exit Tiviate"), null) { (context as? Activity)?.finish() } else null,
             // The channel's archive in one step (GitHub #16): the guide's "This channel" list, on what aired last.
             ch?.takeIf { settings.guideScreen && !phoneFullscreen && app.tiviate.core.catchup.Catchup.supported(app.tiviate.core.catchup.Catchup.effectiveType(it.catchupType, it.catchupSource, settings.catchupGuess), it.catchupSource) }?.let { c ->
-                OptionItem("option_archive", t("Archive"), null) { vm.close(); app.tiviate.ui.guide.GuideLaunch.archiveOf = c.stableKey; nav.push(Screen.Guide) }
+                OptionItem("option_archive", t("Archive"), null) { vm.close(); app.tiviate.ui.guide.GuideLaunch.archiveOf = c.stableKey; app.tiviate.ui.guide.GuideLaunch.fromVideo = true; nav.push(Screen.Guide) }
             },
             OptionItem("option_playpause", if (playback.isPaused) t("Play") else t("Pause"), if (playback.isPaused) t("Paused") else if (catchup != null) t("Catch-up") else t("Live")) {
                 vm.lastOptionTag = "option_playpause"
@@ -640,7 +641,8 @@ fun PlayerScreen() {
                         val tracks = remember(o, playback.channelKey) { engine.textTracks() }
                         ChoiceDialog(
                             title = t("Subtitles"),
-                            choices = listOf(
+                            // No tracks: say so, rather than a lone "Off" that can't be changed (Reddit, 5 Dec 2026).
+                            choices = if (tracks.isEmpty()) emptyList() else listOf(
                                 Choice(t("Off"), tracks.none { it.selected }) {
                                     engine.selectText(null)
                                     if (settings.subtitlesForAll) save { it.copy(subtitlesForAll = false) }
@@ -657,6 +659,7 @@ fun PlayerScreen() {
                                 val lang = tracks.firstOrNull { it.selected }?.language
                                 save { it.copy(subtitlesForAll = on, preferredTextLanguage = if (on) lang ?: it.preferredTextLanguage else it.preferredTextLanguage) }
                             },
+                            empty = t("This channel sends no subtitles."),
                             tag = "track_dialog", onDismiss = { done() },
                         )
                     }

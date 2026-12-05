@@ -1,0 +1,1 @@
+New: send a report to the developer from Settings → About, and, if you turn it on, crash and problem reports go by themselves. Closed captions (CC) on live channels. A smaller video preview in the TV guide. A playlist's own TV guide can be turned off so an added one is used. Fixed: Back in the guide opened while watching returns to the video.

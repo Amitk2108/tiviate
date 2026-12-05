@@ -875,13 +875,15 @@
 "Skip with Left/Right in the archive": "Hoppa med vänster/höger i arkivet",
 "Send a report to the developer": "Skicka en rapport till utvecklaren",
 "Sends what Tiviate did lately (what played, errors), the Tiviate version and the device model to the developer. Logins and links are taken out.": "Skickar vad Tiviate har gjort på sistone (vad som spelades, fel), Tiviate-versionen och enhetens modell till utvecklaren. Inloggningar och länkar tas bort.",
-"Send crash reports automatically": "Skicka kraschrapporter automatiskt",
 "What happened? (you can leave it empty)": "Vad hände? (du kan lämna det tomt)",
 "Send": "Skicka",
 "Sent, report number %d. Mention it when you write about the problem.": "Skickad, rapportnummer %d. Nämn det när du skriver om problemet.",
 "Couldn't send the report: %s": "Det gick inte att skicka rapporten: %s",
 "Send to the developer": "Skicka till utvecklaren",
-"Always send crash reports": "Skicka alltid kraschrapporter",
 "Share the log": "Dela loggen",
-"%s · this device can't play another picture at once": "%s · den här enheten kan inte spela upp ännu en video samtidigt"
+"%s · this device can't play another picture at once": "%s · den här enheten kan inte spela upp ännu en video samtidigt",
+"Send crash and problem reports automatically": "Skicka krasch- och problemrapporter automatiskt",
+"Always send crash and problem reports": "Skicka alltid krasch- och problemrapporter",
+"This channel sends no subtitles.": "Den här kanalen skickar inga undertexter.",
+"Smaller video preview in the TV guide": "Mindre förhandsvisning av video i tv-guiden"
 }

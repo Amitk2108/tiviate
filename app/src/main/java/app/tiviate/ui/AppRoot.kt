@@ -193,7 +193,7 @@ fun AppRoot() {
             // Tiviate closed with a crash last time: offer to send the report, once (an imd-tv idea, 0.7.4).
             val appContext = androidx.compose.ui.platform.LocalContext.current
             var crashOffer by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(app.tiviate.data.Logs.lastCrash(appContext.filesDir) != null) }
-            // "Send crash reports automatically" (Settings → About): no question, the report goes by itself.
+            // "Send crash and problem reports automatically" (Settings → About): no question, the report goes by itself.
             LaunchedEffect(Unit) {
                 if (crashOffer && app.tiviate.data.Reports.available && graph.settings.settings.first().autoCrashReports) {
                     crashOffer = false
@@ -285,7 +285,7 @@ fun AppRoot() {
                             crashOffer = false
                             graph.appScope.launch(kotlinx.coroutines.Dispatchers.IO) { runCatching { app.tiviate.data.Reports.send(appContext, graph.http, "crash", "") } }
                         } else null,
-                        if (app.tiviate.data.Reports.available) app.tiviate.ui.player.Choice(t("Always send crash reports"), false) {
+                        if (app.tiviate.data.Reports.available) app.tiviate.ui.player.Choice(t("Always send crash and problem reports"), false) {
                             crashOffer = false
                             graph.appScope.launch(kotlinx.coroutines.Dispatchers.IO) {
                                 graph.settings.update { it.copy(autoCrashReports = true) }

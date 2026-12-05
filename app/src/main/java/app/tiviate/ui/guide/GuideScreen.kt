@@ -104,6 +104,9 @@ fun GuideScreen() {
     var initialised by remember(category) { mutableStateOf(false) }
     LaunchedEffect(ready) { if (!ready) initialised = false }
     var details by remember { mutableStateOf<FocusBlock?>(null) }
+    // Opened from the playing video: Back returns to it instead of asking to exit (GitHub #63).
+    val backToVideo = remember { GuideLaunch.fromVideo }
+    LaunchedEffect(Unit) { GuideLaunch.fromVideo = false }
     // Back from Movies & Series (opened from the menu) comes back to the menu, on Movies & Series (a viewer's email).
     var side by remember { mutableStateOf(if (GuideLaunch.menuOnLibrary) SideNav.RAIL else SideNav.GRID) }
     var railStart by remember { mutableStateOf(if (GuideLaunch.menuOnLibrary) RailItem.LIBRARY else RailItem.TV) }
@@ -407,6 +410,7 @@ fun GuideScreen() {
             listView || tabsFocused -> { listView = false; tabsFocused = false; tick++ }
             // Moved back (or ahead) in time: Back returns to what is on now first.
             !state.followsNow -> { state.backToNow(System.currentTimeMillis(), rowProgrammes(state.row)); tick++ }
+            backToVideo -> nav.back()
             !settings.confirmExit || System.currentTimeMillis() - lastBackAt < 2_000 -> activity?.finish()
             else -> {
                 lastBackAt = System.currentTimeMillis()
@@ -488,8 +492,10 @@ fun GuideScreen() {
             .testTag("guide_screen"),
     ) {
         // Top: live preview of the playing channel and details of the focused programme.
-        Row(Modifier.fillMaxWidth().weight(0.4f).padding(start = Tokens.SafeMargin, end = Tokens.SafeMargin, top = 24.dp, bottom = 12.dp), horizontalArrangement = Arrangement.spacedBy(28.dp)) {
-            if (!settings.guideOverlay) Box(Modifier.fillMaxHeight().aspectRatio(16f / 9f), contentAlignment = Alignment.Center) {
+        // "Smaller video preview in the TV guide" leaves more rows of the guide in view (Reddit, 5 Dec 2026).
+        val top = if (settings.guideSmallPreview) 0.25f else 0.4f
+        Row(Modifier.fillMaxWidth().weight(top).padding(start = Tokens.SafeMargin, end = Tokens.SafeMargin, top = 24.dp, bottom = 12.dp), horizontalArrangement = Arrangement.spacedBy(28.dp)) {
+            if (!settings.guideOverlay) Box(Modifier.fillMaxHeight().aspectRatio(16f / 9f).testTag("guide_preview"), contentAlignment = Alignment.Center) {
                 val playback by graph.player.engine.state.collectAsStateWithLifecycle()
                 VideoSlot(DisplayMode.FIT, 100, Modifier.fillMaxSize(), onBounds = { previewRect = it })
                 when {
@@ -505,13 +511,13 @@ fun GuideScreen() {
             val focusedChannel = withTick(tick) { if (listView) listChannel else channelAt(state.row) }
             withTick(tick) {
                 val listed = listProgrammes.getOrNull(listIndex)?.takeIf { listView }
-                FocusDetails(listed?.let { FocusBlock(it.startMs, it.stopMs, it) } ?: state.focused.takeIf { !listView }, focusedChannel?.name, now, Modifier.weight(1f))
+                FocusDetails(listed?.let { FocusBlock(it.startMs, it.stopMs, it) } ?: state.focused.takeIf { !listView }, focusedChannel?.name, now, Modifier.weight(1f), description = !settings.guideSmallPreview)
             }
             Clock(TextStyle(color = Tokens.Text, fontSize = Tokens.HeadingSize, fontWeight = FontWeight.Medium))
         }
 
         BoxWithConstraints(
-            Modifier.fillMaxWidth().weight(0.6f).padding(horizontal = 12.dp)
+            Modifier.fillMaxWidth().weight(1f - top).padding(horizontal = 12.dp)
                 // One holder takes the keys for the grid and "This channel" alike (the guide's own key handling).
                 .focusRequester(gridFocus).focusable().onKeyEvent { handleKey(it.nativeKeyEvent) },
         ) {
@@ -616,7 +622,8 @@ internal fun dayLabel(ms: Long, now: Long): String = when {
 }
 
 @Composable
-private fun FocusDetails(block: FocusBlock?, channelName: String?, now: Long, modifier: Modifier) {
+/** [description]: off beside the smaller preview, where not even one line of it fits. */
+private fun FocusDetails(block: FocusBlock?, channelName: String?, now: Long, modifier: Modifier, description: Boolean = true) {
     val p = block?.programme
     Row(modifier.fillMaxHeight(), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
         Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -631,7 +638,7 @@ private fun FocusDetails(block: FocusBlock?, channelName: String?, now: Long, mo
                     }
                 }
             }
-            p?.description?.let { Text(it, maxLines = 4, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Text, fontSize = Tokens.CaptionSize)) }
+            p?.description?.takeIf { description }?.let { Text(it, maxLines = 4, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Text, fontSize = Tokens.CaptionSize)) }
         }
         p?.iconUrl?.let { url ->
             RemoteImage(url, contentScale = ContentScale.Crop, modifier = Modifier.width(240.dp).aspectRatio(16f / 9f).background(Tokens.Raised, Tokens.SmallShape))
@@ -660,6 +667,9 @@ private fun ProgrammeDetailsDialog(block: FocusBlock, onClose: () -> Unit) {
 /** A one-shot request from the player: open the guide on this channel's archive ("This channel", what aired last). */
 object GuideLaunch {
     var archiveOf: String? = null
+    /** The guide was opened from the playing video (not by backing out of it): Back returns there. */
+    var fromVideo = false
+
     /** Movies & Series was opened from the side menu: coming back opens the menu on it. */
     var menuOnLibrary = false
 }

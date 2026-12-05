@@ -73,9 +73,22 @@ class GuideTest {
         org.junit.Assert.assertEquals("the stream must not be reopened", starts, graph.player.engine.startCount)
     }
 
+    /** GitHub #63: the guide opened while watching (Right, the Guide key) closes with Back, back to the video. */
+    @Test
+    fun backFromTheGuideOpenedWhileWatchingReturnsToTheVideo() {
+        Remote.right()
+        rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("guide_screen") }
+        rule.waitForIdle()
+        Remote.back()
+        rule.waitUntil(3_000) { !rule.onAllNodesWithTagExists("guide_screen") && rule.onAllNodesWithTagExists("player_screen") }
+        org.junit.Assert.assertFalse("no exit question", rule.textExists("Press Back again to exit"))
+    }
+
+    /** Backing out of the video into the guide, Back twice leaves Tiviate (#63 keeps that way out). */
     @Test
     fun backTwiceFromTheGuideExits() {
-        Remote.right()
+        // Fullscreen → the guide (a first Back may only close the channel banner).
+        repeat(2) { if (!rule.onAllNodesWithTagExists("guide_screen")) { Remote.back(); rule.waitForIdle() } }
         rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("guide_screen") }
         rule.waitForIdle()
         Remote.back()
@@ -83,6 +96,17 @@ class GuideTest {
         org.junit.Assert.assertTrue("the first Back only asks", rule.onAllNodesWithTagExists("guide_screen"))
         Remote.back()
         rule.waitUntil(5_000) { scenario.state == androidx.lifecycle.Lifecycle.State.DESTROYED }
+    }
+
+    /** Reddit (LAUNCHdano, 5 Dec 2026): a smaller video preview leaves more of the guide in view. */
+    @Test
+    fun aSmallerPreviewLeavesMoreRoomForTheGuide() {
+        Remote.right()
+        rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("guide_preview") }
+        rule.waitForIdle()
+        val large = rule.onNodeWithTag("guide_preview").fetchSemanticsNode().size.height
+        runBlocking { graph.settings.update { it.copy(guideSmallPreview = true) } }
+        rule.waitUntil(3_000) { rule.onNodeWithTag("guide_preview").fetchSemanticsNode().size.height < large * 0.75f }
     }
 
     @Test

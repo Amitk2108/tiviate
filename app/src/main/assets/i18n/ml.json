@@ -879,13 +879,15 @@
 "Skip with Left/Right in the archive": "ആർക്കൈവിൽ ഇടത്/വലത് ഉപയോഗിച്ച് സ്കിപ്പ്",
 "Send a report to the developer": "ഡെവലപ്പർക്ക് റിപ്പോർട്ട് അയയ്ക്കുക",
 "Sends what Tiviate did lately (what played, errors), the Tiviate version and the device model to the developer. Logins and links are taken out.": "Tiviate അടുത്തിടെ ചെയ്തത് (എന്ത് പ്ലേ ചെയ്തു, പിശകുകൾ), Tiviate പതിപ്പ്, ഉപകരണത്തിന്റെ മോഡൽ എന്നിവ ഡെവലപ്പർക്ക് അയയ്ക്കുന്നു. ലോഗിനുകളും ലിങ്കുകളും നീക്കം ചെയ്യുന്നു.",
-"Send crash reports automatically": "ക്രാഷ് റിപ്പോർട്ടുകൾ സ്വയമേവ അയയ്ക്കുക",
 "What happened? (you can leave it empty)": "എന്താണ് സംഭവിച്ചത്? (ഇത് ശൂന്യമായി വിടാം)",
 "Send": "അയയ്ക്കുക",
 "Sent, report number %d. Mention it when you write about the problem.": "അയച്ചു, റിപ്പോർട്ട് നമ്പർ %d. പ്രശ്നത്തെക്കുറിച്ച് എഴുതുമ്പോൾ ഇത് സൂചിപ്പിക്കുക.",
 "Couldn't send the report: %s": "റിപ്പോർട്ട് അയയ്ക്കാനായില്ല: %s",
 "Send to the developer": "ഡെവലപ്പർക്ക് അയയ്ക്കുക",
-"Always send crash reports": "എപ്പോഴും ക്രാഷ് റിപ്പോർട്ടുകൾ അയയ്ക്കുക",
 "Share the log": "ലോഗ് പങ്കിടുക",
-"%s · this device can't play another picture at once": "%s · ഈ ഉപകരണത്തിന് ഒരേസമയം മറ്റൊരു വീഡിയോ പ്ലേ ചെയ്യാനാകില്ല"
+"%s · this device can't play another picture at once": "%s · ഈ ഉപകരണത്തിന് ഒരേസമയം മറ്റൊരു വീഡിയോ പ്ലേ ചെയ്യാനാകില്ല",
+"Send crash and problem reports automatically": "ക്രാഷ്, പ്രശ്ന റിപ്പോർട്ടുകൾ സ്വയമേവ അയയ്ക്കുക",
+"Always send crash and problem reports": "എപ്പോഴും ക്രാഷ്, പ്രശ്ന റിപ്പോർട്ടുകൾ അയയ്ക്കുക",
+"This channel sends no subtitles.": "ഈ ചാനൽ സബ്‌ടൈറ്റിലുകൾ അയയ്ക്കുന്നില്ല.",
+"Smaller video preview in the TV guide": "ടിവി ഗൈഡിൽ ചെറിയ വീഡിയോ പ്രിവ്യൂ"
 }

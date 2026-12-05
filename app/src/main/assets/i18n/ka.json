@@ -879,13 +879,15 @@
 "Skip with Left/Right in the archive": "გადახვევა მარცხნივ/მარჯვნივ ღილაკით არქივში",
 "Send a report to the developer": "ანგარიშის გაგზავნა დეველოპერისთვის",
 "Sends what Tiviate did lately (what played, errors), the Tiviate version and the device model to the developer. Logins and links are taken out.": "დეველოპერს უგზავნის, რას აკეთებდა Tiviate ბოლო დროს (რა ჩაირთო, შეცდომები), Tiviate-ის ვერსიას და მოწყობილობის მოდელს. შესვლის მონაცემები და ბმულები ამოღებულია.",
-"Send crash reports automatically": "ავარიის ანგარიშების ავტომატური გაგზავნა",
 "What happened? (you can leave it empty)": "რა მოხდა? (შეგიძლიათ ცარიელი დატოვოთ)",
 "Send": "გაგზავნა",
 "Sent, report number %d. Mention it when you write about the problem.": "გაიგზავნა, ანგარიშის ნომერი %d. მიუთითეთ ის, როცა პრობლემის შესახებ დაწერთ.",
 "Couldn't send the report: %s": "ანგარიშის გაგზავნა ვერ მოხერხდა: %s",
 "Send to the developer": "დეველოპერისთვის გაგზავნა",
-"Always send crash reports": "ავარიის ანგარიშების ყოველთვის გაგზავნა",
 "Share the log": "ჟურნალის გაზიარება",
-"%s · this device can't play another picture at once": "%s · ეს მოწყობილობა ერთდროულად კიდევ ერთ ვიდეოს ვერ დაუკრავს"
+"%s · this device can't play another picture at once": "%s · ეს მოწყობილობა ერთდროულად კიდევ ერთ ვიდეოს ვერ დაუკრავს",
+"Send crash and problem reports automatically": "ავარიისა და პრობლემების ანგარიშების ავტომატური გაგზავნა",
+"Always send crash and problem reports": "ავარიისა და პრობლემების ანგარიშების ყოველთვის გაგზავნა",
+"This channel sends no subtitles.": "ეს არხი სუბტიტრებს არ აგზავნის.",
+"Smaller video preview in the TV guide": "ვიდეოს უფრო პატარა გადახედვა სატელევიზიო გიდში"
 }

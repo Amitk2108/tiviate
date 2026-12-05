@@ -878,13 +878,15 @@
 "Skip with Left/Right in the archive": "Preskok z levo/desno v arhivu",
 "Send a report to the developer": "Pošlji poročilo razvijalcu",
 "Sends what Tiviate did lately (what played, errors), the Tiviate version and the device model to the developer. Logins and links are taken out.": "Razvijalcu pošlje, kaj je Tiviate nedavno počel (kaj se je predvajalo, napake), različico Tiviate in model naprave. Prijavni podatki in povezave se odstranijo.",
-"Send crash reports automatically": "Samodejno pošiljaj poročila o zrušitvah",
 "What happened? (you can leave it empty)": "Kaj se je zgodilo? (lahko pustite prazno)",
 "Send": "Pošlji",
 "Sent, report number %d. Mention it when you write about the problem.": "Poslano, številka poročila %d. Navedite jo, ko pišete o težavi.",
 "Couldn't send the report: %s": "Poročila ni bilo mogoče poslati: %s",
 "Send to the developer": "Pošlji razvijalcu",
-"Always send crash reports": "Vedno pošiljaj poročila o zrušitvah",
 "Share the log": "Deli dnevnik",
-"%s · this device can't play another picture at once": "%s · ta naprava ne more hkrati predvajati še enega videa"
+"%s · this device can't play another picture at once": "%s · ta naprava ne more hkrati predvajati še enega videa",
+"Send crash and problem reports automatically": "Samodejno pošiljaj poročila o zrušitvah in težavah",
+"Always send crash and problem reports": "Vedno pošiljaj poročila o zrušitvah in težavah",
+"This channel sends no subtitles.": "Ta kanal ne pošilja podnapisov.",
+"Smaller video preview in the TV guide": "Manjši predogled videa v TV vodniku"
 }

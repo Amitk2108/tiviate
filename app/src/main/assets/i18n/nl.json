@@ -872,13 +872,15 @@
 "Skip with Left/Right in the archive": "Springen met Links/Rechts in het archief",
 "Send a report to the developer": "Rapport naar de ontwikkelaar versturen",
 "Sends what Tiviate did lately (what played, errors), the Tiviate version and the device model to the developer. Logins and links are taken out.": "Verstuurt wat Tiviate de laatste tijd deed (wat er speelde, fouten), de Tiviate-versie en het apparaatmodel naar de ontwikkelaar. Inloggegevens en links worden eruit gehaald.",
-"Send crash reports automatically": "Crashrapporten automatisch versturen",
 "What happened? (you can leave it empty)": "Wat is er gebeurd? (je mag het leeg laten)",
 "Send": "Versturen",
 "Sent, report number %d. Mention it when you write about the problem.": "Verstuurd, rapportnummer %d. Noem het als je over het probleem schrijft.",
 "Couldn't send the report: %s": "Kan het rapport niet versturen: %s",
 "Send to the developer": "Naar de ontwikkelaar versturen",
-"Always send crash reports": "Crashrapporten altijd versturen",
 "Share the log": "Logboek delen",
-"%s · this device can't play another picture at once": "%s · dit apparaat kan niet nog een video tegelijk afspelen"
+"%s · this device can't play another picture at once": "%s · dit apparaat kan niet nog een video tegelijk afspelen",
+"Send crash and problem reports automatically": "Crash- en probleemrapporten automatisch versturen",
+"Always send crash and problem reports": "Crash- en probleemrapporten altijd versturen",
+"This channel sends no subtitles.": "Deze zender stuurt geen ondertiteling.",
+"Smaller video preview in the TV guide": "Kleinere videovoorvertoning in de tv-gids"
 }

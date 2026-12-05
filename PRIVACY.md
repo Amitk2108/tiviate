@@ -8,8 +8,12 @@ services you turn on yourself (film details, subtitles, sports scores).
 ## Reports to the developer
 
 To help fix bugs, you can send a report from **Settings → About → Send a report to the developer**, or after Tiviate
-closed unexpectedly. Nothing is sent unless you choose to, or you turned on **Send crash reports automatically** (off
-until you turn it on).
+closed unexpectedly. Nothing is sent unless you choose to, or you turned on **Send crash and problem reports
+automatically** (off until you turn it on).
+
+With that turned on, Tiviate also sends a report by itself when it notices a problem that is its own to fix, such as a
+stream it can't decode or a broken search index, at most one such report a day. Problems on the provider's side (a
+channel that is down, an account that is busy) are not sent.
 
 A report holds:
 

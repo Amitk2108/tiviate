@@ -878,13 +878,15 @@
 "Skip with Left/Right in the archive": "Hyppäys vasemmalle/oikealle arkistossa",
 "Send a report to the developer": "Lähetä raportti kehittäjälle",
 "Sends what Tiviate did lately (what played, errors), the Tiviate version and the device model to the developer. Logins and links are taken out.": "Lähettää kehittäjälle, mitä Tiviate on viime aikoina tehnyt (mitä toistettiin, virheet), Tiviaten version ja laitteen mallin. Kirjautumistiedot ja linkit poistetaan.",
-"Send crash reports automatically": "Lähetä kaatumisraportit automaattisesti",
 "What happened? (you can leave it empty)": "Mitä tapahtui? (voit jättää tyhjäksi)",
 "Send": "Lähetä",
 "Sent, report number %d. Mention it when you write about the problem.": "Lähetetty, raportin numero %d. Mainitse se, kun kirjoitat ongelmasta.",
 "Couldn't send the report: %s": "Raporttia ei voitu lähettää: %s",
 "Send to the developer": "Lähetä kehittäjälle",
-"Always send crash reports": "Lähetä kaatumisraportit aina",
 "Share the log": "Jaa loki",
-"%s · this device can't play another picture at once": "%s · tämä laite ei pysty toistamaan vielä yhtä videota samanaikaisesti"
+"%s · this device can't play another picture at once": "%s · tämä laite ei pysty toistamaan vielä yhtä videota samanaikaisesti",
+"Send crash and problem reports automatically": "Lähetä kaatumis- ja ongelmaraportit automaattisesti",
+"Always send crash and problem reports": "Lähetä kaatumis- ja ongelmaraportit aina",
+"This channel sends no subtitles.": "Tämä kanava ei lähetä tekstityksiä.",
+"Smaller video preview in the TV guide": "Pienempi videon esikatselu TV-oppaassa"
 }
