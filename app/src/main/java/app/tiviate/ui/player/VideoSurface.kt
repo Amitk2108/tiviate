@@ -21,6 +21,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.zIndex
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.DpSize
 import app.tiviate.data.DisplayMode
@@ -117,8 +118,9 @@ private fun PlayerSurface(engine: PlaybackEngine, modifier: Modifier, blackOnSwi
 
 /**
  * One slot of the two-surface rotation. Once its view exists it is kept for good: while dormant it
- * just shows its last frame (or is hidden, retired). A live holder stays invisible until its first
- * frame — that is what keeps the decoder warm-up off the screen.
+ * just shows its last frame (or is hidden, retired). While a switch is in flight the retired
+ * holder is forced above the live one (zIndex): it is the last-frame mask that covers the new
+ * stream's warm-up, wherever the compositor would otherwise stack the two surfaces.
  */
 @OptIn(UnstableApi::class)
 @Composable
@@ -126,7 +128,7 @@ private fun SurfaceHolder(engine: PlaybackEngine, live: Boolean, waiting: Boolea
     var created by remember { mutableStateOf(false) }
     if (created || live) {
         AndroidView(
-            modifier = modifier,
+            modifier = modifier.zIndex(if (waiting && !live) 1f else 0f),
             factory = { context ->
                 PlayerView(context).apply {
                     useController = false
@@ -143,15 +145,19 @@ private fun SurfaceHolder(engine: PlaybackEngine, live: Boolean, waiting: Boolea
                 // Subtitles follow the TV's caption style (Settings → Accessibility → Captions).
                 it.subtitleView?.setUserDefaultStyle()
                 it.subtitleView?.setUserDefaultTextSize()
-                // live+waiting: new surface, hidden until its first frame. dormant+switching: the
-                // retired surface still shows the last picture. live+drawing: on screen. dormant+done: hidden.
-                // Hiding uses alpha, not visibility: INVISIBLE destroys the SurfaceView's surface —
-                // the decoder would have nothing to render into (black picture, audio keeps going).
-                // Alpha (API 26+) only fades the layer; the surface stays alive and keeps drawing.
-                val hide = live == waiting
-                val sv = it.videoSurfaceView as? android.view.SurfaceView
-                if (sv != null && android.os.Build.VERSION.SDK_INT >= 26) sv.setAlpha(if (hide) 0f else 1f)
-                else it.visibility = if (hide) android.view.View.INVISIBLE else android.view.View.VISIBLE
+                // Visibility, not alpha. SurfaceView ignores its view's alpha at the compositor
+                // (setUseAlpha is never set), so a retired holder "hidden" with alpha still
+                // covers the screen whenever the compositor stacks it on top: the frozen old
+                // channel stayed visible while the new one played underneath. While the switch
+                // is in flight the retired holder stays VISIBLE on purpose — its last frame is
+                // the continuity mask, and zIndex() keeps it above the live holder. Once the
+                // new frame is out, INVISIBLE retires it for real; switchTargetView() has
+                // already detached the player, so destroying its surface costs nothing.
+                // The live holder must stay VISIBLE even while waiting for its first frame —
+                // the decoder needs its surface to render into.
+                val show = live || waiting
+                it.visibility =
+                    if (show) android.view.View.VISIBLE else android.view.View.INVISIBLE
                 if (live) {
                     // Explicitly re-point the player at this holder on every switch. setPlayer()
                     // alone is a no-op once the view already holds the same player, which left the
