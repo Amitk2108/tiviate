@@ -405,6 +405,11 @@ fun SearchScreen(sports: Boolean = false) {
                 }
             }
         }
+        // The channel query stops at 50 matches; say so instead of silently cutting the rest off.
+        if (result.channels.size >= 50) Text(
+            tf("Showing the first %d channel matches — type more of the name to narrow them", result.channels.size),
+            style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize),
+        )
         ProgrammeSection(t("On now & next"), result.programmes, "search_programme", withDay = false) { play(it.channel) }
         ProgrammeSection(t("Later this week"), result.later, "search_later", withDay = true, onClick = ::remind)
         ProgrammeSection(t("Catch-up"), result.archive, "search_archive", withDay = true, onClick = ::playArchive)
