@@ -469,15 +469,55 @@ fun PlayerScreen() {
             }
             .pointerInput(Unit) {
                 var total = 0f
+                // Side gestures (phones/tablets, off by default): like mainstream video apps, the outer
+                // quarters of the screen change brightness (left) / volume (right) on a vertical swipe;
+                // the middle of the screen keeps zapping.
+                val activity = context as? Activity
+                val audio = activity?.getSystemService(android.media.AudioManager::class.java)
+                val metrics = context.resources.displayMetrics
+                var zone = 0 // 0 = zap, -1 = brightness, 1 = volume
+                var startBrightness = 0f
+                var startVolume = 0
+                var lastVolume = -1
                 detectVerticalDragGestures(
-                    onDragStart = { total = 0f },
+                    onDragStart = { pos ->
+                        total = 0f
+                        zone = when {
+                            settings.touchSideGestures && pos.x < metrics.widthPixels / 4f -> -1
+                            settings.touchSideGestures && pos.x > metrics.widthPixels * 3f / 4f -> 1
+                            else -> 0
+                        }
+                        if (zone == -1 && activity != null) {
+                            startBrightness = activity.window.attributes.screenBrightness.takeIf { it >= 0f } ?: 0.5f
+                        }
+                        if (zone == 1 && audio != null) {
+                            startVolume = audio.getStreamVolume(android.media.AudioManager.STREAM_MUSIC)
+                            lastVolume = startVolume
+                        }
+                    },
                     onDragEnd = {
-                        if (abs(total) > 120f) {
+                        if (zone == 0 && abs(total) > 120f) {
                             haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.GestureThresholdActivate)
                             vm.zap(forward = total < 0)
                         }
                     },
-                ) { _, dy -> total += dy }
+                ) { _, dy ->
+                    when (zone) {
+                        -1 -> if (activity != null) {
+                            val v = (startBrightness - dy / metrics.heightPixels * 0.6f).coerceIn(0.02f, 1f)
+                            activity.window.attributes = activity.window.attributes.apply { screenBrightness = v }
+                        }
+                        1 -> if (audio != null) {
+                            val max = audio.getStreamMaxVolume(android.media.AudioManager.STREAM_MUSIC)
+                            val v = (startVolume - dy / metrics.heightPixels * max).toInt().coerceIn(0, max)
+                            if (v != lastVolume) {
+                                lastVolume = v
+                                audio.setStreamVolume(android.media.AudioManager.STREAM_MUSIC, v, android.media.AudioManager.FLAG_SHOW_UI)
+                            }
+                        }
+                        else -> total += dy
+                    }
+                }
             },
     ) {
         val channelKey = current?.let { "${it.playlistId}:${it.stableKey}" }
