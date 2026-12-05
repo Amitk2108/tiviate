@@ -462,7 +462,11 @@ class Media3Engine(
             startCurrent()
             return
         }
-        val other = StreamFallback.otherFormat(r.url)
+        // A catch-up link is built from the playlist's own catchup template: swapping the extension
+        // produces a URL the provider never promised. On Huawei UWP archives the .ts form of a playseek
+        // link 404s unconditionally, so when such a link hiccuped mid-playback the swap abandoned the
+        // working stream for a dead one and the reconnect loop kept hitting 404.
+        val other = if (r.url.contains("playseek=", ignoreCase = true)) null else StreamFallback.otherFormat(r.url)
         if (other != null && !r.played && StreamFallback.worthTrying(issue, r.triedOtherFormat)) {
             request = r.copy(url = other, forcedMime = null, triedOtherFormat = true)
             workingUrl[r.channelKey] = other // kept only if it plays (cleared below on a second failure)
