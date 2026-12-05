@@ -501,6 +501,14 @@ fun PlayerScreen() {
                 style = androidx.compose.ui.text.TextStyle(color = Tokens.Danger, fontSize = Tokens.CaptionSize, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold),
             )
         }
+        // Watching a catch-up: with no overlay up, a catch-up looks exactly like live. A badge in the
+        // corner opposite the REC one says which one it is.
+        if (catchup != null && inFullscreen) {
+            androidx.tv.material3.Text(
+                t("Catch-up"), modifier = Modifier.align(Alignment.TopEnd).padding(28.dp).testTag("catchup_badge"),
+                style = androidx.compose.ui.text.TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold),
+            )
+        }
 
         val bannerChannel = pending ?: current
         when (val o = overlay) {
