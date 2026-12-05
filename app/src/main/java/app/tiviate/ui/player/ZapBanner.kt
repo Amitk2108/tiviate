@@ -44,6 +44,7 @@ fun ZapBanner(
     requestInfo: (String) -> Unit,
     modifier: Modifier = Modifier,
     source: String? = null,
+    inCatchup: Boolean = false,
     /** The seek bar, drawn right above the channel info inside the fade: above the whole banner it floated over the
      *  fade's empty top, mid-screen on a phone held sideways (owner, 3 Dec). */
     above: @Composable () -> Unit = {},
@@ -59,14 +60,14 @@ fun ZapBanner(
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             above()
-            ChannelInfo(channel, info, playback, showNumber, now, source)
+            ChannelInfo(channel, info, playback, showNumber, now, source, inCatchup)
         }
     }
 }
 
 /** Logo, number and name, stream badges, programme on now with progress, next programme and the clock. */
 @Composable
-fun ChannelInfo(channel: ChannelEntity, info: NowNext?, playback: PlaybackState, showNumber: Boolean, now: Long, source: String? = null) {
+fun ChannelInfo(channel: ChannelEntity, info: NowNext?, playback: PlaybackState, showNumber: Boolean, now: Long, source: String? = null, inCatchup: Boolean = false) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(20.dp)) {
         ChannelLogo(channel, 88.dp)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -83,7 +84,9 @@ fun ChannelInfo(channel: ChannelEntity, info: NowNext?, playback: PlaybackState,
                     Text("${formatTime(current.startMs)} – ${formatTime(current.stopMs)}", style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize))
                     Text(current.title, style = TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize, fontWeight = FontWeight.Medium), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                // While watching a catch-up, this line measures the programme on air *now*, not the one
+                // being watched — next to the catch-up seek bar it read as a second, contradicting progress bar.
+                if (!inCatchup) Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                     ProgressLine(progressOf(current.startMs, current.stopMs, now), Modifier.width(520.dp))
                     Text(tf("%d min left", minutesLeft(current.stopMs, now)), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
                 }
