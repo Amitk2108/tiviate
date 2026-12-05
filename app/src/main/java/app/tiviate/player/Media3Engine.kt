@@ -488,12 +488,11 @@ class Media3Engine(
                 return
             }
             error.errorCode == PlaybackException.ERROR_CODE_DECODER_INIT_FAILED && decoderRetries < 3 -> {
-                // Surface-switching chips rebuild the codec on every surface change, and on MStar OMX
-                // the previous codec's release finishes ~a moment after the next one configures the
-                // same or the other surface: nativeWindowConnect fails (-22) and Media3 reports the
-                // codec as init-failed. The release does complete, so a short-delay restart clears it.
-                // The count is bounded (reset when a stream actually plays) so a genuinely unsupported
-                // stream still reaches the error card; during the wait the retired picture stays up.
+                // On SoCs whose OMX release runs a beat behind the next codec's configure (MStar Mi TV,
+                // measured), a codec init can fail with nativeWindowConnect -22 while the previous
+                // codec is still detaching from the surface. The release does complete, so a short
+                // delay and a restart clears it; bounded, and reset when a stream actually plays, so
+                // a genuinely unsupported stream still reaches the error card.
                 decoderRetries++
                 app.tiviate.data.EventLog.note("Player", "Decoder init failed (attempt $decoderRetries/3), retrying shortly")
                 main.postDelayed(retryRunnable, 600)
@@ -699,19 +698,6 @@ class Media3Engine(
     override fun bindView(view: PlayerView) {
         boundView = view
         view.player = player
-    }
-
-    override fun switchView(view: PlayerView) {
-        if (Looper.myLooper() != player.applicationLooper) { main.post { switchView(view) }; return }
-        val old = boundView
-        if (old === view) return
-        // PlayerView.setPlayer() returns early when the view already holds this player, so simply
-        // binding the next holder would leave the video on the previous surface. switchTargetView
-        // detaches the old view and re-points the player at this one in one call; the old view keeps
-        // its last frame via setKeepContentOnPlayerReset(true).
-        android.util.Log.d("Tiviate", "switchView: ${if (old != null) System.identityHashCode(old) else "none"} -> ${System.identityHashCode(view)}")
-        PlayerView.switchTargetView(player, old, view)
-        boundView = view
     }
 
     private fun options(type: Int): List<TrackOption> {

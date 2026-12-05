@@ -62,75 +62,67 @@ private fun PlayerSurface(engine: PlaybackEngine, modifier: Modifier, blackOnSwi
         return
     }
 
-    // Two holders with asymmetric roles, fixed by composition order. The display holder is
-    // composed last, so the compositor stacks it on top — surface z is fixed at insertion and
-    // cannot be changed at runtime: alpha never reaches the compositor, Compose zIndex() does
-    // not reorder surface layers, and INVISIBLE destroys the surface (all three were tried and
-    // verified against SurfaceFlinger). Every switch therefore sends the player to the scratch
-    // holder (composed first, below the display): the new stream warms up there, its garbage
-    // frames never touching the display, whose frozen last frame stays on screen. When the
-    // first frame is out, the player moves back to the display. Neither surface is ever
-    // destroyed — on SoCs whose decoder feeds a hardware video plane (Mi TV MStar) destroying
-    // a surface severs the decoder's output for good (black picture, HEVC never recovers).
-    var warmup by remember { mutableStateOf(false) } // the player is on the scratch holder
+    // Two holders alternate. A switch activates the other holder (hidden until its first frame),
+    // and the decoder writes the new stream there — its warm-up (uninitialized green/black
+    // buffers) never reaches the screen. The retired holder's surface is never written again, so
+    // its last picture stays on screen: the continuity a TextureView has, on the hardware path.
+    // (A PixelCopy snapshot can't do this: the compositor copies whenever it likes, on this kind
+    // of device usually after the decoder flush, freezing the green buffer instead.)
+    var holder by remember { mutableStateOf(0) }
     var shownKey by remember { mutableStateOf<String?>(null) }
+    var waiting by remember { mutableStateOf(false) }
 
     LaunchedEffect(playback.channelKey) {
         val k = playback.channelKey ?: return@LaunchedEffect
         if (k == shownKey) return@LaunchedEffect
         if (shownKey != null) {
             // Any switch keeps the last picture on screen until the new frame: hold the spinner
-            // (it must not flash on a rapid re-zap either).
+            // regardless of whether we rotate (the spinner must not flash on a rapid re-zap).
             onFreeze(true)
-            if (!warmup) {
-                // The player sits on the display: send it to the scratch holder (below) and
-                // start the new stream there. The scratch's update() runs when it composes and
-                // does the actual move and start.
-                warmup = true
+            if (!waiting) {
+                // The live holder has a picture: rotate so it retires with its last frame on
+                // screen. The new live holder's update() calls surfaceReady() to start the stream.
+                holder = 1 - holder
+                waiting = true
             } else {
-                // Re-zap while the scratch is still warming: it stays the warm-up target and
-                // the newest stream starts on it — no state changed, so no update() runs and
-                // surfaceReady() must be called directly.
+                // Still waiting for the live holder's first frame. Rotating now would expose the
+                // half-drawn holder's warm-up buffer (black/green) — the flash seen while zapping.
+                // Keep the same holder (hidden) and start the newest stream here: no update() runs
+                // because live/waiting did not change, so surfaceReady() must be called.
                 engine.surfaceReady()
             }
         }
         shownKey = k
     }
-    // The new channel drew (or failed): move the player back to the display.
+    // The new channel drew (or failed): show it, retire the old surface.
     LaunchedEffect(playback.firstFrame, playback.issue, shownKey) {
-        if (!warmup) return@LaunchedEffect
+        if (!waiting) return@LaunchedEffect
         when {
-            playback.issue != null -> { warmup = false; onFreeze(false) }
+            playback.issue != null -> { waiting = false; onFreeze(false) }
             playback.firstFrame -> {
                 kotlinx.coroutines.delay(300)
-                warmup = false
+                waiting = false
                 onFreeze(false)
             }
-            // Safety: never leave the player off the display for good (e.g. a stream with no
-            // first-frame callback and no error).
-            else -> { kotlinx.coroutines.delay(6_000); warmup = false; onFreeze(false) }
+            // Safety: never let a switch hide the picture for good (e.g. no first-frame callback).
+            else -> { kotlinx.coroutines.delay(6_000); waiting = false; onFreeze(false) }
         }
     }
 
     Box(modifier) {
-        // Scratch first → bottom of the stack. Created with the first switch; from then on the
-        // decoder's warm-up never touches the screen.
-        SurfaceHolder(engine, display = false, live = warmup, Modifier.fillMaxSize())
-        // Display second → top of the stack. Created with the screen itself; the picture the
-        // viewer sees is always this holder's.
-        SurfaceHolder(engine, display = true, live = !warmup, Modifier.fillMaxSize())
+        SurfaceHolder(engine, live = holder == 0, waiting = waiting, Modifier.fillMaxSize())
+        SurfaceHolder(engine, live = holder == 1, waiting = waiting, Modifier.fillMaxSize())
     }
 }
 
 /**
- * One slot of the asymmetric two-surface scheme. The display holder is bound to the player right
- * away and owns the screen; the scratch holder is only ever bound through switchView() when it
- * goes live. Both keep their last frame when dormant — the display's is the continuity mask the
- * viewer watches while the new stream warms up on the scratch below it.
+ * One slot of the two-surface rotation. Once its view exists it is kept for good: while dormant it
+ * just shows its last frame (or is hidden, retired). A live holder stays invisible until its first
+ * frame — that is what keeps the decoder warm-up off the screen.
  */
 @OptIn(UnstableApi::class)
 @Composable
-private fun SurfaceHolder(engine: PlaybackEngine, display: Boolean, live: Boolean, modifier: Modifier) {
+private fun SurfaceHolder(engine: PlaybackEngine, live: Boolean, waiting: Boolean, modifier: Modifier) {
     var created by remember { mutableStateOf(false) }
     if (created || live) {
         AndroidView(
@@ -142,11 +134,7 @@ private fun SurfaceHolder(engine: PlaybackEngine, display: Boolean, live: Boolea
                     setShutterBackgroundColor(Color.BLACK)
                     setShowBuffering(PlayerView.SHOW_BUFFERING_NEVER)
                     isFocusable = false
-                    // Only the display is bound here. Binding the scratch too would leave the
-                    // display holding a stale player reference, and PlayerView.setPlayer()
-                    // early-returns when the view already holds the player — the move back to
-                    // the display would silently fail and the video would stay on the scratch.
-                    if (display) engine.bindView(this)
+                    engine.bindView(this)
                 }.also { created = true }
             },
             update = {
@@ -155,13 +143,16 @@ private fun SurfaceHolder(engine: PlaybackEngine, display: Boolean, live: Boolea
                 // Subtitles follow the TV's caption style (Settings → Accessibility → Captions).
                 it.subtitleView?.setUserDefaultStyle()
                 it.subtitleView?.setUserDefaultTextSize()
-                if (live) {
-                    // Explicitly re-point the player at this holder. setPlayer() alone is a
-                    // no-op once the view already holds the same player, so a plain re-bind
-                    // would leave the video on the other surface.
-                    engine.switchView(it)
-                    engine.surfaceReady() // the player's surface now points here: the stream may start
-                }
+                // live+waiting: new surface, hidden until its first frame. dormant+switching: the
+                // retired surface still shows the last picture. live+drawing: on screen. dormant+done: hidden.
+                // Hiding uses alpha, not visibility: INVISIBLE destroys the SurfaceView's surface —
+                // the decoder would have nothing to render into (black picture, audio keeps going).
+                // Alpha (API 26+) only fades the layer; the surface stays alive and keeps drawing.
+                val hide = live == waiting
+                val sv = it.videoSurfaceView as? android.view.SurfaceView
+                if (sv != null && android.os.Build.VERSION.SDK_INT >= 26) sv.setAlpha(if (hide) 0f else 1f)
+                else it.visibility = if (hide) android.view.View.INVISIBLE else android.view.View.VISIBLE
+                if (live) engine.surfaceReady() // the player's surface points here: the new stream may start
             },
             // Detach from the shared player when this view goes away (guide ⇄ fullscreen hand-over).
             onRelease = { it.player = null },
