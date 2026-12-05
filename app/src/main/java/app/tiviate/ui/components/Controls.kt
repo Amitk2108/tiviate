@@ -8,6 +8,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ContentPaste
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.offset
@@ -19,6 +21,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -69,14 +72,23 @@ fun TvTextField(
     hint: String = "",
     keyboardType: KeyboardType = KeyboardType.Uri,
     password: Boolean = false,
+    /** The keyboard's action key; Search fires [onSearch] instead of moving the focus down. */
+    imeAction: ImeAction = ImeAction.Next,
+    onSearch: (() -> Unit)? = null,
+    /** Touch devices only: a clear button while the field has text. */
+    clearable: Boolean = false,
 ) {
     val focusManager = LocalFocusManager.current
+    val keyboard = androidx.compose.ui.platform.LocalSoftwareKeyboardController.current
     // Phones and tablets: a tap goes straight into the field (the TV "OK to edit" step swallowed taps).
     val touch = app.tiviate.ui.LocalFormFactor.current != app.tiviate.ui.FormFactor.TV
     var editing by remember { mutableStateOf(false) }
+    var rowFocused by remember { mutableStateOf(false) }
     val input = remember { FocusRequester() }
+    val closeKeyboard = { keyboard?.hide(); Unit }
     val finish = {
         editing = false
+        closeKeyboard()
         focusManager.moveFocus(FocusDirection.Down)
         Unit
     }
@@ -92,14 +104,18 @@ fun TvTextField(
                 visualTransformation = if (password) PasswordVisualTransformation() else VisualTransformation.None,
                 keyboardOptions = KeyboardOptions(
                     keyboardType = if (password) KeyboardType.Password else keyboardType,
-                    imeAction = ImeAction.Next,
+                    imeAction = if (onSearch != null) ImeAction.Search else imeAction,
                     autoCorrectEnabled = false,
                 ),
-                keyboardActions = KeyboardActions(onNext = { finish() }, onDone = { finish() }),
+                keyboardActions = KeyboardActions(
+                    onNext = { finish() },
+                    onDone = { finish() },
+                    onSearch = { closeKeyboard(); editing = false; onSearch?.invoke() },
+                ),
                 modifier = fieldModifier
                     .focusRequester(input)
                     .focusProperties { canFocus = editing || touch }
-                    .onFocusChanged { if (!it.isFocused && editing) editing = false }
+                    .onFocusChanged { rowFocused = it.isFocused; if (!it.isFocused && editing) { editing = false; closeKeyboard() } }
                     .then(if (tag != null) Modifier.testTag("${tag}_input") else Modifier)
                     // While editing without the keyboard shown, Up/Down still leave the field.
                     .onPreviewKeyEvent { e ->
@@ -123,11 +139,30 @@ fun TvTextField(
         if (touch) {
             val context = androidx.compose.ui.platform.LocalContext.current
             val haptics = androidx.compose.ui.platform.LocalHapticFeedback.current
+            val edge = if (rowFocused) Tokens.Cyan else Tokens.TextSecondary.copy(alpha = 0.45f)
             Row(
-                modifier.fillMaxWidth().background(Tokens.Surface, Tokens.SmallShape).then(if (tag != null) Modifier.testTag(tag) else Modifier),
+                Modifier.fillMaxWidth()
+                    .background(Tokens.Raised, Tokens.SmallShape)
+                    .border(1.dp, edge, Tokens.SmallShape)
+                    .then(if (tag != null) Modifier.testTag(tag) else Modifier),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                field(Modifier.weight(1f))
+                // A fixed height and the caller modifier on the field itself: a RowScope weight passed in
+                // would be honored by this Column on the wrong axis and stretch the row over half the
+                // screen (measured on a phone), pushing the text under whatever comes next.
+                Box(Modifier.weight(1f).height(52.dp), contentAlignment = Alignment.CenterStart) {
+                    field(Modifier.fillMaxWidth().then(modifier))
+                }
+                // Clear: wipes the field at once (typing and deleting work, but a hidden caret made it look stuck).
+                if (clearable && value.isNotEmpty()) Box(
+                    Modifier.size(48.dp)
+                        .focusProperties { canFocus = false }
+                        .clickable(onClickLabel = t("Clear")) { onValueChange("") }
+                        .then(if (tag != null) Modifier.testTag("${tag}_clear") else Modifier),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(Icons.Rounded.Close, contentDescription = t("Clear"), tint = Tokens.TextSecondary, modifier = Modifier.size(22.dp))
+                }
                 // Paste replaces the field with the copied text (links and logins are usually copied whole).
                 Box(
                     Modifier.size(48.dp)
