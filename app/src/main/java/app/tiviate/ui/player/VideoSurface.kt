@@ -95,11 +95,15 @@ private fun PlayerSurface(engine: PlaybackEngine, modifier: Modifier, blackOnSwi
         shownKey = k
     }
     // The new channel drew (or failed): show it, retire the old surface.
-    LaunchedEffect(playback.firstFrame, playback.issue, shownKey) {
+    LaunchedEffect(playback.firstFrame, playback.isBuffering, playback.issue, shownKey) {
         if (!waiting) return@LaunchedEffect
         when {
             playback.issue != null -> { waiting = false; onFreeze(false) }
-            playback.firstFrame -> {
+            // The new picture is out AND the player has settled. Releasing on the first frame alone
+            // flashes the spinner again on slow links: after the first frame the player often dips
+            // back into BUFFERING while the next HLS segment loads (measured on a Mi TV), and the
+            // retired holder would already be gone. Hold until the player leaves BUFFERING.
+            playback.firstFrame && !playback.isBuffering -> {
                 kotlinx.coroutines.delay(300)
                 waiting = false
                 onFreeze(false)
