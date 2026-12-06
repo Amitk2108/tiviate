@@ -32,6 +32,8 @@ data class PlaybackState(
     val issue: PlaybackIssue? = null,
     val issueDetail: String? = null,
     val error: String? = null,
+    /** The new channel's first picture is on screen: the frame kept from the previous one can go. */
+    val firstFrame: Boolean = false,
     val videoWidth: Int = 0,
     val videoHeight: Int = 0,
     val frameRate: Float? = null,
@@ -62,6 +64,8 @@ interface PlaybackEngine {
         /** A stand-in link from another playlist: no reconnects until it has played once. */
         quick: Boolean = false,
     )
+    /** The UI has pointed the player at the switch's new surface: the new stream may start there. */
+    fun surfaceReady() {}
     fun togglePause()
     fun retryNow()
     fun stop()

@@ -1147,6 +1147,11 @@ private fun PlayerSection() {
             ToggleRow(t("Brightness and volume gestures"), settings.touchSideGestures, { update { it.copy(touchSideGestures = !it.touchSideGestures) } }, tag = "setting_touch_gestures")
             Caption(t("Phones and tablets: swipe up/down in the left quarter of the screen to change brightness and in the right quarter for volume; the middle of the screen still changes channels."))
         }
+        // SurfaceView alpha (the hiding mechanism) needs API 26; below that every switch would wait for the 6 s failsafe.
+        if (android.os.Build.VERSION.SDK_INT >= 26) {
+            ToggleRow(t("Keep the last picture while switching (two surfaces)"), settings.twoSurfaceSwitch, { update { it.copy(twoSurfaceSwitch = !it.twoSurfaceSwitch) } }, tag = "setting_two_surface")
+            Caption(t("Draws the next channel on a hidden second surface and shows it only after its first frame — the same continuity as TextureView, on the hardware path (fixes the green frame on some TVs)."))
+        }
         ToggleRow(t("Rewind live TV"), settings.liveRewind, { update { it.copy(liveRewind = !it.liveRewind) } }, tag = "setting_live_rewind")
         if (settings.liveRewind) {
             ValueRow(t("Keep the last"), tf("%d min", settings.liveRewindMinutes), "setting_live_rewind_minutes") {

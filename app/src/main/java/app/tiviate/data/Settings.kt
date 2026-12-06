@@ -303,6 +303,8 @@ data class AppSettings(
     val blackOnSwitch: Boolean = false,
     /** Phones/tablets: vertical swipes in the screen's outer quarters change brightness (left) / volume (right); the middle still zaps. */
     val touchSideGestures: Boolean = false,
+    /** A second, hidden surface draws the next channel and shows only after its first frame: keeps the last picture on SurfaceView (some TVs turn green without it). */
+    val twoSurfaceSwitch: Boolean = false,
     /** A channel that can't play is played from the same channel in another playlist (another provider account). */
     val failoverToOtherPlaylists: Boolean = true,
     /** The video renders through a TextureView instead of a SurfaceView: switching keeps the last picture, at the cost of HDR/overlay on some TVs. */
@@ -521,6 +523,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
             p[ALWAYS_EXTERNAL] = next.alwaysExternalPlayer
             p[BLACK_ON_SWITCH] = next.blackOnSwitch
             p[TOUCH_SIDE_GESTURES] = next.touchSideGestures
+            p[TWO_SURFACE_SWITCH] = next.twoSurfaceSwitch
             p[VIDEO_TEXTURE] = next.videoTextureView
             p[REPEATS_AS_SOURCES] = next.repeatsAsSources
             p[FAILOVER] = next.failoverToOtherPlaylists
@@ -674,6 +677,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         alwaysExternalPlayer = p[ALWAYS_EXTERNAL] ?: false,
         blackOnSwitch = p[BLACK_ON_SWITCH] ?: false,
         touchSideGestures = p[TOUCH_SIDE_GESTURES] ?: false,
+        twoSurfaceSwitch = p[TWO_SURFACE_SWITCH] ?: false,
         videoTextureView = p[VIDEO_TEXTURE] ?: false,
         failoverToOtherPlaylists = p[FAILOVER] ?: true,
         failoverWithinPlaylist = p[FAILOVER_SIBLINGS] ?: true,
@@ -829,6 +833,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         private val ALWAYS_EXTERNAL = booleanPreferencesKey("always_external_player")
         private val BLACK_ON_SWITCH = booleanPreferencesKey("black_on_switch")
         private val TOUCH_SIDE_GESTURES = booleanPreferencesKey("touch_side_gestures")
+        private val TWO_SURFACE_SWITCH = booleanPreferencesKey("two_surface_switch")
         private val VIDEO_TEXTURE = booleanPreferencesKey("video_texture_view")
         private val FAILOVER = booleanPreferencesKey("failover_to_other_playlists")
         private val FAILOVER_SIBLINGS = booleanPreferencesKey("failover_within_playlist")
