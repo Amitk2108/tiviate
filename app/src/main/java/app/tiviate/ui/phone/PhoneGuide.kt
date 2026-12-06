@@ -129,7 +129,9 @@ fun PhoneGuide(modifier: Modifier = Modifier.fillMaxSize(), embedded: Boolean = 
             LaunchedEffect(items.loadState.refresh, items.itemCount) {
                 if (positioned || items.itemCount == 0) return@LaunchedEffect
                 val row = vm.rowOf(playing).coerceIn(0, items.itemCount - 1)
-                if (row > 0) listState.scrollToItem((row - 2).coerceAtLeast(0)) // a couple of rows of context above
+                // Hop to main: the Room query resumes on a db thread, and scrolling forces a remeasure
+                // that must run there (Compose test: SnapshotStateObserver multithreaded access).
+                if (row > 0) kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) { listState.scrollToItem((row - 2).coerceAtLeast(0)) } // a couple of rows of context above
                 positioned = true
             }
 

@@ -18,6 +18,7 @@ import app.tiviate.data.SyncProgress
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
+import org.junit.Before
 import org.junit.Assume.assumeTrue
 import org.junit.Rule
 import org.junit.Test
@@ -37,6 +38,19 @@ class PhoneFlowTest {
     private var scenario: ActivityScenario<MainActivity>? = null
     private val graph get() = ApplicationProvider.getApplicationContext<TiviateApp>().graph
     private val ui get() = InstrumentationRegistry.getInstrumentation().uiAutomation
+
+    @Before
+    fun wipeAppState() {
+        // Make the test idempotent: delete the app's persisted state (playlists, settings) so every
+        // run starts like a fresh install, without reinstalling the packages (which retriggers
+        // vendor security prompts on some phones and kills the run).
+        val ctx = InstrumentationRegistry.getInstrumentation().targetContext
+        ctx.filesDir.parentFile?.let { root ->
+            for (name in listOf("files", "databases", "shared_prefs", "cache", "code_cache")) {
+                java.io.File(root, name).deleteRecursively()
+            }
+        }
+    }
 
     @After
     fun tearDown() {
