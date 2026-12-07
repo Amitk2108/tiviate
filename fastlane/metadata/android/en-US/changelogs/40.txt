@@ -1,0 +1,1 @@
+Fixed: holding Up or Down in the TV guide of an empty group closed Tiviate; Rewind live TV closed on some channels; very long channel lists, a full device and tunneled track changes no longer break playback or close the app. Back up now says why it couldn't save. New: up to three Recent channel cards after Previous channel in the options.

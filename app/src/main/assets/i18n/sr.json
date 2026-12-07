@@ -897,5 +897,6 @@
 "Showing the first %d channel matches — type more of the name to narrow them": "Приказује се првих %d канала који одговарају — унесите више од назива да их сузите",
 "Clear": "Обриши",
 "Number every group 1, 2, 3…": "Нумерисање сваке групе 1, 2, 3…",
-"Each group counts its channels from 1, and the number keys pick from the group you are in. All channels keeps the playlist's numbers.": "Свака група броји своје канале од 1, а нумеричка дугмад бирају из групе у којој сте. Сви канали задржавају бројеве из плејлисте."
+"Each group counts its channels from 1, and the number keys pick from the group you are in. All channels keeps the playlist's numbers.": "Свака група броји своје канале од 1, а нумеричка дугмад бирају из групе у којој сте. Сви канали задржавају бројеве из плејлисте.",
+"Couldn't save the backup: %s": "Резервна копија није сачувана: %s"
 }

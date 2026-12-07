@@ -897,5 +897,6 @@
 "Showing the first %d channel matches — type more of the name to narrow them": "Az első %d egyező csatorna látható — írjon be többet a névből a szűkítéshez",
 "Clear": "Törlés",
 "Number every group 1, 2, 3…": "Minden csoport számozása 1, 2, 3…",
-"Each group counts its channels from 1, and the number keys pick from the group you are in. All channels keeps the playlist's numbers.": "Minden csoport 1-től számozza a csatornáit, és a számgombok abból a csoportból választanak, amelyikben éppen van. Az Összes csatorna megtartja a lejátszási lista számait."
+"Each group counts its channels from 1, and the number keys pick from the group you are in. All channels keeps the playlist's numbers.": "Minden csoport 1-től számozza a csatornáit, és a számgombok abból a csoportból választanak, amelyikben éppen van. Az Összes csatorna megtartja a lejátszási lista számait.",
+"Couldn't save the backup: %s": "A biztonsági mentés nem menthető: %s"
 }

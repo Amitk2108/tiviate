@@ -896,5 +896,6 @@
 "Showing the first %d channel matches — type more of the name to narrow them": "仅显示前 %d 个匹配的频道——输入更多名称以缩小范围",
 "Clear": "清除",
 "Number every group 1, 2, 3…": "每个分组按 1, 2, 3… 编号",
-"Each group counts its channels from 1, and the number keys pick from the group you are in. All channels keeps the playlist's numbers.": "每个分组的频道从 1 开始编号，数字键在当前分组中选择。“全部频道”保留播放列表中的编号。"
+"Each group counts its channels from 1, and the number keys pick from the group you are in. All channels keeps the playlist's numbers.": "每个分组的频道从 1 开始编号，数字键在当前分组中选择。“全部频道”保留播放列表中的编号。",
+"Couldn't save the backup: %s": "无法保存备份：%s"
 }

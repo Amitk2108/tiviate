@@ -606,6 +606,7 @@ class Media3Engine(
             builder.setOverrideForType(TrackSelectionOverride(group.mediaTrackGroup, option.trackIndex.takeIf { it < group.length } ?: return))
         }
         player.trackSelectionParameters = builder.build()
+        restartIfTunneled()
     }
 
     /** True unless the viewer picked a fixed quality for this channel. */
@@ -638,6 +639,15 @@ class Media3Engine(
             .setTrackTypeDisabled(C.TRACK_TYPE_AUDIO, false)
             .setOverrideForType(TrackSelectionOverride(group.mediaTrackGroup, option.trackIndex.takeIf { it < group.length } ?: return))
             .build()
+        restartIfTunneled()
+    }
+
+    /**
+     * Tunneled playback can't swap one track in place on many TV chips: playback broke until the channel was changed
+     * (Reddit). The stream restarts where it was, keeping the track just chosen (a channel change is what clears it).
+     */
+    private fun restartIfTunneled() {
+        if (settings.tunneling && !settings.videoTextureView && request != null) main.post { startCurrent(keepPlace = true) }
     }
 
     override fun selectText(option: TrackOption?) {

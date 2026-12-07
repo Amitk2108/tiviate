@@ -890,5 +890,6 @@
 "Showing the first %d channel matches — type more of the name to narrow them": "De eerste %d overeenkomende zenders worden getoond — typ meer van de naam om ze te beperken",
 "Clear": "Wissen",
 "Number every group 1, 2, 3…": "Elke groep nummeren 1, 2, 3…",
-"Each group counts its channels from 1, and the number keys pick from the group you are in. All channels keeps the playlist's numbers.": "Elke groep telt zijn zenders vanaf 1, en de cijfertoetsen kiezen uit de huidige groep. In Alle zenders blijven de nummers van de playlist."
+"Each group counts its channels from 1, and the number keys pick from the group you are in. All channels keeps the playlist's numbers.": "Elke groep telt zijn zenders vanaf 1, en de cijfertoetsen kiezen uit de huidige groep. In Alle zenders blijven de nummers van de playlist.",
+"Couldn't save the backup: %s": "De back-up kon niet worden opgeslagen: %s"
 }

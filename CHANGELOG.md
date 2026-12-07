@@ -2,6 +2,26 @@
 
 All notable changes to Tiviate. Versions follow `versionName` in `app/build.gradle.kts`.
 
+## 0.8.1 — 2026-12-07
+
+Fixes from the first crash reports sent by Tiviate itself (113 reports in two days).
+
+### Fixed
+- **Holding Up or Down in the TV guide closed Tiviate** when the group had no channels (an empty Favorites, the
+  Catch-up group with no archive channels) or was still loading. This one crash was 95 of the 106 crash reports.
+- **Rewind live TV closed Tiviate** on channels that send stream tables longer than their packet (Xiaomi MiTV, AZW
+  GTKing and others); such a table is now skipped.
+- A very long channel list (9,000+ channels) could close Tiviate while the guide updated; the list is now read in one go.
+- A full device no longer closes Tiviate when a setting can't be saved.
+- An empty crash record no longer sends a crash report with nothing in it.
+- **Tunneled playback**: changing the audio or video track no longer breaks playback; the stream restarts where it
+  was with the new track (Reddit).
+- **Back up now** said "Couldn't read this backup" when saving failed; it now says it couldn't save, and why (Reddit).
+
+### Added
+- **Recent channels in the options**: after **Previous channel**, up to three cards for the channels you watched before
+  it. They show, hide and move with Previous channel in **Settings → Remote control → Option cards** (Reddit).
+
 ## 0.8.0 — 2026-12-05
 
 ### Added

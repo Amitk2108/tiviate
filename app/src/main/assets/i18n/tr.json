@@ -897,5 +897,6 @@
 "Showing the first %d channel matches — type more of the name to narrow them": "Eşleşen ilk %d kanal gösteriliyor — daraltmak için adın daha fazlasını yazın",
 "Clear": "Temizle",
 "Number every group 1, 2, 3…": "Her grubu 1, 2, 3… diye numarala",
-"Each group counts its channels from 1, and the number keys pick from the group you are in. All channels keeps the playlist's numbers.": "Her grup kanallarını 1'den sayar ve rakam tuşları bulunduğunuz gruptan seçer. Tüm kanallar, oynatma listesinin numaralarını korur."
+"Each group counts its channels from 1, and the number keys pick from the group you are in. All channels keeps the playlist's numbers.": "Her grup kanallarını 1'den sayar ve rakam tuşları bulunduğunuz gruptan seçer. Tüm kanallar, oynatma listesinin numaralarını korur.",
+"Couldn't save the backup: %s": "Yedek kaydedilemedi: %s"
 }

@@ -897,5 +897,6 @@
 "Showing the first %d channel matches — type more of the name to narrow them": "പൊരുത്തപ്പെടുന്ന ആദ്യ %d ചാനലുകൾ കാണിക്കുന്നു — ചുരുക്കാൻ പേരിന്റെ കൂടുതൽ ഭാഗം ടൈപ്പ് ചെയ്യുക",
 "Clear": "മായ്ക്കുക",
 "Number every group 1, 2, 3…": "ഓരോ ഗ്രൂപ്പിനും 1, 2, 3… നമ്പർ നൽകുക",
-"Each group counts its channels from 1, and the number keys pick from the group you are in. All channels keeps the playlist's numbers.": "ഓരോ ഗ്രൂപ്പും അതിലെ ചാനലുകൾ 1 മുതൽ എണ്ണുന്നു, നമ്പർ ബട്ടണുകൾ നിങ്ങൾ ഉള്ള ഗ്രൂപ്പിൽ നിന്ന് തിരഞ്ഞെടുക്കുന്നു. ‘എല്ലാ ചാനലുകളും’ പ്ലേലിസ്റ്റിലെ നമ്പറുകൾ തന്നെ നിലനിർത്തുന്നു."
+"Each group counts its channels from 1, and the number keys pick from the group you are in. All channels keeps the playlist's numbers.": "ഓരോ ഗ്രൂപ്പും അതിലെ ചാനലുകൾ 1 മുതൽ എണ്ണുന്നു, നമ്പർ ബട്ടണുകൾ നിങ്ങൾ ഉള്ള ഗ്രൂപ്പിൽ നിന്ന് തിരഞ്ഞെടുക്കുന്നു. ‘എല്ലാ ചാനലുകളും’ പ്ലേലിസ്റ്റിലെ നമ്പറുകൾ തന്നെ നിലനിർത്തുന്നു.",
+"Couldn't save the backup: %s": "ബാക്കപ്പ് സേവ് ചെയ്യാനായില്ല: %s"
 }

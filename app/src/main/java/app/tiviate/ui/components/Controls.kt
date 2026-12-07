@@ -134,7 +134,9 @@ fun TvTextField(
             )
     }
 
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    // On TV the caller's modifier goes on this column: a Row weight passed in (Search) worked vertically on the field
+    // inside and stretched it over the screen, hiding the results (GitHub #52, 0.8.0). Touch puts it on the field below.
+    Column((if (touch) Modifier else modifier).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         if (label.isNotEmpty()) Text(label, style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.Medium))
         if (touch) {
             val context = androidx.compose.ui.platform.LocalContext.current
@@ -185,7 +187,7 @@ fun TvTextField(
         } else {
             FocusSurface(
                 onClick = { editing = true },
-                modifier = modifier.fillMaxWidth().then(if (tag != null) Modifier.testTag(tag) else Modifier),
+                modifier = Modifier.fillMaxWidth().then(if (tag != null) Modifier.testTag(tag) else Modifier),
                 shape = Tokens.SmallShape,
                 scale = 1f,
             ) { field(Modifier.fillMaxWidth()) }

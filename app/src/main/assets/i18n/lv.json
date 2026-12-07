@@ -895,5 +895,6 @@
 "Showing the first %d channel matches — type more of the name to narrow them": "Rāda pirmos %d atbilstošos kanālus — ierakstiet vairāk no nosaukuma, lai tos sašaurinātu",
 "Clear": "Notīrīt",
 "Number every group 1, 2, 3…": "Numurēt katru grupu 1, 2, 3…",
-"Each group counts its channels from 1, and the number keys pick from the group you are in. All channels keeps the playlist's numbers.": "Katra grupa skaita savus kanālus no 1, un ciparu taustiņi izvēlas no grupas, kurā esat. Grupā „Visi kanāli“ paliek saraksta numuri."
+"Each group counts its channels from 1, and the number keys pick from the group you are in. All channels keeps the playlist's numbers.": "Katra grupa skaita savus kanālus no 1, un ciparu taustiņi izvēlas no grupas, kurā esat. Grupā „Visi kanāli“ paliek saraksta numuri.",
+"Couldn't save the backup: %s": "Rezerves kopiju neizdevās saglabāt: %s"
 }

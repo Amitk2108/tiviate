@@ -177,6 +177,11 @@ fun PlayerScreen() {
     fun openGuide() { if (settings.guideScreen) { app.tiviate.ui.guide.GuideLaunch.fromVideo = true; nav.push(Screen.Guide) } else openPanel(categories = false) }
 
     // The player options: the cards in the options row, and the actions remote buttons can be given (Settings → Remote buttons).
+    // Reddit (AXO831): the channels watched before the previous one, as cards after it (shown and hidden with it).
+    val earlier by androidx.compose.runtime.produceState(emptyList<app.tiviate.data.db.ChannelEntity>(), current?.id, overlay == Overlay.Options) {
+        value = vm.earlierChannels(setOfNotNull(current?.id, graph.player.previous.value?.id))
+    }
+
     fun optionItems(subtitle: String): List<OptionItem> {
         fun pick(tag: String, kind: PickerKind) { vm.lastOptionTag = tag; vm.open(Overlay.Picker(kind)) }
         val ch = current
@@ -204,6 +209,9 @@ fun PlayerScreen() {
             graph.player.previous.value?.let { prev ->
                 OptionItem("option_previous", t("Previous channel"), prev.name) { vm.lastOptionTag = "option_previous"; vm.close(); vm.previousChannel() }
             },
+            *earlier.mapIndexed { i, c ->
+                OptionItem("option_recent_${i + 1}", t("Recent"), c.name) { vm.lastOptionTag = "option_recent_${i + 1}"; vm.close(); vm.playEarlier(c) }
+            }.toTypedArray(),
             OptionItem("option_subtitles", t("Subtitles"), subtitle) { pick("option_subtitles", PickerKind.SUBTITLES) },
             OptionItem("option_audio_sync", t("Audio sync"), audioSyncLabel(settings.audioOffsetMs)) { pick("option_audio_sync", PickerKind.AUDIO_SYNC) },
             OptionItem("option_pip", t("Picture-in-picture"), null) {
@@ -664,7 +672,7 @@ fun PlayerScreen() {
                     top = { SeekBar(engine, onUse = { lastInputAt = SystemClock.uptimeMillis() }, span = catchup?.let { it.startMs to it.stopMs }) },
                     inCatchup = catchup != null,
                     number = bannerPlace.takeIf { ch?.id == bannerChannel?.id },
-                    options = optionItems(subtitle).filter { it.tag !in settings.hiddenOptionCards }
+                    options = optionItems(subtitle).filter { (if (it.tag.startsWith("option_recent_")) "option_previous" else it.tag) !in settings.hiddenOptionCards }
                         .sortedBy { optionOrder(settings.optionCards, it.tag) },
                 )
             }
@@ -871,7 +879,8 @@ fun audioSyncLabel(ms: Int): String = when {
  * right after TV guide (GitHub #48); unknown cards go last.
  */
 internal fun optionOrder(order: List<String>, tag: String): Double {
-    val after = mapOf("option_live" to "option_playpause", "option_exit_fullscreen" to "option_guide")[tag]
+    val recent = tag.removePrefix("option_recent_").toIntOrNull() // the earlier channels follow "Previous channel"
+    val after = if (recent != null) "option_previous" else mapOf("option_live" to "option_playpause", "option_exit_fullscreen" to "option_guide")[tag]
     val i = order.indexOf(after ?: tag)
-    return if (i < 0) Double.MAX_VALUE else i + if (after != null) 0.5 else 0.0
+    return if (i < 0) Double.MAX_VALUE else i + if (after != null) 0.5 + (recent ?: 0) / 10.0 else 0.0
 }

@@ -897,5 +897,6 @@
 "Showing the first %d channel matches — type more of the name to narrow them": "ਮੇਲ ਖਾਂਦੇ ਪਹਿਲੇ %d ਚੈਨਲ ਦਿਖਾਏ ਜਾ ਰਹੇ ਹਨ — ਸੂਚੀ ਘਟਾਉਣ ਲਈ ਨਾਮ ਦਾ ਹੋਰ ਹਿੱਸਾ ਲਿਖੋ",
 "Clear": "ਸਾਫ਼ ਕਰੋ",
 "Number every group 1, 2, 3…": "ਹਰ ਗਰੁੱਪ ਨੂੰ 1, 2, 3… ਨੰਬਰ ਦਿਓ",
-"Each group counts its channels from 1, and the number keys pick from the group you are in. All channels keeps the playlist's numbers.": "ਹਰ ਗਰੁੱਪ ਆਪਣੇ ਚੈਨਲ 1 ਤੋਂ ਗਿਣਦਾ ਹੈ, ਅਤੇ ਨੰਬਰ ਬਟਨ ਉਸੇ ਗਰੁੱਪ ਵਿੱਚੋਂ ਚੁਣਦੇ ਹਨ ਜਿਸ ਵਿੱਚ ਤੁਸੀਂ ਹੋ। ‘ਸਾਰੇ ਚੈਨਲ’ ਪਲੇਲਿਸਟ ਦੇ ਨੰਬਰ ਹੀ ਰੱਖਦਾ ਹੈ।"
+"Each group counts its channels from 1, and the number keys pick from the group you are in. All channels keeps the playlist's numbers.": "ਹਰ ਗਰੁੱਪ ਆਪਣੇ ਚੈਨਲ 1 ਤੋਂ ਗਿਣਦਾ ਹੈ, ਅਤੇ ਨੰਬਰ ਬਟਨ ਉਸੇ ਗਰੁੱਪ ਵਿੱਚੋਂ ਚੁਣਦੇ ਹਨ ਜਿਸ ਵਿੱਚ ਤੁਸੀਂ ਹੋ। ‘ਸਾਰੇ ਚੈਨਲ’ ਪਲੇਲਿਸਟ ਦੇ ਨੰਬਰ ਹੀ ਰੱਖਦਾ ਹੈ।",
+"Couldn't save the backup: %s": "ਬੈਕਅੱਪ ਸੇਵ ਨਹੀਂ ਹੋ ਸਕਿਆ: %s"
 }

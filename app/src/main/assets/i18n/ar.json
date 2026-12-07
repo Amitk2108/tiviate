@@ -897,5 +897,6 @@
 "Showing the first %d channel matches — type more of the name to narrow them": "عرض أول %d قناة مطابقة — اكتب المزيد من الاسم لتضييق النتائج",
 "Clear": "مسح",
 "Number every group 1, 2, 3…": "ترقيم كل مجموعة 1, 2, 3…",
-"Each group counts its channels from 1, and the number keys pick from the group you are in. All channels keeps the playlist's numbers.": "كل مجموعة تبدأ ترقيم قنواتها من 1، وأزرار الأرقام تختار من المجموعة التي أنت فيها. أما «كل القنوات» فتحتفظ بأرقام قائمة التشغيل."
+"Each group counts its channels from 1, and the number keys pick from the group you are in. All channels keeps the playlist's numbers.": "كل مجموعة تبدأ ترقيم قنواتها من 1، وأزرار الأرقام تختار من المجموعة التي أنت فيها. أما «كل القنوات» فتحتفظ بأرقام قائمة التشغيل.",
+"Couldn't save the backup: %s": "تعذّر حفظ النسخة الاحتياطية: %s"
 }

@@ -896,5 +896,6 @@
 "Showing the first %d channel matches — type more of the name to narrow them": "Rodomi pirmieji %d atitinkantys kanalai — įveskite daugiau pavadinimo, kad juos susiaurintumėte",
 "Clear": "Išvalyti",
 "Number every group 1, 2, 3…": "Numeruoti kiekvieną grupę 1, 2, 3…",
-"Each group counts its channels from 1, and the number keys pick from the group you are in. All channels keeps the playlist's numbers.": "Kiekviena grupė skaičiuoja savo kanalus nuo 1, o skaičių mygtukai renkasi iš grupės, kurioje esate. Grupėje „Visi kanalai“ lieka grojaraščio numeriai."
+"Each group counts its channels from 1, and the number keys pick from the group you are in. All channels keeps the playlist's numbers.": "Kiekviena grupė skaičiuoja savo kanalus nuo 1, o skaičių mygtukai renkasi iš grupės, kurioje esate. Grupėje „Visi kanalai“ lieka grojaraščio numeriai.",
+"Couldn't save the backup: %s": "Nepavyko išsaugoti atsarginės kopijos: %s"
 }

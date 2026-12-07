@@ -2,6 +2,7 @@ package app.tiviate.ui.player
 
 import androidx.compose.foundation.focusGroup
 import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -91,9 +92,19 @@ fun ChoiceDialog(
         }
         return
     }
+    // A slow TV's screen behind can take the focus after the dialog asked for it, leaving nothing highlighted and the
+    // remote stuck (GitHub #67, the crash question over the guide): for its first seconds the dialog takes it back.
+    var holdsFocus by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        repeat(20) {
+            delay(250)
+            if (!holdsFocus && (choices.isNotEmpty() || toggle != null)) runCatching { first.requestFocus() }
+        }
+    }
     Box(Modifier.fillMaxSize().background(Tokens.ScrimSoft).testTag(tag), contentAlignment = Alignment.Center) {
         Column(
             Modifier.width(560.dp).background(Tokens.Surface, Tokens.Shape).padding(24.dp)
+                .onFocusChanged { holdsFocus = it.hasFocus }
                 // The arrows stay in the list (Reddit: Left took the focus out, onto the screen behind); OK and Back close it.
                 .focusProperties {
                     onExit = {

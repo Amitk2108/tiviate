@@ -897,5 +897,6 @@
 "Showing the first %d channel matches — type more of the name to narrow them": "ಹೊಂದಿಕೆಯಾಗುವ ಮೊದಲ %d ಚಾನಲ್‌ಗಳನ್ನು ತೋರಿಸಲಾಗುತ್ತಿದೆ — ಕಿರಿದಾಗಿಸಲು ಹೆಸರಿನ ಇನ್ನಷ್ಟು ಭಾಗ ಟೈಪ್ ಮಾಡಿ",
 "Clear": "ಅಳಿಸಿ",
 "Number every group 1, 2, 3…": "ಪ್ರತಿ ಗುಂಪಿಗೆ 1, 2, 3… ಸಂಖ್ಯೆ ನೀಡಿ",
-"Each group counts its channels from 1, and the number keys pick from the group you are in. All channels keeps the playlist's numbers.": "ಪ್ರತಿ ಗುಂಪು ತನ್ನ ಚಾನಲ್‌ಗಳನ್ನು 1 ರಿಂದ ಎಣಿಸುತ್ತದೆ, ಮತ್ತು ಸಂಖ್ಯೆ ಬಟನ್‌ಗಳು ನೀವು ಇರುವ ಗುಂಪಿನಿಂದ ಆಯ್ಕೆಮಾಡುತ್ತವೆ. ‘ಎಲ್ಲಾ ಚಾನಲ್‌ಗಳು’ ಪ್ಲೇಲಿಸ್ಟ್‌ನ ಸಂಖ್ಯೆಗಳನ್ನೇ ಉಳಿಸಿಕೊಳ್ಳುತ್ತದೆ."
+"Each group counts its channels from 1, and the number keys pick from the group you are in. All channels keeps the playlist's numbers.": "ಪ್ರತಿ ಗುಂಪು ತನ್ನ ಚಾನಲ್‌ಗಳನ್ನು 1 ರಿಂದ ಎಣಿಸುತ್ತದೆ, ಮತ್ತು ಸಂಖ್ಯೆ ಬಟನ್‌ಗಳು ನೀವು ಇರುವ ಗುಂಪಿನಿಂದ ಆಯ್ಕೆಮಾಡುತ್ತವೆ. ‘ಎಲ್ಲಾ ಚಾನಲ್‌ಗಳು’ ಪ್ಲೇಲಿಸ್ಟ್‌ನ ಸಂಖ್ಯೆಗಳನ್ನೇ ಉಳಿಸಿಕೊಳ್ಳುತ್ತದೆ.",
+"Couldn't save the backup: %s": "ಬ್ಯಾಕಪ್ ಉಳಿಸಲು ಆಗಲಿಲ್ಲ: %s"
 }

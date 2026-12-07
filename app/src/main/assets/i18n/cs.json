@@ -896,5 +896,6 @@
 "Showing the first %d channel matches — type more of the name to narrow them": "Zobrazuje se prvních %d odpovídajících kanálů — napište víc z názvu a zúžíte je",
 "Clear": "Vymazat",
 "Number every group 1, 2, 3…": "Číslovat každou skupinu 1, 2, 3…",
-"Each group counts its channels from 1, and the number keys pick from the group you are in. All channels keeps the playlist's numbers.": "Každá skupina čísluje své kanály od 1 a číselná tlačítka vybírají ze skupiny, ve které jste. Všechny kanály si ponechají čísla z playlistu."
+"Each group counts its channels from 1, and the number keys pick from the group you are in. All channels keeps the playlist's numbers.": "Každá skupina čísluje své kanály od 1 a číselná tlačítka vybírají ze skupiny, ve které jste. Všechny kanály si ponechají čísla z playlistu.",
+"Couldn't save the backup: %s": "Zálohu se nepodařilo uložit: %s"
 }

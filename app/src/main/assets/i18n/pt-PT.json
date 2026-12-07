@@ -895,5 +895,6 @@
 "Showing the first %d channel matches — type more of the name to narrow them": "A mostrar os primeiros %d canais correspondentes — escreva mais do nome para os filtrar",
 "Clear": "Limpar",
 "Number every group 1, 2, 3…": "Numerar cada grupo 1, 2, 3…",
-"Each group counts its channels from 1, and the number keys pick from the group you are in. All channels keeps the playlist's numbers.": "Cada grupo conta os seus canais a partir de 1 e as teclas numéricas escolhem do grupo em que está. Em Todos os canais mantêm-se os números da lista de reprodução."
+"Each group counts its channels from 1, and the number keys pick from the group you are in. All channels keeps the playlist's numbers.": "Cada grupo conta os seus canais a partir de 1 e as teclas numéricas escolhem do grupo em que está. Em Todos os canais mantêm-se os números da lista de reprodução.",
+"Couldn't save the backup: %s": "Não foi possível guardar a cópia de segurança: %s"
 }

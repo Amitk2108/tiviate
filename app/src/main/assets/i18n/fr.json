@@ -892,5 +892,6 @@
 "Showing the first %d channel matches — type more of the name to narrow them": "Affichage des %d premières chaînes correspondantes — tapez davantage du nom pour affiner",
 "Clear": "Effacer",
 "Number every group 1, 2, 3…": "Numéroter chaque groupe 1, 2, 3…",
-"Each group counts its channels from 1, and the number keys pick from the group you are in. All channels keeps the playlist's numbers.": "Chaque groupe numérote ses chaînes à partir de 1, et les touches numériques choisissent dans le groupe où vous êtes. Dans Toutes les chaînes, les numéros de la playlist sont conservés."
+"Each group counts its channels from 1, and the number keys pick from the group you are in. All channels keeps the playlist's numbers.": "Chaque groupe numérote ses chaînes à partir de 1, et les touches numériques choisissent dans le groupe où vous êtes. Dans Toutes les chaînes, les numéros de la playlist sont conservés.",
+"Couldn't save the backup: %s": "Impossible d'enregistrer la sauvegarde : %s"
 }

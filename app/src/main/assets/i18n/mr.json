@@ -897,5 +897,6 @@
 "Showing the first %d channel matches — type more of the name to narrow them": "जुळणारे पहिले %d चॅनेल दाखवत आहे — यादी कमी करण्यासाठी नावाचा आणखी भाग लिहा",
 "Clear": "साफ करा",
 "Number every group 1, 2, 3…": "प्रत्येक गटाला 1, 2, 3… नंबर द्या",
-"Each group counts its channels from 1, and the number keys pick from the group you are in. All channels keeps the playlist's numbers.": "प्रत्येक गट त्याचे चॅनेल 1 पासून मोजतो, आणि नंबर बटणे तुम्ही ज्या गटात आहात त्यातूनच निवडतात. ‘सर्व चॅनेल’ प्लेलिस्टचे नंबरच ठेवतो."
+"Each group counts its channels from 1, and the number keys pick from the group you are in. All channels keeps the playlist's numbers.": "प्रत्येक गट त्याचे चॅनेल 1 पासून मोजतो, आणि नंबर बटणे तुम्ही ज्या गटात आहात त्यातूनच निवडतात. ‘सर्व चॅनेल’ प्लेलिस्टचे नंबरच ठेवतो.",
+"Couldn't save the backup: %s": "बॅकअप सेव्ह करता आला नाही: %s"
 }

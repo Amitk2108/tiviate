@@ -64,4 +64,21 @@ class TrackChangeTest {
         assertTrue("plays on in German: $state\n${app.tiviate.data.EventLog.text().takeLast(1_200)}", playing)
         assertEquals(null, state.issue)
     }
+
+    /**
+     * Reddit (Cool_Preference4053): with tunneled playback a track change broke playback on their TV, so the stream now
+     * restarts in place. (The emulator has no tunneled decoder: this checks the restart keeps the chosen language.)
+     */
+    @Test
+    fun withTunnelingOnTheOtherAudioLanguagePlaysAfterARestart() {
+        runBlocking { graph.settings.update { it.copy(tunneling = true) } }
+        val engine = graph.player.engine
+        rule.waitUntil(15_000) { engine.state.value.isPlaying && onMain { engine.audioTracks().size } == 2 }
+        val starts = engine.startCount
+        val german = onMain { engine.audioTracks().first { it.language == "de" } }
+        onMain { engine.selectAudio(german) }
+        rule.waitUntil(10_000) { engine.startCount > starts } // restarted where it was
+        rule.waitUntil(10_000) { onMain { engine.audioTracks().firstOrNull { it.selected }?.language } == "de" && engine.state.value.let { it.isPlaying && !it.isBuffering } }
+        assertEquals(null, engine.state.value.issue)
+    }
 }

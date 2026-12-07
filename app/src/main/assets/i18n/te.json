@@ -897,5 +897,6 @@
 "Showing the first %d channel matches — type more of the name to narrow them": "సరిపోలిన మొదటి %d ఛానెల్స్ చూపబడుతున్నాయి — తగ్గించడానికి పేరులో మరింత టైప్ చేయండి",
 "Clear": "క్లియర్ చేయి",
 "Number every group 1, 2, 3…": "ప్రతి గ్రూప్‌కు 1, 2, 3… నంబర్లు ఇవ్వు",
-"Each group counts its channels from 1, and the number keys pick from the group you are in. All channels keeps the playlist's numbers.": "ప్రతి గ్రూప్ తన ఛానెల్స్‌ను 1 నుండి లెక్కిస్తుంది, నంబర్ బటన్‌లు మీరు ఉన్న గ్రూప్ నుండే ఎంచుకుంటాయి. ‘అన్ని ఛానెల్స్’ ప్లేలిస్ట్ నంబర్లనే ఉంచుతుంది."
+"Each group counts its channels from 1, and the number keys pick from the group you are in. All channels keeps the playlist's numbers.": "ప్రతి గ్రూప్ తన ఛానెల్స్‌ను 1 నుండి లెక్కిస్తుంది, నంబర్ బటన్‌లు మీరు ఉన్న గ్రూప్ నుండే ఎంచుకుంటాయి. ‘అన్ని ఛానెల్స్’ ప్లేలిస్ట్ నంబర్లనే ఉంచుతుంది.",
+"Couldn't save the backup: %s": "బ్యాకప్‌ను సేవ్ చేయలేకపోయాం: %s"
 }

@@ -101,6 +101,20 @@ class PlayerOptionsTest {
         rule.onNodeWithTag("option_audio").assertIsFocused()
     }
 
+    /** Reddit (AXO831): the channels watched before the previous one get cards of their own, right after it. */
+    @Test
+    fun earlierChannelsHaveCardsThatPlayThem() {
+        val pid = graph.player.current.value!!.playlistId
+        val all = runBlocking { graph.channels.list(pid, app.tiviate.data.Category.All) }
+        // Watched earlier, oldest first: Delta Kids, Cobalt Movies, Beacon Sports (Aurora News is playing).
+        runBlocking { listOf(all[3], all[2], all[1]).forEachIndexed { i, c -> graph.db.history().record(pid, c.stableKey, nowMs = 1_000L + i, watchedSec = 60) } }
+        openOption("option_recent_1", "player_screen")
+        rule.waitUntil(10_000) { graph.player.current.value?.name == "Beacon Sports" }
+        Remote.down()
+        rule.waitUntil(3_000) { rule.onAllNodesWithTagExists("options_panel") }
+        rule.waitUntil(3_000) { rule.textExists("Aurora News") } // the channel just left is now among them
+    }
+
     @Test
     fun displayModeAndZoomApplyToAllChannels() {
         openOption("option_display", "display_dialog")

@@ -897,5 +897,6 @@
 "Showing the first %d channel matches — type more of the name to narrow them": "Показано перші %d відповідних каналів — введіть більше літер назви, щоб звузити список",
 "Clear": "Очистити",
 "Number every group 1, 2, 3…": "Нумерація кожної групи 1, 2, 3…",
-"Each group counts its channels from 1, and the number keys pick from the group you are in. All channels keeps the playlist's numbers.": "Кожна група нумерує свої канали з 1, і цифрові кнопки вибирають із групи, у якій ви перебуваєте. У групі «Усі канали» зберігаються номери з плейлиста."
+"Each group counts its channels from 1, and the number keys pick from the group you are in. All channels keeps the playlist's numbers.": "Кожна група нумерує свої канали з 1, і цифрові кнопки вибирають із групи, у якій ви перебуваєте. У групі «Усі канали» зберігаються номери з плейлиста.",
+"Couldn't save the backup: %s": "Не вдалося зберегти резервну копію: %s"
 }

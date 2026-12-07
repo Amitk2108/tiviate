@@ -1614,8 +1614,12 @@ private fun BackupRows() {
                 androidx.core.content.ContextCompat.checkSelfPermission(context, android.Manifest.permission.WRITE_EXTERNAL_STORAGE) != android.content.pm.PackageManager.PERMISSION_GRANTED
             ) { writePermission.launch(android.Manifest.permission.WRITE_EXTERNAL_STORAGE); return@ActionButton }
             scope.launch {
+                // A save that fails says so, with the reason (it said "Couldn't read this backup", Reddit), and logs it.
                 status = runCatching { tf("Saved to %s", app.tiviate.data.backup.BackupFiles.save(context, backup.toJson())) }
-                    .getOrElse { t("Couldn't read this backup") }
+                    .getOrElse { e ->
+                        app.tiviate.data.EventLog.note("Backup", "save failed: $e")
+                        tf("Couldn't save the backup: %s", e.message ?: e.javaClass.simpleName)
+                    }
                 backups = app.tiviate.data.backup.BackupFiles.list(context)
             }
         }, tag = "backup_now", icon = androidx.compose.material.icons.Icons.Rounded.Backup)

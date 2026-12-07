@@ -1,5 +1,6 @@
 package app.tiviate
 
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performTextInput
@@ -45,6 +46,22 @@ class SearchLayoutTest {
     fun tearDown() {
         scenario.close()
         fixtures.shutdown()
+    }
+
+    /** GitHub #52 (0.8.0, a Philips TV): the field filled the screen and hid the results; it stays one line tall. */
+    @Test
+    fun theFieldStaysOneLineTallAndTheResultsAreOnScreen() {
+        rule.openCategories()
+        Remote.up()
+        Remote.ok()
+        rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("search_screen") }
+        rule.onNodeWithTag("search_field").activate()
+        rule.onNodeWithTag("search_field_input").performTextInput("big")
+        rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("search_channel_0") }
+        rule.waitForIdle()
+        val field = rule.onNodeWithTag("search_field").fetchSemanticsNode().boundsInRoot
+        assertTrue("one line tall, was ${field.height} px", field.height < 200f)
+        rule.onNodeWithTag("search_channel_0").assertIsDisplayed()
     }
 
     @Test
