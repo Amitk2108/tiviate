@@ -16,13 +16,29 @@ object Rotation {
     @Volatile var buttonFullscreen = false
         private set
 
+    /** "Turn with the device, even with auto-rotate off" (Settings, discussion #69): the sensor decides, not the rotation lock. */
+    @Volatile var followTilt = false
+        private set
+
+    /** The screen turns as it may: with the device (followTilt), else as the phone's own rotation setting says. */
+    fun free(activity: Activity) {
+        activity.requestedOrientation = if (followTilt) ActivityInfo.SCREEN_ORIENTATION_SENSOR else ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+    }
+
+    /** The setting changed: applied at once unless a screen holds an orientation (a film, multi-view, the fullscreen button). */
+    fun setFollowTilt(activity: Activity, on: Boolean) {
+        followTilt = on
+        val o = activity.requestedOrientation
+        if (o == ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED || o == ActivityInfo.SCREEN_ORIENTATION_SENSOR) free(activity)
+    }
+
     fun fullscreen(activity: Activity, on: Boolean) {
         release()
         buttonFullscreen = on
         activity.requestedOrientation =
             if (on) ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE else ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
-        // With auto-rotate off the viewer turns the screen only with this button, so keep the choice.
-        val autoRotate = Settings.System.getInt(activity.contentResolver, Settings.System.ACCELEROMETER_ROTATION, 0) == 1
+        // With auto-rotate off the viewer turns the screen only with this button, so keep the choice (unless Tiviate follows the tilt).
+        val autoRotate = followTilt || Settings.System.getInt(activity.contentResolver, Settings.System.ACCELEROMETER_ROTATION, 0) == 1
         if (!autoRotate) return
         listener = object : OrientationEventListener(activity) {
             override fun onOrientationChanged(degrees: Int) {
@@ -30,7 +46,7 @@ object Rotation {
                 val sideways = degrees in 60..120 || degrees in 240..300
                 val upright = degrees <= 30 || degrees >= 330 || degrees in 150..210
                 if ((on && sideways) || (!on && upright)) {
-                    activity.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+                    free(activity)
                     release()
                     buttonFullscreen = false // the device itself is sideways now
                 }

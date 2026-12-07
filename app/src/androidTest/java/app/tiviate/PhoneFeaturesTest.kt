@@ -113,6 +113,20 @@ class PhoneFeaturesTest {
         rule.waitUntil(15_000) { graph.player.current.value?.playlistId == other }
     }
 
+    /** Discussion #69: turning the phone sideways in Settings keeps the section that was open, not General. */
+    @Test
+    fun turningSidewaysKeepsTheOpenSettingsSection() {
+        start(xtream = false)
+        rule.onNodeWithTag("tab_settings").performClick()
+        rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("section_player") }
+        rule.onNodeWithTag("section_player").performClick()
+        rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("setting_follow_tilt") }
+        InstrumentationRegistry.getInstrumentation().uiAutomation.setRotation(UiAutomation.ROTATION_FREEZE_90)
+        rule.waitUntil(10_000) { rule.onAllNodesWithTagExists("section_general") && rule.onAllNodesWithTagExists("section_about") }
+        rule.waitForIdle()
+        assertTrue("Playback stays open", rule.onAllNodesWithTagExists("setting_follow_tilt"))
+    }
+
     /** GitHub issue #5: the guide opens below the video, which keeps playing; a logo plays that channel there. */
     @Test
     fun theGuideOpensBelowThePlayingVideo() {

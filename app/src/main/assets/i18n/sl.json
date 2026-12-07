@@ -902,5 +902,8 @@
 "This channel sends its sound separately, which can't be recorded yet": "Ta kanal pošilja zvok ločeno, tega pa še ni mogoče posneti",
 "This TV doesn't let apps save in Download, so it's in Tiviate's own folder, which goes if Tiviate is uninstalled: copy it elsewhere to keep it.": "Ta televizor aplikacijam ne dovoli shranjevanja v Download, zato je v Tiviatovi mapi, ki izgine, če Tiviate odstranite: kopirajte jo drugam, da jo obdržite.",
 "Back in the TV guide returns to the channel": "Nazaj v TV-vodniku se vrne na kanal",
-"Back then goes between the channel and the TV guide; leave Tiviate with Exit Tiviate in the options.": "Nazaj nato preklaplja med kanalom in vodnikom; Tiviate zaprete z možnostjo Zapri Tiviate."
+"Back then goes between the channel and the TV guide; leave Tiviate with Exit Tiviate in the options.": "Nazaj nato preklaplja med kanalom in vodnikom; Tiviate zaprete z možnostjo Zapri Tiviate.",
+"Turn with the device, even with auto-rotate off": "Obračaj z napravo, tudi ko je samodejno obračanje izklopljeno",
+"Sideways goes fullscreen and upright brings back the list and the TV guide, whatever the rotation lock says.": "Ležeče preklopi na celozaslonski način, pokončno pa se vrneta seznam in TV-vodnik, ne glede na zaklep obračanja.",
+"How can I reach you? (optional: an email, or a Reddit or GitHub name)": "Kako vas lahko dosežem? (neobvezno: e-pošta ali ime na Redditu ali GitHubu)"
 }

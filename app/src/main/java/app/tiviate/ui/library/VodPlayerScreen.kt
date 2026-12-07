@@ -109,7 +109,7 @@ fun VodPlayerScreen(item: VodPlay) {
         DisposableEffect(Unit) {
             val activity = context as? Activity
             activity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
-            onDispose { activity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED }
+            onDispose { activity?.let { app.tiviate.ui.phone.Rotation.free(it) } }
         }
     }
 

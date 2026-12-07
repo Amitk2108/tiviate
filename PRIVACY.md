@@ -17,7 +17,8 @@ channel that is down, an account that is busy) are not sent.
 
 A report holds:
 
-- what you typed in the "What happened?" box;
+- what you typed in the "What happened?" box, and the email or name you gave under "How can I reach you?" (only if you
+  filled it in, so the developer can answer you);
 - the Tiviate version, the Android version and the device's maker and model;
 - Tiviate's own recent events: which channel or programme played, the archive links it tried (file names and times
   only), the answers servers gave (such as "HTTP 403"), playlist and guide updates, and errors;

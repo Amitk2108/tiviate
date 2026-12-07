@@ -903,5 +903,8 @@
 "This channel sends its sound separately, which can't be recorded yet": "Kênh này gửi âm thanh riêng, nên chưa thể ghi lại được",
 "This TV doesn't let apps save in Download, so it's in Tiviate's own folder, which goes if Tiviate is uninstalled: copy it elsewhere to keep it.": "TV này không cho ứng dụng lưu vào Download, nên bản sao nằm trong thư mục riêng của Tiviate, sẽ mất nếu gỡ Tiviate: hãy sao chép sang nơi khác để giữ lại.",
 "Back in the TV guide returns to the channel": "Nút Quay lại trong lịch phát sóng trở về kênh",
-"Back then goes between the channel and the TV guide; leave Tiviate with Exit Tiviate in the options.": "Khi đó nút Quay lại chuyển giữa kênh và lịch phát sóng; thoát Tiviate bằng Thoát Tiviate trong tùy chọn."
+"Back then goes between the channel and the TV guide; leave Tiviate with Exit Tiviate in the options.": "Khi đó nút Quay lại chuyển giữa kênh và lịch phát sóng; thoát Tiviate bằng Thoát Tiviate trong tùy chọn.",
+"Turn with the device, even with auto-rotate off": "Xoay theo thiết bị, kể cả khi tắt tự động xoay",
+"Sideways goes fullscreen and upright brings back the list and the TV guide, whatever the rotation lock says.": "Xoay ngang là toàn màn hình, dựng đứng thì danh sách và lịch phát sóng quay lại, bất kể khóa xoay.",
+"How can I reach you? (optional: an email, or a Reddit or GitHub name)": "Tôi có thể liên lạc với bạn bằng cách nào? (không bắt buộc: email, hoặc tên Reddit hay GitHub)"
 }

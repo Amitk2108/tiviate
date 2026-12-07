@@ -903,5 +903,8 @@
 "This channel sends its sound separately, which can't be recorded yet": "הערוץ הזה שולח את הצליל שלו בנפרד, ועדיין אי אפשר להקליט אותו",
 "This TV doesn't let apps save in Download, so it's in Tiviate's own folder, which goes if Tiviate is uninstalled: copy it elsewhere to keep it.": "הטלוויזיה הזו לא מאפשרת לאפליקציות לשמור ב-Download, ולכן הגיבוי בתיקייה של Tiviate, שנמחקת אם מסירים את Tiviate: העתיקו אותו למקום אחר כדי לשמור אותו.",
 "Back in the TV guide returns to the channel": "חזרה במדריך הטלוויזיה חוזרת לערוץ",
-"Back then goes between the channel and the TV guide; leave Tiviate with Exit Tiviate in the options.": "חזרה עוברת אז בין הערוץ למדריך; יוצאים מ-Tiviate עם „יציאה מ-Tiviate” באפשרויות."
+"Back then goes between the channel and the TV guide; leave Tiviate with Exit Tiviate in the options.": "חזרה עוברת אז בין הערוץ למדריך; יוצאים מ-Tiviate עם „יציאה מ-Tiviate” באפשרויות.",
+"Turn with the device, even with auto-rotate off": "סיבוב עם המכשיר, גם כשהסיבוב האוטומטי כבוי",
+"Sideways goes fullscreen and upright brings back the list and the TV guide, whatever the rotation lock says.": "לרוחב עובר למסך מלא, ולאורך חוזרים הרשימה ומדריך השידורים, בלי קשר לנעילת הסיבוב.",
+"How can I reach you? (optional: an email, or a Reddit or GitHub name)": "איך אפשר ליצור איתך קשר? (רשות: אימייל, או שם ב-Reddit או ב-GitHub)"
 }

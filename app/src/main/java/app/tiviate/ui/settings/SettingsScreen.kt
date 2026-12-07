@@ -193,7 +193,8 @@ private fun PhoneSettings() {
         val s = open
         if (s == null) {
             Text(t("Settings"), style = TextStyle(color = Tokens.Text, fontSize = Tokens.TitleSize, fontWeight = FontWeight.Bold), modifier = Modifier.padding(start = 4.dp, bottom = 6.dp))
-            SectionList(null, remember { FocusRequester() }, Modifier.weight(1f), spacing = 10.dp) { open = it }
+            // Remembered for the wide layout too, so turning the phone sideways keeps this section open.
+            SectionList(null, remember { FocusRequester() }, Modifier.weight(1f), spacing = 10.dp) { open = it; SettingsMemory.section = it }
         } else {
             FocusSurface(onClick = { open = null }, container = Color.Transparent, shape = Tokens.SmallShape, scale = 1f, modifier = Modifier.testTag("settings_back")) {
                 Row(Modifier.padding(horizontal = 4.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -1171,6 +1172,9 @@ private fun PlayerSection() {
         if (app.tiviate.ui.LocalFormFactor.current != app.tiviate.ui.FormFactor.TV) {
             ToggleRow(t("Brightness and volume gestures"), settings.touchSideGestures, { update { it.copy(touchSideGestures = !it.touchSideGestures) } }, tag = "setting_touch_gestures")
             Caption(t("Phones and tablets: swipe up/down in the left quarter of the screen to change brightness and in the right quarter for volume; the middle of the screen still changes channels."))
+            // Discussion #69 (AlexYangYH): turning the phone works also with its rotation lock on.
+            ToggleRow(t("Turn with the device, even with auto-rotate off"), settings.followTilt, { update { it.copy(followTilt = !it.followTilt) } }, tag = "setting_follow_tilt")
+            Caption(t("Sideways goes fullscreen and upright brings back the list and the TV guide, whatever the rotation lock says."))
         }
         ToggleRow(t("Rewind live TV"), settings.liveRewind, { update { it.copy(liveRewind = !it.liveRewind) } }, tag = "setting_live_rewind")
         if (settings.liveRewind) {
@@ -1580,6 +1584,7 @@ private fun ReportDialog(onClose: () -> Unit) {
     val graph = LocalGraph.current
     val context = androidx.compose.ui.platform.LocalContext.current
     var note by remember { mutableStateOf("") }
+    var contact by remember { mutableStateOf("") }
     var status by remember { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
     var sent by remember { mutableStateOf(false) }
@@ -1589,6 +1594,8 @@ private fun ReportDialog(onClose: () -> Unit) {
     app.tiviate.ui.organise.DialogFrame(t("Send a report to the developer"), "report_dialog", onDismiss = { onClose() }) {
         if (!sent) {
             TvTextField(t("What happened? (you can leave it empty)"), note, { note = it }, Modifier.fillMaxWidth().focusRequester(first), tag = "report_note", keyboardType = androidx.compose.ui.text.input.KeyboardType.Text)
+            // The owner (7 Dec 2026): reports came in anonymous and couldn't be answered. Only if the viewer fills it in.
+            TvTextField(t("How can I reach you? (optional: an email, or a Reddit or GitHub name)"), contact, { contact = it }, Modifier.fillMaxWidth(), tag = "report_contact", keyboardType = androidx.compose.ui.text.input.KeyboardType.Email)
         }
         Caption(status ?: t("Sends what Tiviate did lately (what played, errors), the Tiviate version and the device model to the developer. Logins and links are taken out."))
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -1596,7 +1603,7 @@ private fun ReportDialog(onClose: () -> Unit) {
                 if (busy) return@ActionButton
                 busy = true
                 graph.appScope.launch(kotlinx.coroutines.Dispatchers.Main) {
-                    status = runCatching { app.tiviate.data.Reports.send(context, graph.http, "report", note) }.fold(
+                    status = runCatching { app.tiviate.data.Reports.send(context, graph.http, "report", if (contact.isBlank()) note else listOf(note.trim(), "Contact: ${contact.trim()}").filter { it.isNotEmpty() }.joinToString("\n\n")) }.fold(
                         { n -> sent = true; tf("Sent, report number %d. Mention it when you write about the problem.", n) },
                         { e -> tf("Couldn't send the report: %s", e.message ?: "") },
                     )

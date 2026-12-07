@@ -903,5 +903,8 @@
 "This channel sends its sound separately, which can't be recorded yet": "ეს არხი ხმას ცალკე აგზავნის, რისი ჩაწერაც ჯერ შეუძლებელია",
 "This TV doesn't let apps save in Download, so it's in Tiviate's own folder, which goes if Tiviate is uninstalled: copy it elsewhere to keep it.": "ეს ტელევიზორი აპებს Download-ში შენახვის უფლებას არ აძლევს, ამიტომ ის Tiviate-ის საკუთარ საქაღალდეშია, რომელიც Tiviate-ის წაშლისას ქრება: შესანახად სხვაგან დააკოპირეთ.",
 "Back in the TV guide returns to the channel": "უკან ტელეგიდში არხზე აბრუნებს",
-"Back then goes between the channel and the TV guide; leave Tiviate with Exit Tiviate in the options.": "მაშინ უკან არხსა და ტელეგიდს შორის გადადის; Tiviate-დან გასასვლელად პარამეტრებში აირჩიეთ „Tiviate-დან გასვლა“."
+"Back then goes between the channel and the TV guide; leave Tiviate with Exit Tiviate in the options.": "მაშინ უკან არხსა და ტელეგიდს შორის გადადის; Tiviate-დან გასასვლელად პარამეტრებში აირჩიეთ „Tiviate-დან გასვლა“.",
+"Turn with the device, even with auto-rotate off": "მოწყობილობასთან ერთად შემობრუნება, ავტომობრუნების გამორთვის დროსაც",
+"Sideways goes fullscreen and upright brings back the list and the TV guide, whatever the rotation lock says.": "გვერდულად სრულ ეკრანზე გადადის, ვერტიკალურად კი სია და ტელეგიდი ბრუნდება, რაც არ უნდა თქვას მობრუნების ჩაკეტვამ.",
+"How can I reach you? (optional: an email, or a Reddit or GitHub name)": "როგორ დაგიკავშირდეთ? (არასავალდებულო: ელფოსტა ან Reddit-ის ან GitHub-ის სახელი)"
 }

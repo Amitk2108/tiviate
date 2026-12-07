@@ -903,5 +903,8 @@
 "This channel sends its sound separately, which can't be recorded yet": "இந்தச் சேனல் தன் ஒலியைத் தனியாக அனுப்புகிறது, அதை இன்னும் பதிவு செய்ய முடியாது",
 "This TV doesn't let apps save in Download, so it's in Tiviate's own folder, which goes if Tiviate is uninstalled: copy it elsewhere to keep it.": "இந்த டிவி செயலிகளை Download-இல் சேமிக்க விடுவதில்லை, எனவே இது Tiviate-இன் சொந்தக் கோப்புறையில் உள்ளது, Tiviate நீக்கப்பட்டால் அது போய்விடும்: வைத்திருக்க வேறு இடத்திற்கு நகலெடுக்கவும்.",
 "Back in the TV guide returns to the channel": "டிவி வழிகாட்டியில் பின் அழுத்தினால் சேனலுக்குத் திரும்பும்",
-"Back then goes between the channel and the TV guide; leave Tiviate with Exit Tiviate in the options.": "அப்போது பின் சேனலுக்கும் டிவி வழிகாட்டிக்கும் இடையே மாறும்; விருப்பங்களில் Exit Tiviate மூலம் Tiviate-ஐ மூடவும்."
+"Back then goes between the channel and the TV guide; leave Tiviate with Exit Tiviate in the options.": "அப்போது பின் சேனலுக்கும் டிவி வழிகாட்டிக்கும் இடையே மாறும்; விருப்பங்களில் Exit Tiviate மூலம் Tiviate-ஐ மூடவும்.",
+"Turn with the device, even with auto-rotate off": "தானியங்கு சுழற்சி அணைந்திருந்தாலும் சாதனத்துடன் சுழலும்",
+"Sideways goes fullscreen and upright brings back the list and the TV guide, whatever the rotation lock says.": "பக்கவாட்டில் முழுத்திரை, நேராக வைத்தால் பட்டியலும் டிவி வழிகாட்டியும் திரும்பும், சுழற்சிப் பூட்டு என்ன சொன்னாலும்.",
+"How can I reach you? (optional: an email, or a Reddit or GitHub name)": "உங்களை எப்படித் தொடர்புகொள்வது? (விருப்பம்: மின்னஞ்சல், அல்லது Reddit அல்லது GitHub பெயர்)"
 }

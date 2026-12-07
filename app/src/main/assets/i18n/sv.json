@@ -899,5 +899,8 @@
 "This channel sends its sound separately, which can't be recorded yet": "Den här kanalen skickar ljudet separat, och det går inte att spela in än",
 "This TV doesn't let apps save in Download, so it's in Tiviate's own folder, which goes if Tiviate is uninstalled: copy it elsewhere to keep it.": "Den här tv:n låter inte appar spara i Download, så den ligger i Tiviates egen mapp, som försvinner om Tiviate avinstalleras: kopiera den någon annanstans för att behålla den.",
 "Back in the TV guide returns to the channel": "Bakåt i tv-guiden går tillbaka till kanalen",
-"Back then goes between the channel and the TV guide; leave Tiviate with Exit Tiviate in the options.": "Bakåt växlar då mellan kanalen och tv-guiden; avsluta Tiviate med Avsluta Tiviate bland alternativen."
+"Back then goes between the channel and the TV guide; leave Tiviate with Exit Tiviate in the options.": "Bakåt växlar då mellan kanalen och tv-guiden; avsluta Tiviate med Avsluta Tiviate bland alternativen.",
+"Turn with the device, even with auto-rotate off": "Vrid med enheten, även när automatisk rotation är av",
+"Sideways goes fullscreen and upright brings back the list and the TV guide, whatever the rotation lock says.": "Liggande blir helskärm och stående tar tillbaka listan och tv-guiden, vad rotationslåset än säger.",
+"How can I reach you? (optional: an email, or a Reddit or GitHub name)": "Hur kan jag nå dig? (valfritt: en e-post eller ett namn på Reddit eller GitHub)"
 }

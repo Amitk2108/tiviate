@@ -900,5 +900,8 @@
 "This channel sends its sound separately, which can't be recorded yet": "Dieser Sender schickt seinen Ton getrennt, das lässt sich noch nicht aufnehmen",
 "This TV doesn't let apps save in Download, so it's in Tiviate's own folder, which goes if Tiviate is uninstalled: copy it elsewhere to keep it.": "Dieser Fernseher lässt Apps nicht in Download speichern, deshalb liegt sie in Tiviates eigenem Ordner, der beim Deinstallieren von Tiviate verschwindet: Kopieren Sie sie woandershin, um sie zu behalten.",
 "Back in the TV guide returns to the channel": "Zurück in der TV-Programmübersicht kehrt zum Sender zurück",
-"Back then goes between the channel and the TV guide; leave Tiviate with Exit Tiviate in the options.": "Zurück wechselt dann zwischen Sender und Programmübersicht; Tiviate beenden Sie mit „Tiviate beenden“ in den Optionen."
+"Back then goes between the channel and the TV guide; leave Tiviate with Exit Tiviate in the options.": "Zurück wechselt dann zwischen Sender und Programmübersicht; Tiviate beenden Sie mit „Tiviate beenden“ in den Optionen.",
+"Turn with the device, even with auto-rotate off": "Mit dem Gerät drehen, auch wenn automatisches Drehen aus ist",
+"Sideways goes fullscreen and upright brings back the list and the TV guide, whatever the rotation lock says.": "Quer geht es in den Vollbildmodus, hochkant kommen Liste und Programmübersicht zurück, egal was die Drehsperre sagt.",
+"How can I reach you? (optional: an email, or a Reddit or GitHub name)": "Wie kann ich Sie erreichen? (optional: eine E-Mail oder ein Reddit- oder GitHub-Name)"
 }

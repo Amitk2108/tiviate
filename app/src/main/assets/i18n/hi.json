@@ -903,5 +903,8 @@
 "This channel sends its sound separately, which can't be recorded yet": "यह चैनल अपनी आवाज़ अलग से भेजता है, जिसे अभी रिकॉर्ड नहीं किया जा सकता",
 "This TV doesn't let apps save in Download, so it's in Tiviate's own folder, which goes if Tiviate is uninstalled: copy it elsewhere to keep it.": "यह टीवी ऐप्स को Download में सेव नहीं करने देता, इसलिए यह Tiviate के अपने फ़ोल्डर में है, जो Tiviate अनइंस्टॉल करने पर हट जाता है: रखने के लिए इसे कहीं और कॉपी करें।",
 "Back in the TV guide returns to the channel": "टीवी गाइड में बैक दबाने से चैनल पर लौटें",
-"Back then goes between the channel and the TV guide; leave Tiviate with Exit Tiviate in the options.": "तब बैक चैनल और टीवी गाइड के बीच आता-जाता है; Tiviate बंद करने के लिए विकल्पों में Exit Tiviate चुनें।"
+"Back then goes between the channel and the TV guide; leave Tiviate with Exit Tiviate in the options.": "तब बैक चैनल और टीवी गाइड के बीच आता-जाता है; Tiviate बंद करने के लिए विकल्पों में Exit Tiviate चुनें।",
+"Turn with the device, even with auto-rotate off": "ऑटो-रोटेट बंद होने पर भी डिवाइस के साथ घूमें",
+"Sideways goes fullscreen and upright brings back the list and the TV guide, whatever the rotation lock says.": "तिरछा करने पर फ़ुलस्क्रीन, और सीधा करने पर सूची और टीवी गाइड वापस, रोटेशन लॉक कुछ भी कहे।",
+"How can I reach you? (optional: an email, or a Reddit or GitHub name)": "मैं आपसे कैसे संपर्क करूँ? (वैकल्पिक: ईमेल, या Reddit या GitHub नाम)"
 }

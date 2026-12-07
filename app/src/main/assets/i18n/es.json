@@ -903,5 +903,8 @@
 "This channel sends its sound separately, which can't be recorded yet": "Este canal envía su sonido por separado, y eso aún no se puede grabar",
 "This TV doesn't let apps save in Download, so it's in Tiviate's own folder, which goes if Tiviate is uninstalled: copy it elsewhere to keep it.": "Este televisor no deja a las apps guardar en Download, así que está en la carpeta propia de Tiviate, que se borra si se desinstala Tiviate: cópiala a otro sitio para conservarla.",
 "Back in the TV guide returns to the channel": "Atrás en la guía de TV vuelve al canal",
-"Back then goes between the channel and the TV guide; leave Tiviate with Exit Tiviate in the options.": "Atrás alterna entonces entre el canal y la guía; sal de Tiviate con Salir de Tiviate en las opciones."
+"Back then goes between the channel and the TV guide; leave Tiviate with Exit Tiviate in the options.": "Atrás alterna entonces entre el canal y la guía; sal de Tiviate con Salir de Tiviate en las opciones.",
+"Turn with the device, even with auto-rotate off": "Girar con el dispositivo, aunque la rotación automática esté desactivada",
+"Sideways goes fullscreen and upright brings back the list and the TV guide, whatever the rotation lock says.": "En horizontal pasa a pantalla completa y en vertical vuelven la lista y la guía, diga lo que diga el bloqueo de rotación.",
+"How can I reach you? (optional: an email, or a Reddit or GitHub name)": "¿Cómo puedo contactarte? (opcional: un correo o un nombre de Reddit o GitHub)"
 }

@@ -903,5 +903,8 @@
 "This channel sends its sound separately, which can't be recorded yet": "ಈ ಚಾನಲ್ ತನ್ನ ಧ್ವನಿಯನ್ನು ಪ್ರತ್ಯೇಕವಾಗಿ ಕಳುಹಿಸುತ್ತದೆ, ಅದನ್ನು ಇನ್ನೂ ರೆಕಾರ್ಡ್ ಮಾಡಲು ಸಾಧ್ಯವಿಲ್ಲ",
 "This TV doesn't let apps save in Download, so it's in Tiviate's own folder, which goes if Tiviate is uninstalled: copy it elsewhere to keep it.": "ಈ ಟಿವಿ ಆ್ಯಪ್‌ಗಳನ್ನು Download ನಲ್ಲಿ ಉಳಿಸಲು ಬಿಡುವುದಿಲ್ಲ, ಆದ್ದರಿಂದ ಇದು Tiviate ನ ಸ್ವಂತ ಫೋಲ್ಡರ್‌ನಲ್ಲಿದೆ, Tiviate ಅನ್‌ಇನ್‌ಸ್ಟಾಲ್ ಮಾಡಿದರೆ ಅದು ಹೋಗುತ್ತದೆ: ಉಳಿಸಿಕೊಳ್ಳಲು ಬೇರೆಡೆ ನಕಲಿಸಿ.",
 "Back in the TV guide returns to the channel": "ಟಿವಿ ಮಾರ್ಗದರ್ಶಿಯಲ್ಲಿ ಹಿಂದೆ ಒತ್ತಿದರೆ ಚಾನಲ್‌ಗೆ ಮರಳುತ್ತದೆ",
-"Back then goes between the channel and the TV guide; leave Tiviate with Exit Tiviate in the options.": "ಆಗ ಹಿಂದೆ ಚಾನಲ್ ಮತ್ತು ಟಿವಿ ಮಾರ್ಗದರ್ಶಿಯ ನಡುವೆ ಹೋಗುತ್ತದೆ; ಆಯ್ಕೆಗಳಲ್ಲಿ Exit Tiviate ಮೂಲಕ Tiviate ಮುಚ್ಚಿ."
+"Back then goes between the channel and the TV guide; leave Tiviate with Exit Tiviate in the options.": "ಆಗ ಹಿಂದೆ ಚಾನಲ್ ಮತ್ತು ಟಿವಿ ಮಾರ್ಗದರ್ಶಿಯ ನಡುವೆ ಹೋಗುತ್ತದೆ; ಆಯ್ಕೆಗಳಲ್ಲಿ Exit Tiviate ಮೂಲಕ Tiviate ಮುಚ್ಚಿ.",
+"Turn with the device, even with auto-rotate off": "ಆಟೋ-ರೊಟೇಟ್ ಆಫ್ ಇದ್ದರೂ ಸಾಧನದೊಂದಿಗೆ ತಿರುಗಿ",
+"Sideways goes fullscreen and upright brings back the list and the TV guide, whatever the rotation lock says.": "ಅಡ್ಡ ತಿರುಗಿಸಿದರೆ ಫುಲ್‌ಸ್ಕ್ರೀನ್, ನೇರವಾಗಿ ಹಿಡಿದರೆ ಪಟ್ಟಿ ಮತ್ತು ಟಿವಿ ಮಾರ್ಗದರ್ಶಿ ಮರಳುತ್ತದೆ, ರೊಟೇಶನ್ ಲಾಕ್ ಏನೇ ಹೇಳಲಿ.",
+"How can I reach you? (optional: an email, or a Reddit or GitHub name)": "ನಿಮ್ಮನ್ನು ಹೇಗೆ ಸಂಪರ್ಕಿಸಲಿ? (ಐಚ್ಛಿಕ: ಇಮೇಲ್, ಅಥವಾ Reddit ಅಥವಾ GitHub ಹೆಸರು)"
 }

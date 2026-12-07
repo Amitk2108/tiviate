@@ -903,5 +903,8 @@
 "This channel sends its sound separately, which can't be recorded yet": "এই চ্যানেলটি তার শব্দ আলাদাভাবে পাঠায়, যা এখনও রেকর্ড করা যায় না",
 "This TV doesn't let apps save in Download, so it's in Tiviate's own folder, which goes if Tiviate is uninstalled: copy it elsewhere to keep it.": "এই টিভি অ্যাপগুলিকে Download-এ সংরক্ষণ করতে দেয় না, তাই এটি Tiviate-এর নিজস্ব ফোল্ডারে আছে, যা Tiviate আনইনস্টল করলে মুছে যায়: রাখতে চাইলে অন্য কোথাও কপি করুন।",
 "Back in the TV guide returns to the channel": "টিভি গাইডে ব্যাক চাপলে চ্যানেলে ফিরে যায়",
-"Back then goes between the channel and the TV guide; leave Tiviate with Exit Tiviate in the options.": "তখন ব্যাক চ্যানেল আর টিভি গাইডের মধ্যে যাওয়া-আসা করে; অপশনে Exit Tiviate দিয়ে Tiviate বন্ধ করুন।"
+"Back then goes between the channel and the TV guide; leave Tiviate with Exit Tiviate in the options.": "তখন ব্যাক চ্যানেল আর টিভি গাইডের মধ্যে যাওয়া-আসা করে; অপশনে Exit Tiviate দিয়ে Tiviate বন্ধ করুন।",
+"Turn with the device, even with auto-rotate off": "অটো-রোটেট বন্ধ থাকলেও ডিভাইসের সাথে ঘুরবে",
+"Sideways goes fullscreen and upright brings back the list and the TV guide, whatever the rotation lock says.": "পাশে ঘোরালে ফুলস্ক্রিন হয়, সোজা করলে তালিকা আর টিভি গাইড ফিরে আসে, রোটেশন লক যা-ই বলুক।",
+"How can I reach you? (optional: an email, or a Reddit or GitHub name)": "আপনার সাথে কীভাবে যোগাযোগ করব? (ঐচ্ছিক: একটি ইমেল, বা Reddit বা GitHub নাম)"
 }

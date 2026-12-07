@@ -16,7 +16,9 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import app.tiviate.data.sync.SyncScheduler
 import app.tiviate.ui.AppRoot
@@ -36,7 +38,11 @@ class TiviateActivity : ComponentActivity() {
         if (app.tiviate.ui.forcedFormFactor == app.tiviate.ui.FormFactor.TV || app.tiviate.ui.isTvDevice(this)) {
             requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
         } else {
-            requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+            app.tiviate.ui.phone.Rotation.free(this)
+            // "Turn with the device, even with auto-rotate off" (discussion #69), applied as soon as it changes.
+            lifecycleScope.launch {
+                graph.settings.settings.map { it.followTilt }.distinctUntilChanged().collect { app.tiviate.ui.phone.Rotation.setFollowTilt(this@TiviateActivity, it) }
+            }
             // Draw under see-through system bars (the screens keep clear of them); light icons on the dark app.
             enableEdgeToEdge(
                 statusBarStyle = androidx.activity.SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),

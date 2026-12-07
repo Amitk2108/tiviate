@@ -902,5 +902,8 @@
 "This channel sends its sound separately, which can't be recorded yet": "Šis kanalas garsą siunčia atskirai, o to dar negalima įrašyti",
 "This TV doesn't let apps save in Download, so it's in Tiviate's own folder, which goes if Tiviate is uninstalled: copy it elsewhere to keep it.": "Šis televizorius neleidžia programoms įrašyti į Download, todėl ji yra Tiviate aplanke, kuris dingsta pašalinus Tiviate: nukopijuokite ją kitur, kad išliktų.",
 "Back in the TV guide returns to the channel": "Atgal TV programoje grąžina į kanalą",
-"Back then goes between the channel and the TV guide; leave Tiviate with Exit Tiviate in the options.": "Tada Atgal perjungia tarp kanalo ir programos; iš Tiviate išeisite parinktyse pasirinkę „Išeiti iš Tiviate“."
+"Back then goes between the channel and the TV guide; leave Tiviate with Exit Tiviate in the options.": "Tada Atgal perjungia tarp kanalo ir programos; iš Tiviate išeisite parinktyse pasirinkę „Išeiti iš Tiviate“.",
+"Turn with the device, even with auto-rotate off": "Sukti kartu su įrenginiu, net išjungus automatinį sukimą",
+"Sideways goes fullscreen and upright brings back the list and the TV guide, whatever the rotation lock says.": "Gulsčiai įjungiamas visas ekranas, o stačiai grįžta sąrašas ir TV programa, nesvarbu, ką sako sukimo užraktas.",
+"How can I reach you? (optional: an email, or a Reddit or GitHub name)": "Kaip galiu su jumis susisiekti? (neprivaloma: el. paštas arba Reddit ar GitHub vardas)"
 }

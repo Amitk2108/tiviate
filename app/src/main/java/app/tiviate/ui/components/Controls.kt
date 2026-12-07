@@ -195,6 +195,8 @@ fun TvTextField(
                 modifier = Modifier.fillMaxWidth().then(if (tag != null) Modifier.testTag(tag) else Modifier),
                 shape = Tokens.SmallShape,
                 scale = 1f,
+                // Raised, as on phones: in a dialog (Surface on Surface) an empty field didn't show at all.
+                container = Tokens.Raised,
             ) {
                 // An air mouse clicks the text itself, which takes no focus until editing: the click went nowhere (TOX3
                 // report #70). Seen first and left for the field, it starts editing as OK does.

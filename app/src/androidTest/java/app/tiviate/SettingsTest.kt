@@ -131,6 +131,28 @@ class SettingsTest {
         }
     }
 
+    /** The owner (7 Dec 2026): reports came in anonymous and couldn't be answered; a viewer can add how to reach them. */
+    @Test
+    fun aReportCanSayHowToReachTheViewer() {
+        app.tiviate.data.Reports.relay = fixtures.url("/").trimEnd('/')
+        try {
+            launchWith(xtream = false)
+            rule.onNodeWithTag("section_about").activate()
+            rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("about_send_report") }
+            rule.onNodeWithTag("about_send_report").activate()
+            rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("report_contact") }
+            rule.onNodeWithTag("report_note").activate()
+            rule.onNodeWithTag("report_note_input").performTextInput("No sound on HD")
+            rule.onNodeWithTag("report_contact").activate()
+            rule.onNodeWithTag("report_contact_input").performTextInput("u/viewer")
+            rule.onNodeWithTag("report_send").activate()
+            rule.waitUntil(10_000) { fixtures.reports.isNotEmpty() }
+            assertEquals("No sound on HD\n\nContact: u/viewer", org.json.JSONObject(fixtures.reports.single()).getString("note"))
+        } finally {
+            app.tiviate.data.Reports.relay = app.tiviate.data.Reports.RELAY
+        }
+    }
+
     /** Reddit (Cool_Preference4053, 7 Dec 2026): Left from a section's settings landed on the section beside them, not the one open. */
     @Test
     fun leftFromASectionsSettingsReturnsToThatSection() {
