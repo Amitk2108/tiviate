@@ -1,0 +1,1 @@
+New: phones can turn with the device even with auto-rotate off (Settings → Playback); Show Sports can be turned off (Settings → Sports); Send a report can include how to reach you. Fixed: turning the phone in Settings keeps the open section; empty text boxes show in TV dialogs.

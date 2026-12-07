@@ -161,7 +161,7 @@ Every feature is free. There is no premium version, no account, no activation an
   you pick, with the channels that show each game (*SHOWING IT* / *MAYBE*), and follow your teams; football down to
   the lower divisions, cups and international tournaments, rugby, golf, NASCAR and more; **game details** (line-ups,
   goals and cards, form, the league table), **spoiler-free scores**, **best quality first** and a **preview** of a game
-  while you choose (each off until you turn it on)
+  while you choose (each off until you turn it on); don't watch sports? **Show Sports** off takes it out of the menus
 - **Movies & Series** for Xtream accounts and M3U links from Xtream panels: a large picture of the highlighted
   title, rows (Continue watching, Recently added, My list, Favorites, one per group), search, sorting and genres;
   pages with backdrop, trailer, cast, seasons and episodes with pictures; resume where you stopped, **Continue
@@ -193,7 +193,7 @@ Every feature is free. There is no premium version, no account, no activation an
 - The layout follows the device: **TV**, **phone** or **tablet**, and changes when you turn it
 - **Phones**: video on top, what's on now, and below it **Channels · This channel · TV guide** (the video keeps
   playing while you browse; tap a channel's logo for its programmes), and a bottom bar (Live, TV guide, Search,
-  Settings); turn the phone for **fullscreen**
+  Settings); turn the phone for **fullscreen**, even with auto-rotate off if you like (Settings → Playback)
 - **Touch TV guide**: drag through time, tap a programme for details and *Watch*
 - **Options** on the video opens every player option, as on TV
 - **Tablets**: upright like a phone with what's next beside each channel; sideways like the TV app, with touch
@@ -280,7 +280,8 @@ Every feature is free. There is no premium version, no account, no activation an
 - **Backup and restore**: playlists (with their logins), favorites, recent channels, your own groups, hidden /
   renamed / reordered channels, guide links and all settings in one file in `Download/Tiviate` (or Tiviate's own folder on TVs that don't allow it); restore from
   the list, pick any backup file, or open one from a file manager, for example after reinstalling
-- **Send a report to the developer** straight from Settings → About, and **automatic crash and problem reports**
+- **Send a report to the developer** straight from Settings → About (add an email or a Reddit or GitHub name if you
+  want an answer), and **automatic crash and problem reports**
   (off by default); or **Send logs** as a file. Links are cut down to their server and logins taken out
 - **Automatic stream fallback**: when a channel fails as `.ts`, Tiviate tries the `.m3u8` link (or the other
   way round) and remembers the one that worked

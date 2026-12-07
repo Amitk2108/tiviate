@@ -2,6 +2,19 @@
 
 All notable changes to Tiviate. Versions follow `versionName` in `app/build.gradle.kts`.
 
+## 0.8.3 — 2026-12-07
+
+### Added
+- **Turn with the device, even with auto-rotate off** (phones, Settings → Playback, off by default; discussion #69):
+  sideways goes fullscreen and upright brings back the list and the TV guide, whatever the rotation lock says.
+- **Show Sports** (Settings → Sports, on by default): off takes Sports out of the menus and the games out of an empty
+  Search, for viewers who don't watch any (Reddit).
+- **Send a report to the developer** has an optional "How can I reach you?" box, so the developer can answer.
+
+### Fixed
+- **Phones: turning the phone in Settings** jumped back to General; the open section stays open.
+- **TV dialogs**: an empty text box is visible before you type in it.
+
 ## 0.8.2 — 2026-12-07
 
 ### Fixed
