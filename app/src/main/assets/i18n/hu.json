@@ -899,5 +899,9 @@
 "Number every group 1, 2, 3…": "Minden csoport számozása 1, 2, 3…",
 "Each group counts its channels from 1, and the number keys pick from the group you are in. All channels keeps the playlist's numbers.": "Minden csoport 1-től számozza a csatornáit, és a számgombok abból a csoportból választanak, amelyikben éppen van. Az Összes csatorna megtartja a lejátszási lista számait.",
 "Couldn't save the backup: %s": "A biztonsági mentés nem menthető: %s",
-"No archive for this programme: the channel's server sent live TV": "Ehhez a műsorhoz nincs archívum: a csatorna szervere élő adást küldött"
+"No archive for this programme: the channel's server sent live TV": "Ehhez a műsorhoz nincs archívum: a csatorna szervere élő adást küldött",
+"This channel sends its sound separately, which can't be recorded yet": "Ez a csatorna külön küldi a hangját, ezt még nem lehet felvenni",
+"This TV doesn't let apps save in Download, so it's in Tiviate's own folder, which goes if Tiviate is uninstalled: copy it elsewhere to keep it.": "Ez a tévé nem engedi, hogy az alkalmazások a Download mappába mentsenek, ezért a Tiviate saját mappájában van, amely törlődik, ha a Tiviate-et eltávolítják: másolja máshová, hogy megmaradjon.",
+"Back in the TV guide returns to the channel": "A Vissza a tévéműsorban a csatornára tér vissza",
+"Back then goes between the channel and the TV guide; leave Tiviate with Exit Tiviate in the options.": "A Vissza ekkor a csatorna és a műsor között vált; a Tiviate-ből a beállítások Kilépés a Tiviate-ből pontjával léphet ki."
 }

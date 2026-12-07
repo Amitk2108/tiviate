@@ -892,5 +892,9 @@
 "Number every group 1, 2, 3…": "Elke groep nummeren 1, 2, 3…",
 "Each group counts its channels from 1, and the number keys pick from the group you are in. All channels keeps the playlist's numbers.": "Elke groep telt zijn zenders vanaf 1, en de cijfertoetsen kiezen uit de huidige groep. In Alle zenders blijven de nummers van de playlist.",
 "Couldn't save the backup: %s": "De back-up kon niet worden opgeslagen: %s",
-"No archive for this programme: the channel's server sent live TV": "Geen archief voor dit programma: de server van de zender stuurde live-tv"
+"No archive for this programme: the channel's server sent live TV": "Geen archief voor dit programma: de server van de zender stuurde live-tv",
+"This channel sends its sound separately, which can't be recorded yet": "Deze zender stuurt het geluid apart, en dat kan nog niet worden opgenomen",
+"This TV doesn't let apps save in Download, so it's in Tiviate's own folder, which goes if Tiviate is uninstalled: copy it elsewhere to keep it.": "Deze tv laat apps niet opslaan in Download, dus staat hij in de eigen map van Tiviate, die verdwijnt als Tiviate wordt verwijderd: kopieer hem ergens anders heen om hem te bewaren.",
+"Back in the TV guide returns to the channel": "Terug in de tv-gids gaat terug naar de zender",
+"Back then goes between the channel and the TV guide; leave Tiviate with Exit Tiviate in the options.": "Terug wisselt dan tussen de zender en de tv-gids; sluit Tiviate af met Tiviate afsluiten in de opties."
 }

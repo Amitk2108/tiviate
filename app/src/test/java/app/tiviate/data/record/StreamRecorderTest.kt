@@ -82,6 +82,26 @@ class StreamRecorderTest {
         assertTrue(error?.message.orEmpty().contains("encrypted"))
     }
 
+    /** TOX3 reports (Go3 Sport HD): the sound in lists of its own; the video variant alone made a silent recording. */
+    @Test
+    fun aStreamWhoseSoundComesSeparatelyIsRefusedNotRecordedSilent() {
+        routes["/s/master.m3u8"] = {
+            body("#EXTM3U\n#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID=\"a\",LANGUAGE=\"lt\",NAME=\"LT\",URI=\"lt.m3u8\"\n#EXT-X-STREAM-INF:BANDWIDTH=900000,AUDIO=\"a\"\nvideo.m3u8\n")
+        }
+        routes["/s/video.m3u8"] = { body("#EXTM3U\n#EXTINF:4,\nv.ts\n#EXT-X-ENDLIST\n") }
+        routes["/s/v.ts"] = { body("[v]") }
+        val error = runCatching { record("/s/master.m3u8", untilMs = 60_000) }.exceptionOrNull()
+        assertTrue("refused with a reason, was $error", error?.message.orEmpty().contains("sound"))
+    }
+
+    @Test
+    fun separateSoundIsToldFromSoundInTheVariantAndFromSubtitleLists() {
+        assertTrue(Hls.separateAudio("#EXTM3U\n#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID=\"a\",URI=\"lt.m3u8\"\n#EXT-X-STREAM-INF:BANDWIDTH=1,AUDIO=\"a\"\nv.m3u8\n"))
+        // No URI: the language is in the variant's own segments.
+        org.junit.Assert.assertFalse(Hls.separateAudio("#EXTM3U\n#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID=\"a\",NAME=\"Main\"\n#EXT-X-STREAM-INF:BANDWIDTH=1,AUDIO=\"a\"\nv.m3u8\n"))
+        org.junit.Assert.assertFalse(Hls.separateAudio("#EXTM3U\n#EXT-X-MEDIA:TYPE=SUBTITLES,GROUP-ID=\"s\",URI=\"en.m3u8\"\n#EXT-X-STREAM-INF:BANDWIDTH=1,SUBTITLES=\"s\"\nv.m3u8\n"))
+    }
+
     @Test
     fun playlistParsing() {
         val m = Hls.media("#EXTM3U\n#EXT-X-MEDIA-SEQUENCE:5\n#EXT-X-TARGETDURATION:6\n#EXTINF:6,\nhttp://cdn/x.ts?t=1\n#EXTINF:6,\ny.ts\n", "http://h/a/list.m3u8?token=9")

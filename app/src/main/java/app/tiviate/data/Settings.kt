@@ -16,6 +16,7 @@ import androidx.datastore.preferences.preferencesDataStoreFile
 import java.io.File
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
 
 /** Enum names shown on screen, in the viewer's language. */
 interface Labelled {
@@ -141,6 +142,8 @@ data class AppSettings(
     val resumeOnPhone: Boolean = false,
     /** Back on the guide asks for a second press before leaving. */
     val confirmExit: Boolean = true,
+    /** Back in the TV guide goes to the playing channel instead of leaving Tiviate (GitHub #63, trmdi). */
+    val guideBackToVideo: Boolean = false,
     val upDownMode: UpDownMode = UpDownMode.UP_NEXT_DOWN_OPTIONS,
     /** Left/Right in fullscreen switch to the previous/next channel (instead of groups / TV guide). */
     val leftRightZap: Boolean = false,
@@ -361,7 +364,14 @@ data class AppSettings(
 
 class SettingsStore private constructor(private val store: DataStore<Preferences>) {
 
-    val settings: Flow<AppSettings> = store.data.map(::read)
+    val settings: Flow<AppSettings> = store.data.map(::read).onEach { latest = it }
+
+    /**
+     * The settings as last read (AppRoot reads them all the time): a screen's first frame starts from these, not from
+     * the defaults, so switches don't flip as it opens (Reddit, Cool_Preference4053, 7 Dec 2026).
+     */
+    @Volatile var latest: AppSettings = AppSettings()
+        private set
 
     /**
      * What screens draw from. The "where the viewer was" fields (saved on every tune and group change)
@@ -432,6 +442,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
             p[NUMBER_EACH_GROUP] = next.numberEachGroup
             p[RESUME_ON_PHONE] = next.resumeOnPhone
             p[CONFIRM_EXIT] = next.confirmExit
+            p[GUIDE_BACK_TO_VIDEO] = next.guideBackToVideo
             p[UP_DOWN] = next.upDownMode.name
             p[LEFT_RIGHT_ZAP] = next.leftRightZap
             p[INVERT_CHANNEL_KEYS] = next.invertChannelKeys
@@ -580,6 +591,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         numberEachGroup = p[NUMBER_EACH_GROUP] ?: false,
         resumeOnPhone = p[RESUME_ON_PHONE] ?: false,
         confirmExit = p[CONFIRM_EXIT] ?: true,
+        guideBackToVideo = p[GUIDE_BACK_TO_VIDEO] ?: false,
         upDownMode = p[UP_DOWN]?.let { runCatching { UpDownMode.valueOf(it) }.getOrNull() } ?: UpDownMode.UP_NEXT_DOWN_OPTIONS,
         leftRightZap = p[LEFT_RIGHT_ZAP] ?: false,
         invertChannelKeys = p[INVERT_CHANNEL_KEYS] ?: false,
@@ -739,6 +751,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         private val NUMBER_EACH_GROUP = booleanPreferencesKey("number_each_group")
         private val RESUME_ON_PHONE = booleanPreferencesKey("resume_on_phone")
         private val CONFIRM_EXIT = booleanPreferencesKey("confirm_exit")
+        private val GUIDE_BACK_TO_VIDEO = booleanPreferencesKey("guide_back_to_video")
         private val UP_DOWN = stringPreferencesKey("up_down_mode")
         private val LEFT_RIGHT_ZAP = booleanPreferencesKey("left_right_zap")
         private val INVERT_CHANNEL_KEYS = booleanPreferencesKey("invert_channel_keys")

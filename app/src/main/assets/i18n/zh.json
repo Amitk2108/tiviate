@@ -898,5 +898,9 @@
 "Number every group 1, 2, 3…": "每个分组按 1, 2, 3… 编号",
 "Each group counts its channels from 1, and the number keys pick from the group you are in. All channels keeps the playlist's numbers.": "每个分组的频道从 1 开始编号，数字键在当前分组中选择。“全部频道”保留播放列表中的编号。",
 "Couldn't save the backup: %s": "无法保存备份：%s",
-"No archive for this programme: the channel's server sent live TV": "此节目没有回看：频道服务器发送的是直播"
+"No archive for this programme: the channel's server sent live TV": "此节目没有回看：频道服务器发送的是直播",
+"This channel sends its sound separately, which can't be recorded yet": "此频道的声音单独发送，暂时无法录制",
+"This TV doesn't let apps save in Download, so it's in Tiviate's own folder, which goes if Tiviate is uninstalled: copy it elsewhere to keep it.": "这台电视不允许应用保存到 Download，所以备份在 Tiviate 自己的文件夹里，卸载 Tiviate 后会被删除：请复制到别处保存。",
+"Back in the TV guide returns to the channel": "在电视指南中按返回键回到频道",
+"Back then goes between the channel and the TV guide; leave Tiviate with Exit Tiviate in the options.": "返回键会在频道和电视指南之间切换；要退出 Tiviate，请在选项中选择“退出 Tiviate”。"
 }

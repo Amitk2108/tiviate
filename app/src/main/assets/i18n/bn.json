@@ -899,5 +899,9 @@
 "Number every group 1, 2, 3…": "প্রতিটি গ্রুপের নম্বর 1, 2, 3…",
 "Each group counts its channels from 1, and the number keys pick from the group you are in. All channels keeps the playlist's numbers.": "প্রতিটি গ্রুপ তার চ্যানেল 1 থেকে গোনে, আর নম্বর বোতাম আপনি যে গ্রুপে আছেন সেখান থেকে বেছে নেয়। ‘সব চ্যানেল’ প্লেলিস্টের নম্বরই রাখে।",
 "Couldn't save the backup: %s": "ব্যাকআপ সংরক্ষণ করা যায়নি: %s",
-"No archive for this programme: the channel's server sent live TV": "এই অনুষ্ঠানের কোনো আর্কাইভ নেই: চ্যানেলের সার্ভার লাইভ টিভি পাঠিয়েছে"
+"No archive for this programme: the channel's server sent live TV": "এই অনুষ্ঠানের কোনো আর্কাইভ নেই: চ্যানেলের সার্ভার লাইভ টিভি পাঠিয়েছে",
+"This channel sends its sound separately, which can't be recorded yet": "এই চ্যানেলটি তার শব্দ আলাদাভাবে পাঠায়, যা এখনও রেকর্ড করা যায় না",
+"This TV doesn't let apps save in Download, so it's in Tiviate's own folder, which goes if Tiviate is uninstalled: copy it elsewhere to keep it.": "এই টিভি অ্যাপগুলিকে Download-এ সংরক্ষণ করতে দেয় না, তাই এটি Tiviate-এর নিজস্ব ফোল্ডারে আছে, যা Tiviate আনইনস্টল করলে মুছে যায়: রাখতে চাইলে অন্য কোথাও কপি করুন।",
+"Back in the TV guide returns to the channel": "টিভি গাইডে ব্যাক চাপলে চ্যানেলে ফিরে যায়",
+"Back then goes between the channel and the TV guide; leave Tiviate with Exit Tiviate in the options.": "তখন ব্যাক চ্যানেল আর টিভি গাইডের মধ্যে যাওয়া-আসা করে; অপশনে Exit Tiviate দিয়ে Tiviate বন্ধ করুন।"
 }

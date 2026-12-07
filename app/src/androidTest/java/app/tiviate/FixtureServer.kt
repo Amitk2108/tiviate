@@ -117,6 +117,16 @@ class FixtureServer {
                     )
                     path == "/livewin/1/stream.m3u8" -> MockResponse().setBody(liveWindow())
                     path.startsWith("/livewin/1/seg") -> asset("fixture/hls/video/" + path.substringAfterLast('/'))
+                    // TOX3 reports (Go3 Sport HD): a live channel whose sound comes as separate audio lists, one per language.
+                    path == "/sepaudio.m3u" -> MockResponse().setBody("#EXTM3U\n#EXTINF:-1 group-title=\"Sports\",Go Sport HD\n${url("/sep/master.m3u8")}\n")
+                    path == "/sep/master.m3u8" -> MockResponse().setBody(
+                        "#EXTM3U\n#EXT-X-VERSION:4\n" +
+                            "#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID=\"aud\",LANGUAGE=\"en\",NAME=\"English\",DEFAULT=YES,AUTOSELECT=YES,URI=\"audio_en.m3u8\"\n" +
+                            "#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID=\"aud\",LANGUAGE=\"de\",NAME=\"Deutsch\",DEFAULT=NO,AUTOSELECT=YES,URI=\"audio_de.m3u8\"\n" +
+                            "#EXT-X-STREAM-INF:BANDWIDTH=400000,RESOLUTION=320x180,CODECS=\"avc1.42c01e,mp4a.40.2\",AUDIO=\"aud\"\nvideo.m3u8\n",
+                    )
+                    path.matches(Regex("""/sep/(video|audio_en|audio_de)\.m3u8""")) -> MockResponse().setBody(liveWindow(path.substringAfterLast('/').substringBefore('.') + "/"))
+                    path.matches(Regex("""/sep/(video|audio_en|audio_de)/seg0[0-2]\.ts""")) -> asset("fixture/hls/" + path.removePrefix("/sep/"))
                     path == "/ru-epg.xml" -> MockResponse().setBody(guide(listOf("perviy" to "Первый канал HD", "ntv" to "НТВ")))
                     path.matches(Regex("""/channel/n595c8c2e/(index|timeshift_abs-\d+)\.m3u8""")) -> asset("fixture/hls/master.m3u8")
                     path.matches(Regex("""/channel/n595c8c2e/(archive|index)-\d+-\d+\.m3u8""")) ->
@@ -352,10 +362,10 @@ class FixtureServer {
         ((System.currentTimeMillis() / 1000 - (utc?.toLongOrNull() ?: 0)) / 4 + 1).coerceIn(60, 3_000).toInt()
 
     /** A live list of the last three 4 s segments, moving with the clock (each segment its own clock, so marked). */
-    private fun liveWindow(): String {
+    private fun liveWindow(dir: String = ""): String {
         val first = System.currentTimeMillis() / 4_000
         return "#EXTM3U\n#EXT-X-VERSION:3\n#EXT-X-TARGETDURATION:4\n#EXT-X-MEDIA-SEQUENCE:$first\n#EXT-X-DISCONTINUITY-SEQUENCE:$first\n" +
-            (0 until 3).joinToString("") { i -> "#EXT-X-DISCONTINUITY\n#EXTINF:4.000000,\nseg0${(first + i) % 3}.ts\n" }
+            (0 until 3).joinToString("") { i -> "#EXT-X-DISCONTINUITY\n#EXTINF:4.000000,\n${dir}seg0${(first + i) % 3}.ts\n" }
     }
 
     private fun playlist() = buildString {

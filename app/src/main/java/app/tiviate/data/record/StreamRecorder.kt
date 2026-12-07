@@ -23,6 +23,9 @@ internal object Hls {
     fun isPlaylist(text: String) = text.trimStart().startsWith("#EXTM3U")
     fun isMaster(text: String) = text.contains("#EXT-X-STREAM-INF")
 
+    /** The sound in lists of its own (an audio EXT-X-MEDIA with a URI): the variant's segments alone have none. */
+    fun separateAudio(text: String) = text.lineSequence().map { it.trim() }.any { it.startsWith("#EXT-X-MEDIA:") && it.contains("TYPE=AUDIO") && it.contains("URI=") }
+
     /** The variant with the highest BANDWIDTH (the first one when none says). */
     fun bestVariant(text: String, base: String): String? {
         var best: String? = null
@@ -239,6 +242,8 @@ class StreamRecorder(
         var playlistUrl = url
         var text = firstText
         if (Hls.isMaster(text)) {
+            // TOX3 reports (Go3 Sport HD): taken from the video variant alone, the recording had no sound.
+            if (Hls.separateAudio(text)) throw IOException(app.tiviate.ui.t("This channel sends its sound separately, which can't be recorded yet"))
             playlistUrl = Hls.bestVariant(text, url) ?: throw IOException("The stream has no playable variant")
             text = getText(playlistUrl, userAgent, headers)
         }

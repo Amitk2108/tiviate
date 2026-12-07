@@ -899,5 +899,9 @@
 "Number every group 1, 2, 3…": "Numeruj każdą grupę 1, 2, 3…",
 "Each group counts its channels from 1, and the number keys pick from the group you are in. All channels keeps the playlist's numbers.": "Każda grupa liczy swoje kanały od 1, a przyciski numeryczne wybierają z grupy, w której jesteś. Wszystkie kanały zachowują numery z playlisty.",
 "Couldn't save the backup: %s": "Nie udało się zapisać kopii zapasowej: %s",
-"No archive for this programme: the channel's server sent live TV": "Brak archiwum dla tego programu: serwer kanału wysłał transmisję na żywo"
+"No archive for this programme: the channel's server sent live TV": "Brak archiwum dla tego programu: serwer kanału wysłał transmisję na żywo",
+"This channel sends its sound separately, which can't be recorded yet": "Ten kanał wysyła dźwięk osobno, a tego nie da się jeszcze nagrać",
+"This TV doesn't let apps save in Download, so it's in Tiviate's own folder, which goes if Tiviate is uninstalled: copy it elsewhere to keep it.": "Ten telewizor nie pozwala aplikacjom zapisywać w folderze Download, więc kopia jest w folderze Tiviate, który znika po odinstalowaniu Tiviate: skopiuj ją gdzie indziej, aby ją zachować.",
+"Back in the TV guide returns to the channel": "Wstecz w przewodniku TV wraca do kanału",
+"Back then goes between the channel and the TV guide; leave Tiviate with Exit Tiviate in the options.": "Wstecz przełącza wtedy między kanałem a przewodnikiem; zamknij Tiviate opcją Zamknij Tiviate."
 }

@@ -442,11 +442,12 @@ interface EpgDao {
     )
     suspend fun programmesFor(refs: List<String>, fromMs: Long, toMs: Long): List<ProgrammeEntity>
 
+    /** Titles with [text] between [fromMs] and [toMs], the nearest to [nowMs] first: one pass over the guide (GitHub #52). */
     @Query(
         """SELECT p.* FROM programme p JOIN epg_source s ON s.id = p.sourceId AND p.generation = s.activeGeneration
-           WHERE p.title LIKE '%' || :text || '%' AND p.stopMs > :fromMs AND p.startMs < :toMs ORDER BY p.startMs LIMIT :limit""",
+           WHERE p.title LIKE '%' || :text || '%' AND p.stopMs > :fromMs AND p.startMs < :toMs ORDER BY ABS(p.startMs - :nowMs) LIMIT :limit""",
     )
-    suspend fun searchProgrammes(text: String, fromMs: Long, toMs: Long, limit: Int = 50): List<ProgrammeEntity>
+    suspend fun searchProgrammes(text: String, fromMs: Long, toMs: Long, nowMs: Long, limit: Int): List<ProgrammeEntity>
 
     /** Sports, step 1: the categories of what starts in [fromMs, toMs) on the playlist's visible channels and runs past [nowMs]. */
     @Query(

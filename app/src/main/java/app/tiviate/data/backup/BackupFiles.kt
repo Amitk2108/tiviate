@@ -26,9 +26,24 @@ object BackupFiles {
     fun newName(nowMs: Long = System.currentTimeMillis()): String =
         "tiviate-backup-" + SimpleDateFormat("yyyy-MM-dd-HHmm", Locale.US).format(Date(nowMs)) + ".json"
 
-    /** Writes [json]; returns where it went ("Download/Tiviate/…"). */
+    /** Writes [json]; returns where it went ("Download/Tiviate/…", or Tiviate's own folder on a TV that refuses that). */
     suspend fun save(context: Context, json: String): String = withContext(Dispatchers.IO) {
         val name = newName()
+        try {
+            saveInDownload(context, name, json)
+        } catch (e: Exception) {
+            // Some TVs' media store has no Downloads collection and no permission helps ("Unknown URL
+            // content://media/external/downloads", Reddit, 7 Dec 2026): Tiviate's own folder, which needs none.
+            app.tiviate.data.EventLog.note("Backup", "Download refused (${e.message}); saved in Tiviate's own folder")
+            File(ownFolder(context).apply { mkdirs() }, name).writeText(json)
+            if (context.getExternalFilesDir(null) != null) "Android/data/${context.packageName}/files/$FOLDER/$name" else name
+        }
+    }
+
+    /** Where backups go when Download is refused; uninstalling Tiviate removes it. */
+    private fun ownFolder(context: Context) = File(context.getExternalFilesDir(null) ?: context.filesDir, FOLDER)
+
+    private fun saveInDownload(context: Context, name: String, json: String): String {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             val values = ContentValues().apply {
                 put(MediaStore.Downloads.DISPLAY_NAME, name)
@@ -42,11 +57,17 @@ object BackupFiles {
             val dir = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), FOLDER).apply { mkdirs() }
             File(dir, name).writeText(json)
         }
-        "${Environment.DIRECTORY_DOWNLOADS}/$FOLDER/$name"
+        return "${Environment.DIRECTORY_DOWNLOADS}/$FOLDER/$name"
     }
 
-    /** Backups in Download/Tiviate, newest first. */
+    /** Backups in Download/Tiviate and in Tiviate's own folder, newest first. */
     suspend fun list(context: Context): List<BackupFile> = withContext(Dispatchers.IO) {
+        val own = ownFolder(context).listFiles { f -> f.name.startsWith("tiviate-backup-") && f.name.endsWith(".json") }.orEmpty()
+            .map { BackupFile(it.name, Uri.fromFile(it), it.lastModified()) }
+        (inDownload(context) + own).sortedByDescending { it.modifiedMs }
+    }
+
+    private fun inDownload(context: Context): List<BackupFile> =
         runCatching {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 val out = ArrayList<BackupFile>()
@@ -69,7 +90,6 @@ object BackupFiles {
                     .sortedByDescending { it.lastModified() }.map { BackupFile(it.name, Uri.fromFile(it), it.lastModified()) }
             }
         }.getOrDefault(emptyList())
-    }
 
     suspend fun read(context: Context, uri: Uri): String = withContext(Dispatchers.IO) {
         context.contentResolver.openInputStream(uri)!!.use { it.readBytes().decodeToString() }

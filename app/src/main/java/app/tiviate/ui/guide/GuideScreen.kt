@@ -412,6 +412,8 @@ fun GuideScreen() {
             // Moved back (or ahead) in time: Back returns to what is on now first.
             !state.followsNow -> { state.backToNow(System.currentTimeMillis(), rowProgrammes(state.row)); tick++ }
             backToVideo -> nav.back()
+            // "Back in the TV guide returns to the channel" (Settings, GitHub #63): Back goes between the video and the guide.
+            settings.guideBackToVideo && current != null -> nav.replaceAll(app.tiviate.ui.Screen.Player)
             !settings.confirmExit || System.currentTimeMillis() - lastBackAt < 2_000 -> activity?.finish()
             else -> {
                 lastBackAt = System.currentTimeMillis()
@@ -525,19 +527,29 @@ fun GuideScreen() {
             val stripWidth = maxWidth - GUIDE_CHANNEL_WIDTH
             val viewStart = withTick(tick) { state.viewStartMs }
             Column(Modifier.fillMaxSize()) {
-                GuideTabs(listView, tabsFocused)
+                // Clicks (an air mouse, a tablet): a tab does what Left and Right do on the tabs; a programme is picked, a second click is OK.
+                GuideTabs(listView, tabsFocused) { list ->
+                    if (!list) listView = false else if (!listView) openList(current ?: channelAt(state.row))
+                    tabsFocused = false
+                    tick++
+                }
                 if (listView) {
-                    ChannelProgrammes(listChannel, listProgrammes, now, listIndex.takeIf { !tabsFocused }, programmeList, guessCatchup = settings.catchupGuess, modifier = Modifier.fillMaxSize())
+                    ChannelProgrammes(listChannel, listProgrammes, now, listIndex.takeIf { !tabsFocused }, programmeList, guessCatchup = settings.catchupGuess, modifier = Modifier.fillMaxSize()) { p ->
+                        val i = listProgrammes.indexOf(p)
+                        if (i == listIndex && !tabsFocused) listChannel?.let { okOn(it, FocusBlock(p.startMs, p.stopMs, p)) } else listIndex = i
+                        tabsFocused = false
+                        tick++
+                    }
                     return@Column
                 }
                 GuideHeader(viewStart, state.windowMs, state.slotMs, stripWidth, dayLabel(viewStart, now) + "  ·  " + categoryLabel(category))
-                // Touch screens (a tablet held sideways): drag sideways through time, up and down through channels.
-                val touchable = app.tiviate.ui.LocalFormFactor.current != app.tiviate.ui.FormFactor.TV
+                // Touch screens (a tablet held sideways) and pointers (an air mouse on a TV box, TOX3 report #70; TVs once
+                // ignored them): drag sideways through time, up and down through channels; a click picks, a second plays.
                 val stripPx = with(androidx.compose.ui.platform.LocalDensity.current) { stripWidth.toPx() }
                 val channelPx = with(androidx.compose.ui.platform.LocalDensity.current) { GUIDE_CHANNEL_WIDTH.toPx() }
                 Box(
                     Modifier.fillMaxSize().then(
-                        if (!touchable) Modifier else Modifier.pointerInput(stripPx) {
+                        Modifier.pointerInput(stripPx) {
                             var pending = 0f
                             detectHorizontalDragGestures(onDragEnd = { pending = 0f }) { change, dx ->
                                 change.consume()
@@ -558,7 +570,6 @@ fun GuideScreen() {
                     val windowMs = state.windowMs
                     LazyColumn(
                         state = listState,
-                        userScrollEnabled = touchable,
                         modifier = Modifier.fillMaxSize(),
                     ) {
                         items(count = items.itemCount, key = { i -> channelAt(i)?.id ?: -i.toLong() - 1 }, contentType = { "row" }) { i ->
@@ -567,11 +578,12 @@ fun GuideScreen() {
                             val rowList = channel?.epgRef?.let { vm.programmes[it] }.orEmpty()
                             val empty = remember(rowList, viewStart, windowMs) { state.emptyBlocks(rowList, viewStart, viewStart + windowMs) }
                             Box(
-                                if (!touchable) Modifier else Modifier.pointerInput(i, viewStart, rowList) {
+                                Modifier.pointerInput(i, viewStart, rowList) {
                                     // A tap selects the programme under the finger; tapping it again plays (like OK).
                                     detectTapGestures { pos ->
                                         val at = viewStart + ((pos.x - channelPx).coerceAtLeast(0f) / stripPx * windowMs).toLong()
                                         val block = state.blockAt(rowList, at)
+                                        tabsFocused = false
                                         if (i == state.row && state.focused == block) onOk() else { state.tapAt(i, at, rowList); tick++ }
                                     }
                                 },

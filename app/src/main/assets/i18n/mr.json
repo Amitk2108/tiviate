@@ -899,5 +899,9 @@
 "Number every group 1, 2, 3…": "प्रत्येक गटाला 1, 2, 3… नंबर द्या",
 "Each group counts its channels from 1, and the number keys pick from the group you are in. All channels keeps the playlist's numbers.": "प्रत्येक गट त्याचे चॅनेल 1 पासून मोजतो, आणि नंबर बटणे तुम्ही ज्या गटात आहात त्यातूनच निवडतात. ‘सर्व चॅनेल’ प्लेलिस्टचे नंबरच ठेवतो.",
 "Couldn't save the backup: %s": "बॅकअप सेव्ह करता आला नाही: %s",
-"No archive for this programme: the channel's server sent live TV": "या कार्यक्रमाचे आर्काइव्ह नाही: चॅनेलच्या सर्व्हरने लाइव्ह टीव्ही पाठवला"
+"No archive for this programme: the channel's server sent live TV": "या कार्यक्रमाचे आर्काइव्ह नाही: चॅनेलच्या सर्व्हरने लाइव्ह टीव्ही पाठवला",
+"This channel sends its sound separately, which can't be recorded yet": "हे चॅनेल आपला आवाज वेगळा पाठवते, जो अजून रेकॉर्ड करता येत नाही",
+"This TV doesn't let apps save in Download, so it's in Tiviate's own folder, which goes if Tiviate is uninstalled: copy it elsewhere to keep it.": "हा टीव्ही ॲप्सना Download मध्ये सेव्ह करू देत नाही, म्हणून ते Tiviate च्या स्वतःच्या फोल्डरमध्ये आहे, जे Tiviate अनइंस्टॉल केल्यास जाते: ठेवण्यासाठी ते दुसरीकडे कॉपी करा.",
+"Back in the TV guide returns to the channel": "टीव्ही गाइडमध्ये बॅक दाबल्यावर चॅनेलवर परत जा",
+"Back then goes between the channel and the TV guide; leave Tiviate with Exit Tiviate in the options.": "तेव्हा बॅक चॅनेल आणि टीव्ही गाइडमध्ये ये-जा करते; पर्यायांमधील Exit Tiviate ने Tiviate बंद करा."
 }

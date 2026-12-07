@@ -899,5 +899,9 @@
 "Number every group 1, 2, 3…": "ترقيم كل مجموعة 1, 2, 3…",
 "Each group counts its channels from 1, and the number keys pick from the group you are in. All channels keeps the playlist's numbers.": "كل مجموعة تبدأ ترقيم قنواتها من 1، وأزرار الأرقام تختار من المجموعة التي أنت فيها. أما «كل القنوات» فتحتفظ بأرقام قائمة التشغيل.",
 "Couldn't save the backup: %s": "تعذّر حفظ النسخة الاحتياطية: %s",
-"No archive for this programme: the channel's server sent live TV": "لا يوجد أرشيف لهذا البرنامج: خادم القناة أرسل البث المباشر"
+"No archive for this programme: the channel's server sent live TV": "لا يوجد أرشيف لهذا البرنامج: خادم القناة أرسل البث المباشر",
+"This channel sends its sound separately, which can't be recorded yet": "هذه القناة ترسل صوتها بشكل منفصل، ولا يمكن تسجيلها بعد",
+"This TV doesn't let apps save in Download, so it's in Tiviate's own folder, which goes if Tiviate is uninstalled: copy it elsewhere to keep it.": "هذا التلفاز لا يسمح للتطبيقات بالحفظ في مجلد التنزيلات، لذا حُفظت في مجلد Tiviate الخاص الذي يُحذف إذا أُلغي تثبيت Tiviate: انسخها إلى مكان آخر للاحتفاظ بها.",
+"Back in the TV guide returns to the channel": "زر الرجوع في دليل البرامج يعود إلى القناة",
+"Back then goes between the channel and the TV guide; leave Tiviate with Exit Tiviate in the options.": "يتنقل زر الرجوع عندها بين القناة ودليل البرامج؛ للخروج من Tiviate استخدم «إنهاء Tiviate» في الخيارات."
 }

@@ -899,5 +899,9 @@
 "Number every group 1, 2, 3…": "Đánh số mỗi nhóm 1, 2, 3…",
 "Each group counts its channels from 1, and the number keys pick from the group you are in. All channels keeps the playlist's numbers.": "Mỗi nhóm đếm kênh của nó từ 1, và các phím số chọn trong nhóm bạn đang ở. Tất cả kênh giữ số của danh sách phát.",
 "Couldn't save the backup: %s": "Không thể lưu bản sao lưu: %s",
-"No archive for this programme: the channel's server sent live TV": "Không có bản lưu cho chương trình này: máy chủ của kênh đã gửi truyền hình trực tiếp"
+"No archive for this programme: the channel's server sent live TV": "Không có bản lưu cho chương trình này: máy chủ của kênh đã gửi truyền hình trực tiếp",
+"This channel sends its sound separately, which can't be recorded yet": "Kênh này gửi âm thanh riêng, nên chưa thể ghi lại được",
+"This TV doesn't let apps save in Download, so it's in Tiviate's own folder, which goes if Tiviate is uninstalled: copy it elsewhere to keep it.": "TV này không cho ứng dụng lưu vào Download, nên bản sao nằm trong thư mục riêng của Tiviate, sẽ mất nếu gỡ Tiviate: hãy sao chép sang nơi khác để giữ lại.",
+"Back in the TV guide returns to the channel": "Nút Quay lại trong lịch phát sóng trở về kênh",
+"Back then goes between the channel and the TV guide; leave Tiviate with Exit Tiviate in the options.": "Khi đó nút Quay lại chuyển giữa kênh và lịch phát sóng; thoát Tiviate bằng Thoát Tiviate trong tùy chọn."
 }

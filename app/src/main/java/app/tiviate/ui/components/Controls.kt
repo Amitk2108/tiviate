@@ -1,6 +1,11 @@
 package app.tiviate.ui.components
 
 import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.waitForUpOrCancellation
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.tv.material3.Icon
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.compositeOver
@@ -190,7 +195,18 @@ fun TvTextField(
                 modifier = Modifier.fillMaxWidth().then(if (tag != null) Modifier.testTag(tag) else Modifier),
                 shape = Tokens.SmallShape,
                 scale = 1f,
-            ) { field(Modifier.fillMaxWidth()) }
+            ) {
+                // An air mouse clicks the text itself, which takes no focus until editing: the click went nowhere (TOX3
+                // report #70). Seen first and left for the field, it starts editing as OK does.
+                field(
+                    Modifier.fillMaxWidth().pointerInput(Unit) {
+                        awaitEachGesture {
+                            awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                            if (waitForUpOrCancellation(PointerEventPass.Initial) != null) editing = true
+                        }
+                    },
+                )
+            }
         }
     }
 }

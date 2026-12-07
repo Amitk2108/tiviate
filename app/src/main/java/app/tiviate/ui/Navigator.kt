@@ -53,8 +53,11 @@ class Navigator(initial: Screen) {
     }
 
     fun replaceAll(screen: Screen) {
-        stack.clear()
-        stack.add(screen)
+        // One change: read from another thread in between (a restore), the stack was empty and `current` closed Tiviate.
+        androidx.compose.runtime.snapshots.Snapshot.withMutableSnapshot {
+            stack.clear()
+            stack.add(screen)
+        }
     }
 
     fun back(): Boolean {

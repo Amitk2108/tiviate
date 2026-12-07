@@ -144,7 +144,7 @@ class FeatureSprintTest {
         rule.waitUntil(3_000) { rule.onAllNodesWithTagExists("options_panel") }
         rule.onNodeWithTag("option_archive").activate()
         rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("guide_channel_programmes") && rule.onAllNodesWithTagExists("guide_programme_selected") }
-        rule.onNodeWithTag("guide_programme_selected").assert(hasAnyDescendant(hasText("Aurora News Show 2", substring = true))) // the row's texts are its children
+        rule.onNodeWithTag("guide_programme_selected", useUnmergedTree = true).assert(hasAnyDescendant(hasText("Aurora News Show 2", substring = true))) // the row's texts are its children (a clickable row merges them)
     }
 
     /** Reddit: the PIN screen closes by itself after the chosen time without a key, back where it came from. */

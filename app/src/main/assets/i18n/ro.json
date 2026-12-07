@@ -893,5 +893,9 @@
 "Number every group 1, 2, 3…": "Numerotați fiecare grup 1, 2, 3…",
 "Each group counts its channels from 1, and the number keys pick from the group you are in. All channels keeps the playlist's numbers.": "Fiecare grup își numără canalele de la 1, iar tastele numerice aleg din grupul în care vă aflați. Toate canalele păstrează numerele din listă.",
 "Couldn't save the backup: %s": "Copia de rezervă nu a putut fi salvată: %s",
-"No archive for this programme: the channel's server sent live TV": "Nu există arhivă pentru această emisiune: serverul canalului a trimis emisia live"
+"No archive for this programme: the channel's server sent live TV": "Nu există arhivă pentru această emisiune: serverul canalului a trimis emisia live",
+"This channel sends its sound separately, which can't be recorded yet": "Acest canal își trimite sunetul separat, iar asta nu se poate înregistra încă",
+"This TV doesn't let apps save in Download, so it's in Tiviate's own folder, which goes if Tiviate is uninstalled: copy it elsewhere to keep it.": "Acest televizor nu lasă aplicațiile să salveze în Download, așa că este în folderul Tiviate, care dispare dacă Tiviate este dezinstalat: copiați-o în altă parte ca s-o păstrați.",
+"Back in the TV guide returns to the channel": "Înapoi în ghidul TV revine la canal",
+"Back then goes between the channel and the TV guide; leave Tiviate with Exit Tiviate in the options.": "Înapoi comută atunci între canal și ghid; ieșiți din Tiviate cu Ieșire din Tiviate din opțiuni."
 }

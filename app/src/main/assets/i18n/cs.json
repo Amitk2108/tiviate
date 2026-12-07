@@ -898,5 +898,9 @@
 "Number every group 1, 2, 3…": "Číslovat každou skupinu 1, 2, 3…",
 "Each group counts its channels from 1, and the number keys pick from the group you are in. All channels keeps the playlist's numbers.": "Každá skupina čísluje své kanály od 1 a číselná tlačítka vybírají ze skupiny, ve které jste. Všechny kanály si ponechají čísla z playlistu.",
 "Couldn't save the backup: %s": "Zálohu se nepodařilo uložit: %s",
-"No archive for this programme: the channel's server sent live TV": "Pro tento pořad není archiv: server kanálu poslal živé vysílání"
+"No archive for this programme: the channel's server sent live TV": "Pro tento pořad není archiv: server kanálu poslal živé vysílání",
+"This channel sends its sound separately, which can't be recorded yet": "Tento kanál posílá zvuk zvlášť, a to zatím nahrát nejde",
+"This TV doesn't let apps save in Download, so it's in Tiviate's own folder, which goes if Tiviate is uninstalled: copy it elsewhere to keep it.": "Tato televize nedovolí aplikacím ukládat do složky Download, proto je ve vlastní složce Tiviate, která zmizí s odinstalováním Tiviate: zkopírujte ji jinam, chcete-li ji zachovat.",
+"Back in the TV guide returns to the channel": "Zpět v TV průvodci se vrátí ke kanálu",
+"Back then goes between the channel and the TV guide; leave Tiviate with Exit Tiviate in the options.": "Zpět pak přepíná mezi kanálem a TV průvodcem; Tiviate ukončíte volbou Ukončit Tiviate v nabídce."
 }

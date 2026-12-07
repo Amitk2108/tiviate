@@ -88,6 +88,7 @@ fun SearchScreen(sports: Boolean = false) {
     val nav = LocalNavigator.current
     var text by remember { mutableStateOf("") }
     var result by remember { mutableStateOf(SearchResult(emptyList(), emptyList())) }
+    var searching by remember { mutableStateOf(false) }
     var userAgent by remember { mutableStateOf<String?>(null) }
     val field = remember { FocusRequester() }
     val context = androidx.compose.ui.platform.LocalContext.current
@@ -170,15 +171,20 @@ fun SearchScreen(sports: Boolean = false) {
     // A kids profile (Settings → Profiles): channels of its groups only, no films or series.
     val kids by graph.profiles.kidsOn.collectAsStateWithLifecycle(false)
     LaunchedEffect(text, searchSettings.searchFavoritesFirst, searchSettings.searchLibrary, kids) {
+        searching = text.isNotBlank()
         delay(300) // debounce typing
-        val pid = graph.settings.settings.first().activePlaylistId ?: return@LaunchedEffect
+        val pid = graph.settings.settings.first().activePlaylistId ?: run { searching = false; return@LaunchedEffect }
         userAgent = graph.playlists.get(pid)?.userAgent
-        result = if (text.isBlank()) SearchResult(emptyList(), emptyList()) else graph.channels.search(pid, text, searchSettings.searchFavoritesFirst)
+        // Channels at once, the guide's programmes after: on a TV with big guides those took 15 s, and the channels
+        // waited with them under "Nothing found" (GitHub #52).
+        result = if (text.isBlank()) SearchResult(emptyList(), emptyList()) else SearchResult(graph.channels.searchChannels(pid, text, searchSettings.searchFavoritesFirst), emptyList())
         val q = text.trim()
         titles = if (q.length < 2 || !searchSettings.searchLibrary || kids) emptyList() else {
             graph.db.vod().findMovies(pid, q).map { Triple(it.name, t("Movies"), Screen.MovieDetails(pid, it.streamId) as Screen) } +
                 graph.db.vod().findSeries(pid, q).map { Triple(it.name, t("Series"), Screen.SeriesDetails(pid, it.seriesId)) }
         }
+        if (text.isNotBlank()) result = graph.channels.search(pid, text, searchSettings.searchFavoritesFirst, result.channels)
+        searching = false
     }
 
     // Fullscreen is the player at the root: Sports often sits over the guide, where Back led to the guide (owner, on his TV).
@@ -391,7 +397,7 @@ fun SearchScreen(sports: Boolean = false) {
         }
 
         if (text.isNotBlank() && result.channels.isEmpty() && result.programmes.isEmpty() && result.later.isEmpty() && result.archive.isEmpty() && titles.isEmpty()) {
-            Text(tf("Nothing found for “%s”", text), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize))
+            Text(if (searching) t("Searching…") else tf("Nothing found for “%s”", text), modifier = Modifier.testTag("search_status"), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize))
         }
         if (result.channels.isNotEmpty()) {
             Section(t("Channels")) {

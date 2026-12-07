@@ -899,5 +899,9 @@
 "Number every group 1, 2, 3…": "מספור כל קבוצה 1, 2, 3…",
 "Each group counts its channels from 1, and the number keys pick from the group you are in. All channels keeps the playlist's numbers.": "כל קבוצה סופרת את הערוצים שלה מ-1, ומקשי המספרים בוחרים מהקבוצה שבה נמצאים. בקבוצה \"כל הערוצים\" נשמרים המספרים מרשימת ההשמעה.",
 "Couldn't save the backup: %s": "לא ניתן היה לשמור את הגיבוי: %s",
-"No archive for this programme: the channel's server sent live TV": "אין ארכיון לתוכנית הזו: השרת של הערוץ שלח שידור חי"
+"No archive for this programme: the channel's server sent live TV": "אין ארכיון לתוכנית הזו: השרת של הערוץ שלח שידור חי",
+"This channel sends its sound separately, which can't be recorded yet": "הערוץ הזה שולח את הצליל שלו בנפרד, ועדיין אי אפשר להקליט אותו",
+"This TV doesn't let apps save in Download, so it's in Tiviate's own folder, which goes if Tiviate is uninstalled: copy it elsewhere to keep it.": "הטלוויזיה הזו לא מאפשרת לאפליקציות לשמור ב-Download, ולכן הגיבוי בתיקייה של Tiviate, שנמחקת אם מסירים את Tiviate: העתיקו אותו למקום אחר כדי לשמור אותו.",
+"Back in the TV guide returns to the channel": "חזרה במדריך הטלוויזיה חוזרת לערוץ",
+"Back then goes between the channel and the TV guide; leave Tiviate with Exit Tiviate in the options.": "חזרה עוברת אז בין הערוץ למדריך; יוצאים מ-Tiviate עם „יציאה מ-Tiviate” באפשרויות."
 }

@@ -90,6 +90,8 @@ class Media3Engine(
     @Volatile private var audioOffsetUs: Long = settings.audioOffsetMs * 1_000L
     private var surroundChecked = false
     private var subtitlesChecked = false
+    /** The channel's tracks as last written to the log: each change once (a report shows what played). */
+    private var tracksNoted: String? = null
     /** Rewind live TV (Settings → Playback): the buffer on the device, and which link it holds (or couldn't). */
     private var liveBuffer: LiveBuffer? = null
     private var bufferedLink: String? = null
@@ -207,7 +209,12 @@ class Media3Engine(
                 reconnector.onPlaying()
                 request?.let {
                     if (!it.played) {
-                        app.tiviate.data.EventLog.note("Player", "Playing ${app.tiviate.data.Logs.archiveForm(it.url)}")
+                        // The settings that change what is heard, for a report on a silent channel (TOX3 reports).
+                        val how = listOfNotNull(
+                            if (settings.liveRewind) "rewind" else null, if (settings.tunneling) "tunneling" else null,
+                            if (settings.audioPassthrough) null else "passthrough off", if (settings.preferSoftwareAudio) "software audio" else null,
+                        ).joinToString(", ")
+                        app.tiviate.data.EventLog.note("Player", "Playing ${app.tiviate.data.Logs.archiveForm(it.url)}" + if (how.isEmpty()) "" else " ($how)")
                         val film = player.isCurrentMediaItemSeekable && !player.isCurrentMediaItemLive && player.duration != C.TIME_UNSET
                         request = it.copy(played = true, film = film)
                     }
@@ -231,6 +238,7 @@ class Media3Engine(
         override fun onTracksChanged(tracks: Tracks) {
             if (settings.preferSurround && !surroundChecked) preferSurround(tracks)
             if (!subtitlesChecked) englishChannelSubtitles(tracks)
+            if (!tracks.isEmpty) describeTracks(tracks).takeIf { it != tracksNoted }?.let { tracksNoted = it; app.tiviate.data.EventLog.note("Player", "Tracks: $it") }
             val video = tracks.selectedFormat(C.TRACK_TYPE_VIDEO)
             val audio = tracks.selectedFormat(C.TRACK_TYPE_AUDIO)
             _state.update {
@@ -364,6 +372,7 @@ class Media3Engine(
         applyPreferences(settings) // a new channel starts from the "for all channels" choices
         surroundChecked = false
         subtitlesChecked = false
+        tracksNoted = null
         frameRateMeter.reset()
         if (player.playbackParameters.speed != 1f) player.setPlaybackSpeed(1f) // a film's speed never carries over
         _state.value = PlaybackState(channelKey = channelKey, isBuffering = true)
@@ -486,7 +495,7 @@ class Media3Engine(
         val what = "${app.tiviate.data.Logs.archiveForm(r.url)}: ${status?.let { "HTTP $it" } ?: error.errorCodeName} (${issue.name}), played=${r.played}"
         // A stream Tiviate can't decode is Tiviate's to fix; dead channels and busy accounts are the provider's.
         if (issue == PlaybackIssue.UNSUPPORTED_FORMAT) app.tiviate.data.EventLog.problem("Player", what) else app.tiviate.data.EventLog.note("Player", what)
-        reconnector.onIssue(issue, status?.let { "HTTP $it" } ?: error.errorCodeName)
+        reconnector.onIssue(issue, status?.let { "HTTP $it" } ?: error.errorCodeName, played = r.played)
     }
 
     override fun togglePause() {
@@ -667,6 +676,7 @@ class Media3Engine(
 
     override fun selectAudio(option: TrackOption) {
         val group = player.currentTracks.groups.getOrNull(option.groupIndex) ?: return
+        app.tiviate.data.EventLog.note("Player", "Audio picked: ${option.label}")
         player.trackSelectionParameters = player.trackSelectionParameters.buildUpon()
             .setTrackTypeDisabled(C.TRACK_TYPE_AUDIO, false)
             .setOverrideForType(TrackSelectionOverride(group.mediaTrackGroup, option.trackIndex.takeIf { it < group.length } ?: return))
@@ -756,21 +766,21 @@ class Media3Engine(
             MediaCodecUtil.getDecoderInfos(mimeType, secure, tunneling).sortedBy { it.hardwareAccelerated }
         }
 
-        fun audioBadge(f: Format): String? {
-            val codec = when (f.sampleMimeType) {
-                MimeTypes.AUDIO_AAC -> "AAC"
-                MimeTypes.AUDIO_AC3 -> "Dolby Digital"
-                MimeTypes.AUDIO_E_AC3, MimeTypes.AUDIO_E_AC3_JOC -> "Dolby Digital+"
-                MimeTypes.AUDIO_DTS, MimeTypes.AUDIO_DTS_HD -> "DTS"
-                MimeTypes.AUDIO_MPEG -> "MP3"
-                MimeTypes.AUDIO_MPEG_L2 -> "MP2"
-                MimeTypes.AUDIO_OPUS -> "Opus"
-                else -> null
-            }
-            val channels = when (f.channelCount) {
-                1 -> "Mono"; 2 -> "Stereo"; 6 -> "5.1"; 8 -> "7.1"; Format.NO_VALUE -> null; else -> "${f.channelCount}ch"
-            }
-            return listOfNotNull(codec, channels).joinToString(" ").ifEmpty { null }
+        fun audioBadge(f: Format): String? = listOfNotNull(audioCodec(f), audioChannels(f)).joinToString(" ").ifEmpty { null }
+
+        fun audioCodec(f: Format): String? = when (f.sampleMimeType) {
+            MimeTypes.AUDIO_AAC -> "AAC"
+            MimeTypes.AUDIO_AC3 -> "Dolby Digital"
+            MimeTypes.AUDIO_E_AC3, MimeTypes.AUDIO_E_AC3_JOC -> "Dolby Digital+"
+            MimeTypes.AUDIO_DTS, MimeTypes.AUDIO_DTS_HD -> "DTS"
+            MimeTypes.AUDIO_MPEG -> "MP3"
+            MimeTypes.AUDIO_MPEG_L2 -> "MP2"
+            MimeTypes.AUDIO_OPUS -> "Opus"
+            else -> null
+        }
+
+        fun audioChannels(f: Format): String? = when (f.channelCount) {
+            1 -> "Mono"; 2 -> "Stereo"; 6 -> "5.1"; 8 -> "7.1"; Format.NO_VALUE -> null; else -> "${f.channelCount}ch"
         }
     }
 }
@@ -797,7 +807,36 @@ internal fun archiveIgnored(
     if (liveUrl == null || formUrl == liveUrl || formUrl.substringBefore('?') != liveUrl.substringBefore('?')) return false
     val age = nowMs - programmeStartMs
     if (age < 10 * 60_000 || windowMs <= 0) return false
-    return if (isLive) windowMs < age / 2 else windowMs < (programmeEndMs - programmeStartMs) / 4
+    if (isLive) return windowMs < age / 2
+    // A recording much shorter than the programme: live TV only when Tiviate sealed the list (a playseek link,
+    // SealCatchupInterceptor); any other short recording is a short archive and plays.
+    val sealed = formUrl.substringBefore('?').endsWith(".m3u8", ignoreCase = true) && Regex("""[?&]playseek=""").containsMatchIn(formUrl)
+    return sealed && windowMs < (programmeEndMs - programmeStartMs) / 4
+}
+
+/**
+ * One log line on a channel's tracks: "*" on the ones playing, "(can't play)" on those this device can't decode. A report
+ * then shows why a channel is silent or keeps one language (TOX3 reports, 5-6 Dec 2026).
+ */
+internal fun describeTracks(tracks: Tracks): String {
+    fun of(type: Int): List<String> = tracks.groups.filter { it.type == type }.flatMap { g ->
+        (0 until g.length).map { i ->
+            val f = g.getTrackFormat(i)
+            val mime = f.sampleMimeType?.substringAfter('/')?.uppercase(Locale.ROOT) ?: "?"
+            val about = when (type) {
+                C.TRACK_TYPE_VIDEO -> listOfNotNull(mime, "${f.width}×${f.height}".takeIf { f.width > 0 && f.height > 0 })
+                C.TRACK_TYPE_AUDIO -> listOfNotNull(Media3Engine.audioCodec(f) ?: mime, Media3Engine.audioChannels(f), f.language)
+                else -> listOf(f.language ?: mime)
+            }
+            (about + listOfNotNull("*".takeIf { g.isTrackSelected(i) }, "(can't play)".takeIf { !g.isTrackSupported(i) })).joinToString(" ")
+        }
+    }
+    val subtitles = of(C.TRACK_TYPE_TEXT)
+    return listOfNotNull(
+        "video " + of(C.TRACK_TYPE_VIDEO).joinToString(", ").ifEmpty { "none" },
+        "audio " + of(C.TRACK_TYPE_AUDIO).joinToString(", ").ifEmpty { "none" },
+        subtitles.takeIf { it.isNotEmpty() }?.let { "subtitles " + it.joinToString(", ") },
+    ).joinToString("; ")
 }
 
 internal fun autoSubtitles(audioLanguage: String?, enabled: Boolean, forAll: Boolean): Boolean =

@@ -898,5 +898,9 @@
 "Number every group 1, 2, 3…": "Numeriranje svake grupe 1, 2, 3…",
 "Each group counts its channels from 1, and the number keys pick from the group you are in. All channels keeps the playlist's numbers.": "Svaka grupa broji svoje kanale od 1, a brojčane tipke biraju iz grupe u kojoj ste. Svi kanali zadržavaju brojeve iz playliste.",
 "Couldn't save the backup: %s": "Sigurnosna kopija nije spremljena: %s",
-"No archive for this programme: the channel's server sent live TV": "Nema arhive za ovu emisiju: poslužitelj kanala poslao je program uživo"
+"No archive for this programme: the channel's server sent live TV": "Nema arhive za ovu emisiju: poslužitelj kanala poslao je program uživo",
+"This channel sends its sound separately, which can't be recorded yet": "Ovaj kanal šalje zvuk zasebno, a to se još ne može snimiti",
+"This TV doesn't let apps save in Download, so it's in Tiviate's own folder, which goes if Tiviate is uninstalled: copy it elsewhere to keep it.": "Ovaj televizor ne dopušta aplikacijama spremanje u Download, pa je u Tiviateovoj mapi, koja nestaje ako se Tiviate deinstalira: kopirajte je drugamo da je zadržite.",
+"Back in the TV guide returns to the channel": "Natrag u TV vodiču vraća na kanal",
+"Back then goes between the channel and the TV guide; leave Tiviate with Exit Tiviate in the options.": "Natrag tada prebacuje između kanala i vodiča; Tiviate zatvorite opcijom Izlaz iz Tiviatea."
 }

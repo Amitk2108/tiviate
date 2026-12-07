@@ -98,6 +98,18 @@ class GuideTest {
         rule.waitUntil(5_000) { scenario.state == androidx.lifecycle.Lifecycle.State.DESTROYED }
     }
 
+    /** GitHub #63 (trmdi): "Back in the TV guide returns to the channel" makes Back go between the video and the guide. */
+    @Test
+    fun withTheSettingBackFromTheGuideReturnsToTheChannel() {
+        runBlocking { graph.settings.update { it.copy(guideBackToVideo = true) } }
+        repeat(2) { if (!rule.onAllNodesWithTagExists("guide_screen")) { Remote.back(); rule.waitForIdle() } }
+        rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("guide_screen") }
+        rule.waitForIdle()
+        Remote.back()
+        rule.waitUntil(3_000) { !rule.onAllNodesWithTagExists("guide_screen") && rule.onAllNodesWithTagExists("player_screen") }
+        org.junit.Assert.assertTrue("still playing", graph.player.engine.state.value.isPlaying || graph.player.engine.state.value.isBuffering)
+    }
+
     /** Reddit (LAUNCHdano, 5 Dec 2026): a smaller video preview leaves more of the guide in view. */
     @Test
     fun aSmallerPreviewLeavesMoreRoomForTheGuide() {

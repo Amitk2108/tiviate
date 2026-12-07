@@ -81,6 +81,8 @@ object Logs {
         val uri = FileProvider.getUriForFile(context, "${context.packageName}.files", file)
         val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_STREAM, uri)
             .putExtra(Intent.EXTRA_SUBJECT, "Tiviate log").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            // The share sheet reads the file too, for its preview: without the grant it logged "Permission Denial" (TOX3 report).
+            .apply { clipData = android.content.ClipData.newRawUri("", uri) }
         return runCatching { context.startActivity(Intent.createChooser(send, null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.isSuccess
     }
 }

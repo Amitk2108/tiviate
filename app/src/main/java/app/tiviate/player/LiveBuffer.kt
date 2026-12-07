@@ -130,6 +130,9 @@ class LiveBuffer(private val dir: File, private val http: OkHttpClient, val wind
         var playlistUrl = url
         var text = firstText
         if (Hls.isMaster(text)) {
+            // TOX3 reports (Go3 Sport HD): kept without its separate sound, the channel played silent with no language
+            // to pick. Such a channel plays as usual, without Rewind.
+            if (Hls.separateAudio(text)) throw IOException("Separate audio isn't kept")
             playlistUrl = Hls.bestVariant(text, url) ?: throw IOException("No variant")
             text = get(playlistUrl, userAgent, headers).use { it.body.string() }
         }

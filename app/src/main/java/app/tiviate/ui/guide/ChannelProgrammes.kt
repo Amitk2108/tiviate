@@ -23,6 +23,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.TextStyle
@@ -90,7 +91,8 @@ fun ChannelProgrammes(
                     if (i == 0 || dayLabel(programmes[i - 1].startMs, now) != day) {
                         Text(day, modifier = Modifier.padding(start = 12.dp, top = 8.dp, bottom = 4.dp), style = TextStyle(color = Tokens.Cyan, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold))
                     }
-                    ProgrammeLine(channel, p, now, i == selected, guessCatchup, if (onClick == null) Modifier else Modifier.clickable { onClick(p) })
+                    // Never focusable: on a TV the guide takes the remote's keys in one place.
+                    ProgrammeLine(channel, p, now, i == selected, guessCatchup, if (onClick == null) Modifier else Modifier.focusProperties { canFocus = false }.clickable { onClick(p) })
                 }
             }
         }
@@ -125,17 +127,20 @@ private fun ProgrammeLine(channel: ChannelEntity, p: ProgrammeEntity, now: Long,
     }
 }
 
-/** "TV guide · This channel" above the TV guide: Up from the top row reaches them, Left and Right switch. */
+/** "TV guide · This channel" above the TV guide: Up from the top row reaches them, Left and Right switch, a click picks one. */
 @Composable
-internal fun GuideTabs(listView: Boolean, focused: Boolean) {
+internal fun GuideTabs(listView: Boolean, focused: Boolean, onPick: (list: Boolean) -> Unit) {
     Row(
         Modifier.padding(start = 4.dp, bottom = 6.dp).then(if (focused) Modifier.testTag("guide_tabs_focused") else Modifier),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        for ((label, on) in listOf(t("TV guide") to !listView, t("This channel") to listView)) {
+        for ((label, list) in listOf(t("TV guide") to false, t("This channel") to true)) {
+            val on = list == listView
             Text(
                 label,
                 modifier = Modifier
+                    .focusProperties { canFocus = false }
+                    .clickable { onPick(list) }
                     .background(if (on && focused) Tokens.Selector else if (on) Tokens.Raised else Color.Transparent, Tokens.PillShape)
                     .padding(horizontal = 14.dp, vertical = 4.dp),
                 style = TextStyle(

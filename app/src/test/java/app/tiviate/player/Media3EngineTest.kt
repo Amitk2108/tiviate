@@ -17,6 +17,24 @@ import org.robolectric.annotation.LooperMode
 @LooperMode(LooperMode.Mode.PAUSED)
 class Media3EngineTest {
 
+    /** TOX3 reports ("no sound on some HD channels"): a report now says which tracks a channel has and which one plays. */
+    @Test
+    fun theTracksNoteSaysWhatIsChosenAndWhatTheDeviceCantPlay() {
+        fun group(f: androidx.media3.common.Format, supported: Boolean, selected: Boolean) = androidx.media3.common.Tracks.Group(
+            androidx.media3.common.TrackGroup(f), false,
+            intArrayOf(if (supported) androidx.media3.common.C.FORMAT_HANDLED else androidx.media3.common.C.FORMAT_UNSUPPORTED_SUBTYPE), booleanArrayOf(selected),
+        )
+        fun format(mime: String) = androidx.media3.common.Format.Builder().setSampleMimeType(mime)
+        val video = group(format(androidx.media3.common.MimeTypes.VIDEO_H265).setWidth(1920).setHeight(1080).build(), supported = true, selected = true)
+        val lithuanian = group(format(androidx.media3.common.MimeTypes.AUDIO_AAC).setChannelCount(2).setLanguage("lt").build(), supported = true, selected = true)
+        val english = group(format(androidx.media3.common.MimeTypes.AUDIO_AC3).setChannelCount(6).setLanguage("en").build(), supported = false, selected = false)
+        assertEquals(
+            "video HEVC 1920×1080 *; audio AAC Stereo lt *, Dolby Digital 5.1 en (can't play)",
+            describeTracks(androidx.media3.common.Tracks(listOf(video, lithuanian, english))),
+        )
+        assertEquals("a silent channel says so", "video HEVC 1920×1080 *; audio none", describeTracks(androidx.media3.common.Tracks(listOf(video))))
+    }
+
     @Test
     fun englishChannelsGetSubtitlesHindiChannelsDoNot() {
         assertTrue(autoSubtitles(audioLanguage = "en", enabled = true, forAll = false))
@@ -121,6 +139,8 @@ class Media3EngineTest {
         assertTrue("the live window, sealed as a recording (playseek)", ignored("$live&playseek=0-1800", isLive = false, windowMs = 12_000))
         assertFalse("a growing list from the start (EDEM)", ignored("$live&utc=0&lutc=7200", isLive = true, windowMs = 7_000_000))
         assertFalse("a recording of the programme", ignored("$live&utc=0&lutc=7200", isLive = false, windowMs = 1_780_000))
+        // Only a playseek list is sealed by Tiviate; any other short recording is a short archive, not live TV (GuideTest).
+        assertFalse("a short recording, not sealed", ignored("$live&archive=0-1800", isLive = false, windowMs = 12_000))
         assertFalse("its own archive path", ignored("http://h/ch/timeshift_abs-0.m3u8", isLive = true, windowMs = 60_000))
         assertFalse("just started: can't tell yet", ignored("$live&utc=0", isLive = true, windowMs = 60_000, from = now - 5 * 60_000, to = now + 25 * 60_000))
         assertFalse("the live link itself", ignored(live, isLive = true, windowMs = 60_000))

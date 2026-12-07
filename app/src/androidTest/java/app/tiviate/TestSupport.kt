@@ -123,3 +123,33 @@ fun androidx.compose.ui.test.junit4.ComposeTestRule.downToRail(tag: String) {
         waitForIdle()
     }
 }
+
+/**
+ * An air mouse (TOX3 report #70): a click as Android's own mouse events at the node's centre, the way `input mouse tap`
+ * sends them, so the click takes the same path through the app as a real pointer's.
+ */
+object Mouse {
+    fun click(node: SemanticsNodeInteraction) = clickAt(centre(node))
+
+    fun centre(node: SemanticsNodeInteraction): Pair<Float, Float> = node.fetchSemanticsNode().let { n ->
+        n.positionOnScreen.x + n.size.width / 2f to n.positionOnScreen.y + n.size.height / 2f
+    }
+
+    fun clickAt(point: Pair<Float, Float>) {
+        val (x, y) = point
+        val ui = InstrumentationRegistry.getInstrumentation().uiAutomation
+        val downAt = android.os.SystemClock.uptimeMillis()
+        fun send(action: Int, buttons: Int) {
+            val pointer = android.view.MotionEvent.PointerProperties().apply { id = 0; toolType = android.view.MotionEvent.TOOL_TYPE_MOUSE }
+            val at = android.view.MotionEvent.PointerCoords().apply { this.x = x; this.y = y; pressure = 1f; size = 1f }
+            val e = android.view.MotionEvent.obtain(
+                downAt, android.os.SystemClock.uptimeMillis(), action, 1, arrayOf(pointer), arrayOf(at),
+                0, buttons, 1f, 1f, 0, 0, android.view.InputDevice.SOURCE_MOUSE, 0,
+            )
+            ui.injectInputEvent(e, true)
+            e.recycle()
+        }
+        send(android.view.MotionEvent.ACTION_DOWN, android.view.MotionEvent.BUTTON_PRIMARY)
+        send(android.view.MotionEvent.ACTION_UP, 0)
+    }
+}

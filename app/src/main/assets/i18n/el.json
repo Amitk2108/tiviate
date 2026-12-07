@@ -899,5 +899,9 @@
 "Number every group 1, 2, 3…": "Αρίθμηση κάθε ομάδας 1, 2, 3…",
 "Each group counts its channels from 1, and the number keys pick from the group you are in. All channels keeps the playlist's numbers.": "Κάθε ομάδα μετράει τα κανάλια της από το 1 και τα αριθμητικά πλήκτρα επιλέγουν από την ομάδα όπου βρίσκεστε. Η ομάδα «Όλα τα κανάλια» κρατά τους αριθμούς της λίστας αναπαραγωγής.",
 "Couldn't save the backup: %s": "Δεν ήταν δυνατή η αποθήκευση του αντιγράφου ασφαλείας: %s",
-"No archive for this programme: the channel's server sent live TV": "Δεν υπάρχει αρχείο για αυτή την εκπομπή: ο διακομιστής του καναλιού έστειλε ζωντανή μετάδοση"
+"No archive for this programme: the channel's server sent live TV": "Δεν υπάρχει αρχείο για αυτή την εκπομπή: ο διακομιστής του καναλιού έστειλε ζωντανή μετάδοση",
+"This channel sends its sound separately, which can't be recorded yet": "Αυτό το κανάλι στέλνει τον ήχο του ξεχωριστά, κάτι που δεν μπορεί ακόμη να εγγραφεί",
+"This TV doesn't let apps save in Download, so it's in Tiviate's own folder, which goes if Tiviate is uninstalled: copy it elsewhere to keep it.": "Αυτή η τηλεόραση δεν επιτρέπει στις εφαρμογές να αποθηκεύουν στο Download, οπότε βρίσκεται στον φάκελο του Tiviate, που διαγράφεται αν απεγκατασταθεί το Tiviate: αντιγράψτε το αλλού για να το κρατήσετε.",
+"Back in the TV guide returns to the channel": "Το Πίσω στον οδηγό προγράμματος επιστρέφει στο κανάλι",
+"Back then goes between the channel and the TV guide; leave Tiviate with Exit Tiviate in the options.": "Το Πίσω τότε εναλλάσσει κανάλι και οδηγό· βγείτε από το Tiviate με την επιλογή «Έξοδος από το Tiviate»."
 }

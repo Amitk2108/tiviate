@@ -899,5 +899,9 @@
 "Number every group 1, 2, 3…": "ყველა ჯგუფის დანომვრა 1, 2, 3…",
 "Each group counts its channels from 1, and the number keys pick from the group you are in. All channels keeps the playlist's numbers.": "თითოეული ჯგუფი თავის არხებს 1-დან ითვლის და ციფრული ღილაკები იმ ჯგუფიდან ირჩევს, რომელშიც ხართ. „ყველა არხი“ ინარჩუნებს პლეილისტის ნომრებს.",
 "Couldn't save the backup: %s": "სარეზერვო ასლის შენახვა ვერ მოხერხდა: %s",
-"No archive for this programme: the channel's server sent live TV": "ამ გადაცემის არქივი არ არის: არხის სერვერმა პირდაპირი ეთერი გამოგზავნა"
+"No archive for this programme: the channel's server sent live TV": "ამ გადაცემის არქივი არ არის: არხის სერვერმა პირდაპირი ეთერი გამოგზავნა",
+"This channel sends its sound separately, which can't be recorded yet": "ეს არხი ხმას ცალკე აგზავნის, რისი ჩაწერაც ჯერ შეუძლებელია",
+"This TV doesn't let apps save in Download, so it's in Tiviate's own folder, which goes if Tiviate is uninstalled: copy it elsewhere to keep it.": "ეს ტელევიზორი აპებს Download-ში შენახვის უფლებას არ აძლევს, ამიტომ ის Tiviate-ის საკუთარ საქაღალდეშია, რომელიც Tiviate-ის წაშლისას ქრება: შესანახად სხვაგან დააკოპირეთ.",
+"Back in the TV guide returns to the channel": "უკან ტელეგიდში არხზე აბრუნებს",
+"Back then goes between the channel and the TV guide; leave Tiviate with Exit Tiviate in the options.": "მაშინ უკან არხსა და ტელეგიდს შორის გადადის; Tiviate-დან გასასვლელად პარამეტრებში აირჩიეთ „Tiviate-დან გასვლა“."
 }

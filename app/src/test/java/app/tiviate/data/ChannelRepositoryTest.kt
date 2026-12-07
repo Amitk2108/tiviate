@@ -202,6 +202,30 @@ class ChannelRepositoryTest {
         assertEquals("the index works again", listOf("Первый канал"), db.channels().search(pid, "перв*").map { it.name })
     }
 
+    /** GitHub #52 (SpainBoys): the channels showed only after the guide search, 15 s on a big guide; they come first now. */
+    @Test
+    fun channelsAreFoundOnTheirOwnBeforeTheGuideIsSearched() = runBlocking {
+        val pid = seed()
+        assertEquals(repo.search(pid, "a").channels.map { it.name }, repo.searchChannels(pid, "a").map { it.name })
+        assertEquals(emptyList<String>(), repo.searchChannels(pid, " ").map { it.name })
+    }
+
+    /** A title on every hour: the archive lists the latest airings (it took the oldest of the week, then dropped them). */
+    @Test
+    fun theArchiveListsTheLatestAiringsOfACommonTitle() = runBlocking {
+        val hour = 3_600_000L
+        val now = 1_000 * hour
+        val repoAt = ChannelRepository(db, clock = { now })
+        val pid = seed()
+        val src = db.epg().insertSource(EpgSourceEntity(url = "e", name = "E", origin = EpgOrigin.MANUAL))
+        val c = db.channels().byKey(pid, "C")!!
+        db.channels().updateAllBlocking(listOf(c.copy(epgRef = "$src:C", catchupType = "xc", catchupDays = 7)))
+        db.epg().insertProgrammes((1..150).map { n -> ProgrammeEntity(sourceId = src, epgRef = "$src:C", startMs = now - n * hour, stopMs = now - n * hour + hour, title = "News $n h ago", generation = 0) })
+        val archive = repoAt.search(pid, "news").archive.map { it.programme.title }
+        assertEquals("News 1 h ago", archive.first())
+        assertEquals(40, archive.size)
+    }
+
     @Test
     fun searchListsLaterProgrammesAndOnesStillInTheArchive() = runBlocking {
         val day = 86_400_000L

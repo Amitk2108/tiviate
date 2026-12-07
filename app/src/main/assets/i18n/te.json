@@ -899,5 +899,9 @@
 "Number every group 1, 2, 3…": "ప్రతి గ్రూప్‌కు 1, 2, 3… నంబర్లు ఇవ్వు",
 "Each group counts its channels from 1, and the number keys pick from the group you are in. All channels keeps the playlist's numbers.": "ప్రతి గ్రూప్ తన ఛానెల్స్‌ను 1 నుండి లెక్కిస్తుంది, నంబర్ బటన్‌లు మీరు ఉన్న గ్రూప్ నుండే ఎంచుకుంటాయి. ‘అన్ని ఛానెల్స్’ ప్లేలిస్ట్ నంబర్లనే ఉంచుతుంది.",
 "Couldn't save the backup: %s": "బ్యాకప్‌ను సేవ్ చేయలేకపోయాం: %s",
-"No archive for this programme: the channel's server sent live TV": "ఈ కార్యక్రమానికి ఆర్కైవ్ లేదు: ఛానెల్ సర్వర్ లైవ్ టీవీని పంపింది"
+"No archive for this programme: the channel's server sent live TV": "ఈ కార్యక్రమానికి ఆర్కైవ్ లేదు: ఛానెల్ సర్వర్ లైవ్ టీవీని పంపింది",
+"This channel sends its sound separately, which can't be recorded yet": "ఈ ఛానెల్ తన ధ్వనిని విడిగా పంపుతుంది, దాన్ని ఇంకా రికార్డ్ చేయలేము",
+"This TV doesn't let apps save in Download, so it's in Tiviate's own folder, which goes if Tiviate is uninstalled: copy it elsewhere to keep it.": "ఈ టీవీ యాప్‌లను Download‌లో సేవ్ చేయనివ్వదు, కాబట్టి ఇది Tiviate సొంత ఫోల్డర్‌లో ఉంది, Tiviate అన్‌ఇన్‌స్టాల్ చేస్తే అది పోతుంది: ఉంచుకోవడానికి వేరే చోటికి కాపీ చేయండి.",
+"Back in the TV guide returns to the channel": "టీవీ గైడ్‌లో వెనుకకు నొక్కితే ఛానెల్‌కు తిరిగి వెళ్తుంది",
+"Back then goes between the channel and the TV guide; leave Tiviate with Exit Tiviate in the options.": "అప్పుడు వెనుకకు ఛానెల్ మరియు టీవీ గైడ్ మధ్య మారుతుంది; ఎంపికలలో Exit Tiviate తో Tiviate మూసివేయండి."
 }

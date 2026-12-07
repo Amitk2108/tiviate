@@ -1,6 +1,7 @@
 package app.tiviate
 
 import androidx.compose.ui.test.assertContentDescriptionEquals
+import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
@@ -128,6 +129,40 @@ class SettingsTest {
         } finally {
             app.tiviate.data.Reports.relay = app.tiviate.data.Reports.RELAY
         }
+    }
+
+    /** Reddit (Cool_Preference4053, 7 Dec 2026): Left from a section's settings landed on the section beside them, not the one open. */
+    @Test
+    fun leftFromASectionsSettingsReturnsToThatSection() {
+        launchWith(xtream = false)
+        rule.downUntilFocused("Playback")
+        Remote.ok()
+        rule.waitForIdle()
+        Remote.right()
+        Remote.down(8) // well down the Playback settings, level with a section further down the list
+        rule.waitForIdle()
+        Remote.left()
+        rule.waitUntil(3_000) { runCatching { rule.onNodeWithTag("section_player").assertIsFocused() }.isSuccess }
+    }
+
+    /** Reddit (Tokyotree, 5 Dec 2026): on a TV "Organise from your phone" opened below the screen, and Down didn't reach its code. */
+    @Test
+    fun organiseFromYourPhoneShowsItsCodeOnScreen() {
+        // A few playlists, as viewers have: their cards put the button near the bottom of the screen.
+        runBlocking { repeat(2) { n -> graph.playlists.addM3uUrl("Other $n", fixtures.url("/list.m3u"), null, null) } }
+        launchWith(xtream = false)
+        rule.downUntilFocused("Playlists")
+        Remote.ok()
+        rule.waitForIdle()
+        Remote.right()
+        rule.downUntilFocused("Organise from your phone", tries = 25)
+        Remote.ok()
+        rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("phone_code") }
+        val screen = rule.onRoot().fetchSemanticsNode().size.height
+        // Its laid-out place, not its clipped bounds: a node scrolled out of view has empty bounds at the edge.
+        fun bottom() = rule.onNodeWithTag("phone_code").fetchSemanticsNode().let { it.positionInRoot.y + it.size.height }
+        val onScreen = runCatching { rule.waitUntil(3_000) { bottom() <= screen } }.isSuccess
+        assertTrue("the code is on screen (its bottom ${bottom()} of $screen)", onScreen)
     }
 
     @Test

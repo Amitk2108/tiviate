@@ -138,7 +138,13 @@ fun AppRoot() {
     val videoLayout = remember { app.tiviate.ui.player.VideoLayout() }
     // Each screen fades in quickly; the video under it never moves layers, so this stays cheap.
     val fade = remember { androidx.compose.animation.core.Animatable(1f) }
-    LaunchedEffect(nav.current) { fadeInScreen(fade, app.tiviate.ui.theme.ThemeState.animations) }
+    // No fade into Settings with the channel playing: the half-drawn screen let the picture show through where the
+    // previous screen had it, until Settings moved it into its corner (Reddit, Cool_Preference4053).
+    // The screen as drawn: read again inside the effect, the list could be empty by then (a restore), and that closed Tiviate.
+    val shown = nav.current
+    LaunchedEffect(shown) {
+        fadeInScreen(fade, app.tiviate.ui.theme.ThemeState.animations && !(shown == Screen.Settings && graph.settings.latest.playInSettings))
+    }
     CompositionLocalProvider(LocalNavigator provides nav, app.tiviate.ui.player.LocalVideoLayout provides videoLayout, LocalFormFactor provides formFactor) {
         Box(Modifier.fillMaxSize().background(Tokens.Background)) {
             app.tiviate.ui.player.VideoHost(graph.player.engine)
@@ -240,7 +246,7 @@ fun AppRoot() {
                 is Screen.ManageLibraryGroups -> app.tiviate.ui.organise.ManageLibraryGroupsScreen(screen.playlistId, screen.series)
                 Screen.OptionCards -> app.tiviate.ui.organise.OptionCardsScreen()
                 Screen.RemoteButtonSettings -> app.tiviate.ui.organise.RemoteButtonsScreen()
-                Screen.Settings -> SettingsScreen()
+                Screen.Settings -> SettingsScreen(playInSettings)
                 Screen.Library -> app.tiviate.ui.library.LibraryScreen()
                 is Screen.Person -> app.tiviate.ui.library.PersonScreen(screen.playlistId, screen.personId)
                 is Screen.LibraryAll -> app.tiviate.ui.library.LibraryAllScreen(screen.series, screen.category, screen.all, screen.newest)

@@ -16,6 +16,9 @@ class TiviateApp : Application(), SingletonImageLoader.Factory {
 
     override fun onCreate() {
         super.onCreate()
+        // The language table's state is made here, before any screen draws: made first by a background thread (a restore)
+        // while a screen was drawing, reading it closed Tiviate ("created after the snapshot was taken", restore tests).
+        app.tiviate.ui.I18n.current
         app.tiviate.data.Logs.keepCrashes(this)
         app.tiviate.data.EventLog.init(this)
         graph = AppGraph(this)

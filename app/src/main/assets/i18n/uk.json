@@ -899,5 +899,9 @@
 "Number every group 1, 2, 3…": "Нумерація кожної групи 1, 2, 3…",
 "Each group counts its channels from 1, and the number keys pick from the group you are in. All channels keeps the playlist's numbers.": "Кожна група нумерує свої канали з 1, і цифрові кнопки вибирають із групи, у якій ви перебуваєте. У групі «Усі канали» зберігаються номери з плейлиста.",
 "Couldn't save the backup: %s": "Не вдалося зберегти резервну копію: %s",
-"No archive for this programme: the channel's server sent live TV": "Для цієї передачі немає архіву: сервер каналу надіслав пряму трансляцію"
+"No archive for this programme: the channel's server sent live TV": "Для цієї передачі немає архіву: сервер каналу надіслав пряму трансляцію",
+"This channel sends its sound separately, which can't be recorded yet": "Цей канал передає звук окремо, такий поки не можна записати",
+"This TV doesn't let apps save in Download, so it's in Tiviate's own folder, which goes if Tiviate is uninstalled: copy it elsewhere to keep it.": "Цей телевізор не дає застосункам зберігати в Download, тому копія у власній теці Tiviate, яка зникне разом із Tiviate: скопіюйте її в інше місце, щоб зберегти.",
+"Back in the TV guide returns to the channel": "Назад у телегіді повертає до каналу",
+"Back then goes between the channel and the TV guide; leave Tiviate with Exit Tiviate in the options.": "Тоді Назад перемикає між каналом і телегідом; вийти з Tiviate можна через «Вийти з Tiviate» в опціях."
 }

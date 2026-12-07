@@ -35,7 +35,8 @@ class LiveBufferTest {
         dir.deleteRecursively()
     }
 
-    private fun playlist(): String = File(dir, "live.m3u8").readText()
+    // On a Windows host the list is replaced by delete-then-rename, so a read can find no file for a moment: "not yet".
+    private fun playlist(): String = runCatching { File(dir, "live.m3u8").readText() }.getOrDefault("")
 
     private fun waitFor(what: String, ms: Long = 10_000, check: () -> Boolean) {
         val until = System.currentTimeMillis() + ms

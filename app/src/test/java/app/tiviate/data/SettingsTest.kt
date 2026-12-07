@@ -47,6 +47,20 @@ class SettingsTest {
         assertFalse("not turned on twice", earlier.settings.first().downloads)
     }
 
+    /**
+     * Reddit (Cool_Preference4053, 7 Dec 2026): Settings drew its switches from the defaults first and the saved values a
+     * moment later. The store remembers what it read last, for a screen's first frame.
+     */
+    @Test
+    fun theLatestSettingsReadAreAtHandForAScreensFirstFrame() = runBlocking {
+        val context = ApplicationProvider.getApplicationContext<android.content.Context>()
+        val store = SettingsStore.forFile(File(context.filesDir, "settings-latest-${System.nanoTime()}.preferences_pb"))
+        store.update { it.copy(playInSettings = true, confirmExit = false) }
+        store.settings.first()
+        assertTrue(store.latest.playInSettings)
+        assertTrue(!store.latest.confirmExit)
+    }
+
     @Test
     fun defaultsThenUpdatePersists() = runBlocking {
         val context = ApplicationProvider.getApplicationContext<android.content.Context>()
