@@ -228,7 +228,8 @@ fun GuideScreen() {
     // hold just stops (a single Up there goes to the tabs, but a hold shouldn't jump into them).
     val guideHold = remember { HoldStepper { delta ->
         val rows = items.itemCount
-        if (delta < 0 && state.row == 0) return@HoldStepper
+        // An empty group (or the list still loading): nothing to step through (95 crash reports, 0.8.0).
+        if (rows == 0 || (delta < 0 && state.row == 0)) return@HoldStepper
         state.keepUpWith(System.currentTimeMillis(), rowProgrammes(state.row))
         state.moveRow(delta, rows, rowProgrammes((state.row + delta).coerceIn(0, rows - 1)))
         keepRowVisible()

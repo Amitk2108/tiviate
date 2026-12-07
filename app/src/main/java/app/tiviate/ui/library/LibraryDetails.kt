@@ -264,6 +264,7 @@ private fun Episodes(
     var target by remember { mutableStateOf<Int?>(null) }
     LaunchedEffect(target) {
         val n = target ?: return@LaunchedEffect
+        if (inSeason.isEmpty()) return@LaunchedEffect // coerceIn(0, -1) below would throw
         val index = inSeason.indexOfFirst { it.episode == n }.takeIf { it >= 0 } ?: (n - 1).coerceIn(0, inSeason.lastIndex)
         requesters.getOrNull(index)?.let { focusSoon(it) }
         target = null

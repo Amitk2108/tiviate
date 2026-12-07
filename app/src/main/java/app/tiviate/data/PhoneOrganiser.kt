@@ -29,7 +29,7 @@ class PhoneOrganiser(
         "moveGroup" -> done {
             val names = channels.allGroups(playlistId).first().map { it.name }.toMutableList()
             val from = names.indexOf(need(f, "name"))
-            val to = (from + (f["by"]?.toIntOrNull() ?: 0)).coerceIn(0, names.lastIndex)
+            val to = if (from < 0) from else (from + (f["by"]?.toIntOrNull() ?: 0)).coerceIn(0, names.lastIndex)
             if (from >= 0 && to != from) {
                 names.add(to, names.removeAt(from))
                 channels.reorderGroups(playlistId, names)

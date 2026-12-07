@@ -23,6 +23,19 @@ class LogsTest {
         assertEquals("12.ts?playseek=20261023120000-20261023130000", Logs.archiveForm("http://cdn/PLTV/8/224/12.ts?playseek=20261023120000-20261023130000"))
     }
 
+    /** Crash reports with nothing in them (0.8.0): a crash file left empty (its write cut off) is no crash. */
+    @Test
+    fun anEmptyCrashFileIsNoCrash() {
+        val dir = java.nio.file.Files.createTempDirectory("crash").toFile()
+        try {
+            Logs.keepCrash(dir, IllegalStateException("x"), version = "0.8.0", atMs = 0)
+            dir.listFiles()!!.single().writeText("  \n")
+            org.junit.Assert.assertNull(Logs.lastCrash(dir))
+        } finally {
+            dir.deleteRecursively()
+        }
+    }
+
     /** imd-tv idea (0.7.4): a crash is kept for the next Send logs, without the logins its message may carry. */
     @Test
     fun aCrashIsKeptForTheNextSendLogsWithoutLogins() {

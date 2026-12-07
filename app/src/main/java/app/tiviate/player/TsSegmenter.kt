@@ -44,9 +44,10 @@ class TsSegmenter(private val targetUs: Long = 2_000_000, private val onSegment:
         val start = p[1].toInt() and 0x40 != 0
         val adaptation = (p[3].toInt() shr 4) and 0x3
         val payload = if (adaptation and 2 != 0) 5 + (p[4].toInt() and 0xFF) else 4
-        when {
-            pid == 0 && start -> { pat = p.copyOf(); readPat(p, payload) }
-            pid == pmtPid && start -> { pmt = p.copyOf(); readPmt(p, payload) }
+        // A table is kept only when it fits its packet: broken ones pointed past the 188 bytes (crash reports, 0.8.0).
+        if (payload < PACKET) when {
+            pid == 0 && start -> if (readPat(p, payload)) pat = p.copyOf()
+            pid == pmtPid && start -> if (readPmt(p, payload)) pmt = p.copyOf()
             pid == mainPid && start && payload + 14 <= PACKET -> pts(p, payload)?.let { pts ->
                 val keyframe = adaptation and 2 != 0 && (p[4].toInt() and 0xFF) > 0 && p[5].toInt() and 0x40 != 0
                 if (keyframe) keyframes = true
@@ -70,19 +71,24 @@ class TsSegmenter(private val targetUs: Long = 2_000_000, private val onSegment:
         startPts = pts
     }
 
-    private fun readPat(p: ByteArray, payload: Int) {
+    /** Finds the PMT's pid; false when the table doesn't fit its packet. */
+    private fun readPat(p: ByteArray, payload: Int): Boolean {
         val section = payload + 1 + (p[payload].toInt() and 0xFF) // after the pointer field
+        if (section + 8 > PACKET) return false
         var at = section + 8
         val end = minOf(section + 3 + (((p[section + 1].toInt() and 0x0F) shl 8) or (p[section + 2].toInt() and 0xFF)) - 4, PACKET - 4)
         while (at + 4 <= end) {
             val program = ((p[at].toInt() and 0xFF) shl 8) or (p[at + 1].toInt() and 0xFF)
-            if (program != 0) { pmtPid = ((p[at + 2].toInt() and 0x1F) shl 8) or (p[at + 3].toInt() and 0xFF); return }
+            if (program != 0) { pmtPid = ((p[at + 2].toInt() and 0x1F) shl 8) or (p[at + 3].toInt() and 0xFF); return true }
             at += 4
         }
+        return true
     }
 
-    private fun readPmt(p: ByteArray, payload: Int) {
+    /** Finds the main (video) stream's pid; false when the table doesn't fit its packet. */
+    private fun readPmt(p: ByteArray, payload: Int): Boolean {
         val section = payload + 1 + (p[payload].toInt() and 0xFF)
+        if (section + 12 > PACKET) return false
         val end = minOf(section + 3 + (((p[section + 1].toInt() and 0x0F) shl 8) or (p[section + 2].toInt() and 0xFF)) - 4, PACKET)
         var at = section + 12 + (((p[section + 10].toInt() and 0x0F) shl 8) or (p[section + 11].toInt() and 0xFF))
         var first = -1
@@ -90,10 +96,11 @@ class TsSegmenter(private val targetUs: Long = 2_000_000, private val onSegment:
             val type = p[at].toInt() and 0xFF
             val pid = ((p[at + 1].toInt() and 0x1F) shl 8) or (p[at + 2].toInt() and 0xFF)
             if (first < 0) first = pid
-            if (type in VIDEO_TYPES) { mainPid = pid; return }
+            if (type in VIDEO_TYPES) { mainPid = pid; return true }
             at += 5 + (((p[at + 3].toInt() and 0x0F) shl 8) or (p[at + 4].toInt() and 0xFF))
         }
         mainPid = first
+        return true
     }
 
     /** The PES header's PTS (90 kHz), or null. */

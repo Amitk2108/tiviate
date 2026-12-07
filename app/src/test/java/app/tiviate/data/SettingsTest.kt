@@ -15,6 +15,15 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class SettingsTest {
 
+    /** Crash report (0.8.0, an H96 box with a full disk): a setting that can't be saved is lost, not the app. */
+    @Test
+    fun aSettingThatCantBeSavedDoesNotCloseTiviate() = runBlocking {
+        val context = ApplicationProvider.getApplicationContext<android.content.Context>()
+        val notAFolder = File(context.filesDir, "plain-file-${System.nanoTime()}").apply { writeText("x") }
+        val store = SettingsStore.forFile(File(notAFolder, "settings.preferences_pb")) // can't be written
+        store.update { it.copy(numberEachGroup = true) } // must not throw
+    }
+
     /** Owner (0.7.7): features most viewers never find in Settings are on, also on earlier installs, once. */
     @Test
     fun usefulFeaturesAreOnAlsoForEarlierInstallsOnce() = runBlocking {

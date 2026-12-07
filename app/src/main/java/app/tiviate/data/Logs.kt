@@ -40,7 +40,8 @@ object Logs {
         runCatching { File(dir, CRASH).writeText(clean("Tiviate $version crashed at ${java.util.Date(atMs)}\n" + e.stackTraceToString()).take(100_000)) }
     }
 
-    fun lastCrash(dir: File): String? = File(dir, CRASH).takeIf { it.exists() }?.readText()
+    // An empty file (its write cut off by a full disk or a kill) is no crash: it sent empty crash reports (0.8.0).
+    fun lastCrash(dir: File): String? = File(dir, CRASH).takeIf { it.exists() }?.readText()?.takeIf { it.isNotBlank() }
 
     fun forgetCrash(dir: File) {
         File(dir, CRASH).delete()

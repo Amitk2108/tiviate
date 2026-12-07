@@ -146,7 +146,9 @@ interface ChannelDao {
 
     @RawQuery suspend fun idsRaw(query: SupportSQLiteQuery): List<Long>
 
-    @RawQuery suspend fun listRaw(query: SupportSQLiteQuery): List<ChannelEntity>
+    // One transaction: a long list is read in several cursor windows, and a guide update rewriting channel links in
+    // between made the windows disagree ("Row too big to fit into CursorWindow", crash report on 9,365 channels).
+    @Transaction @RawQuery suspend fun listRaw(query: SupportSQLiteQuery): List<ChannelEntity>
 
     @Query("SELECT * FROM channel WHERE id = :id") suspend fun byId(id: Long): ChannelEntity?
 

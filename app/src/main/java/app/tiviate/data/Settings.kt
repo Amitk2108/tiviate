@@ -406,6 +406,11 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
     }
 
     suspend fun update(transform: (AppSettings) -> AppSettings) {
+        // A full device can't save (ENOSPC, crash report on an H96 box): the change is lost, not the app.
+        try { edit(transform) } catch (e: java.io.IOException) { EventLog.note("Settings", "couldn't save: ${e.message}") }
+    }
+
+    private suspend fun edit(transform: (AppSettings) -> AppSettings) {
         store.edit { p ->
             val current = read(p)
             val next = transform(current)

@@ -37,6 +37,28 @@ class TsSegmenterTest {
         }
     }
 
+    /**
+     * Crash reports (0.8.0, Xiaomi MiTV, AZW GTKing): a table packet whose lengths point past its 188 bytes ended Rewind
+     * live TV with ArrayIndexOutOfBounds. Such a packet is skipped, and the stream's good tables stay in use.
+     */
+    @Test
+    fun aBrokenTablePacketIsSkipped() {
+        val patAt = (0 until stream.size step 188).first { pid(stream, it) == 0 }
+        val pmtPid = pid(stream, patAt + 188) // ffmpeg writes the PMT right after the PAT
+        fun table(pid: Int, adaptation: Int?, pointer: Int) = ByteArray(188) { 0xFF.toByte() }.also { p ->
+            p[0] = 0x47; p[1] = (0x40 or (pid shr 8)).toByte(); p[2] = pid.toByte()
+            p[3] = (if (adaptation != null) 0x30 else 0x10).toByte()
+            if (adaptation != null) p[4] = adaptation.toByte() else p[4] = pointer.toByte()
+        }
+        val brokenPmt = table(pmtPid, adaptation = null, pointer = 250) // its section would start past the packet
+        val brokenPat = table(0, adaptation = 183, pointer = 0) // its adaptation field fills the packet
+        val after = patAt + 188 * 2 // the PMT's pid is known from here on
+        val withBroken = stream.copyOfRange(0, after) + brokenPmt + brokenPat + stream.copyOfRange(after, stream.size)
+        val segments = cut(withBroken, chunk = 1_000)
+        assertEquals(List(5) { 2_000_000L }, segments.map { it.second })
+        assertTrue("each segment opens with the good PAT and PMT", segments.all { pid(it.first, 0) == 0 && pid(it.first, 188) == pmtPid && it.first[188 + 4].toInt() != 250.toByte().toInt() })
+    }
+
     @Test
     fun aStreamJoinedMidPacketFindsItsFeet() {
         val joined = ByteArray(77) { 0x11 } + stream.copyOfRange(188 * 3 + 50, stream.size)
