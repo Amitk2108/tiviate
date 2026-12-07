@@ -111,8 +111,10 @@ fun SearchScreen(sports: Boolean = false) {
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     val phone = app.tiviate.ui.components.usesBottomSheets()
     val scoresOn by remember { graph.settings.screenSettings.map<app.tiviate.data.AppSettings, Boolean?> { it.sportsScores } }.collectAsStateWithLifecycle(null)
+    // Settings → Sports → Show Sports off: the empty Search leaves the games out too.
+    val sportsShown by remember { graph.settings.screenSettings.map { it.showSports } }.collectAsStateWithLifecycle(graph.settings.latest.showSports)
     // A TV's Search never shows (or asks for) scores.
-    val showBoard = sports || (phone && text.isBlank())
+    val showBoard = sports || (phone && text.isBlank() && sportsShown)
     var day by remember { mutableStateOf(SportsDay.TODAY) }
     var board by remember { mutableStateOf<SportsBoard?>(null) }
     var reload by remember { mutableIntStateOf(0) }
@@ -136,11 +138,11 @@ fun SearchScreen(sports: Boolean = false) {
         userAgent = pid?.let { graph.playlists.get(it)?.userAgent }
     }
     // While on screen (not behind the TV's home screen): the guide's games and the board, again every 30 seconds.
-    LifecycleStartEffect(day, showBoard, reload) {
+    LifecycleStartEffect(day, showBoard, reload, sportsShown) {
         val job = scope.launch {
             while (true) {
                 val pid = graph.settings.settings.first().activePlaylistId
-                games = pid?.let { graph.channels.sports(it) } ?: SportsNow(emptyList(), emptyList())
+                if (sports || sportsShown) games = pid?.let { graph.channels.sports(it) } ?: SportsNow(emptyList(), emptyList())
                 if (showBoard) board = graph.scores.board(pid, day)
                 delay(30_000)
             }
@@ -360,7 +362,7 @@ fun SearchScreen(sports: Boolean = false) {
                 }
             }
         }
-        if (sports || text.isBlank()) {
+        if (sports || (text.isBlank() && sportsShown)) {
             val found = games
             val secondary = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize)
             val withBoard = showBoard && scoresOn == true

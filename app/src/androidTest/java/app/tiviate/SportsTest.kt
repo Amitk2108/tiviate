@@ -3,6 +3,7 @@ package app.tiviate
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -12,6 +13,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -88,6 +90,27 @@ class SportsTest {
         assertTrue("Sports stays open", rule.onAllNodesWithTagExists("sports_screen"))
         Remote.back()
         rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("guide_screen") && !rule.onAllNodesWithTagExists("sports_screen") }
+    }
+
+    /** A viewer kept asking for a way to turn Sports off: off, the side menu and the empty Search leave it out. */
+    @Test
+    fun withSportsOffTheSideMenuAndTheEmptySearchLeaveItOut() {
+        runBlocking { graph.settings.update { it.copy(showSports = false) } }
+        Remote.right()
+        rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("guide_screen") }
+        rule.waitForIdle()
+        Remote.left()
+        rule.waitUntil(3_000) { rule.onAllNodesWithTagExists("guide_groups") }
+        rule.waitForIdle()
+        Remote.left()
+        rule.waitUntil(3_000) { rule.onAllNodesWithTagExists("rail_search") }
+        rule.waitForIdle()
+        assertFalse("no Sports in the side menu", rule.onAllNodesWithTagExists("rail_sports"))
+        rule.onNodeWithTag("rail_search").performClick()
+        rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("search_screen") }
+        Thread.sleep(3_000) // the guide's games load at once when shown
+        rule.waitForIdle()
+        assertFalse("no games in the empty Search", rule.onAllNodesWithTagExists("sports_now_0"))
     }
 
     /**

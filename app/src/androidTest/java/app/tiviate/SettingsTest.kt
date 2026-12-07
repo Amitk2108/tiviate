@@ -356,6 +356,19 @@ class SettingsTest {
         rule.waitUntil(3_000) { runBlocking { graph.settings.settings.first().sportsLeagues?.contains("racing/f1") == false } }
     }
 
+    /** Show Sports off: the other Sports settings fold away until it's back on. */
+    @Test
+    fun showSportsOffFoldsAwayTheOtherSportsSettings() {
+        launchWith(xtream = false)
+        rule.onNodeWithTag("section_sports").activate()
+        rule.waitUntil(3_000) { rule.onAllNodesWithTagExists("setting_show_sports") && rule.onAllNodesWithTagExists("setting_sports_scores") }
+        rule.onNodeWithTag("setting_show_sports").activate()
+        rule.waitUntil(3_000) { runBlocking { !graph.settings.settings.first().showSports } }
+        rule.waitUntil(3_000) { !rule.onAllNodesWithTagExists("setting_sports_scores") }
+        rule.onNodeWithTag("setting_show_sports").activate()
+        rule.waitUntil(3_000) { rule.onAllNodesWithTagExists("setting_sports_scores") }
+    }
+
     @Test
     fun confirmExitCanBeTurnedOff() {
         launchWith(xtream = false)

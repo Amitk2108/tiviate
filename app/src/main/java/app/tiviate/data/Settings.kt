@@ -319,6 +319,8 @@ data class AppSettings(
     // --- Sports
     /** Scores and fixtures from ESPN (Settings → Sports); off = nothing is asked of it. */
     val sportsScores: Boolean = false,
+    /** Sports in the menus and the empty Search (Settings → Sports); off hides it for viewers who don't watch any. */
+    val showSports: Boolean = true,
     /** The leagues picked (ids from [app.tiviate.core.sports.Leagues]); null = the device country's, empty = none. */
     val sportsLeagues: Set<String>? = null,
     /** Followed teams, each "league␟teamId␟name" (␟ = \u001F). */
@@ -545,6 +547,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
             p[FAILOVER] = next.failoverToOtherPlaylists
             p[FAILOVER_SIBLINGS] = next.failoverWithinPlaylist
             p[SPORTS_SCORES] = next.sportsScores
+            p[SHOW_SPORTS] = next.showSports
             p.setOrRemove(SPORTS_LEAGUES, next.sportsLeagues)
             p[SPORTS_TEAMS] = next.sportsTeams
             p[SPORTS_BEST_QUALITY] = next.sportsBestQuality
@@ -700,6 +703,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         failoverWithinPlaylist = p[FAILOVER_SIBLINGS] ?: true,
         repeatsAsSources = p[REPEATS_AS_SOURCES] ?: false,
         sportsScores = p[SPORTS_SCORES] ?: false,
+        showSports = p[SHOW_SPORTS] ?: true,
         sportsLeagues = p[SPORTS_LEAGUES],
         sportsTeams = p[SPORTS_TEAMS] ?: emptySet(),
         sportsBestQuality = p[SPORTS_BEST_QUALITY] ?: true,
@@ -852,6 +856,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         private val BLACK_ON_SWITCH = booleanPreferencesKey("black_on_switch")
         private val TOUCH_SIDE_GESTURES = booleanPreferencesKey("touch_side_gestures")
         private val FOLLOW_TILT = booleanPreferencesKey("follow_tilt")
+        private val SHOW_SPORTS = booleanPreferencesKey("show_sports")
         private val VIDEO_TEXTURE = booleanPreferencesKey("video_texture_view")
         private val FAILOVER = booleanPreferencesKey("failover_to_other_playlists")
         private val FAILOVER_SIBLINGS = booleanPreferencesKey("failover_within_playlist")

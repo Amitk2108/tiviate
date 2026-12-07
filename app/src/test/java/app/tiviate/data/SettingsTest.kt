@@ -204,6 +204,10 @@ class SettingsTest {
         val store = SettingsStore.forFile(File(context.filesDir, "settings-sp-${System.nanoTime()}.preferences_pb"))
         val d = store.settings.first()
         assertFalse("nothing is asked of ESPN until turned on", d.sportsScores)
+        assertTrue("Sports shows until the viewer turns it off", d.showSports)
+        store.update { it.copy(showSports = false) }
+        assertFalse("off stays off", store.settings.first().showSports)
+        store.update { it.copy(showSports = true) }
         assertNull("the country's leagues until the viewer picks", d.sportsLeagues)
         assertEquals(emptySet<String>(), d.sportsTeams)
 

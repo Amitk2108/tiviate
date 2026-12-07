@@ -906,5 +906,7 @@
 "Back then goes between the channel and the TV guide; leave Tiviate with Exit Tiviate in the options.": "তখন ব্যাক চ্যানেল আর টিভি গাইডের মধ্যে যাওয়া-আসা করে; অপশনে Exit Tiviate দিয়ে Tiviate বন্ধ করুন।",
 "Turn with the device, even with auto-rotate off": "অটো-রোটেট বন্ধ থাকলেও ডিভাইসের সাথে ঘুরবে",
 "Sideways goes fullscreen and upright brings back the list and the TV guide, whatever the rotation lock says.": "পাশে ঘোরালে ফুলস্ক্রিন হয়, সোজা করলে তালিকা আর টিভি গাইড ফিরে আসে, রোটেশন লক যা-ই বলুক।",
-"How can I reach you? (optional: an email, or a Reddit or GitHub name)": "আপনার সাথে কীভাবে যোগাযোগ করব? (ঐচ্ছিক: একটি ইমেল, বা Reddit বা GitHub নাম)"
+"How can I reach you? (optional: an email, or a Reddit or GitHub name)": "আপনার সাথে কীভাবে যোগাযোগ করব? (ঐচ্ছিক: একটি ইমেল, বা Reddit বা GitHub নাম)",
+"Show Sports": "খেলা দেখান",
+"Off takes Sports out of the menus and the games out of an empty Search. Turn it back on here.": "বন্ধ করলে মেনু থেকে খেলা আর খালি সার্চ থেকে ম্যাচগুলো সরে যায়। এখান থেকে আবার চালু করুন।"
 }

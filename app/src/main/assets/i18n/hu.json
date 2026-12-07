@@ -906,5 +906,7 @@
 "Back then goes between the channel and the TV guide; leave Tiviate with Exit Tiviate in the options.": "A Vissza ekkor a csatorna és a műsor között vált; a Tiviate-ből a beállítások Kilépés a Tiviate-ből pontjával léphet ki.",
 "Turn with the device, even with auto-rotate off": "Forgás az eszközzel, kikapcsolt automatikus forgatásnál is",
 "Sideways goes fullscreen and upright brings back the list and the TV guide, whatever the rotation lock says.": "Fekvő helyzetben teljes képernyő, álló helyzetben visszajön a lista és a tévéműsor, bármit mond a forgatászár.",
-"How can I reach you? (optional: an email, or a Reddit or GitHub name)": "Hogyan érhetem el? (nem kötelező: e-mail, vagy Reddit- vagy GitHub-név)"
+"How can I reach you? (optional: an email, or a Reddit or GitHub name)": "Hogyan érhetem el? (nem kötelező: e-mail, vagy Reddit- vagy GitHub-név)",
+"Show Sports": "Sport megjelenítése",
+"Off takes Sports out of the menus and the games out of an empty Search. Turn it back on here.": "Kikapcsolva a Sport eltűnik a menükből, a meccsek pedig az üres keresésből. Itt kapcsolhatja vissza."
 }

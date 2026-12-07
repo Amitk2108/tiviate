@@ -1101,6 +1101,9 @@ private fun SportsSection() {
     LaunchedEffect(follows) { shownTeams = (shownTeams + follows).distinct() }
     SectionColumn {
         Heading(t("Sports"))
+        ToggleRow(t("Show Sports"), settings.showSports, { update { it.copy(showSports = !it.showSports) } }, tag = "setting_show_sports")
+        Caption(t("Off takes Sports out of the menus and the games out of an empty Search. Turn it back on here."))
+        if (!settings.showSports) return@SectionColumn
         ToggleRow(t("Scores and fixtures from the internet"), settings.sportsScores, { update { it.copy(sportsScores = !it.sportsScores) } }, tag = "setting_sports_scores")
         Caption(t("Downloads public scores and schedules from ESPN for the leagues below, only while Sports is open. ESPN sees your IP address, the app and Android versions, and which leagues and days are asked for. Nothing about your channels or playlists is sent."))
         Caption(t("On phones, Sports is at the top of Search, so scores load there too."))

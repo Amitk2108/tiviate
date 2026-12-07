@@ -906,5 +906,7 @@
 "Back then goes between the channel and the TV guide; leave Tiviate with Exit Tiviate in the options.": "तब बैक चैनल और टीवी गाइड के बीच आता-जाता है; Tiviate बंद करने के लिए विकल्पों में Exit Tiviate चुनें।",
 "Turn with the device, even with auto-rotate off": "ऑटो-रोटेट बंद होने पर भी डिवाइस के साथ घूमें",
 "Sideways goes fullscreen and upright brings back the list and the TV guide, whatever the rotation lock says.": "तिरछा करने पर फ़ुलस्क्रीन, और सीधा करने पर सूची और टीवी गाइड वापस, रोटेशन लॉक कुछ भी कहे।",
-"How can I reach you? (optional: an email, or a Reddit or GitHub name)": "मैं आपसे कैसे संपर्क करूँ? (वैकल्पिक: ईमेल, या Reddit या GitHub नाम)"
+"How can I reach you? (optional: an email, or a Reddit or GitHub name)": "मैं आपसे कैसे संपर्क करूँ? (वैकल्पिक: ईमेल, या Reddit या GitHub नाम)",
+"Show Sports": "खेल दिखाएँ",
+"Off takes Sports out of the menus and the games out of an empty Search. Turn it back on here.": "बंद करने पर खेल मेन्यू से और मैच खाली सर्च से हट जाते हैं। यहीं से फिर चालू करें।"
 }
