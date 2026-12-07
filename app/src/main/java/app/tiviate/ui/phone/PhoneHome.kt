@@ -194,7 +194,9 @@ fun PhoneHome() {
             val ch = current ?: return@LaunchedEffect
             if (openedOnPlaying || channels.itemCount == 0) return@LaunchedEffect
             val pos = vm.positionOf(category, ch)
-            if (pos > 0) listState.scrollToItem((pos - 2).coerceAtLeast(0))
+            // Hop to main: the Room query resumes on a db thread, and scrolling forces a remeasure
+            // that must run there (Compose test: SnapshotStateObserver multithreaded access).
+            if (pos > 0) kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) { listState.scrollToItem((pos - 2).coerceAtLeast(0)) }
             // Marked even at pos 0: otherwise later zaps would keep dragging the list to each new channel.
             openedOnPlaying = true
         }
