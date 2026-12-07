@@ -898,5 +898,6 @@
 "Clear": "ਸਾਫ਼ ਕਰੋ",
 "Number every group 1, 2, 3…": "ਹਰ ਗਰੁੱਪ ਨੂੰ 1, 2, 3… ਨੰਬਰ ਦਿਓ",
 "Each group counts its channels from 1, and the number keys pick from the group you are in. All channels keeps the playlist's numbers.": "ਹਰ ਗਰੁੱਪ ਆਪਣੇ ਚੈਨਲ 1 ਤੋਂ ਗਿਣਦਾ ਹੈ, ਅਤੇ ਨੰਬਰ ਬਟਨ ਉਸੇ ਗਰੁੱਪ ਵਿੱਚੋਂ ਚੁਣਦੇ ਹਨ ਜਿਸ ਵਿੱਚ ਤੁਸੀਂ ਹੋ। ‘ਸਾਰੇ ਚੈਨਲ’ ਪਲੇਲਿਸਟ ਦੇ ਨੰਬਰ ਹੀ ਰੱਖਦਾ ਹੈ।",
-"Couldn't save the backup: %s": "ਬੈਕਅੱਪ ਸੇਵ ਨਹੀਂ ਹੋ ਸਕਿਆ: %s"
+"Couldn't save the backup: %s": "ਬੈਕਅੱਪ ਸੇਵ ਨਹੀਂ ਹੋ ਸਕਿਆ: %s",
+"No archive for this programme: the channel's server sent live TV": "ਇਸ ਪ੍ਰੋਗਰਾਮ ਦਾ ਕੋਈ ਆਰਕਾਈਵ ਨਹੀਂ: ਚੈਨਲ ਦੇ ਸਰਵਰ ਨੇ ਲਾਈਵ ਟੀਵੀ ਭੇਜਿਆ"
 }

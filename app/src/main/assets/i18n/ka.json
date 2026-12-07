@@ -898,5 +898,6 @@
 "Clear": "გასუფთავება",
 "Number every group 1, 2, 3…": "ყველა ჯგუფის დანომვრა 1, 2, 3…",
 "Each group counts its channels from 1, and the number keys pick from the group you are in. All channels keeps the playlist's numbers.": "თითოეული ჯგუფი თავის არხებს 1-დან ითვლის და ციფრული ღილაკები იმ ჯგუფიდან ირჩევს, რომელშიც ხართ. „ყველა არხი“ ინარჩუნებს პლეილისტის ნომრებს.",
-"Couldn't save the backup: %s": "სარეზერვო ასლის შენახვა ვერ მოხერხდა: %s"
+"Couldn't save the backup: %s": "სარეზერვო ასლის შენახვა ვერ მოხერხდა: %s",
+"No archive for this programme: the channel's server sent live TV": "ამ გადაცემის არქივი არ არის: არხის სერვერმა პირდაპირი ეთერი გამოგზავნა"
 }

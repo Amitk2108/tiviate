@@ -897,5 +897,6 @@
 "Clear": "Išvalyti",
 "Number every group 1, 2, 3…": "Numeruoti kiekvieną grupę 1, 2, 3…",
 "Each group counts its channels from 1, and the number keys pick from the group you are in. All channels keeps the playlist's numbers.": "Kiekviena grupė skaičiuoja savo kanalus nuo 1, o skaičių mygtukai renkasi iš grupės, kurioje esate. Grupėje „Visi kanalai“ lieka grojaraščio numeriai.",
-"Couldn't save the backup: %s": "Nepavyko išsaugoti atsarginės kopijos: %s"
+"Couldn't save the backup: %s": "Nepavyko išsaugoti atsarginės kopijos: %s",
+"No archive for this programme: the channel's server sent live TV": "Šios laidos archyvo nėra: kanalo serveris atsiuntė tiesioginę transliaciją"
 }

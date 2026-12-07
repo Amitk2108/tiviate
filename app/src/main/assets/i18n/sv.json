@@ -894,5 +894,6 @@
 "Clear": "Rensa",
 "Number every group 1, 2, 3…": "Numrera varje grupp 1, 2, 3…",
 "Each group counts its channels from 1, and the number keys pick from the group you are in. All channels keeps the playlist's numbers.": "Varje grupp räknar sina kanaler från 1, och siffertangenterna väljer ur gruppen du är i. Alla kanaler behåller spellistans nummer.",
-"Couldn't save the backup: %s": "Säkerhetskopian kunde inte sparas: %s"
+"Couldn't save the backup: %s": "Säkerhetskopian kunde inte sparas: %s",
+"No archive for this programme: the channel's server sent live TV": "Inget arkiv för det här programmet: kanalens server skickade live-tv"
 }

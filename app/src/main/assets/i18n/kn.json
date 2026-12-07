@@ -898,5 +898,6 @@
 "Clear": "ಅಳಿಸಿ",
 "Number every group 1, 2, 3…": "ಪ್ರತಿ ಗುಂಪಿಗೆ 1, 2, 3… ಸಂಖ್ಯೆ ನೀಡಿ",
 "Each group counts its channels from 1, and the number keys pick from the group you are in. All channels keeps the playlist's numbers.": "ಪ್ರತಿ ಗುಂಪು ತನ್ನ ಚಾನಲ್‌ಗಳನ್ನು 1 ರಿಂದ ಎಣಿಸುತ್ತದೆ, ಮತ್ತು ಸಂಖ್ಯೆ ಬಟನ್‌ಗಳು ನೀವು ಇರುವ ಗುಂಪಿನಿಂದ ಆಯ್ಕೆಮಾಡುತ್ತವೆ. ‘ಎಲ್ಲಾ ಚಾನಲ್‌ಗಳು’ ಪ್ಲೇಲಿಸ್ಟ್‌ನ ಸಂಖ್ಯೆಗಳನ್ನೇ ಉಳಿಸಿಕೊಳ್ಳುತ್ತದೆ.",
-"Couldn't save the backup: %s": "ಬ್ಯಾಕಪ್ ಉಳಿಸಲು ಆಗಲಿಲ್ಲ: %s"
+"Couldn't save the backup: %s": "ಬ್ಯಾಕಪ್ ಉಳಿಸಲು ಆಗಲಿಲ್ಲ: %s",
+"No archive for this programme: the channel's server sent live TV": "ಈ ಕಾರ್ಯಕ್ರಮಕ್ಕೆ ಆರ್ಕೈವ್ ಇಲ್ಲ: ಚಾನಲ್‌ನ ಸರ್ವರ್ ಲೈವ್ ಟಿವಿ ಕಳುಹಿಸಿದೆ"
 }

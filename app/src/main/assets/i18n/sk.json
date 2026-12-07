@@ -898,5 +898,6 @@
 "Clear": "Vymazať",
 "Number every group 1, 2, 3…": "Číslovať každú skupinu 1, 2, 3…",
 "Each group counts its channels from 1, and the number keys pick from the group you are in. All channels keeps the playlist's numbers.": "Každá skupina čísluje svoje kanály od 1 a číselné tlačidlá vyberajú zo skupiny, v ktorej ste. Všetky kanály si ponechávajú čísla z playlistu.",
-"Couldn't save the backup: %s": "Zálohu sa nepodarilo uložiť: %s"
+"Couldn't save the backup: %s": "Zálohu sa nepodarilo uložiť: %s",
+"No archive for this programme: the channel's server sent live TV": "Pre tento program nie je archív: server kanála poslal živé vysielanie"
 }

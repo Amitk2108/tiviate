@@ -892,5 +892,6 @@
 "Clear": "Ștergeți",
 "Number every group 1, 2, 3…": "Numerotați fiecare grup 1, 2, 3…",
 "Each group counts its channels from 1, and the number keys pick from the group you are in. All channels keeps the playlist's numbers.": "Fiecare grup își numără canalele de la 1, iar tastele numerice aleg din grupul în care vă aflați. Toate canalele păstrează numerele din listă.",
-"Couldn't save the backup: %s": "Copia de rezervă nu a putut fi salvată: %s"
+"Couldn't save the backup: %s": "Copia de rezervă nu a putut fi salvată: %s",
+"No archive for this programme: the channel's server sent live TV": "Nu există arhivă pentru această emisiune: serverul canalului a trimis emisia live"
 }

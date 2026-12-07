@@ -898,5 +898,6 @@
 "Clear": "Wyczyść",
 "Number every group 1, 2, 3…": "Numeruj każdą grupę 1, 2, 3…",
 "Each group counts its channels from 1, and the number keys pick from the group you are in. All channels keeps the playlist's numbers.": "Każda grupa liczy swoje kanały od 1, a przyciski numeryczne wybierają z grupy, w której jesteś. Wszystkie kanały zachowują numery z playlisty.",
-"Couldn't save the backup: %s": "Nie udało się zapisać kopii zapasowej: %s"
+"Couldn't save the backup: %s": "Nie udało się zapisać kopii zapasowej: %s",
+"No archive for this programme: the channel's server sent live TV": "Brak archiwum dla tego programu: serwer kanału wysłał transmisję na żywo"
 }

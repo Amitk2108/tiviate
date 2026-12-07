@@ -898,5 +898,6 @@
 "Clear": "Temizle",
 "Number every group 1, 2, 3…": "Her grubu 1, 2, 3… diye numarala",
 "Each group counts its channels from 1, and the number keys pick from the group you are in. All channels keeps the playlist's numbers.": "Her grup kanallarını 1'den sayar ve rakam tuşları bulunduğunuz gruptan seçer. Tüm kanallar, oynatma listesinin numaralarını korur.",
-"Couldn't save the backup: %s": "Yedek kaydedilemedi: %s"
+"Couldn't save the backup: %s": "Yedek kaydedilemedi: %s",
+"No archive for this programme: the channel's server sent live TV": "Bu programın arşivi yok: kanalın sunucusu canlı yayın gönderdi"
 }

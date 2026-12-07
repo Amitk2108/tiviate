@@ -106,10 +106,17 @@ class FixtureServer {
                         if (request.requestUrl?.queryParameter("utc") == null) asset("fixture/hls/video/index.m3u8")
                         else MockResponse().setBody(
                             "#EXTM3U\n#EXT-X-VERSION:3\n#EXT-X-TARGETDURATION:4\n#EXT-X-MEDIA-SEQUENCE:0\n#EXT-X-PLAYLIST-TYPE:EVENT\n" +
-                                // The three test segments repeat, their clock starting over each time: marked, as HLS wants.
-                                (0 until 60).joinToString("") { (if (it > 0) "#EXT-X-DISCONTINUITY\n" else "") + "#EXTINF:4.000000,\nseg0${it % 3}.ts\n" },
+                                // From the programme's start up to now, as EDEM's list is. The three test segments repeat,
+                                // their clock starting over each time: marked, as HLS wants.
+                                (0 until edemSegments(request.requestUrl?.queryParameter("utc"))).joinToString("") { (if (it > 0) "#EXT-X-DISCONTINUITY\n" else "") + "#EXTINF:4.000000,\nseg0${it % 3}.ts\n" },
                         )
                     path.startsWith("/iptv/T0K3N/101/seg") -> asset("fixture/hls/video/" + path.substringAfterLast('/'))
+                    // GitHub #31 (Markíza): a server that ignores an archive's query and always answers with its live window.
+                    path == "/ignores.m3u" -> MockResponse().setBody(
+                        "#EXTM3U url-tvg=\"${url("/ru-epg.xml")}\"\n#EXTINF:0 tvg-rec=\"3\",Первый канал HD\n${url("/livewin/1/stream.m3u8")}\n",
+                    )
+                    path == "/livewin/1/stream.m3u8" -> MockResponse().setBody(liveWindow())
+                    path.startsWith("/livewin/1/seg") -> asset("fixture/hls/video/" + path.substringAfterLast('/'))
                     path == "/ru-epg.xml" -> MockResponse().setBody(guide(listOf("perviy" to "Первый канал HD", "ntv" to "НТВ")))
                     path.matches(Regex("""/channel/n595c8c2e/(index|timeshift_abs-\d+)\.m3u8""")) -> asset("fixture/hls/master.m3u8")
                     path.matches(Regex("""/channel/n595c8c2e/(archive|index)-\d+-\d+\.m3u8""")) ->
@@ -339,6 +346,17 @@ class FixtureServer {
     fun shutdown() = server.shutdown()
 
     val channelNames = listOf("Aurora News", "Beacon Sports", "Cobalt Movies", "Delta Kids", "Ember Music")
+
+    /** EDEM's archive list runs from the programme's start ([utc], seconds) up to now: one 4 s segment each. */
+    private fun edemSegments(utc: String?): Int =
+        ((System.currentTimeMillis() / 1000 - (utc?.toLongOrNull() ?: 0)) / 4 + 1).coerceIn(60, 3_000).toInt()
+
+    /** A live list of the last three 4 s segments, moving with the clock (each segment its own clock, so marked). */
+    private fun liveWindow(): String {
+        val first = System.currentTimeMillis() / 4_000
+        return "#EXTM3U\n#EXT-X-VERSION:3\n#EXT-X-TARGETDURATION:4\n#EXT-X-MEDIA-SEQUENCE:$first\n#EXT-X-DISCONTINUITY-SEQUENCE:$first\n" +
+            (0 until 3).joinToString("") { i -> "#EXT-X-DISCONTINUITY\n#EXTINF:4.000000,\nseg0${(first + i) % 3}.ts\n" }
+    }
 
     private fun playlist() = buildString {
         appendLine("""#EXTM3U url-tvg="${url("/epg.xml")}"""")

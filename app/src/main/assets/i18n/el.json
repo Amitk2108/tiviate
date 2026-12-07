@@ -898,5 +898,6 @@
 "Clear": "Εκκαθάριση",
 "Number every group 1, 2, 3…": "Αρίθμηση κάθε ομάδας 1, 2, 3…",
 "Each group counts its channels from 1, and the number keys pick from the group you are in. All channels keeps the playlist's numbers.": "Κάθε ομάδα μετράει τα κανάλια της από το 1 και τα αριθμητικά πλήκτρα επιλέγουν από την ομάδα όπου βρίσκεστε. Η ομάδα «Όλα τα κανάλια» κρατά τους αριθμούς της λίστας αναπαραγωγής.",
-"Couldn't save the backup: %s": "Δεν ήταν δυνατή η αποθήκευση του αντιγράφου ασφαλείας: %s"
+"Couldn't save the backup: %s": "Δεν ήταν δυνατή η αποθήκευση του αντιγράφου ασφαλείας: %s",
+"No archive for this programme: the channel's server sent live TV": "Δεν υπάρχει αρχείο για αυτή την εκπομπή: ο διακομιστής του καναλιού έστειλε ζωντανή μετάδοση"
 }

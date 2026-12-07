@@ -65,6 +65,8 @@ class Media3Engine(
         val played: Boolean = false,
         /** Decided when it first plays: a film (fixed length), not live. A live list that later ends stays live. */
         val film: Boolean = false,
+        /** An archive link was checked once its window was known (did the server ignore the archive query?). */
+        val archiveChecked: Boolean = false,
         /** Resume point of a film, used for the first connection only. */
         val startAtMs: Long = 0,
         val drm: DrmSpec? = null,
@@ -189,6 +191,8 @@ class Media3Engine(
     }
 
     private val listener = object : Player.Listener {
+        override fun onTimelineChanged(timeline: androidx.media3.common.Timeline, reason: Int) = checkArchiveWindow(timeline)
+
         override fun onPlaybackStateChanged(playbackState: Int) {
             _state.update { it.copy(isBuffering = playbackState == Player.STATE_BUFFERING || handingOver) }
             // Live TV never "ends": the provider closed the connection (or the HLS list ended), so reconnect
@@ -538,6 +542,34 @@ class Media3Engine(
      */
     @Volatile var archiveSpan: Pair<Long, Long>? = null
 
+    /** The channel's live link while an archive plays: an archive form that is this link plus a query can be ignored. */
+    @Volatile var archiveLive: String? = null
+
+    /** The server answered every archive link with live TV (GitHub #31): the caller plays the channel live and says so. */
+    var onArchiveIgnored: (() -> Unit)? = null
+
+    /**
+     * Once an archive link's window is known (its timeline arrived): did the server ignore the archive query? Then the
+     * next form, or the caller takes over. Checked once per link: a growing list (EDEM) changes its window all the time.
+     */
+    private fun checkArchiveWindow(timeline: androidx.media3.common.Timeline) {
+        val r = request ?: return
+        val span = archiveSpan ?: return
+        if (r.archiveChecked || timeline.isEmpty) return
+        val window = timeline.getWindow(player.currentMediaItemIndex.coerceIn(0, timeline.windowCount - 1), androidx.media3.common.Timeline.Window())
+        if (window.durationMs == C.TIME_UNSET || window.durationMs <= 0) return // not known yet: the next update
+        request = r.copy(archiveChecked = true)
+        if (!archiveIgnored(r.url, archiveLive, window.isLive, window.durationMs, span.first, span.second, System.currentTimeMillis())) return
+        val next = r.alternatives.firstOrNull()
+        app.tiviate.data.EventLog.note("Player", "${app.tiviate.data.Logs.archiveForm(r.url)}: the server sent live TV, not the archive" + (next?.let { "; next: ${app.tiviate.data.Logs.archiveForm(it)}" } ?: ""))
+        if (next != null) {
+            request = r.copy(url = next, originalUrl = next, forcedMime = null, alternatives = r.alternatives.drop(1))
+            startCurrent()
+        } else {
+            onArchiveIgnored?.invoke()
+        }
+    }
+
     override fun seekInfo(): SeekInfo? {
         val p = player
         // An archive knows its own span before the player has parsed anything: the bar is there from the
@@ -753,6 +785,21 @@ internal fun shiftAudioClock(positionUs: Long, offsetUs: Long): Long =
 private fun isEnglish(language: String?) = language?.lowercase()?.let { it == "en" || it == "eng" || it.startsWith("en-") } == true
 
 /** Subtitles on by default? Only for English sound, when the setting is on and "for all channels" is not deciding. */
+/**
+ * A server that ignores an archive's query (?utc=, playseek=) answers with its live window, so what plays is "now", not the
+ * programme (GitHub #31, Markíza). Only the live link plus a query is judged: dedicated archive paths (timeshift_abs,
+ * /timeshift/) can look live and are real archives. A growing list from the programme's start (EDEM) is long enough; a
+ * sealed playseek answer comes as a "recording", then a fraction of the programme's length gives it away.
+ */
+internal fun archiveIgnored(
+    formUrl: String, liveUrl: String?, isLive: Boolean, windowMs: Long, programmeStartMs: Long, programmeEndMs: Long, nowMs: Long,
+): Boolean {
+    if (liveUrl == null || formUrl == liveUrl || formUrl.substringBefore('?') != liveUrl.substringBefore('?')) return false
+    val age = nowMs - programmeStartMs
+    if (age < 10 * 60_000 || windowMs <= 0) return false
+    return if (isLive) windowMs < age / 2 else windowMs < (programmeEndMs - programmeStartMs) / 4
+}
+
 internal fun autoSubtitles(audioLanguage: String?, enabled: Boolean, forAll: Boolean): Boolean =
     enabled && !forAll && isEnglish(audioLanguage)
 

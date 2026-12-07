@@ -898,5 +898,6 @@
 "Clear": "ניקוי",
 "Number every group 1, 2, 3…": "מספור כל קבוצה 1, 2, 3…",
 "Each group counts its channels from 1, and the number keys pick from the group you are in. All channels keeps the playlist's numbers.": "כל קבוצה סופרת את הערוצים שלה מ-1, ומקשי המספרים בוחרים מהקבוצה שבה נמצאים. בקבוצה \"כל הערוצים\" נשמרים המספרים מרשימת ההשמעה.",
-"Couldn't save the backup: %s": "לא ניתן היה לשמור את הגיבוי: %s"
+"Couldn't save the backup: %s": "לא ניתן היה לשמור את הגיבוי: %s",
+"No archive for this programme: the channel's server sent live TV": "אין ארכיון לתוכנית הזו: השרת של הערוץ שלח שידור חי"
 }

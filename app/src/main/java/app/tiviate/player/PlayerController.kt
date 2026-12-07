@@ -141,7 +141,7 @@ class PlayerController(
         get() {
             engineOrNull?.let { return it }
             if (Looper.myLooper() == Looper.getMainLooper()) {
-                return Media3Engine(context, http, settings).also { engineOrNull = it; it.onEnded = ::archiveEnded; it.onGiveUp = ::failover }
+                return Media3Engine(context, http, settings).also { engineOrNull = it; it.onEnded = ::archiveEnded; it.onGiveUp = ::failover; it.onArchiveIgnored = ::archiveIgnored }
             }
             val created = java.util.concurrent.CompletableFuture<Media3Engine>()
             Handler(Looper.getMainLooper()).post { created.complete(engine) }
@@ -303,6 +303,7 @@ class PlayerController(
         _catchup.value = CatchupPlay(title, startMs, stopMs)
         // The bar measures the programme the guide announced, not the window the provider served.
         engine.archiveSpan = startMs to stopMs
+        engine.archiveLive = channel.streamUrl
         _playingFrom.value = null
         vodActive = false
         catchupUserAgent = playlist?.userAgent
@@ -312,6 +313,17 @@ class PlayerController(
         )
         followRow(channel)
         return true
+    }
+
+    /** Short messages for the viewer (English, translated where shown). */
+    val notices = kotlinx.coroutines.flow.MutableSharedFlow<String>(extraBufferCapacity = 4)
+
+    /** The server sent live TV for every archive link (GitHub #31): the channel plays live, and the viewer is told why. */
+    private fun archiveIgnored() {
+        val channel = _current.value ?: return
+        if (_catchup.value == null) return
+        notices.tryEmit("No archive for this programme: the channel's server sent live TV")
+        Handler(Looper.getMainLooper()).post { tune(channel, catchupUserAgent) }
     }
 
     /** An archived programme reached its end: carry on with the channel live. */

@@ -897,5 +897,6 @@
 "Clear": "Tyhjennä",
 "Number every group 1, 2, 3…": "Numeroi jokainen ryhmä 1, 2, 3…",
 "Each group counts its channels from 1, and the number keys pick from the group you are in. All channels keeps the playlist's numbers.": "Jokainen ryhmä numeroi kanavansa 1:stä alkaen, ja numeronäppäimet valitsevat siitä ryhmästä, jossa olet. Kaikki kanavat -ryhmä säilyttää soittolistan numerot.",
-"Couldn't save the backup: %s": "Varmuuskopiota ei voitu tallentaa: %s"
+"Couldn't save the backup: %s": "Varmuuskopiota ei voitu tallentaa: %s",
+"No archive for this programme: the channel's server sent live TV": "Tälle ohjelmalle ei ole arkistoa: kanavan palvelin lähetti suoraa lähetystä"
 }

@@ -898,5 +898,6 @@
 "Clear": "মুছুন",
 "Number every group 1, 2, 3…": "প্রতিটি গ্রুপের নম্বর 1, 2, 3…",
 "Each group counts its channels from 1, and the number keys pick from the group you are in. All channels keeps the playlist's numbers.": "প্রতিটি গ্রুপ তার চ্যানেল 1 থেকে গোনে, আর নম্বর বোতাম আপনি যে গ্রুপে আছেন সেখান থেকে বেছে নেয়। ‘সব চ্যানেল’ প্লেলিস্টের নম্বরই রাখে।",
-"Couldn't save the backup: %s": "ব্যাকআপ সংরক্ষণ করা যায়নি: %s"
+"Couldn't save the backup: %s": "ব্যাকআপ সংরক্ষণ করা যায়নি: %s",
+"No archive for this programme: the channel's server sent live TV": "এই অনুষ্ঠানের কোনো আর্কাইভ নেই: চ্যানেলের সার্ভার লাইভ টিভি পাঠিয়েছে"
 }

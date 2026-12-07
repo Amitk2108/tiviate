@@ -893,5 +893,6 @@
 "Clear": "Tøm",
 "Number every group 1, 2, 3…": "Nummerer hver gruppe 1, 2, 3…",
 "Each group counts its channels from 1, and the number keys pick from the group you are in. All channels keeps the playlist's numbers.": "Hver gruppe teller kanalene sine fra 1, og talltastene velger fra gruppen du er i. Alle kanaler beholder spillelistens numre.",
-"Couldn't save the backup: %s": "Kunne ikke lagre sikkerhetskopien: %s"
+"Couldn't save the backup: %s": "Kunne ikke lagre sikkerhetskopien: %s",
+"No archive for this programme: the channel's server sent live TV": "Ikke noe arkiv for dette programmet: kanalens server sendte direkte-TV"
 }

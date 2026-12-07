@@ -891,5 +891,6 @@
 "Clear": "Wissen",
 "Number every group 1, 2, 3…": "Elke groep nummeren 1, 2, 3…",
 "Each group counts its channels from 1, and the number keys pick from the group you are in. All channels keeps the playlist's numbers.": "Elke groep telt zijn zenders vanaf 1, en de cijfertoetsen kiezen uit de huidige groep. In Alle zenders blijven de nummers van de playlist.",
-"Couldn't save the backup: %s": "De back-up kon niet worden opgeslagen: %s"
+"Couldn't save the backup: %s": "De back-up kon niet worden opgeslagen: %s",
+"No archive for this programme: the channel's server sent live TV": "Geen archief voor dit programma: de server van de zender stuurde live-tv"
 }

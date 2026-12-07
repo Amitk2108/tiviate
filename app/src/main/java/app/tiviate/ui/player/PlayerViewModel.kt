@@ -306,6 +306,7 @@ class PlayerViewModel(private val graph: AppGraph) : ViewModel() {
                 siblingCache = emptyList()
             }
         }
+        viewModelScope.launch { controller.notices.collect { showToast(t(it)) } }
         // Switching to another link of the same channel (by hand or after a failure) says so; the siblings
         // are looked up here only for such a switch, never on a normal channel change.
         viewModelScope.launch {

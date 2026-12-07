@@ -898,5 +898,6 @@
 "Clear": "Изчистване",
 "Number every group 1, 2, 3…": "Номериране на всяка група 1, 2, 3…",
 "Each group counts its channels from 1, and the number keys pick from the group you are in. All channels keeps the playlist's numbers.": "Всяка група номерира каналите си от 1, а цифровите бутони избират от групата, в която сте. „Всички канали“ запазва номерата от плейлиста.",
-"Couldn't save the backup: %s": "Резервното копие не можа да бъде запазено: %s"
+"Couldn't save the backup: %s": "Резервното копие не можа да бъде запазено: %s",
+"No archive for this programme: the channel's server sent live TV": "Няма архив за това предаване: сървърът на канала изпрати предаване на живо"
 }

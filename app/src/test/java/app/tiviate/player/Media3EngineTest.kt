@@ -104,4 +104,25 @@ class Media3EngineTest {
         assertEquals(PlaybackIssue.NO_CONNECTION, engine.state.value.issue)
         engine.release()
     }
+
+    /**
+     * GitHub #31 (Markíza): a server that ignores the archive's query answers with its live window, so the "archive" was
+     * live TV. Only the live link plus a query is judged: dedicated archive paths (timeshift_abs, /timeshift/) can look live.
+     */
+    @Test
+    fun anArchiveQueryTheServerIgnoredIsSeenAsLive() {
+        val live = "http://h/ch/playlist.m3u8?token=x"
+        val start = 0L
+        val end = 30 * 60_000L // a 30-minute programme
+        val now = 2 * 60 * 60_000L // that started two hours ago
+        fun ignored(form: String, isLive: Boolean, windowMs: Long, from: Long = start, to: Long = end) =
+            archiveIgnored(form, live, isLive, windowMs, from, to, now)
+        assertTrue("live window of a minute", ignored("$live&utc=0&lutc=7200", isLive = true, windowMs = 60_000))
+        assertTrue("the live window, sealed as a recording (playseek)", ignored("$live&playseek=0-1800", isLive = false, windowMs = 12_000))
+        assertFalse("a growing list from the start (EDEM)", ignored("$live&utc=0&lutc=7200", isLive = true, windowMs = 7_000_000))
+        assertFalse("a recording of the programme", ignored("$live&utc=0&lutc=7200", isLive = false, windowMs = 1_780_000))
+        assertFalse("its own archive path", ignored("http://h/ch/timeshift_abs-0.m3u8", isLive = true, windowMs = 60_000))
+        assertFalse("just started: can't tell yet", ignored("$live&utc=0", isLive = true, windowMs = 60_000, from = now - 5 * 60_000, to = now + 25 * 60_000))
+        assertFalse("the live link itself", ignored(live, isLive = true, windowMs = 60_000))
+    }
 }
