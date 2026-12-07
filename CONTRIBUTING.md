@@ -44,8 +44,41 @@ Tiviate is created and maintained by **Amit Kumar** ([@Amitk2108](https://github
    ```
 4. Keep the code style of the file you touch (Kotlin, Compose for TV, short functions, comments that say why).
 5. Commit with a clear message, for example `fix(guide): Left on an empty future slot moves back in time`.
-6. Open a pull request: what changed, why, how you tested it, and a screenshot for UI changes (taken with
-   the fixture playlist).
+6. Do the testing below, then open a pull request. The pull request form has a checklist: fill it in, with
+   screenshots for UI changes (taken with the fixture playlist).
+
+## Testing before a pull request (required)
+
+Tiviate runs on thousands of different TVs, boxes and phones, and since 0.8.0 it sends crash reports. One
+merged change that crashed when a TV guide group was empty produced 95 crash reports in two days, so every
+pull request now needs this before it can be merged:
+
+1. **TV and phone.** Run every screen your change touches on an Android TV emulator (1080p, using only the
+   D-pad, OK and Back) **and** on a phone emulator, and attach a screenshot of each. A change made for
+   phones can still change the TV layout (and the other way round).
+2. **Edge cases.** Try the cases your code meets, at least:
+   - an **empty** group or list (Favorites with no favourites, the Catch-up group with no archive channels);
+   - a list that is **still loading** (press keys right after a screen opens);
+   - a **long** playlist (thousands of channels: the fixture server has `/big.m3u`);
+   - **no network** or a channel that fails;
+   - **Android 7** (API 24/25) when you touch the player, dates or times;
+   - **held keys** and fast repeated presses, and **Back** from your screen.
+   Any `coerceIn(0, size - 1)`, `first()`, `[index]` or `lastIndex` must handle an empty list.
+3. **A test for your change**, including its empty or edge case: a JVM test in `app/src/test` or
+   `core/src/test`, or an instrumented test in `app/src/androidTest`.
+4. **Run the checks** and list in the pull request which ones you ran:
+   ```bash
+   ./gradlew :core:test :app:testDebugUnitTest
+   ./gradlew :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=app.tiviate.GuideTest
+   ```
+   (the instrumented classes for the screens you changed; phone tests also need
+   `-Pandroid.testInstrumentationRunnerArguments.phone=true`).
+5. **Risky changes behind a setting.** Changes to video surfaces, decoders, threading or playback start go
+   behind a setting that is off by default, so they can be tried without affecting everyone.
+6. **Small and focused.** One topic per pull request: it can be reviewed and tested properly.
+
+The maintainer runs the same checks on the TV and phone emulators before merging, so a pull request
+that skips them will take longer.
 
 ## Translations
 

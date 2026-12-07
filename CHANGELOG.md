@@ -17,6 +17,12 @@ Fixes from the first crash reports sent by Tiviate itself (113 reports in two da
 - **Tunneled playback**: changing the audio or video track no longer breaks playback; the stream restarts where it
   was with the new track (Reddit).
 - **Back up now** said "Couldn't read this backup" when saving failed; it now says it couldn't save, and why (Reddit).
+- **Search on TVs**: the field filled the whole screen in 0.8.0 and hid the results; it's one line again (#52).
+- **The question after a crash** (and other choice dialogs) keeps the remote on slow TVs, where the guide behind it
+  could take the focus and leave nothing highlighted (#67).
+- **Exit Tiviate** is in the options on every screen size: a car box with a small screen counted as a phone and only
+  had Exit fullscreen (discussion #43).
+- Phones: opening on the playing channel scrolls on the screen's own thread (#68, thanks @yuxi1989).
 
 ### Added
 - **Recent channels in the options**: after **Previous channel**, up to three cards for the channels you watched before
