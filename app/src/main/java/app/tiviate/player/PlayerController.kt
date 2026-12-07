@@ -278,7 +278,7 @@ class PlayerController(
     private fun headers(channel: ChannelEntity) = buildMap { channel.referrer?.let { put("Referer", it) } }
 
     private fun userAgent(channel: ChannelEntity, playlistUserAgent: String?) =
-        channel.userAgent ?: playlistUserAgent ?: settings.defaultUserAgent ?: HttpClients.defaultUserAgent
+        channel.userAgent ?: playlistUserAgent ?: app.tiviate.data.stalker.StalkerLinks.userAgent(channel.streamUrl) ?: settings.defaultUserAgent ?: HttpClients.defaultUserAgent
 
     /**
      * Plays a programme that already aired from the channel's archive. False when the channel has no

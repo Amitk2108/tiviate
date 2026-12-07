@@ -88,7 +88,7 @@ class StalkerPortal(private val http: OkHttpClient, private val zone: () -> Stri
     private fun enc(s: String) = URLEncoder.encode(s, "UTF-8")
 
     companion object {
-        private const val MAG_AGENT = "Mozilla/5.0 (QtEmbedded; U; Linux; C) AppleWebKit/533.3 (KHTML, like Gecko) MAG200 stbapp ver: 2 rev: 250 Safari/533.3"
+        const val MAG_AGENT = "Mozilla/5.0 (QtEmbedded; U; Linux; C) AppleWebKit/533.3 (KHTML, like Gecko) MAG200 stbapp ver: 2 rev: 250 Safari/533.3"
         private const val PROFILE = "type=stb&action=get_profile&hd=1&num_banks=2&stb_type=MAG250&image_version=218&video_out=hdmi" +
             "&auth_second_step=1&hw_version=1.7-BD-00&not_valid_token=0&client_type=STB&api_signature=262&prehash=0"
     }
@@ -116,4 +116,10 @@ object StalkerLinks {
     }
 
     @Volatile var resolve: (String) -> String? = { null }
+
+    /**
+     * The User-Agent a portal channel's stream wants when its playlist sets none: the MAG box's, the one the portal session
+     * used (Reddit, r/Tiviate: channels loaded but wouldn't play; many portals' stream servers only serve MAG boxes).
+     */
+    fun userAgent(link: String): String? = if (link.startsWith("$SCHEME://")) StalkerPortal.MAG_AGENT else null
 }

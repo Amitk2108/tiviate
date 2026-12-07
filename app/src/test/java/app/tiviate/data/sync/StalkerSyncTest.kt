@@ -90,4 +90,11 @@ class StalkerSyncTest {
             assertTrue(e.message, e.message!!.contains("MAC"))
         }
     }
+
+    /** Reddit, r/Tiviate: a portal's channels loaded but wouldn't play. Their streams go out as the MAG box the portal knows. */
+    @Test
+    fun aPortalChannelsStreamGoesOutAsAMagBox() {
+        assertTrue(StalkerLinks.userAgent(StalkerLinks.of(7, "ffmpeg http://localhost/ch/1_"))!!.contains("MAG200"))
+        assertEquals("any other link keeps the usual User-Agent", null, StalkerLinks.userAgent("http://provider.example/live/1.ts"))
+    }
 }

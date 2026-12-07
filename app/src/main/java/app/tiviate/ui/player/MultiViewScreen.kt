@@ -283,7 +283,7 @@ private fun Tile(choice: TileChoice?, index: Int, selected: Boolean, http: OkHtt
     // The device ran out of video decoders (a TV box often has one or two): no use blaming the provider (Reddit, JoaoMelo71).
     var noDecoder by remember(stream?.channel?.id) { mutableStateOf(false) }
     val player = remember(stream?.channel?.id) {
-        stream?.let { tilePlayer(context, http, it.channel.userAgent ?: it.playlist.userAgent ?: HttpClients.defaultUserAgent, it.channel) }
+        stream?.let { tilePlayer(context, http, it.channel.userAgent ?: it.playlist.userAgent ?: app.tiviate.data.stalker.StalkerLinks.userAgent(it.channel.streamUrl) ?: HttpClients.defaultUserAgent, it.channel) }
     }
     DisposableEffect(player) {
         val listener = object : Player.Listener {

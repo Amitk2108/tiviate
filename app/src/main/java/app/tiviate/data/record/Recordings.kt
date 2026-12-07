@@ -152,7 +152,7 @@ class RecordingWorker(context: Context, params: WorkerParameters) : CoroutineWor
             } else {
                 StreamRecorder(graph.http).record(
                     url = channel!!.streamUrl,
-                    userAgent = channel.userAgent ?: playlist?.userAgent ?: settings.defaultUserAgent ?: HttpClients.defaultUserAgent,
+                    userAgent = channel.userAgent ?: playlist?.userAgent ?: app.tiviate.data.stalker.StalkerLinks.userAgent(channel.streamUrl) ?: settings.defaultUserAgent ?: HttpClients.defaultUserAgent,
                     headers = buildMap { channel.referrer?.let { put("Referer", it) } },
                     untilMs = r.stopMs,
                     open = open,

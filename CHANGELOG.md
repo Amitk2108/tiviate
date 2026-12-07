@@ -12,6 +12,9 @@ All notable changes to Tiviate. Versions follow `versionName` in `app/build.grad
 - **Send a report to the developer** has an optional "How can I reach you?" box, so the developer can answer.
 
 ### Fixed
+- **Stalker portals: channels loaded but wouldn't play** on portals whose stream servers only serve MAG boxes:
+  a portal channel's stream now goes out as the MAG box the portal knows, unless the playlist sets its own User-Agent
+  (Reddit).
 - **Phones: turning the phone in Settings** jumped back to General; the open section stays open.
 - **TV dialogs**: an empty text box is visible before you type in it.
 

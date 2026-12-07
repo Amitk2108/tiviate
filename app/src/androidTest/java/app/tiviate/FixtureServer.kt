@@ -139,6 +139,9 @@ class FixtureServer {
                     path == "/big.m3u" -> MockResponse().setBody(bigPlaylist())
                     path == "/epg.xml" -> if (failGuide) MockResponse().setResponseCode(404) else MockResponse().setBody(guide())
                     path.startsWith("/hls/") -> if (failStreams) MockResponse().setResponseCode(404) else asset("fixture" + path)
+                    // A Stalker stream server that only serves MAG boxes (Reddit, r/Tiviate: "channels load but won't play").
+                    path.startsWith("/mag/hls/") -> if (request.getHeader("User-Agent")?.contains("MAG200") != true) MockResponse().setResponseCode(403)
+                        else asset("fixture" + path.removePrefix("/mag"))
                     else -> MockResponse().setResponseCode(404)
                 }
             }
@@ -347,7 +350,7 @@ class FixtureServer {
             )
             "create_link" -> {
                 val i = Regex("hls_([0-9]+)").find(q.queryParameter("cmd").orEmpty())?.groupValues?.get(1) ?: "0"
-                js("""{"cmd":"ffmpeg ${url("/hls/master.m3u8")}?ch=$i&play_token=fresh"}""")
+                js("""{"cmd":"ffmpeg ${url("/mag/hls/master.m3u8")}?ch=$i&play_token=fresh"}""")
             }
             else -> js("{}")
         }
