@@ -1366,6 +1366,7 @@ private fun OtherSection() {
 
 @Composable
 private fun AboutSection() {
+    var reporting by remember { mutableStateOf(false) }
     SectionColumn {
         Heading("Tiviate ${BuildConfig.VERSION_NAME}")
         Caption(t("A player for your own IPTV playlists. Tiviate doesn't provide any channels or content."))
@@ -1396,14 +1397,12 @@ private fun AboutSection() {
         if (app.tiviate.data.Reports.available) {
             val graph = LocalGraph.current
             val settings by graph.settings.screenSettings.collectAsStateWithLifecycle(AppSettings())
-            var reporting by remember { mutableStateOf(false) }
             ActionButton(t("Send a report to the developer"), { reporting = true }, tag = "about_send_report")
             Caption(t("Sends what Tiviate did lately (what played, errors), the Tiviate version and the device model to the developer. Logins and links are taken out."))
             ToggleRow(
                 t("Send crash and problem reports automatically"), settings.autoCrashReports,
                 { scope.launch { graph.settings.update { it.copy(autoCrashReports = !it.autoCrashReports) } } }, tag = "setting_auto_crash_reports",
             )
-            if (reporting) ReportDialog { reporting = false }
         }
         Heading(t("Legal"))
         Caption(t("Tiviate is a player only. It does not provide, host or store any channels, playlists or streams."))
@@ -1416,6 +1415,8 @@ private fun AboutSection() {
                 t("Jellyfin FFmpeg decoder and FFmpeg (GPL-3.0)."),
         )
     }
+    // Outside the scrolling column, like the other sections' dialogs: inside it a phone's sheet had no height to fill.
+    if (reporting) ReportDialog { reporting = false }
 }
 
 /**
