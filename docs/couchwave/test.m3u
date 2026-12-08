@@ -1,0 +1,21 @@
+#EXTM3U url-tvg="https://amitk2108.github.io/tiviate/couchwave/test-epg.xml.gz"
+#EXTINF:-1 tvg-id="bbb" tvg-chno="1" group-title="Open Movies",Big Buck Bunny
+https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8
+#EXTINF:-1 tvg-id="tos" tvg-chno="2" group-title="Open Movies",Tears of Steel
+https://demo.unified-streaming.com/k8s/features/stable/video/tears-of-steel/tears-of-steel.ism/.m3u8
+#EXTINF:-1 tvg-id="tossub" tvg-chno="3" group-title="Open Movies",Tears of Steel (subtitles)
+https://test-streams.mux.dev/tos_ismc/main.m3u8
+#EXTINF:-1 tvg-id="bbbdash" tvg-chno="4" group-title="Open Movies",Big Buck Bunny (DASH)
+https://dash.akamaized.net/akamai/bbb_30fps/bbb_30fps.mpd
+#EXTINF:-1 tvg-id="live" tvg-chno="5" group-title="Live",Live Demo
+https://demo.unified-streaming.com/k8s/live/stable/live.isml/.m3u8
+#EXTINF:-1 tvg-id="live2" tvg-chno="6" group-title="Live",Live Demo 2
+https://demo.unified-streaming.com/k8s/live/stable/scte35.isml/.m3u8
+#EXTINF:-1 tvg-id="bipbop" tvg-chno="7" group-title="Test Streams",Bipbop Test
+https://devstreaming-cdn.apple.com/videos/streaming/examples/img_bipbop_adv_example_ts/master.m3u8
+#EXTINF:-1 tvg-id="bipbop169" tvg-chno="8" group-title="Test Streams",Bipbop 16:9
+https://devstreaming-cdn.apple.com/videos/streaming/examples/bipbop_16x9/bipbop_16x9_variant.m3u8
+#EXTINF:-1 tvg-id="angel" tvg-chno="9" group-title="Test Streams",Angel One
+https://storage.googleapis.com/shaka-demo-assets/angel-one-hls/hls.m3u8
+#EXTINF:-1 tvg-id="mux" tvg-chno="10" group-title="Test Streams",Mux Test
+https://test-streams.mux.dev/test_001/stream.m3u8
