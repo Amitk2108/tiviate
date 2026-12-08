@@ -178,7 +178,7 @@ class PlayerController(
         resetChain()
         val copy = movedTo[channel.id]?.takeIf { settings.failoverToOtherPlaylists && allowed(it.channel) }
         if (copy != null) playCopy(copy) else playOwn(channel, playlistUserAgent)
-        scope.launch { settingsStore.update { it.copy(lastChannelKey = channel.stableKey) } }
+        scope.launch { settingsStore.update { it.copy(lastChannelKey = channel.stableKey, lastChannelPlaylistId = channel.playlistId) } }
         trackHistory(channel)
         followRow(channel)
     }

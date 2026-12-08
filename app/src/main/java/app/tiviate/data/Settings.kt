@@ -128,6 +128,8 @@ data class AppSettings(
     val showClock: Boolean = true,
     val bannerTimeoutMs: Int = 4_000,
     val lastChannelKey: String? = null,
+    /** The playlist the last channel came from: a favourite from another playlist resumes too (GitHub #70); null = the active one. */
+    val lastChannelPlaylistId: Long? = null,
     /** Last opened category (group, Favorites, Recent or a custom group), see [Category.remember]. */
     val lastGroup: String? = null,
     /** Open straight into the last channel fullscreen; off = start on the TV guide with the preview. */
@@ -382,7 +384,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
      * are left out, so saving them doesn't redraw every screen.
      */
     val screenSettings: Flow<AppSettings> = settings
-        .map { it.copy(lastChannelKey = null, lastGroup = null, lastUpdateCheck = 0L) }
+        .map { it.copy(lastChannelKey = null, lastChannelPlaylistId = null, lastGroup = null, lastUpdateCheck = 0L) }
         .distinctUntilChanged()
 
     /** Every stored setting, by key name (for backups). */
@@ -439,6 +441,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
             p[SHOW_CLOCK] = next.showClock
             p[BANNER_TIMEOUT] = next.bannerTimeoutMs
             p.setOrRemove(LAST_CHANNEL, next.lastChannelKey)
+            p.setOrRemove(LAST_CHANNEL_PLAYLIST, next.lastChannelPlaylistId)
             p.setOrRemove(LAST_GROUP, next.lastGroup)
             p[START_FULLSCREEN] = next.startFullscreen
             p[FAVORITES_SORT] = next.favoritesSort.name
@@ -590,6 +593,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         showClock = p[SHOW_CLOCK] ?: true,
         bannerTimeoutMs = p[BANNER_TIMEOUT] ?: 4_000,
         lastChannelKey = p[LAST_CHANNEL],
+        lastChannelPlaylistId = p[LAST_CHANNEL_PLAYLIST],
         lastGroup = p[LAST_GROUP],
         startFullscreen = p[START_FULLSCREEN] ?: false,
         favoritesSort = p[FAVORITES_SORT]?.let { s -> ChannelSort.entries.firstOrNull { it.name == s } } ?: ChannelSort.MANUAL,
@@ -752,6 +756,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         private val SHOW_CLOCK = booleanPreferencesKey("show_clock")
         private val BANNER_TIMEOUT = intPreferencesKey("banner_timeout_ms")
         private val LAST_CHANNEL = stringPreferencesKey("last_channel_key")
+        private val LAST_CHANNEL_PLAYLIST = longPreferencesKey("last_channel_playlist")
         private val LAST_GROUP = stringPreferencesKey("last_group")
         private val START_FULLSCREEN = booleanPreferencesKey("start_fullscreen")
         private val FAVORITES_SORT = stringPreferencesKey("favorites_sort")

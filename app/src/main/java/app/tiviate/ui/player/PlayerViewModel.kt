@@ -161,10 +161,11 @@ class PlayerViewModel(private val graph: AppGraph) : ViewModel() {
             _category.value = if (settings.favoritesOnly) Category.Favorites else Category.restore(settings.lastGroup)
             savedGroup = settings.lastGroup
             if (!(autoplay ?: (settings.startFullscreen || settings.resumeOnPhone)) || (controller.current.value != null && controller.engine.state.value.channelKey != null)) return@launch
-            val channel = settings.lastChannelKey?.let { repo.byKey(pid, it) }
+            // GitHub #70: a favourite from another playlist (Global favorites) is looked up in its own playlist.
+            val channel = settings.lastChannelKey?.let { key -> settings.lastChannelPlaylistId?.let { repo.byKey(it, key) } ?: repo.byKey(pid, key) }
                 ?: repo.first(pid, Category.All)
                 ?: return@launch
-            controller.tune(channel, playlist.userAgent)
+            controller.tune(channel, if (channel.playlistId == pid) playlist.userAgent else graph.playlists.get(channel.playlistId)?.userAgent)
             showBanner()
         }
     }
