@@ -1,0 +1,1 @@
+Fixed: channels with rtsp:// links play (they closed Tiviate); Down goes through all channels found in Search; the last channel plays again at start, also a favourite from another playlist; multi-view finds channels by group and playlist. New: speed for archive programmes and 1.1×–1.2× steps; backups also keep film progress, watched marks and each title's sound and subtitles.

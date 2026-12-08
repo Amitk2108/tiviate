@@ -2,6 +2,25 @@
 
 All notable changes to Tiviate. Versions follow `versionName` in `app/build.gradle.kts`.
 
+## 0.8.4 — 2026-12-08
+
+### Fixed
+- **A channel with an rtsp:// link closed Tiviate** (crash report): such channels now play. A link of a kind Tiviate
+  can't play shows "This device can't play this channel" instead of closing the app.
+- **Search**: Down goes through every channel found, moving on to the next column by itself (Right still jumps a column;
+  #52).
+- **"Play the last channel when Tiviate opens"** played the playlist's first channel when the last one was a favourite
+  from another playlist; it plays that channel again (#70).
+- **Multi-view**: Back in a tile's channel list goes up to the playlist's groups (with their channel counts), then to your
+  playlists, so a channel from another playlist is quick to find (Reddit).
+
+### Added
+- **Speed for archive programmes**: a Speed card in the options while watching from the archive, and 1.1×, 1.15× and
+  1.2× steps for films, episodes and the archive (a viewer's email).
+- **Backups carry more**: where you stopped in films and episodes, watched marks, and each title's sound and subtitle
+  choice, as well as everything they had before.
+- Reports say more when a channel won't start (the server it tried to reach), to fix Stalker portals that don't play.
+
 ## 0.8.3 — 2026-12-07
 
 ### Added

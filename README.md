@@ -167,7 +167,7 @@ Every feature is free. There is no premium version, no account, no activation an
   pages with backdrop, trailer, cast, seasons and episodes with pictures; resume where you stopped, **Continue
   watching offers the next episode** (hold OK to remove a card), the next episode plays by itself (with *Still
   watching?* after three in a row), skip intro, "New episodes" badges, **hide the groups you don't want**, and the
-  sound and subtitles you chose are kept per title; **download** films and episodes, and a **Speed** button (0.5×–2×)
+  sound and subtitles you chose are kept per title; **download** films and episodes, and a **Speed** button (0.5×–2×, with 1.1×, 1.15× and 1.2×; also for archive programmes)
   (both off until you turn them on)
 - **Play from another playlist**: a channel that can't play plays from the same channel in your other playlists
 - **Optional extras with your own free keys** ([how to get them](docs/API_KEYS.md)): IMDb and Rotten Tomatoes
@@ -278,7 +278,7 @@ Every feature is free. There is no premium version, no account, no activation an
   *Check for updates*), shows what's new, downloads the APK and opens the installer; *Later* skips that
   version, and the check can be turned off
 - **Backup and restore**: playlists (with their logins), favorites, recent channels, your own groups, hidden /
-  renamed / reordered channels, guide links and all settings in one file in `Download/Tiviate` (or Tiviate's own folder on TVs that don't allow it); restore from
+  renamed / reordered channels, guide links, where you stopped in films and episodes, watched marks and all settings in one file in `Download/Tiviate` (or Tiviate's own folder on TVs that don't allow it); restore from
   the list, pick any backup file, or open one from a file manager, for example after reinstalling
 - **Send a report to the developer** straight from Settings → About (add an email or a Reddit or GitHub name if you
   want an answer), and **automatic crash and problem reports**
