@@ -48,7 +48,7 @@ sealed interface Overlay {
     data class Picker(val kind: PickerKind) : Overlay
 }
 
-enum class PickerKind { AUDIO, SUBTITLES, DISPLAY, ZOOM, QUALITY, SLEEP, AUDIO_SYNC, SOURCES }
+enum class PickerKind { AUDIO, SUBTITLES, DISPLAY, ZOOM, QUALITY, SLEEP, AUDIO_SYNC, SOURCES, SPEED }
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class PlayerViewModel(private val graph: AppGraph) : ViewModel() {

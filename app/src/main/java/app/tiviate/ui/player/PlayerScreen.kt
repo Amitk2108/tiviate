@@ -207,6 +207,7 @@ fun PlayerScreen() {
                 if (catchup != null) ch?.let { graph.player.tune(it, playlist?.userAgent) } else engine.goLive()
             } else null,
             OptionItem("option_audio", t("Audio"), playback.audioLabel ?: t("Default")) { pick("option_audio", PickerKind.AUDIO) },
+            if (catchup != null) OptionItem("option_speed", t("Speed"), app.tiviate.ui.library.speedLabel(engine.speed)) { pick("option_speed", PickerKind.SPEED) } else null,
             graph.player.previous.value?.let { prev ->
                 OptionItem("option_previous", t("Previous channel"), prev.name) { vm.lastOptionTag = "option_previous"; vm.close(); vm.previousChannel() }
             },
@@ -795,6 +796,11 @@ fun PlayerScreen() {
                             )
                         }
                     }
+                    PickerKind.SPEED -> ChoiceDialog(
+                        title = t("Speed"),
+                        choices = app.tiviate.ui.library.SPEEDS.map { v -> Choice(app.tiviate.ui.library.speedLabel(v), v == engine.speed) { engine.setSpeed(v); done() } },
+                        tag = "speed_dialog", onDismiss = { done() },
+                    )
                     PickerKind.SLEEP -> ChoiceDialog(
                         title = t("Sleep timer"),
                         choices = listOf(Choice(t("Off"), sleepMinutes == null) { graph.player.setSleepTimer(null); done() }) +

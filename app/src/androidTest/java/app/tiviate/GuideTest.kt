@@ -3,6 +3,7 @@ package app.tiviate
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -159,6 +160,30 @@ class GuideTest {
         repeat(12) { if (runCatching { rule.onNodeWithTag("option_live").assertIsFocused() }.isFailure) { Remote.right(); rule.waitForIdle() } }
         Remote.ok()
         rule.waitUntil(5_000) { graph.player.catchup.value == null && graph.player.engine.currentUrl == graph.player.current.value?.streamUrl }
+    }
+
+    /** A viewer's email (Turkish, 2 Dec): YouTube-like speeds (1.1, 1.15, 1.2) while watching a programme from the archive. */
+    @Test
+    fun anArchiveProgrammePlaysAtTheSpeedPicked() {
+        openGuide()
+        fun focusedOn(title: String) = rule.onAllNodes(
+            androidx.compose.ui.test.hasTestTag("guide_focused") and androidx.compose.ui.test.hasAnyDescendant(androidx.compose.ui.test.hasText(title)),
+            useUnmergedTree = true,
+        ).fetchSemanticsNodes().isNotEmpty()
+        Remote.press(android.view.KeyEvent.KEYCODE_MEDIA_REWIND)
+        rule.waitForIdle()
+        repeat(4) { if (!focusedOn("Aurora News Show 1") && !focusedOn("Aurora News Show 2")) { Remote.right(); rule.waitForIdle() } }
+        Remote.ok()
+        rule.waitUntil(5_000) { graph.player.catchup.value != null && !rule.onAllNodesWithTagExists("guide_screen") }
+        rule.waitUntil(15_000) { graph.player.engine.state.value.isPlaying }
+
+        Remote.down()
+        rule.waitUntil(3_000) { rule.onAllNodesWithTagExists("option_speed") }
+        rule.onNodeWithTag("option_speed").performClick()
+        rule.waitUntil(3_000) { rule.onAllNodesWithTagExists("speed_dialog") && rule.textExists("1.15×") }
+        rule.onNode(androidx.compose.ui.test.hasText("1.15×")).performClick()
+        fun speed(): Float { var s = 0f; androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().runOnMainSync { s = graph.player.engine.speed }; return s }
+        rule.waitUntil(3_000) { speed() == 1.15f }
     }
 
     /** GitHub issue #5: Up from the top row reaches the tabs; "This channel" lists its programmes, OK plays one that aired. */
