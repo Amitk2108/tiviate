@@ -12,13 +12,17 @@ import org.json.JSONObject
 /**
  * One file with everything a viewer set up: playlists (with their logins), favourites, recent channels,
  * own groups, group choices, hidden / renamed / reordered channels and manual guide links, extra guide
- * sources and all settings. Channels and programmes themselves are not saved — they are loaded again
- * from the provider when the backup is restored.
+ * sources, where films and episodes were stopped, watched marks, each title's audio and subtitle choice,
+ * and all settings: what a move to the renamed app on Google Play carries (owner, 8 Dec 2026). Channels,
+ * programmes and the film lists are not saved, they load again from the provider; recordings stay behind.
  */
 class Backup(private val db: TiviateDatabase, private val settings: SettingsStore, private val appVersion: String) {
 
     /** Tables copied row by row. */
-    private val tables = listOf("playlist", "favorite", "history", "group_pref", "custom_group", "custom_group_member", "profile", "kids_group")
+    private val tables = listOf(
+        "playlist", "favorite", "history", "group_pref", "custom_group", "custom_group_member", "profile", "kids_group",
+        "watch_progress", "vod_mark", "title_pref",
+    )
 
     suspend fun toJson(nowMs: Long = System.currentTimeMillis()): String = withContext(Dispatchers.IO) {
         val sql = db.openHelper.readableDatabase
@@ -54,6 +58,7 @@ class Backup(private val db: TiviateDatabase, private val settings: SettingsStor
      */
     suspend fun restore(json: String, reloadPlaylist: suspend (Long) -> Unit) {
         val root = JSONObject(json)
+        // Renaming the app: keep accepting "Tiviate" here, or Tiviate's backups (and its Move button) won't restore.
         require(root.optString("app") == "Tiviate") { "Not a Tiviate backup" }
         require(root.optInt("format") in 1..FORMAT) { "This backup was made by a newer Tiviate" }
         val t = root.getJSONObject("tables")
@@ -161,6 +166,7 @@ class Backup(private val db: TiviateDatabase, private val settings: SettingsStor
 
         /** Every table, children before parents, cleared before a restore. */
         private val CLEAR_ORDER = listOf(
+            "title_pref", "vod_mark", "watch_progress",
             "kids_group", "profile", "custom_group_member", "custom_group", "group_pref", "history", "favorite",
             "programme", "epg_channel", "epg_source", "channel", "playlist",
         )

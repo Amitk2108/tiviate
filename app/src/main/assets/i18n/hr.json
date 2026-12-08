@@ -908,5 +908,8 @@
 "How can I reach you? (optional: an email, or a Reddit or GitHub name)": "Kako vas mogu kontaktirati? (neobavezno: e-pošta ili ime na Redditu ili GitHubu)",
 "Show Sports": "Prikaži Sport",
 "Off takes Sports out of the menus and the games out of an empty Search. Turn it back on here.": "Isključeno uklanja Sport iz izbornika i utakmice iz praznog pretraživanja. Ponovno ga uključite ovdje.",
-"Back: the groups, then your playlists": "Natrag: grupe, zatim vaše liste"
+"Back: the groups, then your playlists": "Natrag: grupe, zatim vaše liste",
+"Move everything to %s": "Premjesti sve u %s",
+"Install %s from Google Play, then try again.": "Instalirajte %s s Google Playa pa pokušajte ponovno.",
+"Sends your playlists, favourites, channel changes, film progress and settings straight to %s. Recordings stay here.": "Šalje vaše liste, favorite, promjene kanala, napredak filmova i postavke izravno u %s. Snimke ostaju ovdje."
 }

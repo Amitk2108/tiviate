@@ -908,5 +908,8 @@
 "How can I reach you? (optional: an email, or a Reddit or GitHub name)": "Jak se s vámi mohu spojit? (nepovinné: e-mail nebo jméno na Redditu či GitHubu)",
 "Show Sports": "Zobrazit Sport",
 "Off takes Sports out of the menus and the games out of an empty Search. Turn it back on here.": "Vypnuto odebere Sport z nabídek a zápasy z prázdného hledání. Znovu ho zapnete tady.",
-"Back: the groups, then your playlists": "Zpět: skupiny, potom vaše playlisty"
+"Back: the groups, then your playlists": "Zpět: skupiny, potom vaše playlisty",
+"Move everything to %s": "Přesunout vše do %s",
+"Install %s from Google Play, then try again.": "Nainstalujte %s z Google Play a zkuste to znovu.",
+"Sends your playlists, favourites, channel changes, film progress and settings straight to %s. Recordings stay here.": "Pošle playlisty, oblíbené, úpravy kanálů, rozkoukané filmy a nastavení rovnou do %s. Nahrávky zůstanou tady."
 }

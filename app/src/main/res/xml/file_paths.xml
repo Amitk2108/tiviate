@@ -3,4 +3,6 @@
 <paths>
     <cache-path name="updates" path="updates/" />
     <cache-path name="logs" path="logs/" />
+    <!-- The whole backup handed to the renamed app (AppMove). -->
+    <cache-path name="move" path="move/" />
 </paths>

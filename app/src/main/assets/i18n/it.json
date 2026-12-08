@@ -903,5 +903,8 @@
 "How can I reach you? (optional: an email, or a Reddit or GitHub name)": "Come posso contattarti? (facoltativo: un'email, o un nome Reddit o GitHub)",
 "Show Sports": "Mostra Sport",
 "Off takes Sports out of the menus and the games out of an empty Search. Turn it back on here.": "Disattivato toglie Sport dai menu e le partite dalla ricerca vuota. Riattivalo qui.",
-"Back: the groups, then your playlists": "Indietro: i gruppi, poi le tue playlist"
+"Back: the groups, then your playlists": "Indietro: i gruppi, poi le tue playlist",
+"Move everything to %s": "Sposta tutto in %s",
+"Install %s from Google Play, then try again.": "Installa %s da Google Play, poi riprova.",
+"Sends your playlists, favourites, channel changes, film progress and settings straight to %s. Recordings stay here.": "Invia playlist, preferiti, modifiche ai canali, avanzamento dei film e impostazioni direttamente a %s. Le registrazioni restano qui."
 }

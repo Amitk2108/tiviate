@@ -909,5 +909,8 @@
 "How can I reach you? (optional: an email, or a Reddit or GitHub name)": "আপনার সাথে কীভাবে যোগাযোগ করব? (ঐচ্ছিক: একটি ইমেল, বা Reddit বা GitHub নাম)",
 "Show Sports": "খেলা দেখান",
 "Off takes Sports out of the menus and the games out of an empty Search. Turn it back on here.": "বন্ধ করলে মেনু থেকে খেলা আর খালি সার্চ থেকে ম্যাচগুলো সরে যায়। এখান থেকে আবার চালু করুন।",
-"Back: the groups, then your playlists": "ফিরে যান: গ্রুপগুলো, তারপর আপনার প্লেলিস্ট"
+"Back: the groups, then your playlists": "ফিরে যান: গ্রুপগুলো, তারপর আপনার প্লেলিস্ট",
+"Move everything to %s": "সবকিছু %s-এ সরান",
+"Install %s from Google Play, then try again.": "Google Play থেকে %s ইনস্টল করুন, তারপর আবার চেষ্টা করুন।",
+"Sends your playlists, favourites, channel changes, film progress and settings straight to %s. Recordings stay here.": "আপনার প্লেলিস্ট, পছন্দের তালিকা, চ্যানেলের পরিবর্তন, সিনেমার অগ্রগতি ও সেটিংস সরাসরি %s-এ পাঠায়। রেকর্ডিংগুলো এখানেই থাকে।"
 }

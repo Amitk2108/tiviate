@@ -909,5 +909,8 @@
 "How can I reach you? (optional: an email, or a Reddit or GitHub name)": "Как да се свържа с вас? (по избор: имейл или име в Reddit или GitHub)",
 "Show Sports": "Показване на Спорт",
 "Off takes Sports out of the menus and the games out of an empty Search. Turn it back on here.": "Изключено маха Спорт от менютата и мачовете от празното търсене. Включете го отново оттук.",
-"Back: the groups, then your playlists": "Назад: групите, после плейлистите"
+"Back: the groups, then your playlists": "Назад: групите, после плейлистите",
+"Move everything to %s": "Преместване на всичко в %s",
+"Install %s from Google Play, then try again.": "Инсталирайте %s от Google Play и опитайте отново.",
+"Sends your playlists, favourites, channel changes, film progress and settings straight to %s. Recordings stay here.": "Изпраща плейлистите, любимите, промените по каналите, напредъка във филмите и настройките направо в %s. Записите остават тук."
 }

@@ -909,5 +909,8 @@
 "How can I reach you? (optional: an email, or a Reddit or GitHub name)": "איך אפשר ליצור איתך קשר? (רשות: אימייל, או שם ב-Reddit או ב-GitHub)",
 "Show Sports": "הצגת ספורט",
 "Off takes Sports out of the menus and the games out of an empty Search. Turn it back on here.": "כשכבוי, ספורט יוצא מהתפריטים והמשחקים יוצאים מחיפוש ריק. אפשר להפעיל שוב כאן.",
-"Back: the groups, then your playlists": "חזרה: הקבוצות, ואז רשימות ההשמעה שלך"
+"Back: the groups, then your playlists": "חזרה: הקבוצות, ואז רשימות ההשמעה שלך",
+"Move everything to %s": "העברת הכול אל %s",
+"Install %s from Google Play, then try again.": "יש להתקין את %s מ-Google Play ולנסות שוב.",
+"Sends your playlists, favourites, channel changes, film progress and settings straight to %s. Recordings stay here.": "שולח את רשימות ההשמעה, המועדפים, שינויי הערוצים, ההתקדמות בסרטים וההגדרות ישירות אל %s. ההקלטות נשארות כאן."
 }

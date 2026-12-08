@@ -904,5 +904,8 @@
 "How can I reach you? (optional: an email, or a Reddit or GitHub name)": "Comment vous joindre ? (facultatif : un e-mail, ou un nom Reddit ou GitHub)",
 "Show Sports": "Afficher Sports",
 "Off takes Sports out of the menus and the games out of an empty Search. Turn it back on here.": "Désactivé, Sports disparaît des menus et les matchs de la recherche vide. Réactivez-le ici.",
-"Back: the groups, then your playlists": "Retour : les groupes, puis vos playlists"
+"Back: the groups, then your playlists": "Retour : les groupes, puis vos playlists",
+"Move everything to %s": "Tout transférer vers %s",
+"Install %s from Google Play, then try again.": "Installez %s depuis Google Play, puis réessayez.",
+"Sends your playlists, favourites, channel changes, film progress and settings straight to %s. Recordings stay here.": "Envoie vos playlists, favoris, changements de chaînes, la progression des films et les réglages directement vers %s. Les enregistrements restent ici."
 }

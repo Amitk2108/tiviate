@@ -1665,6 +1665,18 @@ private fun BackupRows() {
         }, tag = "backup_now", icon = androidx.compose.material.icons.Icons.Rounded.Backup)
         ActionButton(t("Choose a file…"), { pick.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) }, tag = "backup_pick", icon = androidx.compose.material.icons.Icons.Rounded.FolderOpen)
     }
+    // Moving to the renamed app on Google Play (owner, 8 Dec 2026): the whole backup handed straight to it.
+    app.tiviate.data.backup.AppMove.newPackage?.let { pkg ->
+        val name = app.tiviate.data.backup.AppMove.newName ?: pkg
+        ActionButton(tf("Move everything to %s", name), {
+            if (busy) return@ActionButton
+            scope.launch {
+                val sent = runCatching { app.tiviate.data.backup.AppMove.send(context, backup.toJson(), pkg) }.getOrDefault(false)
+                if (!sent) status = tf("Install %s from Google Play, then try again.", name)
+            }
+        }, tag = "backup_move")
+        Caption(tf("Sends your playlists, favourites, channel changes, film progress and settings straight to %s. Recordings stay here.", name))
+    }
     status?.let { Caption(it) }
     backups.take(5).forEach { f ->
         ActionButton(t("Restore") + ": " + f.name.removePrefix("tiviate-backup-").removeSuffix(".json"), { confirm = f.uri }, tag = "backup_restore_${f.name}", icon = androidx.compose.material.icons.Icons.Rounded.Restore)

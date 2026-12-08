@@ -94,6 +94,24 @@ class BackupTest {
         assertEquals(setOf("option_stats"), s.hiddenOptionCards)
     }
 
+    /** Moving to the renamed app on Google Play (owner, 8 Dec 2026): films' progress, watched marks and each title's choices come too. */
+    @Test
+    fun filmProgressWatchedMarksAndTitleChoicesComeBack() = runBlocking {
+        val pid = source.playlists().insert(PlaylistEntity(name = "VOD", type = PlaylistType.M3U_URL, url = "http://x/list.m3u"))
+        source.openHelper.writableDatabase.run {
+            execSQL("INSERT INTO watch_progress (playlistId, itemKey, title, poster, positionMs, durationMs, updatedAt, finished) VALUES ($pid, 'movie:7', 'Film', NULL, 600000, 5400000, 1, 0)")
+            execSQL("INSERT INTO vod_mark (playlistId, itemKey, kind, addedAt) VALUES ($pid, 'movie:7', 1, 2)")
+            execSQL("INSERT INTO title_pref (playlistId, titleKey, audioLang, textLang) VALUES ($pid, 'movie:7', 'tr', 'en')")
+        }
+        val json = Backup(source, newSettings(), "0.8.4").toJson(nowMs = 42)
+        Backup(target, newSettings(), "0.8.4").restore(json) {}
+
+        fun count(sql: String) = target.openHelper.readableDatabase.query(sql).use { it.moveToFirst(); it.getInt(0) }
+        assertEquals("where the film was stopped", 1, count("SELECT COUNT(*) FROM watch_progress WHERE itemKey = 'movie:7' AND positionMs = 600000"))
+        assertEquals("its mark", 1, count("SELECT COUNT(*) FROM vod_mark WHERE itemKey = 'movie:7'"))
+        assertEquals("its audio and subtitle choice", 1, count("SELECT COUNT(*) FROM title_pref WHERE titleKey = 'movie:7' AND audioLang = 'tr' AND textLang = 'en'"))
+    }
+
     /** GitHub #45: a restore cut short (the app closed, the provider slow) leaves its playlists to load at the next start. */
     @Test
     fun aRestoredPlaylistLoadsAgainWhenItsReloadDidNotFinish() = runBlocking {

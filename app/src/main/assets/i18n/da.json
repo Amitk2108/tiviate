@@ -903,5 +903,8 @@
 "How can I reach you? (optional: an email, or a Reddit or GitHub name)": "Hvordan kan jeg kontakte dig? (valgfrit: en e-mail eller et navn på Reddit eller GitHub)",
 "Show Sports": "Vis Sport",
 "Off takes Sports out of the menus and the games out of an empty Search. Turn it back on here.": "Slået fra fjerner Sport fra menuerne og kampene fra en tom søgning. Slå det til igen her.",
-"Back: the groups, then your playlists": "Tilbage: grupperne, derefter dine playlister"
+"Back: the groups, then your playlists": "Tilbage: grupperne, derefter dine playlister",
+"Move everything to %s": "Flyt alt til %s",
+"Install %s from Google Play, then try again.": "Installer %s fra Google Play, og prøv igen.",
+"Sends your playlists, favourites, channel changes, film progress and settings straight to %s. Recordings stay here.": "Sender dine playlister, favoritter, kanalændringer, filmforløb og indstillinger direkte til %s. Optagelser bliver her."
 }
