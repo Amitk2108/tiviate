@@ -121,6 +121,8 @@ dependencies {
     implementation(libs.datastore.preferences)
     implementation(libs.media3.exoplayer)
     implementation(libs.media3.exoplayer.hls)
+    // rtsp:// channels (IP cameras, some providers): report #132 crashed on one.
+    implementation(libs.media3.exoplayer.rtsp)
     // DASH (.mpd): most DRM-protected channels (Widevine, ClearKey, PlayReady) come this way.
     implementation(libs.media3.exoplayer.dash)
     implementation(libs.media3.exoplayer.dash)

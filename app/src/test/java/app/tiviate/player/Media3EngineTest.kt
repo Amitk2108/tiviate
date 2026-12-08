@@ -61,9 +61,19 @@ class Media3EngineTest {
     @Test
     fun aLinkOfAKindTiviateCantPlayShowsTheErrorInsteadOfCrashing() {
         val engine = Media3Engine(ApplicationProvider.getApplicationContext(), HttpClients.create(), AppSettings())
-        engine.play("rtsp://camera.example/live", emptyMap(), "Tiviate", "cam")
+        engine.play("https://cdn.example/live.ism/Manifest", emptyMap(), "Tiviate", "ss") // Smooth Streaming: no player part
         assertEquals(PlaybackIssue.UNSUPPORTED_FORMAT, engine.state.value.issue)
         assertFalse(engine.state.value.isBuffering)
+        engine.release()
+    }
+
+    /** Report #132: rtsp:// channels (cameras, some providers) play. */
+    @Test
+    fun anRtspLinkGetsAPlayer() {
+        val engine = Media3Engine(ApplicationProvider.getApplicationContext(), HttpClients.create(), AppSettings())
+        engine.play("rtsp://camera.example/live", emptyMap(), "Tiviate", "cam")
+        assertNull(engine.state.value.issue)
+        assertTrue("it is starting", engine.state.value.isBuffering)
         engine.release()
     }
 
