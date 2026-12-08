@@ -427,7 +427,15 @@ class Media3Engine(
             .build()
         val factory = DefaultMediaSourceFactory(dataSource, EXTRACTORS)
         r.drm?.let { spec -> val manager = DrmSupport.sessionManager(spec, network); factory.setDrmSessionManagerProvider { manager } }
-        val source = factory.createMediaSource(item)
+        // A kind of link this build has no player part for (rtsp://, Smooth Streaming): the error card, not a crash (report #132).
+        val source = try {
+            factory.createMediaSource(item)
+        } catch (e: IllegalStateException) {
+            val kind = android.net.Uri.parse(r.url).scheme ?: "?"
+            app.tiviate.data.EventLog.problem("Player", "No player for $kind links: ${e.cause?.message ?: e.message}")
+            showIssue(PlaybackIssue.UNSUPPORTED_FORMAT, "$kind://")
+            return
+        }
         if (place != null) player.setMediaSource(source, place) else player.setMediaSource(source, /* resetPosition = */ true)
         player.prepare()
         if (pausedAtMs == null) player.play() else player.pause()
@@ -492,7 +500,9 @@ class Media3Engine(
             workingUrl.remove(r.channelKey)
             request = r.copy(url = r.originalUrl, forcedMime = null)
         }
-        val what = "${app.tiviate.data.Logs.archiveForm(r.url)}: ${status?.let { "HTTP $it" } ?: error.errorCodeName} (${issue.name}), played=${r.played}"
+        // The deepest cause says where it failed ("Failed to connect to host:port"): a report alone showed no more than the code.
+        val cause = generateSequence(error.cause) { it.cause }.lastOrNull()?.let { " — " + app.tiviate.data.Logs.clean(it.message ?: it.javaClass.simpleName) }.orEmpty()
+        val what = "${app.tiviate.data.Logs.archiveForm(r.url)}: ${status?.let { "HTTP $it" } ?: error.errorCodeName} (${issue.name}), played=${r.played}$cause"
         // A stream Tiviate can't decode is Tiviate's to fix; dead channels and busy accounts are the provider's.
         if (issue == PlaybackIssue.UNSUPPORTED_FORMAT) app.tiviate.data.EventLog.problem("Player", what) else app.tiviate.data.EventLog.note("Player", what)
         reconnector.onIssue(issue, status?.let { "HTTP $it" } ?: error.errorCodeName, played = r.played)

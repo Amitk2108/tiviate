@@ -57,6 +57,16 @@ class Media3EngineTest {
         assertEquals(unknown, shiftAudioClock(unknown, 250_000L))
     }
 
+    /** Crash report #132 (0.8.3): an rtsp:// channel crashed Tiviate; a link of a kind it can't play shows the error card. */
+    @Test
+    fun aLinkOfAKindTiviateCantPlayShowsTheErrorInsteadOfCrashing() {
+        val engine = Media3Engine(ApplicationProvider.getApplicationContext(), HttpClients.create(), AppSettings())
+        engine.play("rtsp://camera.example/live", emptyMap(), "Tiviate", "cam")
+        assertEquals(PlaybackIssue.UNSUPPORTED_FORMAT, engine.state.value.issue)
+        assertFalse(engine.state.value.isBuffering)
+        engine.release()
+    }
+
     @Test
     fun constructsWithIdleStateAndRebuildsOnSettingsChange() {
         val engine = Media3Engine(ApplicationProvider.getApplicationContext(), HttpClients.create(), AppSettings())
