@@ -1,6 +1,7 @@
 package app.tiviate
 
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.hasTestTag
@@ -67,7 +68,9 @@ class MultiViewPickerTest {
 
         Remote.ok() // the list for that tile: its channel, far down, is the focused row
         rule.waitUntil(8_000) { rule.onAllNodesWithTagExists("multiview_picker") && focused("choice_Big 350") }
-        Remote.back()
+        Remote.back() // up to the playlist's groups (Reddit, Tiareid1)
+        rule.waitUntil(3_000) { rule.onAllNodesWithTagExists("multiview_picker") && rule.textExists("All channels") }
+        Remote.back() // one playlist: Back again closes the list
         rule.waitUntil(3_000) { !rule.onAllNodesWithTagExists("multiview_picker") }
 
         Remote.right() // an empty tile: the first channel is focused, and OK picks it
@@ -75,6 +78,34 @@ class MultiViewPickerTest {
         rule.waitUntil(8_000) { rule.onAllNodesWithTagExists("multiview_picker") && focused("choice_Big 1") }
         Remote.ok()
         rule.waitUntil(15_000) { tilePlaying(1) }
+    }
+
+    /** Reddit (Tiareid1): a channel from another playlist for a tile, through the playlists and that playlist's groups. */
+    @Test
+    fun backLeadsToTheGroupsAndTheOtherPlaylists() {
+        runBlocking {
+            val second = graph.playlists.addM3uUrl("Second", fixtures.url("/flussonic.m3u"), null, null)
+            graph.playlists.sync(second).first { it is SyncProgress.Done || it is SyncProgress.Failed }
+        }
+        Remote.down()
+        rule.waitUntil(8_000) { rule.onAllNodesWithTagExists("options_panel") }
+        rule.waitForIdle()
+        repeat(20) { if (runCatching { rule.onNodeWithTag("option_multiview").assertIsFocused() }.isFailure) { Remote.right(); rule.waitForIdle() } }
+        Remote.ok()
+        rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("multiview_screen") }
+        Remote.right() // an empty tile
+        Remote.ok()
+        rule.waitUntil(8_000) { rule.onAllNodesWithTagExists("multiview_picker") && rule.textExists("Big 1") && rule.textExists("Back: the groups") }
+        Remote.back()
+        rule.waitUntil(3_000) { rule.textExists("All channels") && !rule.textExists("Big 1") }
+        Remote.back()
+        rule.waitUntil(3_000) { rule.onAllNodesWithTagExists("choice_Second") && rule.onAllNodesWithTagExists("choice_Big") }
+        rule.onNodeWithTag("choice_Second", useUnmergedTree = true).activate()
+        rule.waitUntil(5_000) { rule.textExists("Россия (1)") }
+        rule.onNode(androidx.compose.ui.test.hasText("Россия (1)"), useUnmergedTree = true).performClick()
+        rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("choice_НТВ HD") }
+        rule.onNodeWithTag("choice_НТВ HD", useUnmergedTree = true).activate()
+        rule.waitUntil(3_000) { !rule.onAllNodesWithTagExists("multiview_picker") }
     }
 
     /** Reddit (JoaoMelo71, Xiaomi TV Box S): after picking the first tile's channel with the remote, the other tiles were out of reach. */

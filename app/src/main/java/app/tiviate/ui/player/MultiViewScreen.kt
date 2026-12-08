@@ -200,12 +200,38 @@ fun MultiViewScreen() {
         }
     }
     if (picking) {
-        val channels by produceState(emptyList<ChannelEntity>()) {
-            val pid = graph.settings.settings.first().activePlaylistId ?: return@produceState
-            value = graph.db.channels().allInPlaylist(pid).filter { !it.hidden }
+        // Reddit (Tiareid1): thousands of channels in one list, from which playlist? The list opens on all channels of
+        // the tile's playlist as before; Back goes up to that playlist's groups, then to the playlists.
+        var at by remember(selected) { mutableStateOf<PickAt?>(null) }
+        LaunchedEffect(selected) {
+            val pid = tiles[selected]?.picked?.playlistId ?: graph.settings.settings.first().activePlaylistId
+            at = pid?.let { graph.playlists.get(it) }?.let { PickAt.Channels(it, null) }
+        }
+        val playlists by produceState(emptyList<PlaylistEntity>()) { value = graph.playlists.playlists.first().filter { it.enabled } }
+        val list by produceState<List<Any>>(emptyList(), at) {
+            value = when (val a = at) {
+                null -> emptyList()
+                PickAt.Playlists -> playlists
+                is PickAt.Groups -> graph.channels.groups(a.playlist.id).first()
+                is PickAt.Channels -> if (a.group == null) graph.db.channels().allInPlaylist(a.playlist.id).filter { !it.hidden }
+                    else graph.channels.list(a.playlist.id, app.tiviate.data.Category.Group(a.group))
+            }
+        }
+        val channels = list.filterIsInstance<ChannelEntity>()
+        fun up() {
+            at = when (val a = at) {
+                is PickAt.Channels -> PickAt.Groups(a.playlist)
+                is PickAt.Groups -> if (playlists.size > 1) PickAt.Playlists else null
+                else -> null
+            }
+            if (at == null) { picking = false; root.requestFocusSafely() }
         }
         ChoiceDialog(
-            tf("Tile %d", selected + 1),
+            listOfNotNull(
+                tf("Tile %d", selected + 1),
+                (at as? PickAt.Groups)?.playlist?.name ?: (at as? PickAt.Channels)?.playlist?.name,
+                (at as? PickAt.Channels)?.let { it.group ?: t("All channels") },
+            ).joinToString(" · "),
             buildList {
                 // One big and three small: a small tile's channel can swap into the big one (an imd-tv idea).
                 if (big && selected != 0 && tiles[selected] != null) add(Choice(t("Make main picture"), false) {
@@ -220,6 +246,13 @@ fun MultiViewScreen() {
                     picks[selected]?.cancel()
                     tiles[selected] = null; picking = false; root.requestFocusSafely()
                 })
+                list.filterIsInstance<PlaylistEntity>().forEach { p -> add(Choice(p.name, p.id == tiles[selected]?.picked?.playlistId) { at = PickAt.Groups(p) }) }
+                (at as? PickAt.Groups)?.let { g ->
+                    add(Choice(t("All channels"), false) { at = PickAt.Channels(g.playlist, null) })
+                    list.filterIsInstance<app.tiviate.data.db.CategoryRow>().forEach { r ->
+                        add(Choice("${r.shownName} (${r.count})", r.name == tiles[selected]?.picked?.groupName) { at = PickAt.Channels(g.playlist, r.name) })
+                    }
+                }
                 channels.forEach { c ->
                     add(
                         Choice(c.name, c.id == tiles[selected]?.picked?.id) {
@@ -240,10 +273,18 @@ fun MultiViewScreen() {
             },
             empty = t("Loading channels…"),
             tag = "multiview_picker",
+            message = if (at is PickAt.Channels) t("Back: the groups, then your playlists") else null,
             onDismiss = { picking = false },
         )
-        BackHandler { picking = false; root.requestFocusSafely() }
+        BackHandler { up() }
     }
+}
+
+/** Where a tile's channel list is: the playlists, a playlist's groups, or a group's channels (null: all of them). */
+private sealed interface PickAt {
+    data object Playlists : PickAt
+    data class Groups(val playlist: PlaylistEntity) : PickAt
+    data class Channels(val playlist: PlaylistEntity, val group: String?) : PickAt
 }
 
 /** A tile's channel, the row whose stream it plays (null: none, its account has no free connection) and a note. */
