@@ -3,6 +3,8 @@ package app.tiviate
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.test.performTextInput
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
@@ -62,6 +64,27 @@ class SearchLayoutTest {
         val field = rule.onNodeWithTag("search_field").fetchSemanticsNode().boundsInRoot
         assertTrue("one line tall, was ${field.height} px", field.height < 200f)
         rule.onNodeWithTag("search_channel_0").assertIsDisplayed()
+    }
+
+    /** GitHub #52 (SpainBoys): Down steps through every channel found, on into the next column, not only Right. */
+    @Test
+    fun downStepsThroughEveryChannelFound() {
+        rule.openCategories()
+        Remote.up()
+        Remote.ok()
+        rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("search_screen") }
+        rule.onNodeWithTag("search_field").activate()
+        rule.onNodeWithTag("search_field_input").performTextInput("big")
+        rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("search_channel_4") }
+        rule.waitForIdle()
+        rule.onNodeWithTag("search_channel_0").requestFocus()
+        rule.waitForIdle()
+        Remote.down(3) // 0 → 1 → 2, then the next column's first
+        rule.waitForIdle()
+        rule.onNodeWithTag("search_channel_3").assertIsFocused()
+        Remote.up()
+        rule.waitForIdle()
+        rule.onNodeWithTag("search_channel_2").assertIsFocused()
     }
 
     @Test

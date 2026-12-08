@@ -408,10 +408,16 @@ fun SearchScreen(sports: Boolean = false) {
                     Modifier.roomForFocus().horizontalScroll(androidx.compose.foundation.rememberScrollState()).padding(FocusRoom),
                     horizontalArrangement = Arrangement.spacedBy(14.dp),
                 ) {
+                    // GitHub #52: Down from a column's last channel goes on to the next column's first, so Down reaches them all.
+                    val stops = List(result.channels.size) { FocusRequester() }
                     result.channels.withIndex().chunked(3).forEach { column ->
                         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             column.forEach { (i, c) ->
-                                FocusSurface(onClick = { play(c) }, modifier = Modifier.width(220.dp).testTag("search_channel_$i")) {
+                                val step = Modifier.focusRequester(stops[i]).focusProperties {
+                                    if (i % 3 == 2 && i + 1 < stops.size) down = stops[i + 1]
+                                    if (i % 3 == 0 && i > 0) up = stops[i - 1]
+                                }
+                                FocusSurface(onClick = { play(c) }, modifier = Modifier.width(220.dp).then(step).testTag("search_channel_$i")) {
                                     Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                                         ChannelLogo(c, 44.dp)
                                         Text(c.name, maxLines = 2, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize, fontWeight = FontWeight.Medium))
