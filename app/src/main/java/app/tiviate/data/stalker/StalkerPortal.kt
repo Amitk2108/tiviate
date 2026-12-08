@@ -39,8 +39,20 @@ class StalkerPortal(private val http: OkHttpClient, private val zone: () -> Stri
                 StalkerJson.link(it)
             }
         }.getOrNull()
-        return made ?: StalkerUrls.streamUrl(cmd)?.takeUnless { "//localhost" in it }
+        val own = StalkerUrls.streamUrl(cmd)?.takeUnless { "//localhost" in it }
+        // Report #120 (a portal's streams wouldn't connect): the report says where the link came from and which server it names.
+        app.tiviate.data.EventLog.note(
+            "Stalker",
+            when {
+                made != null -> "create_link gave a link on ${server(made)}"
+                own != null -> "no create_link answer; the channel's own link on ${server(own)}"
+                else -> "no link: create_link answered nothing and the channel's link is a placeholder"
+            },
+        )
+        return made ?: own
     }
+
+    private fun server(link: String): String = runCatching { java.net.URI(link).let { "${it.host}:${if (it.port > 0) it.port else 80}" } }.getOrDefault("?")
 
     /** [query] with the session's token; when the answer reads as nothing (an expired token), once more after a new handshake. */
     private fun <T> call(portal: String, mac: String, userAgent: String?, query: String, read: (BufferedSource) -> T?): T? {
