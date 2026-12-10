@@ -905,5 +905,17 @@
 "Back: the groups, then your playlists": "Terug: de groepen, dan je playlists",
 "Move everything to %s": "Alles verhuizen naar %s",
 "Install %s from Google Play, then try again.": "Installeer %s via Google Play en probeer het opnieuw.",
-"Sends your playlists, favourites, channel changes, film progress and settings straight to %s. Recordings stay here.": "Stuurt je playlists, favorieten, kanaalwijzigingen, filmvoortgang en instellingen rechtstreeks naar %s. Opnames blijven hier."
+"Sends your playlists, favourites, channel changes, film progress and settings straight to %s. Recordings stay here.": "Stuurt je playlists, favorieten, kanaalwijzigingen, filmvoortgang en instellingen rechtstreeks naar %s. Opnames blijven hier.",
+"Serial number (optional)": "Serienummer (optioneel)",
+"Device ID (optional)": "Apparaat-ID (optioneel)",
+"Backup deleted": "Back-up verwijderd",
+"Couldn't delete this backup. Delete it with a file manager.": "Deze back-up kon niet worden verwijderd. Verwijder hem met een bestandsbeheerder.",
+"OK shows the info bar": "OK toont de infobalk",
+"Loop lists": "Lijsten rondom",
+"Down on the last channel or TV guide row goes back to the first. The channel list and the option cards also go round the other way.": "Omlaag op de laatste zender of rij van de tv-gids gaat terug naar de eerste. De zenderlijst en de optiekaarten gaan ook de andere kant op rond.",
+"Media buttons change channel": "Mediaknoppen wisselen van zender",
+"Next and Previous on headphones, Bluetooth remotes and car steering wheels switch channels, and Play/Pause pauses.": "Volgende en Vorige op koptelefoons, Bluetooth-afstandsbedieningen en stuurknoppen in de auto wisselen van zender, en Afspelen/Pauze pauzeert.",
+"Screen off": "Scherm uit",
+"Screen off. Press any button to bring the picture back.": "Scherm uit. Druk op een willekeurige knop om het beeld terug te halen.",
+"Show the status bar when the phone is upright": "Statusbalk tonen als de telefoon rechtop staat"
 }

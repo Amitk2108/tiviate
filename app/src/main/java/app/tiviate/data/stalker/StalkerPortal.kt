@@ -24,18 +24,18 @@ class StalkerPortal(private val http: OkHttpClient, private val zone: () -> Stri
 
     private val sessions = ConcurrentHashMap<String, Session>()
 
-    /** The portal's groups and channels; throws [SyncException] with a reason the viewer can act on. */
-    fun lineup(portal: String, mac: String, userAgent: String?): Lineup {
-        val channels = call(portal, mac, userAgent, "type=itv&action=get_all_channels") { StalkerJson.channels(it).ifEmpty { null } }
+    /** The portal's groups and channels; throws [SyncException] with a reason the viewer can act on. [box]: see [StalkerBox]. */
+    fun lineup(portal: String, mac: String, userAgent: String?, box: String? = null): Lineup {
+        val channels = call(portal, mac, userAgent, box, "type=itv&action=get_all_channels") { StalkerJson.channels(it).ifEmpty { null } }
             ?: throw SyncException("The portal sent no channels for this MAC address. Check the MAC your provider registered.")
-        val groups = runCatching { call(portal, mac, userAgent, "type=itv&action=get_genres") { StalkerJson.genres(it).ifEmpty { null } } }.getOrNull()
+        val groups = runCatching { call(portal, mac, userAgent, box, "type=itv&action=get_genres") { StalkerJson.genres(it).ifEmpty { null } } }.getOrNull()
         return Lineup(groups.orEmpty(), channels)
     }
 
     /** A playable link for the portal command [cmd]: create_link's, else the command's own (when it isn't a placeholder). */
-    fun link(portal: String, mac: String, cmd: String, userAgent: String?): String? {
+    fun link(portal: String, mac: String, cmd: String, userAgent: String?, box: String? = null): String? {
         val made = runCatching {
-            call(portal, mac, userAgent, "type=itv&action=create_link&cmd=${enc(cmd)}&series=&forced_storage=undefined&disable_ad=0&download=0") {
+            call(portal, mac, userAgent, box, "type=itv&action=create_link&cmd=${enc(cmd)}&series=&forced_storage=undefined&disable_ad=0&download=0") {
                 StalkerJson.link(it)
             }
         }.getOrNull()
@@ -55,15 +55,15 @@ class StalkerPortal(private val http: OkHttpClient, private val zone: () -> Stri
     private fun server(link: String): String = runCatching { java.net.URI(link).let { "${it.host}:${if (it.port > 0) it.port else 80}" } }.getOrDefault("?")
 
     /** [query] with the session's token; when the answer reads as nothing (an expired token), once more after a new handshake. */
-    private fun <T> call(portal: String, mac: String, userAgent: String?, query: String, read: (BufferedSource) -> T?): T? {
-        val first = session(portal, mac, userAgent, fresh = false)
+    private fun <T> call(portal: String, mac: String, userAgent: String?, box: String?, query: String, read: (BufferedSource) -> T?): T? {
+        val first = session(portal, mac, userAgent, box, fresh = false)
         get(first.endpoint, query, portal, mac, userAgent, first.token, read)?.let { return it }
-        val again = session(portal, mac, userAgent, fresh = true)
+        val again = session(portal, mac, userAgent, box, fresh = true)
         return get(again.endpoint, query, portal, mac, userAgent, again.token, read)
     }
 
-    private fun session(portal: String, mac: String, userAgent: String?, fresh: Boolean): Session {
-        val key = "$portal|$mac"
+    private fun session(portal: String, mac: String, userAgent: String?, box: String?, fresh: Boolean): Session {
+        val key = "$portal|$mac|${box.orEmpty()}"
         if (!fresh) sessions[key]?.let { return it }
         var reached = false
         for (endpoint in StalkerUrls.endpoints(portal)) {
@@ -73,7 +73,7 @@ class StalkerPortal(private val http: OkHttpClient, private val zone: () -> Stri
                 null
             } ?: continue
             // Most portals only accept the token once the box has sent its profile; the answer itself isn't needed.
-            runCatching { get(endpoint, PROFILE, portal, mac, userAgent, token) { } }
+            runCatching { get(endpoint, PROFILE + StalkerBox.query(box), portal, mac, userAgent, token) { } }
             return Session(endpoint, token).also { sessions[key] = it }
         }
         throw SyncException(
@@ -107,6 +107,30 @@ class StalkerPortal(private val http: OkHttpClient, private val zone: () -> Stri
 }
 
 /**
+ * The box's serial number and device ID, for portals that check them besides the MAC (Reddit: "many portals require it").
+ * Kept as "sn=…&device_id=…" in the playlist's unused password column (no database migration) and sent with the box profile.
+ */
+object StalkerBox {
+    fun encode(serial: String, deviceId: String): String? = listOfNotNull(
+        serial.trim().ifEmpty { null }?.let { "sn=" + URLEncoder.encode(it, "UTF-8") },
+        deviceId.trim().ifEmpty { null }?.let { "device_id=" + URLEncoder.encode(it, "UTF-8") },
+    ).joinToString("&").ifEmpty { null }
+
+    /** The saved serial number and device ID ("" when not given). */
+    fun decode(saved: String?): Pair<String, String> {
+        val parts = saved.orEmpty().split('&').mapNotNull { p -> p.split('=', limit = 2).takeIf { it.size == 2 }?.let { it[0] to java.net.URLDecoder.decode(it[1], "UTF-8") } }.toMap()
+        return parts["sn"].orEmpty() to parts["device_id"].orEmpty()
+    }
+
+    /** The profile's extra fields: a MAG box sends its device ID twice (device_id and device_id2). */
+    fun query(saved: String?): String {
+        val (sn, id) = decode(saved)
+        fun enc(s: String) = URLEncoder.encode(s, "UTF-8")
+        return (if (sn.isEmpty()) "" else "&sn=${enc(sn)}") + (if (id.isEmpty()) "" else "&device_id=${enc(id)}&device_id2=${enc(id)}")
+    }
+}
+
+/**
  * How a Stalker channel's link is stored: its playlist and the portal command, made into a playable link only at play
  * time ([resolve], set by AppGraph; the player calls it on its loading thread, so every reconnect gets a fresh link).
  */
@@ -128,6 +152,18 @@ object StalkerLinks {
     }
 
     @Volatile var resolve: (String) -> String? = { null }
+
+    /**
+     * Headers a portal channel's stream goes out with, as a MAG box sends them: its model, the MAC cookie and the portal
+     * as referrer (reports #135 #136: the stream server reset every connection that came without them; TiviMate played).
+     */
+    @Volatile var headers: (String) -> Map<String, String> = { emptyMap() }
+
+    fun boxHeaders(portal: String, mac: String, zone: String = java.util.TimeZone.getDefault().id): Map<String, String> = mapOf(
+        "X-User-Agent" to "Model: MAG250; Link: WiFi",
+        "Cookie" to "mac=$mac; stb_lang=en; timezone=$zone",
+        "Referer" to portal.trim(),
+    )
 
     /**
      * The User-Agent a portal channel's stream wants when its playlist sets none: the MAG box's, the one the portal session

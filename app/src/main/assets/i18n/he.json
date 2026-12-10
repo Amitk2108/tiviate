@@ -912,5 +912,17 @@
 "Back: the groups, then your playlists": "חזרה: הקבוצות, ואז רשימות ההשמעה שלך",
 "Move everything to %s": "העברת הכול אל %s",
 "Install %s from Google Play, then try again.": "יש להתקין את %s מ-Google Play ולנסות שוב.",
-"Sends your playlists, favourites, channel changes, film progress and settings straight to %s. Recordings stay here.": "שולח את רשימות ההשמעה, המועדפים, שינויי הערוצים, ההתקדמות בסרטים וההגדרות ישירות אל %s. ההקלטות נשארות כאן."
+"Sends your playlists, favourites, channel changes, film progress and settings straight to %s. Recordings stay here.": "שולח את רשימות ההשמעה, המועדפים, שינויי הערוצים, ההתקדמות בסרטים וההגדרות ישירות אל %s. ההקלטות נשארות כאן.",
+"Serial number (optional)": "מספר סידורי (לא חובה)",
+"Device ID (optional)": "מזהה מכשיר (לא חובה)",
+"Backup deleted": "הגיבוי נמחק",
+"Couldn't delete this backup. Delete it with a file manager.": "לא ניתן למחוק את הגיבוי הזה. מחקו אותו בעזרת מנהל קבצים.",
+"OK shows the info bar": "OK מציג את סרגל המידע",
+"Loop lists": "רשימות במעגל",
+"Down on the last channel or TV guide row goes back to the first. The channel list and the option cards also go round the other way.": "למטה בערוץ האחרון או בשורה האחרונה במדריך השידורים חוזר לראשון. רשימת הערוצים וכרטיסי האפשרויות מסתובבים גם בכיוון ההפוך.",
+"Media buttons change channel": "לחצני מדיה מחליפים ערוץ",
+"Next and Previous on headphones, Bluetooth remotes and car steering wheels switch channels, and Play/Pause pauses.": "הבא והקודם באוזניות, בשלטי Bluetooth ובלחצני ההגה ברכב מחליפים ערוצים, והפעלה/השהיה משהה.",
+"Screen off": "כיבוי מסך",
+"Screen off. Press any button to bring the picture back.": "המסך כבוי. לחצו על כל לחצן כדי להחזיר את התמונה.",
+"Show the status bar when the phone is upright": "הצגת שורת המצב כשהטלפון זקוף"
 }

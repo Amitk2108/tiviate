@@ -43,6 +43,14 @@ class TiviateActivity : ComponentActivity() {
             lifecycleScope.launch {
                 graph.settings.settings.map { it.followTilt }.distinctUntilChanged().collect { app.tiviate.ui.phone.Rotation.setFollowTilt(this@TiviateActivity, it) }
             }
+            // The theme's fullscreen flag (for TVs) hid the status bar on phones too (GitHub #73): with "Show the status bar"
+            // on, only fullscreen video hides it (AppRoot's immersive mode); off, it stays hidden as before.
+            lifecycleScope.launch {
+                graph.settings.settings.map { it.statusBarUpright }.distinctUntilChanged().collect { keep ->
+                    if (keep) window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_FULLSCREEN)
+                    else window.addFlags(android.view.WindowManager.LayoutParams.FLAG_FULLSCREEN)
+                }
+            }
             // Draw under see-through system bars (the screens keep clear of them); light icons on the dark app.
             enableEdgeToEdge(
                 statusBarStyle = androidx.activity.SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),

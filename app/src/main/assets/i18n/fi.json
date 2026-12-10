@@ -911,5 +911,17 @@
 "Back: the groups, then your playlists": "Takaisin: ryhmät, sitten soittolistasi",
 "Move everything to %s": "Siirrä kaikki sovellukseen %s",
 "Install %s from Google Play, then try again.": "Asenna %s Google Playsta ja yritä uudelleen.",
-"Sends your playlists, favourites, channel changes, film progress and settings straight to %s. Recordings stay here.": "Lähettää soittolistat, suosikit, kanavamuutokset, elokuvien katselukohdat ja asetukset suoraan sovellukseen %s. Tallenteet jäävät tänne."
+"Sends your playlists, favourites, channel changes, film progress and settings straight to %s. Recordings stay here.": "Lähettää soittolistat, suosikit, kanavamuutokset, elokuvien katselukohdat ja asetukset suoraan sovellukseen %s. Tallenteet jäävät tänne.",
+"Serial number (optional)": "Sarjanumero (valinnainen)",
+"Device ID (optional)": "Laitetunnus (valinnainen)",
+"Backup deleted": "Varmuuskopio poistettu",
+"Couldn't delete this backup. Delete it with a file manager.": "Varmuuskopiota ei voitu poistaa. Poista se tiedostonhallinnalla.",
+"OK shows the info bar": "OK näyttää tietopalkin",
+"Loop lists": "Luettelot kiertävät",
+"Down on the last channel or TV guide row goes back to the first. The channel list and the option cards also go round the other way.": "Alas viimeisellä kanavalla tai TV-oppaan rivillä palaa ensimmäiseen. Kanavaluettelo ja valintakortit kiertävät myös toiseen suuntaan.",
+"Media buttons change channel": "Mediapainikkeet vaihtavat kanavaa",
+"Next and Previous on headphones, Bluetooth remotes and car steering wheels switch channels, and Play/Pause pauses.": "Seuraava ja Edellinen kuulokkeissa, Bluetooth-kaukosäätimissä ja auton ohjauspyörän painikkeissa vaihtavat kanavaa, ja Toista/Tauko pysäyttää.",
+"Screen off": "Näyttö pois",
+"Screen off. Press any button to bring the picture back.": "Näyttö on pois päältä. Tuo kuva takaisin painamalla mitä tahansa painiketta.",
+"Show the status bar when the phone is upright": "Näytä tilapalkki, kun puhelin on pystyssä"
 }

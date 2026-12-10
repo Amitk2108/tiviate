@@ -912,5 +912,17 @@
 "Back: the groups, then your playlists": "Quay lại: các nhóm, rồi danh sách phát của bạn",
 "Move everything to %s": "Chuyển mọi thứ sang %s",
 "Install %s from Google Play, then try again.": "Hãy cài %s từ Google Play rồi thử lại.",
-"Sends your playlists, favourites, channel changes, film progress and settings straight to %s. Recordings stay here.": "Gửi danh sách phát, mục yêu thích, thay đổi kênh, tiến độ xem phim và cài đặt thẳng sang %s. Các bản ghi vẫn ở lại đây."
+"Sends your playlists, favourites, channel changes, film progress and settings straight to %s. Recordings stay here.": "Gửi danh sách phát, mục yêu thích, thay đổi kênh, tiến độ xem phim và cài đặt thẳng sang %s. Các bản ghi vẫn ở lại đây.",
+"Serial number (optional)": "Số sê-ri (không bắt buộc)",
+"Device ID (optional)": "ID thiết bị (không bắt buộc)",
+"Backup deleted": "Đã xóa bản sao lưu",
+"Couldn't delete this backup. Delete it with a file manager.": "Không thể xóa bản sao lưu này. Hãy xóa bằng trình quản lý tệp.",
+"OK shows the info bar": "OK hiện thanh thông tin",
+"Loop lists": "Danh sách xoay vòng",
+"Down on the last channel or TV guide row goes back to the first. The channel list and the option cards also go round the other way.": "Nhấn Xuống ở kênh hoặc hàng lịch phát sóng cuối cùng sẽ quay về đầu. Danh sách kênh và các thẻ tùy chọn cũng xoay vòng theo chiều ngược lại.",
+"Media buttons change channel": "Nút đa phương tiện đổi kênh",
+"Next and Previous on headphones, Bluetooth remotes and car steering wheels switch channels, and Play/Pause pauses.": "Nút Tiếp và Trước trên tai nghe, điều khiển Bluetooth và vô lăng ô tô sẽ đổi kênh, còn Phát/Tạm dừng sẽ tạm dừng.",
+"Screen off": "Tắt màn hình",
+"Screen off. Press any button to bring the picture back.": "Màn hình đã tắt. Nhấn nút bất kỳ để hiện lại hình.",
+"Show the status bar when the phone is upright": "Hiện thanh trạng thái khi điện thoại dựng đứng"
 }

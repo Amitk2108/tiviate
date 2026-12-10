@@ -144,7 +144,7 @@ class PhoneLink(
                 <div id="xtream">${field(t("Server"), "server", "url", "http://provider.example:8080")}${field(t("Username"), "username")}${field(t("Password"), "password", "password")}</div>
                 <div id="m3u" class="hide">${field(t("Playlist address"), "url", "url", "http://…/playlist.m3u")}</div>
                 <div id="file" class="hide"><label for="m3ufile">${h(t("M3U file"))}</label><input id="m3ufile" type="file" accept=".m3u,.m3u8,.txt"></div>
-                <div id="stalker" class="hide">${field(t("Portal address"), "portal", "url", "http://portal.example/c/")}${field(t("MAC address"), "mac", "text", "00:1A:79:12:34:56")}</div>
+                <div id="stalker" class="hide">${field(t("Portal address"), "portal", "url", "http://portal.example/c/")}${field(t("MAC address"), "mac", "text", "00:1A:79:12:34:56")}${field(t("Serial number (optional)"), "sn")}${field(t("Device ID (optional)"), "device_id")}</div>
                 ${field(t("Name (optional)"), "name")}
             """
             Form.KEYS -> field("TMDB", "tmdb") + field("OMDb", "omdb") + field("OpenSubtitles", "opensubtitles")

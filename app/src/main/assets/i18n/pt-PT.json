@@ -910,5 +910,17 @@
 "Back: the groups, then your playlists": "Voltar: os grupos, depois as suas listas",
 "Move everything to %s": "Mover tudo para o %s",
 "Install %s from Google Play, then try again.": "Instale o %s a partir do Google Play e tente novamente.",
-"Sends your playlists, favourites, channel changes, film progress and settings straight to %s. Recordings stay here.": "Envia as suas listas, favoritos, alterações de canais, o progresso dos filmes e as definições diretamente para o %s. As gravações ficam aqui."
+"Sends your playlists, favourites, channel changes, film progress and settings straight to %s. Recordings stay here.": "Envia as suas listas, favoritos, alterações de canais, o progresso dos filmes e as definições diretamente para o %s. As gravações ficam aqui.",
+"Serial number (optional)": "Número de série (opcional)",
+"Device ID (optional)": "ID do dispositivo (opcional)",
+"Backup deleted": "Cópia de segurança eliminada",
+"Couldn't delete this backup. Delete it with a file manager.": "Não foi possível eliminar esta cópia de segurança. Elimine-a com um gestor de ficheiros.",
+"OK shows the info bar": "OK mostra a barra de informações",
+"Loop lists": "Listas em ciclo",
+"Down on the last channel or TV guide row goes back to the first. The channel list and the option cards also go round the other way.": "Para baixo no último canal ou linha do guia de TV volta ao primeiro. A lista de canais e os cartões de opções também giram no sentido contrário.",
+"Media buttons change channel": "Os botões multimédia mudam de canal",
+"Next and Previous on headphones, Bluetooth remotes and car steering wheels switch channels, and Play/Pause pauses.": "Seguinte e Anterior nos auscultadores, comandos Bluetooth e botões do volante do carro mudam de canal, e Reproduzir/Pausa pausa.",
+"Screen off": "Desligar ecrã",
+"Screen off. Press any button to bring the picture back.": "Ecrã desligado. Prima qualquer botão para recuperar a imagem.",
+"Show the status bar when the phone is upright": "Mostrar a barra de estado com o telemóvel na vertical"
 }

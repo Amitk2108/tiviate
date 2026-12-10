@@ -912,5 +912,17 @@
 "Back: the groups, then your playlists": "Πίσω: οι ομάδες, μετά οι λίστες σας",
 "Move everything to %s": "Μεταφορά όλων στο %s",
 "Install %s from Google Play, then try again.": "Εγκαταστήστε το %s από το Google Play και δοκιμάστε ξανά.",
-"Sends your playlists, favourites, channel changes, film progress and settings straight to %s. Recordings stay here.": "Στέλνει τις λίστες, τα αγαπημένα, τις αλλαγές καναλιών, την πρόοδο ταινιών και τις ρυθμίσεις απευθείας στο %s. Οι εγγραφές μένουν εδώ."
+"Sends your playlists, favourites, channel changes, film progress and settings straight to %s. Recordings stay here.": "Στέλνει τις λίστες, τα αγαπημένα, τις αλλαγές καναλιών, την πρόοδο ταινιών και τις ρυθμίσεις απευθείας στο %s. Οι εγγραφές μένουν εδώ.",
+"Serial number (optional)": "Σειριακός αριθμός (προαιρετικά)",
+"Device ID (optional)": "Αναγνωριστικό συσκευής (προαιρετικά)",
+"Backup deleted": "Το αντίγραφο ασφαλείας διαγράφηκε",
+"Couldn't delete this backup. Delete it with a file manager.": "Δεν ήταν δυνατή η διαγραφή αυτού του αντιγράφου ασφαλείας. Διαγράψτε το με μια εφαρμογή διαχείρισης αρχείων.",
+"OK shows the info bar": "Το OK δείχνει τη γραμμή πληροφοριών",
+"Loop lists": "Κυκλικές λίστες",
+"Down on the last channel or TV guide row goes back to the first. The channel list and the option cards also go round the other way.": "Κάτω στο τελευταίο κανάλι ή στην τελευταία γραμμή του οδηγού προγράμματος επιστρέφει στο πρώτο. Η λίστα καναλιών και οι κάρτες επιλογών κάνουν τον κύκλο και αντίστροφα.",
+"Media buttons change channel": "Τα κουμπιά πολυμέσων αλλάζουν κανάλι",
+"Next and Previous on headphones, Bluetooth remotes and car steering wheels switch channels, and Play/Pause pauses.": "Το Επόμενο και το Προηγούμενο σε ακουστικά, τηλεχειριστήρια Bluetooth και κουμπιά τιμονιού αυτοκινήτου αλλάζουν κανάλι και το Αναπαραγωγή/Παύση κάνει παύση.",
+"Screen off": "Σβήσιμο οθόνης",
+"Screen off. Press any button to bring the picture back.": "Η οθόνη είναι σβηστή. Πατήστε οποιοδήποτε κουμπί για να επιστρέψει η εικόνα.",
+"Show the status bar when the phone is upright": "Εμφάνιση της γραμμής κατάστασης όταν το τηλέφωνο είναι όρθιο"
 }

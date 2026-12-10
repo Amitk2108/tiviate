@@ -912,5 +912,17 @@
 "Back: the groups, then your playlists": "ফিরে যান: গ্রুপগুলো, তারপর আপনার প্লেলিস্ট",
 "Move everything to %s": "সবকিছু %s-এ সরান",
 "Install %s from Google Play, then try again.": "Google Play থেকে %s ইনস্টল করুন, তারপর আবার চেষ্টা করুন।",
-"Sends your playlists, favourites, channel changes, film progress and settings straight to %s. Recordings stay here.": "আপনার প্লেলিস্ট, পছন্দের তালিকা, চ্যানেলের পরিবর্তন, সিনেমার অগ্রগতি ও সেটিংস সরাসরি %s-এ পাঠায়। রেকর্ডিংগুলো এখানেই থাকে।"
+"Sends your playlists, favourites, channel changes, film progress and settings straight to %s. Recordings stay here.": "আপনার প্লেলিস্ট, পছন্দের তালিকা, চ্যানেলের পরিবর্তন, সিনেমার অগ্রগতি ও সেটিংস সরাসরি %s-এ পাঠায়। রেকর্ডিংগুলো এখানেই থাকে।",
+"Serial number (optional)": "সিরিয়াল নম্বর (ঐচ্ছিক)",
+"Device ID (optional)": "ডিভাইস আইডি (ঐচ্ছিক)",
+"Backup deleted": "ব্যাকআপ মুছে ফেলা হয়েছে",
+"Couldn't delete this backup. Delete it with a file manager.": "এই ব্যাকআপ মুছে ফেলা যায়নি। একটি ফাইল ম্যানেজার দিয়ে মুছুন।",
+"OK shows the info bar": "OK চাপলে তথ্য বার দেখায়",
+"Loop lists": "তালিকা ঘুরে আসে",
+"Down on the last channel or TV guide row goes back to the first. The channel list and the option cards also go round the other way.": "শেষ চ্যানেল বা টিভি গাইডের শেষ সারিতে নিচে চাপলে প্রথমটিতে ফিরে যায়। চ্যানেল তালিকা ও অপশন কার্ডগুলো উল্টো দিকেও ঘোরে।",
+"Media buttons change channel": "মিডিয়া বোতাম চ্যানেল বদলায়",
+"Next and Previous on headphones, Bluetooth remotes and car steering wheels switch channels, and Play/Pause pauses.": "হেডফোন, ব্লুটুথ রিমোট ও গাড়ির স্টিয়ারিং হুইলের পরবর্তী ও পূর্ববর্তী বোতাম চ্যানেল বদলায়, আর প্লে/পজ থামিয়ে রাখে।",
+"Screen off": "স্ক্রিন বন্ধ",
+"Screen off. Press any button to bring the picture back.": "স্ক্রিন বন্ধ। ছবি ফিরিয়ে আনতে যেকোনো বোতাম চাপুন।",
+"Show the status bar when the phone is upright": "ফোন খাড়া থাকলে স্ট্যাটাস বার দেখান"
 }

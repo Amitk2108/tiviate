@@ -66,8 +66,14 @@ class AppGraph(context: Context) {
         app.tiviate.data.stalker.StalkerLinks.resolve = { link ->
             app.tiviate.data.stalker.StalkerLinks.parse(link)?.let { (playlistId, cmd) ->
                 val p = kotlinx.coroutines.runBlocking { db.playlists().get(playlistId) }
-                if (p?.url == null || p.xtreamUser == null) null else stalker.link(p.url, p.xtreamUser, cmd, p.userAgent)
+                if (p?.url == null || p.xtreamUser == null) null else stalker.link(p.url, p.xtreamUser, cmd, p.userAgent, p.xtreamPass)
             }
+        }
+        app.tiviate.data.stalker.StalkerLinks.headers = { link ->
+            app.tiviate.data.stalker.StalkerLinks.parse(link)?.let { (playlistId, _) ->
+                val p = kotlinx.coroutines.runBlocking { db.playlists().get(playlistId) }
+                if (p?.url == null || p.xtreamUser == null) null else app.tiviate.data.stalker.StalkerLinks.boxHeaders(p.url, p.xtreamUser)
+            }.orEmpty()
         }
         PlayerController(appContext, http, settings, channels, appScope)
     }

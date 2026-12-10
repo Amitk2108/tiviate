@@ -911,5 +911,17 @@
 "Back: the groups, then your playlists": "Natrag: grupe, zatim vaše liste",
 "Move everything to %s": "Premjesti sve u %s",
 "Install %s from Google Play, then try again.": "Instalirajte %s s Google Playa pa pokušajte ponovno.",
-"Sends your playlists, favourites, channel changes, film progress and settings straight to %s. Recordings stay here.": "Šalje vaše liste, favorite, promjene kanala, napredak filmova i postavke izravno u %s. Snimke ostaju ovdje."
+"Sends your playlists, favourites, channel changes, film progress and settings straight to %s. Recordings stay here.": "Šalje vaše liste, favorite, promjene kanala, napredak filmova i postavke izravno u %s. Snimke ostaju ovdje.",
+"Serial number (optional)": "Serijski broj (neobavezno)",
+"Device ID (optional)": "ID uređaja (neobavezno)",
+"Backup deleted": "Sigurnosna kopija izbrisana",
+"Couldn't delete this backup. Delete it with a file manager.": "Ovu sigurnosnu kopiju nije moguće izbrisati. Izbrišite je upraviteljem datoteka.",
+"OK shows the info bar": "OK prikazuje traku s informacijama",
+"Loop lists": "Popisi u krug",
+"Down on the last channel or TV guide row goes back to the first. The channel list and the option cards also go round the other way.": "Dolje na zadnjem kanalu ili retku TV vodiča vraća na prvi. Popis kanala i kartice opcija kruže i u suprotnom smjeru.",
+"Media buttons change channel": "Medijske tipke mijenjaju kanal",
+"Next and Previous on headphones, Bluetooth remotes and car steering wheels switch channels, and Play/Pause pauses.": "Sljedeće i Prethodno na slušalicama, Bluetooth daljinskim upravljačima i tipkama na volanu automobila mijenjaju kanale, a Reproduciraj/Pauza pauzira.",
+"Screen off": "Isključi zaslon",
+"Screen off. Press any button to bring the picture back.": "Zaslon je isključen. Pritisnite bilo koju tipku da se slika vrati.",
+"Show the status bar when the phone is upright": "Prikaži traku stanja kad je telefon uspravan"
 }

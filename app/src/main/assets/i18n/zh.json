@@ -911,5 +911,17 @@
 "Back: the groups, then your playlists": "返回：分组，然后是你的播放列表",
 "Move everything to %s": "把所有内容转移到 %s",
 "Install %s from Google Play, then try again.": "请先从 Google Play 安装 %s，然后再试一次。",
-"Sends your playlists, favourites, channel changes, film progress and settings straight to %s. Recordings stay here.": "把你的播放列表、收藏、频道修改、电影观看进度和设置直接发送到 %s。录像会留在这里。"
+"Sends your playlists, favourites, channel changes, film progress and settings straight to %s. Recordings stay here.": "把你的播放列表、收藏、频道修改、电影观看进度和设置直接发送到 %s。录像会留在这里。",
+"Serial number (optional)": "序列号（可选）",
+"Device ID (optional)": "设备 ID（可选）",
+"Backup deleted": "备份已删除",
+"Couldn't delete this backup. Delete it with a file manager.": "无法删除此备份。请用文件管理器删除。",
+"OK shows the info bar": "按 OK 显示信息栏",
+"Loop lists": "列表循环",
+"Down on the last channel or TV guide row goes back to the first. The channel list and the option cards also go round the other way.": "在最后一个频道或电视指南最后一行按下，会回到第一个。频道列表和选项卡片也能反方向循环。",
+"Media buttons change channel": "媒体按键切换频道",
+"Next and Previous on headphones, Bluetooth remotes and car steering wheels switch channels, and Play/Pause pauses.": "耳机、蓝牙遥控器和汽车方向盘上的下一个和上一个按键可切换频道，播放/暂停按键可暂停。",
+"Screen off": "关闭屏幕",
+"Screen off. Press any button to bring the picture back.": "屏幕已关闭。按任意键恢复画面。",
+"Show the status bar when the phone is upright": "手机竖放时显示状态栏"
 }

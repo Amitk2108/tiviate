@@ -27,6 +27,18 @@ class I18nTest {
         assertEquals("de", I18n.tagFor(Locale.GERMANY))
     }
 
+    /** Reddit (LAUNCHdano): American English says "program"; other English devices keep "programme". */
+    @Test
+    fun americanEnglishSaysProgram() {
+        assertEquals("en-US", I18n.tagFor(Locale.US))
+        assertEquals("en", I18n.tagFor(Locale.UK))
+        I18n.use(context, "en-US")
+        assertEquals("No program information", t("No programme information"))
+        assertEquals("Favorites", t("Favorites"))
+        I18n.use(context, "en")
+        assertEquals("No programme information", t("No programme information"))
+    }
+
     @Test
     fun europeanPortugueseIsOfferedAndLoads() {
         assertTrue(I18n.LANGUAGES.any { it.first == "pt-PT" })

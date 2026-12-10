@@ -912,5 +912,17 @@
 "Back: the groups, then your playlists": "వెనక్కి: గ్రూపులు, తర్వాత మీ ప్లేలిస్ట్‌లు",
 "Move everything to %s": "అన్నింటినీ %sకి తరలించండి",
 "Install %s from Google Play, then try again.": "Google Play నుండి %s ఇన్‌స్టాల్ చేసి, మళ్లీ ప్రయత్నించండి.",
-"Sends your playlists, favourites, channel changes, film progress and settings straight to %s. Recordings stay here.": "మీ ప్లేలిస్ట్‌లు, ఇష్టమైనవి, ఛానెల్ మార్పులు, సినిమాల పురోగతి, సెట్టింగ్‌లను నేరుగా %sకి పంపుతుంది. రికార్డింగ్‌లు ఇక్కడే ఉంటాయి."
+"Sends your playlists, favourites, channel changes, film progress and settings straight to %s. Recordings stay here.": "మీ ప్లేలిస్ట్‌లు, ఇష్టమైనవి, ఛానెల్ మార్పులు, సినిమాల పురోగతి, సెట్టింగ్‌లను నేరుగా %sకి పంపుతుంది. రికార్డింగ్‌లు ఇక్కడే ఉంటాయి.",
+"Serial number (optional)": "సీరియల్ నంబర్ (ఐచ్ఛికం)",
+"Device ID (optional)": "పరికర ID (ఐచ్ఛికం)",
+"Backup deleted": "బ్యాకప్ తొలగించబడింది",
+"Couldn't delete this backup. Delete it with a file manager.": "ఈ బ్యాకప్‌ను తొలగించలేకపోయాము. ఫైల్ మేనేజర్‌తో తొలగించండి.",
+"OK shows the info bar": "OK సమాచార బార్‌ను చూపుతుంది",
+"Loop lists": "జాబితాలు చుట్టి వస్తాయి",
+"Down on the last channel or TV guide row goes back to the first. The channel list and the option cards also go round the other way.": "చివరి ఛానెల్ లేదా టీవీ గైడ్ చివరి వరుసపై కిందికి నొక్కితే మొదటిదానికి తిరిగి వెళ్తుంది. ఛానెల్ జాబితా మరియు ఎంపిక కార్డులు వ్యతిరేక దిశలోనూ తిరుగుతాయి.",
+"Media buttons change channel": "మీడియా బటన్లు ఛానెల్ మారుస్తాయి",
+"Next and Previous on headphones, Bluetooth remotes and car steering wheels switch channels, and Play/Pause pauses.": "హెడ్‌ఫోన్లు, బ్లూటూత్ రిమోట్‌లు మరియు కారు స్టీరింగ్ వీల్‌లోని తదుపరి, మునుపటి బటన్లు ఛానెల్ మారుస్తాయి, ప్లే/పాజ్ ఆపుతుంది.",
+"Screen off": "స్క్రీన్ ఆఫ్",
+"Screen off. Press any button to bring the picture back.": "స్క్రీన్ ఆఫ్‌లో ఉంది. చిత్రాన్ని తిరిగి తీసుకురావడానికి ఏదైనా బటన్ నొక్కండి.",
+"Show the status bar when the phone is upright": "ఫోన్ నిలువుగా ఉన్నప్పుడు స్టేటస్ బార్ చూపించు"
 }

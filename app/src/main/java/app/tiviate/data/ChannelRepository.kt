@@ -152,6 +152,10 @@ class ChannelRepository(
             }.flow
         }
 
+    /** The group saved last; Catch-up only while a channel has an archive (an empty Catch-up kept the remote stuck, Reddit). */
+    suspend fun restoreGroup(playlistId: Long, saved: String?): Category =
+        Category.restore(saved).let { if (it == Category.CatchUp && !db.channels().hasCatchup(playlistId).first()) Category.All else it }
+
     /** Channels of [category] in list order (ids only), for zapping and positions. */
     // With the setting on, the browsing lists show one row per channel (repeats play as extra sources): zapping skips the repeats too.
     private suspend fun orderedIds(playlistId: Long, category: Category): List<Long> {

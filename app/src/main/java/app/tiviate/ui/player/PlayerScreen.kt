@@ -15,7 +15,15 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.padding
+import kotlin.math.roundToInt
+import androidx.compose.material.icons.rounded.LightMode
+import androidx.compose.material.icons.automirrored.rounded.VolumeOff
+import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -78,6 +86,13 @@ fun PlayerScreen() {
         (formFactor == app.tiviate.ui.FormFactor.TABLET && app.tiviate.ui.phone.Rotation.buttonFullscreen)
     fun leaveFullscreen() { (context as? Activity)?.let { app.tiviate.ui.phone.Rotation.fullscreen(it, on = false) } }
     val haptics = androidx.compose.ui.platform.LocalHapticFeedback.current
+    // "Screen off" (Reddit, for music channels): black over everything, the sound goes on; the next key or tap undoes it,
+    // and that key's release is swallowed too, so the waking press does nothing else.
+    var screenOff by remember { mutableStateOf(false) }
+    var wakeKey by remember { mutableStateOf<Int?>(null) }
+    // While swiping at the side: which (-1 brightness, 1 volume) and how much (0..1), shown in Tiviate's own indicator.
+    var sideLevel by remember { mutableStateOf<Pair<Int, Float>?>(null) }
+    LaunchedEffect(sideLevel) { if (sideLevel != null) { kotlinx.coroutines.delay(900); sideLevel = null } }
 
     val playback by engine.state.collectAsStateWithLifecycle()
     val overlay by vm.overlay.collectAsStateWithLifecycle()
@@ -117,6 +132,7 @@ fun PlayerScreen() {
         }
     }
     val settings by graph.settings.screenSettings.collectAsStateWithLifecycle(AppSettings())
+    val showCatchup = app.tiviate.ui.guide.rememberShowCatchup(playlist?.id, settings.showCatchupGroup)
 
     val rootFocus = remember { FocusRequester() }
     val okPress = remember { LongPressDetector() }
@@ -232,6 +248,7 @@ fun PlayerScreen() {
             } else null,
             OptionItem("option_stats", t("Stats"), if (showStats) t("On") else t("Off")) { vm.lastOptionTag = "option_stats"; vm.toggleStats() },
             OptionItem("option_sleep", t("Sleep timer"), sleepMinutes?.let { tf("%d min left", it) } ?: t("Off")) { pick("option_sleep", PickerKind.SLEEP) },
+            OptionItem("option_screen_off", t("Screen off"), null) { vm.close(); screenOff = true },
             OptionItem("option_multiview", t("Multi-view"), null) { vm.lastOptionTag = "option_multiview"; vm.close(); nav.push(Screen.MultiView) },
             ch?.takeIf { settings.recordingAllowed }?.let { c ->
                 OptionItem("option_record", if (recordingNow != null) t("Stop recording") else t("Record"), if (recordingNow != null) "REC" else null) {
@@ -298,7 +315,13 @@ fun PlayerScreen() {
             AndroidKeyEvent.KEYCODE_DPAD_CENTER, AndroidKeyEvent.KEYCODE_ENTER, AndroidKeyEvent.KEYCODE_NUMPAD_ENTER -> {
                 when (okPress.onKey(native)) {
                     // "OK opens the channel list" (Settings): the list on the playing channel, as TiviMate has it.
-                    KeyAction.Short -> if (!vm.commitPeek()) { if (settings.okOpensChannelList) openPanel(categories = false) else vm.open(Overlay.Options) }
+                    KeyAction.Short -> if (!vm.commitPeek()) {
+                        when {
+                            settings.okOpensChannelList -> openPanel(categories = false)
+                            settings.okShowsInfo -> vm.showInfo() // hides by itself (a viewer's email)
+                            else -> vm.open(Overlay.Options)
+                        }
+                    }
                     KeyAction.Long -> vm.open(Overlay.Options)
                     KeyAction.None -> Unit
                 }
@@ -460,7 +483,15 @@ fun PlayerScreen() {
             .backgroundWithHole(Color.Black, { videoRect })
             .testTag("player_screen")
             .focusRequester(rootFocus)
-            .onPreviewKeyEvent { lastInputAt = SystemClock.uptimeMillis(); false }
+            .onPreviewKeyEvent {
+                lastInputAt = SystemClock.uptimeMillis()
+                val native = it.nativeKeyEvent
+                when {
+                    screenOff -> { if (native.action == AndroidKeyEvent.ACTION_DOWN) { screenOff = false; wakeKey = native.keyCode }; true }
+                    wakeKey == native.keyCode -> { if (native.action == AndroidKeyEvent.ACTION_UP) wakeKey = null; true }
+                    else -> false
+                }
+            }
             .focusable()
             .onKeyEvent { if (inFullscreen) handleKey(it.nativeKeyEvent) else false }
             // Phones/tablets: tap shows touch controls, vertical swipe zaps. TVs never send these.
@@ -488,6 +519,7 @@ fun PlayerScreen() {
                 var zone = 0 // 0 = zap, -1 = brightness, 1 = volume
                 var startBrightness = 0f
                 var startVolume = 0
+                var volumeAt = 0f
                 var lastVolume = -1
                 detectVerticalDragGestures(
                     onDragStart = { pos ->
@@ -503,6 +535,7 @@ fun PlayerScreen() {
                         if (zone == 1 && audio != null) {
                             startVolume = audio.getStreamVolume(android.media.AudioManager.STREAM_MUSIC)
                             lastVolume = startVolume
+                            volumeAt = startVolume.toFloat()
                         }
                     },
                     onDragEnd = {
@@ -513,17 +546,22 @@ fun PlayerScreen() {
                     },
                 ) { _, dy ->
                     when (zone) {
+                        // Each move adds to where the swipe got to (smooth, like the video apps viewers know; reports #137 #139
+                        // #143), and Tiviate's own indicator shows the level instead of Android's volume panel.
                         -1 -> if (activity != null) {
-                            val v = (startBrightness - dy / metrics.heightPixels * 0.6f).coerceIn(0.02f, 1f)
-                            activity.window.attributes = activity.window.attributes.apply { screenBrightness = v }
+                            startBrightness = (startBrightness - dy / metrics.heightPixels * 1.2f).coerceIn(0.02f, 1f)
+                            activity.window.attributes = activity.window.attributes.apply { screenBrightness = startBrightness }
+                            sideLevel = -1 to startBrightness
                         }
                         1 -> if (audio != null) {
                             val max = audio.getStreamMaxVolume(android.media.AudioManager.STREAM_MUSIC)
-                            val v = (startVolume - dy / metrics.heightPixels * max).toInt().coerceIn(0, max)
+                            volumeAt = (volumeAt - dy / metrics.heightPixels * max * 1.5f).coerceIn(0f, max.toFloat())
+                            val v = kotlin.math.round(volumeAt).toInt()
                             if (v != lastVolume) {
                                 lastVolume = v
-                                audio.setStreamVolume(android.media.AudioManager.STREAM_MUSIC, v, android.media.AudioManager.FLAG_SHOW_UI)
+                                audio.setStreamVolume(android.media.AudioManager.STREAM_MUSIC, v, 0)
                             }
+                            sideLevel = 1 to volumeAt / max.coerceAtLeast(1)
                         }
                         else -> total += dy
                     }
@@ -540,6 +578,7 @@ fun PlayerScreen() {
         }
         VideoSlot(settings.displayModeFor(channelKey), settings.zoomPercent, videoModifier, blackOnSwitch = settings.blackOnSwitch, onBounds = { videoRect = it })
         if (showStats) StatsOverlay(engine)
+        sideLevel?.let { (zone, level) -> SideLevelIndicator(zone, level, Modifier.align(if (zone < 0) Alignment.CenterStart else Alignment.CenterEnd).padding(horizontal = 48.dp)) }
 
         // Switching: the previous channel's picture is still on screen (TextureView), so the spinner waits.
         val holdingLastFrame = settings.videoTextureView && !settings.blackOnSwitch &&
@@ -594,15 +633,16 @@ fun PlayerScreen() {
                     category = category,
                     current = current,
                     categoriesFocused = o.categoriesFocused,
-                    railEntries = remember(groups, playlists, playlist?.id, customGroups, settings.showAllChannels, settings.showFavoritesGroup, settings.showRecentGroup, hasGuide, settings.sportsScores, settings.showSports, settings.favoritesOnly, settings.showCatchupGroup) {
+                    railEntries = remember(groups, playlists, playlist?.id, customGroups, settings.showAllChannels, settings.showFavoritesGroup, settings.showRecentGroup, hasGuide, settings.sportsScores, settings.showSports, settings.favoritesOnly, showCatchup) {
                         railEntries(
                             groups, playlists, playlist?.id, customGroups,
-                            settings.showAllChannels, settings.showFavoritesGroup, settings.showRecentGroup, sports = settings.showSports && (hasGuide || settings.sportsScores), favoritesOnly = settings.favoritesOnly, showCatchup = settings.showCatchupGroup,
+                            settings.showAllChannels, settings.showFavoritesGroup, settings.showRecentGroup, sports = settings.showSports && (hasGuide || settings.sportsScores), favoritesOnly = settings.favoritesOnly, showCatchup = showCatchup,
                         )
                     },
                     onRowMenu = { ch -> sheet = SheetTarget(ch.playlistId, ch, category) },
                     onGroupMenu = { c -> playlist?.id?.let { sheet = SheetTarget(it, null, c) } },
                     refocus = listRefocus,
+                    wrap = settings.wrapLists,
                     favorites = favorites,
                     nowNext = vm.nowNext,
                     showNumbers = settings.showChannelNumbers,
@@ -676,6 +716,8 @@ fun PlayerScreen() {
                     number = bannerPlace.takeIf { ch?.id == bannerChannel?.id },
                     options = optionItems(subtitle).filter { (if (it.tag.startsWith("option_recent_")) "option_previous" else it.tag) !in settings.hiddenOptionCards }
                         .sortedBy { optionOrder(settings.optionCards, it.tag) },
+                    wrap = settings.wrapLists,
+                    source = if (settings.showPlaylistAndGroup) listOfNotNull(playlist?.name, ch?.groupName).joinToString("  ·  ").ifEmpty { null } else null,
                 )
             }
             is Overlay.Picker -> {
@@ -839,6 +881,41 @@ fun PlayerScreen() {
         }
         if (numberText.isNotEmpty()) NumberBadge(numberText)
         toast?.let { Toast(it) }
+        if (screenOff) {
+            var hint by remember { mutableStateOf(true) }
+            LaunchedEffect(Unit) { kotlinx.coroutines.delay(3_000); hint = false }
+            Box(
+                Modifier.fillMaxSize().background(Color.Black).testTag("screen_off")
+                    .pointerInput(Unit) { detectTapGestures { screenOff = false } },
+                contentAlignment = Alignment.Center,
+            ) {
+                if (hint) androidx.tv.material3.Text(
+                    t("Screen off. Press any button to bring the picture back."),
+                    style = androidx.compose.ui.text.TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize),
+                )
+            }
+        }
+    }
+}
+
+/** The brightness (zone -1) or volume (zone 1) level while swiping at the side of the video: an icon, a bar and the percent. */
+@Composable
+private fun SideLevelIndicator(zone: Int, level: Float, modifier: Modifier) {
+    val icon = when {
+        zone < 0 -> androidx.compose.material.icons.Icons.Rounded.LightMode
+        level <= 0f -> androidx.compose.material.icons.Icons.AutoMirrored.Rounded.VolumeOff
+        else -> androidx.compose.material.icons.Icons.AutoMirrored.Rounded.VolumeUp
+    }
+    androidx.compose.foundation.layout.Column(
+        modifier.background(Tokens.Scrim, Tokens.Shape).padding(horizontal = 14.dp, vertical = 16.dp).testTag("side_level"),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(10.dp),
+    ) {
+        androidx.tv.material3.Icon(icon, contentDescription = null, tint = Tokens.Text, modifier = Modifier.size(26.dp))
+        Box(Modifier.width(6.dp).height(140.dp).background(Tokens.Raised, Tokens.PillShape), contentAlignment = Alignment.BottomCenter) {
+            Box(Modifier.fillMaxWidth().fillMaxHeight(level.coerceIn(0f, 1f)).background(Tokens.Cyan, Tokens.PillShape))
+        }
+        androidx.tv.material3.Text("${(level * 100).roundToInt()}%", style = androidx.compose.ui.text.TextStyle(color = Tokens.Text, fontSize = Tokens.CaptionSize))
     }
 }
 

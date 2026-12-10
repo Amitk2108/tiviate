@@ -910,5 +910,17 @@
 "Back: the groups, then your playlists": "Atpakaļ: grupas, tad jūsu atskaņošanas saraksti",
 "Move everything to %s": "Pārvietot visu uz %s",
 "Install %s from Google Play, then try again.": "Instalējiet %s no Google Play un mēģiniet vēlreiz.",
-"Sends your playlists, favourites, channel changes, film progress and settings straight to %s. Recordings stay here.": "Nosūta jūsu sarakstus, izlasi, kanālu izmaiņas, filmu progresu un iestatījumus tieši uz %s. Ieraksti paliek šeit."
+"Sends your playlists, favourites, channel changes, film progress and settings straight to %s. Recordings stay here.": "Nosūta jūsu sarakstus, izlasi, kanālu izmaiņas, filmu progresu un iestatījumus tieši uz %s. Ieraksti paliek šeit.",
+"Serial number (optional)": "Sērijas numurs (nav obligāts)",
+"Device ID (optional)": "Ierīces ID (nav obligāts)",
+"Backup deleted": "Dublējums izdzēsts",
+"Couldn't delete this backup. Delete it with a file manager.": "Šo dublējumu neizdevās izdzēst. Izdzēsiet to ar failu pārvaldnieku.",
+"OK shows the info bar": "OK rāda informācijas joslu",
+"Loop lists": "Saraksti pa apli",
+"Down on the last channel or TV guide row goes back to the first. The channel list and the option cards also go round the other way.": "Uz leju pēdējā kanālā vai TV ceļveža rindā atgriežas pie pirmā. Kanālu saraksts un opciju kartītes iet pa apli arī pretējā virzienā.",
+"Media buttons change channel": "Mediju pogas pārslēdz kanālu",
+"Next and Previous on headphones, Bluetooth remotes and car steering wheels switch channels, and Play/Pause pauses.": "Nākamais un Iepriekšējais austiņās, Bluetooth pultīs un automašīnas stūres pogās pārslēdz kanālus, bet Atskaņot/Pauze aptur.",
+"Screen off": "Izslēgt ekrānu",
+"Screen off. Press any button to bring the picture back.": "Ekrāns ir izslēgts. Nospiediet jebkuru pogu, lai attēls atgrieztos.",
+"Show the status bar when the phone is upright": "Rādīt statusa joslu, kad tālrunis ir vertikāli"
 }

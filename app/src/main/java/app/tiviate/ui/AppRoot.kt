@@ -169,6 +169,11 @@ fun AppRoot() {
             }
             // Parental control: a locked channel waits for the PIN; locked Settings open only with it.
             val appSettings by graph.settings.settings.collectAsState(initial = app.tiviate.data.AppSettings())
+            // "Media buttons change channel" (Settings → Remote control, GitHub #76).
+            if (appSettings.mediaButtons) {
+                val playerVm: app.tiviate.ui.player.PlayerViewModel = androidx.lifecycle.viewmodel.compose.viewModel(factory = app.tiviate.ui.player.PlayerViewModel.factory(graph))
+                app.tiviate.ui.player.MediaButtonsSession(onNext = { playerVm.zap(forward = true) }, onPrevious = { playerVm.zap(forward = false) }, onPlayPause = { playerVm.togglePause() })
+            }
             val pinRequest by graph.player.pinRequest.collectAsState()
             val unlocked by graph.player.unlocked.collectAsState()
             // "Stay unlocked: Ask every time": back on the live screens, the PIN is needed again (Settings' own screens keep it).

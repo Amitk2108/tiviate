@@ -912,5 +912,17 @@
 "Back: the groups, then your playlists": "वापस: समूह, फिर आपकी प्लेलिस्ट",
 "Move everything to %s": "सब कुछ %s में ले जाएँ",
 "Install %s from Google Play, then try again.": "Google Play से %s इंस्टॉल करें, फिर दोबारा कोशिश करें।",
-"Sends your playlists, favourites, channel changes, film progress and settings straight to %s. Recordings stay here.": "आपकी प्लेलिस्ट, पसंदीदा, चैनल बदलाव, फ़िल्मों की प्रगति और सेटिंग्स सीधे %s को भेजता है। रिकॉर्डिंग यहीं रहती हैं।"
+"Sends your playlists, favourites, channel changes, film progress and settings straight to %s. Recordings stay here.": "आपकी प्लेलिस्ट, पसंदीदा, चैनल बदलाव, फ़िल्मों की प्रगति और सेटिंग्स सीधे %s को भेजता है। रिकॉर्डिंग यहीं रहती हैं।",
+"Serial number (optional)": "सीरियल नंबर (वैकल्पिक)",
+"Device ID (optional)": "डिवाइस ID (वैकल्पिक)",
+"Backup deleted": "बैकअप हटा दिया गया",
+"Couldn't delete this backup. Delete it with a file manager.": "यह बैकअप हटाया नहीं जा सका। इसे किसी फ़ाइल मैनेजर से हटाएँ।",
+"OK shows the info bar": "OK दबाने पर जानकारी पट्टी दिखती है",
+"Loop lists": "सूचियाँ घूमकर आएँ",
+"Down on the last channel or TV guide row goes back to the first. The channel list and the option cards also go round the other way.": "आख़िरी चैनल या टीवी गाइड की आख़िरी पंक्ति पर नीचे दबाने से पहले पर लौट आते हैं। चैनल सूची और विकल्प कार्ड उल्टी दिशा में भी घूमते हैं।",
+"Media buttons change channel": "मीडिया बटन चैनल बदलें",
+"Next and Previous on headphones, Bluetooth remotes and car steering wheels switch channels, and Play/Pause pauses.": "हेडफ़ोन, ब्लूटूथ रिमोट और कार के स्टीयरिंग व्हील के अगला और पिछला बटन चैनल बदलते हैं, और प्ले/पॉज़ रोकता है।",
+"Screen off": "स्क्रीन बंद",
+"Screen off. Press any button to bring the picture back.": "स्क्रीन बंद है। तस्वीर वापस लाने के लिए कोई भी बटन दबाएँ।",
+"Show the status bar when the phone is upright": "फ़ोन सीधा हो तो स्टेटस बार दिखाएँ"
 }

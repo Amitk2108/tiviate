@@ -104,6 +104,7 @@ fun SearchScreen(sports: Boolean = false) {
     var detailsFor by remember { mutableStateOf<BoardGame?>(null) }
     // Preview on focus (Settings → Sports, an imd-tv idea): resting on a live game plays its channel beside the board.
     var focusedGame by remember { mutableStateOf<BoardGame?>(null) }
+    var focusedHit by remember { mutableStateOf<app.tiviate.data.ProgrammeHit?>(null) }
     val firstGame = remember { FocusRequester() }
     val firstCard = remember { FocusRequester() }
     val todayTab = remember { FocusRequester() }
@@ -295,7 +296,18 @@ fun SearchScreen(sports: Boolean = false) {
     // down, typing again needed scrolling all the way back up to reach the field.
     Column(Modifier.fillMaxWidth().padding(Tokens.SafeMargin), verticalArrangement = Arrangement.spacedBy(24.dp)) {
         Row(verticalAlignment = Alignment.Top) {
-            Text(if (sports) t("Sports") else t("Search"), modifier = Modifier.weight(1f), style = TextStyle(color = Tokens.Text, fontSize = Tokens.TitleSize, fontWeight = FontWeight.SemiBold))
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(if (sports) t("Sports") else t("Search"), style = TextStyle(color = Tokens.Text, fontSize = Tokens.TitleSize, fontWeight = FontWeight.SemiBold))
+                // Reddit (flchamp89): the space beside the preview stayed empty; it shows the highlighted game.
+                if (sports && !phone) focusedHit?.let { hit ->
+                    Column(Modifier.padding(end = 28.dp).testTag("sports_details"), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text(hit.channel.name, maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Cyan, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold))
+                        Text(hit.programme.title, maxLines = 2, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Text, fontSize = Tokens.HeadingSize, fontWeight = FontWeight.SemiBold))
+                        Text("${formatTime(hit.programme.startMs)} – ${formatTime(hit.programme.stopMs)}", style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
+                        hit.programme.description?.let { Text(it, maxLines = 4, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Text, fontSize = Tokens.CaptionSize)) }
+                    }
+                }
+            }
             if (!phone && current != null) {
                 // The preview names its channel, and OK on it goes fullscreen (owner: there was no way to make it bigger).
                 var previewFocused by remember { mutableStateOf(false) }
@@ -379,12 +391,12 @@ fun SearchScreen(sports: Boolean = false) {
                     else -> {
                         val onNow = found.onNow.filter { it.programme.id !in seen }
                         val later = found.later.filter { it.programme.id !in seen }
-                        ProgrammeSection(t("Sports on now"), hits(onNow), "sports_now", withDay = false, first = firstGame) { hit ->
+                        ProgrammeSection(t("Sports on now"), hits(onNow), "sports_now", withDay = false, first = firstGame, onFocus = { focusedHit = it }) { hit ->
                             watch(onNow.first { it.programme.id == hit.programme.id })
                         }
                         ProgrammeSection(
                             t("Sports later today"), hits(later), "sports_later", withDay = false, dayAfterMidnight = true,
-                            first = firstGame.takeIf { onNow.isEmpty() },
+                            first = firstGame.takeIf { onNow.isEmpty() }, onFocus = { focusedHit = it },
                         ) { hit ->
                             val game = later.first { it.programme.id == hit.programme.id }
                             // Started since the list was made: it plays (a reminder now would go off at once).
@@ -506,14 +518,18 @@ fun SearchScreen(sports: Boolean = false) {
 @Composable
 private fun ProgrammeSection(
     title: String, hits: List<app.tiviate.data.ProgrammeHit>, tag: String, withDay: Boolean, dayAfterMidnight: Boolean = false,
-    first: FocusRequester? = null, onClick: (app.tiviate.data.ProgrammeHit) -> Unit,
+    first: FocusRequester? = null,
+    /** The card the focus rests on (Sports shows its details beside the preview). */
+    onFocus: (app.tiviate.data.ProgrammeHit) -> Unit = {},
+    onClick: (app.tiviate.data.ProgrammeHit) -> Unit,
 ) {
     if (hits.isEmpty()) return
     val now = System.currentTimeMillis()
     Section(title) {
         LazyRow(Modifier.roomForFocus(), contentPadding = FocusRoom, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             itemsIndexed(hits, key = { _, h -> h.programme.id }) { i, hit ->
-                FocusSurface(onClick = { onClick(hit) }, modifier = (if (i == 0 && first != null) Modifier.focusRequester(first) else Modifier).width(300.dp).testTag("${tag}_$i")) {
+                FocusSurface(onClick = { onClick(hit) }, modifier = (if (i == 0 && first != null) Modifier.focusRequester(first) else Modifier).width(300.dp).testTag("${tag}_$i")
+                    .onFocusChanged { if (it.isFocused) onFocus(hit) }) {
                     Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             ChannelLogo(hit.channel, 32.dp)

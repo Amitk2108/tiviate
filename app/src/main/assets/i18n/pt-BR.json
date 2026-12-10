@@ -910,5 +910,17 @@
 "Back: the groups, then your playlists": "Voltar: os grupos, depois suas listas",
 "Move everything to %s": "Mover tudo para o %s",
 "Install %s from Google Play, then try again.": "Instale o %s pelo Google Play e tente de novo.",
-"Sends your playlists, favourites, channel changes, film progress and settings straight to %s. Recordings stay here.": "Envia suas listas, favoritos, alterações de canais, o progresso dos filmes e as configurações direto para o %s. As gravações ficam aqui."
+"Sends your playlists, favourites, channel changes, film progress and settings straight to %s. Recordings stay here.": "Envia suas listas, favoritos, alterações de canais, o progresso dos filmes e as configurações direto para o %s. As gravações ficam aqui.",
+"Serial number (optional)": "Número de série (opcional)",
+"Device ID (optional)": "ID do dispositivo (opcional)",
+"Backup deleted": "Backup excluído",
+"Couldn't delete this backup. Delete it with a file manager.": "Não foi possível excluir este backup. Exclua-o com um gerenciador de arquivos.",
+"OK shows the info bar": "OK mostra a barra de informações",
+"Loop lists": "Listas em ciclo",
+"Down on the last channel or TV guide row goes back to the first. The channel list and the option cards also go round the other way.": "Para baixo no último canal ou linha do guia de TV volta ao primeiro. A lista de canais e os cartões de opções também giram no sentido contrário.",
+"Media buttons change channel": "Botões de mídia trocam de canal",
+"Next and Previous on headphones, Bluetooth remotes and car steering wheels switch channels, and Play/Pause pauses.": "Próximo e Anterior em fones de ouvido, controles Bluetooth e botões do volante do carro trocam de canal, e Reproduzir/Pausar pausa.",
+"Screen off": "Desligar tela",
+"Screen off. Press any button to bring the picture back.": "Tela desligada. Pressione qualquer botão para trazer a imagem de volta.",
+"Show the status bar when the phone is upright": "Mostrar a barra de status com o celular na vertical"
 }

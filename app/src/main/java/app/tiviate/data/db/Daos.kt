@@ -255,6 +255,10 @@ interface ChannelDao {
     @Query("SELECT EXISTS(SELECT 1 FROM channel WHERE playlistId = :playlistId AND epgRef IS NOT NULL)")
     fun hasGuide(playlistId: Long): Flow<Boolean>
 
+    /** True when a channel has an archive: only then is the Catch-up group offered (an empty one trapped the remote). */
+    @Query("SELECT EXISTS(SELECT 1 FROM channel WHERE playlistId = :playlistId AND (catchupType IS NOT NULL OR catchupSource IS NOT NULL OR COALESCE(catchupDays, 0) > 0))")
+    fun hasCatchup(playlistId: Long): Flow<Boolean>
+
     /**
      * Rows of [playlistIds] that may be the same channel: tvg-id or guide id in [ids] (lower case), or the
      * provider's name fits [namePattern]; id hits first, then short names. Leaves out what the viewer hid.

@@ -911,5 +911,17 @@
 "Back: the groups, then your playlists": "Zpět: skupiny, potom vaše playlisty",
 "Move everything to %s": "Přesunout vše do %s",
 "Install %s from Google Play, then try again.": "Nainstalujte %s z Google Play a zkuste to znovu.",
-"Sends your playlists, favourites, channel changes, film progress and settings straight to %s. Recordings stay here.": "Pošle playlisty, oblíbené, úpravy kanálů, rozkoukané filmy a nastavení rovnou do %s. Nahrávky zůstanou tady."
+"Sends your playlists, favourites, channel changes, film progress and settings straight to %s. Recordings stay here.": "Pošle playlisty, oblíbené, úpravy kanálů, rozkoukané filmy a nastavení rovnou do %s. Nahrávky zůstanou tady.",
+"Serial number (optional)": "Sériové číslo (volitelné)",
+"Device ID (optional)": "ID zařízení (volitelné)",
+"Backup deleted": "Záloha smazána",
+"Couldn't delete this backup. Delete it with a file manager.": "Tuto zálohu se nepodařilo smazat. Smažte ji ve správci souborů.",
+"OK shows the info bar": "OK zobrazí informační pruh",
+"Loop lists": "Seznamy dokola",
+"Down on the last channel or TV guide row goes back to the first. The channel list and the option cards also go round the other way.": "Dolů na posledním kanálu nebo řádku TV průvodce se vrátí na první. Seznam kanálů a karty možností jdou dokola i opačně.",
+"Media buttons change channel": "Mediální tlačítka přepínají kanály",
+"Next and Previous on headphones, Bluetooth remotes and car steering wheels switch channels, and Play/Pause pauses.": "Další a Předchozí na sluchátkách, Bluetooth ovladačích a tlačítkách na volantu přepínají kanály a Přehrát/Pozastavit pozastaví.",
+"Screen off": "Vypnout obrazovku",
+"Screen off. Press any button to bring the picture back.": "Obrazovka je vypnutá. Stiskněte libovolné tlačítko a obraz se vrátí.",
+"Show the status bar when the phone is upright": "Zobrazovat stavový řádek, když je telefon na výšku"
 }

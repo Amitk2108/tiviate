@@ -15,7 +15,7 @@ object I18n {
     /** Languages offered in Settings → General → Language (tag → own name). */
     val LANGUAGES: List<Pair<String, String>> = listOf(
         "ar" to "العربية", "bg" to "Български", "bn" to "বাংলা", "cs" to "Čeština", "da" to "Dansk", "de" to "Deutsch",
-        "el" to "Ελληνικά", "en" to "English", "es" to "Español", "fi" to "Suomi", "fr" to "Français", "gu" to "ગુજરાતી",
+        "el" to "Ελληνικά", "en" to "English", "en-US" to "English (US)", "es" to "Español", "fi" to "Suomi", "fr" to "Français", "gu" to "ગુજરાતી",
         "he" to "עברית", "hi" to "हिन्दी", "hr" to "Hrvatski", "hu" to "Magyar", "it" to "Italiano", "ka" to "ქართული",
         "kn" to "ಕನ್ನಡ", "lt" to "Lietuvių", "lv" to "Latviešu", "ml" to "മലയാളം", "mr" to "मराठी", "nb" to "Norsk",
         "nl" to "Nederlands", "pa" to "ਪੰਜਾਬੀ", "pl" to "Polski", "pt-BR" to "Português (Brasil)", "pt-PT" to "Português (Portugal)", "ro" to "Română",
@@ -27,9 +27,13 @@ object I18n {
     var current by mutableStateOf("en")
         private set
 
-    /** The language file for a device language: Brazilian Portuguese in Brazil, European Portuguese elsewhere. */
+    /**
+     * The language file for a device language: Brazilian Portuguese in Brazil, European Portuguese elsewhere; American
+     * spelling ("program", "favorite") in the US (Reddit), the British one elsewhere.
+     */
     fun tagFor(locale: Locale): String = when {
         locale.language == "pt" -> if (locale.country == "BR") "pt-BR" else "pt-PT"
+        locale.language == "en" && locale.country == "US" -> "en-US"
         else -> locale.language
     }
 

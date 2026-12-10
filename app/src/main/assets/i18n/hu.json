@@ -912,5 +912,17 @@
 "Back: the groups, then your playlists": "Vissza: a csoportok, aztán a lejátszási listák",
 "Move everything to %s": "Minden áthelyezése ide: %s",
 "Install %s from Google Play, then try again.": "Telepítse a(z) %s alkalmazást a Google Playről, majd próbálja újra.",
-"Sends your playlists, favourites, channel changes, film progress and settings straight to %s. Recordings stay here.": "Elküldi a lejátszási listákat, a kedvenceket, a csatornamódosításokat, a filmek állását és a beállításokat közvetlenül ide: %s. A felvételek itt maradnak."
+"Sends your playlists, favourites, channel changes, film progress and settings straight to %s. Recordings stay here.": "Elküldi a lejátszási listákat, a kedvenceket, a csatornamódosításokat, a filmek állását és a beállításokat közvetlenül ide: %s. A felvételek itt maradnak.",
+"Serial number (optional)": "Sorozatszám (nem kötelező)",
+"Device ID (optional)": "Eszközazonosító (nem kötelező)",
+"Backup deleted": "Biztonsági mentés törölve",
+"Couldn't delete this backup. Delete it with a file manager.": "Ezt a biztonsági mentést nem sikerült törölni. Töröld fájlkezelővel.",
+"OK shows the info bar": "Az OK megjeleníti az infósávot",
+"Loop lists": "Körbeérő listák",
+"Down on the last channel or TV guide row goes back to the first. The channel list and the option cards also go round the other way.": "Lefelé az utolsó csatornán vagy TV-műsorújság soron visszaugrik az elsőre. A csatornalista és az opciókártyák a másik irányba is körbeérnek.",
+"Media buttons change channel": "A médiagombok csatornát váltanak",
+"Next and Previous on headphones, Bluetooth remotes and car steering wheels switch channels, and Play/Pause pauses.": "A Következő és Előző gomb fejhallgatón, Bluetooth-távirányítón és az autó kormánygombjain csatornát vált, a Lejátszás/Szünet pedig megállít.",
+"Screen off": "Képernyő ki",
+"Screen off. Press any button to bring the picture back.": "A képernyő ki van kapcsolva. Nyomj meg bármilyen gombot, hogy visszajöjjön a kép.",
+"Show the status bar when the phone is upright": "Állapotsor mutatása, ha a telefon álló helyzetben van"
 }

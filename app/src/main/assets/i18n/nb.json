@@ -907,5 +907,17 @@
 "Back: the groups, then your playlists": "Tilbake: gruppene, så spillelistene dine",
 "Move everything to %s": "Flytt alt til %s",
 "Install %s from Google Play, then try again.": "Installer %s fra Google Play, og prøv igjen.",
-"Sends your playlists, favourites, channel changes, film progress and settings straight to %s. Recordings stay here.": "Sender spillelistene, favorittene, kanalendringene, filmfremdriften og innstillingene rett til %s. Opptakene blir her."
+"Sends your playlists, favourites, channel changes, film progress and settings straight to %s. Recordings stay here.": "Sender spillelistene, favorittene, kanalendringene, filmfremdriften og innstillingene rett til %s. Opptakene blir her.",
+"Serial number (optional)": "Serienummer (valgfritt)",
+"Device ID (optional)": "Enhets-ID (valgfritt)",
+"Backup deleted": "Sikkerhetskopien er slettet",
+"Couldn't delete this backup. Delete it with a file manager.": "Kunne ikke slette denne sikkerhetskopien. Slett den med en filbehandler.",
+"OK shows the info bar": "OK viser infolinjen",
+"Loop lists": "Lister i ring",
+"Down on the last channel or TV guide row goes back to the first. The channel list and the option cards also go round the other way.": "Ned på den siste kanalen eller TV-guide-raden går tilbake til den første. Kanallisten og valgkortene går også rundt den andre veien.",
+"Media buttons change channel": "Medieknapper bytter kanal",
+"Next and Previous on headphones, Bluetooth remotes and car steering wheels switch channels, and Play/Pause pauses.": "Neste og Forrige på hodetelefoner, Bluetooth-fjernkontroller og rattknapper i bilen bytter kanal, og Spill av/Pause setter på pause.",
+"Screen off": "Skjerm av",
+"Screen off. Press any button to bring the picture back.": "Skjermen er av. Trykk på en hvilken som helst knapp for å få bildet tilbake.",
+"Show the status bar when the phone is upright": "Vis statuslinjen når telefonen står oppreist"
 }

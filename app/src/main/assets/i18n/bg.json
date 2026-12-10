@@ -912,5 +912,17 @@
 "Back: the groups, then your playlists": "Назад: групите, после плейлистите",
 "Move everything to %s": "Преместване на всичко в %s",
 "Install %s from Google Play, then try again.": "Инсталирайте %s от Google Play и опитайте отново.",
-"Sends your playlists, favourites, channel changes, film progress and settings straight to %s. Recordings stay here.": "Изпраща плейлистите, любимите, промените по каналите, напредъка във филмите и настройките направо в %s. Записите остават тук."
+"Sends your playlists, favourites, channel changes, film progress and settings straight to %s. Recordings stay here.": "Изпраща плейлистите, любимите, промените по каналите, напредъка във филмите и настройките направо в %s. Записите остават тук.",
+"Serial number (optional)": "Сериен номер (по избор)",
+"Device ID (optional)": "ID на устройството (по избор)",
+"Backup deleted": "Резервното копие е изтрито",
+"Couldn't delete this backup. Delete it with a file manager.": "Това резервно копие не можа да се изтрие. Изтрийте го с файлов мениджър.",
+"OK shows the info bar": "OK показва информационната лента",
+"Loop lists": "Списъци в кръг",
+"Down on the last channel or TV guide row goes back to the first. The channel list and the option cards also go round the other way.": "Надолу на последния канал или ред от телевизионния справочник връща към първия. Списъкът с канали и картите с опции се въртят и в другата посока.",
+"Media buttons change channel": "Медийните бутони сменят канала",
+"Next and Previous on headphones, Bluetooth remotes and car steering wheels switch channels, and Play/Pause pauses.": "Напред и Назад на слушалки, Bluetooth дистанционни и бутоните на волана в колата сменят каналите, а Пусни/Пауза спира на пауза.",
+"Screen off": "Изключен екран",
+"Screen off. Press any button to bring the picture back.": "Екранът е изключен. Натиснете който и да е бутон, за да върнете картината.",
+"Show the status bar when the phone is upright": "Показвай лентата за състоянието, когато телефонът е изправен"
 }

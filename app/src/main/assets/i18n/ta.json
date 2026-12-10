@@ -912,5 +912,17 @@
 "Back: the groups, then your playlists": "பின்செல்: குழுக்கள், பிறகு உங்கள் பிளேலிஸ்ட்கள்",
 "Move everything to %s": "அனைத்தையும் %s-க்கு நகர்த்து",
 "Install %s from Google Play, then try again.": "Google Play-இலிருந்து %s-ஐ நிறுவி, மீண்டும் முயலவும்.",
-"Sends your playlists, favourites, channel changes, film progress and settings straight to %s. Recordings stay here.": "உங்கள் பிளேலிஸ்ட்கள், பிடித்தவை, சேனல் மாற்றங்கள், திரைப்பட முன்னேற்றம், அமைப்புகள் அனைத்தையும் நேரடியாக %s-க்கு அனுப்பும். பதிவுகள் இங்கேயே இருக்கும்."
+"Sends your playlists, favourites, channel changes, film progress and settings straight to %s. Recordings stay here.": "உங்கள் பிளேலிஸ்ட்கள், பிடித்தவை, சேனல் மாற்றங்கள், திரைப்பட முன்னேற்றம், அமைப்புகள் அனைத்தையும் நேரடியாக %s-க்கு அனுப்பும். பதிவுகள் இங்கேயே இருக்கும்.",
+"Serial number (optional)": "வரிசை எண் (விருப்பத்தேர்வு)",
+"Device ID (optional)": "சாதன ID (விருப்பத்தேர்வு)",
+"Backup deleted": "காப்புப்பிரதி நீக்கப்பட்டது",
+"Couldn't delete this backup. Delete it with a file manager.": "இந்தக் காப்புப்பிரதியை நீக்க முடியவில்லை. கோப்பு மேலாளரில் நீக்கவும்.",
+"OK shows the info bar": "OK தகவல் பட்டியைக் காட்டும்",
+"Loop lists": "பட்டியல்கள் சுற்றி வரும்",
+"Down on the last channel or TV guide row goes back to the first. The channel list and the option cards also go round the other way.": "கடைசி சேனல் அல்லது டிவி வழிகாட்டியின் கடைசி வரிசையில் கீழே அழுத்தினால் முதலாவதுக்குத் திரும்பும். சேனல் பட்டியலும் விருப்ப அட்டைகளும் எதிர் திசையிலும் சுற்றும்.",
+"Media buttons change channel": "மீடியா பொத்தான்கள் சேனலை மாற்றும்",
+"Next and Previous on headphones, Bluetooth remotes and car steering wheels switch channels, and Play/Pause pauses.": "ஹெட்ஃபோன், புளூடூத் ரிமோட் மற்றும் காரின் ஸ்டீயரிங் வீல் பொத்தான்களில் அடுத்து, முந்தையது சேனலை மாற்றும்; இயக்கு/இடைநிறுத்து இடைநிறுத்தும்.",
+"Screen off": "திரை அணை",
+"Screen off. Press any button to bring the picture back.": "திரை அணைக்கப்பட்டுள்ளது. படத்தைத் திரும்பப் பெற எந்தப் பொத்தானையும் அழுத்தவும்.",
+"Show the status bar when the phone is upright": "தொலைபேசி நேராக இருக்கும்போது நிலைப் பட்டியைக் காட்டு"
 }

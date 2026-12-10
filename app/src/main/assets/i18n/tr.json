@@ -912,5 +912,17 @@
 "Back: the groups, then your playlists": "Geri: gruplar, sonra oynatma listeleriniz",
 "Move everything to %s": "Her şeyi %s uygulamasına taşı",
 "Install %s from Google Play, then try again.": "%s uygulamasını Google Play'den yükleyin, sonra tekrar deneyin.",
-"Sends your playlists, favourites, channel changes, film progress and settings straight to %s. Recordings stay here.": "Oynatma listelerinizi, favorilerinizi, kanal değişikliklerinizi, film ilerlemenizi ve ayarlarınızı doğrudan %s uygulamasına gönderir. Kayıtlar burada kalır."
+"Sends your playlists, favourites, channel changes, film progress and settings straight to %s. Recordings stay here.": "Oynatma listelerinizi, favorilerinizi, kanal değişikliklerinizi, film ilerlemenizi ve ayarlarınızı doğrudan %s uygulamasına gönderir. Kayıtlar burada kalır.",
+"Serial number (optional)": "Seri numarası (isteğe bağlı)",
+"Device ID (optional)": "Cihaz kimliği (isteğe bağlı)",
+"Backup deleted": "Yedek silindi",
+"Couldn't delete this backup. Delete it with a file manager.": "Bu yedek silinemedi. Bir dosya yöneticisiyle silin.",
+"OK shows the info bar": "OK bilgi çubuğunu gösterir",
+"Loop lists": "Listeler başa döner",
+"Down on the last channel or TV guide row goes back to the first. The channel list and the option cards also go round the other way.": "Son kanalda veya TV rehberinin son satırında Aşağı, ilkine geri döner. Kanal listesi ve seçenek kartları ters yönde de döner.",
+"Media buttons change channel": "Medya tuşları kanal değiştirir",
+"Next and Previous on headphones, Bluetooth remotes and car steering wheels switch channels, and Play/Pause pauses.": "Kulaklık, Bluetooth kumanda ve araç direksiyon tuşlarındaki Sonraki ve Önceki kanal değiştirir, Oynat/Duraklat duraklatır.",
+"Screen off": "Ekranı kapat",
+"Screen off. Press any button to bring the picture back.": "Ekran kapalı. Görüntüyü geri getirmek için herhangi bir tuşa basın.",
+"Show the status bar when the phone is upright": "Telefon dikken durum çubuğunu göster"
 }

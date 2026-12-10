@@ -15,6 +15,7 @@ import androidx.compose.ui.test.performScrollToKey
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeLeft
+import androidx.compose.ui.test.swipe
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -152,6 +153,36 @@ class PhoneFeaturesTest {
         rule.onNodeWithTag("phone_watch").performClick()
         rule.waitUntil(10_000) { graph.player.catchup.value != null }
         assertTrue("the video stays", rule.onAllNodesWithTagExists("phone_video"))
+    }
+
+    /** GitHub #72: in "This channel", a tap on the programme on air of the channel playing shows its details. */
+    @Test
+    fun theProgrammeOnAirOfThePlayingChannelShowsItsDetails() {
+        start(xtream = false)
+        playFirstChannel()
+        rule.onNodeWithTag("phone_view_programmes").performClick()
+        // The strip above also names what's on now: the one in the list is meant.
+        val onNow = hasText("Aurora News Show 3") and hasAnyAncestor(hasTestTag("guide_channel_programmes"))
+        rule.waitUntil(10_000) { rule.onAllNodes(onNow).fetchSemanticsNodes().isNotEmpty() }
+        rule.onNode(onNow).performClick()
+        rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("phone_programme_sheet") }
+        assertTrue("its description", rule.textExists("Episode 3 of Aurora News."))
+        assertTrue("still live, no catch-up", graph.player.catchup.value == null)
+    }
+
+    /** Reports #137 #139 #143: sideways, a swipe up on the right side changes the volume and shows the level. */
+    @Test
+    fun aSwipeOnTheRightSideShowsTheVolumeLevel() {
+        start(xtream = false)
+        playFirstChannel()
+        InstrumentationRegistry.getInstrumentation().uiAutomation.setRotation(UiAutomation.ROTATION_FREEZE_90)
+        rule.waitUntil(10_000) { rule.onAllNodesWithTagExists("player_screen") }
+        rule.waitForIdle()
+        rule.onNodeWithTag("player_screen").performTouchInput {
+            swipe(Offset(width * 0.92f, height * 0.75f), Offset(width * 0.92f, height * 0.35f), durationMillis = 500)
+        }
+        rule.waitUntil(3_000) { rule.onAllNodesWithTagExists("side_level") }
+        rule.waitUntil(4_000) { !rule.onAllNodesWithTagExists("side_level") } // it hides by itself
     }
 
     /** GitHub issue #5: watching while searching; a result plays in the video and the search stays. */

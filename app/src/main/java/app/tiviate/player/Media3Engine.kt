@@ -213,6 +213,7 @@ class Media3Engine(
                         val how = listOfNotNull(
                             if (settings.liveRewind) "rewind" else null, if (settings.tunneling) "tunneling" else null,
                             if (settings.audioPassthrough) null else "passthrough off", if (settings.preferSoftwareAudio) "software audio" else null,
+                            if (settings.matchRefreshRate) "refresh rate match" else null,
                         ).joinToString(", ")
                         app.tiviate.data.EventLog.note("Player", "Playing ${app.tiviate.data.Logs.archiveForm(it.url)}" + if (how.isEmpty()) "" else " ($how)")
                         val film = player.isCurrentMediaItemSeekable && !player.isCurrentMediaItemLive && player.duration != C.TIME_UNSET
@@ -319,7 +320,7 @@ class Media3Engine(
             .setWakeMode(C.WAKE_MODE_NETWORK)
             .build()
             .apply {
-                videoChangeFrameRateStrategy = C.VIDEO_CHANGE_FRAME_RATE_STRATEGY_ONLY_IF_SEAMLESS
+                videoChangeFrameRateStrategy = frameRateStrategy(s)
                 // shortcut: tunnelled playback reports no frames here, so a TS stream's rate stays unknown with tunnelling on.
                 setVideoFrameMetadataListener { presentationTimeUs, _, format, _ ->
                     if (format.frameRate <= 0) frameRateMeter.onFrame(presentationTimeUs)?.let { fps ->
@@ -330,6 +331,14 @@ class Media3Engine(
                 addListener(listener)
             }
     }
+
+    /**
+     * The video asks the screen for its frame rate only with "Match refresh rate" on. Asked by default, Android 14 TVs
+     * with QMS (Google TV Streamer) switched the refresh rate on every channel and the picture froze while the sound
+     * went on (Reddit: two Streamer viewers, and "A14 QMS: audio plays, video does not").
+     */
+    private fun frameRateStrategy(s: AppSettings) =
+        if (s.matchRefreshRate) C.VIDEO_CHANGE_FRAME_RATE_STRATEGY_ONLY_IF_SEAMLESS else C.VIDEO_CHANGE_FRAME_RATE_STRATEGY_OFF
 
     /** Rebuilds the player when buffer/decoder/tunneling settings change, resuming the current channel. */
     fun reconfigure(newSettings: AppSettings) {
@@ -345,6 +354,7 @@ class Media3Engine(
             newSettings.highestQuality != settings.highestQuality
         audioOffsetUs = newSettings.audioOffsetMs * 1_000L
         settings = newSettings
+        player.videoChangeFrameRateStrategy = frameRateStrategy(newSettings)
         if (!needsRebuild) {
             if (prefsChanged) applyPreferences(newSettings)
             return
@@ -406,6 +416,7 @@ class Media3Engine(
             if (proxied != spec.uri.toString()) spec.withUri(android.net.Uri.parse(proxied))
             else if (spec.uri.scheme != app.tiviate.data.stalker.StalkerLinks.SCHEME) spec
             else spec.withUri(android.net.Uri.parse(app.tiviate.data.stalker.StalkerLinks.resolve(spec.uri.toString()) ?: throw java.io.IOException("The portal gave no link for this channel")))
+                .withAdditionalHeaders(app.tiviate.data.stalker.StalkerLinks.headers(spec.uri.toString()))
         }
         // Rewind live TV: an ordinary live link plays from the buffer once it has a few seconds (else as usual).
         val local = if (bufferable(r)) bufferedLocal?.takeIf { bufferedLink == r.url && liveBuffer?.alive == true } ?: run { startBuffer(r); return } else null

@@ -158,7 +158,7 @@ class PlayerViewModel(private val graph: AppGraph) : ViewModel() {
             _playlist.value = playlist
             // The group last chosen anywhere (guide or channel list), so CH+/CH- zap through what the viewer
             // picked, also after switching playlist in the guide.
-            _category.value = if (settings.favoritesOnly) Category.Favorites else Category.restore(settings.lastGroup)
+            _category.value = if (settings.favoritesOnly) Category.Favorites else repo.restoreGroup(pid, settings.lastGroup)
             savedGroup = settings.lastGroup
             if (!(autoplay ?: (settings.startFullscreen || settings.resumeOnPhone)) || (controller.current.value != null && controller.engine.state.value.channelKey != null)) return@launch
             // GitHub #70: a favourite from another playlist (Global favorites) is looked up in its own playlist.

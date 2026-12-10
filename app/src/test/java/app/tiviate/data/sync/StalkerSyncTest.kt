@@ -44,6 +44,28 @@ class StalkerSyncTest {
         h.db.playlists().insert(PlaylistEntity(name = "Portal", type = PlaylistType.STALKER, url = h.url("/c/"), xtreamUser = "00:1A:79:00:00:01"))
     }
 
+    /** Reddit (Himshah): portals that check the box's serial number and device ID get them with the box profile. */
+    @Test
+    fun theBoxSerialNumberAndDeviceIdGoWithTheProfile() = runBlocking {
+        portalAnswers()
+        val box = app.tiviate.data.stalker.StalkerBox.encode(" SN 1 ", "AB12")
+        assertEquals("sn=SN+1&device_id=AB12", box)
+        assertEquals("SN 1" to "AB12", app.tiviate.data.stalker.StalkerBox.decode(box))
+        val id = h.db.playlists().insert(PlaylistEntity(name = "Portal", type = PlaylistType.STALKER, url = h.url("/c/"), xtreamUser = "00:1A:79:00:00:01", xtreamPass = box))
+        syncer.sync(id)
+        val profile = List(h.server.requestCount) { h.server.takeRequest().path.orEmpty() }.first { "action=get_profile" in it }
+        assertTrue(profile, profile.contains("&sn=SN+1&device_id=AB12&device_id2=AB12&"))
+    }
+
+    @Test
+    fun withoutASerialNumberTheProfileIsAsBefore() = runBlocking {
+        portalAnswers()
+        assertEquals(null, app.tiviate.data.stalker.StalkerBox.encode(" ", ""))
+        syncer.sync(playlist())
+        val profile = List(h.server.requestCount) { h.server.takeRequest().path.orEmpty() }.first { "action=get_profile" in it }
+        assertTrue(profile, "sn=" !in profile && "device_id" !in profile)
+    }
+
     @Test
     fun aPortalsChannelsLoadInTheirGenresWithTheirNumbers() = runBlocking {
         portalAnswers()

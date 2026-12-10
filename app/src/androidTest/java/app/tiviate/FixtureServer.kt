@@ -140,8 +140,13 @@ class FixtureServer {
                     path == "/epg.xml" -> if (failGuide) MockResponse().setResponseCode(404) else MockResponse().setBody(guide())
                     path.startsWith("/hls/") -> if (failStreams) MockResponse().setResponseCode(404) else asset("fixture" + path)
                     // A Stalker stream server that only serves MAG boxes (Reddit, r/Tiviate: "channels load but won't play").
-                    path.startsWith("/mag/hls/") -> if (request.getHeader("User-Agent")?.contains("MAG200") != true) MockResponse().setResponseCode(403)
-                        else asset("fixture" + path.removePrefix("/mag"))
+                    path.startsWith("/mag/hls/") -> when {
+                        request.getHeader("User-Agent")?.contains("MAG200") != true -> MockResponse().setResponseCode(403)
+                        // Reports #135 #136: the link create_link gave reset every connection without the box's MAC cookie.
+                        path.startsWith("/mag/hls/master.m3u8") && request.getHeader("Cookie")?.contains("mac=") != true ->
+                            MockResponse().setSocketPolicy(okhttp3.mockwebserver.SocketPolicy.DISCONNECT_AT_START)
+                        else -> asset("fixture" + path.removePrefix("/mag"))
+                    }
                     else -> MockResponse().setResponseCode(404)
                 }
             }

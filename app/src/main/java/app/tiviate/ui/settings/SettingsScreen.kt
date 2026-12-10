@@ -553,9 +553,21 @@ private fun RemoteSection() {
         }, tag = "setting_left_right_zap")
         Caption(t("When on, the channel list and groups are on OK → Channels."))
         ToggleRow(t("OK opens the channel list"), settings.okOpensChannelList, {
-            scope.launch { graph.settings.update { it.copy(okOpensChannelList = !it.okOpensChannelList) } }
+            scope.launch { graph.settings.update { it.copy(okOpensChannelList = !it.okOpensChannelList, okShowsInfo = false) } }
         }, tag = "setting_ok_list")
+        // A viewer's email: OK shows what's on, and it goes away by itself.
+        ToggleRow(t("OK shows the info bar"), settings.okShowsInfo, {
+            scope.launch { graph.settings.update { it.copy(okShowsInfo = !it.okShowsInfo, okOpensChannelList = false) } }
+        }, tag = "setting_ok_info")
         Caption(t("Hold OK or press Menu for the player options."))
+        ToggleRow(t("Loop lists"), settings.wrapLists, {
+            scope.launch { graph.settings.update { it.copy(wrapLists = !it.wrapLists) } }
+        }, tag = "setting_wrap_lists")
+        Caption(t("Down on the last channel or TV guide row goes back to the first. The channel list and the option cards also go round the other way."))
+        ToggleRow(t("Media buttons change channel"), settings.mediaButtons, {
+            scope.launch { graph.settings.update { it.copy(mediaButtons = !it.mediaButtons) } }
+        }, tag = "setting_media_buttons")
+        Caption(t("Next and Previous on headphones, Bluetooth remotes and car steering wheels switch channels, and Play/Pause pauses."))
         ToggleRow(t("Left goes back to aired programmes"), settings.leftToArchive, {
             scope.launch { graph.settings.update { it.copy(leftToArchive = !it.leftToArchive) } }
         }, tag = "setting_left_archive")
@@ -1178,6 +1190,8 @@ private fun PlayerSection() {
             // Discussion #69 (AlexYangYH): turning the phone works also with its rotation lock on.
             ToggleRow(t("Turn with the device, even with auto-rotate off"), settings.followTilt, { update { it.copy(followTilt = !it.followTilt) } }, tag = "setting_follow_tilt")
             Caption(t("Sideways goes fullscreen and upright brings back the list and the TV guide, whatever the rotation lock says."))
+            // GitHub #73: the clock and battery stay in view; fullscreen video still hides them.
+            ToggleRow(t("Show the status bar when the phone is upright"), settings.statusBarUpright, { update { it.copy(statusBarUpright = !it.statusBarUpright) } }, tag = "setting_status_bar")
         }
         ToggleRow(t("Rewind live TV"), settings.liveRewind, { update { it.copy(liveRewind = !it.liveRewind) } }, tag = "setting_live_rewind")
         if (settings.liveRewind) {
@@ -1687,6 +1701,15 @@ private fun BackupRows() {
             Caption(t("It replaces the playlists, favourites and settings on this TV."))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 ActionButton(t("Restore"), { confirm = null; restore(uri) }, primary = true, tag = "backup_confirm")
+                // One of the backups listed here (not a file picked elsewhere): it can be deleted too (Reddit).
+                if (backups.any { it.uri == uri }) ActionButton(t("Delete"), {
+                    confirm = null
+                    scope.launch {
+                        status = if (app.tiviate.data.backup.BackupFiles.delete(context, uri)) t("Backup deleted")
+                            else t("Couldn't delete this backup. Delete it with a file manager.")
+                        backups = app.tiviate.data.backup.BackupFiles.list(context)
+                    }
+                }, tag = "backup_delete", icon = androidx.compose.material.icons.Icons.Rounded.Delete)
                 ActionButton(t("Cancel"), { confirm = null }, tag = "backup_cancel")
             }
         }

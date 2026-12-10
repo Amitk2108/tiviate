@@ -80,13 +80,14 @@ class PlaylistRepository(
         )
 
     /** A Stalker portal: its address (as the provider wrote it) and the MAC address the provider registered. */
-    suspend fun addStalker(name: String, portal: String, mac: String, userAgent: String? = null): Long =
+    /** [box]: the serial number and device ID some portals check ([app.tiviate.data.stalker.StalkerBox]), or null. */
+    suspend fun addStalker(name: String, portal: String, mac: String, userAgent: String? = null, box: String? = null): Long =
         db.playlists().insert(
-            PlaylistEntity(name = name, type = PlaylistType.STALKER, url = portal.trim(), xtreamUser = mac, userAgent = userAgent.blankToNull()),
+            PlaylistEntity(name = name, type = PlaylistType.STALKER, url = portal.trim(), xtreamUser = mac, xtreamPass = box, userAgent = userAgent.blankToNull()),
         )
 
-    suspend fun updateStalker(id: Long, name: String, portal: String, mac: String, userAgent: String?) = edit(id) {
-        it.copy(name = name.trim().ifEmpty { it.name }, url = portal.trim(), xtreamUser = mac, userAgent = userAgent.blankToNull())
+    suspend fun updateStalker(id: Long, name: String, portal: String, mac: String, userAgent: String?, box: String? = null) = edit(id) {
+        it.copy(name = name.trim().ifEmpty { it.name }, url = portal.trim(), xtreamUser = mac, xtreamPass = box, userAgent = userAgent.blankToNull())
     }
 
     /** Saves edited details; the next sync uses them (favorites and history follow the channels' stable keys). */

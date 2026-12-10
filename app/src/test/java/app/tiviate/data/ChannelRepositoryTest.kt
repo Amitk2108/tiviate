@@ -46,6 +46,27 @@ class ChannelRepositoryTest {
         return pid
     }
 
+    /** Reddit: an empty Catch-up group kept the remote stuck; it comes back at start only when a channel has an archive. */
+    @Test
+    fun aSavedCatchupGroupComesBackOnlyWithAnArchive() = runBlocking {
+        val pid = seed()
+        val saved = Category.remember(Category.CatchUp)
+        assertEquals(Category.All, repo.restoreGroup(pid, saved))
+        assertFalse(db.channels().hasCatchup(pid).first())
+        assertEquals(Category.Group("News"), repo.restoreGroup(pid, Category.remember(Category.Group("News"))))
+        db.channels().insertAll(
+            listOf(
+                ChannelEntity(
+                    playlistId = pid, stableKey = "E", number = 5, name = "E", groupName = "News", logoUrl = null, streamUrl = "sE",
+                    tvgId = null, tvgName = null, userAgent = null, referrer = null, epgRef = "1:E", logoFallback = null,
+                    catchupDays = 3, sortIndex = 5, syncStamp = 1,
+                ),
+            ),
+        )
+        assertTrue(db.channels().hasCatchup(pid).first())
+        assertEquals(Category.CatchUp, repo.restoreGroup(pid, saved))
+    }
+
     @Test
     fun neighborWrapsWithinGroup() = runBlocking {
         val pid = seed()

@@ -38,6 +38,17 @@ import app.tiviate.ui.theme.Tokens
 import app.tiviate.ui.t
 
 val GUIDE_ROW_HEIGHT = 58.dp
+
+/**
+ * A row height that fills [available] with whole rows (discussion #78: 4½ rows showed, the last one cut): one row more
+ * than fits at the usual height, each a little lower, as long as a row stays at least 48 dp.
+ */
+fun wholeRowHeight(available: Dp, usual: Dp = GUIDE_ROW_HEIGHT, smallest: Dp = 48.dp): Dp {
+    if (available <= 0.dp) return usual
+    var rows = kotlin.math.ceil(available / usual - 0.001f).toInt().coerceAtLeast(1) // an exact fit isn't one row more
+    if (available / rows < smallest) rows = (rows - 1).coerceAtLeast(1)
+    return available / rows
+}
 val GUIDE_CHANNEL_WIDTH = 250.dp
 
 /** Time ruler over the programme columns: one label per slot. */
@@ -80,9 +91,11 @@ fun GuideRow(
     guessCatchup: Boolean = false,
     /** The row's place in a group that counts from 1 (discussion #56); null shows the channel's own number. */
     number: Int? = null,
+    /** The TV guide fits whole rows on screen ([wholeRowHeight]); the phone guide keeps the usual height. */
+    rowHeight: Dp = GUIDE_ROW_HEIGHT,
 ) {
     Row(
-        Modifier.fillMaxWidth().height(GUIDE_ROW_HEIGHT).padding(vertical = 2.dp)
+        Modifier.fillMaxWidth().height(rowHeight).padding(vertical = 2.dp)
             // The selected row: one big yellow frame around the channel and its programmes (drawn over them).
             .then(if (focused != null) Modifier.border(3.dp, Tokens.Selector, Tokens.SmallShape).testTag("guide_selected_row") else Modifier),
     ) {

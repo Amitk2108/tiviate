@@ -72,7 +72,7 @@ enum class LogoStyle(override val english: String) : Labelled { ROUNDED("Rounded
 /** The fullscreen options cards, in their default order. */
 val DEFAULT_OPTION_CARDS = listOf(
     "option_channels", "option_guide", "option_exit", "option_archive", "option_playpause", "option_previous", "option_audio", "option_speed", "option_subtitles", "option_display", "option_zoom",
-    "option_quality", "option_audio_sync", "option_stats", "option_sleep", "option_record", "option_multiview", "option_favorite", "option_channel", "option_pip",
+    "option_quality", "option_audio_sync", "option_stats", "option_sleep", "option_screen_off", "option_record", "option_multiview", "option_favorite", "option_channel", "option_pip",
     "option_external", "option_search", "option_settings",
 )
 
@@ -153,6 +153,14 @@ data class AppSettings(
     val invertChannelKeys: Boolean = false,
     /** OK while watching opens the channel list instead of the options (GitHub issue #10); long OK and Menu still open them. */
     val okOpensChannelList: Boolean = false,
+    /** OK while watching shows the info bar, which hides by itself (a viewer's email); off: the options (or the list, above). */
+    val okShowsInfo: Boolean = false,
+    /** A single press past the last channel, programme row or option card goes round to the first and back (Reddit, email). */
+    val wrapLists: Boolean = true,
+    /** Headphone, Bluetooth and car steering-wheel Next/Previous change channel (GitHub #76): Tiviate offers a media session. */
+    val mediaButtons: Boolean = false,
+    /** Phones held upright: the status bar (clock, battery) stays visible (GitHub #73). Fullscreen still hides it. */
+    val statusBarUpright: Boolean = true,
     /** Channels of hidden groups aren't loaded at all (no guide either): for very big playlists. */
     val skipHiddenGroups: Boolean = false,
     /** A channel listed several times (multi-source) keeps one number when the list has no tvg-chno. */
@@ -307,7 +315,7 @@ data class AppSettings(
     val alwaysExternalPlayer: Boolean = false,
     val blackOnSwitch: Boolean = false,
     /** Phones/tablets: vertical swipes in the screen's outer quarters change brightness (left) / volume (right); the middle still zaps. */
-    val touchSideGestures: Boolean = false,
+    val touchSideGestures: Boolean = true,
     /** Phones/tablets: the screen turns with the device even with auto-rotate off (discussion #69). */
     val followTilt: Boolean = false,
     /** A channel that can't play is played from the same channel in another playlist (another provider account). */
@@ -454,6 +462,10 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
             p[LEFT_RIGHT_ZAP] = next.leftRightZap
             p[INVERT_CHANNEL_KEYS] = next.invertChannelKeys
             p[OK_OPENS_LIST] = next.okOpensChannelList
+            p[OK_SHOWS_INFO] = next.okShowsInfo
+            p[WRAP_LISTS] = next.wrapLists
+            p[MEDIA_BUTTONS] = next.mediaButtons
+            p[STATUS_BAR_UPRIGHT] = next.statusBarUpright
             p[SKIP_HIDDEN_GROUPS] = next.skipHiddenGroups
             p[ONE_NUMBER_REPEATS] = next.oneNumberForRepeats
             p[AUTO_NEXT_EPISODE] = next.autoNextEpisode
@@ -606,6 +618,10 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         leftRightZap = p[LEFT_RIGHT_ZAP] ?: false,
         invertChannelKeys = p[INVERT_CHANNEL_KEYS] ?: false,
         okOpensChannelList = p[OK_OPENS_LIST] ?: false,
+        okShowsInfo = p[OK_SHOWS_INFO] ?: false,
+        wrapLists = p[WRAP_LISTS] ?: true,
+        mediaButtons = p[MEDIA_BUTTONS] ?: false,
+        statusBarUpright = p[STATUS_BAR_UPRIGHT] ?: true,
         skipHiddenGroups = p[SKIP_HIDDEN_GROUPS] ?: false,
         oneNumberForRepeats = p[ONE_NUMBER_REPEATS] ?: false,
         autoNextEpisode = p[AUTO_NEXT_EPISODE] ?: true,
@@ -700,7 +716,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         pinTimeoutSec = p[PIN_TIMEOUT]?.let { if (it in 1 until 30) 30 else it } ?: 0,
         alwaysExternalPlayer = p[ALWAYS_EXTERNAL] ?: false,
         blackOnSwitch = p[BLACK_ON_SWITCH] ?: false,
-        touchSideGestures = p[TOUCH_SIDE_GESTURES] ?: false,
+        touchSideGestures = p[TOUCH_SIDE_GESTURES] ?: true, // on by default since 0.8.5 (reports #137 #139 #143)
         followTilt = p[FOLLOW_TILT] ?: false,
         videoTextureView = p[VIDEO_TEXTURE] ?: false,
         failoverToOtherPlaylists = p[FAILOVER] ?: true,
@@ -769,6 +785,10 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         private val LEFT_RIGHT_ZAP = booleanPreferencesKey("left_right_zap")
         private val INVERT_CHANNEL_KEYS = booleanPreferencesKey("invert_channel_keys")
         private val OK_OPENS_LIST = booleanPreferencesKey("ok_opens_channel_list")
+        private val OK_SHOWS_INFO = booleanPreferencesKey("ok_shows_info")
+        private val WRAP_LISTS = booleanPreferencesKey("wrap_lists")
+        private val MEDIA_BUTTONS = booleanPreferencesKey("media_buttons")
+        private val STATUS_BAR_UPRIGHT = booleanPreferencesKey("status_bar_upright")
         private val SKIP_HIDDEN_GROUPS = booleanPreferencesKey("skip_hidden_groups")
         private val ONE_NUMBER_REPEATS = booleanPreferencesKey("one_number_for_repeats")
         private val AUTO_NEXT_EPISODE = booleanPreferencesKey("auto_next_episode")

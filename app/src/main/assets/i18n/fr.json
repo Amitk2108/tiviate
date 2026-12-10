@@ -907,5 +907,17 @@
 "Back: the groups, then your playlists": "Retour : les groupes, puis vos playlists",
 "Move everything to %s": "Tout transférer vers %s",
 "Install %s from Google Play, then try again.": "Installez %s depuis Google Play, puis réessayez.",
-"Sends your playlists, favourites, channel changes, film progress and settings straight to %s. Recordings stay here.": "Envoie vos playlists, favoris, changements de chaînes, la progression des films et les réglages directement vers %s. Les enregistrements restent ici."
+"Sends your playlists, favourites, channel changes, film progress and settings straight to %s. Recordings stay here.": "Envoie vos playlists, favoris, changements de chaînes, la progression des films et les réglages directement vers %s. Les enregistrements restent ici.",
+"Serial number (optional)": "Numéro de série (facultatif)",
+"Device ID (optional)": "Identifiant de l'appareil (facultatif)",
+"Backup deleted": "Sauvegarde supprimée",
+"Couldn't delete this backup. Delete it with a file manager.": "Impossible de supprimer cette sauvegarde. Supprimez-la avec un gestionnaire de fichiers.",
+"OK shows the info bar": "OK affiche la barre d'informations",
+"Loop lists": "Listes en boucle",
+"Down on the last channel or TV guide row goes back to the first. The channel list and the option cards also go round the other way.": "Bas sur la dernière chaîne ou ligne du guide TV revient à la première. La liste des chaînes et les cartes d'options bouclent aussi dans l'autre sens.",
+"Media buttons change channel": "Les touches multimédia changent de chaîne",
+"Next and Previous on headphones, Bluetooth remotes and car steering wheels switch channels, and Play/Pause pauses.": "Suivant et Précédent sur les écouteurs, les télécommandes Bluetooth et les commandes au volant changent de chaîne, et Lecture/Pause met en pause.",
+"Screen off": "Écran éteint",
+"Screen off. Press any button to bring the picture back.": "Écran éteint. Appuyez sur n'importe quelle touche pour retrouver l'image.",
+"Show the status bar when the phone is upright": "Afficher la barre d'état quand le téléphone est à la verticale"
 }

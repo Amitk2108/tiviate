@@ -912,5 +912,17 @@
 "Back: the groups, then your playlists": "Atrás: los grupos, luego tus listas",
 "Move everything to %s": "Pasar todo a %s",
 "Install %s from Google Play, then try again.": "Instala %s desde Google Play y vuelve a intentarlo.",
-"Sends your playlists, favourites, channel changes, film progress and settings straight to %s. Recordings stay here.": "Envía tus listas, favoritos, cambios de canales, el progreso de las películas y los ajustes directamente a %s. Las grabaciones se quedan aquí."
+"Sends your playlists, favourites, channel changes, film progress and settings straight to %s. Recordings stay here.": "Envía tus listas, favoritos, cambios de canales, el progreso de las películas y los ajustes directamente a %s. Las grabaciones se quedan aquí.",
+"Serial number (optional)": "Número de serie (opcional)",
+"Device ID (optional)": "ID del dispositivo (opcional)",
+"Backup deleted": "Copia de seguridad eliminada",
+"Couldn't delete this backup. Delete it with a file manager.": "No se pudo eliminar esta copia de seguridad. Elimínala con un gestor de archivos.",
+"OK shows the info bar": "OK muestra la barra de información",
+"Loop lists": "Listas en bucle",
+"Down on the last channel or TV guide row goes back to the first. The channel list and the option cards also go round the other way.": "Abajo en el último canal o fila de la guía de TV vuelve al primero. La lista de canales y las tarjetas de opciones también giran en sentido contrario.",
+"Media buttons change channel": "Los botones multimedia cambian de canal",
+"Next and Previous on headphones, Bluetooth remotes and car steering wheels switch channels, and Play/Pause pauses.": "Siguiente y Anterior en auriculares, mandos Bluetooth y botones del volante del coche cambian de canal, y Reproducir/Pausa pausa.",
+"Screen off": "Apagar pantalla",
+"Screen off. Press any button to bring the picture back.": "Pantalla apagada. Pulsa cualquier botón para recuperar la imagen.",
+"Show the status bar when the phone is upright": "Mostrar la barra de estado con el móvil en vertical"
 }

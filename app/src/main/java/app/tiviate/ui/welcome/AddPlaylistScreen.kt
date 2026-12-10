@@ -35,6 +35,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Text
 import app.tiviate.core.stalker.StalkerUrls
+import app.tiviate.data.stalker.StalkerBox
 import app.tiviate.core.xtream.XtreamCredentials
 import app.tiviate.data.db.PlaylistType
 import app.tiviate.ui.LocalGraph
@@ -66,6 +67,8 @@ fun AddPlaylistScreen(type: PlaylistType, editId: Long? = null) {
     var server by remember { mutableStateOf("") }
     var username by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
+    var serial by remember { mutableStateOf("") }
+    var deviceId by remember { mutableStateOf("") }
     var fileUri by remember { mutableStateOf<String?>(null) }
     var preferHls by remember { mutableStateOf(false) }
     var showBrowser by remember { mutableStateOf(false) }
@@ -83,7 +86,7 @@ fun AddPlaylistScreen(type: PlaylistType, editId: Long? = null) {
         userAgent = p.userAgent.orEmpty()
         server = p.xtreamServer.orEmpty()
         username = p.xtreamUser.orEmpty()
-        password = p.xtreamPass.orEmpty()
+        if (type == PlaylistType.STALKER) StalkerBox.decode(p.xtreamPass).let { (sn, id) -> serial = sn; deviceId = id } else password = p.xtreamPass.orEmpty()
         preferHls = p.preferHls
         if (type == PlaylistType.M3U_FILE) fileUri = p.url else url = p.url.orEmpty()
     }
@@ -110,7 +113,7 @@ fun AddPlaylistScreen(type: PlaylistType, editId: Long? = null) {
                     PlaylistType.M3U_URL -> repo.updateM3uUrl(editId, name, url, epgUrl, userAgent)
                     PlaylistType.M3U_FILE -> repo.updateM3uFile(editId, name, fileUri!!, epgUrl)
                     PlaylistType.XTREAM -> repo.updateXtream(editId, name, XtreamCredentials(server, username, password), preferHls, userAgent)
-                    PlaylistType.STALKER -> repo.updateStalker(editId, name, url, StalkerUrls.mac(username)!!, userAgent)
+                    PlaylistType.STALKER -> repo.updateStalker(editId, name, url, StalkerUrls.mac(username)!!, userAgent, StalkerBox.encode(serial, deviceId))
                 }
                 nav.push(Screen.Syncing(editId, isEdit = true)) // reload with the new details
                 return@launch
@@ -119,7 +122,7 @@ fun AddPlaylistScreen(type: PlaylistType, editId: Long? = null) {
                 PlaylistType.M3U_URL -> repo.addM3uUrl(name.ifBlank { defaultName(url) }, url, epgUrl, userAgent)
                 PlaylistType.M3U_FILE -> repo.addM3uFile(name.ifBlank { t("Local playlist") }, fileUri!!, epgUrl)
                 PlaylistType.XTREAM -> repo.addXtream(name.ifBlank { defaultName(server) }, XtreamCredentials(server, username, password), preferHls, userAgent)
-                PlaylistType.STALKER -> repo.addStalker(name.ifBlank { defaultName(url) }, url, StalkerUrls.mac(username)!!, userAgent)
+                PlaylistType.STALKER -> repo.addStalker(name.ifBlank { defaultName(url) }, url, StalkerUrls.mac(username)!!, userAgent, StalkerBox.encode(serial, deviceId))
             }
             nav.push(Screen.Syncing(id))
         }
@@ -153,7 +156,7 @@ fun AddPlaylistScreen(type: PlaylistType, editId: Long? = null) {
                 val portal = f["portal"].orEmpty().trim()
                 if (portal.isBlank()) { error = t("Enter the portal address your provider gave you"); return }
                 val mac = StalkerUrls.mac(f["mac"].orEmpty()) ?: run { error = t("Enter the MAC address, for example 00:1A:79:12:34:56"); return }
-                repo.addStalker(given.ifBlank { defaultName(portal) }, portal, mac)
+                repo.addStalker(given.ifBlank { defaultName(portal) }, portal, mac, box = StalkerBox.encode(f["sn"].orEmpty(), f["device_id"].orEmpty()))
             }
             else -> return
         }
@@ -186,6 +189,9 @@ fun AddPlaylistScreen(type: PlaylistType, editId: Long? = null) {
                 PlaylistType.STALKER -> {
                     TvTextField(t("Portal address"), url, { url = it }, Modifier.focusRequester(firstField), tag = "field_portal", hint = "http://provider.example:8080/c/")
                     TvTextField(t("MAC address"), username, { username = it }, tag = "field_mac", hint = "00:1A:79:12:34:56", keyboardType = KeyboardType.Text)
+                    // Some portals also check the box's serial number and device ID (Reddit).
+                    TvTextField(t("Serial number (optional)"), serial, { serial = it }, tag = "field_serial", keyboardType = KeyboardType.Text)
+                    TvTextField(t("Device ID (optional)"), deviceId, { deviceId = it }, tag = "field_device_id", keyboardType = KeyboardType.Text)
                     TvTextField(t("Name (optional)"), name, { name = it }, tag = "field_name", keyboardType = KeyboardType.Text)
                     TvTextField(t("User-Agent (optional)"), userAgent, { userAgent = it }, toSave, tag = "field_ua", keyboardType = KeyboardType.Text)
                 }

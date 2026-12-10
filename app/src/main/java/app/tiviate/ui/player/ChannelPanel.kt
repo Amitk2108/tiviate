@@ -39,6 +39,7 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.focusable
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -147,6 +148,8 @@ fun ChannelPanel(
     onBrowse: (Category) -> Unit = {},
     /** Raised by one when the channel menu closes: the row highlighted last (the one held) gets the focus back. */
     refocus: Int = 0,
+    /** "Loop lists": a single Down on the last row goes to the first, Up on the first to the last. */
+    wrap: Boolean = false,
 ) {
     val listState = rememberLazyListState(initialFirstVisibleItemIndex = (initialIndex - 3).coerceAtLeast(0))
     val rowFocus = remember { FocusRequester() }
@@ -168,7 +171,27 @@ fun ChannelPanel(
     // Holding Up/Down steps on its own (faster the longer it is held): the remote's own repeats
     // arrive unevenly and every one restarts the focus scroll, which reads as stuttering.
     val holdScope = rememberCoroutineScope()
-    val hold = remember { HoldStepper { delta -> focusManager.moveFocus(if (delta < 0) FocusDirection.Up else FocusDirection.Down) } }
+    // Loop lists (Reddit, a viewer's email): only the press itself wraps; a hold stops at the end as before.
+    var focusedIndex by remember { mutableStateOf(-1) }
+    val firstStep = remember { java.util.concurrent.atomic.AtomicBoolean(false) }
+    fun wrapTo(index: Int) = holdScope.launch {
+        listState.scrollToItem(index)
+        repeat(30) {
+            val id = channels.peek(index)?.id
+            if (id != null && runCatching { rowHandles.getOrPut(id) { FocusRequester() }.requestFocus() }.isSuccess) return@launch
+            delay(16)
+        }
+    }
+    val hold = remember(wrap, channels, rowHandles) { HoldStepper { delta ->
+        val first = firstStep.getAndSet(false)
+        val last = channels.itemCount - 1
+        when {
+            last > 0 && delta > 0 && focusedIndex == last -> if (wrap && first) wrapTo(0)
+            last > 0 && delta < 0 && focusedIndex == 0 -> if (wrap && first) wrapTo(last)
+            else -> focusManager.moveFocus(if (delta < 0) FocusDirection.Up else FocusDirection.Down)
+        }
+    } }
+    androidx.compose.runtime.DisposableEffect(hold) { onDispose { hold.stop() } }
 
     LaunchedEffect(listState, channels) {
         snapshotFlow { listState.layoutInfo.visibleItemsInfo.map { it.index } }
@@ -184,10 +207,14 @@ fun ChannelPanel(
     LaunchedEffect(category, initialIndex) {
         listState.scrollToItem((initialIndex - 3).coerceAtLeast(0))
     }
+    // An empty group (Catch-up without archives, Favorites before the first one) has no row to focus: its message takes
+    // the focus so Left and OK still lead back to the groups (Reddit: an empty group kept the remote stuck).
+    val emptyFocus = remember { FocusRequester() }
     LaunchedEffect(categoriesFocused, channels.itemCount, targetLoaded, initialIndex) {
-        if (!categoriesFocused && channels.itemCount > 0) {
+        if (!categoriesFocused) {
+            val target = if (channels.itemCount > 0) rowFocus else emptyFocus
             repeat(10) {
-                if (runCatching { rowFocus.requestFocus() }.isSuccess) return@LaunchedEffect
+                if (runCatching { target.requestFocus() }.isSuccess) return@LaunchedEffect
                 delay(16)
             }
         }
@@ -205,7 +232,16 @@ fun ChannelPanel(
         ) {
             Text(categoryLabel(category), style = TextStyle(color = Tokens.Cyan, fontSize = Tokens.HeadingSize, fontWeight = FontWeight.SemiBold), modifier = Modifier.padding(start = 8.dp, bottom = 12.dp))
             if (channels.itemCount == 0) {
-                Text(t("No channels here yet"), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize), modifier = Modifier.padding(8.dp))
+                Text(
+                    t("No channels here yet"), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize),
+                    modifier = Modifier.padding(8.dp).testTag("channel_panel_empty").focusRequester(emptyFocus)
+                        .onPreviewKeyEvent { e ->
+                            val back = e.key == Key.DirectionLeft || e.key == Key.DirectionCenter || e.key == Key.Enter || e.key == Key.NumPadEnter
+                            if (back && e.type == KeyEventType.KeyDown) onOpenRail()
+                            back
+                        }
+                        .focusable(),
+                )
             }
             LazyColumn(
                 state = listState,
@@ -222,7 +258,7 @@ fun ChannelPanel(
                                 Key.DirectionLeft -> { onOpenRail(); true }
                                 Key.DirectionUp, Key.DirectionDown -> {
                                     val delta = if (e.key == Key.DirectionUp) -1 else 1
-                                    if (e.nativeKeyEvent.repeatCount == 0) hold.start(delta, holdScope)
+                                    if (e.nativeKeyEvent.repeatCount == 0) { firstStep.set(true); hold.start(delta, holdScope) }
                                     true
                                 }
                                 // A page at a time: CH±, Pg± and RW/FF move the focus by one screen of rows.
@@ -251,7 +287,7 @@ fun ChannelPanel(
                         number = if (numberFromOne) index + 1 else null,
                         modifier = (if (isTarget) Modifier.focusRequester(rowFocus) else Modifier)
                             .then(if (channel != null) Modifier.focusRequester(rowHandles.getOrPut(channel.id) { FocusRequester() }) else Modifier)
-                            .onFocusChanged { if (it.isFocused && channel != null) focused = channel },
+                            .onFocusChanged { if (it.isFocused && channel != null) { focused = channel; focusedIndex = index } },
                         onClick = { channel?.let(onTune) },
                         onLongClick = { channel?.let(onRowMenu) },
                     )
@@ -331,6 +367,16 @@ private fun DetailsCard(channel: ChannelEntity, info: NowNext?, now: Long, showD
                 ProgressLine(progressOf(p.startMs, p.stopMs, now))
                 if (showDescription) p.description?.let { Text(it, style = TextStyle(color = Tokens.Text, fontSize = Tokens.CaptionSize), maxLines = 4, overflow = TextOverflow.Ellipsis) }
                 info.next?.let { Text(tf("Next  %s  %s", formatTime(it.startMs), it.title), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize), maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                // A viewer's email: what's on later (the evening), under now and next.
+                val graph = app.tiviate.ui.LocalGraph.current
+                val later by androidx.compose.runtime.produceState(emptyList<app.tiviate.data.db.ProgrammeEntity>(), channel.epgRef, now / 300_000) {
+                    val ref = channel.epgRef ?: return@produceState
+                    delay(250) // held Up/Down: only the row the focus rests on asks the guide
+                    value = graph.db.epg().programmesFor(listOf(ref), now, now + 12 * 3_600_000L).filter { it.startMs > now }.drop(1).take(5)
+                }
+                later.forEach {
+                    Text("${formatTime(it.startMs)}  ${it.title}", modifier = Modifier.testTag("channel_later"), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
             } else {
                 Text(t("No programme information"), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize))
             }

@@ -2,6 +2,39 @@
 
 All notable changes to Tiviate. Versions follow `versionName` in `app/build.gradle.kts`.
 
+## 0.8.5 — 2026-12-10
+
+### Fixed
+- **Picture froze while the sound went on** on Android 14 TVs that switch their refresh rate by themselves (QMS, e.g.
+  Google TV Streamer; Reddit): Tiviate asks the TV for the video's frame rate only with Settings → Playback → Match
+  refresh rate on.
+- **An empty group trapped the remote** (Reddit): in an empty group (Catch-up without archives, Favorites before the
+  first one), Left and OK lead back to the groups. Catch-up only shows when a channel has an archive, and a saved empty
+  Catch-up group opens on All channels.
+- **Phones, "This channel"**: tapping the programme on now of the channel playing shows its details (#72).
+- **Phones held upright**: the status bar (clock, battery) stays visible; fullscreen video still hides it (#73; Settings
+  → Playback to turn it off).
+- **Phones: brightness and volume swipes** follow the finger smoothly, show their own level and are on by default (in
+  Settings → Playback; reports #137 #139 #143).
+- **TV guide**: rows are sized so the last one isn't cut in half (discussion #78).
+- **"Show playlist and group name"** also shows on phones: in the options and above the channels.
+- **Stalker portals whose stream server cut every connection** (reports #135 #136; they played in TiviMate): a portal's
+  stream now goes out with the MAG box's details (its model, the MAC and the portal), as a MAG box sends them.
+- **Sports**: the empty space beside the preview shows the highlighted game: channel, time and description (Reddit).
+
+### Added
+- **Loop lists** (Settings → Remote control, on): Down on the last channel or TV guide row goes back to the first, and
+  the channel list and the option cards also go round the other way (Reddit, a viewer's email).
+- **OK shows the info bar** (Settings → Remote control): OK shows what's on and the bar hides by itself (a viewer's email).
+- **Media buttons change channel** (Settings → Remote control, off by default): Next and Previous on headphones, Bluetooth
+  remotes and car steering wheels switch channels (#76).
+- **Screen off** option card: the picture goes black and the sound goes on, for music channels; any button brings it back
+  (Reddit).
+- **Stalker portals: serial number and device ID** for portals that check them (Reddit).
+- **The channel list shows what's on later** on the highlighted channel, under now and next (a viewer's email).
+- **Delete a backup** from Settings → Other (Reddit), and **Clear history** in the Recent group's menu.
+- **American English**: "program", "favorite" and "color" on devices set to English (US) (Reddit).
+
 ## 0.8.4 — 2026-12-08
 
 ### Fixed

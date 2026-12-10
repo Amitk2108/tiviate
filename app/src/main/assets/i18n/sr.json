@@ -912,5 +912,17 @@
 "Back: the groups, then your playlists": "Назад: групе, затим ваше листе",
 "Move everything to %s": "Премести све у %s",
 "Install %s from Google Play, then try again.": "Инсталирајте %s са Google Play-а, па покушајте поново.",
-"Sends your playlists, favourites, channel changes, film progress and settings straight to %s. Recordings stay here.": "Шаље ваше листе, омиљене, измене канала, напредак филмова и подешавања директно у %s. Снимци остају овде."
+"Sends your playlists, favourites, channel changes, film progress and settings straight to %s. Recordings stay here.": "Шаље ваше листе, омиљене, измене канала, напредак филмова и подешавања директно у %s. Снимци остају овде.",
+"Serial number (optional)": "Серијски број (необавезно)",
+"Device ID (optional)": "ID уређаја (необавезно)",
+"Backup deleted": "Резервна копија је обрисана",
+"Couldn't delete this backup. Delete it with a file manager.": "Ова резервна копија није могла да се обрише. Обришите је менаџером датотека.",
+"OK shows the info bar": "OK приказује траку са информацијама",
+"Loop lists": "Листе у круг",
+"Down on the last channel or TV guide row goes back to the first. The channel list and the option cards also go round the other way.": "Доле на последњем каналу или реду ТВ водича враћа на први. Листа канала и картице опција иду у круг и у супротном смеру.",
+"Media buttons change channel": "Медијски тастери мењају канал",
+"Next and Previous on headphones, Bluetooth remotes and car steering wheels switch channels, and Play/Pause pauses.": "Следеће и Претходно на слушалицама, Bluetooth даљинским управљачима и тастерима на волану аутомобила мењају канале, а Пусти/Пауза паузира.",
+"Screen off": "Искључи екран",
+"Screen off. Press any button to bring the picture back.": "Екран је искључен. Притисните било који тастер да се слика врати.",
+"Show the status bar when the phone is upright": "Прикажи статусну траку када је телефон усправан"
 }

@@ -96,6 +96,7 @@ fun PhoneHome() {
     val customGroups by vm.customGroups.collectAsStateWithLifecycle()
     val toast by vm.toast.collectAsStateWithLifecycle()
     val settings by graph.settings.screenSettings.collectAsStateWithLifecycle(AppSettings())
+    val showCatchup = app.tiviate.ui.guide.rememberShowCatchup(playlist?.id, settings.showCatchupGroup)
     FollowCustomGroup(category, customGroups) { vm.selectCategory(it) }
     val channels = vm.channels.collectAsLazyPagingItems()
     val now = rememberNow()
@@ -159,7 +160,7 @@ fun PhoneHome() {
         }
 
         // ---- What's on ----
-        NowStrip(vm, now)
+        NowStrip(vm, now, source = if (settings.showPlaylistAndGroup) playlist?.name else null)
 
         // ---- Below the video: the channels, this channel's programmes or the guide (the video keeps playing) ----
         val view = PhoneHomeView.current
@@ -170,8 +171,8 @@ fun PhoneHome() {
             ThisChannel(vm, PhoneHomeView.programmesOf ?: current, current, playlist, settings, now, Modifier.weight(1f).fillMaxWidth())
         } else {
         GroupChips(
-            entries = remember(groups, playlists, playlist?.id, customGroups, settings.showAllChannels, settings.showFavoritesGroup, settings.showRecentGroup, settings.favoritesOnly, settings.showCatchupGroup) {
-                groupEntries(groups, playlists, playlist?.id, customGroups, settings.showAllChannels, settings.showFavoritesGroup, settings.showRecentGroup, settings.favoritesOnly, settings.showCatchupGroup)
+            entries = remember(groups, playlists, playlist?.id, customGroups, settings.showAllChannels, settings.showFavoritesGroup, settings.showRecentGroup, settings.favoritesOnly, showCatchup) {
+                groupEntries(groups, playlists, playlist?.id, customGroups, settings.showAllChannels, settings.showFavoritesGroup, settings.showRecentGroup, settings.favoritesOnly, showCatchup)
             },
             selected = category,
             onPick = { vm.selectCategory(it) },
@@ -277,8 +278,10 @@ private fun ThisChannel(
         }
         app.tiviate.ui.guide.ChannelProgrammes(channel, programmes, now, selected = null, state = state, guessCatchup = settings.catchupGuess, modifier = Modifier.weight(1f).fillMaxWidth()) { p ->
             val nowMs = System.currentTimeMillis()
-            // What's on now plays at once; the others show their card.
-            if (channel != null && p.startMs <= nowMs && nowMs < p.stopMs) { if (other || graph.player.catchup.value != null) vm.tune(channel) } else details = app.tiviate.ui.guide.FocusBlock(p.startMs, p.stopMs, p)
+            // What's on now on another channel (or after catch-up) plays at once; everything else, the programme
+            // already playing included, shows its card with the description (GitHub #72).
+            if (channel != null && p.startMs <= nowMs && nowMs < p.stopMs && (other || graph.player.catchup.value != null)) vm.tune(channel)
+            else details = app.tiviate.ui.guide.FocusBlock(p.startMs, p.stopMs, p)
         }
     }
     val ch = channel ?: return
@@ -291,9 +294,12 @@ private fun ThisChannel(
     }
 }
 
-/** The playing channel and its programme, with time left. */
+/**
+ * The playing channel and its programme, with time left. [source]: the playlist's name with "Show playlist and group name"
+ * on (Reddit: phones never showed that line); the group follows.
+ */
 @Composable
-private fun NowStrip(vm: PlayerViewModel, now: Long) {
+private fun NowStrip(vm: PlayerViewModel, now: Long, source: String? = null) {
     val current by vm.current.collectAsStateWithLifecycle()
     val ch = current
     LaunchedEffect(ch?.epgRef) { ch?.epgRef?.let { vm.loadNowNext(listOf(it)) } }
@@ -304,6 +310,9 @@ private fun NowStrip(vm: PlayerViewModel, now: Long) {
         }
         val p = ch.epgRef?.let { vm.nowNext[it] }?.now
         Text(ch.name, maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Cyan, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold))
+        source?.let { listOfNotNull(it, ch.groupName).joinToString("  ·  ") }?.let {
+            Text(it, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.testTag("phone_now_source"), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
+        }
         Text(p?.title ?: t("No programme information"), maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Text, fontSize = Tokens.HeadingSize, fontWeight = FontWeight.SemiBold))
         if (p != null) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {

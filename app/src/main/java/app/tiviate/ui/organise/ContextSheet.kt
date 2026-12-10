@@ -274,6 +274,10 @@ fun ChannelSheet(
             })
         }
         if (cat is Category.Group || cat is Category.Custom) add(SheetItem.Row("sheet_rename_group", t("Rename group")) { dialog = SheetDialog.RenameGroup })
+        // Reddit: "any way to clear the recent channels?" Also in Settings → Recent channels, but this is where people look.
+        if (cat == Category.Recent) add(SheetItem.Row("sheet_clear_recent", t("Clear history")) {
+            scope.launch { graph.playlists.clearHistory(target.playlistId); onMessage(t("History cleared")); onClose() }
+        })
         if (cat is Category.Group) {
             val groupKey = app.tiviate.data.Parental.groupKey(target.playlistId, cat.name)
             add(lockRow("sheet_lock_group", groupKey, groupKey in settings.lockedGroups, t("Lock group"), t("Unlock group"), t("Group locked")) { s, lock ->

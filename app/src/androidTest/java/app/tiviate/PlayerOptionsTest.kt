@@ -42,7 +42,8 @@ class PlayerOptionsTest {
         runBlocking {
             val id = graph.playlists.addM3uUrl("Fixture", fixtures.url("/list.m3u"), null, null)
             graph.playlists.sync(id).first { it is SyncProgress.Done || it is SyncProgress.Failed }
-            graph.settings.update { it.copy(activePlaylistId = id, startFullscreen = true) }
+            // These tests walk the cards from the row's start (Left stops there): without "Loop lists" (0.8.5, on by default).
+            graph.settings.update { it.copy(activePlaylistId = id, startFullscreen = true, wrapLists = false) }
         }
         scenario = ActivityScenario.launch(MainActivity::class.java)
         rule.waitUntil(15_000) { graph.player.engine.state.value.isPlaying }

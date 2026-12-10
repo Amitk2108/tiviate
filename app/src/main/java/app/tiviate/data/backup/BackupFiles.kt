@@ -91,6 +91,14 @@ object BackupFiles {
             }
         }.getOrDefault(emptyList())
 
+    /**
+     * Deletes a listed backup (Reddit: a Delete button beside Restore). False when Android refuses: a file in Download
+     * left by an earlier install of Tiviate isn't its own any more and can only go from a file manager.
+     */
+    suspend fun delete(context: Context, uri: Uri): Boolean = withContext(Dispatchers.IO) {
+        runCatching { if (uri.scheme == "file") File(requireNotNull(uri.path)).delete() else context.contentResolver.delete(uri, null, null) > 0 }.getOrDefault(false)
+    }
+
     suspend fun read(context: Context, uri: Uri): String = withContext(Dispatchers.IO) {
         context.contentResolver.openInputStream(uri)!!.use { it.readBytes().decodeToString() }
     }

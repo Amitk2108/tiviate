@@ -215,6 +215,7 @@ Every feature is free. There is no premium version, no account, no activation an
 - **Display mode** (Fit, Stretch, Fill, 16:9, 4:3) and **zoom**, per channel or for all
 - **Video quality** (automatic or a fixed resolution), **stats** overlay (codec, bitrate, buffer, dropped frames)
 - **Sleep timer**, **picture-in-picture** (option card, or on the Home button), always-open-in-another-player
+- **Screen off** for music channels: the picture goes black, the sound goes on, any button brings it back
 - **Android TV home screen rows**: your **Favorites** and **Recent** channels on the home screen; pick one to start watching it;
   films and episodes you haven't finished in the **Watch Next** row (off by default)
 
@@ -244,7 +245,8 @@ Every feature is free. There is no premium version, no account, no activation an
 
 ### 📥 Playlists and guide
 - **M3U / M3U8 links**, **Xtream Codes** (account status, expiry with days left, connections), **Stalker portals**
-  (the portal address and the MAC your provider registered), **local `.m3u` files** with a built-in file browser
+  (the portal address and the MAC your provider registered, plus a serial number and device ID for portals that check
+  them), **local `.m3u` files** with a built-in file browser
 - Several playlists; switch between them in Settings → Playlists (*Use this playlist*) or from the groups column;
   turn a playlist off, put them in your order, and update one when you switch to it
 - **Update playlists** when Tiviate starts, every day, week or month; the guide every 6/12/24 hours
@@ -270,6 +272,8 @@ Every feature is free. There is no premium version, no account, no activation an
 - **Remote buttons**: give any button your own action in fullscreen for a press, a double press and a hold (next /
   previous playlist included); advanced mode adds OK, the arrows and CH±, and holding Back for 5 seconds always brings
   the normal keys back
+- **Loop lists**: Down on the last channel goes back to the first; **OK shows the info bar** if you like; headphone,
+  Bluetooth and car steering-wheel **media buttons change channel** (optional)
 - Keep the channel playing while Settings is open (a small picture beside the sections)
 - **Hold Back** on any screen to return to the player; optionally **Back in the TV guide returns to the channel**, and
   **Exit Tiviate** is in the player options on every screen size

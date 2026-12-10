@@ -13,6 +13,7 @@ import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.Bedtime
+import androidx.compose.material.icons.rounded.TvOff
 import androidx.compose.material.icons.rounded.FiberManualRecord
 import androidx.compose.material.icons.rounded.GridView
 import androidx.compose.material.icons.rounded.QueryStats
@@ -45,11 +46,22 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
+import kotlinx.coroutines.launch
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -98,9 +110,16 @@ fun OptionsPanel(
     onLeave: (scroll: Pair<Int, Int>) -> Unit = {},
     /** A card was used (before its own action). */
     onUse: (tag: String) -> Unit = {},
+    /** "Loop lists": Right on the last card goes to the first, Left on the first to the last (Reddit). */
+    wrap: Boolean = false,
+    /** "Show playlist and group name" (Settings): the line under the channel, also here, since phones open the options on a tap (Reddit). */
+    source: String? = null,
 ) {
     val now = rememberNow()
     val focus = remember { FocusRequester() }
+    val cardFocus = remember(options.map { it.tag }) { options.associate { it.tag to FocusRequester() } }
+    var focusedCard by remember { mutableStateOf(-1) }
+    val wrapScope = rememberCoroutineScope()
     val start = options.indexOfFirst { it.tag == focusTag }.coerceAtLeast(0)
     // Back from a picker: the row as it was (only if the focused card is still in that view).
     val saved = savedScroll?.takeIf { start - it.first in 0..9 }
@@ -116,7 +135,7 @@ fun OptionsPanel(
         contentAlignment = Alignment.BottomStart,
     ) {
         Column(Modifier.fillMaxWidth().padding(start = Tokens.SafeMargin, end = Tokens.SafeMargin, bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
-            channel?.let { ChannelInfo(it, info, playback, showNumber, now, inCatchup = inCatchup, number = number) }
+            channel?.let { ChannelInfo(it, info, playback, showNumber, now, source = source, inCatchup = inCatchup, number = number) }
             top()
             // Tiles are sized so a whole number fits the width: no tile is cut at the screen edge.
             BoxWithConstraints(Modifier.fillMaxWidth()) {
@@ -127,12 +146,27 @@ fun OptionsPanel(
                 state = rowState,
                 horizontalArrangement = Arrangement.spacedBy(gap),
                 contentPadding = PaddingValues(horizontal = 6.dp, vertical = 6.dp),
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().onPreviewKeyEvent { e ->
+                    val last = options.lastIndex
+                    val target = when {
+                        !wrap || last < 1 || e.type != KeyEventType.KeyDown || e.nativeKeyEvent.repeatCount != 0 -> null
+                        e.key == Key.DirectionRight && focusedCard == last -> 0
+                        e.key == Key.DirectionLeft && focusedCard == 0 -> last
+                        else -> null
+                    } ?: return@onPreviewKeyEvent false
+                    wrapScope.launch {
+                        rowState.scrollToItem(target)
+                        repeat(20) { if (runCatching { cardFocus.getValue(options[target].tag).requestFocus() }.isSuccess) return@launch; kotlinx.coroutines.delay(16) }
+                    }
+                    true
+                },
             ) {
-                items(options, key = { it.tag }) { o ->
+                itemsIndexed(options, key = { _, o -> o.tag }) { i, o ->
                     FocusSurface(
                         onClick = { onUse(o.tag); o.onClick() },
-                        modifier = (if (o.tag == options[start].tag) Modifier.focusRequester(focus) else Modifier).width(tileWidth).height(76.dp).testTag(o.tag),
+                        modifier = (if (o.tag == options[start].tag) Modifier.focusRequester(focus) else Modifier).focusRequester(cardFocus.getValue(o.tag))
+                            .onFocusChanged { if (it.isFocused) focusedCard = i }
+                            .width(tileWidth).height(76.dp).testTag(o.tag),
                         container = Tokens.Raised.copy(alpha = 0.85f),
                         shape = Tokens.SmallShape,
                     ) {
@@ -176,6 +210,7 @@ fun optionIcon(tag: String): ImageVector = when (tag) {
     "option_quality" -> Icons.Rounded.HighQuality
     "option_stats" -> Icons.Rounded.QueryStats
     "option_sleep" -> Icons.Rounded.Bedtime
+    "option_screen_off" -> Icons.Rounded.TvOff
     "option_record" -> Icons.Rounded.FiberManualRecord
     "option_multiview" -> Icons.Rounded.GridView
     "option_favorite" -> Icons.Rounded.Star

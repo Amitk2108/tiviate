@@ -906,5 +906,17 @@
 "Back: the groups, then your playlists": "Înapoi: grupurile, apoi listele tale",
 "Move everything to %s": "Mută totul în %s",
 "Install %s from Google Play, then try again.": "Instalează %s din Google Play, apoi încearcă din nou.",
-"Sends your playlists, favourites, channel changes, film progress and settings straight to %s. Recordings stay here.": "Trimite listele, favoritele, modificările canalelor, progresul filmelor și setările direct în %s. Înregistrările rămân aici."
+"Sends your playlists, favourites, channel changes, film progress and settings straight to %s. Recordings stay here.": "Trimite listele, favoritele, modificările canalelor, progresul filmelor și setările direct în %s. Înregistrările rămân aici.",
+"Serial number (optional)": "Număr de serie (opțional)",
+"Device ID (optional)": "ID dispozitiv (opțional)",
+"Backup deleted": "Copia de rezervă a fost ștearsă",
+"Couldn't delete this backup. Delete it with a file manager.": "Această copie de rezervă nu a putut fi ștearsă. Șterge-o cu un manager de fișiere.",
+"OK shows the info bar": "OK afișează bara de informații",
+"Loop lists": "Liste în buclă",
+"Down on the last channel or TV guide row goes back to the first. The channel list and the option cards also go round the other way.": "Jos pe ultimul canal sau rând din ghidul TV revine la primul. Lista de canale și cardurile de opțiuni se rotesc și în sens invers.",
+"Media buttons change channel": "Butoanele media schimbă canalul",
+"Next and Previous on headphones, Bluetooth remotes and car steering wheels switch channels, and Play/Pause pauses.": "Următorul și Anteriorul de pe căști, telecomenzi Bluetooth și butoanele de pe volanul mașinii schimbă canalul, iar Redare/Pauză pune pe pauză.",
+"Screen off": "Ecran oprit",
+"Screen off. Press any button to bring the picture back.": "Ecranul este oprit. Apasă orice buton ca să revină imaginea.",
+"Show the status bar when the phone is upright": "Afișează bara de stare când telefonul este vertical"
 }

@@ -912,5 +912,17 @@
 "Back: the groups, then your playlists": "Назад: групи, потім ваші плейлисти",
 "Move everything to %s": "Перенести все в %s",
 "Install %s from Google Play, then try again.": "Установіть %s з Google Play і спробуйте ще раз.",
-"Sends your playlists, favourites, channel changes, film progress and settings straight to %s. Recordings stay here.": "Надсилає ваші плейлисти, вибране, зміни каналів, прогрес фільмів і налаштування прямо в %s. Записи залишаються тут."
+"Sends your playlists, favourites, channel changes, film progress and settings straight to %s. Recordings stay here.": "Надсилає ваші плейлисти, вибране, зміни каналів, прогрес фільмів і налаштування прямо в %s. Записи залишаються тут.",
+"Serial number (optional)": "Серійний номер (необов'язково)",
+"Device ID (optional)": "ID пристрою (необов'язково)",
+"Backup deleted": "Резервну копію видалено",
+"Couldn't delete this backup. Delete it with a file manager.": "Не вдалося видалити цю резервну копію. Видаліть її файловим менеджером.",
+"OK shows the info bar": "OK показує інформаційну панель",
+"Loop lists": "Списки по колу",
+"Down on the last channel or TV guide row goes back to the first. The channel list and the option cards also go round the other way.": "Вниз на останньому каналі чи рядку телегіду повертає до першого. Список каналів і картки параметрів ходять по колу й у зворотний бік.",
+"Media buttons change channel": "Медіакнопки перемикають канал",
+"Next and Previous on headphones, Bluetooth remotes and car steering wheels switch channels, and Play/Pause pauses.": "Кнопки «Далі» й «Назад» на навушниках, Bluetooth-пультах і кермі автомобіля перемикають канали, а «Відтворення/Пауза» ставить на паузу.",
+"Screen off": "Вимкнути екран",
+"Screen off. Press any button to bring the picture back.": "Екран вимкнено. Натисніть будь-яку кнопку, щоб повернути зображення.",
+"Show the status bar when the phone is upright": "Показувати рядок стану, коли телефон стоїть вертикально"
 }

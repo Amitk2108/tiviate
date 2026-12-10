@@ -911,5 +911,17 @@
 "Back: the groups, then your playlists": "Atgal: grupės, paskui jūsų grojaraščiai",
 "Move everything to %s": "Perkelti viską į %s",
 "Install %s from Google Play, then try again.": "Įdiekite %s iš Google Play ir bandykite dar kartą.",
-"Sends your playlists, favourites, channel changes, film progress and settings straight to %s. Recordings stay here.": "Nusiunčia grojaraščius, mėgstamus, kanalų pakeitimus, filmų peržiūros vietas ir nustatymus tiesiai į %s. Įrašai lieka čia."
+"Sends your playlists, favourites, channel changes, film progress and settings straight to %s. Recordings stay here.": "Nusiunčia grojaraščius, mėgstamus, kanalų pakeitimus, filmų peržiūros vietas ir nustatymus tiesiai į %s. Įrašai lieka čia.",
+"Serial number (optional)": "Serijos numeris (neprivaloma)",
+"Device ID (optional)": "Įrenginio ID (neprivaloma)",
+"Backup deleted": "Atsarginė kopija ištrinta",
+"Couldn't delete this backup. Delete it with a file manager.": "Šios atsarginės kopijos nepavyko ištrinti. Ištrinkite ją failų tvarkykle.",
+"OK shows the info bar": "OK rodo informacijos juostą",
+"Loop lists": "Sąrašai ratu",
+"Down on the last channel or TV guide row goes back to the first. The channel list and the option cards also go round the other way.": "Žemyn ties paskutiniu kanalu ar TV gido eilute grįžtama į pirmą. Kanalų sąrašas ir parinkčių kortelės sukasi ratu ir į kitą pusę.",
+"Media buttons change channel": "Medijos mygtukai perjungia kanalą",
+"Next and Previous on headphones, Bluetooth remotes and car steering wheels switch channels, and Play/Pause pauses.": "Kitas ir Ankstesnis ausinėse, Bluetooth pultuose ir automobilio vairo mygtukuose perjungia kanalus, o Leisti/Pristabdyti pristabdo.",
+"Screen off": "Išjungti ekraną",
+"Screen off. Press any button to bring the picture back.": "Ekranas išjungtas. Paspauskite bet kurį mygtuką, kad grįžtų vaizdas.",
+"Show the status bar when the phone is upright": "Rodyti būsenos juostą, kai telefonas laikomas vertikaliai"
 }

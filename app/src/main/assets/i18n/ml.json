@@ -912,5 +912,17 @@
 "Back: the groups, then your playlists": "തിരികെ: ഗ്രൂപ്പുകൾ, പിന്നെ നിങ്ങളുടെ പ്ലേലിസ്റ്റുകൾ",
 "Move everything to %s": "എല്ലാം %s-ലേക്ക് മാറ്റുക",
 "Install %s from Google Play, then try again.": "Google Play-യിൽ നിന്ന് %s ഇൻസ്റ്റാൾ ചെയ്ത് വീണ്ടും ശ്രമിക്കുക.",
-"Sends your playlists, favourites, channel changes, film progress and settings straight to %s. Recordings stay here.": "നിങ്ങളുടെ പ്ലേലിസ്റ്റുകൾ, പ്രിയപ്പെട്ടവ, ചാനൽ മാറ്റങ്ങൾ, സിനിമകളുടെ പുരോഗതി, ക്രമീകരണങ്ങൾ എന്നിവ നേരിട്ട് %s-ലേക്ക് അയയ്ക്കുന്നു. റെക്കോർഡിംഗുകൾ ഇവിടെത്തന്നെ നിൽക്കും."
+"Sends your playlists, favourites, channel changes, film progress and settings straight to %s. Recordings stay here.": "നിങ്ങളുടെ പ്ലേലിസ്റ്റുകൾ, പ്രിയപ്പെട്ടവ, ചാനൽ മാറ്റങ്ങൾ, സിനിമകളുടെ പുരോഗതി, ക്രമീകരണങ്ങൾ എന്നിവ നേരിട്ട് %s-ലേക്ക് അയയ്ക്കുന്നു. റെക്കോർഡിംഗുകൾ ഇവിടെത്തന്നെ നിൽക്കും.",
+"Serial number (optional)": "സീരിയൽ നമ്പർ (ഐച്ഛികം)",
+"Device ID (optional)": "ഉപകരണ ID (ഐച്ഛികം)",
+"Backup deleted": "ബാക്കപ്പ് ഇല്ലാതാക്കി",
+"Couldn't delete this backup. Delete it with a file manager.": "ഈ ബാക്കപ്പ് ഇല്ലാതാക്കാനായില്ല. ഒരു ഫയൽ മാനേജർ ഉപയോഗിച്ച് ഇല്ലാതാക്കുക.",
+"OK shows the info bar": "OK വിവര ബാർ കാണിക്കുന്നു",
+"Loop lists": "ലിസ്റ്റുകൾ ചുറ്റിവരും",
+"Down on the last channel or TV guide row goes back to the first. The channel list and the option cards also go round the other way.": "അവസാന ചാനലിലോ ടിവി ഗൈഡിന്റെ അവസാന വരിയിലോ താഴേക്ക് അമർത്തിയാൽ ആദ്യത്തേതിലേക്ക് തിരികെ പോകും. ചാനൽ ലിസ്റ്റും ഓപ്ഷൻ കാർഡുകളും എതിർദിശയിലും ചുറ്റിവരും.",
+"Media buttons change channel": "മീഡിയ ബട്ടണുകൾ ചാനൽ മാറ്റും",
+"Next and Previous on headphones, Bluetooth remotes and car steering wheels switch channels, and Play/Pause pauses.": "ഹെഡ്‌ഫോൺ, ബ്ലൂടൂത്ത് റിമോട്ട്, കാറിന്റെ സ്റ്റിയറിംഗ് വീൽ എന്നിവയിലെ അടുത്തത്, മുമ്പത്തേത് ബട്ടണുകൾ ചാനൽ മാറ്റും, പ്ലേ/പോസ് താൽക്കാലികമായി നിർത്തും.",
+"Screen off": "സ്ക്രീൻ ഓഫ്",
+"Screen off. Press any button to bring the picture back.": "സ്ക്രീൻ ഓഫാണ്. ചിത്രം തിരികെ കൊണ്ടുവരാൻ ഏതെങ്കിലും ബട്ടൺ അമർത്തുക.",
+"Show the status bar when the phone is upright": "ഫോൺ നിവർന്നിരിക്കുമ്പോൾ സ്റ്റാറ്റസ് ബാർ കാണിക്കുക"
 }

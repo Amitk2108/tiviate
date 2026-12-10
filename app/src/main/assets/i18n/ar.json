@@ -912,5 +912,17 @@
 "Back: the groups, then your playlists": "رجوع: المجموعات، ثم قوائم التشغيل",
 "Move everything to %s": "نقل كل شيء إلى %s",
 "Install %s from Google Play, then try again.": "ثبّت %s من Google Play، ثم حاول مجددًا.",
-"Sends your playlists, favourites, channel changes, film progress and settings straight to %s. Recordings stay here.": "يرسل قوائم التشغيل والمفضلة وتعديلات القنوات وتقدّم الأفلام والإعدادات مباشرة إلى %s. تبقى التسجيلات هنا."
+"Sends your playlists, favourites, channel changes, film progress and settings straight to %s. Recordings stay here.": "يرسل قوائم التشغيل والمفضلة وتعديلات القنوات وتقدّم الأفلام والإعدادات مباشرة إلى %s. تبقى التسجيلات هنا.",
+"Serial number (optional)": "الرقم التسلسلي (اختياري)",
+"Device ID (optional)": "معرّف الجهاز (اختياري)",
+"Backup deleted": "تم حذف النسخة الاحتياطية",
+"Couldn't delete this backup. Delete it with a file manager.": "تعذّر حذف هذه النسخة الاحتياطية. احذفها بمدير الملفات.",
+"OK shows the info bar": "زر OK يعرض شريط المعلومات",
+"Loop lists": "تكرار القوائم",
+"Down on the last channel or TV guide row goes back to the first. The channel list and the option cards also go round the other way.": "زر الأسفل على آخر قناة أو آخر صف في دليل البرامج يعود إلى الأول. قائمة القنوات وبطاقات الخيارات تدور في الاتجاه الآخر أيضًا.",
+"Media buttons change channel": "أزرار الوسائط تغيّر القناة",
+"Next and Previous on headphones, Bluetooth remotes and car steering wheels switch channels, and Play/Pause pauses.": "زرا التالي والسابق في سماعات الرأس وأجهزة التحكم بالبلوتوث وأزرار مقود السيارة تبدّل القنوات، وزر التشغيل/الإيقاف المؤقت يوقف مؤقتًا.",
+"Screen off": "إطفاء الشاشة",
+"Screen off. Press any button to bring the picture back.": "الشاشة مطفأة. اضغط أي زر لإعادة الصورة.",
+"Show the status bar when the phone is upright": "إظهار شريط الحالة عندما يكون الهاتف عموديًا"
 }

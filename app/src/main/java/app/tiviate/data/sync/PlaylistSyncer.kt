@@ -186,7 +186,7 @@ class PlaylistSyncer(
     /** A Stalker portal's channels, in its genres; each link is made when played (portal links expire). */
     private fun syncStalker(p: PlaylistEntity, writer: ChannelWriter): PlaylistSyncResult {
         val portal = requireNotNull(p.url)
-        val lineup = stalker.lineup(portal, requireNotNull(p.xtreamUser), p.userAgent)
+        val lineup = stalker.lineup(portal, requireNotNull(p.xtreamUser), p.userAgent, p.xtreamPass)
         val root = portal.trim().substringBefore("://", "http") + "://" + portal.trim().substringAfter("://").substringBefore('/')
         for (c in lineup.channels) {
             val position = writer.count + 1
