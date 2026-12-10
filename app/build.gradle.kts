@@ -12,19 +12,30 @@ android {
     namespace = "app.tiviate"
     compileSdk = 36
 
+    // Google Play builds (-Pplay) are TVphile: the same code under Play's own name, icon (src/play/res) and package
+    // (com.amitdevstudio.couchwave, kept from its first name, Couchwave TV), targeting Android 16 as new Play apps must.
+    val play = project.hasProperty("play")
     defaultConfig {
-        applicationId = "app.tiviate"
+        applicationId = if (play) "com.amitdevstudio.couchwave" else "app.tiviate"
         minSdk = 24
-        targetSdk = 35
+        targetSdk = if (play) 36 else 35
         versionCode = 45
-        versionName = "0.8.6"
+        versionName = if (play) "1.1.0" else "0.8.6"
+        resValue("string", "app_name", if (play) "TVphile" else "Tiviate")
         testInstrumentationRunner = "app.tiviate.TiviateTestRunner"
         // Each instrumented test runs in a fresh process with cleared app data.
         testInstrumentationRunnerArguments["clearPackageData"] = "true"
         // F-Droid builds (-Pfdroid) leave updates to F-Droid: no GitHub check and no install permission.
-        buildConfigField("boolean", "SELF_UPDATE", (!project.hasProperty("fdroid")).toString())
+        // Google Play builds leave them to Play, and also go without donation links and starting with the TV.
+        buildConfigField("boolean", "SELF_UPDATE", (!project.hasProperty("fdroid") && !play).toString())
+        buildConfigField("boolean", "PLAY", play.toString())
     }
     if (project.hasProperty("fdroid")) sourceSets["release"].manifest.srcFile("src/fdroid/AndroidManifest.xml")
+    if (play) {
+        sourceSets["release"].manifest.srcFile("src/play/AndroidManifest.xml")
+        // Build types' resources win over main's: TVphile's icon and banner replace Tiviate's.
+        listOf("debug", "release").forEach { sourceSets[it].res.srcDir("src/play/res") }
+    }
 
     // No Google-encrypted dependency list in the APK: F-Droid and IzzyOnDroid reject it.
     dependenciesInfo {

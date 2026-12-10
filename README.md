@@ -340,6 +340,9 @@ cd tiviate
   `keyPassword`. Every update must be signed with the same key, or TVs refuse to install it over the old one.
 - **Release build** is minified with R8 (`app/proguard-rules.pro`); classes loaded by name, like the FFmpeg
   renderer, have keep rules.
+- **Google Play build (TVphile):** `./gradlew :app:bundleRelease -Pplay` builds the same code as **TVphile**, the
+  version on Google Play: its own name, icon (`app/src/play/res`) and package, updates through Play, and no donation
+  links. `-Pfdroid` builds the F-Droid version (updates left to F-Droid).
 - **README screenshots:** `./gradlew :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=app.tiviate.ReadmeScreenshots -Pandroid.testInstrumentationRunnerArguments.screenshots=true`, then `adb pull /sdcard/tiviate-shots/ docs/screenshots/`.
 - **Optional real-provider check:** `local.test.properties` (git-ignored) with `xtream.server`,
   `xtream.username`, `xtream.password` enables `RealProviderSyncTest`. Never commit it.

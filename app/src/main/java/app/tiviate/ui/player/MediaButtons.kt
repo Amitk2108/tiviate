@@ -20,7 +20,7 @@ fun MediaButtonsSession(onNext: () -> Unit, onPrevious: () -> Unit, onPlayPause:
     val previous by rememberUpdatedState(onPrevious)
     val playPause by rememberUpdatedState(onPlayPause)
     DisposableEffect(context) {
-        val session = MediaSession(context, "Tiviate")
+        val session = MediaSession(context, app.tiviate.APP_NAME)
         session.setCallback(object : MediaSession.Callback() {
             override fun onSkipToNext() = next()
             override fun onSkipToPrevious() = previous()

@@ -21,10 +21,14 @@ data class BackupFile(val name: String, val uri: Uri, val modifiedMs: Long)
  * lists only the files this install wrote; older ones are opened with "Choose a file…" (system picker).
  */
 object BackupFiles {
-    private const val FOLDER = "Tiviate"
+    private val FOLDER = app.tiviate.APP_NAME
+    /** This build's backups first, then those of the app's other names (Android 9 and older let one app read another's). */
+    private val FOLDERS = (listOf(FOLDER) + app.tiviate.APP_NAMES).distinct()
+    private val PREFIXES = FOLDERS.map { it.lowercase() + "-backup-" }
+    private fun isBackup(name: String) = PREFIXES.any { name.startsWith(it) } && name.endsWith(".json")
 
     fun newName(nowMs: Long = System.currentTimeMillis()): String =
-        "tiviate-backup-" + SimpleDateFormat("yyyy-MM-dd-HHmm", Locale.US).format(Date(nowMs)) + ".json"
+        PREFIXES.first() + SimpleDateFormat("yyyy-MM-dd-HHmm", Locale.US).format(Date(nowMs)) + ".json"
 
     /** Writes [json]; returns where it went ("Download/Tiviate/…", or Tiviate's own folder on a TV that refuses that). */
     suspend fun save(context: Context, json: String): String = withContext(Dispatchers.IO) {
@@ -60,9 +64,10 @@ object BackupFiles {
         return "${Environment.DIRECTORY_DOWNLOADS}/$FOLDER/$name"
     }
 
-    /** Backups in Download/Tiviate and in Tiviate's own folder, newest first. */
+    /** Backups in Download/<name> and in the app's own folder (this name's, then the others'), newest first. */
     suspend fun list(context: Context): List<BackupFile> = withContext(Dispatchers.IO) {
-        val own = ownFolder(context).listFiles { f -> f.name.startsWith("tiviate-backup-") && f.name.endsWith(".json") }.orEmpty()
+        val base = ownFolder(context).parentFile
+        val own = FOLDERS.flatMap { File(base, it).listFiles { f -> isBackup(f.name) }.orEmpty().toList() }
             .map { BackupFile(it.name, Uri.fromFile(it), it.lastModified()) }
         (inDownload(context) + own).sortedByDescending { it.modifiedMs }
     }
@@ -74,7 +79,7 @@ object BackupFiles {
                 context.contentResolver.query(
                     MediaStore.Downloads.EXTERNAL_CONTENT_URI,
                     arrayOf(MediaStore.Downloads._ID, MediaStore.Downloads.DISPLAY_NAME, MediaStore.Downloads.DATE_MODIFIED),
-                    "${MediaStore.Downloads.DISPLAY_NAME} LIKE ?", arrayOf("tiviate-backup-%"),
+                    PREFIXES.joinToString(" OR ") { "${MediaStore.Downloads.DISPLAY_NAME} LIKE ?" }, PREFIXES.map { "$it%" }.toTypedArray(),
                     "${MediaStore.Downloads.DATE_MODIFIED} DESC",
                 )?.use { c ->
                     while (c.moveToNext()) {
@@ -85,8 +90,8 @@ object BackupFiles {
                 out
             } else {
                 @Suppress("DEPRECATION")
-                val dir = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), FOLDER)
-                dir.listFiles { f -> f.name.startsWith("tiviate-backup-") && f.name.endsWith(".json") }.orEmpty()
+                val downloads = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
+                FOLDERS.flatMap { File(downloads, it).listFiles { f -> isBackup(f.name) }.orEmpty().toList() }
                     .sortedByDescending { it.lastModified() }.map { BackupFile(it.name, Uri.fromFile(it), it.lastModified()) }
             }
         }.getOrDefault(emptyList())

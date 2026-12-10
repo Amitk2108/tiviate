@@ -95,6 +95,22 @@ class BackupTest {
     }
 
     /** Moving to the renamed app on Google Play (owner, 8 Dec 2026): films' progress, watched marks and each title's choices come too. */
+    /** One app under three names (Tiviate on GitHub, TVphile on Google Play, Couchwave TV before): each one's backup restores in the other. */
+    @Test
+    fun aBackupFromTheAppsOtherNamesRestores() = runBlocking {
+        val pid = source.playlists().insert(PlaylistEntity(name = "From Play", type = PlaylistType.M3U_URL, url = "http://x/list.m3u"))
+        for (name in listOf("TVphile", "Couchwave", "Tiviate")) {
+            val json = JSONObject(Backup(source, newSettings(), "1.0.0").toJson()).put("app", name).toString()
+            val into = newDb()
+            Backup(into, newSettings(), "0.8.6").restore(json) {}
+            assertEquals(name, "From Play", into.playlists().get(pid)!!.name)
+            into.close()
+        }
+        assertTrue("another app's backup is refused", runCatching {
+            Backup(newDb(), newSettings(), "0.8.6").restore(JSONObject(Backup(source, newSettings(), "1.0.0").toJson()).put("app", "Other").toString()) {}
+        }.isFailure)
+    }
+
     @Test
     fun filmProgressWatchedMarksAndTitleChoicesComeBack() = runBlocking {
         val pid = source.playlists().insert(PlaylistEntity(name = "VOD", type = PlaylistType.M3U_URL, url = "http://x/list.m3u"))

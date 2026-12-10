@@ -14,7 +14,8 @@ class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val app = context.applicationContext as? TiviateApp ?: return
         val enabled = runBlocking { app.graph.settings.settings.first().autoStartOnBoot } // a small local read
-        if (!enabled) return
+        // Google Play builds don't start with the TV (it needs "Display over other apps"; a Tiviate backup may have it on).
+        if (!enabled || BuildConfig.PLAY) return
         context.startActivity(Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     }
 }

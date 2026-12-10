@@ -510,12 +510,15 @@ private fun GeneralSection() {
         ToggleRow(t("Keep the channel playing in Settings"), settings.playInSettings, { update { it.copy(playInSettings = !it.playInSettings) } }, tag = "setting_play_in_settings")
         Caption(t("To lock Settings with a PIN: Parental control → Lock Settings too."))
         val context = androidx.compose.ui.platform.LocalContext.current
-        ToggleRow(t("Start Tiviate when the TV turns on"), settings.autoStartOnBoot, {
-            val turningOn = !settings.autoStartOnBoot
-            update { it.copy(autoStartOnBoot = turningOn) }
-            if (turningOn) AutoStart.askPermissionIfNeeded(context)
-        }, tag = "setting_autostart")
-        Caption(t("On Android 10 and newer, allow \"Display over other apps\" for Tiviate when asked — the TV needs it to open Tiviate at start-up."))
+        // Google Play builds leave out starting with the TV: it needs "Display over other apps", which Play restricts.
+        if (!BuildConfig.PLAY) {
+            ToggleRow(t("Start Tiviate when the TV turns on"), settings.autoStartOnBoot, {
+                val turningOn = !settings.autoStartOnBoot
+                update { it.copy(autoStartOnBoot = turningOn) }
+                if (turningOn) AutoStart.askPermissionIfNeeded(context)
+            }, tag = "setting_autostart")
+            Caption(t("On Android 10 and newer, allow \"Display over other apps\" for Tiviate when asked — the TV needs it to open Tiviate at start-up."))
+        }
         TvTextField(t("Default User-Agent (optional)"), ua, { ua = it }, tag = "setting_ua", hint = t("Leave empty to use Tiviate's"))
         ActionButton(t("Save User-Agent"), { update { it.copy(defaultUserAgent = ua.trim().ifEmpty { null }) } })
         var udpProxy by remember(settings.udpProxy) { mutableStateOf(settings.udpProxy.orEmpty()) }
@@ -834,7 +837,7 @@ private fun PlaylistsSection() {
                         graph.channels, active,
                         backup = { app.tiviate.data.backup.Backup(graph.db, graph.settings, BuildConfig.VERSION_NAME).toJson() },
                         restore = { json ->
-                            require(org.json.JSONObject(json).optString("app") == "Tiviate") { "Not a Tiviate backup" }
+                            require(org.json.JSONObject(json).optString("app") in app.tiviate.APP_NAMES) { "Not a ${app.tiviate.APP_NAME} backup" }
                             graph.appScope.launch {
                                 restoreJson(graph, json)
                                 kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) { activity?.recreate() }
@@ -1328,8 +1331,11 @@ private fun AppearanceSection() {
             if (settings.logoFolder != null) ActionButton(t("Stop using the folder"), { update { it.copy(logoFolder = null) } }, tag = "setting_logo_folder_off")
         }
         Caption(folderNote ?: t("Pictures named like a channel (for example \"BBC One.png\") replace its logo."))
-        Heading(t("App icon"))
-        AppIconPicker()
+        // The Play build has its own single icon (TVphile's); the picker's choices are Tiviate's.
+        if (!BuildConfig.PLAY) {
+            Heading(t("App icon"))
+            AppIconPicker()
+        }
         Heading(t("Clock"))
         ValueRow(t("Clock size"), settings.clockSize.label, "setting_clock_size") { update { it.copy(clockSize = app.tiviate.data.ClockSize.entries.after(it.clockSize)) } }
         ToggleRow(t("Show the date"), settings.clockShowDate, { update { it.copy(clockShowDate = !it.clockShowDate) } }, tag = "setting_clock_date")
@@ -1414,7 +1420,7 @@ private fun OtherSection() {
 private fun AboutSection() {
     var reporting by remember { mutableStateOf(false) }
     SectionColumn {
-        Heading("Tiviate ${BuildConfig.VERSION_NAME}")
+        Heading("${app.tiviate.APP_NAME} ${BuildConfig.VERSION_NAME}")
         Caption(t("A player for your own IPTV playlists. Tiviate doesn't provide any channels or content."))
         // Who made it.
         Row(
@@ -1428,11 +1434,13 @@ private fun AboutSection() {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(tf("Made by %s", AUTHOR_NAME), style = TextStyle(color = Tokens.Text, fontSize = Tokens.HeadingSize, fontWeight = FontWeight.SemiBold))
                 Text("github.com/$AUTHOR_GITHUB", style = TextStyle(color = Tokens.Cyan, fontSize = Tokens.BodySize, fontWeight = FontWeight.Medium))
-                Caption(tf("Source code and updates: %s", PROJECT_URL))
+                // Google Play builds update only through Play.
+                Caption(if (BuildConfig.PLAY) tf("Source code: %s", PROJECT_URL) else tf("Source code and updates: %s", PROJECT_URL))
             }
         }
         if (BuildConfig.SELF_UPDATE) UpdateRows()
-        SupportRows()
+        // Google Play builds: no donation links in the app (Play's payments policy), and the privacy policy linked.
+        if (!BuildConfig.PLAY) SupportRows() else PrivacyRow()
         Text(t("Licence: GNU GPL v3.0"), style = TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize))
         val context = androidx.compose.ui.platform.LocalContext.current
         val scope = rememberCoroutineScope()
@@ -1453,7 +1461,8 @@ private fun AboutSection() {
         Heading(t("Legal"))
         Caption(t("Tiviate is a player only. It does not provide, host or store any channels, playlists or streams."))
         Caption(t("You add your own subscription from your own provider, and you are responsible for having the right to watch it."))
-        Caption(t("Tiviate is an independent project. It is not affiliated with TiviMate or any IPTV provider, and contains none of their code, images or text."))
+        // Not in the Play build: naming another app there invites a trademark flag, and the lines above already say it.
+        if (!BuildConfig.PLAY) Caption(t("Tiviate is an independent project. It is not affiliated with TiviMate or any IPTV provider, and contains none of their code, images or text."))
         Caption(t("No accounts, no ads and no tracking: your logins stay on this device."))
         Caption(
             t("Open-source components: AndroidX Media3 (ExoPlayer), Jetpack Compose & Compose for TV, Room, WorkManager, ") +
@@ -1508,6 +1517,30 @@ const val UPI_URI = "upi://pay?pa=$UPI_ID&pn=Amit%20Kumar&cu=INR"
 const val AUTHOR_NAME = "Amit Kumar"
 const val AUTHOR_GITHUB = "Amitk2108"
 const val PROJECT_URL = "github.com/Amitk2108/tiviate"
+
+/** Google Play wants the privacy policy reachable in the app: a QR code on TVs (Fire TV has no browser), a button on phones. */
+@Composable
+private fun PrivacyRow() {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    if (LocalFormFactor.current == FormFactor.TV) {
+        Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
+            app.tiviate.ui.components.QrImage(PRIVACY_URL, 96.dp, Modifier.testTag("about_privacy"))
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(t("Privacy policy"), style = TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold))
+                Text(PRIVACY_URL.removePrefix("https://"), style = TextStyle(color = Tokens.Cyan, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.Medium))
+            }
+        }
+    } else {
+        ActionButton(t("Privacy policy"), {
+            runCatching {
+                context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(PRIVACY_URL)).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
+            }
+        }, tag = "about_privacy_open")
+        Caption(PRIVACY_URL.removePrefix("https://"))
+    }
+}
+
+const val PRIVACY_URL = "https://amitk2108.github.io/tiviate/tvphile/privacy.html"
 
 
 @Composable
@@ -1693,7 +1726,7 @@ private fun BackupRows() {
     }
     status?.let { Caption(it) }
     backups.take(5).forEach { f ->
-        ActionButton(t("Restore") + ": " + f.name.removePrefix("tiviate-backup-").removeSuffix(".json"), { confirm = f.uri }, tag = "backup_restore_${f.name}", icon = androidx.compose.material.icons.Icons.Rounded.Restore)
+        ActionButton(t("Restore") + ": " + f.name.substringAfter("-backup-").removeSuffix(".json"), { confirm = f.uri }, tag = "backup_restore_${f.name}", icon = androidx.compose.material.icons.Icons.Rounded.Restore)
     }
     confirm?.let { uri ->
         Column(Modifier.fillMaxWidth().background(Tokens.Surface, Tokens.Shape).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {

@@ -153,7 +153,7 @@ class PhoneLink(
         val intro = if (form == Form.PLAYLIST) t("Send a playlist to your TV: your provider's login, a playlist link or an M3U file.")
             else t("Send your API keys to your TV. Fields you leave empty stay as they are.")
         return """<!doctype html><html lang="${h(I18n.current)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Tiviate</title><style>
+<title>${app.tiviate.APP_NAME}</title><style>
 :root{color-scheme:dark}body{margin:0;font-family:system-ui,-apple-system,Roboto,sans-serif;background:#0b1220;color:#e8eef7}
 main{max-width:520px;margin:0 auto;padding:28px 16px 48px}h1{font-size:24px;margin:0 0 6px}p{color:#9fb0c6;margin:0 0 18px;line-height:1.5}
 label{display:block;font-size:14px;color:#9fb0c6;margin:16px 0 6px}
@@ -163,7 +163,7 @@ input:focus{outline:2px solid #3fd0e0;border-color:transparent}#code{font-size:2
 .tabs input{position:absolute;opacity:0;width:1px}.tabs label:has(input:checked){border-color:#3fd0e0;color:#3fd0e0}
 button{margin-top:24px;width:100%;padding:15px;border:0;border-radius:12px;background:#3fd0e0;color:#08131f;font-size:17px;font-weight:600}
 #status{margin-top:16px;min-height:24px;line-height:1.5}.hide{display:none}
-</style></head><body><main><h1>Tiviate</h1><p>${h(intro)}</p>
+</style></head><body><main><h1>${app.tiviate.APP_NAME}</h1><p>${h(intro)}</p>
 <form id="f">${field(t("Code shown on the TV"), "code", "text")}$fields
 <button type="submit">${h(t("Send to the TV"))}</button><div id="status" role="status"></div></form></main>
 <script>
@@ -200,7 +200,7 @@ $('f').addEventListener('submit', async e => {
         fun h(s: String) = s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;")
         fun js(s: String) = "\"" + s.replace("\\", "\\\\").replace("\"", "\\\"").replace("<", "\\u003c").replace(">", "\\u003e") + "\""
         return """<!doctype html><html lang="${h(I18n.current)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Tiviate</title><style>
+<title>${app.tiviate.APP_NAME}</title><style>
 :root{color-scheme:dark}body{margin:0;font-family:system-ui,-apple-system,Roboto,sans-serif;background:#0b1220;color:#e8eef7}
 main{max-width:640px;margin:0 auto;padding:24px 14px 48px}h1{font-size:24px;margin:0 0 6px}h2{font-size:18px;margin:28px 0 8px}p{color:#9fb0c6;margin:0 0 14px;line-height:1.5}
 input{box-sizing:border-box;padding:12px;border-radius:10px;border:1px solid #2a3a52;background:#121c2e;color:#e8eef7;font-size:16px}
@@ -208,7 +208,7 @@ button{padding:9px 12px;border:1px solid #2a3a52;border-radius:9px;background:#1
 button.main{background:#3fd0e0;color:#08131f;border:0;font-weight:600;padding:12px 18px}
 .row{display:flex;align-items:center;gap:6px;padding:10px 0;border-bottom:1px solid #1c2940;flex-wrap:wrap}.row .name{flex:1;min-width:140px}
 .off .name{color:#6b7c93;text-decoration:line-through}.count{color:#9fb0c6;font-size:13px}.channels{margin:0 0 6px 14px}.hide{display:none}#status{min-height:22px;color:#3fd0e0}
-</style></head><body><main><h1>Tiviate</h1><p>${h(t("Organise this TV's channels and groups from your phone, or copy its setup to another TV."))}</p>
+</style></head><body><main><h1>${app.tiviate.APP_NAME}</h1><p>${h(t("Organise this TV's channels and groups from your phone, or copy its setup to another TV."))}</p>
 <div id="login"><input id="code" inputmode="numeric" maxlength="4" placeholder="${h(t("Code shown on the TV"))}"> <button class="main" id="open">${h(t("Open"))}</button></div>
 <div id="status" role="status"></div>
 <div id="app" class="hide"><h2>${h(t("Groups"))}</h2><div id="groups"></div>
@@ -261,7 +261,7 @@ async function open() {
 $('open').onclick = () => { code = $('code').value.trim(); open(); };
 $('backup').onclick = async () => {
   const text = JSON.stringify(await api('backup'));
-  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' })); a.download = 'tiviate-backup.json'; a.click();
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' })); a.download = '${app.tiviate.APP_NAME.lowercase()}-backup.json'; a.click();
 };
 $('addGuide').onclick = async () => {
   const url = $('guide').value.trim(); if (!url) return;

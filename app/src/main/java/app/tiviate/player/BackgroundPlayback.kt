@@ -49,7 +49,7 @@ class BackgroundPlayback : Service() {
     }
 
     private fun begin() {
-        session = MediaSession(this, "Tiviate").apply {
+        session = MediaSession(this, app.tiviate.APP_NAME).apply {
             setCallback(object : MediaSession.Callback() {
                 override fun onPlay() { if (player.engine.state.value.isPaused) player.engine.togglePause() }
                 override fun onPause() { if (!player.engine.state.value.isPaused) player.engine.togglePause() }
@@ -64,7 +64,7 @@ class BackgroundPlayback : Service() {
             combine(player.engine.state, player.current) { state, channel -> state to channel?.name }.collect { (state, title) ->
                 // Playback ended (Stop, the sleep timer, an error it gave up on): nothing left to keep going.
                 if (state.channelKey == null && !state.isBuffering) { stopSelf(); return@collect }
-                session?.setMetadata(MediaMetadata.Builder().putString(MediaMetadata.METADATA_KEY_TITLE, title ?: "Tiviate").build())
+                session?.setMetadata(MediaMetadata.Builder().putString(MediaMetadata.METADATA_KEY_TITLE, title ?: app.tiviate.APP_NAME).build())
                 session?.setPlaybackState(
                     SessionState.Builder()
                         .setActions(SessionState.ACTION_PLAY or SessionState.ACTION_PAUSE or SessionState.ACTION_PLAY_PAUSE or SessionState.ACTION_STOP)
@@ -95,7 +95,7 @@ class BackgroundPlayback : Service() {
         val builder = if (Build.VERSION.SDK_INT >= 26) Notification.Builder(this, CHANNEL) else @Suppress("DEPRECATION") Notification.Builder(this)
         return builder
             .setSmallIcon(R.mipmap.ic_launcher_foreground)
-            .setContentTitle(title ?: "Tiviate")
+            .setContentTitle(title ?: app.tiviate.APP_NAME)
             .setContentText(t("Playing in the background"))
             .setContentIntent(open)
             .setOngoing(true)
