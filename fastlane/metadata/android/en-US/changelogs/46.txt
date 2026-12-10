@@ -1,0 +1,1 @@
+New: sync between devices (Settings → Sync) over the same Wi-Fi, your own Google Drive, WebDAV or a shared folder; a clock beside channels with an archive; group counts can be hidden. Fixed: touch screens in the TV layout reach the groups by tapping the group name; phone Record in a programme's details.

@@ -2,6 +2,28 @@
 
 All notable changes to Tiviate. Versions follow `versionName` in `app/build.gradle.kts`.
 
+## 0.8.7 — 2026-12-10
+
+### Added
+- **Sync between devices** (Settings → Sync; Reddit): your playlists, favorites, groups, watch progress and settings
+  stay the same on your devices, without an account with us. Four ways: **the same Wi-Fi** (no server: pick the other
+  device and type the code it shows), **your own Google Drive** (a hidden folder only Tiviate sees; it needs your own
+  free key, see docs/API_KEYS.md), **WebDAV** (Nextcloud, ownCloud, a NAS) or **a folder** another app keeps the same
+  (Syncthing, Dropbox, a USB drive). It syncs by itself when the app opens and when you leave it, or with Sync now.
+  What changed on one device goes to the other; a change on each device to different things (a favorite here, a
+  setting there) keeps both; two set-up devices syncing for the first time ask which setup to keep. Where each device
+  is (its last channel and group, its profile, its folders) stays its own.
+- **A clock after a channel's name** in the channel list and the TV guide when it has an archive (report #149).
+- **Channel counts beside the groups can be turned off** (Settings → Appearance; Reddit).
+
+### Fixed
+- **Car screens and other touch screens in the TV layout** (#79): tapping the group's name above the channel list (now
+  with a back arrow) opens the groups, as Left does on a remote.
+- **Phones: Record in a programme's details** recorded nothing when the sheet closed straight away; it now records, and
+  the button then offers Cancel recording.
+- **Stalker portals**: the logs show the shape of the stream link a portal gives (its server and form, nothing
+  personal), to find out why some portals' streams don't start (report #150).
+
 ## 0.8.6 — 2026-12-10
 
 ### Added

@@ -154,7 +154,8 @@ phone (same Wi-Fi), and send the login, a link or an M3U file from the phone; th
 Every feature is free. There is no premium version, no account, no activation and no ads.
 
 ### 🆕 Watch more
-- **Catch-up**: programmes that already aired play from the provider's archive (↺ in the TV guide); Huawei/ZTE
+- **Catch-up**: programmes that already aired play from the provider's archive (↺ in the TV guide, a clock after the
+  channel's name in the channel list); Huawei/ZTE
   `playseek` links, and an option to try catch-up on channels whose playlist doesn't announce it
 - **Sports**: the games on now and later today from your TV guide, one OK from playing (or a reminder); turn on
   **scores and fixtures** (Settings → Sports, off by default) for live scores, yesterday to tomorrow, in the leagues
@@ -287,6 +288,11 @@ Every feature is free. There is no premium version, no account, no activation an
 - **Backup and restore**: playlists (with their logins), favorites, recent channels, your own groups, hidden /
   renamed / reordered channels, guide links, where you stopped in films and episodes, watched marks and all settings in one file in `Download/Tiviate` (or Tiviate's own folder on TVs that don't allow it); restore from
   the list, pick any backup file, or open one from a file manager, for example after reinstalling
+- **Sync between devices** (Settings → Sync): playlists, favorites, groups, watch progress and settings stay the same on
+  your TVs and phones, with no account with us: over the same Wi-Fi (no server), through a hidden folder in your own
+  Google Drive (with your own free key, see [API_KEYS.md](docs/API_KEYS.md)), a WebDAV folder (Nextcloud, a NAS) or a
+  folder another app keeps in step (Syncthing, Dropbox, a USB drive); a change on one device and a different change on
+  the other are both kept
 - **Send a report to the developer** straight from Settings → About (add an email or a Reddit or GitHub name if you
   want an answer), and **automatic crash and problem reports**
   (off by default); or **Send logs** as a file. Links are cut down to their server and logins taken out
