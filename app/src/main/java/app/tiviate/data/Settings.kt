@@ -234,6 +234,23 @@ data class AppSettings(
     /** Where recordings go (a folder from [app.tiviate.data.record.Recordings.folders]); null = the device. */
     val recordingFolder: String? = null,
     val lastUpdateCheck: Long = 0,
+    // Sync between devices (Settings → Sync). Kept on this device only: never in backups or synced setups ("sync_" keys).
+    /** off, wifi, drive, webdav or folder. */
+    val syncMode: String = "off",
+    val syncAuto: Boolean = true,
+    val syncWebdavUrl: String? = null,
+    val syncWebdavUser: String? = null,
+    val syncWebdavPass: String? = null,
+    /** The viewer's own Google Cloud OAuth client ("TVs and Limited Input devices"), and the sign-in it gave. */
+    val syncDriveClientId: String? = null,
+    val syncDriveClientSecret: String? = null,
+    val syncDriveRefresh: String? = null,
+    /** A folder the viewer picked (a content:// tree): Syncthing, Dropbox, OneDrive, a USB drive… */
+    val syncFolder: String? = null,
+    /** Per store: the fingerprints of this device's setup and the store's after the last sync (JSON). */
+    val syncBases: String? = null,
+    val syncLastAt: Long = 0,
+    val syncLastResult: String? = null,
     /** The version the viewer said "Later" to (not offered again; a newer one is). */
     val skippedUpdate: String? = null,
     val preferSurround: Boolean = false,
@@ -331,6 +348,8 @@ data class AppSettings(
     val sportsScores: Boolean = false,
     /** Sports in the menus and the empty Search (Settings → Sports); off hides it for viewers who don't watch any. */
     val showSports: Boolean = true,
+    /** The number of channels beside each group (Reddit, flchamp89: some want them gone). */
+    val groupCounts: Boolean = true,
     /** The leagues picked (ids from [app.tiviate.core.sports.Leagues]); null = the device country's, empty = none. */
     val sportsLeagues: Set<String>? = null,
     /** Followed teams, each "league␟teamId␟name" (␟ = \u001F). */
@@ -514,6 +533,18 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
             p[REMINDERS] = next.reminders
             p.setOrRemove(RECORDING_FOLDER, next.recordingFolder)
             p[LAST_UPDATE_CHECK] = next.lastUpdateCheck
+            p[SYNC_MODE] = next.syncMode
+            p[SYNC_AUTO] = next.syncAuto
+            p.setOrRemove(SYNC_WEBDAV_URL, next.syncWebdavUrl)
+            p.setOrRemove(SYNC_WEBDAV_USER, next.syncWebdavUser)
+            p.setOrRemove(SYNC_WEBDAV_PASS, next.syncWebdavPass)
+            p.setOrRemove(SYNC_DRIVE_CLIENT_ID, next.syncDriveClientId)
+            p.setOrRemove(SYNC_DRIVE_CLIENT_SECRET, next.syncDriveClientSecret)
+            p.setOrRemove(SYNC_DRIVE_REFRESH, next.syncDriveRefresh)
+            p.setOrRemove(SYNC_FOLDER, next.syncFolder)
+            p.setOrRemove(SYNC_BASES, next.syncBases)
+            p[SYNC_LAST_AT] = next.syncLastAt
+            p.setOrRemove(SYNC_LAST_RESULT, next.syncLastResult)
             p.setOrRemove(SKIPPED_UPDATE, next.skippedUpdate)
             p[AUDIO_OFFSET] = next.audioOffsetMs
             p[PIP_ON_HOME] = next.pipOnHome
@@ -565,6 +596,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
             p[FAILOVER_SIBLINGS] = next.failoverWithinPlaylist
             p[SPORTS_SCORES] = next.sportsScores
             p[SHOW_SPORTS] = next.showSports
+            p[GROUP_COUNTS] = next.groupCounts
             p.setOrRemove(SPORTS_LEAGUES, next.sportsLeagues)
             p[SPORTS_TEAMS] = next.sportsTeams
             p[SPORTS_BEST_QUALITY] = next.sportsBestQuality
@@ -676,6 +708,18 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         reminders = p[REMINDERS] ?: emptySet(),
         recordingFolder = p[RECORDING_FOLDER],
         lastUpdateCheck = p[LAST_UPDATE_CHECK] ?: 0L,
+        syncMode = p[SYNC_MODE] ?: "off",
+        syncAuto = p[SYNC_AUTO] ?: true,
+        syncWebdavUrl = p[SYNC_WEBDAV_URL],
+        syncWebdavUser = p[SYNC_WEBDAV_USER],
+        syncWebdavPass = p[SYNC_WEBDAV_PASS],
+        syncDriveClientId = p[SYNC_DRIVE_CLIENT_ID],
+        syncDriveClientSecret = p[SYNC_DRIVE_CLIENT_SECRET],
+        syncDriveRefresh = p[SYNC_DRIVE_REFRESH],
+        syncFolder = p[SYNC_FOLDER],
+        syncBases = p[SYNC_BASES],
+        syncLastAt = p[SYNC_LAST_AT] ?: 0L,
+        syncLastResult = p[SYNC_LAST_RESULT],
         skippedUpdate = p[SKIPPED_UPDATE],
         audioOffsetMs = p[AUDIO_OFFSET] ?: 0,
         pipOnHome = p[PIP_ON_HOME] ?: false,
@@ -727,6 +771,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         repeatsAsSources = p[REPEATS_AS_SOURCES] ?: false,
         sportsScores = p[SPORTS_SCORES] ?: false,
         showSports = p[SHOW_SPORTS] ?: true,
+        groupCounts = p[GROUP_COUNTS] ?: true,
         sportsLeagues = p[SPORTS_LEAGUES],
         sportsTeams = p[SPORTS_TEAMS] ?: emptySet(),
         sportsBestQuality = p[SPORTS_BEST_QUALITY] ?: true,
@@ -839,6 +884,26 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         private val REMINDERS = stringSetPreferencesKey("reminders")
         private val RECORDING_FOLDER = stringPreferencesKey("recording_folder")
         private val LAST_UPDATE_CHECK = longPreferencesKey("last_update_check")
+        private val SYNC_MODE = stringPreferencesKey("sync_mode")
+        private val SYNC_AUTO = booleanPreferencesKey("sync_auto")
+        private val SYNC_WEBDAV_URL = stringPreferencesKey("sync_webdav_url")
+        private val SYNC_WEBDAV_USER = stringPreferencesKey("sync_webdav_user")
+        private val SYNC_WEBDAV_PASS = stringPreferencesKey("sync_webdav_pass")
+        private val SYNC_DRIVE_CLIENT_ID = stringPreferencesKey("sync_drive_client_id")
+        private val SYNC_DRIVE_CLIENT_SECRET = stringPreferencesKey("sync_drive_client_secret")
+        private val SYNC_DRIVE_REFRESH = stringPreferencesKey("sync_drive_refresh")
+        private val SYNC_FOLDER = stringPreferencesKey("sync_folder")
+        private val SYNC_BASES = stringPreferencesKey("sync_bases")
+        private val SYNC_LAST_AT = longPreferencesKey("sync_last_at")
+        private val SYNC_LAST_RESULT = stringPreferencesKey("sync_last_result")
+        /** Settings this device keeps to itself: never in a backup or a synced setup. */
+        fun deviceOnly(key: String) = key.startsWith("sync_") || key == "last_update_check"
+        /** Also left out of a synced setup (a backup keeps them): where this device is, its profile and folders, its upgrade step. */
+        fun syncLocal(key: String) = deviceOnly(key) || key in SYNC_LOCAL
+        private val SYNC_LOCAL = setOf(
+            "last_channel_key", "last_channel_playlist", "last_group", "active_profile", "recording_folder", "logo_folder",
+            "defaults_version", "skipped_update",
+        )
         private val SKIPPED_UPDATE = stringPreferencesKey("skipped_update")
         private val AUDIO_OFFSET = intPreferencesKey("audio_offset_ms")
         private val PIP_ON_HOME = booleanPreferencesKey("pip_on_home")
@@ -886,6 +951,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         private val TOUCH_SIDE_GESTURES = booleanPreferencesKey("touch_side_gestures")
         private val FOLLOW_TILT = booleanPreferencesKey("follow_tilt")
         private val SHOW_SPORTS = booleanPreferencesKey("show_sports")
+        private val GROUP_COUNTS = booleanPreferencesKey("group_counts")
         private val VIDEO_TEXTURE = booleanPreferencesKey("video_texture_view")
         private val FAILOVER = booleanPreferencesKey("failover_to_other_playlists")
         private val FAILOVER_SIBLINGS = booleanPreferencesKey("failover_within_playlist")

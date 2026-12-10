@@ -118,6 +118,7 @@ fun GroupChips(
     playlistName: String? = null, onPlaylists: (() -> Unit)? = null,
 ) {
     val entries = if (onPlaylists != null) all.filter { it !is GroupEntry.SwitchPlaylist } else all
+    val counts = app.tiviate.ui.player.groupCountsShown()
     val state = rememberLazyListState()
     val selectedIndex = entries.indexOfFirst { it is GroupEntry.Pick && it.category == selected }
     LaunchedEffect(selectedIndex) { if (selectedIndex > 0) state.animateScrollToItem((selectedIndex - 1).coerceAtLeast(0)) }
@@ -136,7 +137,7 @@ fun GroupChips(
             itemsIndexed(entries) { i, e ->
                 val isSelected = i == selectedIndex
                 val label = when (e) {
-                    is GroupEntry.Pick -> e.label + (e.count?.let { "  $it" } ?: "")
+                    is GroupEntry.Pick -> e.label + (e.count?.takeIf { counts }?.let { "  $it" } ?: "")
                     is GroupEntry.SwitchPlaylist -> tf("Playlist: %s", e.playlist.name)
                 }
                 Pill(label, isSelected) { when (e) { is GroupEntry.Pick -> onPick(e.category); is GroupEntry.SwitchPlaylist -> onSwitch(e.playlist) } }

@@ -95,6 +95,106 @@ class BackupTest {
     }
 
     /** Moving to the renamed app on Google Play (owner, 8 Dec 2026): films' progress, watched marks and each title's choices come too. */
+    /** Sync between devices: a device's own sync setup (and its password) never leaves it, in backups or synced setups. */
+    @Test
+    fun backupsAndSyncedSetupsLeaveOutThisDevicesSyncSettings() = runBlocking {
+        val pid = source.playlists().insert(PlaylistEntity(name = "P", type = PlaylistType.M3U_URL, url = "http://x/list.m3u", lastSyncAt = 77))
+        val settings = newSettings()
+        settings.update { it.copy(activePlaylistId = pid, syncMode = "webdav", syncWebdavPass = "secret", zoomPercent = 110) }
+        val backup = Backup(source, settings, "1").toJson()
+        val snapshot = Backup(source, settings, "1").snapshot()
+        for (json in listOf(backup, snapshot)) {
+            assertTrue(json, !json.contains("sync_webdav_pass") && !json.contains("secret") && !json.contains("sync_mode"))
+            assertTrue("the viewer's own settings go", json.contains("zoom"))
+        }
+        assertTrue("a refresh time isn't a change", !JSONObject(snapshot).getJSONObject("tables").getJSONArray("playlist").getJSONObject(0).has("lastSyncAt"))
+    }
+
+    /** Sync with the same playlists on both devices: the viewer's choices change, nothing reloads, this device's sync setup stays. */
+    @Test
+    fun aSyncedSetupWithTheSamePlaylistsChangesOnlyTheViewersChoices() = runBlocking {
+        for (db in listOf(source, target)) {
+            db.playlists().insert(PlaylistEntity(id = 1, name = "My IPTV", type = PlaylistType.M3U_URL, url = "http://x/list.m3u"))
+            db.channels().insertAll(channels(1))
+        }
+        target.channels().setHidden(1, listOf("B"), true) // hidden here, shown on the other device
+        source.channels().setHidden(1, listOf("A"), true)
+        source.favorites().toggle(1, "B", nowMs = 5)
+        val theirs = newSettings().also { it.update { s -> s.copy(activePlaylistId = 1, zoomPercent = 130) } }
+        val mine = newSettings().also { it.update { s -> s.copy(activePlaylistId = 1, syncMode = "webdav", syncWebdavUrl = "https://dav/x") } }
+
+        var reloaded = 0
+        Backup(target, mine, "1").applySync(Backup(source, theirs, "1").snapshot()) { reloaded++ }
+
+        assertEquals("the same playlists don't reload", 0, reloaded)
+        assertEquals(setOf("B"), target.favorites().observeKeys(1).first().toSet())
+        assertTrue(target.channels().byKey(1, "A")!!.hidden)
+        assertTrue("shown again, as on the other device", !target.channels().byKey(1, "B")!!.hidden)
+        val s = mine.settings.first()
+        assertEquals(130, s.zoomPercent)
+        assertEquals("webdav" to "https://dav/x", s.syncMode to s.syncWebdavUrl)
+    }
+
+    /** Where each device is (its last channel and group, its profile, its own folders) isn't synced: it would count as a change all the time. */
+    @Test
+    fun aSyncedSetupLeavesOutWhereThisDeviceIs() = runBlocking {
+        for (db in listOf(source, target)) db.playlists().insert(PlaylistEntity(id = 1, name = "My IPTV", type = PlaylistType.M3U_URL, url = "http://x/list.m3u"))
+        val theirs = newSettings().also { it.update { s -> s.copy(activePlaylistId = 1, lastGroup = "Sports", lastChannelKey = "A", activeProfileId = 2, zoomPercent = 130) } }
+        val mine = newSettings().also { it.update { s -> s.copy(activePlaylistId = 1, lastGroup = "News", lastChannelKey = "B", activeProfileId = 1) } }
+        val snapshot = Backup(source, theirs, "1").snapshot()
+        assertTrue(snapshot, !snapshot.contains("last_group") && !snapshot.contains("last_channel_key") && !snapshot.contains("active_profile"))
+        assertTrue("a backup still keeps them", Backup(source, theirs, "1").toJson().contains("last_group"))
+        Backup(target, mine, "1").applySync(snapshot) {}
+        val s = mine.settings.first()
+        assertEquals(130, s.zoomPercent)
+        assertEquals(Triple("News", "B", 1L), Triple(s.lastGroup, s.lastChannelKey, s.activeProfileId))
+    }
+
+    /** The whole way round with the real setup: this device sends, the other device adds a favourite, it arrives here. */
+    @Test
+    fun aFavouriteAddedOnTheOtherDeviceArrivesThroughSync() = runBlocking {
+        source.playlists().insert(PlaylistEntity(id = 1, name = "My IPTV", type = PlaylistType.M3U_URL, url = "http://x/list.m3u"))
+        source.channels().insertAll(channels(1))
+        val settings = newSettings().also { it.update { s -> s.copy(activePlaylistId = 1) } }
+        val side = object : SyncSide {
+            val b = Backup(source, settings, "1")
+            override suspend fun snapshot() = b.snapshot()
+            override suspend fun apply(json: String) = b.applySync(json) {}
+            override suspend fun isEmpty() = false
+        }
+        val store = object : SyncStore {
+            override val id = "mem"
+            var json: String? = null
+            override suspend fun read() = json
+            override suspend fun write(json: String) { this.json = json }
+        }
+        val bases = object : SyncBases {
+            val m = HashMap<String, Pair<String?, String?>>()
+            override suspend fun get(storeId: String) = m[storeId] ?: (null to null)
+            override suspend fun set(storeId: String, local: String?, remote: String?) { m[storeId] = local to remote }
+        }
+        val engine = SyncEngine(side, bases)
+        assertEquals(SyncResult.SENT, engine.sync(store))
+        assertEquals(SyncResult.IN_SYNC, engine.sync(store))
+        val other = JSONObject(store.json!!)
+        other.getJSONObject("tables").getJSONArray("favorite").put(JSONObject().put("playlistId", 1).put("stableKey", "B").put("addedAt", 5).put("position", 0))
+        store.json = other.toString()
+        assertEquals(SyncResult.RECEIVED, engine.sync(store))
+        assertEquals(setOf("B"), source.favorites().observeKeys(1).first().toSet())
+        assertEquals(SyncResult.IN_SYNC, engine.sync(store))
+    }
+
+    /** Other playlists on the other device: they come over and load, as in a restore. */
+    @Test
+    fun aSyncedSetupWithOtherPlaylistsLoadsThem() = runBlocking {
+        val pid = source.playlists().insert(PlaylistEntity(name = "Theirs", type = PlaylistType.M3U_URL, url = "http://x/theirs.m3u"))
+        target.playlists().insert(PlaylistEntity(name = "Mine", type = PlaylistType.M3U_URL, url = "http://x/mine.m3u"))
+        val reloaded = ArrayList<Long>()
+        Backup(target, newSettings(), "1").applySync(Backup(source, newSettings(), "1").snapshot()) { reloaded += it }
+        assertEquals(listOf(pid), reloaded)
+        assertEquals(listOf("Theirs"), target.playlists().all().map { it.name })
+    }
+
     /** One app under three names (Tiviate on GitHub, TVphile on Google Play, Couchwave TV before): each one's backup restores in the other. */
     @Test
     fun aBackupFromTheAppsOtherNamesRestores() = runBlocking {

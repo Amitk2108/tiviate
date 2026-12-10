@@ -10,6 +10,17 @@ class StalkerTest {
 
     private fun src(json: String) = Buffer().writeUtf8(json)
 
+    /** Report #150: what a stream link looks like, for reports, with no login, MAC, id or token in it. */
+    @Test
+    fun aLinksShapeHidesEverythingPersonal() {
+        assertEquals(
+            "ffmpeg · http://procdnnet.eu:80 /•/live.php?mac=•&stream=•&extension=ts&play_token=•",
+            StalkerUrls.shape("ffmpeg http://procdnnet.eu/play/live.php?mac=00:1A:79:12:34:56&stream=1234&extension=ts&play_token=AbC123"),
+        )
+        assertEquals("http://5.mdtv.me:80 /•/•/•.m3u8", StalkerUrls.shape("http://5.mdtv.me/john/secret99/12345.m3u8"))
+        assertEquals("ffrt3 · (no link)", StalkerUrls.shape("ffrt3 something"))
+    }
+
     @Test
     fun aPortalAddressGivesTheEndpointsToTry() {
         assertEquals(listOf("http://p.tv:8080/portal.php", "http://p.tv:8080/server/load.php"), StalkerUrls.endpoints("http://p.tv:8080/c/"))

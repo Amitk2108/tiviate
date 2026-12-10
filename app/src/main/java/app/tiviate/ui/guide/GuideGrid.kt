@@ -154,6 +154,7 @@ private fun ChannelCell(channel: ChannelEntity?, isPlaying: Boolean, showNumber:
                 fontWeight = if (rowFocused) FontWeight.SemiBold else FontWeight.Medium,
             ),
         )
+        app.tiviate.ui.player.ArchiveMark(channel)
         if (isPlaying) Text("▶", style = TextStyle(color = Tokens.Live, fontSize = Tokens.CaptionSize)) // playing now
     }
 }

@@ -118,6 +118,26 @@ class PhoneFeaturesTest {
         rule.waitUntil(15_000) { graph.player.current.value?.playlistId == other }
     }
 
+    /** 0.8.7: Record in a programme's sheet starts the recording (closing the sheet cancelled it), and then offers Cancel recording. */
+    @Test
+    fun recordInTheProgrammeSheetRecordsAndThenOffersCancel() {
+        start(xtream = false)
+        playFirstChannel()
+        rule.onNodeWithTag("phone_view_programmes").performClick()
+        val now = System.currentTimeMillis()
+        val ref = graph.player.current.value!!.epgRef!!
+        val title = runBlocking { graph.db.epg().programmesFor(listOf(ref), now - 3_600_000L, now + 60_000L) }.first { it.startMs <= now && now < it.stopMs }.title
+        val onNow = hasText(title) and androidx.compose.ui.test.hasAnyAncestor(androidx.compose.ui.test.hasTestTag("guide_channel_programmes"))
+        rule.waitUntil(10_000) { rule.onAllNodes(onNow).fetchSemanticsNodes().isNotEmpty() }
+        rule.onAllNodes(onNow)[0].performClick()
+        rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("phone_record") }
+        rule.onNodeWithTag("phone_record").performClick()
+        rule.waitUntil(10_000) { runBlocking { graph.db.recordings().observeActive().first() }.any { it.title == title } }
+        rule.waitUntil(5_000) { !rule.onAllNodesWithTagExists("phone_programme_sheet") }
+        rule.onAllNodes(onNow)[0].performClick()
+        rule.waitUntil(5_000) { rule.onAllNodes(androidx.compose.ui.test.hasTestTag("phone_record") and hasText("Cancel recording")).fetchSemanticsNodes().isNotEmpty() }
+    }
+
     /** Discussion #69: turning the phone sideways in Settings keeps the section that was open, not General. */
     @Test
     fun turningSidewaysKeepsTheOpenSettingsSection() {

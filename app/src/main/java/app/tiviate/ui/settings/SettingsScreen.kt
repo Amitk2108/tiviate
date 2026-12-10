@@ -133,6 +133,7 @@ private enum class Section(val tag: String, val english: String, val icon: Image
     PARENTAL("section_parental", "Parental control", Icons.Rounded.Lock),
     PROFILES("section_profiles", "Profiles", Icons.Rounded.People),
     API_KEYS("section_api_keys", "API keys", Icons.Rounded.Key),
+    SYNC("section_sync", "Sync", Icons.Rounded.Sync),
     OTHER("section_other", "Other", Icons.Rounded.MoreHoriz),
     ABOUT("section_about", "About", Icons.Rounded.Info);
 
@@ -251,6 +252,7 @@ private fun SectionContent(section: Section) {
                 Section.PARENTAL -> ParentalSection()
                 Section.PROFILES -> ProfilesSection()
                 Section.API_KEYS -> ApiKeysSection()
+                Section.SYNC -> SyncSection()
                 Section.OTHER -> OtherSection()
                 Section.ABOUT -> AboutSection()
             }
@@ -451,17 +453,17 @@ private fun ApiKeysGuide() {
 }
 
 @Composable
-private fun SectionColumn(content: @Composable () -> Unit) {
+internal fun SectionColumn(content: @Composable () -> Unit) {
     // Bottom room so the last row is never cut off by the screen edge.
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 48.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) { content() }
 }
 
 @Composable
-private fun Caption(text: String) = Text(text, style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
+internal fun Caption(text: String) = Text(text, style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
 
 /** A setting showing its current value; OK moves to the next choice. */
 @Composable
-private fun ValueRow(label: String, value: String, tag: String, onClick: () -> Unit) {
+internal fun ValueRow(label: String, value: String, tag: String, onClick: () -> Unit) {
     FocusSurface(onClick = onClick, modifier = Modifier.fillMaxWidth().testTag(tag), shape = Tokens.SmallShape, scale = 1.01f) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(label, modifier = Modifier.weight(1f), style = TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize))
@@ -715,7 +717,7 @@ private fun ParentalSection() {
 }
 
 @Composable
-private fun Heading(text: String) = Text(text, style = TextStyle(color = Tokens.Cyan, fontSize = Tokens.HeadingSize, fontWeight = FontWeight.SemiBold))
+internal fun Heading(text: String) = Text(text, style = TextStyle(color = Tokens.Cyan, fontSize = Tokens.HeadingSize, fontWeight = FontWeight.SemiBold))
 
 @Composable
 private fun PlaylistsSection() {
@@ -1309,6 +1311,7 @@ private fun AppearanceSection() {
             cacheCleared = true
         }, tag = "setting_clear_images")
         ToggleRow(t("Two-line channel names"), settings.twoLineNames, { update { it.copy(twoLineNames = !it.twoLineNames) } }, tag = "setting_two_line_names")
+        ToggleRow(t("Channel counts beside the groups"), settings.groupCounts, { update { it.copy(groupCounts = !it.groupCounts) } }, tag = "setting_group_counts")
         ToggleRow(t("Two-line programme titles in the guide"), settings.twoLineTitles, { update { it.copy(twoLineTitles = !it.twoLineTitles) } }, tag = "setting_two_line_titles")
         ToggleRow(t("Show playlist and group name in the info bar"), settings.showPlaylistAndGroup, { update { it.copy(showPlaylistAndGroup = !it.showPlaylistAndGroup) } }, tag = "setting_show_source")
         ToggleRow(t("Animations"), settings.animations, { update { it.copy(animations = !it.animations) } }, tag = "setting_animations")

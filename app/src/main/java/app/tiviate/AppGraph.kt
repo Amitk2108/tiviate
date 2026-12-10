@@ -26,6 +26,8 @@ class AppGraph(context: Context) {
 
     val db: TiviateDatabase by lazy { TiviateDatabase.create(appContext) }
     val http: OkHttpClient by lazy { HttpClients.create() }
+    /** Sync between devices (Settings → Sync). */
+    val deviceSync: app.tiviate.data.backup.DeviceSyncManager by lazy { app.tiviate.data.backup.DeviceSyncManager(this, appContext) }
     val settings: SettingsStore by lazy { SettingsStore.create(appContext) }
     val appScope: CoroutineScope = CoroutineScope(
         SupervisorJob() + Dispatchers.Main.immediate +

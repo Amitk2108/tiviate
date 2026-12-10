@@ -7,6 +7,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -23,6 +26,9 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.distinctUntilChanged
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
@@ -41,6 +47,8 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
 import androidx.compose.ui.platform.testTag
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.rounded.History
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -230,7 +238,17 @@ fun ChannelPanel(
                 .padding(top = 28.dp, start = 20.dp, end = 12.dp)
                 .testTag("channel_panel"),
         ) {
-            Text(categoryLabel(category), style = TextStyle(color = Tokens.Cyan, fontSize = Tokens.HeadingSize, fontWeight = FontWeight.SemiBold), modifier = Modifier.padding(start = 8.dp, bottom = 12.dp))
+            // GitHub #79: a car screen gets this layout without a remote; tapping the group's name opens the groups, as Left does.
+            Row(
+                Modifier.padding(start = 8.dp, bottom = 12.dp).testTag("channel_panel_title")
+                    .pointerInput(onOpenRail) { detectTapGestures { onOpenRail() } },
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                if (app.tiviate.ui.LocalFormFactor.current != app.tiviate.ui.FormFactor.TV) {
+                    androidx.tv.material3.Icon(androidx.compose.material.icons.Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = t("Groups"), tint = Tokens.Cyan, modifier = Modifier.padding(end = 8.dp).size(24.dp))
+                }
+                Text(categoryLabel(category), style = TextStyle(color = Tokens.Cyan, fontSize = Tokens.HeadingSize, fontWeight = FontWeight.SemiBold))
+            }
             if (channels.itemCount == 0) {
                 Text(
                     t("No channels here yet"), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize),
@@ -333,12 +351,16 @@ internal fun ChannelRow(
                 ) { ChannelLogo(channel, 48.dp) }
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(
-                    (if (isFavorite) "★ " else "") + channel.name,
-                    maxLines = if (app.tiviate.ui.theme.ThemeState.twoLineNames) 2 else 1,
-                    overflow = TextOverflow.Ellipsis,
-                    style = TextStyle(color = if (isPlaying) Tokens.Cyan else Tokens.Text, fontSize = Tokens.BodySize, fontWeight = FontWeight.Medium),
-                )
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(
+                        (if (isFavorite) "★ " else "") + channel.name,
+                        modifier = Modifier.weight(1f, fill = false),
+                        maxLines = if (app.tiviate.ui.theme.ThemeState.twoLineNames) 2 else 1,
+                        overflow = TextOverflow.Ellipsis,
+                        style = TextStyle(color = if (isPlaying) Tokens.Cyan else Tokens.Text, fontSize = Tokens.BodySize, fontWeight = FontWeight.Medium),
+                    )
+                    ArchiveMark(channel)
+                }
                 val p = info?.now
                 if (p != null) {
                     Text(p.title, maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
@@ -423,6 +445,7 @@ private fun CategoriesRail(
     entries: List<RailEntry>, selected: Category, onRail: (RailEntry) -> Unit, onClose: () -> Unit, onBrowse: (Category) -> Unit,
     onHold: (Category) -> Unit,
 ) {
+    val counts = groupCountsShown()
     val first = remember { FocusRequester() }
     // Focus starts on the group the rail opened on; moving through the groups shows their channels.
     val openedOn = remember { selected }
@@ -467,7 +490,7 @@ private fun CategoriesRail(
                 RailEntry.Sports -> Triple(t("Sports"), null, false)
                 RailEntry.Settings -> Triple(t("Settings"), null, false)
                 is RailEntry.SwitchPlaylist -> Triple("⇄  ${entry.playlist.name}", null, false)
-                is RailEntry.Pick -> Triple(entry.label, entry.count, entry.category == selected)
+                is RailEntry.Pick -> Triple(entry.label, entry.count?.takeIf { counts }, entry.category == selected)
             }
             FocusSurface(
                 onClick = { browse.flush(); onRail(entry) },
@@ -482,10 +505,28 @@ private fun CategoriesRail(
             ) {
                 Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(label, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = if (highlight) Tokens.Cyan else Tokens.Text, fontSize = Tokens.BodySize, fontWeight = if (highlight) FontWeight.SemiBold else FontWeight.Normal))
-                    count?.let { Text("$it", style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize)) }
+                    count?.let { Text("$it", style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize), modifier = Modifier.testTag("group_count")) }
                 }
             }
         }
         item { Spacer(Modifier.height(40.dp)) }
     }
+}
+
+/** A clock after the name of a channel with an archive (catch-up), as on the guide's past programmes (report #149). */
+/** Settings → Appearance → "Channel counts beside the groups" (Reddit, flchamp89: some want them gone). */
+@Composable
+internal fun groupCountsShown(): Boolean {
+    val graph = app.tiviate.ui.LocalGraph.current
+    val flow = remember(graph) { graph.settings.screenSettings.map { it.groupCounts }.distinctUntilChanged() }
+    return flow.collectAsState(initial = true).value
+}
+
+@Composable
+internal fun ArchiveMark(channel: ChannelEntity) {
+    if (!app.tiviate.core.catchup.Catchup.supported(channel.catchupType, channel.catchupSource)) return
+    androidx.tv.material3.Icon(
+        androidx.compose.material.icons.Icons.Rounded.History, contentDescription = t("Catch-up"), tint = Tokens.TextSecondary,
+        modifier = Modifier.size(16.dp).testTag("channel_archive"),
+    )
 }

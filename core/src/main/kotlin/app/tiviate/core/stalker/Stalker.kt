@@ -48,6 +48,40 @@ object StalkerUrls {
     fun streamUrl(cmd: String): String? =
         cmd.trim().split(WHITESPACE).lastOrNull { part -> SCHEMES.any { part.startsWith(it) } }
 
+    /**
+     * What a command's link looks like, for reports (report #150: one stream server reset every connection): the
+     * command's prefix, the server, how deep the path is and its file type, and the parameter names. No login, MAC,
+     * id or token: values are left out but for the format.
+     */
+    fun shape(cmd: String): String {
+        val url = streamUrl(cmd)
+        val prefix = cmd.trim().split(WHITESPACE).firstOrNull()?.takeIf { p -> p.isNotEmpty() && SCHEMES.none { p.startsWith(it) } }
+        val link = url?.let { u ->
+            runCatching {
+                val uri = java.net.URI(u)
+                val port = if (uri.port > 0) uri.port else if (uri.scheme == "https") 443 else 80
+                val segments = uri.rawPath.orEmpty().split('/').filter { it.isNotEmpty() }
+                val path = segments.mapIndexed { i, seg ->
+                    val name = seg.substringBeforeLast('.')
+                    when {
+                        i < segments.lastIndex || '.' !in seg -> "•"
+                        name.lowercase() in KNOWN_NAMES -> seg
+                        else -> "•." + seg.substringAfterLast('.')
+                    }
+                }.joinToString("/", prefix = "/")
+                val query = uri.rawQuery?.split('&')?.filter { it.isNotEmpty() }?.joinToString("&", prefix = "?") { pair ->
+                    val key = pair.substringBefore('=')
+                    if (key.lowercase() in SHOWN_VALUES) pair else "$key=•"
+                }.orEmpty()
+                "${uri.scheme}://${uri.host}:$port $path$query"
+            }.getOrNull()
+        }
+        return listOfNotNull(prefix, link ?: "(no link)").joinToString(" · ")
+    }
+
+    private val KNOWN_NAMES = setOf("live", "index", "play", "playlist", "stream", "master", "mono", "chunks", "tracks-v1a1")
+    private val SHOWN_VALUES = setOf("extension", "type", "format", "output")
+
     private val SEPARATORS = Regex("""[:\-.\s]""")
     private val WHITESPACE = Regex("""\s+""")
     private val SCHEMES = listOf("http://", "https://", "rtmp://", "rtsp://", "udp://", "rtp://")

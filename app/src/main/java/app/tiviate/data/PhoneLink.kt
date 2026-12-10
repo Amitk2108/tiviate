@@ -28,7 +28,8 @@ class PhoneLink(
     private val onAsk: ((Map<String, String>) -> String)? = null,
     private val onReceive: (Map<String, String>) -> Unit,
 ) {
-    enum class Form { PLAYLIST, KEYS, ORGANISE }
+    /** SYNC: another device on the Wi-Fi syncs with this one (Settings → Sync); it has no page of its own. */
+    enum class Form { PLAYLIST, KEYS, ORGANISE, SYNC }
 
     private val random = SecureRandom()
     private val _code = MutableStateFlow(newCode())
@@ -148,7 +149,7 @@ class PhoneLink(
                 ${field(t("Name (optional)"), "name")}
             """
             Form.KEYS -> field("TMDB", "tmdb") + field("OMDb", "omdb") + field("OpenSubtitles", "opensubtitles")
-            Form.ORGANISE -> ""
+            Form.ORGANISE, Form.SYNC -> ""
         }
         val intro = if (form == Form.PLAYLIST) t("Send a playlist to your TV: your provider's login, a playlist link or an M3U file.")
             else t("Send your API keys to your TV. Fields you leave empty stay as they are.")

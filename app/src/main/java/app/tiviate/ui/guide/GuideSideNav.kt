@@ -151,6 +151,7 @@ fun GroupsColumn(
     /** Hold OK on a group (GitHub #14: its rename / hide / lock menu). */
     onHold: (Category) -> Unit = {},
 ) {
+    val counts = app.tiviate.ui.player.groupCountsShown()
     val first = remember { FocusRequester() }
     // Focus starts on the group the column opened on; moving through the groups then shows each one's
     // channels (onBrowse) without pulling the focus back here.
@@ -214,7 +215,7 @@ fun GroupsColumn(
                         is Category.Group -> Icons.Rounded.Folder
                     }
                 }
-                val count = (e as? GroupEntry.Pick)?.count
+                val count = (e as? GroupEntry.Pick)?.count?.takeIf { counts }
                 FocusSurface(
                     onClick = { browse.flush(); when (e) { is GroupEntry.Pick -> onPick(e.category); is GroupEntry.SwitchPlaylist -> onSwitch(e.playlist) } },
                     onLongClick = (e as? GroupEntry.Pick)?.let { p -> { onHold(p.category) } },
@@ -249,7 +250,7 @@ fun GroupsColumn(
                             Text(
                                 "$it",
                                 style = TextStyle(color = if (isSelected) Tokens.Cyan else Tokens.TextSecondary, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold),
-                                modifier = Modifier.background(Tokens.Raised, Tokens.PillShape).padding(horizontal = 9.dp, vertical = 2.dp),
+                                modifier = Modifier.background(Tokens.Raised, Tokens.PillShape).padding(horizontal = 9.dp, vertical = 2.dp).testTag("group_count"),
                             )
                         }
                     }

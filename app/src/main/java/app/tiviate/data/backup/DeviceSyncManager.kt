@@ -1,0 +1,162 @@
+package app.tiviate.data.backup
+
+import android.content.Context
+import android.net.Uri
+import android.net.nsd.NsdManager
+import android.net.nsd.NsdServiceInfo
+import app.tiviate.AppGraph
+import app.tiviate.BuildConfig
+import app.tiviate.data.AppSettings
+import app.tiviate.data.PhoneLink
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import org.json.JSONArray
+import org.json.JSONObject
+
+/** Sync between devices (Settings → Sync): the store the settings name, this device's side, and automatic syncs. */
+class DeviceSyncManager(private val graph: AppGraph, private val context: Context) {
+    private val _running = MutableStateFlow(false)
+    val running: StateFlow<Boolean> = _running
+    private val lock = Mutex()
+    @Volatile private var lastAutoAt = 0L
+
+    val side = object : SyncSide {
+        private fun backup() = Backup(graph.db, graph.settings, BuildConfig.VERSION_NAME)
+        override suspend fun snapshot() = backup().snapshot()
+        override suspend fun apply(json: String) = backup().applySync(json) { id -> graph.playlists.syncChannels(id) }
+        override suspend fun isEmpty() = graph.db.playlists().all().isEmpty()
+    }
+
+    private val bases = object : SyncBases {
+        private suspend fun map() = graph.settings.settings.first().syncBases?.let { runCatching { JSONObject(it) }.getOrNull() } ?: JSONObject()
+        override suspend fun get(storeId: String): Pair<String?, String?> =
+            map().optJSONArray(storeId)?.let { it.optString(0).ifEmpty { null } to it.optString(1).ifEmpty { null } } ?: (null to null)
+        override suspend fun set(storeId: String, local: String?, remote: String?) {
+            val m = map().put(storeId, JSONArray().put(local.orEmpty()).put(remote.orEmpty()))
+            graph.settings.update { it.copy(syncBases = m.toString()) }
+        }
+    }
+
+    /** The store the settings name; null for Wi-Fi (a device is picked each time) or when it isn't set up yet. */
+    fun store(s: AppSettings): SyncStore? = when (s.syncMode) {
+        "webdav" -> s.syncWebdavUrl?.takeIf { it.isNotBlank() }?.let { WebDavStore(graph.http, it, s.syncWebdavUser, s.syncWebdavPass) }
+        "drive" -> if (s.syncDriveClientId.isNullOrBlank() || s.syncDriveClientSecret.isNullOrBlank() || s.syncDriveRefresh.isNullOrBlank()) null
+            else DriveStore(graph.http, DriveAuth(graph.http, s.syncDriveClientId, s.syncDriveClientSecret), s.syncDriveRefresh)
+        "folder" -> s.syncFolder?.let { FolderStore(context, Uri.parse(it)) }
+        else -> null
+    }
+
+    suspend fun syncNow(direction: SyncDirection = SyncDirection.AUTO, store: SyncStore? = null): SyncResult = lock.withLock {
+        val target = store ?: store(graph.settings.settings.first()) ?: return SyncResult.FAILED
+        _running.value = true
+        try {
+            val result = SyncEngine(side, bases).sync(target, direction)
+            app.tiviate.data.EventLog.note("Sync", "${target.id.substringBefore(':')}: $result")
+            graph.settings.update { it.copy(syncLastAt = System.currentTimeMillis(), syncLastResult = result.name) }
+            result
+        } finally {
+            _running.value = false
+        }
+    }
+
+    /** On start and when the app leaves the screen: at most every few minutes, and never asks (CHOOSE waits for Settings). */
+    fun auto() {
+        val now = System.currentTimeMillis()
+        if (now - lastAutoAt < AUTO_EVERY_MS) return
+        lastAutoAt = now
+        graph.appScope.launch {
+            val s = graph.settings.settings.first()
+            if (s.syncAuto && store(s) != null) syncNow()
+        }
+    }
+
+    /** While Settings → Sync shows Wi-Fi: this device answers others on the network that know its code. */
+    fun host(): LanHost = LanHost()
+
+    inner class LanHost {
+        private val link = PhoneLink(PhoneLink.Form.SYNC, onAsk = { fields ->
+            runBlocking {
+                when (fields["action"]) {
+                    "sync_get" -> side.snapshot()
+                    "sync_put" -> runCatching { side.apply(fields["data"].orEmpty()) }
+                        .fold({ """{"ok":true}""" }, { JSONObject().put("ok", false).put("error", it.message.orEmpty()).toString() })
+                    else -> "{}"
+                }
+            }
+        }) { }
+        private var registration: NsdManager.RegistrationListener? = null
+        val code get() = link.code
+        val name: String = android.os.Build.MODEL
+
+        fun start(): Boolean {
+            if (!link.start()) return false
+            val nsd = context.getSystemService(Context.NSD_SERVICE) as? NsdManager ?: return true
+            val info = NsdServiceInfo().apply { serviceName = name; serviceType = SERVICE_TYPE; port = link.port }
+            registration = object : NsdManager.RegistrationListener {
+                override fun onServiceRegistered(info: NsdServiceInfo) {}
+                override fun onRegistrationFailed(info: NsdServiceInfo, error: Int) {}
+                override fun onServiceUnregistered(info: NsdServiceInfo) {}
+                override fun onUnregistrationFailed(info: NsdServiceInfo, error: Int) {}
+            }.also { runCatching { nsd.registerService(info, NsdManager.PROTOCOL_DNS_SD, it) } }
+            return true
+        }
+
+        fun stop() {
+            registration?.let { r -> runCatching { (context.getSystemService(Context.NSD_SERVICE) as NsdManager).unregisterService(r) } }
+            registration = null
+            link.stop()
+        }
+    }
+
+    data class Peer(val name: String, val address: String)
+
+    /** Other devices on the Wi-Fi showing Settings → Sync (their names and addresses), as they are found. */
+    @Suppress("DEPRECATION")
+    fun peers(ownName: String): Flow<List<Peer>> = callbackFlow {
+        val nsd = context.getSystemService(Context.NSD_SERVICE) as? NsdManager
+        if (nsd == null) { trySend(emptyList()); awaitClose { }; return@callbackFlow }
+        val found = LinkedHashMap<String, Peer>()
+        val resolving = Mutex()
+        val listener = object : NsdManager.DiscoveryListener {
+            override fun onDiscoveryStarted(type: String) {}
+            override fun onDiscoveryStopped(type: String) {}
+            override fun onStartDiscoveryFailed(type: String, error: Int) {}
+            override fun onStopDiscoveryFailed(type: String, error: Int) {}
+            override fun onServiceLost(info: NsdServiceInfo) { found.remove(info.serviceName); trySend(found.values.toList()) }
+            override fun onServiceFound(info: NsdServiceInfo) {
+                if (info.serviceName == ownName) return
+                // One resolve at a time (Android refuses a second while one runs).
+                graph.appScope.launch {
+                    resolving.withLock {
+                        kotlinx.coroutines.suspendCancellableCoroutine<Unit> { done ->
+                            nsd.resolveService(info, object : NsdManager.ResolveListener {
+                                override fun onResolveFailed(i: NsdServiceInfo, error: Int) { if (done.isActive) done.resumeWith(Result.success(Unit)) }
+                                override fun onServiceResolved(i: NsdServiceInfo) {
+                                    val host = i.host?.hostAddress
+                                    if (host != null) { found[i.serviceName] = Peer(i.serviceName, "http://$host:${i.port}"); trySend(found.values.toList()) }
+                                    if (done.isActive) done.resumeWith(Result.success(Unit))
+                                }
+                            })
+                        }
+                    }
+                }
+            }
+        }
+        runCatching { nsd.discoverServices(SERVICE_TYPE, NsdManager.PROTOCOL_DNS_SD, listener) }
+        trySend(emptyList())
+        awaitClose { runCatching { nsd.stopServiceDiscovery(listener) } }
+    }
+
+    companion object {
+        const val SERVICE_TYPE = "_tiviate-sync._tcp"
+        private const val AUTO_EVERY_MS = 5 * 60_000L
+    }
+}

@@ -16,6 +16,8 @@ class FixtureServer {
     private val assets = InstrumentationRegistry.getInstrumentation().context.assets
 
     /** When true every stream answers 404, so tests can bring up the error card. */
+    /** A WebDAV folder for sync (Settings → Sync → WebDAV): the synced setup, or null before the first sync. */
+    @Volatile var davFile: String? = null
     @Volatile var failStreams = false
 
     /** When true the Xtream live links answer 404 too. */
@@ -66,6 +68,8 @@ class FixtureServer {
                         val rest = path.substringAfter("/u/p/")
                         if (rest.matches(Regex("""\d+\.m3u8"""))) asset("fixture/hls/master.m3u8") else asset("fixture/hls/$rest")
                     }
+                    path == "/dav/tiviate-sync.json" && request.method == "PUT" -> { davFile = request.body.readUtf8(); MockResponse().setResponseCode(201) }
+                    path == "/dav/tiviate-sync.json" -> davFile?.let { MockResponse().setBody(it) } ?: MockResponse().setResponseCode(404)
                     path == "/list.m3u" -> MockResponse().setBody(playlist())
                     // PR #27: one channel listed twice (two links, a multi-source list), then another channel.
                     // Reddit (Mi Box S): a plain MPEG-TS stream that doesn't state its frame rate (no master playlist).

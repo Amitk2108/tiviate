@@ -44,7 +44,7 @@ class StalkerPortal(private val http: OkHttpClient, private val zone: () -> Stri
         app.tiviate.data.EventLog.note(
             "Stalker",
             when {
-                made != null -> "create_link gave a link on ${server(made)}"
+                made != null -> "create_link gave a link on ${server(made)}: ${StalkerUrls.shape(made)} (command: ${StalkerUrls.shape(cmd)})"
                 own != null -> "no create_link answer; the channel's own link on ${server(own)}"
                 else -> "no link: create_link answered nothing and the channel's link is a placeholder"
             },

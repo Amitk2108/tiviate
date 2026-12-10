@@ -48,19 +48,73 @@ class Backup(private val db: TiviateDatabase, private val settings: SettingsStor
                 ),
             ),
         )
-        out.put("settings", encodeSettings(settings.exportRaw()))
+        // This device's own sync setup (and its passwords) stays here.
+        out.put("settings", encodeSettings(settings.exportRaw().filterKeys { !app.tiviate.data.SettingsStore.deviceOnly(it) }))
         out.toString(1)
+    }
+
+    /** This device's setup for sync: the backup without what changes by itself (refresh times, errors). */
+    suspend fun snapshot(): String {
+        val o = JSONObject(toJson())
+        val t = o.getJSONObject("tables")
+        fun strip(table: String, vararg columns: String) {
+            val rows = t.optJSONArray(table) ?: return
+            for (i in 0 until rows.length()) columns.forEach { rows.getJSONObject(i).remove(it) }
+        }
+        strip("playlist", "lastSyncAt", "lastError", "detectedEpgUrl", "serverTimezone")
+        strip("epg_source", "lastSyncAt", "lastError", "activeGeneration")
+        o.optJSONObject("settings")?.let { st -> st.keys().asSequence().toList().filter(app.tiviate.data.SettingsStore::syncLocal).forEach(st::remove) }
+        return o.toString()
+    }
+
+    /**
+     * Takes another device's synced setup. With the same playlists, only the viewer's choices (favourites, groups,
+     * progress, channel choices) and settings change, without reloading; other playlists are restored and load.
+     */
+    suspend fun applySync(json: String, reloadPlaylist: suspend (Long) -> Unit) {
+        val root = JSONObject(json)
+        val mine = JSONObject(snapshot()).getJSONObject("tables")
+        val t = root.getJSONObject("tables")
+        val samePlaylists = listOf("playlist", "epg_source").all { SyncEngine.canonical(mine.optJSONArray(it)) == SyncEngine.canonical(t.optJSONArray(it)) }
+        if (!samePlaylists) return restore(json, app.tiviate.data.SettingsStore::syncLocal, reloadPlaylist)
+        checkHeader(root)
+        withContext(Dispatchers.IO) {
+            val sql = db.openHelper.writableDatabase
+            sql.beginTransaction()
+            try {
+                for (table in CLEAR_ORDER) if (table in tables && table != "playlist") sql.execSQL("DELETE FROM `$table`")
+                for (table in tables) if (table != "playlist") insertAll(sql, table, t.optJSONArray(table))
+                // Choices undone on the other device are undone here too (shortcut: own numbers and guide links stay as they were).
+                sql.execSQL("UPDATE channel SET hidden = 0, customSort = NULL")
+                sql.execSQL("UPDATE channel SET name = COALESCE(originalName, name), renamed = 0 WHERE renamed = 1")
+                sql.setTransactionSuccessful()
+            } finally {
+                sql.endTransaction()
+            }
+        }
+        importSettings(root, app.tiviate.data.SettingsStore::syncLocal)
+        applyChannelChoices(root)
+    }
+
+    private fun checkHeader(root: JSONObject) {
+        // Renaming the app: keep accepting the other names, or their backups (and the Move button) won't restore.
+        require(root.optString("app") in app.tiviate.APP_NAMES) { "Not a ${app.tiviate.APP_NAME} backup" }
+        require(root.optInt("format") in 1..FORMAT) { "This backup was made by a newer ${app.tiviate.APP_NAME}" }
+    }
+
+    /** The backup's settings, but this device keeps its own sync setup. */
+    private suspend fun importSettings(root: JSONObject, own: (String) -> Boolean = app.tiviate.data.SettingsStore::deviceOnly) {
+        val keep = settings.exportRaw().filterKeys(own)
+        settings.importRaw(decodeSettings(root.optJSONObject("settings") ?: JSONObject()).filterKeys { !own(it) } + keep)
     }
 
     /**
      * Replaces everything with [json]. [reloadPlaylist] fetches a playlist's channels and guide again
      * (the real sync); the channel choices are applied once the channels are back.
      */
-    suspend fun restore(json: String, reloadPlaylist: suspend (Long) -> Unit) {
+    suspend fun restore(json: String, own: (String) -> Boolean = app.tiviate.data.SettingsStore::deviceOnly, reloadPlaylist: suspend (Long) -> Unit) {
         val root = JSONObject(json)
-        // Renaming the app: keep accepting "Tiviate" here, or Tiviate's backups (and its Move button) won't restore.
-        require(root.optString("app") in app.tiviate.APP_NAMES) { "Not a ${app.tiviate.APP_NAME} backup" }
-        require(root.optInt("format") in 1..FORMAT) { "This backup was made by a newer ${app.tiviate.APP_NAME}" }
+        checkHeader(root)
         val t = root.getJSONObject("tables")
         withContext(Dispatchers.IO) {
             val sql = db.openHelper.writableDatabase
@@ -77,11 +131,15 @@ class Backup(private val db: TiviateDatabase, private val settings: SettingsStor
                 sql.endTransaction()
             }
         }
-        settings.importRaw(decodeSettings(root.optJSONObject("settings") ?: JSONObject()))
+        importSettings(root, own)
 
         val playlistIds = (0 until (t.optJSONArray("playlist")?.length() ?: 0)).map { t.getJSONArray("playlist").getJSONObject(it).getLong("id") }
         for (id in playlistIds) runCatching { reloadPlaylist(id) }
+        applyChannelChoices(root)
+    }
 
+    /** Hidden, sorted, renamed channels, their guide links and own numbers: once the channels are there. */
+    private suspend fun applyChannelChoices(root: JSONObject) {
         val channels = root.optJSONArray("channels") ?: JSONArray()
         val oldAutoSource = HashMap<Long, Long>() // old guide source id -> its playlist
         root.optJSONArray("autoSources")?.let { a -> for (i in 0 until a.length()) a.getJSONObject(i).let { oldAutoSource[it.getLong("id")] = it.getLong("playlistId") } }
