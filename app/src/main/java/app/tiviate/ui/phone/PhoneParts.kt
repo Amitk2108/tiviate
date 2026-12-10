@@ -119,24 +119,28 @@ fun GroupChips(
 ) {
     val entries = if (onPlaylists != null) all.filter { it !is GroupEntry.SwitchPlaylist } else all
     val state = rememberLazyListState()
-    val selectedIndex = entries.indexOfFirst { it is GroupEntry.Pick && it.category == selected }.let { if (it >= 0 && onPlaylists != null) it + 1 else it }
+    val selectedIndex = entries.indexOfFirst { it is GroupEntry.Pick && it.category == selected }
     LaunchedEffect(selectedIndex) { if (selectedIndex > 0) state.animateScrollToItem((selectedIndex - 1).coerceAtLeast(0)) }
-    LazyRow(
-        state = state,
-        modifier = Modifier.fillMaxWidth().background(Tokens.Background).testTag("phone_group_chips"),
-        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        if (onPlaylists != null) item(key = "playlists") {
-            Pill((playlistName ?: t("Playlists")) + "  ▾", false, Modifier.testTag("phone_playlist_chip"), onPlaylists)
+    Row(Modifier.fillMaxWidth().background(Tokens.Background), verticalAlignment = Alignment.CenterVertically) {
+        // Pinned before the groups: scrolling them to the open group never hides it.
+        if (onPlaylists != null) {
+            val name = playlistName ?: t("Playlists")
+            Pill((if (name.length > 16) name.take(15) + "…" else name) + "  ▾", false, Modifier.padding(start = 12.dp).testTag("phone_playlist_chip"), onPlaylists)
         }
-        itemsIndexed(entries) { i, e ->
-            val isSelected = i + (if (onPlaylists != null) 1 else 0) == selectedIndex
-            val label = when (e) {
-                is GroupEntry.Pick -> e.label + (e.count?.let { "  $it" } ?: "")
-                is GroupEntry.SwitchPlaylist -> tf("Playlist: %s", e.playlist.name)
+        LazyRow(
+            state = state,
+            modifier = Modifier.weight(1f).testTag("phone_group_chips"),
+            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            itemsIndexed(entries) { i, e ->
+                val isSelected = i == selectedIndex
+                val label = when (e) {
+                    is GroupEntry.Pick -> e.label + (e.count?.let { "  $it" } ?: "")
+                    is GroupEntry.SwitchPlaylist -> tf("Playlist: %s", e.playlist.name)
+                }
+                Pill(label, isSelected) { when (e) { is GroupEntry.Pick -> onPick(e.category); is GroupEntry.SwitchPlaylist -> onSwitch(e.playlist) } }
             }
-            Pill(label, isSelected) { when (e) { is GroupEntry.Pick -> onPick(e.category); is GroupEntry.SwitchPlaylist -> onSwitch(e.playlist) } }
         }
     }
 }

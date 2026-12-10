@@ -1,0 +1,1 @@
+New: switch playlists from the side menu (TV) or the group row (phones); Radar shows what just started and what starts soon across your channels, by kind; put the Movies & Series groups in your own order; Sports lists your provider's event channels (LIVE EVENTS, PPV) and has a Live events only switch.

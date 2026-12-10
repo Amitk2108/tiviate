@@ -2,6 +2,20 @@
 
 All notable changes to Tiviate. Versions follow `versionName` in `app/build.gradle.kts`.
 
+## 0.8.6 — 2026-12-10
+
+### Added
+- **Switch playlists from the home screen** (#70): with two or more playlists, the TV's side menu (Left, Left in the TV
+  guide) starts with the playlist's name, and OK lists them to pick another; on phones the row of groups starts with it.
+- **Radar** (#77): what started in the last half hour and what starts in the next two hours, across your channels, from
+  your TV guide; pick a kind (Sports, Movies, Series, News, Kids, Documentaries) or see all. OK plays what's on, or sets a
+  reminder for what's coming. In the side menu (TV) and on the Search page (phones), when the playlist has a guide.
+- **Movies & Series groups in your own order** (Reddit): Manage groups → Reorder groups (Reset order puts the provider's
+  back); backups keep it.
+- **Sports: your provider's event channels** (Reddit): channels of "LIVE EVENTS" or "PPV" groups named after their game
+  show under **Events** (idle ones such as "PPV 07" or "NO EVENT" are left out), and **Live events only** leaves out the
+  games that start later.
+
 ## 0.8.5 — 2026-12-10
 
 ### Fixed

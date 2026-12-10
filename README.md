@@ -161,12 +161,15 @@ Every feature is free. There is no premium version, no account, no activation an
   you pick, with the channels that show each game (*SHOWING IT* / *MAYBE*), and follow your teams; football down to
   the lower divisions, cups and international tournaments, rugby, golf, NASCAR and more; **game details** (line-ups,
   goals and cards, form, the league table), **spoiler-free scores**, **best quality first** and a **preview** of a game
-  while you choose (each off until you turn it on); don't watch sports? **Show Sports** off takes it out of the menus
+  while you choose (each off until you turn it on); your provider's **event channels** (LIVE EVENTS, PPV) named after
+  their game, and **Live events only**; don't watch sports? **Show Sports** off takes it out of the menus
+- **Radar**: what started in the last half hour and what starts in the next two, across your channels, by kind
+  (sports, movies, series, news, kids, documentaries), from your own TV guide
 - **Movies & Series** for Xtream accounts and M3U links from Xtream panels: a large picture of the highlighted
   title, rows (Continue watching, Recently added, My list, Favorites, one per group), search, sorting and genres;
   pages with backdrop, trailer, cast, seasons and episodes with pictures; resume where you stopped, **Continue
   watching offers the next episode** (hold OK to remove a card), the next episode plays by itself (with *Still
-  watching?* after three in a row), skip intro, "New episodes" badges, **hide the groups you don't want**, and the
+  watching?* after three in a row), skip intro, "New episodes" badges, **hide the groups you don't want** or **put them in your own order**, and the
   sound and subtitles you chose are kept per title; **download** films and episodes, and a **Speed** button (0.5×–2×, with 1.1×, 1.15× and 1.2×; also for archive programmes)
   (both off until you turn them on)
 - **Play from another playlist**: a channel that can't play plays from the same channel in your other playlists
@@ -222,7 +225,7 @@ Every feature is free. There is no premium version, no account, no activation an
 ### 🧭 Browsing
 - **TV guide** with a live preview, the programme on now, **minutes left**, descriptions and images; the playing channel has a **green "live" border**
 - The guide **keeps up with the clock** and returns to *now*; past days kept (1–7) and the future as far as your provider publishes; **fetched again automatically** when it is about to run out
-- **Groups column** (Left) with icons and channel counts, **side menu** (Left again)
+- **Groups column** (Left) with icons and channel counts, **side menu** (Left again), where the **playlist's name** switches to another one
 - **Channel list** with what's on now, optional preview window, autoplay while browsing, "stay on the list"
 - **Guide over the video** (overlay mode) as an option, or a **smaller video preview** for more rows of the guide
 - **Favorites** (numbered from 1 if you like, sorted by your order, name or number), **Global favorites** (from all playlists), **Recent** channels (count and delay adjustable), **your own groups**,
