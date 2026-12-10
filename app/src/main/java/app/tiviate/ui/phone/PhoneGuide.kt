@@ -97,13 +97,17 @@ fun PhoneGuide(modifier: Modifier = Modifier.fillMaxSize(), embedded: Boolean = 
     }
 
     Column(modifier.background(Tokens.Background).testTag("phone_guide")) {
+        var pickingPlaylist by remember { mutableStateOf(false) }
+        if (pickingPlaylist) PlaylistPicker(playlists, playlist?.id, { vm.switchPlaylist(it.id) }) { pickingPlaylist = false }
         GroupChips(
-            entries = remember(groups, playlists, playlist?.id, customGroups, settings.showAllChannels, settings.showFavoritesGroup, settings.showRecentGroup, settings.favoritesOnly, showCatchup) {
+            all = remember(groups, playlists, playlist?.id, customGroups, settings.showAllChannels, settings.showFavoritesGroup, settings.showRecentGroup, settings.favoritesOnly, showCatchup) {
                 groupEntries(groups, playlists, playlist?.id, customGroups, settings.showAllChannels, settings.showFavoritesGroup, settings.showRecentGroup, settings.favoritesOnly, showCatchup)
             },
             selected = category,
             onPick = { vm.selectCategory(it) },
             onSwitch = { vm.switchPlaylist(it.id) },
+            playlistName = playlist?.name,
+            onPlaylists = if (playlists.count { it.enabled } > 1) ({ pickingPlaylist = true }) else null,
         )
         BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
             // About an hour and a half fits a phone held upright; wider screens show more.

@@ -117,7 +117,7 @@ fun androidx.compose.ui.test.junit4.ComposeTestRule.downUntilFocused(text: Strin
 
 /** In the guide's side menu: Down until [tag] has the focus (which entries sit above it depends on the playlist). */
 fun androidx.compose.ui.test.junit4.ComposeTestRule.downToRail(tag: String) {
-    repeat(6) {
+    repeat(9) {
         if (runCatching { onNodeWithTag(tag).assertIsFocused() }.isSuccess) return
         Remote.down()
         waitForIdle()

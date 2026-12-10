@@ -1,5 +1,6 @@
 package app.tiviate.data
 
+import app.tiviate.core.match.EventChannels
 import app.tiviate.core.match.SportsDetector
 import app.tiviate.core.xmltv.XmltvProgramme
 import app.tiviate.data.db.ChannelEntity
@@ -14,8 +15,11 @@ import kotlinx.coroutines.withContext
 /** A game (or other sport) in the guide and the channels showing it: favourites first, then list order, one per guide channel. */
 data class SportsGame(val programme: ProgrammeEntity, val channels: List<ChannelEntity>)
 
-/** Games on now and in the next 12 hours, each by start (a real matchup first among those starting together). */
-data class SportsNow(val onNow: List<SportsGame>, val later: List<SportsGame>)
+/**
+ * Games on now and in the next 12 hours, each by start (a real matchup first among those starting together), and the
+ * provider's event channels that carry a game in their name ([events], Reddit: flchamp89), in list order.
+ */
+data class SportsNow(val onNow: List<SportsGame>, val later: List<SportsGame>, val events: List<ChannelEntity> = emptyList())
 
 /**
  * Sports from the viewer's own guide (no account, key or online service), on the playlist's visible channels.
@@ -36,6 +40,8 @@ internal class SportsFinder(private val db: TiviateDatabase, private val clock: 
         SportsNow(
             onNow = games.filter { it.programme.startMs <= now && it.programme.stopMs > now },
             later = games.filter { it.programme.startMs > now && it.programme.startMs < now + WINDOW_MS },
+            events = db.channels().eventCandidates(playlistId)
+                .filter { EventChannels.isEventGroup(it.groupName) && EventChannels.isEvent(it.name) }.take(EVENTS),
         )
     }
 
@@ -90,6 +96,7 @@ internal class SportsFinder(private val db: TiviateDatabase, private val clock: 
     private companion object {
         const val WINDOW_MS = 12 * 3_600_000L
         const val KEEP_MS = 5 * 60_000L
+        const val EVENTS = 100
         const val SEP = XmltvProgramme.CATEGORY_SEPARATOR
         /** In sports channels' names or groups ("Sky Sports", "ESPN2", "beIN"…). */
         val CHANNEL_LIKE = listOf("sport", "espn", "bein", "dazn", "tsn")

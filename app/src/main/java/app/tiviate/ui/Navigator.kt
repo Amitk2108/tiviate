@@ -17,6 +17,8 @@ sealed interface Screen {
     data object Search : Screen
     /** Sport on now and later today in the guide (Search's sports mode). */
     data object Sports : Screen
+    /** GitHub #77: what just started and what starts soon. */
+    data object Radar : Screen
     data object Settings : Screen
     data class ManageChannels(val playlistId: Long, val category: app.tiviate.data.Category, val reorder: Boolean) : Screen
     data class ManageGroups(val playlistId: Long) : Screen

@@ -471,6 +471,35 @@ class MoviesSeriesTest {
         scrollToRow("c:Films")
     }
 
+    /** 0.8.6 (Reddit, WillingObscurity): Manage groups → Reorder groups puts the film groups in the viewer's order. */
+    @Test
+    fun reorderGroupsPutsTheFilmGroupsInYourOrder() {
+        fun order() = runBlocking { graph.db.vod().movieCategories(playlistId).first().map { it.name } }
+        openLibrary()
+        repeat(10) { if (!focusedIn("library_rows")) { Remote.down(); rule.waitForIdle() } }
+        repeat(6) { if (!rule.onAllNodesWithTagExists("library_drawer")) { Remote.left(); rule.waitForIdle() } }
+        rule.waitUntil(3_000) { focused("library_drawer_recent") }
+        Remote.up()
+        rule.waitUntil(3_000) { focused("library_drawer_manage") }
+        Remote.ok()
+        rule.waitUntil(5_000) { shows("library_group_row_0", "Films") }
+        org.junit.Assert.assertEquals(listOf("Films", "Open Films", "Shorts"), order())
+        rule.onNodeWithTag("library_groups_mode").activate()
+        rule.waitUntil(5_000) { shows("reorder_0", "Films") && focused("reorder_0") }
+        Remote.ok() // pick Films
+        rule.waitUntil(3_000) { shows("reorder_0", "Moving") }
+        Remote.right() // to the bottom
+        rule.waitUntil(3_000) { shows("reorder_2", "Moving") && focused("reorder_2") }
+        Remote.ok() // put it down
+        rule.waitUntil(5_000) { order() == listOf("Open Films", "Shorts", "Films") }
+        rule.onNodeWithTag("library_groups_mode").activate() // back to show / hide: the list follows the new order
+        rule.waitUntil(5_000) { shows("library_group_row_0", "Open Films") && shows("library_group_row_2", "Films") }
+        rule.onNodeWithTag("library_groups_mode").activate()
+        rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("library_groups_reset") }
+        rule.onNodeWithTag("library_groups_reset").activate()
+        rule.waitUntil(5_000) { order() == listOf("Films", "Open Films", "Shorts") }
+    }
+
     /** 0.7.4 (Tevium idea): with Settings → Playback → Speed button on, a film plays faster; live TV is back at 1×. */
     @Test
     fun aFilmCanPlayFasterWhenTheSpeedButtonIsOn() {

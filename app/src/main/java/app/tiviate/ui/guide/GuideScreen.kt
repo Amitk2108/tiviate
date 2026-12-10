@@ -136,6 +136,8 @@ fun GuideScreen() {
     var archiveStart by remember { mutableStateOf(false) }
     val programmeList = rememberLazyListState()
     var sheet by remember { mutableStateOf<SheetTarget?>(null) }
+    // GitHub #70: the side menu's playlist entry opens the playlists to choose from.
+    var pickingPlaylist by remember { mutableStateOf(false) }
     val customGroups by vm.customGroups.collectAsStateWithLifecycle()
     FollowCustomGroup(category, customGroups) { vm.selectCategory(it) }
     val listState = rememberLazyListState()
@@ -412,6 +414,7 @@ fun GuideScreen() {
     BackHandler(enabled = LocalScreenActive.current) {
         when {
             sheet != null -> sheet = null
+            pickingPlaylist -> pickingPlaylist = false
             details != null -> details = null
             side == SideNav.RAIL -> side = SideNav.GROUPS
             side == SideNav.GROUPS -> { commitBrowse(); side = SideNav.GRID }
@@ -462,6 +465,9 @@ fun GuideScreen() {
                     onLibrary = if (libraryCount > 0 && !kids) ({ side = SideNav.GRID; GuideLaunch.menuOnLibrary = true; nav.push(Screen.Library) }) else null,
                     onRecordings = { side = SideNav.GRID; nav.push(Screen.Recordings) },
                     onSports = if (settings.showSports && (hasGuide || settings.sportsScores)) ({ side = SideNav.GRID; nav.push(Screen.Sports) }) else null,
+                    onRadar = if (hasGuide && !kids) ({ side = SideNav.GRID; nav.push(Screen.Radar) }) else null,
+                    playlistName = playlist?.name,
+                    onPlaylists = if (playlists.count { it.enabled } > 1) ({ pickingPlaylist = true }) else null,
                     profileName = if (settings.profiles) activeProfile?.name ?: t("Profiles") else null,
                     onProfile = { graph.askProfile.value = true },
                     focusFirst = railStart,
@@ -625,6 +631,19 @@ fun GuideScreen() {
     }
     }
     details?.let { ProgrammeDetailsDialog(it) { details = null } }
+    if (pickingPlaylist) {
+        app.tiviate.ui.player.ChoiceDialog(
+            t("Playlists"),
+            playlists.filter { it.enabled }.map { p ->
+                app.tiviate.ui.player.Choice(p.name, p.id == playlist?.id) {
+                    pickingPlaylist = false
+                    side = SideNav.GRID
+                    if (p.id != playlist?.id) { browsing = null; vm.switchPlaylist(p.id) }
+                }
+            },
+            tag = "playlist_picker", onDismiss = { pickingPlaylist = false },
+        )
+    }
     sheet?.let { t ->
         ChannelSheet(
             t, onClose = { sheet = null }, onDescription = state.focused?.let { b -> { details = b } }, onMessage = { toast = it },

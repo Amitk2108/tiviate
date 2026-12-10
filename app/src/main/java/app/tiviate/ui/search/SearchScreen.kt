@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.material.icons.rounded.Radar
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -83,7 +84,7 @@ import app.tiviate.ui.tf
  * With scores on (Settings → Sports), the Sports screen and a phone's empty Search show the scores board above it.
  */
 @Composable
-fun SearchScreen(sports: Boolean = false) {
+fun SearchScreen(sports: Boolean = false, radar: Boolean = false) {
     val graph = LocalGraph.current
     val nav = LocalNavigator.current
     var text by remember { mutableStateOf("") }
@@ -95,6 +96,11 @@ fun SearchScreen(sports: Boolean = false) {
     var toast by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(toast) { if (toast != null) { delay(2_500); toast = null } }
     var games by remember { mutableStateOf<SportsNow?>(null) }
+    // Radar (GitHub #77): what just started and what starts soon, of one kind (null: all).
+    var radarKind by remember { mutableStateOf<app.tiviate.core.match.ProgrammeKind?>(null) }
+    var radarNow by remember { mutableStateOf<app.tiviate.data.RadarNow?>(null) }
+    val radarFirst = remember { FocusRequester() }
+    val liveOnlyChip = remember { FocusRequester() }
     // "Choose a channel": each row's label and channel, for a game in the guide or on the board alike.
     var choosing by remember { mutableStateOf<List<Pair<String, ChannelEntity>>?>(null) }
     var menu by remember { mutableStateOf<BoardGame?>(null) }
@@ -115,7 +121,7 @@ fun SearchScreen(sports: Boolean = false) {
     // Settings → Sports → Show Sports off: the empty Search leaves the games out too.
     val sportsShown by remember { graph.settings.screenSettings.map { it.showSports } }.collectAsStateWithLifecycle(graph.settings.latest.showSports)
     // A TV's Search never shows (or asks for) scores.
-    val showBoard = sports || (phone && text.isBlank() && sportsShown)
+    val showBoard = !radar && (sports || (phone && text.isBlank() && sportsShown))
     var day by remember { mutableStateOf(SportsDay.TODAY) }
     var board by remember { mutableStateOf<SportsBoard?>(null) }
     var reload by remember { mutableIntStateOf(0) }
@@ -133,17 +139,18 @@ fun SearchScreen(sports: Boolean = false) {
     val listen = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()) { r ->
         r.data?.getStringArrayListExtra(android.speech.RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()?.let { text = it }
     }
-    LaunchedEffect(Unit) { if (!sports) focusSoon(field) }
+    LaunchedEffect(Unit) { if (radar) focusSoon(radarFirst) else if (!sports) focusSoon(field) }
     LaunchedEffect(Unit) {
         val pid = graph.settings.settings.first().activePlaylistId
         userAgent = pid?.let { graph.playlists.get(it)?.userAgent }
     }
     // While on screen (not behind the TV's home screen): the guide's games and the board, again every 30 seconds.
-    LifecycleStartEffect(day, showBoard, reload, sportsShown) {
+    LifecycleStartEffect(day, showBoard, reload, sportsShown, radarKind) {
         val job = scope.launch {
             while (true) {
                 val pid = graph.settings.settings.first().activePlaylistId
-                if (sports || sportsShown) games = pid?.let { graph.channels.sports(it) } ?: SportsNow(emptyList(), emptyList())
+                if (radar) radarNow = pid?.let { graph.channels.radar(it, radarKind) } ?: app.tiviate.data.RadarNow(emptyList(), emptyList())
+                else if (sports || sportsShown) games = pid?.let { graph.channels.sports(it) } ?: SportsNow(emptyList(), emptyList())
                 if (showBoard) board = graph.scores.board(pid, day)
                 delay(30_000)
             }
@@ -157,7 +164,8 @@ fun SearchScreen(sports: Boolean = false) {
         val found = games ?: return@LaunchedEffect
         if (!sports || scoresOn != false || placed) return@LaunchedEffect
         placed = true
-        if (found.onNow.isNotEmpty() || found.later.isNotEmpty()) focusSoon(firstGame)
+        val liveOnly = graph.settings.latest.sportsLiveOnly
+        if (found.onNow.isNotEmpty() || found.events.isNotEmpty() || (!liveOnly && found.later.isNotEmpty())) focusSoon(firstGame) else focusSoon(liveOnlyChip)
     }
     LaunchedEffect(board) {
         val b = board ?: return@LaunchedEffect
@@ -284,7 +292,7 @@ fun SearchScreen(sports: Boolean = false) {
 
     Box(Modifier.fillMaxSize()) {
     Column(
-        Modifier.fillMaxSize().backgroundWithHole(Tokens.Background, { videoRect.takeIf { current != null } }).imePadding().testTag(if (sports) "sports_screen" else "search_screen")
+        Modifier.fillMaxSize().backgroundWithHole(Tokens.Background, { videoRect.takeIf { current != null } }).imePadding().testTag(if (sports) "sports_screen" else if (radar) "radar_screen" else "search_screen")
             .onPreviewKeyEvent { if (it.type == KeyEventType.KeyDown) moved = true; false }
             // While a dialog is open, the cards behind it can't take the focus.
             .focusProperties { onEnter = { if (choosing != null || menu != null) cancelFocusChange() } }.focusGroup(),
@@ -297,9 +305,9 @@ fun SearchScreen(sports: Boolean = false) {
     Column(Modifier.fillMaxWidth().padding(Tokens.SafeMargin), verticalArrangement = Arrangement.spacedBy(24.dp)) {
         Row(verticalAlignment = Alignment.Top) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text(if (sports) t("Sports") else t("Search"), style = TextStyle(color = Tokens.Text, fontSize = Tokens.TitleSize, fontWeight = FontWeight.SemiBold))
+                Text(if (sports) t("Sports") else if (radar) t("Radar") else t("Search"), style = TextStyle(color = Tokens.Text, fontSize = Tokens.TitleSize, fontWeight = FontWeight.SemiBold))
                 // Reddit (flchamp89): the space beside the preview stayed empty; it shows the highlighted game.
-                if (sports && !phone) focusedHit?.let { hit ->
+                if ((sports || radar) && !phone) focusedHit?.let { hit ->
                     Column(Modifier.padding(end = 28.dp).testTag("sports_details"), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text(hit.channel.name, maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Cyan, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold))
                         Text(hit.programme.title, maxLines = 2, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Text, fontSize = Tokens.HeadingSize, fontWeight = FontWeight.SemiBold))
@@ -328,7 +336,7 @@ fun SearchScreen(sports: Boolean = false) {
                 }
             }
         }
-        if (!sports) {
+        if (!sports && !radar) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 TvTextField(
                     t("Channel or programme"), text, { text = it }, Modifier.weight(1f).focusRequester(field),
@@ -346,7 +354,39 @@ fun SearchScreen(sports: Boolean = false) {
         verticalArrangement = Arrangement.spacedBy(24.dp),
     ) {
         // Recent searches under the empty field: OK fills it in.
-        if (!sports && text.isBlank() && searchSettings.searchHistoryOn && searchSettings.recentSearches.isNotEmpty()) {
+        // Phones reach Radar from here (a TV from its side menu).
+        if (phone && !sports && !radar && text.isBlank()) {
+            app.tiviate.ui.components.ActionButton(t("Radar: just started and starting soon"), { nav.push(Screen.Radar) }, tag = "search_radar", icon = androidx.compose.material.icons.Icons.Rounded.Radar)
+        }
+        if (radar) {
+            val kinds = listOf(null to t("All")) + listOf(
+                app.tiviate.core.match.ProgrammeKind.SPORTS to t("Sports"), app.tiviate.core.match.ProgrammeKind.MOVIES to t("Movies"),
+                app.tiviate.core.match.ProgrammeKind.SERIES to t("Series"), app.tiviate.core.match.ProgrammeKind.NEWS to t("News"),
+                app.tiviate.core.match.ProgrammeKind.KIDS to t("Kids"), app.tiviate.core.match.ProgrammeKind.DOCUMENTARIES to t("Documentaries"),
+            )
+            androidx.compose.foundation.lazy.LazyRow(Modifier.roomForFocus(), contentPadding = FocusRoom, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                itemsIndexed(kinds) { i, (kind, label) ->
+                    app.tiviate.ui.library.Chip(label, kind == radarKind, "radar_kind_$i", if (i == 0) Modifier.focusRequester(radarFirst) else Modifier) {
+                        if (kind != radarKind) { radarKind = kind; radarNow = null }
+                    }
+                }
+            }
+            val found = radarNow
+            val secondary = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize)
+            when {
+                found == null -> Text(t("Loading…"), style = secondary)
+                found.started.isEmpty() && found.soon.isEmpty() ->
+                    Text(t("Nothing in your TV guide starts around now. Radar lists what the guide shows starting in the last half hour and the next two hours."), modifier = Modifier.testTag("radar_empty"), style = secondary)
+                else -> {
+                    ProgrammeSection(t("Just started"), found.started, "radar_started", withDay = false, onFocus = { focusedHit = it }) { play(it.channel) }
+                    ProgrammeSection(t("Starting soon"), found.soon, "radar_soon", withDay = false, dayAfterMidnight = true, onFocus = { focusedHit = it }) { hit ->
+                        // Started since the list was made: it plays (a reminder now would go off at once).
+                        if (hit.programme.startMs <= System.currentTimeMillis()) play(hit.channel) else remind(hit)
+                    }
+                }
+            }
+        }
+        if (!sports && !radar && text.isBlank() && searchSettings.searchHistoryOn && searchSettings.recentSearches.isNotEmpty()) {
             androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 searchSettings.recentSearches.forEachIndexed { i, q -> app.tiviate.ui.components.ActionButton(q, { text = q }, tag = "recent_search_$i") }
                 app.tiviate.ui.components.ActionButton(t("Clear searches"), {
@@ -355,7 +395,7 @@ fun SearchScreen(sports: Boolean = false) {
             }
         }
         // Programmes watched lately: OK replays one from catch-up when it is over and the channel has it, else plays the channel.
-        val watched = if (!sports && text.isBlank() && searchSettings.programmeHistoryOn) searchSettings.programmeHistory.mapNotNull(app.tiviate.data.WatchedProgramme::decode).take(10) else emptyList()
+        val watched = if (!sports && !radar && text.isBlank() && searchSettings.programmeHistoryOn) searchSettings.programmeHistory.mapNotNull(app.tiviate.data.WatchedProgramme::decode).take(10) else emptyList()
         if (watched.isNotEmpty()) {
             Section(t("Programmes you watched")) {
                 androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -374,8 +414,13 @@ fun SearchScreen(sports: Boolean = false) {
                 }
             }
         }
-        if (sports || (text.isBlank() && sportsShown)) {
+        if (!radar && (sports || (text.isBlank() && sportsShown))) {
             val found = games
+            val liveOnly = searchSettings.sportsLiveOnly
+            // Reddit (flchamp89): "Live events only" leaves out what starts later; the choice is kept.
+            if (sports) app.tiviate.ui.library.Chip(
+                t("Live events only") + ": " + (if (liveOnly) t("On") else t("Off")), liveOnly, "sports_live_only", Modifier.focusRequester(liveOnlyChip),
+            ) { graph.appScope.launch { graph.settings.update { it.copy(sportsLiveOnly = !it.sportsLiveOnly) } } }
             val secondary = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize)
             val withBoard = showBoard && scoresOn == true
             if (withBoard) {
@@ -386,17 +431,33 @@ fun SearchScreen(sports: Boolean = false) {
                 val seen = if (withBoard) board?.seenProgrammes.orEmpty() else emptySet()
                 when {
                     found == null -> if (sports && !withBoard) Text(t("Loading…"), style = secondary)
-                    sports && !withBoard && found.onNow.isEmpty() && found.later.isEmpty() ->
+                    sports && !withBoard && found.onNow.isEmpty() && found.events.isEmpty() && (found.later.isEmpty() || liveOnly) ->
                         Text(t("No sports in your TV guide right now. Games show here when the guide lists them."), style = secondary)
                     else -> {
                         val onNow = found.onNow.filter { it.programme.id !in seen }
-                        val later = found.later.filter { it.programme.id !in seen }
+                        val later = if (liveOnly) emptyList() else found.later.filter { it.programme.id !in seen }
                         ProgrammeSection(t("Sports on now"), hits(onNow), "sports_now", withDay = false, first = firstGame, onFocus = { focusedHit = it }) { hit ->
                             watch(onNow.first { it.programme.id == hit.programme.id })
                         }
+                        // The provider's event channels: the game is in the channel's name, mostly without a guide.
+                        if (found.events.isNotEmpty()) Section(t("Events")) {
+                            androidx.compose.foundation.lazy.LazyRow(Modifier.roomForFocus(), contentPadding = FocusRoom, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                                itemsIndexed(found.events, key = { _, c -> c.id }) { i, c ->
+                                    FocusSurface(
+                                        onClick = { play(c) },
+                                        modifier = (if (i == 0 && onNow.isEmpty()) Modifier.focusRequester(firstGame) else Modifier).width(300.dp).testTag("sports_event_$i"),
+                                    ) {
+                                        Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                            ChannelLogo(c, 32.dp)
+                                            Text(c.name, maxLines = 3, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize, fontWeight = FontWeight.Medium))
+                                        }
+                                    }
+                                }
+                            }
+                        }
                         ProgrammeSection(
                             t("Sports later today"), hits(later), "sports_later", withDay = false, dayAfterMidnight = true,
-                            first = firstGame.takeIf { onNow.isEmpty() }, onFocus = { focusedHit = it },
+                            first = firstGame.takeIf { onNow.isEmpty() && found.events.isEmpty() }, onFocus = { focusedHit = it },
                         ) { hit ->
                             val game = later.first { it.programme.id == hit.programme.id }
                             // Started since the list was made: it plays (a reminder now would go off at once).

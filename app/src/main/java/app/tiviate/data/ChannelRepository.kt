@@ -390,6 +390,11 @@ class ChannelRepository(
     /** Sport on now and in the next 12 hours on the playlist's visible channels, from its guide. */
     suspend fun sports(playlistId: Long): SportsNow = sportsFinder.find(playlistId)
 
+    private val radarFinder = RadarFinder(db, clock)
+
+    /** Radar (GitHub #77): what just started and what starts soon on the playlist's visible channels, of one [kind] or all. */
+    suspend fun radar(playlistId: Long, kind: app.tiviate.core.match.ProgrammeKind?): RadarNow = radarFinder.find(playlistId, kind)
+
     /** Current and next programme for each guide reference. */
     suspend fun nowNext(refs: List<String>): Map<String, NowNext> {
         val now = clock()

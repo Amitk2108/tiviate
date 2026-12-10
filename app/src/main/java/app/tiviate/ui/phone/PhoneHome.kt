@@ -170,13 +170,17 @@ fun PhoneHome() {
         } else if (view == PhoneView.PROGRAMMES) {
             ThisChannel(vm, PhoneHomeView.programmesOf ?: current, current, playlist, settings, now, Modifier.weight(1f).fillMaxWidth())
         } else {
+        var pickingPlaylist by remember { mutableStateOf(false) }
+        if (pickingPlaylist) PlaylistPicker(playlists, playlist?.id, { vm.switchPlaylist(it.id) }) { pickingPlaylist = false }
         GroupChips(
-            entries = remember(groups, playlists, playlist?.id, customGroups, settings.showAllChannels, settings.showFavoritesGroup, settings.showRecentGroup, settings.favoritesOnly, showCatchup) {
+            all = remember(groups, playlists, playlist?.id, customGroups, settings.showAllChannels, settings.showFavoritesGroup, settings.showRecentGroup, settings.favoritesOnly, showCatchup) {
                 groupEntries(groups, playlists, playlist?.id, customGroups, settings.showAllChannels, settings.showFavoritesGroup, settings.showRecentGroup, settings.favoritesOnly, showCatchup)
             },
             selected = category,
             onPick = { vm.selectCategory(it) },
             onSwitch = { vm.switchPlaylist(it.id) },
+            playlistName = playlist?.name,
+            onPlaylists = if (playlists.count { it.enabled } > 1) ({ pickingPlaylist = true }) else null,
         )
         val listState = rememberLazyListState()
         LaunchedEffect(listState, channels) {

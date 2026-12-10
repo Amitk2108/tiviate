@@ -260,16 +260,31 @@ fun ManageLibraryGroupsScreen(playlistId: Long, series: Boolean) {
     val graph = LocalGraph.current
     val scope = rememberCoroutineScope()
     val groups by remember(playlistId, series) { graph.library.groups(playlistId, series) }.collectAsState(initial = emptyList())
+    // Reorder groups (Reddit, WillingObscurity): the same list as the TV groups'; films without a group are "Other" (key "").
+    var reorder by remember { mutableStateOf(false) }
+    val list = remember { mutableStateListOf<Pair<String, String>>() }
+    LaunchedEffect(reorder) { if (reorder) { list.clear(); list.addAll(groups.map { it.name.orEmpty() to (it.name ?: t("Other")) }) } }
     val first = remember { FocusRequester() }
-    LaunchedEffect(groups.isNotEmpty()) { if (groups.isNotEmpty()) focusSoon(first) }
+    LaunchedEffect(groups.isNotEmpty(), reorder) { if (groups.isNotEmpty() && !reorder) focusSoon(first) }
     fun setHidden(names: List<String?>, hidden: Boolean) { scope.launch { graph.library.setGroupsHidden(playlistId, series, names, hidden) } }
     ManagerFrame(
-        t("Manage groups"), t("OK shows or hides a group."), "manage_library_groups",
+        t("Manage groups"),
+        if (reorder) t("OK picks a group; Up/Down move it; Left/Right send it to the top or bottom; OK again puts it down.") else t("OK shows or hides a group."),
+        "manage_library_groups",
         actions = {
-            ActionButton(t("Hide all"), { setHidden(groups.map { it.name }, true) }, tag = "library_groups_hide_all")
-            ActionButton(t("Show all"), { setHidden(groups.map { it.name }, false) }, tag = "library_groups_show_all")
+            ActionButton(if (reorder) t("Show or hide groups") else t("Reorder groups"), { reorder = !reorder }, tag = "library_groups_mode")
+            if (reorder) ActionButton(t("Reset order"), { scope.launch { graph.library.resetGroupOrder(playlistId, series); reorder = false } }, tag = "library_groups_reset")
+            if (!reorder) {
+                ActionButton(t("Hide all"), { setHidden(groups.map { it.name }, true) }, tag = "library_groups_hide_all")
+                ActionButton(t("Show all"), { setHidden(groups.map { it.name }, false) }, tag = "library_groups_show_all")
+            }
         },
     ) {
+        if (reorder) {
+            val names = groups.map { it.name }
+            ReorderList(list, onDrop = { ordered -> scope.launch { graph.library.reorderGroups(playlistId, series, ordered.map { (key, _) -> names.firstOrNull { it.orEmpty() == key } }) } })
+            return@ManagerFrame
+        }
         LazyColumn(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             itemsIndexed(groups, key = { _, g -> g.name?.let { "g:$it" } ?: "other" }) { i, g ->
                 FocusSurface(

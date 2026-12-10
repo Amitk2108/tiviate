@@ -68,7 +68,8 @@ data class WatchProgressEntity(
 
 /**
  * A film or series on the viewer's "My list" ([kind] 0) or among their favorites ([kind] 1). [itemKey]: "movie:<id>" or "series:<id>".
- * Also a hidden group ([kind] 2, "mcat:<group>" / "scat:<group>") and a card taken off Continue watching at [addedAt] ([kind] 3).
+ * Also a hidden group ([kind] 2, "mcat:<group>" / "scat:<group>"), a card taken off Continue watching at [addedAt] ([kind] 3)
+ * and a group's place in the viewer's order ([kind] 4, the position in [addedAt]).
  */
 @Entity(tableName = "vod_mark", primaryKeys = ["playlistId", "itemKey", "kind"])
 data class VodMarkEntity(val playlistId: Long, val itemKey: String, val kind: Int, val addedAt: Long)
@@ -102,6 +103,10 @@ data class LibraryGroup(val name: String?, val count: Int, val hidden: Boolean)
 private const val MOVIE_GROUP_HIDDEN = "EXISTS (SELECT 1 FROM vod_mark k WHERE k.playlistId = movie.playlistId AND k.itemKey = 'mcat:' || IFNULL(movie.category, '') AND k.kind = 2)"
 private const val SERIES_GROUP_HIDDEN = "EXISTS (SELECT 1 FROM vod_mark k WHERE k.playlistId = series.playlistId AND k.itemKey = 'scat:' || IFNULL(series.category, '') AND k.kind = 2)"
 
+/** The viewer's place for a group (vod_mark kind 4, the position in addedAt); the others follow in the provider's order. */
+private const val MOVIE_GROUP_ORDER = "COALESCE((SELECT k.addedAt FROM vod_mark k WHERE k.playlistId = :playlistId AND k.itemKey = 'mcat:' || IFNULL(category, '') AND k.kind = 4), 1000000000 + MIN(sortIndex))"
+private const val SERIES_GROUP_ORDER = "COALESCE((SELECT k.addedAt FROM vod_mark k WHERE k.playlistId = :playlistId AND k.itemKey = 'scat:' || IFNULL(category, '') AND k.kind = 4), 1000000000 + MIN(sortIndex))"
+
 /** How a Movies & Series grid is ordered. */
 object VodSort {
     const val PROVIDER = 0
@@ -123,16 +128,16 @@ interface VodDao {
     @Query("SELECT (SELECT COUNT(*) FROM movie WHERE playlistId = :playlistId) + (SELECT COUNT(*) FROM series WHERE playlistId = :playlistId)")
     fun libraryCount(playlistId: Long): Flow<Int>
 
-    @Query("SELECT category AS name, COUNT(*) AS count FROM movie WHERE playlistId = :playlistId GROUP BY category HAVING NOT $MOVIE_GROUP_HIDDEN ORDER BY MIN(sortIndex)")
+    @Query("SELECT category AS name, COUNT(*) AS count FROM movie WHERE playlistId = :playlistId GROUP BY category HAVING NOT $MOVIE_GROUP_HIDDEN ORDER BY $MOVIE_GROUP_ORDER")
     fun movieCategories(playlistId: Long): Flow<List<LibraryCategory>>
 
-    @Query("SELECT category AS name, COUNT(*) AS count FROM series WHERE playlistId = :playlistId GROUP BY category HAVING NOT $SERIES_GROUP_HIDDEN ORDER BY MIN(sortIndex)")
+    @Query("SELECT category AS name, COUNT(*) AS count FROM series WHERE playlistId = :playlistId GROUP BY category HAVING NOT $SERIES_GROUP_HIDDEN ORDER BY $SERIES_GROUP_ORDER")
     fun seriesCategories(playlistId: Long): Flow<List<LibraryCategory>>
 
-    @Query("SELECT category AS name, COUNT(*) AS count, $MOVIE_GROUP_HIDDEN AS hidden FROM movie WHERE playlistId = :playlistId GROUP BY category ORDER BY MIN(sortIndex)")
+    @Query("SELECT category AS name, COUNT(*) AS count, $MOVIE_GROUP_HIDDEN AS hidden FROM movie WHERE playlistId = :playlistId GROUP BY category ORDER BY $MOVIE_GROUP_ORDER")
     fun movieGroups(playlistId: Long): Flow<List<LibraryGroup>>
 
-    @Query("SELECT category AS name, COUNT(*) AS count, $SERIES_GROUP_HIDDEN AS hidden FROM series WHERE playlistId = :playlistId GROUP BY category ORDER BY MIN(sortIndex)")
+    @Query("SELECT category AS name, COUNT(*) AS count, $SERIES_GROUP_HIDDEN AS hidden FROM series WHERE playlistId = :playlistId GROUP BY category ORDER BY $SERIES_GROUP_ORDER")
     fun seriesGroups(playlistId: Long): Flow<List<LibraryGroup>>
 
     /** Search (the main one): films outside hidden groups whose name has [query]. */
@@ -222,6 +227,7 @@ interface VodDao {
     // --- My list, favorites, per-title memory, online answers
     @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun addMark(m: VodMarkEntity)
     @Query("DELETE FROM vod_mark WHERE playlistId = :playlistId AND itemKey = :itemKey AND kind = :kind") suspend fun removeMark(playlistId: Long, itemKey: String, kind: Int)
+    @Query("DELETE FROM vod_mark WHERE playlistId = :playlistId AND kind = :kind AND itemKey LIKE :prefix || '%'") suspend fun removeMarks(playlistId: Long, kind: Int, prefix: String)
     @Query("SELECT COUNT(*) > 0 FROM vod_mark WHERE playlistId = :playlistId AND itemKey = :itemKey AND kind = :kind") fun isMarked(playlistId: Long, itemKey: String, kind: Int): Flow<Boolean>
     @Query("SELECT * FROM vod_mark WHERE playlistId = :playlistId AND kind = :kind ORDER BY addedAt DESC") fun marks(playlistId: Long, kind: Int): Flow<List<VodMarkEntity>>
     @Query("SELECT * FROM title_pref WHERE playlistId = :playlistId AND titleKey = :titleKey") suspend fun pref(playlistId: Long, titleKey: String): TitlePrefEntity?

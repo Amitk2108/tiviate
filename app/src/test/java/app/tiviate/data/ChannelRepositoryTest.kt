@@ -349,6 +349,51 @@ class ChannelRepositoryTest {
         assertEquals(emptyList<SportsGame>(), found.later)
     }
 
+    /** GitHub #77 Radar: what started in the last half hour and what starts in the next two, of one kind or all. */
+    @Test
+    fun radarListsWhatJustStartedAndWhatStartsSoonByKind() = runBlocking {
+        val (pid, src) = sportsPlaylist()
+        db.channels().insertAll(
+            listOf(
+                sportsChannel(pid, "Film One", "$src:a", group = "Films", sort = 1),
+                sportsChannel(pid, "News 24", "$src:b", group = "News", sort = 2),
+                sportsChannel(pid, "Kids Club", "$src:c", group = "Kids", sort = 3),
+                sportsChannel(pid, "Secret", "$src:d", group = "Films", sort = 4, hidden = true),
+            ),
+        )
+        db.epg().insertProgrammes(
+            listOf(
+                game("$src:a", "The Heist", start = at - 10 * 60_000L, category = "Movie"),
+                game("$src:a", "Old Film", start = at - 2 * hour, category = "Movie"), // started long ago
+                game("$src:b", "Evening News", start = at + 30 * 60_000L, category = "News"),
+                game("$src:c", "Cartoon Time", start = at + 3 * hour, category = "Kids"), // too far off
+                game("$src:d", "Hidden Film", start = at - 5 * 60_000L, category = "Movie"),
+            ),
+        )
+        fun titles(r: RadarNow) = r.started.map { it.programme.title } to r.soon.map { it.programme.title }
+        assertEquals(listOf("The Heist") to listOf("Evening News"), titles(sports.radar(pid, null)))
+        assertEquals(listOf("The Heist") to emptyList<String>(), titles(sports.radar(pid, app.tiviate.core.match.ProgrammeKind.MOVIES)))
+        assertEquals(emptyList<String>() to listOf("Evening News"), titles(sports.radar(pid, app.tiviate.core.match.ProgrammeKind.NEWS)))
+        assertEquals("Film One", sports.radar(pid, null).started.single().channel.name)
+    }
+
+    /** Reddit (flchamp89): the provider's event channels, carrying a game in their name and no guide, are in Sports too. */
+    @Test
+    fun eventChannelsWithAGameInTheirNameAreSportsEvents() = runBlocking {
+        val (pid, _) = sportsPlaylist()
+        db.channels().insertAll(
+            listOf(
+                sportsChannel(pid, "PPV 1: UFC 300 Pereira v Hill", "x1", group = "USA | PPV", sort = 1),
+                sportsChannel(pid, "PPV 2", "x2", group = "USA | PPV", sort = 2), // idle
+                sportsChannel(pid, "Event 3 - NO EVENT", "x3", group = "Live Events", sort = 3),
+                sportsChannel(pid, "NBA 01 | Lakers vs Celtics 19:30", "x4", group = "Live Events", sort = 4),
+                sportsChannel(pid, "NBA 02 | Knicks vs Heat 20:00", "x5", group = "Live Events", sort = 5, hidden = true),
+                sportsChannel(pid, "Bulls vs Nets", "x6", group = "Sports", sort = 6), // not an event group
+            ),
+        )
+        assertEquals(listOf("PPV 1: UFC 300 Pereira v Hill", "NBA 01 | Lakers vs Celtics 19:30"), sports.sports(pid).events.map { it.name })
+    }
+
     @Test
     fun hiddenChannelsAndChannelsInHiddenGroupsStayOutOfSportsAndSearch() = runBlocking {
         val (pid, src) = sportsPlaylist()

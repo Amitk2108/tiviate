@@ -18,6 +18,7 @@ import androidx.compose.material.icons.rounded.FiberManualRecord
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.SportsSoccer
+import androidx.compose.material.icons.rounded.Radar
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.tv.material3.Icon
 import androidx.compose.foundation.layout.Row
@@ -261,11 +262,20 @@ fun GroupsColumn(
 /** The side menu's entries a screen can be on. */
 enum class RailItem { TV, LIBRARY }
 
-/** The side menu: Search, TV (this screen), Sports (with a guide or scores) and Settings at the bottom. */
+/** One entry of the side menu. */
+private class RailEntryRow(val icon: ImageVector, val label: String, val tag: String, val onClick: () -> Unit, val selected: Boolean = false)
+
+/**
+ * The side menu: the playlist (several of them: OK picks another, GitHub #70), Search, TV (this screen), Sports (with a
+ * guide or scores), Radar (with a guide, GitHub #77), Movies & Series, Recordings, and the profile and Settings at the bottom.
+ */
 @Composable
 fun NavRail(
     onSearch: () -> Unit, onTv: () -> Unit, onSettings: () -> Unit, onLibrary: (() -> Unit)? = null, onRecordings: () -> Unit = {},
     onSports: (() -> Unit)? = null,
+    onRadar: (() -> Unit)? = null,
+    /** Several playlists: the active one's name, and OK to choose another. */
+    playlistName: String? = null, onPlaylists: (() -> Unit)? = null,
     /** Profiles on: who is watching, to switch. */
     profileName: String? = null, onProfile: () -> Unit = {},
     /** The screen the menu is on (marked), and the entry that takes the focus when it opens (none: it doesn't take it). */
@@ -273,13 +283,39 @@ fun NavRail(
     /** Right: by default the groups beside it ([onTv]). */
     onRight: () -> Unit = onTv,
 ) {
-    val search = remember { FocusRequester() }
-    val tv = remember { FocusRequester() }
-    val settings = remember { FocusRequester() }
-    val library = remember { FocusRequester() }
-    LaunchedEffect(Unit) { if (focusFirst != null) focusSoon(if (focusFirst == RailItem.LIBRARY && onLibrary != null) library else tv) }
+    val top = buildList {
+        onPlaylists?.let { add(RailEntryRow(Icons.Rounded.PlaylistPlay, playlistName ?: t("Playlists"), "rail_playlists", it)) }
+        add(RailEntryRow(Icons.Rounded.Search, t("Search"), "rail_search", onSearch))
+        add(RailEntryRow(Icons.Rounded.LiveTv, "TV", "rail_tv", onTv, selected = here == RailItem.TV))
+        onSports?.let { add(RailEntryRow(Icons.Rounded.SportsSoccer, t("Sports"), "rail_sports", it)) }
+        onRadar?.let { add(RailEntryRow(Icons.Rounded.Radar, t("Radar"), "rail_radar", it)) }
+        onLibrary?.let { add(RailEntryRow(Icons.Rounded.Movie, t("Movies & Series"), "rail_library", it, selected = here == RailItem.LIBRARY)) }
+        add(RailEntryRow(Icons.Rounded.FiberManualRecord, t("Recordings"), "rail_recordings", onRecordings))
+    }
+    val bottom = buildList {
+        profileName?.let { add(RailEntryRow(Icons.Rounded.Person, it, "rail_profile", onProfile)) }
+        add(RailEntryRow(Icons.Rounded.Settings, t("Settings"), "rail_settings", onSettings))
+    }
+    val all = top + bottom
+    // Up/Down stay inside the menu (the groups column beside it would otherwise be "closer"); entries come and go
+    // (Movies & Series shows once its titles are counted), so each one's neighbours are worked out here.
+    val focus = remember(all.map { it.tag }) { all.associate { it.tag to FocusRequester() } }
+    val tv = focus.getValue("rail_tv")
+    LaunchedEffect(Unit) { if (focusFirst != null) focusSoon(if (focusFirst == RailItem.LIBRARY) focus["rail_library"] ?: tv else tv) }
     // Movies & Series shows once its titles are counted: the focus moves there when it does.
-    LaunchedEffect(onLibrary != null) { if (focusFirst == RailItem.LIBRARY && onLibrary != null) focusSoon(library) }
+    LaunchedEffect(onLibrary != null) { if (focusFirst == RailItem.LIBRARY) focus["rail_library"]?.let { focusSoon(it) } }
+    @Composable
+    fun Entry(e: RailEntryRow) {
+        val i = all.indexOf(e)
+        RailRow(
+            e.icon, e.label, e.tag, e.onClick,
+            Modifier.focusRequester(focus.getValue(e.tag)).focusProperties {
+                up = all.getOrNull(i - 1)?.let { focus.getValue(it.tag) } ?: FocusRequester.Cancel
+                down = all.getOrNull(i + 1)?.let { focus.getValue(it.tag) } ?: FocusRequester.Cancel
+            },
+            selected = e.selected,
+        )
+    }
     Column(
         Modifier
             .width(200.dp)
@@ -291,32 +327,9 @@ fun NavRail(
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Text(t("Tiviate"), modifier = Modifier.padding(start = 14.dp, bottom = 20.dp), style = TextStyle(brush = Tokens.BrandGradient, fontSize = Tokens.TitleSize, fontWeight = FontWeight.Bold))
-        // Up/Down stay inside the menu (the groups column beside it would otherwise be "closer").
-        RailRow(Icons.Rounded.Search, t("Search"), "rail_search", onSearch, Modifier.focusRequester(search).focusProperties { up = FocusRequester.Cancel; down = tv })
-        val sports = remember { FocusRequester() }
-        val recordings = remember { FocusRequester() }
-        val belowSports = if (onLibrary != null) library else recordings
-        val aboveLibrary = if (onSports != null) sports else tv
-        RailRow(Icons.Rounded.LiveTv, "TV", "rail_tv", onTv, Modifier.focusRequester(tv).focusProperties { up = search; down = if (onSports != null) sports else belowSports }, selected = here == RailItem.TV)
-        onSports?.let {
-            RailRow(Icons.Rounded.SportsSoccer, t("Sports"), "rail_sports", it, Modifier.focusRequester(sports).focusProperties { up = tv; down = belowSports })
-        }
-        onLibrary?.let {
-            RailRow(Icons.Rounded.Movie, t("Movies & Series"), "rail_library", it, Modifier.focusRequester(library).focusProperties { up = aboveLibrary; down = recordings }, selected = here == RailItem.LIBRARY)
-        }
-        RailRow(
-            Icons.Rounded.FiberManualRecord, t("Recordings"), "rail_recordings", onRecordings,
-            Modifier.focusRequester(recordings).focusProperties { up = if (onLibrary != null) library else aboveLibrary; down = settings },
-        )
+        top.forEach { Entry(it) }
         Spacer(Modifier.weight(1f))
-        val profile = remember { FocusRequester() }
-        profileName?.let { name ->
-            RailRow(Icons.Rounded.Person, name, "rail_profile", onProfile, Modifier.focusRequester(profile).focusProperties { up = recordings; down = settings })
-        }
-        RailRow(
-            Icons.Rounded.Settings, t("Settings"), "rail_settings", onSettings,
-            Modifier.focusRequester(settings).focusProperties { up = if (profileName != null) profile else recordings; down = FocusRequester.Cancel },
-        )
+        bottom.forEach { Entry(it) }
     }
 }
 
@@ -325,7 +338,7 @@ private fun RailRow(icon: ImageVector, label: String, tag: String, onClick: () -
     FocusSurface(onClick = onClick, modifier = modifier.fillMaxWidth().testTag(tag), container = if (selected) Tokens.Selected else Color.Transparent, shape = Tokens.SmallShape, scale = 1.02f) {
         Row(Modifier.padding(horizontal = 14.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             Icon(icon, contentDescription = null, tint = if (selected) Tokens.Cyan else Tokens.Text, modifier = Modifier.size(22.dp))
-            Text(label, style = TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize, fontWeight = FontWeight.Medium))
+            Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize, fontWeight = FontWeight.Medium))
         }
     }
 }

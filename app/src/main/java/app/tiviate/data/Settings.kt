@@ -341,6 +341,8 @@ data class AppSettings(
     val sportsHideScores: ScoreSpoilers = ScoreSpoilers.OFF,
     /** Resting on a live game's card plays its channel beside the board (an imd-tv idea, off by default). */
     val sportsPreview: Boolean = false,
+    /** Sports → "Live events only" (Reddit, flchamp89): what is on now and the provider's event channels, not what starts later. */
+    val sportsLiveOnly: Boolean = false,
     // --- B2: appearance
     val accent: AccentColor = AccentColor.CYAN,
     val backgroundTheme: BackgroundTheme = BackgroundTheme.DARK,
@@ -568,6 +570,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
             p[SPORTS_BEST_QUALITY] = next.sportsBestQuality
             p[SPORTS_HIDE_SCORES] = next.sportsHideScores.name
             p[SPORTS_PREVIEW] = next.sportsPreview
+            p[SPORTS_LIVE_ONLY] = next.sportsLiveOnly
             p[ACCENT] = next.accent.name
             p[BACKGROUND] = next.backgroundTheme.name
             p[FONT_SIZE] = next.fontSize.name
@@ -729,6 +732,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         sportsBestQuality = p[SPORTS_BEST_QUALITY] ?: true,
         sportsHideScores = enumOr(p[SPORTS_HIDE_SCORES], ScoreSpoilers.OFF),
         sportsPreview = p[SPORTS_PREVIEW] ?: false,
+        sportsLiveOnly = p[SPORTS_LIVE_ONLY] ?: false,
         accent = enumOr(p[ACCENT], AccentColor.CYAN),
         backgroundTheme = enumOr(p[BACKGROUND], BackgroundTheme.DARK),
         fontSize = enumOr(p[FONT_SIZE], FontSize.MEDIUM),
@@ -892,6 +896,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         private val SPORTS_BEST_QUALITY = booleanPreferencesKey("sports_best_quality")
         private val SPORTS_HIDE_SCORES = stringPreferencesKey("sports_hide_scores")
         private val SPORTS_PREVIEW = booleanPreferencesKey("sports_preview")
+        private val SPORTS_LIVE_ONLY = booleanPreferencesKey("sports_live_only")
         private val ACCENT = stringPreferencesKey("accent")
         private val BACKGROUND = stringPreferencesKey("background_theme")
         private val FONT_SIZE = stringPreferencesKey("font_size")

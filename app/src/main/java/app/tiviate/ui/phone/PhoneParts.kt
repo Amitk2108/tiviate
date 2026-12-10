@@ -108,11 +108,18 @@ private fun BarItem(icon: ImageVector, label: String, selected: Boolean, tag: St
     }
 }
 
-/** The groups as a row of chips to swipe through; the selected one is filled. */
+/**
+ * The groups as a row of chips to swipe through; the selected one is filled. With several playlists the row starts with
+ * the active one's name, a tap lists them all ([onPlaylists], GitHub #70), and the "Playlist: …" chips at the end go.
+ */
 @Composable
-fun GroupChips(entries: List<GroupEntry>, selected: Category, onPick: (Category) -> Unit, onSwitch: (PlaylistEntity) -> Unit) {
+fun GroupChips(
+    all: List<GroupEntry>, selected: Category, onPick: (Category) -> Unit, onSwitch: (PlaylistEntity) -> Unit,
+    playlistName: String? = null, onPlaylists: (() -> Unit)? = null,
+) {
+    val entries = if (onPlaylists != null) all.filter { it !is GroupEntry.SwitchPlaylist } else all
     val state = rememberLazyListState()
-    val selectedIndex = entries.indexOfFirst { it is GroupEntry.Pick && it.category == selected }
+    val selectedIndex = entries.indexOfFirst { it is GroupEntry.Pick && it.category == selected }.let { if (it >= 0 && onPlaylists != null) it + 1 else it }
     LaunchedEffect(selectedIndex) { if (selectedIndex > 0) state.animateScrollToItem((selectedIndex - 1).coerceAtLeast(0)) }
     LazyRow(
         state = state,
@@ -120,8 +127,11 @@ fun GroupChips(entries: List<GroupEntry>, selected: Category, onPick: (Category)
         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
+        if (onPlaylists != null) item(key = "playlists") {
+            Pill((playlistName ?: t("Playlists")) + "  ▾", false, Modifier.testTag("phone_playlist_chip"), onPlaylists)
+        }
         itemsIndexed(entries) { i, e ->
-            val isSelected = i == selectedIndex
+            val isSelected = i + (if (onPlaylists != null) 1 else 0) == selectedIndex
             val label = when (e) {
                 is GroupEntry.Pick -> e.label + (e.count?.let { "  $it" } ?: "")
                 is GroupEntry.SwitchPlaylist -> tf("Playlist: %s", e.playlist.name)
@@ -129,6 +139,16 @@ fun GroupChips(entries: List<GroupEntry>, selected: Category, onPick: (Category)
             Pill(label, isSelected) { when (e) { is GroupEntry.Pick -> onPick(e.category); is GroupEntry.SwitchPlaylist -> onSwitch(e.playlist) } }
         }
     }
+}
+
+/** The phone's playlist chooser (GitHub #70): every enabled playlist, the active one ticked. */
+@Composable
+fun PlaylistPicker(playlists: List<PlaylistEntity>, activeId: Long?, onPick: (PlaylistEntity) -> Unit, onDismiss: () -> Unit) {
+    app.tiviate.ui.player.ChoiceDialog(
+        t("Playlists"),
+        playlists.filter { it.enabled }.map { p -> app.tiviate.ui.player.Choice(p.name, p.id == activeId) { onDismiss(); if (p.id != activeId) onPick(p) } },
+        tag = "playlist_picker", onDismiss = onDismiss,
+    )
 }
 
 /** A chip; the selected one is filled. */

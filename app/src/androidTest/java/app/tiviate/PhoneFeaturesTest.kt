@@ -97,7 +97,10 @@ class PhoneFeaturesTest {
         rule.waitUntil(15_000) { graph.player.current.value?.name == "Aurora News" && graph.player.engine.state.value.isPlaying }
     }
 
-    /** Reddit report (Android phone, two playlists, "tapping does nothing"): the other playlist's chip switches to it. */
+    /**
+     * Reddit report (Android phone, two playlists, "tapping does nothing"); GitHub #70 (0.8.6): the row of groups starts
+     * with the playlist's name, and a tap lists the playlists to switch to.
+     */
     @Test
     fun theOtherPlaylistsChipSwitchesToIt() {
         start(xtream = false)
@@ -106,10 +109,11 @@ class PhoneFeaturesTest {
                 graph.playlists.sync(id).first { it is SyncProgress.Done || it is SyncProgress.Failed }
             }
         }
-        val chip = hasText("Playlist: Second")
-        rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("phone_group_chips") }
-        repeat(6) { if (rule.onAllNodes(chip).fetchSemanticsNodes().isEmpty()) { rule.onNodeWithTag("phone_group_chips").performTouchInput { swipeLeft() }; rule.waitForIdle() } }
-        rule.onNode(chip).performClick()
+        rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("phone_playlist_chip") }
+        org.junit.Assert.assertTrue("the old chips at the end are gone", rule.onAllNodes(hasText("Playlist: Second")).fetchSemanticsNodes().isEmpty())
+        rule.onNodeWithTag("phone_playlist_chip").performClick()
+        rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("choice_Second") }
+        rule.onNodeWithTag("choice_Second").performClick()
         rule.waitUntil(5_000) { runBlocking { graph.settings.settings.first().activePlaylistId } == other }
         rule.waitUntil(15_000) { graph.player.current.value?.playlistId == other }
     }

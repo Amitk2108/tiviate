@@ -187,10 +187,17 @@ class LibraryRepository(private val db: TiviateDatabase, private val http: OkHtt
     suspend fun setGroupsHidden(playlistId: Long, series: Boolean, names: List<String?>, hidden: Boolean, now: Long = System.currentTimeMillis()) =
         db.withTransaction {
             for (name in names) {
-                val key = (if (series) "scat:" else "mcat:") + name.orEmpty()
+                val key = groupKey(series, name)
                 if (hidden) db.vod().addMark(VodMarkEntity(playlistId, key, HIDDEN_GROUP, now)) else db.vod().removeMark(playlistId, key, HIDDEN_GROUP)
             }
         }
+
+    /** Groups in the viewer's order (Manage groups → Reorder groups); a group the provider adds later goes last. */
+    suspend fun reorderGroups(playlistId: Long, series: Boolean, ordered: List<String?>) = db.withTransaction {
+        ordered.forEachIndexed { i, name -> db.vod().addMark(VodMarkEntity(playlistId, groupKey(series, name), GROUP_POSITION, i.toLong())) }
+    }
+    suspend fun resetGroupOrder(playlistId: Long, series: Boolean) = db.vod().removeMarks(playlistId, GROUP_POSITION, groupKey(series, ""))
+    private fun groupKey(series: Boolean, name: String?) = (if (series) "scat:" else "mcat:") + name.orEmpty()
 
     // --- What Tiviate remembers per film or series
     suspend fun pref(playlistId: Long, titleKey: String): TitlePrefEntity? = db.vod().pref(playlistId, titleKey)
@@ -223,6 +230,7 @@ class LibraryRepository(private val db: TiviateDatabase, private val http: OkHtt
         const val FAVORITE = 1
         const val HIDDEN_GROUP = 2
         const val REMOVED_FROM_RESUME = 3
+        const val GROUP_POSITION = 4
 
         fun creds(p: PlaylistEntity) = requireNotNull(libraryCreds(p))
 

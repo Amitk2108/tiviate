@@ -248,6 +248,14 @@ interface ChannelDao {
     @Query("SELECT c.* FROM channel c WHERE c.playlistId = :playlistId AND c.epgRef IN (:refs) AND ${ChannelQuery.VISIBLE} ORDER BY c.sortIndex")
     suspend fun byEpgRefs(playlistId: Long, refs: List<String>): List<ChannelEntity>
 
+    /** Visible channels in groups that may be the provider's events ("LIVE EVENTS", "PPV"…); EventChannels decides. */
+    @Query(
+        """SELECT c.* FROM channel c WHERE c.playlistId = :playlistId AND ${ChannelQuery.VISIBLE}
+           AND (c.groupName LIKE '%event%' OR c.groupName LIKE '%ppv%' OR c.groupName LIKE '%pay per view%' OR c.groupName LIKE '%nement%')
+           ORDER BY c.sortIndex LIMIT 3000""",
+    )
+    suspend fun eventCandidates(playlistId: Long): List<ChannelEntity>
+
     @Query("SELECT DISTINCT epgRef FROM channel WHERE playlistId = :playlistId AND epgRef IS NOT NULL")
     suspend fun epgRefs(playlistId: Long): List<String>
 
