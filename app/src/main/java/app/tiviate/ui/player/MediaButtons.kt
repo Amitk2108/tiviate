@@ -1,10 +1,13 @@
 package app.tiviate.ui.player
 
+import android.media.MediaMetadata
 import android.media.session.MediaSession
 import android.media.session.PlaybackState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.platform.LocalContext
 
@@ -12,15 +15,18 @@ import androidx.compose.ui.platform.LocalContext
  * "Media buttons change channel" (GitHub #76: a car's steering wheel through ScreenOnAuto). Without a media session,
  * Android sent Next/Previous to the last music app (Spotify started, Tiviate froze). With one, headphone, Bluetooth and
  * car buttons come here: Next and Previous change channel, Play/Pause pauses. Android's own session, no extra library.
+ *
+ * The session carries the channel's name as its title: Android Auto only passes a car's Next/Previous to a phone app
+ * that is not an Android Auto app when its session has a title, and skipped Tiviate's untitled one (Spotify again).
  */
 @Composable
-fun MediaButtonsSession(onNext: () -> Unit, onPrevious: () -> Unit, onPlayPause: () -> Unit) {
+fun MediaButtonsSession(channelName: String?, onNext: () -> Unit, onPrevious: () -> Unit, onPlayPause: () -> Unit) {
     val context = LocalContext.current
     val next by rememberUpdatedState(onNext)
     val previous by rememberUpdatedState(onPrevious)
     val playPause by rememberUpdatedState(onPlayPause)
-    DisposableEffect(context) {
-        val session = MediaSession(context, app.tiviate.APP_NAME)
+    val session = remember(context) { MediaSession(context, app.tiviate.APP_NAME) }
+    DisposableEffect(session) {
         session.setCallback(object : MediaSession.Callback() {
             override fun onSkipToNext() = next()
             override fun onSkipToPrevious() = previous()
@@ -43,4 +49,10 @@ fun MediaButtonsSession(onNext: () -> Unit, onPrevious: () -> Unit, onPlayPause:
             session.release()
         }
     }
+    LaunchedEffect(session, channelName) {
+        session.setMetadata(MediaMetadata.Builder().putString(MediaMetadata.METADATA_KEY_TITLE, mediaTitle(channelName)).build())
+    }
 }
+
+/** The session's title: the channel's name, or the app's while nothing has a name (Android Auto needs one either way). */
+internal fun mediaTitle(channelName: String?): String = channelName?.takeIf { it.isNotBlank() } ?: app.tiviate.APP_NAME
