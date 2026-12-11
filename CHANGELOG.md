@@ -2,6 +2,26 @@
 
 All notable changes to Tiviate. Versions follow `versionName` in `app/build.gradle.kts`.
 
+## 0.8.8 — 2026-12-11
+
+### Fixed
+- **Crashes in 0.8.7** (reports): restoring a backup from a file on a Fire TV (it has no file picker; Tiviate now says
+  so), the volume swipe on an Android 17 Samsung, and a list scrolling to the open group on a Huawei phone.
+- **"Back to live" left the remote doing nothing** (#82): the focus now goes to Play/Pause.
+- **HD channels without sound** (TOX3 box): when an HLS playlist names only its video, Tiviate reads the stream itself
+  once and finds the sound.
+- **A playlist file on a USB drive** (report #154): Add playlist → Local file has **Browse folders (USB drives)**, and
+  the folder browser reaches the drives.
+- **The device's storage after a TV guide update** (discussion #50): the database's log is cut back after each update.
+
+### Added
+- **Left on a channel with an archive opens what it aired** (reports #154 #155, as in TiviMate): with Settings → Remote
+  control → "Left goes back to aired programmes" on, also in the channel list; hold Left for the groups.
+- **Holding Left/Right in an archive goes faster** (#81): the set skip, then a minute, then five minutes at a time.
+- **Brightness and volume swipes in films and episodes** (phones), as on live TV.
+- **Phones: Groups** (report #151): a button before Favorites opens every group as a list, one under the other, with a
+  search at the top, for playlists with hundreds of groups; the row of chips stays.
+
 ## 0.8.7 — 2026-12-10
 
 ### Added

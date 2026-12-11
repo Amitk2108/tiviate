@@ -1,0 +1,1 @@
+Fixed: three crashes in 0.8.7, Back to live leaving the remote stuck, HD channels without sound, playlist files on USB drives. New: Groups on phones lists every group with a search; Left on a channel with an archive opens what it aired; faster archive skipping; swipes in films.
