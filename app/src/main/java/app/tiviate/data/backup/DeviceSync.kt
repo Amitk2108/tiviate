@@ -29,6 +29,16 @@ interface SyncBases {
 
 enum class SyncResult { IN_SYNC, SENT, RECEIVED, MERGED, CHOOSE, FAILED }
 
+/** Why a sync failed, in words a viewer can act on (GitHub #92: "check the connection and the login" said nothing). */
+enum class SyncProblem { WRONG_CODE, UNREACHABLE, OTHER }
+
+fun syncProblem(e: Throwable): SyncProblem = when {
+    e.message?.contains("HTTP 403") == true || e.message?.contains("HTTP 401") == true -> SyncProblem.WRONG_CODE
+    e is java.net.ConnectException || e is java.net.SocketTimeoutException || e is java.net.NoRouteToHostException ||
+        e is java.net.UnknownHostException -> SyncProblem.UNREACHABLE
+    else -> SyncProblem.OTHER
+}
+
 /** AUTO: by what changed; SEND / TAKE: the viewer's answer to [SyncResult.CHOOSE] (or a forced direction). */
 enum class SyncDirection { AUTO, SEND, TAKE }
 
@@ -39,7 +49,7 @@ enum class SyncDirection { AUTO, SEND, TAKE }
  */
 class SyncEngine(private val side: SyncSide, private val bases: SyncBases) {
 
-    suspend fun sync(store: SyncStore, direction: SyncDirection = SyncDirection.AUTO): SyncResult = runCatching {
+    suspend fun sync(store: SyncStore, direction: SyncDirection = SyncDirection.AUTO, onFailure: (Throwable) -> Unit = {}): SyncResult = runCatching {
         val local = side.snapshot()
         val remote = store.read()
         suspend fun done(newLocal: String, newRemote: String, result: SyncResult): SyncResult {
@@ -71,7 +81,7 @@ class SyncEngine(private val side: SyncSide, private val bases: SyncBases) {
                 if (send) { store.write(newLocal); done(newLocal, newLocal, result) } else done(newLocal, remote, result)
             }
         }
-    }.getOrElse { if (it is kotlinx.coroutines.CancellationException) throw it; SyncResult.FAILED }
+    }.getOrElse { if (it is kotlinx.coroutines.CancellationException) throw it; onFailure(it); SyncResult.FAILED }
 
     companion object {
         private val HEADER = listOf("app", "format", "version", "createdAt")

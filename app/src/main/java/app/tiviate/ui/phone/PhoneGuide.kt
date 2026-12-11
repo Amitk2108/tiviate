@@ -198,6 +198,8 @@ fun PhoneGuide(modifier: Modifier = Modifier.fillMaxSize(), embedded: Boolean = 
                                     highlight = settings.guideHighlight,
                                     channelWidth = LOGO_COLUMN,
                                     reminders = reminders,
+                                    showTimes = true,
+                                    rowHeight = app.tiviate.ui.guide.guideRowHeight(settings.fontSize.scale),
                                 )
                             }
                         }

@@ -30,19 +30,45 @@ object BackupFiles {
     fun newName(nowMs: Long = System.currentTimeMillis()): String =
         PREFIXES.first() + SimpleDateFormat("yyyy-MM-dd-HHmm", Locale.US).format(Date(nowMs)) + ".json"
 
-    /** Writes [json]; returns where it went ("Download/Tiviate/…", or Tiviate's own folder on a TV that refuses that). */
+    /**
+     * Writes [json]; returns where it went: "Download/Tiviate/…", else "Documents/Tiviate/…", else Tiviate's own folder.
+     * Some TVs' media store has no Downloads collection and no permission helps ("Unknown URL
+     * content://media/external/downloads", Reddit, 7 Dec 2026); Documents still works on those (GitHub #92, Dune 4K),
+     * and a file manager can open it, unlike Tiviate's own folder (Android/data) on newer Android.
+     */
     suspend fun save(context: Context, json: String): String = withContext(Dispatchers.IO) {
         val name = newName()
         try {
             saveInDownload(context, name, json)
         } catch (e: Exception) {
-            // Some TVs' media store has no Downloads collection and no permission helps ("Unknown URL
-            // content://media/external/downloads", Reddit, 7 Dec 2026): Tiviate's own folder, which needs none.
-            app.tiviate.data.EventLog.note("Backup", "Download refused (${e.message}); saved in Tiviate's own folder")
-            File(ownFolder(context).apply { mkdirs() }, name).writeText(json)
-            if (context.getExternalFilesDir(null) != null) "Android/data/${context.packageName}/files/$FOLDER/$name" else name
+            try {
+                saveInDocuments(context, name, json).also { app.tiviate.data.EventLog.note("Backup", "Download refused (${e.message}); saved in Documents") }
+            } catch (e2: Exception) {
+                app.tiviate.data.EventLog.note("Backup", "Download and Documents refused (${e.message}; ${e2.message}); saved in Tiviate's own folder")
+                File(ownFolder(context).apply { mkdirs() }, name).writeText(json)
+                if (context.getExternalFilesDir(null) != null) "Android/data/${context.packageName}/files/$FOLDER/$name" else name
+            }
         }
     }
+
+    private fun saveInDocuments(context: Context, name: String, json: String): String {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            val values = ContentValues().apply {
+                put(MediaStore.MediaColumns.DISPLAY_NAME, name)
+                put(MediaStore.MediaColumns.MIME_TYPE, "application/json")
+                put(MediaStore.MediaColumns.RELATIVE_PATH, "${Environment.DIRECTORY_DOCUMENTS}/$FOLDER")
+            }
+            val uri = context.contentResolver.insert(filesUri, values) ?: error("Cannot create file")
+            context.contentResolver.openOutputStream(uri)!!.use { it.write(json.toByteArray()) }
+        } else {
+            @Suppress("DEPRECATION")
+            val dir = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOCUMENTS), FOLDER).apply { mkdirs() }
+            File(dir, name).writeText(json)
+        }
+        return "${Environment.DIRECTORY_DOCUMENTS}/$FOLDER/$name"
+    }
+
+    private val filesUri: Uri get() = MediaStore.Files.getContentUri("external")
 
     /** Where backups go when Download is refused; uninstalling Tiviate removes it. */
     private fun ownFolder(context: Context) = File(context.getExternalFilesDir(null) ?: context.filesDir, FOLDER)
@@ -69,8 +95,34 @@ object BackupFiles {
         val base = ownFolder(context).parentFile
         val own = FOLDERS.flatMap { File(base, it).listFiles { f -> isBackup(f.name) }.orEmpty().toList() }
             .map { BackupFile(it.name, Uri.fromFile(it), it.lastModified()) }
-        (inDownload(context) + own).sortedByDescending { it.modifiedMs }
+        (inDownload(context) + inDocuments(context) + own).sortedByDescending { it.modifiedMs }
     }
+
+    /** Backups saved in Documents/<name> (a TV without a Download folder, GitHub #92). */
+    private fun inDocuments(context: Context): List<BackupFile> =
+        runCatching {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                val out = ArrayList<BackupFile>()
+                context.contentResolver.query(
+                    filesUri,
+                    arrayOf(MediaStore.MediaColumns._ID, MediaStore.MediaColumns.DISPLAY_NAME, MediaStore.MediaColumns.DATE_MODIFIED),
+                    "${MediaStore.MediaColumns.RELATIVE_PATH} LIKE ? AND (" + PREFIXES.joinToString(" OR ") { "${MediaStore.MediaColumns.DISPLAY_NAME} LIKE ?" } + ")",
+                    (listOf("${Environment.DIRECTORY_DOCUMENTS}/%") + PREFIXES.map { "$it%" }).toTypedArray(),
+                    null,
+                )?.use { c ->
+                    while (c.moveToNext()) {
+                        val name = c.getString(1)
+                        if (isBackup(name)) out += BackupFile(name, android.content.ContentUris.withAppendedId(filesUri, c.getLong(0)), c.getLong(2) * 1000)
+                    }
+                }
+                out
+            } else {
+                @Suppress("DEPRECATION")
+                val documents = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOCUMENTS)
+                FOLDERS.flatMap { File(documents, it).listFiles { f -> isBackup(f.name) }.orEmpty().toList() }
+                    .map { BackupFile(it.name, Uri.fromFile(it), it.lastModified()) }
+            }
+        }.getOrDefault(emptyList())
 
     private fun inDownload(context: Context): List<BackupFile> =
         runCatching {

@@ -69,6 +69,11 @@ class PlaylistSyncer(
                 PlaylistType.STALKER -> syncStalker(playlist, writer)
             }
             writer.flush()
+            // Deleted while it loaded (GitHub #90: Delete no longer waits for a load that hangs): leave nothing behind.
+            if (db.playlists().get(playlist.id) == null) {
+                db.channels().deleteAll(playlist.id)
+                throw SyncException("Playlist not found")
+            }
             // An empty answer (expired account page, provider hiccup) must not wipe the viewer's channels
             // and everything set up on them: keep what is stored and report it.
             if (writer.count == 0) throw SyncException("The provider sent no channels. Your channels were kept; try again later.")

@@ -25,6 +25,7 @@ import app.tiviate.data.backup.DriveAuth
 import app.tiviate.data.backup.DriveCode
 import app.tiviate.data.backup.LanStore
 import app.tiviate.data.backup.SyncDirection
+import app.tiviate.data.backup.SyncProblem
 import app.tiviate.data.backup.SyncResult
 import app.tiviate.data.backup.SyncStore
 import app.tiviate.ui.LocalGraph
@@ -48,6 +49,13 @@ private fun modeLabel(mode: String) = when (mode) {
     else -> t("Off")
 }
 
+/** What went wrong, when the last sync failed (GitHub #92): the code, the network, or the error itself. */
+private fun problemLabel(p: Pair<SyncProblem, String>) = when (p.first) {
+    SyncProblem.WRONG_CODE -> t("Sync failed: wrong code. Type the code the other device shows.")
+    SyncProblem.UNREACHABLE -> t("Sync failed: the other device didn't answer. Open Settings → Sync on it, on the same Wi-Fi.")
+    SyncProblem.OTHER -> tf("Sync failed: %s", p.second)
+}
+
 private fun resultLabel(r: String?) = when (r) {
     SyncResult.IN_SYNC.name -> t("In sync")
     SyncResult.SENT.name -> t("This device's setup was sent")
@@ -68,6 +76,7 @@ internal fun SyncSection() {
     val scope = rememberCoroutineScope()
     val settings by graph.settings.settings.collectAsStateWithLifecycle(graph.settings.latest)
     val running by graph.deviceSync.running.collectAsStateWithLifecycle()
+    val problem by graph.deviceSync.lastProblem.collectAsStateWithLifecycle()
     // A sync that asked which setup to keep: the store to answer for (Wi-Fi: the device picked).
     var choosing by remember { mutableStateOf<SyncStore?>(null) }
     var message by remember { mutableStateOf<String?>(null) }
@@ -75,7 +84,7 @@ internal fun SyncSection() {
         scope.launch {
             val result = graph.deviceSync.syncNow(direction, store)
             choosing = if (result == SyncResult.CHOOSE) store ?: graph.deviceSync.store(graph.settings.settings.first()) else null
-            message = resultLabel(result.name)
+            message = graph.deviceSync.lastProblem.value?.takeIf { result == SyncResult.FAILED }?.let(::problemLabel) ?: resultLabel(result.name)
         }
     }
     SectionColumn {
@@ -107,7 +116,8 @@ internal fun SyncSection() {
                 ActionButton(t("Use the other setup"), { run(choice, SyncDirection.TAKE) }, tag = "setting_sync_take")
             }
         }
-        (message ?: resultLabel(settings.syncLastResult)?.takeIf { settings.syncLastAt > 0 }?.let {
+        val last = problem?.takeIf { settings.syncLastResult == SyncResult.FAILED.name }?.let(::problemLabel) ?: resultLabel(settings.syncLastResult)
+        (message ?: last?.takeIf { settings.syncLastAt > 0 }?.let {
             it + " · " + android.text.format.DateUtils.getRelativeTimeSpanString(settings.syncLastAt)
         })?.let { Text(it, modifier = Modifier.testTag("setting_sync_status"), style = TextStyle(color = Tokens.Cyan, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold)) }
     }

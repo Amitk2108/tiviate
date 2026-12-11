@@ -47,14 +47,20 @@ class PlaylistRepository(
     private val appUpdatedAt: () -> Long = { 0L },
     /** "Tidier channel names" (Settings, off by default). */
     private val plainNames: suspend () -> Boolean = { false },
+    /** How long Delete waits for a playlist update to finish before it deletes anyway (GitHub #90). */
+    private val deleteWaitMs: Long = 10_000,
 ) {
     val playlists: Flow<List<PlaylistEntity>> = db.playlists().observeAll()
 
     /**
-     * One writer at a time: overlapping syncs would delete each other's freshly written channels
-     * (stale-stamp cleanup) and write into the same next guide generation.
+     * One writer at a time per kind: overlapping playlist loads would delete each other's freshly written channels
+     * (stale-stamp cleanup), overlapping guide loads would write into the same next guide generation. Each kind has
+     * its own lock, so a big guide (or a long Movies & Series list) still downloading never holds up loading or
+     * deleting a playlist (GitHub #90: a new playlist sat on "Connecting to your provider" and Delete did nothing).
      */
     private val syncLock = Mutex()
+    private val guideLock = Mutex()
+    private val libraryLock = Mutex()
 
     suspend fun get(id: Long): PlaylistEntity? = db.playlists().get(id)
 
@@ -165,20 +171,18 @@ class PlaylistRepository(
     /** Playlist first, then its guide. Guide failures are recorded per source and never fail the playlist. */
     fun sync(playlistId: Long): Flow<SyncProgress> = channelFlow {
         send(SyncProgress.Channels(0))
-        syncLock.withLock {
-            try {
-                playlistSyncer.sync(playlistId) { trySend(SyncProgress.Channels(it)) }
-                send(SyncProgress.Guide(0))
-                epgSyncer.syncForPlaylist(playlistId) { trySend(SyncProgress.Guide(it)) }
-                send(SyncProgress.Done)
-                EventLog.note("Playlist", "$playlistId loaded")
-                syncLibraryLater(playlistId)
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                EventLog.note("Playlist", "$playlistId failed: ${e.message ?: e.javaClass.simpleName}")
-                send(SyncProgress.Failed(e.message ?: "Sync failed"))
-            }
+        try {
+            syncLock.withLock { playlistSyncer.sync(playlistId) { trySend(SyncProgress.Channels(it)) } }
+            send(SyncProgress.Guide(0))
+            guideLock.withLock { epgSyncer.syncForPlaylist(playlistId) { trySend(SyncProgress.Guide(it)) } }
+            send(SyncProgress.Done)
+            EventLog.note("Playlist", "$playlistId loaded")
+            syncLibraryLater(playlistId)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            EventLog.note("Playlist", "$playlistId failed: ${e.message ?: e.javaClass.simpleName}")
+            send(SyncProgress.Failed(e.message ?: "Sync failed"))
         }
     }
 
@@ -191,10 +195,10 @@ class PlaylistRepository(
 
     private fun syncLibraryLater(playlistId: Long) {
         val syncer = librarySyncer ?: return
-        scope?.launch { syncLock.withLock { runCatching { syncer.sync(playlistId) } } }
+        scope?.launch { libraryLock.withLock { runCatching { syncer.sync(playlistId) } } }
     }
 
-    suspend fun refreshGuide(playlistId: Long) = syncLock.withLock { epgSyncer.syncForPlaylist(playlistId) }
+    suspend fun refreshGuide(playlistId: Long) = guideLock.withLock { epgSyncer.syncForPlaylist(playlistId) }
 
     /** The guide update running now (any of them: Settings, the daily one, a playlist's), null when none. */
     val guideProgress get() = epgSyncer.progress
@@ -259,7 +263,7 @@ class PlaylistRepository(
     }
 
     /** "Clear guide data": every programme goes and the guide loads again from scratch. */
-    suspend fun clearGuide(playlistId: Long) = syncLock.withLock {
+    suspend fun clearGuide(playlistId: Long) = guideLock.withLock {
         val sources = db.epg().observeSources().first()
         db.withTransaction { sources.forEach { db.epg().deleteProgrammes(it.id) } }
         sources.forEach { s -> db.epg().source(s.id)?.let { db.epg().updateSource(it.copy(lastSyncAt = null)) } }
@@ -292,11 +296,11 @@ class PlaylistRepository(
 
     suspend fun clearHistory(playlistId: Long) = db.history().clear(playlistId)
 
-    suspend fun syncAll() = syncLock.withLock {
+    suspend fun syncAll() {
         val enabled = db.playlists().all().filter { it.enabled }.map { it.id }
-        for (id in enabled) runCatching { playlistSyncer.sync(id) }
-        runCatching { epgSyncer.syncPlaylists(enabled) } // shared guide links download once
-        for (id in enabled) runCatching { librarySyncer?.sync(id) }
+        syncLock.withLock { for (id in enabled) runCatching { playlistSyncer.sync(id) } }
+        guideLock.withLock { runCatching { epgSyncer.syncPlaylists(enabled) } } // shared guide links download once
+        libraryLock.withLock { for (id in enabled) runCatching { librarySyncer?.sync(id) } }
     }
 
     /**
@@ -304,15 +308,15 @@ class PlaylistRepository(
      * under [mode], then the guide. At start the guide only updates when [guideOnStart] is on and it
      * is over an hour old, or when a playlist was just reloaded.
      */
-    suspend fun scheduledUpdate(mode: PlaylistUpdate, atStart: Boolean, guideOnStart: Boolean) = syncLock.withLock {
+    suspend fun scheduledUpdate(mode: PlaylistUpdate, atStart: Boolean, guideOnStart: Boolean) {
         val enabled = db.playlists().all().filter { it.enabled }
         val now = clock()
         val due = enabled.filter { SyncScheduler.playlistDue(mode, it.lastSyncAt, now, atStart, appUpdatedAt()) }
-        for (p in due) runCatching { playlistSyncer.sync(p.id) }
+        syncLock.withLock { for (p in due) runCatching { playlistSyncer.sync(p.id) } }
         if (!atStart || due.isNotEmpty() || SyncScheduler.shouldSyncOnStart(guideOnStart, oldestGuideUpdate(enabled), now)) {
-            runCatching { epgSyncer.syncPlaylists(enabled.map { it.id }) } // shared guide links download once
+            guideLock.withLock { runCatching { epgSyncer.syncPlaylists(enabled.map { it.id }) } } // shared guide links download once
         }
-        for (p in due) runCatching { librarySyncer?.sync(p.id) }
+        libraryLock.withLock { for (p in due) runCatching { librarySyncer?.sync(p.id) } }
     }
 
     /** Is there anything for the start-up update to do? */
@@ -330,7 +334,28 @@ class PlaylistRepository(
         return sources.minOf { it.lastSyncAt ?: return null }
     }
 
-    suspend fun delete(playlistId: Long) = syncLock.withLock {
+    /**
+     * Waits for a playlist load that may be writing this playlist's channels, but not for ever: one that hangs (a
+     * stuck link, a picture picked as the playlist file) must not leave a playlist that can't be deleted (GitHub #90).
+     * A load that ends after the delete leaves nothing behind (the syncers check that their playlist still exists).
+     */
+    suspend fun delete(playlistId: Long) {
+        // tryLock, not lock() inside a timeout: a timeout landing just after lock() succeeded would keep the lock.
+        val started = System.nanoTime()
+        var locked = syncLock.tryLock()
+        while (!locked && System.nanoTime() - started < deleteWaitMs * 1_000_000) {
+            kotlinx.coroutines.delay(50)
+            locked = syncLock.tryLock()
+        }
+        if (!locked) EventLog.note("Playlist", "$playlistId deleted while a load was still running")
+        try {
+            deleteRows(playlistId)
+        } finally {
+            if (locked) syncLock.unlock()
+        }
+    }
+
+    private suspend fun deleteRows(playlistId: Long) {
         db.withTransaction {
             db.epg().autoSource(playlistId)?.let { src ->
                 db.epg().deleteProgrammes(src.id)

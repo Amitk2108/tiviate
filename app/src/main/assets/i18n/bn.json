@@ -1018,5 +1018,10 @@
 "Stop recording the series": "সিরিজ রেকর্ডিং বন্ধ করুন",
 "Test builds": "টেস্ট বিল্ড",
 "Tonight at 2:00": "আজ রাত ২:০০-এ",
-"While Tiviate is open, a goal of a team you follow (football, hockey) shows for a few seconds over any screen.": "Tiviate খোলা থাকলে, আপনি যে দলকে অনুসরণ করেন (ফুটবল, হকি) তার গোল কয়েক সেকেন্ড যেকোনো স্ক্রিনের ওপর দেখায়।"
+"While Tiviate is open, a goal of a team you follow (football, hockey) shows for a few seconds over any screen.": "Tiviate খোলা থাকলে, আপনি যে দলকে অনুসরণ করেন (ফুটবল, হকি) তার গোল কয়েক সেকেন্ড যেকোনো স্ক্রিনের ওপর দেখায়।",
+"Reload": "আবার লোড করুন",
+"Sync failed: wrong code. Type the code the other device shows.": "সিঙ্ক ব্যর্থ: ভুল কোড। অন্য ডিভাইসে দেখানো কোডটি লিখুন।",
+"Sync failed: the other device didn't answer. Open Settings → Sync on it, on the same Wi-Fi.": "সিঙ্ক ব্যর্থ: অন্য ডিভাইসটি সাড়া দেয়নি। সেটিতে সেটিংস → সিঙ্ক খুলুন, একই Wi-Fi-তে।",
+"Sync failed: %s": "সিঙ্ক ব্যর্থ: %s",
+"Largest": "সবচেয়ে বড়"
 }

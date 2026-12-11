@@ -83,6 +83,11 @@ class FixtureServer {
                     path == "/vo/media.m3u8" -> MockResponse().setBody("#EXTM3U\n#EXT-X-VERSION:3\n#EXT-X-TARGETDURATION:12\n#EXT-X-MEDIA-SEQUENCE:0\n#EXTINF:12.0,\nseg.ts\n#EXT-X-ENDLIST\n")
                     path == "/vo/seg.ts" -> MockResponse().setHeader("Content-Type", "video/mp2t").setBody(okio.Buffer().apply { write(assets.open("fixture/live/two-audio.ts").use { s -> s.readBytes() }) })
                     path == "/twoaudio.m3u" -> MockResponse().setBody("#EXTM3U\n#EXTINF:-1 group-title=\"News\",Two Audio\n${url("/live/two/1.ts")}\n")
+                    // GitHub #88: a Full HD (1080i) H.264 channel whose sound is MPEG Layer 2, with an AC3 track too.
+                    path == "/fhdmp2.m3u" -> MockResponse().setBody("#EXTM3U\n#EXTINF:-1 group-title=\"News\",FHD MP2\n${url("/live/fhd/1.ts")}\n")
+                    path == "/live/fhd/1.ts" -> MockResponse().setHeader("Content-Type", "video/mp2t").setChunkedBody(
+                        okio.Buffer().apply { write(assets.open("fixture/live/fhd-mp2.ts").use { s -> s.readBytes() }) }, 64 * 1024,
+                    )
                     path == "/live/two/1.ts" -> MockResponse().setHeader("Content-Type", "video/mp2t").setChunkedBody(
                         okio.Buffer().apply { write(assets.open("fixture/live/two-audio.ts").use { s -> s.readBytes() }) }, 64 * 1024,
                     )

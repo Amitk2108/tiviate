@@ -1017,5 +1017,10 @@
 "Stop recording the series": "Zastavit nahrávání seriálu",
 "Test builds": "Testovací verze",
 "Tonight at 2:00": "Dnes v noci ve 2:00",
-"While Tiviate is open, a goal of a team you follow (football, hockey) shows for a few seconds over any screen.": "Když je Tiviate otevřený, gól týmu, který sledujete (fotbal, hokej), se na pár sekund ukáže na jakékoli obrazovce."
+"While Tiviate is open, a goal of a team you follow (football, hockey) shows for a few seconds over any screen.": "Když je Tiviate otevřený, gól týmu, který sledujete (fotbal, hokej), se na pár sekund ukáže na jakékoli obrazovce.",
+"Reload": "Načíst znovu",
+"Sync failed: wrong code. Type the code the other device shows.": "Synchronizace selhala: chybný kód. Zadejte kód, který ukazuje druhé zařízení.",
+"Sync failed: the other device didn't answer. Open Settings → Sync on it, on the same Wi-Fi.": "Synchronizace selhala: druhé zařízení neodpovědělo. Otevřete na něm Nastavení → Synchronizace, ve stejné síti Wi-Fi.",
+"Sync failed: %s": "Synchronizace selhala: %s",
+"Largest": "Největší"
 }

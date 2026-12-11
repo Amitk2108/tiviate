@@ -583,7 +583,7 @@ fun GuideScreen() {
                     val focusedBlock = withTick(tick) { state.focused }
                     val windowMs = state.windowMs
                     BoxWithConstraints(Modifier.fillMaxSize()) {
-                    val rowHeight = wholeRowHeight(maxHeight)
+                    val rowHeight = wholeRowHeight(maxHeight, usual = guideRowHeight(settings.fontSize.scale), smallest = 48.dp * settings.fontSize.scale.coerceAtLeast(1f))
                     LazyColumn(
                         state = listState,
                         modifier = Modifier.fillMaxSize(),

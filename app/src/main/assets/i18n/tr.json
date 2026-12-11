@@ -1018,5 +1018,10 @@
 "Stop recording the series": "Dizi kaydını durdur",
 "Test builds": "Test sürümleri",
 "Tonight at 2:00": "Bu gece 2:00'de",
-"While Tiviate is open, a goal of a team you follow (football, hockey) shows for a few seconds over any screen.": "Tiviate açıkken, takip ettiğiniz bir takımın golü (futbol, hokey) birkaç saniye boyunca her ekranın üstünde görünür."
+"While Tiviate is open, a goal of a team you follow (football, hockey) shows for a few seconds over any screen.": "Tiviate açıkken, takip ettiğiniz bir takımın golü (futbol, hokey) birkaç saniye boyunca her ekranın üstünde görünür.",
+"Reload": "Yeniden yükle",
+"Sync failed: wrong code. Type the code the other device shows.": "Eşitleme başarısız: yanlış kod. Diğer cihazın gösterdiği kodu yazın.",
+"Sync failed: the other device didn't answer. Open Settings → Sync on it, on the same Wi-Fi.": "Eşitleme başarısız: diğer cihaz yanıt vermedi. Onda Ayarlar → Eşitleme açın, aynı Wi-Fi ağında.",
+"Sync failed: %s": "Eşitleme başarısız: %s",
+"Largest": "En büyük"
 }

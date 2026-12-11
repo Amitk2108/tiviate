@@ -298,7 +298,9 @@ fun ChannelSheet(
             }
         }
         add(SheetItem.Header(categoryLabel(cat)))
-        if (cat == Category.Favorites) add(SheetItem.Row("sheet_manage_favorites", t("Manage Favorites")) { onClose(); nav.push(Screen.ManageChannels(target.playlistId, cat, reorder = true)) })
+        // Global favorites too (an email: "a MOVE option in ALL FAVORITES"): they follow each playlist's own order, so
+        // this opens the favourites of the channel's playlist to move them.
+        if (cat == Category.Favorites || cat == Category.AllFavorites) add(SheetItem.Row("sheet_manage_favorites", t("Manage Favorites")) { onClose(); nav.push(Screen.ManageChannels(target.playlistId, Category.Favorites, reorder = true)) })
         // Favourites and Recent from all playlists only gather channels: each is managed in its own playlist.
         if (cat != Category.AllFavorites && cat != Category.AllRecent) add(SheetItem.Row("sheet_visibility", t("Manage visibility")) { onClose(); nav.push(Screen.ManageChannels(target.playlistId, cat, reorder = false)) })
         if (cat != Category.Recent && cat != Category.Favorites && cat != Category.AllFavorites && cat != Category.AllRecent) {

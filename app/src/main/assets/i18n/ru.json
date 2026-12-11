@@ -1018,5 +1018,10 @@
 "Stop recording the series": "Остановить запись сериала",
 "Test builds": "Тестовые версии",
 "Tonight at 2:00": "Сегодня ночью в 2:00",
-"While Tiviate is open, a goal of a team you follow (football, hockey) shows for a few seconds over any screen.": "Пока Tiviate открыт, гол команды, за которой вы следите (футбол, хоккей), на несколько секунд появляется поверх любого экрана."
+"While Tiviate is open, a goal of a team you follow (football, hockey) shows for a few seconds over any screen.": "Пока Tiviate открыт, гол команды, за которой вы следите (футбол, хоккей), на несколько секунд появляется поверх любого экрана.",
+"Reload": "Перезагрузить",
+"Sync failed: wrong code. Type the code the other device shows.": "Синхронизация не удалась: неверный код. Введите код, который показывает другое устройство.",
+"Sync failed: the other device didn't answer. Open Settings → Sync on it, on the same Wi-Fi.": "Синхронизация не удалась: другое устройство не ответило. Откройте на нём Настройки → Синхронизация, в той же сети Wi-Fi.",
+"Sync failed: %s": "Синхронизация не удалась: %s",
+"Largest": "Самый крупный"
 }

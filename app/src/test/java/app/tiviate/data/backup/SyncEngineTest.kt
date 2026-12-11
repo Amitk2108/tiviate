@@ -124,6 +124,32 @@ class SyncEngineTest {
         assertEquals(0, store.writes)
     }
 
+    /** GitHub #92: "Sync failed: check the connection and the login" said nothing of what went wrong. */
+    @Test
+    fun aFailedSyncSaysWhy() = runBlocking {
+        val refusing = object : SyncStore {
+            override val id = "lan:box"
+            override suspend fun read(): String? { throw java.io.IOException("HTTP 403") }
+            override suspend fun write(json: String) {}
+        }
+        var why: Throwable? = null
+        assertEquals(SyncResult.FAILED, SyncEngine(Device(setup("tv")), Bases()).sync(refusing, onFailure = { why = it }))
+        assertEquals(SyncProblem.WRONG_CODE, syncProblem(why!!))
+        assertEquals(SyncProblem.UNREACHABLE, syncProblem(java.net.ConnectException("failed to connect to /192.168.1.5 (port 8723)")))
+        assertEquals(SyncProblem.UNREACHABLE, syncProblem(java.net.SocketTimeoutException("timeout")))
+        assertEquals(SyncProblem.OTHER, syncProblem(org.json.JSONException("bad")))
+    }
+
+    /** GitHub #92: an IPv6 address made "http://fe80::1%wlan0:8723", which no request can use. */
+    @Test
+    fun theOtherDevicesAddressIsOneARequestCanUse() {
+        val v4 = java.net.InetAddress.getByName("192.168.1.5")
+        val v6 = java.net.InetAddress.getByName("fd00::5")
+        assertEquals("http://192.168.1.5:8723", DeviceSyncManager.peerUrl(listOf(v6, v4), 8723))
+        assertEquals("http://[fd00:0:0:0:0:0:0:5]:8723", DeviceSyncManager.peerUrl(listOf(v6), 8723))
+        assertEquals(null, DeviceSyncManager.peerUrl(emptyList(), 8723))
+    }
+
     @Test
     fun twoSetUpDevicesSyncingForTheFirstTimeAskWhichSetupToKeep() = runBlocking {
         val store = Store(setup("phone"))

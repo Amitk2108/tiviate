@@ -25,6 +25,9 @@ import org.json.JSONObject
 class DeviceSyncManager(private val graph: AppGraph, private val context: Context) {
     private val _running = MutableStateFlow(false)
     val running: StateFlow<Boolean> = _running
+    private val _lastProblem = MutableStateFlow<Pair<SyncProblem, String>?>(null)
+    /** Why the last sync failed (and the error's text), or null after one that worked (GitHub #92). */
+    val lastProblem: StateFlow<Pair<SyncProblem, String>?> = _lastProblem
     private val lock = Mutex()
     @Volatile private var lastAutoAt = 0L
 
@@ -58,8 +61,10 @@ class DeviceSyncManager(private val graph: AppGraph, private val context: Contex
         val target = store ?: store(graph.settings.settings.first()) ?: return SyncResult.FAILED
         _running.value = true
         try {
-            val result = SyncEngine(side, bases).sync(target, direction)
-            app.tiviate.data.EventLog.note("Sync", "${target.id.substringBefore(':')}: $result")
+            var problem: Throwable? = null
+            val result = SyncEngine(side, bases).sync(target, direction, onFailure = { problem = it })
+            _lastProblem.value = problem?.let { syncProblem(it) to (it.message ?: it.javaClass.simpleName) }
+            app.tiviate.data.EventLog.note("Sync", "${target.id.substringBefore(':')}: $result" + (problem?.let { " ($it)" } ?: ""))
             graph.settings.update { it.copy(syncLastAt = System.currentTimeMillis(), syncLastResult = result.name) }
             result
         } finally {
@@ -140,8 +145,9 @@ class DeviceSyncManager(private val graph: AppGraph, private val context: Contex
                             nsd.resolveService(info, object : NsdManager.ResolveListener {
                                 override fun onResolveFailed(i: NsdServiceInfo, error: Int) { if (done.isActive) done.resumeWith(Result.success(Unit)) }
                                 override fun onServiceResolved(i: NsdServiceInfo) {
-                                    val host = i.host?.hostAddress
-                                    if (host != null) { found[i.serviceName] = Peer(i.serviceName, "http://$host:${i.port}"); trySend(found.values.toList()) }
+                                    val addresses = if (android.os.Build.VERSION.SDK_INT >= 34) i.hostAddresses else listOfNotNull(i.host)
+                                    val url = peerUrl(addresses, i.port)
+                                    if (url != null) { found[i.serviceName] = Peer(i.serviceName, url); trySend(found.values.toList()) }
                                     if (done.isActive) done.resumeWith(Result.success(Unit))
                                 }
                             })
@@ -156,6 +162,16 @@ class DeviceSyncManager(private val graph: AppGraph, private val context: Contex
     }
 
     companion object {
+        /**
+         * The other device's address for a request: IPv4 when it has one, else IPv6 in brackets (GitHub #92: an
+         * IPv6 address gave "http://fe80::1%wlan0:8723", which no request can use, so every sync failed).
+         */
+        fun peerUrl(addresses: List<java.net.InetAddress>, port: Int): String? {
+            val address = addresses.firstOrNull { it is java.net.Inet4Address } ?: addresses.firstOrNull() ?: return null
+            val host = address.hostAddress?.substringBefore('%') ?: return null
+            return if (address is java.net.Inet6Address) "http://[$host]:$port" else "http://$host:$port"
+        }
+
         const val SERVICE_TYPE = "_tiviate-sync._tcp"
         private const val AUTO_EVERY_MS = 5 * 60_000L
     }

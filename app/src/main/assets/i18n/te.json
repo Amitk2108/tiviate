@@ -1018,5 +1018,10 @@
 "Stop recording the series": "సిరీస్ రికార్డింగ్ ఆపు",
 "Test builds": "పరీక్ష వెర్షన్‌లు",
 "Tonight at 2:00": "ఈ రాత్రి 2:00 కి",
-"While Tiviate is open, a goal of a team you follow (football, hockey) shows for a few seconds over any screen.": "Tiviate తెరిచి ఉన్నప్పుడు, మీరు అనుసరించే జట్టు గోల్ (ఫుట్‌బాల్, హాకీ) ఏ స్క్రీన్‌పైనైనా కొన్ని సెకన్లు కనిపిస్తుంది."
+"While Tiviate is open, a goal of a team you follow (football, hockey) shows for a few seconds over any screen.": "Tiviate తెరిచి ఉన్నప్పుడు, మీరు అనుసరించే జట్టు గోల్ (ఫుట్‌బాల్, హాకీ) ఏ స్క్రీన్‌పైనైనా కొన్ని సెకన్లు కనిపిస్తుంది.",
+"Reload": "మళ్లీ లోడ్ చేయి",
+"Sync failed: wrong code. Type the code the other device shows.": "సింక్ విఫలమైంది: తప్పు కోడ్. రెండో పరికరం చూపే కోడ్‌ను టైప్ చేయండి.",
+"Sync failed: the other device didn't answer. Open Settings → Sync on it, on the same Wi-Fi.": "సింక్ విఫలమైంది: రెండో పరికరం స్పందించలేదు. దానిలో సెట్టింగ్‌లు → సింక్ తెరవండి, అదే Wi-Fi లో.",
+"Sync failed: %s": "సింక్ విఫలమైంది: %s",
+"Largest": "అతి పెద్దది"
 }

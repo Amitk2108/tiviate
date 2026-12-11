@@ -1018,5 +1018,10 @@
 "Stop recording the series": "Sorozat rögzítésének leállítása",
 "Test builds": "Tesztverziók",
 "Tonight at 2:00": "Ma éjjel 2:00-kor",
-"While Tiviate is open, a goal of a team you follow (football, hockey) shows for a few seconds over any screen.": "Amíg a Tiviate nyitva van, egy követett csapat gólja (foci, jégkorong) néhány másodpercre megjelenik bármelyik képernyőn."
+"While Tiviate is open, a goal of a team you follow (football, hockey) shows for a few seconds over any screen.": "Amíg a Tiviate nyitva van, egy követett csapat gólja (foci, jégkorong) néhány másodpercre megjelenik bármelyik képernyőn.",
+"Reload": "Újratöltés",
+"Sync failed: wrong code. Type the code the other device shows.": "A szinkronizálás nem sikerült: hibás kód. Írd be a kódot, amelyet a másik eszköz mutat.",
+"Sync failed: the other device didn't answer. Open Settings → Sync on it, on the same Wi-Fi.": "A szinkronizálás nem sikerült: a másik eszköz nem válaszolt. Nyisd meg rajta: Beállítások → Szinkronizálás, ugyanazon a Wi-Fin.",
+"Sync failed: %s": "A szinkronizálás nem sikerült: %s",
+"Largest": "Legnagyobb"
 }

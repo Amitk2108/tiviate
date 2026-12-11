@@ -1018,5 +1018,10 @@
 "Stop recording the series": "Διακοπή εγγραφής σειράς",
 "Test builds": "Δοκιμαστικές εκδόσεις",
 "Tonight at 2:00": "Απόψε στις 2:00",
-"While Tiviate is open, a goal of a team you follow (football, hockey) shows for a few seconds over any screen.": "Όσο το Tiviate είναι ανοιχτό, ένα γκολ ομάδας που ακολουθείτε (ποδόσφαιρο, χόκεϊ) εμφανίζεται για λίγα δευτερόλεπτα σε κάθε οθόνη."
+"While Tiviate is open, a goal of a team you follow (football, hockey) shows for a few seconds over any screen.": "Όσο το Tiviate είναι ανοιχτό, ένα γκολ ομάδας που ακολουθείτε (ποδόσφαιρο, χόκεϊ) εμφανίζεται για λίγα δευτερόλεπτα σε κάθε οθόνη.",
+"Reload": "Επαναφόρτωση",
+"Sync failed: wrong code. Type the code the other device shows.": "Ο συγχρονισμός απέτυχε: λάθος κωδικός. Πληκτρολογήστε τον κωδικό που δείχνει η άλλη συσκευή.",
+"Sync failed: the other device didn't answer. Open Settings → Sync on it, on the same Wi-Fi.": "Ο συγχρονισμός απέτυχε: η άλλη συσκευή δεν απάντησε. Ανοίξτε σε αυτήν Ρυθμίσεις → Συγχρονισμός, στο ίδιο Wi-Fi.",
+"Sync failed: %s": "Ο συγχρονισμός απέτυχε: %s",
+"Largest": "Πολύ μεγάλο"
 }

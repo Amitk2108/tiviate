@@ -1018,5 +1018,10 @@
 "Stop recording the series": "הפסקת הקלטת הסדרה",
 "Test builds": "גרסאות ניסיון",
 "Tonight at 2:00": "הלילה ב-2:00",
-"While Tiviate is open, a goal of a team you follow (football, hockey) shows for a few seconds over any screen.": "כש-Tiviate פתוחה, שער של קבוצה שאתם עוקבים אחריה (כדורגל, הוקי) מופיע לכמה שניות מעל כל מסך."
+"While Tiviate is open, a goal of a team you follow (football, hockey) shows for a few seconds over any screen.": "כש-Tiviate פתוחה, שער של קבוצה שאתם עוקבים אחריה (כדורגל, הוקי) מופיע לכמה שניות מעל כל מסך.",
+"Reload": "טעינה מחדש",
+"Sync failed: wrong code. Type the code the other device shows.": "הסנכרון נכשל: קוד שגוי. הקלידו את הקוד שמוצג במכשיר השני.",
+"Sync failed: the other device didn't answer. Open Settings → Sync on it, on the same Wi-Fi.": "הסנכרון נכשל: המכשיר השני לא ענה. פתחו בו הגדרות → סנכרון, באותה רשת Wi-Fi.",
+"Sync failed: %s": "הסנכרון נכשל: %s",
+"Largest": "הגדול ביותר"
 }

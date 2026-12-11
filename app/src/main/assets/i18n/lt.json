@@ -1017,5 +1017,10 @@
 "Stop recording the series": "Nustoti įrašinėti serialą",
 "Test builds": "Bandomosios versijos",
 "Tonight at 2:00": "Šiąnakt 2:00",
-"While Tiviate is open, a goal of a team you follow (football, hockey) shows for a few seconds over any screen.": "Kol Tiviate atidaryta, jūsų sekamos komandos įvartis (futbolas, ledo ritulys) kelioms sekundėms rodomas virš bet kurio ekrano."
+"While Tiviate is open, a goal of a team you follow (football, hockey) shows for a few seconds over any screen.": "Kol Tiviate atidaryta, jūsų sekamos komandos įvartis (futbolas, ledo ritulys) kelioms sekundėms rodomas virš bet kurio ekrano.",
+"Reload": "Įkelti iš naujo",
+"Sync failed: wrong code. Type the code the other device shows.": "Sinchronizuoti nepavyko: neteisingas kodas. Įveskite kodą, kurį rodo kitas įrenginys.",
+"Sync failed: the other device didn't answer. Open Settings → Sync on it, on the same Wi-Fi.": "Sinchronizuoti nepavyko: kitas įrenginys neatsakė. Atidarykite jame Nustatymai → Sinchronizavimas, tame pačiame Wi-Fi tinkle.",
+"Sync failed: %s": "Sinchronizuoti nepavyko: %s",
+"Largest": "Didžiausias"
 }

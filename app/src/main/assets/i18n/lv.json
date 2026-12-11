@@ -1016,5 +1016,10 @@
 "Stop recording the series": "Pārtraukt seriāla ierakstīšanu",
 "Test builds": "Testa versijas",
 "Tonight at 2:00": "Šonakt plkst. 2:00",
-"While Tiviate is open, a goal of a team you follow (football, hockey) shows for a few seconds over any screen.": "Kamēr Tiviate ir atvērta, jūsu sekotas komandas vārti (futbols, hokejs) dažas sekundes parādās virs jebkura ekrāna."
+"While Tiviate is open, a goal of a team you follow (football, hockey) shows for a few seconds over any screen.": "Kamēr Tiviate ir atvērta, jūsu sekotas komandas vārti (futbols, hokejs) dažas sekundes parādās virs jebkura ekrāna.",
+"Reload": "Ielādēt vēlreiz",
+"Sync failed: wrong code. Type the code the other device shows.": "Sinhronizācija neizdevās: nepareizs kods. Ievadiet kodu, ko rāda otra ierīce.",
+"Sync failed: the other device didn't answer. Open Settings → Sync on it, on the same Wi-Fi.": "Sinhronizācija neizdevās: otra ierīce neatbildēja. Atveriet tajā Iestatījumi → Sinhronizācija tajā pašā Wi-Fi.",
+"Sync failed: %s": "Sinhronizācija neizdevās: %s",
+"Largest": "Vislielākais"
 }

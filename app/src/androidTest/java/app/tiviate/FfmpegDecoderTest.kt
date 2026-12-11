@@ -31,6 +31,14 @@ class FfmpegDecoderTest {
         }
     }
 
+    /** GitHub #88: the software decoder Tiviate falls back to when a box's own can't take MPEG Layer 2 sound. */
+    @Test
+    fun mpegLayer2SoundCanBeDecodedInSoftware() {
+        assertTrue(FfmpegLibrary.isAvailable())
+        assertTrue("MP2", FfmpegLibrary.supportsFormat(MimeTypes.AUDIO_MPEG_L2))
+        assertTrue("MP1", FfmpegLibrary.supportsFormat(MimeTypes.AUDIO_MPEG_L1))
+    }
+
     @Test
     fun playerBuildsTheFfmpegRendererAndItAcceptsAc3() {
         var support = -1

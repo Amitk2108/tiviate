@@ -124,6 +124,20 @@ class PlayerControllerTest {
         repeat(5) { shadowOf(Looper.getMainLooper()).idle(); Thread.sleep(20) }
     }
 
+    /** GitHub #86: leaving the app while a channel loaded, then coming back, left "Tap a channel" and no channel. */
+    @Test
+    fun theChannelLeftForAnotherAppPlaysAgainOnReturn() {
+        val (own, _, _) = lineup()
+        controller.tune(own, null)
+        controller.onAppHidden()
+        assertNull("the connection is freed while away", controller.current.value)
+        controller.foreground = true
+        assertTrue(controller.resumeAfterHidden())
+        assertEquals(own.id, controller.current.value?.id)
+        assertEquals("$base/own", controller.engine.currentUrl)
+        assertFalse("only once", controller.resumeAfterHidden())
+    }
+
     @Test
     fun aChannelThatGivesUpPlaysFromAnotherPlaylistAndKeepsItsPlace() {
         val (own, _, copy) = lineup()

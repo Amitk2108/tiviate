@@ -1016,5 +1016,10 @@
 "Stop recording the series": "Parar de gravar a série",
 "Test builds": "Versões de teste",
 "Tonight at 2:00": "Esta noite às 2:00",
-"While Tiviate is open, a goal of a team you follow (football, hockey) shows for a few seconds over any screen.": "Com o Tiviate aberto, um golo de uma equipa que segue (futebol, hóquei) aparece durante alguns segundos sobre qualquer ecrã."
+"While Tiviate is open, a goal of a team you follow (football, hockey) shows for a few seconds over any screen.": "Com o Tiviate aberto, um golo de uma equipa que segue (futebol, hóquei) aparece durante alguns segundos sobre qualquer ecrã.",
+"Reload": "Recarregar",
+"Sync failed: wrong code. Type the code the other device shows.": "Falha ao sincronizar: código errado. Escreva o código que o outro dispositivo mostra.",
+"Sync failed: the other device didn't answer. Open Settings → Sync on it, on the same Wi-Fi.": "Falha ao sincronizar: o outro dispositivo não respondeu. Abra Definições → Sincronizar nele, na mesma rede Wi-Fi.",
+"Sync failed: %s": "Falha ao sincronizar: %s",
+"Largest": "O maior"
 }

@@ -1018,5 +1018,10 @@
 "Stop recording the series": "सीरीज़ रिकॉर्डिंग बंद करें",
 "Test builds": "टेस्ट बिल्ड",
 "Tonight at 2:00": "आज रात 2:00 बजे",
-"While Tiviate is open, a goal of a team you follow (football, hockey) shows for a few seconds over any screen.": "Tiviate खुला रहते, आपकी फ़ॉलो की हुई टीम का गोल (फ़ुटबॉल, हॉकी) कुछ सेकंड के लिए किसी भी स्क्रीन पर दिखता है।"
+"While Tiviate is open, a goal of a team you follow (football, hockey) shows for a few seconds over any screen.": "Tiviate खुला रहते, आपकी फ़ॉलो की हुई टीम का गोल (फ़ुटबॉल, हॉकी) कुछ सेकंड के लिए किसी भी स्क्रीन पर दिखता है।",
+"Reload": "फिर से लोड करें",
+"Sync failed: wrong code. Type the code the other device shows.": "सिंक नहीं हुआ: गलत कोड। दूसरा डिवाइस जो कोड दिखाता है, वह लिखें।",
+"Sync failed: the other device didn't answer. Open Settings → Sync on it, on the same Wi-Fi.": "सिंक नहीं हुआ: दूसरे डिवाइस ने जवाब नहीं दिया। उस पर सेटिंग्स → सिंक खोलें, उसी Wi-Fi पर।",
+"Sync failed: %s": "सिंक नहीं हुआ: %s",
+"Largest": "सबसे बड़ा"
 }

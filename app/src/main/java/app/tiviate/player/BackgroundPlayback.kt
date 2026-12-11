@@ -78,7 +78,7 @@ class BackgroundPlayback : Service() {
 
     /** Stop pressed in the notification: playback stops (freeing the provider connection) and so does the service. */
     private fun stopAll() {
-        player.onAppHidden()
+        player.onAppHidden(resumeLater = false)
         stopSelf()
     }
 

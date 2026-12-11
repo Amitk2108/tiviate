@@ -2,6 +2,36 @@
 
 All notable changes to Tiviate. Versions follow `versionName` in `app/build.gradle.kts`.
 
+## 0.9.0 — 2026-12-11
+
+### Fixed
+- **A playlist stuck on "Connecting to your provider", and playlists that couldn't be deleted** (GitHub #90): a big TV
+  guide still downloading held up loading and deleting every playlist; guides, playlists and films now load side by
+  side, and Delete no longer waits for a load that hangs.
+- **HD channels that never opened** (TOX3, report #166): their HLS playlist describes other tracks than the stream has;
+  Tiviate now reads the stream itself instead of trying a link form the provider refuses.
+- **Channels with MPEG Layer 2 sound** (GitHub #88, Fire TV Stick 4K Max): when the box's own sound decoder fails,
+  Tiviate plays the channel again with its software decoder.
+- **Leaving the app while a channel loads** (GitHub #86): back in Tiviate, the channel plays again instead of "Tap a
+  channel".
+- **Same-Wi-Fi sync** (GitHub #92): it says why it failed (wrong code, or the other device didn't answer), and works
+  when the network gives the other device an IPv6 address.
+- **Backups on TVs without a Download folder** (GitHub #92, Dune): saved in Documents/Tiviate, which a file manager opens,
+  instead of Tiviate's own hidden folder.
+- **A playlist file on a USB drive** (report #162, Android 9): the drives are listed in the file browser once storage
+  access is allowed.
+- **The TV guide while scrolling** (GitHub #89): titles no longer re-wrap on every frame, and slivers too narrow for a
+  title show no lone "…".
+
+### Added
+- **Reload** (GitHub #87): in the player's options, over the video on phones, and for a remote button: a frozen stream
+  starts again without zapping away.
+- **Largest text** (discussion #20): Settings → Appearance → Font size → Largest, with taller TV guide rows.
+- **Start times in the phone's TV guide** (GitHub #89), under each title.
+- **Manage Favorites from Global favorites**: moves the favourites of the channel's playlist.
+- **Car steering-wheel Next/Previous through Android Auto** (GitHub #76, PR #91 by slzn): the media buttons session now
+  has a title, which Android Auto needs.
+
 ## 0.8.9 — 2026-12-11
 
 ### Added

@@ -312,7 +312,7 @@ class Media3Engine(
         }
             .setEnableDecoderFallback(true)
             // FFmpeg audio only when the device has no decoder for the track (AC3/DTS on many TV chips).
-            .setExtensionRendererMode(if (s.preferSoftwareAudio) DefaultRenderersFactory.EXTENSION_RENDERER_MODE_PREFER else DefaultRenderersFactory.EXTENSION_RENDERER_MODE_ON)
+            .setExtensionRendererMode(if (s.preferSoftwareAudio || softwareAudio) DefaultRenderersFactory.EXTENSION_RENDERER_MODE_PREFER else DefaultRenderersFactory.EXTENSION_RENDERER_MODE_ON)
         if (s.preferSoftwareDecoder) renderers.setMediaCodecSelector(SOFTWARE_FIRST)
 
         val preset = s.bufferPreset
@@ -486,12 +486,38 @@ class Media3Engine(
         }
     }
 
+    /** The box's own sound decoder failed: FFmpeg's from now on, for this run of the app (GitHub #88). */
+    private var softwareAudio = false
+
     private fun handleError(error: PlaybackException) {
         val r = request ?: return
         when {
+            audioDecoderFailed(error) && !softwareAudio && !settings.preferSoftwareAudio -> {
+                // GitHub #88 (Fire TV Stick 4K Max): MPEG Layer 2 sound that the box's decoder can't take. The same
+                // channel again with the software decoder, as "Prefer software audio decoder" would.
+                softwareAudio = true
+                app.tiviate.data.EventLog.note("Player", "Sound decoder failed (${(error as androidx.media3.exoplayer.ExoPlaybackException).rendererFormat?.sampleMimeType}): software audio from now on")
+                player.removeListener(listener)
+                player.release()
+                player = buildPlayer(settings)
+                applyPreferences(settings)
+                boundView?.player = player
+                startCurrent(keepPlace = true)
+                return
+            }
             error.errorCode == PlaybackException.ERROR_CODE_BEHIND_LIVE_WINDOW -> {
                 player.seekToDefaultPosition()
                 player.prepare()
+                return
+            }
+            // Raima (TOX3, report #166): the HLS playlist describes other tracks than the stream carries, so the player
+            // can't match them. Read the stream itself (as for a playlist that lists no sound), before any other link
+            // form: the .ts form of these links is refused (403), which then blamed the provider.
+            hlsTracksMismatch(error) && hlsReadStream != r.url && r.drm == null &&
+                player.currentMediaItem?.localConfiguration?.mimeType == MimeTypes.APPLICATION_M3U8 -> {
+                hlsReadStream = r.url
+                app.tiviate.data.EventLog.note("Player", "The playlist's tracks don't match the stream: reading the stream itself")
+                startCurrent(keepPlace = true)
                 return
             }
             error.errorCode == PlaybackException.ERROR_CODE_PARSING_CONTAINER_UNSUPPORTED && r.forcedMime == null && !r.played -> {
@@ -517,6 +543,8 @@ class Media3Engine(
         // working stream for a dead one and the reconnect loop kept hitting 404.
         val other = if (r.url.contains("playseek=", ignoreCase = true)) null else StreamFallback.otherFormat(r.url)
         if (other != null && !r.played && StreamFallback.worthTrying(issue, r.triedOtherFormat)) {
+            // Logged here too: a report showed only the other form's failure, never why the channel's own link failed.
+            app.tiviate.data.EventLog.note("Player", "${app.tiviate.data.Logs.archiveForm(r.url)} failed (${status?.let { "HTTP $it" } ?: error.errorCodeName}); trying ${app.tiviate.data.Logs.archiveForm(other)}")
             request = r.copy(url = other, forcedMime = null, triedOtherFormat = true)
             workingUrl[r.channelKey] = other // kept only if it plays (cleared below on a second failure)
             startCurrent()
@@ -826,6 +854,15 @@ class Media3Engine(
  * Audio sync: the picture follows the audio clock, so reporting the clock [offsetUs] ahead shows
  * pictures sooner, which makes the sound come later. Unknown positions pass through.
  */
+/** The HLS playlist named tracks the stream doesn't carry (report #166): Media3 can't bind them. */
+internal fun hlsTracksMismatch(error: PlaybackException): Boolean =
+    generateSequence<Throwable>(error) { it.cause }.any { it.message?.contains("Unable to bind a sample queue to TrackGroup") == true }
+
+/** A decoder of the sound (not the picture) failed to start or to decode (GitHub #88). */
+internal fun audioDecoderFailed(error: PlaybackException): Boolean =
+    error is androidx.media3.exoplayer.ExoPlaybackException && error.type == androidx.media3.exoplayer.ExoPlaybackException.TYPE_RENDERER &&
+        error.rendererFormat?.sampleMimeType?.let(MimeTypes::isAudio) == true
+
 internal fun shiftAudioClock(positionUs: Long, offsetUs: Long): Long =
     if (positionUs == AudioSink.CURRENT_POSITION_NOT_SET) positionUs else (positionUs + offsetUs).coerceAtLeast(0)
 

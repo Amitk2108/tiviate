@@ -1018,5 +1018,10 @@
 "Stop recording the series": "ಸರಣಿ ರೆಕಾರ್ಡಿಂಗ್ ನಿಲ್ಲಿಸಿ",
 "Test builds": "ಪರೀಕ್ಷಾ ಆವೃತ್ತಿಗಳು",
 "Tonight at 2:00": "ಇಂದು ರಾತ್ರಿ 2:00 ಕ್ಕೆ",
-"While Tiviate is open, a goal of a team you follow (football, hockey) shows for a few seconds over any screen.": "Tiviate ತೆರೆದಿರುವಾಗ, ನೀವು ಅನುಸರಿಸುವ ತಂಡದ ಗೋಲ್ (ಫುಟ್‌ಬಾಲ್, ಹಾಕಿ) ಯಾವುದೇ ಪರದೆಯ ಮೇಲೆ ಕೆಲವು ಸೆಕೆಂಡುಗಳು ಕಾಣುತ್ತದೆ."
+"While Tiviate is open, a goal of a team you follow (football, hockey) shows for a few seconds over any screen.": "Tiviate ತೆರೆದಿರುವಾಗ, ನೀವು ಅನುಸರಿಸುವ ತಂಡದ ಗೋಲ್ (ಫುಟ್‌ಬಾಲ್, ಹಾಕಿ) ಯಾವುದೇ ಪರದೆಯ ಮೇಲೆ ಕೆಲವು ಸೆಕೆಂಡುಗಳು ಕಾಣುತ್ತದೆ.",
+"Reload": "ಮರುಲೋಡ್ ಮಾಡಿ",
+"Sync failed: wrong code. Type the code the other device shows.": "ಸಿಂಕ್ ವಿಫಲವಾಗಿದೆ: ತಪ್ಪು ಕೋಡ್. ಇನ್ನೊಂದು ಸಾಧನ ತೋರಿಸುವ ಕೋಡ್ ಟೈಪ್ ಮಾಡಿ.",
+"Sync failed: the other device didn't answer. Open Settings → Sync on it, on the same Wi-Fi.": "ಸಿಂಕ್ ವಿಫಲವಾಗಿದೆ: ಇನ್ನೊಂದು ಸಾಧನ ಉತ್ತರಿಸಲಿಲ್ಲ. ಅದರಲ್ಲಿ ಸೆಟ್ಟಿಂಗ್‌ಗಳು → ಸಿಂಕ್ ತೆರೆಯಿರಿ, ಅದೇ Wi-Fi ನಲ್ಲಿ.",
+"Sync failed: %s": "ಸಿಂಕ್ ವಿಫಲವಾಗಿದೆ: %s",
+"Largest": "ಅತಿ ದೊಡ್ಡದು"
 }

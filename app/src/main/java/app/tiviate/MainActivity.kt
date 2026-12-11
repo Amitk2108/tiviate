@@ -198,8 +198,9 @@ class TiviateActivity : ComponentActivity() {
     override fun onStart() {
         // A sleep timer that ended the sound in the background must not close Tiviate as it comes back.
         if (playingInBackground) graph.player.consumeSleepDue()
-        super.onStart()
+        // Before super.onStart(): the screens' start effects run in it and may tune the channel left playing (#86).
         graph.player.foreground = true
+        super.onStart()
         // Settings → Sync: the other devices' changes come in when the app opens.
         graph.deviceSync.auto()
     }

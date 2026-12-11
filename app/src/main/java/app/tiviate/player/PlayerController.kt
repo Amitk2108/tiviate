@@ -397,14 +397,28 @@ class PlayerController(
     }
 
     /** The app left the screen: playback stops, and so does the sleep timer (it would close the app next time). */
-    fun onAppHidden() {
+    /** [resumeLater]: false when the viewer stopped it (Stop in the background-playback notification). */
+    fun onAppHidden(resumeLater: Boolean = true) {
         foreground = false
         if (System.currentTimeMillis() >= unlockedUntil) unlocked.value = false // locked channels ask again next time (unless "Stay unlocked" still runs)
         pinRequest.value = null
         setSleepTimer(null)
         consumeSleepDue()
         movedTo.clear() // the channel's own link gets its chance again next time
+        // GitHub #86: the live channel playing (or still loading) comes back with the app, not "Tap a channel".
+        hiddenWhile = _current.value?.takeIf { resumeLater && !vodActive && _catchup.value == null }?.let { it to lastUserAgent }
         stop()
+    }
+
+    /** The live channel the app was playing when it left the screen, with its playlist's User-Agent. */
+    private var hiddenWhile: Pair<ChannelEntity, String?>? = null
+
+    /** Back on screen: the channel [onAppHidden] stopped plays again; false when there was none. */
+    fun resumeAfterHidden(): Boolean {
+        val (channel, userAgent) = hiddenWhile ?: return false
+        hiddenWhile = null
+        if (_current.value == null) tune(channel, userAgent)
+        return true
     }
 
     /** The live channel stopped by [pauseForScreen], with its playlist's User-Agent. */

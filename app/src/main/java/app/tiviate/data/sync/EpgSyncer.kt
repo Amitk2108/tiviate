@@ -173,6 +173,12 @@ class EpgSyncer(
             }
         }
         handler.flush()
+        // Its playlist was deleted while the guide loaded (GitHub #90): what was written goes too.
+        if (db.epg().source(source.id) == null) {
+            db.epg().deleteProgrammes(source.id)
+            db.epg().deleteChannels(source.id)
+            return 0
+        }
         if (handler.channels.isEmpty()) throw failure ?: SyncException("Guide has no channels — is this an XMLTV file?")
 
         // A link that failed this time keeps its guide channels (so channels stay linked) and their programmes.

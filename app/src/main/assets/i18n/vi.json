@@ -1018,5 +1018,10 @@
 "Stop recording the series": "Dừng ghi cả bộ",
 "Test builds": "Bản thử nghiệm",
 "Tonight at 2:00": "Tối nay lúc 2:00",
-"While Tiviate is open, a goal of a team you follow (football, hockey) shows for a few seconds over any screen.": "Khi Tiviate đang mở, bàn thắng của đội bạn theo dõi (bóng đá, khúc côn cầu) hiện vài giây trên mọi màn hình."
+"While Tiviate is open, a goal of a team you follow (football, hockey) shows for a few seconds over any screen.": "Khi Tiviate đang mở, bàn thắng của đội bạn theo dõi (bóng đá, khúc côn cầu) hiện vài giây trên mọi màn hình.",
+"Reload": "Tải lại",
+"Sync failed: wrong code. Type the code the other device shows.": "Đồng bộ thất bại: sai mã. Hãy nhập mã mà thiết bị kia hiển thị.",
+"Sync failed: the other device didn't answer. Open Settings → Sync on it, on the same Wi-Fi.": "Đồng bộ thất bại: thiết bị kia không phản hồi. Mở Cài đặt → Đồng bộ trên thiết bị đó, cùng mạng Wi-Fi.",
+"Sync failed: %s": "Đồng bộ thất bại: %s",
+"Largest": "Lớn nhất"
 }

@@ -1013,5 +1013,10 @@
 "Stop recording the series": "Stopp opptak av serien",
 "Test builds": "Testversjoner",
 "Tonight at 2:00": "I natt kl. 2:00",
-"While Tiviate is open, a goal of a team you follow (football, hockey) shows for a few seconds over any screen.": "Mens Tiviate er åpen, vises et mål fra et lag du følger (fotball, hockey) i noen sekunder over enhver skjerm."
+"While Tiviate is open, a goal of a team you follow (football, hockey) shows for a few seconds over any screen.": "Mens Tiviate er åpen, vises et mål fra et lag du følger (fotball, hockey) i noen sekunder over enhver skjerm.",
+"Reload": "Last inn på nytt",
+"Sync failed: wrong code. Type the code the other device shows.": "Synkronisering mislyktes: feil kode. Skriv koden den andre enheten viser.",
+"Sync failed: the other device didn't answer. Open Settings → Sync on it, on the same Wi-Fi.": "Synkronisering mislyktes: den andre enheten svarte ikke. Åpne Innstillinger → Synkronisering på den, på samme Wi-Fi.",
+"Sync failed: %s": "Synkronisering mislyktes: %s",
+"Largest": "Størst"
 }

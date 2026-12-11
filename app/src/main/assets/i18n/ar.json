@@ -1018,5 +1018,10 @@
 "Stop recording the series": "إيقاف تسجيل المسلسل",
 "Test builds": "إصدارات تجريبية",
 "Tonight at 2:00": "الليلة الساعة 2:00",
-"While Tiviate is open, a goal of a team you follow (football, hockey) shows for a few seconds over any screen.": "أثناء فتح Tiviate، يظهر هدف فريق تتابعه (كرة القدم، الهوكي) لبضع ثوانٍ فوق أي شاشة."
+"While Tiviate is open, a goal of a team you follow (football, hockey) shows for a few seconds over any screen.": "أثناء فتح Tiviate، يظهر هدف فريق تتابعه (كرة القدم، الهوكي) لبضع ثوانٍ فوق أي شاشة.",
+"Reload": "إعادة التحميل",
+"Sync failed: wrong code. Type the code the other device shows.": "فشلت المزامنة: رمز خاطئ. اكتب الرمز الذي يعرضه الجهاز الآخر.",
+"Sync failed: the other device didn't answer. Open Settings → Sync on it, on the same Wi-Fi.": "فشلت المزامنة: لم يستجب الجهاز الآخر. افتح الإعدادات → المزامنة عليه، على شبكة Wi-Fi نفسها.",
+"Sync failed: %s": "فشلت المزامنة: %s",
+"Largest": "الأكبر"
 }

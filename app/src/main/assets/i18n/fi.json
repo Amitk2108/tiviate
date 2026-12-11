@@ -1017,5 +1017,10 @@
 "Stop recording the series": "Lopeta sarjan tallennus",
 "Test builds": "Testiversiot",
 "Tonight at 2:00": "Tänä yönä klo 2.00",
-"While Tiviate is open, a goal of a team you follow (football, hockey) shows for a few seconds over any screen.": "Kun Tiviate on auki, seuraamasi joukkueen maali (jalkapallo, jääkiekko) näkyy muutaman sekunnin minkä tahansa näkymän päällä."
+"While Tiviate is open, a goal of a team you follow (football, hockey) shows for a few seconds over any screen.": "Kun Tiviate on auki, seuraamasi joukkueen maali (jalkapallo, jääkiekko) näkyy muutaman sekunnin minkä tahansa näkymän päällä.",
+"Reload": "Lataa uudelleen",
+"Sync failed: wrong code. Type the code the other device shows.": "Synkronointi epäonnistui: väärä koodi. Kirjoita koodi, jonka toinen laite näyttää.",
+"Sync failed: the other device didn't answer. Open Settings → Sync on it, on the same Wi-Fi.": "Synkronointi epäonnistui: toinen laite ei vastannut. Avaa siinä Asetukset → Synkronointi samassa Wi-Fi-verkossa.",
+"Sync failed: %s": "Synkronointi epäonnistui: %s",
+"Largest": "Suurin"
 }

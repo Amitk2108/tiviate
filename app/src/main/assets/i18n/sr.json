@@ -1018,5 +1018,10 @@
 "Stop recording the series": "Заустави снимање серије",
 "Test builds": "Тест верзије",
 "Tonight at 2:00": "Ноћас у 2:00",
-"While Tiviate is open, a goal of a team you follow (football, hockey) shows for a few seconds over any screen.": "Док је Tiviate отворен, гол тима који пратите (фудбал, хокеј) приказује се неколико секунди преко сваког екрана."
+"While Tiviate is open, a goal of a team you follow (football, hockey) shows for a few seconds over any screen.": "Док је Tiviate отворен, гол тима који пратите (фудбал, хокеј) приказује се неколико секунди преко сваког екрана.",
+"Reload": "Поново учитај",
+"Sync failed: wrong code. Type the code the other device shows.": "Синхронизација није успела: погрешан код. Унесите код који приказује други уређај.",
+"Sync failed: the other device didn't answer. Open Settings → Sync on it, on the same Wi-Fi.": "Синхронизација није успела: други уређај није одговорио. Отворите на њему Подешавања → Синхронизација, на истој Wi-Fi мрежи.",
+"Sync failed: %s": "Синхронизација није успела: %s",
+"Largest": "Највећи"
 }

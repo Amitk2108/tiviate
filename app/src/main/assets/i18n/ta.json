@@ -1018,5 +1018,10 @@
 "Stop recording the series": "தொடர் பதிவை நிறுத்து",
 "Test builds": "சோதனைப் பதிப்புகள்",
 "Tonight at 2:00": "இன்றிரவு 2:00 மணிக்கு",
-"While Tiviate is open, a goal of a team you follow (football, hockey) shows for a few seconds over any screen.": "Tiviate திறந்திருக்கும்போது, நீங்கள் பின்தொடரும் அணியின் கோல் (கால்பந்து, ஹாக்கி) எந்தத் திரையின் மேலும் சில நொடிகள் தெரியும்."
+"While Tiviate is open, a goal of a team you follow (football, hockey) shows for a few seconds over any screen.": "Tiviate திறந்திருக்கும்போது, நீங்கள் பின்தொடரும் அணியின் கோல் (கால்பந்து, ஹாக்கி) எந்தத் திரையின் மேலும் சில நொடிகள் தெரியும்.",
+"Reload": "மீண்டும் ஏற்று",
+"Sync failed: wrong code. Type the code the other device shows.": "ஒத்திசைவு தோல்வி: தவறான குறியீடு. மற்ற சாதனம் காட்டும் குறியீட்டை உள்ளிடவும்.",
+"Sync failed: the other device didn't answer. Open Settings → Sync on it, on the same Wi-Fi.": "ஒத்திசைவு தோல்வி: மற்ற சாதனம் பதிலளிக்கவில்லை. அதில் அமைப்புகள் → ஒத்திசைவு திறக்கவும், அதே Wi-Fi இல்.",
+"Sync failed: %s": "ஒத்திசைவு தோல்வி: %s",
+"Largest": "மிகப் பெரியது"
 }

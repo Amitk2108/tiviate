@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -51,6 +52,9 @@ fun wholeRowHeight(available: Dp, usual: Dp = GUIDE_ROW_HEIGHT, smallest: Dp = 4
 }
 val GUIDE_CHANNEL_WIDTH = 250.dp
 
+/** A guide row's usual height for the chosen text size: taller rows for bigger text (discussion #20, Skmlog). */
+fun guideRowHeight(fontScale: Float): Dp = GUIDE_ROW_HEIGHT * fontScale.coerceAtLeast(1f)
+
 /** Time ruler over the programme columns: one label per slot. */
 @Composable
 fun GuideHeader(viewStartMs: Long, windowMs: Long, slotMs: Long, stripWidth: Dp, dayLabel: String, channelWidth: Dp = GUIDE_CHANNEL_WIDTH) {
@@ -93,6 +97,8 @@ fun GuideRow(
     number: Int? = null,
     /** The TV guide fits whole rows on screen ([wholeRowHeight]); the phone guide keeps the usual height. */
     rowHeight: Dp = GUIDE_ROW_HEIGHT,
+    /** The phone guide: each programme's start time under its title (GitHub #89). */
+    showTimes: Boolean = false,
 ) {
     Row(
         Modifier.fillMaxWidth().height(rowHeight).padding(vertical = 2.dp)
@@ -110,7 +116,7 @@ fun GuideRow(
                 if (p.stopMs <= viewStartMs || p.startMs >= viewEnd) continue
                 val isFocused = focused?.programme?.id == p.id && focused.programme != null
                 val reminded = channel != null && reminders.isNotEmpty() && app.tiviate.data.Reminders.key(channel.playlistId, channel.stableKey, p.startMs) in reminders
-                ProgrammeBlock(p.title, p.startMs, p.stopMs, viewStartMs, windowMs, stripWidth, nowMs, isFocused, highlight = highlight, replay = replay(p.startMs, p.stopMs), reminded = reminded)
+                ProgrammeBlock(p.title, p.startMs, p.stopMs, viewStartMs, windowMs, stripWidth, nowMs, isFocused, highlight = highlight, replay = replay(p.startMs, p.stopMs), reminded = reminded, showTime = showTimes)
             }
             // Nothing scheduled: "No information" blocks, so the row never ends in a gap.
             for (e in emptyBlocks) {
@@ -159,6 +165,24 @@ private fun ChannelCell(channel: ChannelEntity?, isPlaying: Boolean, showNumber:
     }
 }
 
+/** A programme tile in the strip, as parts of the strip's width: where it starts (before 0 when it began earlier),
+ *  its whole length, the part scrolled away on the left, and the part in view. */
+internal data class BlockPlace(val start: Float, val width: Float, val hidden: Float, val visible: Float)
+
+/**
+ * GitHub #89: the tile is laid out at its whole length and only moved while the guide scrolls, so its title isn't
+ * measured and shortened again on every frame; the title moves along the part scrolled away, staying in view.
+ */
+internal fun blockPlace(startMs: Long, stopMs: Long, viewStartMs: Long, windowMs: Long): BlockPlace {
+    val from = maxOf(startMs, viewStartMs)
+    val to = minOf(stopMs, viewStartMs + windowMs)
+    val w = windowMs.toFloat()
+    return BlockPlace((startMs - viewStartMs) / w, (stopMs - startMs) / w, (from - startMs) / w, (to - from).coerceAtLeast(0) / w)
+}
+
+/** A sliver narrower than this shows no title: a lone "…" says nothing (GitHub #89). */
+internal fun showsTitle(visibleDp: Float): Boolean = visibleDp >= 36f
+
 @Composable
 private fun ProgrammeBlock(
     title: String,
@@ -174,11 +198,10 @@ private fun ProgrammeBlock(
     /** Already aired and in the channel's archive: OK plays it (catch-up). */
     replay: Boolean = false,
     reminded: Boolean = false,
+    showTime: Boolean = false,
 ) {
-    val from = maxOf(startMs, viewStartMs)
-    val to = minOf(stopMs, viewStartMs + windowMs)
-    val x = stripWidth * ((from - viewStartMs).toFloat() / windowMs)
-    val w = stripWidth * ((to - from).toFloat() / windowMs)
+    val place = blockPlace(startMs, stopMs, viewStartMs, windowMs)
+    val hidden = stripWidth * place.hidden
     val past = stopMs <= nowMs
     val live = startMs <= nowMs && nowMs < stopMs
     val bg = when {
@@ -188,14 +211,14 @@ private fun ProgrammeBlock(
     }
     // "Progress only": the elapsed part of the programme on air is shaded instead.
     val elapsed = if (live && !focused && highlight == GuideHighlight.PROGRESS) {
-        ((minOf(nowMs, to) - from).toFloat() / (to - from).coerceAtLeast(1)).coerceIn(0f, 1f)
+        ((nowMs - startMs).toFloat() / (stopMs - startMs).coerceAtLeast(1)).coerceIn(0f, 1f)
     } else {
         0f
     }
     Box(
         Modifier
-            .offset(x = x)
-            .width(w)
+            .offset(x = stripWidth * place.start)
+            .width(stripWidth * place.width)
             .fillMaxHeight()
             .padding(end = 3.dp)
             .clip(Tokens.SmallShape)
@@ -205,6 +228,7 @@ private fun ProgrammeBlock(
             .padding(horizontal = 10.dp),
         contentAlignment = Alignment.CenterStart,
     ) {
+        if (showsTitle((stripWidth * place.visible).value)) Column(Modifier.offset(x = hidden)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
         if (replay || reminded) {
             androidx.tv.material3.Icon(
@@ -227,6 +251,11 @@ private fun ProgrammeBlock(
                 fontWeight = if (focused || live) FontWeight.SemiBold else FontWeight.Normal,
             ),
         )
+        }
+        // GitHub #89: when titles take one line, the second shows when the programme starts.
+        if (showTime && !empty && !app.tiviate.ui.theme.ThemeState.twoLineTitles) {
+            Text(formatTime(startMs), maxLines = 1, style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
+        }
         }
     }
 }

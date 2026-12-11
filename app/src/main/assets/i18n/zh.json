@@ -1017,5 +1017,10 @@
 "Stop recording the series": "停止录制整部剧",
 "Test builds": "测试版本",
 "Tonight at 2:00": "今晚 2:00",
-"While Tiviate is open, a goal of a team you follow (football, hockey) shows for a few seconds over any screen.": "Tiviate 打开时，你关注的球队（足球、冰球）进球会在任何画面上显示几秒钟。"
+"While Tiviate is open, a goal of a team you follow (football, hockey) shows for a few seconds over any screen.": "Tiviate 打开时，你关注的球队（足球、冰球）进球会在任何画面上显示几秒钟。",
+"Reload": "重新加载",
+"Sync failed: wrong code. Type the code the other device shows.": "同步失败：代码错误。请输入另一台设备显示的代码。",
+"Sync failed: the other device didn't answer. Open Settings → Sync on it, on the same Wi-Fi.": "同步失败：另一台设备没有响应。请在它上面打开设置 → 同步，并连接同一 Wi-Fi。",
+"Sync failed: %s": "同步失败：%s",
+"Largest": "最大"
 }

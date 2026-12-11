@@ -39,9 +39,6 @@ import app.tiviate.ui.t
 @Composable
 fun FileBrowser(onPicked: (String) -> Unit, onCancel: () -> Unit) {
     val context = LocalContext.current
-    // Up to /storage, where USB drives and SD cards are (report #154), when the device lets Tiviate list it.
-    val root = remember { File("/storage").takeIf { it.listFiles()?.isNotEmpty() == true } ?: Environment.getExternalStorageDirectory() }
-    var dir by remember { mutableStateOf(File(Environment.getExternalStorageDirectory(), Environment.DIRECTORY_DOWNLOADS).takeIf { it.isDirectory } ?: root) }
     var granted by remember {
         mutableStateOf(
             Build.VERSION.SDK_INT > Build.VERSION_CODES.S_V2 ||
@@ -50,6 +47,12 @@ fun FileBrowser(onPicked: (String) -> Unit, onCancel: () -> Unit) {
     }
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted = it }
     LaunchedEffect(Unit) { if (!granted) permission.launch(Manifest.permission.READ_EXTERNAL_STORAGE) }
+    // Up to /storage, where USB drives and SD cards are (report #154), when the device lets Tiviate list it. Looked
+    // at again once storage access is allowed: before that /storage looks empty (report #162, Android 9).
+    val root = remember(granted) { File("/storage").takeIf { it.listFiles()?.isNotEmpty() == true } ?: Environment.getExternalStorageDirectory() }
+    var dir by remember { mutableStateOf(File(Environment.getExternalStorageDirectory(), Environment.DIRECTORY_DOWNLOADS).takeIf { it.isDirectory } ?: Environment.getExternalStorageDirectory()) }
+    // USB drives and cards, wherever the box mounts them, one press away from any folder.
+    val drives = remember(granted) { storageRoots(listOf(File("/storage"), File("/mnt/usb"), File("/mnt/media_rw"))) }
 
     val entries = remember(dir, granted) {
         dir.listFiles().orEmpty()
@@ -65,6 +68,7 @@ fun FileBrowser(onPicked: (String) -> Unit, onCancel: () -> Unit) {
             if (dir != root && dir.parentFile != null) {
                 item(key = "..") { Entry("⬆  Up one folder") { dir = dir.parentFile!! } }
             }
+            items(drives.filter { it != dir }, key = { "drive:" + it.absolutePath }) { d -> Entry("💾  ${d.name}") { dir = d } }
             items(entries, key = { it.absolutePath }) { f ->
                 Entry(if (f.isDirectory) "📁  ${f.name}" else "📄  ${f.name}") {
                     if (f.isDirectory) dir = f else onPicked(f.absolutePath)
@@ -74,6 +78,11 @@ fun FileBrowser(onPicked: (String) -> Unit, onCancel: () -> Unit) {
         ActionButton(t("Cancel"), onClick = onCancel)
     }
 }
+
+/** The folders of USB drives and memory cards under [bases] that can be read (not the phone's own storage). */
+internal fun storageRoots(bases: List<File>): List<File> =
+    bases.flatMap { base -> base.listFiles().orEmpty().filter { it.isDirectory && it.name != "emulated" && it.name != "self" && it.canRead() } }
+        .sortedBy { it.name.lowercase() }
 
 @Composable
 private fun Entry(label: String, onClick: () -> Unit) {

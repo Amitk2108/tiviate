@@ -25,6 +25,14 @@ class WholeRowHeightTest {
     }
 
     @Test
+    fun biggerTextGetsTallerRows() {
+        // Discussion #20 (Skmlog): the largest text, closer to TiviMate's, needs rows it fits in.
+        assertEquals(58f, guideRowHeight(app.tiviate.data.FontSize.SMALL.scale).value, 0.01f)
+        assertEquals(58f, guideRowHeight(app.tiviate.data.FontSize.MEDIUM.scale).value, 0.01f)
+        assertEquals(92.8f, guideRowHeight(app.tiviate.data.FontSize.LARGEST.scale).value, 0.01f)
+    }
+
+    @Test
     fun nothingMeasuredYetKeepsTheUsualHeight() {
         assertEquals(58f, wholeRowHeight(0.dp).value, 0.01f)
     }

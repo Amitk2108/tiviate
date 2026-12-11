@@ -1018,5 +1018,10 @@
 "Stop recording the series": "სერიალის ჩაწერის შეწყვეტა",
 "Test builds": "სატესტო ვერსიები",
 "Tonight at 2:00": "ამაღამ 2:00-ზე",
-"While Tiviate is open, a goal of a team you follow (football, hockey) shows for a few seconds over any screen.": "სანამ Tiviate ღიაა, თქვენი გუნდის გოლი (ფეხბურთი, ჰოკეი) რამდენიმე წამით ჩნდება ნებისმიერ ეკრანზე."
+"While Tiviate is open, a goal of a team you follow (football, hockey) shows for a few seconds over any screen.": "სანამ Tiviate ღიაა, თქვენი გუნდის გოლი (ფეხბურთი, ჰოკეი) რამდენიმე წამით ჩნდება ნებისმიერ ეკრანზე.",
+"Reload": "ხელახლა ჩატვირთვა",
+"Sync failed: wrong code. Type the code the other device shows.": "სინქრონიზაცია ვერ მოხერხდა: არასწორი კოდი. აკრიფეთ კოდი, რომელსაც მეორე მოწყობილობა აჩვენებს.",
+"Sync failed: the other device didn't answer. Open Settings → Sync on it, on the same Wi-Fi.": "სინქრონიზაცია ვერ მოხერხდა: მეორე მოწყობილობამ არ უპასუხა. გახსენით მასზე პარამეტრები → სინქრონიზაცია, იმავე Wi-Fi-ში.",
+"Sync failed: %s": "სინქრონიზაცია ვერ მოხერხდა: %s",
+"Largest": "უდიდესი"
 }

@@ -1018,5 +1018,10 @@
 "Stop recording the series": "പരമ്പര റെക്കോർഡിംഗ് നിർത്തുക",
 "Test builds": "ടെസ്റ്റ് ബിൽഡുകൾ",
 "Tonight at 2:00": "ഇന്ന് രാത്രി 2:00-ന്",
-"While Tiviate is open, a goal of a team you follow (football, hockey) shows for a few seconds over any screen.": "Tiviate തുറന്നിരിക്കുമ്പോൾ, നിങ്ങൾ പിന്തുടരുന്ന ടീമിന്റെ ഗോൾ (ഫുട്ബോൾ, ഹോക്കി) ഏത് സ്ക്രീനിനും മുകളിൽ കുറച്ച് സെക്കൻഡ് കാണിക്കും."
+"While Tiviate is open, a goal of a team you follow (football, hockey) shows for a few seconds over any screen.": "Tiviate തുറന്നിരിക്കുമ്പോൾ, നിങ്ങൾ പിന്തുടരുന്ന ടീമിന്റെ ഗോൾ (ഫുട്ബോൾ, ഹോക്കി) ഏത് സ്ക്രീനിനും മുകളിൽ കുറച്ച് സെക്കൻഡ് കാണിക്കും.",
+"Reload": "വീണ്ടും ലോഡ് ചെയ്യുക",
+"Sync failed: wrong code. Type the code the other device shows.": "സിങ്ക് പരാജയപ്പെട്ടു: തെറ്റായ കോഡ്. മറ്റേ ഉപകരണം കാണിക്കുന്ന കോഡ് ടൈപ്പ് ചെയ്യുക.",
+"Sync failed: the other device didn't answer. Open Settings → Sync on it, on the same Wi-Fi.": "സിങ്ക് പരാജയപ്പെട്ടു: മറ്റേ ഉപകരണം മറുപടി നൽകിയില്ല. അതിൽ ക്രമീകരണം → സിങ്ക് തുറക്കുക, അതേ Wi-Fi-യിൽ.",
+"Sync failed: %s": "സിങ്ക് പരാജയപ്പെട്ടു: %s",
+"Largest": "ഏറ്റവും വലുത്"
 }

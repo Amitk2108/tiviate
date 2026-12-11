@@ -22,6 +22,7 @@ import androidx.compose.material.icons.rounded.Fullscreen
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.PlayCircle
+import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.SkipNext
 import androidx.compose.material.icons.rounded.SkipPrevious
 import androidx.compose.material.icons.rounded.Tune
@@ -147,6 +148,8 @@ fun PhoneHome() {
                     RoundButton(Icons.Rounded.SkipPrevious, t("Previous channel")) { touched(); vm.zap(forward = false) }
                     RoundButton(if (playback.isPaused) Icons.Rounded.PlayArrow else Icons.Rounded.Pause, if (playback.isPaused) t("Play") else t("Pause")) { touched(); vm.togglePause() }
                     RoundButton(Icons.Rounded.SkipNext, t("Next channel")) { touched(); vm.zap(forward = true) }
+                    // GitHub #87: a frozen stream starts again without zapping away and back.
+                    RoundButton(Icons.Rounded.Refresh, t("Reload")) { touched(); graph.player.retry() }
                     RoundButton(Icons.Rounded.Tune, t("Options")) {
                         // The full player options (audio, subtitles, display, zoom, sleep…) as on TV, in fullscreen.
                         vm.open(app.tiviate.ui.player.Overlay.Options)
