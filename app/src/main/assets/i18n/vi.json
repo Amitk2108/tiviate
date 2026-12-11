@@ -975,5 +975,7 @@
 "A folder another app keeps the same on your devices (Syncthing, Dropbox, OneDrive), or a USB drive you move.": "Một thư mục mà ứng dụng khác giữ giống nhau trên các thiết bị của bạn (Syncthing, Dropbox, OneDrive), hoặc ổ USB bạn mang theo.",
 "Choose a folder": "Chọn thư mục",
 "Changes from both devices were kept": "Đã giữ thay đổi từ cả hai thiết bị",
-"Channel counts beside the groups": "Số kênh bên cạnh nhóm"
+"Channel counts beside the groups": "Số kênh bên cạnh nhóm",
+"Browse folders (USB drives)": "Duyệt thư mục (ổ USB)",
+"Channels with an archive, in the TV guide and the channel list: Left goes to the programmes you can watch again. Hold Left for the groups.": "Kênh có lưu trữ, trong hướng dẫn TV và danh sách kênh: Trái chuyển đến các chương trình bạn có thể xem lại. Giữ Trái để mở các nhóm."
 }

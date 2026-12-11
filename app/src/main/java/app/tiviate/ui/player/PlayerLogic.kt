@@ -71,3 +71,10 @@ fun videoFrame(mode: DisplayMode, zoomPercent: Int, containerW: Int, containerH:
     val z = zoomPercent.coerceIn(50, 300) / 100f
     return IntSize(Math.round(w * z), Math.round(h * z))
 }
+
+/** GitHub #81: a held Left/Right in the archive goes faster the longer it is held: the set skip, then 1, then 5 minutes. */
+fun archiveStepSec(heldMs: Long, skipSec: Int): Int = when {
+    heldMs < 1_500 -> skipSec
+    heldMs < 4_000 -> maxOf(skipSec, 60)
+    else -> maxOf(skipSec, 300)
+}

@@ -974,5 +974,7 @@
 "A folder another app keeps the same on your devices (Syncthing, Dropbox, OneDrive), or a USB drive you move.": "Složka, kterou jiná aplikace udržuje stejnou na vašich zařízeních (Syncthing, Dropbox, OneDrive), nebo USB disk, který přenášíte.",
 "Choose a folder": "Vybrat složku",
 "Changes from both devices were kept": "Změny z obou zařízení byly zachovány",
-"Channel counts beside the groups": "Počet kanálů u skupin"
+"Channel counts beside the groups": "Počet kanálů u skupin",
+"Browse folders (USB drives)": "Procházet složky (USB disky)",
+"Channels with an archive, in the TV guide and the channel list: Left goes to the programmes you can watch again. Hold Left for the groups.": "Kanály s archivem, v TV průvodci i v seznamu kanálů: Doleva přejde na pořady, které můžete pustit znovu. Podržením Doleva otevřete skupiny."
 }

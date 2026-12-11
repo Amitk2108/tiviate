@@ -97,6 +97,8 @@ class Media3Engine(
     private var bufferedLink: String? = null
     private var bufferedLocal: String? = null
     private var unbufferable: String? = null
+    /** An HLS link that listed no sound: started again reading the stream itself instead of trusting its playlist. */
+    private var hlsReadStream: String? = null
     private val bufferScope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.Main.immediate)
 
     /** Reddit (Mi Box S): MPEG-TS streams don't state their frame rate, so "Match refresh rate" measures it. */
@@ -240,6 +242,17 @@ class Media3Engine(
             if (settings.preferSurround && !surroundChecked) preferSurround(tracks)
             if (!subtitlesChecked) englishChannelSubtitles(tracks)
             if (!tracks.isEmpty) describeTracks(tracks).takeIf { it != tracksNoted }?.let { tracksNoted = it; app.tiviate.data.EventLog.note("Player", "Tracks: $it") }
+            // Raima (TOX3, reports #152 #153): HD channels played without sound, no audio track at all. Their HLS playlist names only
+            // the video codec, and Media3's quick start believes it. Once per link: start again, reading the stream itself.
+            val r = request
+            if (r != null && hlsReadStream != r.url && player.currentMediaItem?.localConfiguration?.mimeType == androidx.media3.common.MimeTypes.APPLICATION_M3U8 &&
+                tracks.groups.any { it.type == C.TRACK_TYPE_VIDEO } && tracks.groups.none { it.type == C.TRACK_TYPE_AUDIO }
+            ) {
+                hlsReadStream = r.url
+                app.tiviate.data.EventLog.note("Player", "No sound track listed: reading the stream itself")
+                main.post { startCurrent(keepPlace = true) }
+                return
+            }
             val video = tracks.selectedFormat(C.TRACK_TYPE_VIDEO)
             val audio = tracks.selectedFormat(C.TRACK_TYPE_AUDIO)
             _state.update {
@@ -440,7 +453,10 @@ class Media3Engine(
         r.drm?.let { spec -> val manager = DrmSupport.sessionManager(spec, network); factory.setDrmSessionManagerProvider { manager } }
         // A kind of link this build has no player part for (rtsp://, Smooth Streaming): the error card, not a crash (report #132).
         val source = try {
-            factory.createMediaSource(item)
+            if (hlsReadStream == r.url && r.drm == null && item.localConfiguration?.mimeType == androidx.media3.common.MimeTypes.APPLICATION_M3U8) {
+                androidx.media3.exoplayer.hls.HlsMediaSource.Factory(dataSource).setAllowChunklessPreparation(false)
+                    .setExtractorFactory(HlsIgnoringPlaylistCodecs).createMediaSource(item)
+            } else factory.createMediaSource(item)
         } catch (e: IllegalStateException) {
             val kind = android.net.Uri.parse(r.url).scheme ?: "?"
             app.tiviate.data.EventLog.problem("Player", "No player for $kind links: ${e.cause?.message ?: e.message}")
@@ -869,3 +885,17 @@ internal fun isClosedCaptions(f: Format): Boolean =
 /** Which subtitle track: English first, then one without a language; none otherwise. */
 internal fun pickSubtitle(languages: List<String?>): Int? =
     languages.indexOfFirst(::isEnglish).takeIf { it >= 0 } ?: languages.indexOfFirst { it == null || it == "und" }.takeIf { it >= 0 }
+
+/**
+ * Media3 reads an HLS segment for only the codecs its playlist names: AAC sound in a playlist that names only the video is
+ * left out (Raima's TOX3, reports #152 #153). For the second try on such a link, the segments are read for what they hold.
+ */
+private object HlsIgnoringPlaylistCodecs : androidx.media3.exoplayer.hls.HlsExtractorFactory by androidx.media3.exoplayer.hls.HlsExtractorFactory.DEFAULT {
+    override fun createExtractor(
+        uri: android.net.Uri, format: androidx.media3.common.Format, muxedCaptionFormats: List<androidx.media3.common.Format>?,
+        timestampAdjuster: androidx.media3.common.util.TimestampAdjuster, responseHeaders: Map<String, List<String>>,
+        sniffingExtractorInput: androidx.media3.extractor.ExtractorInput, playerId: androidx.media3.exoplayer.analytics.PlayerId,
+    ) = androidx.media3.exoplayer.hls.HlsExtractorFactory.DEFAULT.createExtractor(
+        uri, format.buildUpon().setCodecs(null).build(), muxedCaptionFormats, timestampAdjuster, responseHeaders, sniffingExtractorInput, playerId,
+    )
+}

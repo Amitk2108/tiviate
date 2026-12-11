@@ -969,5 +969,7 @@
 "A folder another app keeps the same on your devices (Syncthing, Dropbox, OneDrive), or a USB drive you move.": "Un dosar pe care altă aplicație îl ține la fel pe dispozitivele tale (Syncthing, Dropbox, OneDrive) sau un stick USB pe care îl muți.",
 "Choose a folder": "Alege un dosar",
 "Changes from both devices were kept": "Modificările de pe ambele dispozitive au fost păstrate",
-"Channel counts beside the groups": "Numărul de canale lângă grupuri"
+"Channel counts beside the groups": "Numărul de canale lângă grupuri",
+"Browse folders (USB drives)": "Răsfoiește dosarele (unități USB)",
+"Channels with an archive, in the TV guide and the channel list: Left goes to the programmes you can watch again. Hold Left for the groups.": "Canale cu arhivă, în ghidul TV și în lista de canale: Stânga duce la emisiunile pe care le poți revedea. Ține apăsat Stânga pentru grupuri."
 }

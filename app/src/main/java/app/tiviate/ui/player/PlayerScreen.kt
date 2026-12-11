@@ -46,6 +46,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
@@ -307,6 +308,16 @@ fun PlayerScreen() {
         }
     }
 
+    var archiveSkipAt by remember { mutableLongStateOf(0L) }
+    // A held Left/Right in the archive: a few steps a second whatever the remote's repeat rate, growing while held (GitHub #81).
+    fun archiveSkip(native: AndroidKeyEvent, back: Boolean) {
+        if (native.repeatCount > 0 && native.eventTime - archiveSkipAt < 250) return
+        archiveSkipAt = native.eventTime
+        val step = archiveStepSec(native.eventTime - native.downTime, settings.archiveSkipSec) * 1_000L
+        engine.seekBy(if (back) -step else step)
+        vm.showBanner()
+    }
+
     fun defaultKey(native: AndroidKeyEvent): Boolean {
         val down = native.action == AndroidKeyEvent.ACTION_DOWN
         // The error card's buttons sit in a row: Left/Right move between them (Up/Down still zap).
@@ -351,7 +362,7 @@ fun PlayerScreen() {
                     settings.leftRightZap -> if (down && native.repeatCount % 3 == 0) vm.zap(forward = false)
                     !down -> Unit
                     // In the archive Left/Right skip back and ahead (GitHub #53); the channel list and guide are in the options.
-                    catchup != null && engine.seekInfo() != null -> { engine.seekBy(-settings.archiveSkipSec * 1_000L); vm.showBanner() }
+                    catchup != null && engine.seekInfo() != null -> archiveSkip(native, back = true)
                     overlay == Overlay.Banner && vm.canPeek -> vm.peek(forward = false)
                     // The channel list first; Left again opens the categories.
                     else -> openPanel(categories = false)
@@ -365,7 +376,7 @@ fun PlayerScreen() {
                 when {
                     right && settings.leftRightZap -> if (down && native.repeatCount % 3 == 0) vm.zap(forward = true)
                     !down -> Unit
-                    right && catchup != null && engine.seekInfo() != null -> { engine.seekBy(settings.archiveSkipSec * 1_000L); vm.showBanner() }
+                    right && catchup != null && engine.seekInfo() != null -> archiveSkip(native, back = false)
                     right && overlay == Overlay.Banner && vm.canPeek -> vm.peek(forward = true)
                     else -> openGuide()
                 }
@@ -508,64 +519,9 @@ fun PlayerScreen() {
                 // A tap opens the options with the programme on now (GitHub #48); another tap on the video closes them.
                 detectTapGestures(onTap = { if (overlay == Overlay.None || overlay == Overlay.Banner) vm.open(Overlay.Options) else vm.close() })
             }
-            .pointerInput(Unit) {
-                var total = 0f
-                // Side gestures (phones/tablets, off by default): like mainstream video apps, the outer
-                // quarters of the screen change brightness (left) / volume (right) on a vertical swipe;
-                // the middle of the screen keeps zapping.
-                val activity = context as? Activity
-                val audio = activity?.getSystemService(android.media.AudioManager::class.java)
-                val metrics = context.resources.displayMetrics
-                var zone = 0 // 0 = zap, -1 = brightness, 1 = volume
-                var startBrightness = 0f
-                var startVolume = 0
-                var volumeAt = 0f
-                var lastVolume = -1
-                detectVerticalDragGestures(
-                    onDragStart = { pos ->
-                        total = 0f
-                        zone = when {
-                            settings.touchSideGestures && pos.x < metrics.widthPixels / 4f -> -1
-                            settings.touchSideGestures && pos.x > metrics.widthPixels * 3f / 4f -> 1
-                            else -> 0
-                        }
-                        if (zone == -1 && activity != null) {
-                            startBrightness = activity.window.attributes.screenBrightness.takeIf { it >= 0f } ?: 0.5f
-                        }
-                        if (zone == 1 && audio != null) {
-                            startVolume = audio.getStreamVolume(android.media.AudioManager.STREAM_MUSIC)
-                            lastVolume = startVolume
-                            volumeAt = startVolume.toFloat()
-                        }
-                    },
-                    onDragEnd = {
-                        if (zone == 0 && abs(total) > 120f) {
-                            haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.GestureThresholdActivate)
-                            vm.zap(forward = total < 0)
-                        }
-                    },
-                ) { _, dy ->
-                    when (zone) {
-                        // Each move adds to where the swipe got to (smooth, like the video apps viewers know; reports #137 #139
-                        // #143), and Tiviate's own indicator shows the level instead of Android's volume panel.
-                        -1 -> if (activity != null) {
-                            startBrightness = (startBrightness - dy / metrics.heightPixels * 1.2f).coerceIn(0.02f, 1f)
-                            activity.window.attributes = activity.window.attributes.apply { screenBrightness = startBrightness }
-                            sideLevel = -1 to startBrightness
-                        }
-                        1 -> if (audio != null) {
-                            val max = audio.getStreamMaxVolume(android.media.AudioManager.STREAM_MUSIC)
-                            volumeAt = (volumeAt - dy / metrics.heightPixels * max * 1.5f).coerceIn(0f, max.toFloat())
-                            val v = kotlin.math.round(volumeAt).toInt()
-                            if (v != lastVolume) {
-                                lastVolume = v
-                                audio.setStreamVolume(android.media.AudioManager.STREAM_MUSIC, v, 0)
-                            }
-                            sideLevel = 1 to volumeAt / max.coerceAtLeast(1)
-                        }
-                        else -> total += dy
-                    }
-                }
+            .sideSwipes(settings.touchSideGestures, onLevel = { sideLevel = it }) { forward ->
+                haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.GestureThresholdActivate)
+                vm.zap(forward = forward)
             },
     ) {
         val channelKey = current?.let { "${it.playlistId}:${it.stableKey}" }
@@ -696,6 +652,9 @@ fun PlayerScreen() {
                         }
                     },
                     onBrowse = { browsing = it },
+                    // Reports #154 #155: Left on a channel with an archive opens what it aired, as in TiviMate.
+                    hasArchive = { c -> settings.leftToArchive && settings.guideScreen && app.tiviate.core.catchup.Catchup.supported(app.tiviate.core.catchup.Catchup.effectiveType(c.catchupType, c.catchupSource, settings.catchupGuess), c.catchupSource) },
+                    onArchive = { c -> vm.close(); app.tiviate.ui.guide.GuideLaunch.archiveOf = c.stableKey; app.tiviate.ui.guide.GuideLaunch.fromVideo = true; nav.push(Screen.Guide) },
                 )
             }
             Overlay.Options -> {
@@ -900,7 +859,7 @@ fun PlayerScreen() {
 
 /** The brightness (zone -1) or volume (zone 1) level while swiping at the side of the video: an icon, a bar and the percent. */
 @Composable
-private fun SideLevelIndicator(zone: Int, level: Float, modifier: Modifier) {
+internal fun SideLevelIndicator(zone: Int, level: Float, modifier: Modifier) {
     val icon = when {
         zone < 0 -> androidx.compose.material.icons.Icons.Rounded.LightMode
         level <= 0f -> androidx.compose.material.icons.Icons.AutoMirrored.Rounded.VolumeOff
@@ -967,4 +926,63 @@ internal fun optionOrder(order: List<String>, tag: String): Double {
     val after = if (recent != null) "option_previous" else mapOf("option_live" to "option_playpause", "option_exit_fullscreen" to "option_guide")[tag]
     val i = order.indexOf(after ?: tag)
     return if (i < 0) Double.MAX_VALUE else i + if (after != null) 0.5 + (recent ?: 0) / 10.0 else 0.0
+}
+
+/**
+ * Vertical swipes on phones and tablets: with [sides] on (Settings → Playback, like mainstream video apps) the outer
+ * quarters change brightness (left) / volume (right); the rest of the screen calls [onMiddle] (zapping) after a clear
+ * swipe. Each move adds to where the swipe got to (smooth; reports #137 #139 #143) and [onLevel] shows Tiviate's own
+ * indicator instead of Android's volume panel. Films and episodes have the same (sofiane, 11 Dec).
+ */
+@Composable
+internal fun Modifier.sideSwipes(sides: Boolean, onLevel: (Pair<Int, Float>) -> Unit, onMiddle: ((forward: Boolean) -> Unit)? = null): Modifier {
+    val context = LocalContext.current
+    val level by rememberUpdatedState(onLevel)
+    val middle by rememberUpdatedState(onMiddle)
+    return pointerInput(sides) {
+        val activity = context as? Activity
+        val audio = activity?.getSystemService(android.media.AudioManager::class.java)
+        val metrics = context.resources.displayMetrics
+        var total = 0f
+        var zone = 0 // 0 = the middle, -1 = brightness, 1 = volume
+        var startBrightness = 0f
+        var volumeAt = 0f
+        var lastVolume = -1
+        detectVerticalDragGestures(
+            onDragStart = { pos ->
+                total = 0f
+                zone = when {
+                    sides && pos.x < metrics.widthPixels / 4f -> -1
+                    sides && pos.x > metrics.widthPixels * 3f / 4f -> 1
+                    else -> 0
+                }
+                if (zone == -1 && activity != null) startBrightness = activity.window.attributes.screenBrightness.takeIf { it >= 0f } ?: 0.5f
+                if (zone == 1 && audio != null) {
+                    lastVolume = audio.getStreamVolume(android.media.AudioManager.STREAM_MUSIC)
+                    volumeAt = lastVolume.toFloat()
+                }
+            },
+            onDragEnd = { if (zone == 0 && abs(total) > 120f) middle?.invoke(total < 0) },
+        ) { _, dy ->
+            when (zone) {
+                -1 -> if (activity != null) {
+                    startBrightness = (startBrightness - dy / metrics.heightPixels * 1.2f).coerceIn(0.02f, 1f)
+                    activity.window.attributes = activity.window.attributes.apply { screenBrightness = startBrightness }
+                    level(-1 to startBrightness)
+                }
+                1 -> if (audio != null) {
+                    val max = audio.getStreamMaxVolume(android.media.AudioManager.STREAM_MUSIC)
+                    volumeAt = (volumeAt - dy / metrics.heightPixels * max * 1.5f).coerceIn(0f, max.toFloat())
+                    val v = kotlin.math.round(volumeAt).toInt()
+                    if (v != lastVolume) {
+                        lastVolume = v
+                        // Report #160: Android 17 on a Samsung refused this with a SecurityException.
+                        runCatching { audio.setStreamVolume(android.media.AudioManager.STREAM_MUSIC, v, 0) }
+                    }
+                    level(1 to volumeAt / max.coerceAtLeast(1))
+                }
+                else -> total += dy
+            }
+        }
+    }
 }

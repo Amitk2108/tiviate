@@ -119,6 +119,7 @@ fun OptionsPanel(
     val focus = remember { FocusRequester() }
     val cardFocus = remember(options.map { it.tag }) { options.associate { it.tag to FocusRequester() } }
     var focusedCard by remember { mutableStateOf(-1) }
+    var focusedTag by remember { mutableStateOf<String?>(null) }
     val wrapScope = rememberCoroutineScope()
     val start = options.indexOfFirst { it.tag == focusTag }.coerceAtLeast(0)
     // Back from a picker: the row as it was (only if the focused card is still in that view).
@@ -127,6 +128,8 @@ fun OptionsPanel(
     DisposableEffect(Unit) { onDispose { onLeave(rowState.firstVisibleItemIndex to rowState.firstVisibleItemScrollOffset) } }
     LaunchedEffect(channel?.epgRef) { channel?.epgRef?.let(requestInfo) }
     LaunchedEffect(Unit) { focusSoon(focus) }
+    // GitHub #82: "Back to live" removes its own card; the focus would stay on nothing and the remote do nothing.
+    LaunchedEffect(cardFocus) { if (focusedTag != null && focusedTag !in cardFocus) focusSoon(focus) }
     Box(
         Modifier
             .fillMaxSize()
@@ -165,7 +168,7 @@ fun OptionsPanel(
                     FocusSurface(
                         onClick = { onUse(o.tag); o.onClick() },
                         modifier = (if (o.tag == options[start].tag) Modifier.focusRequester(focus) else Modifier).focusRequester(cardFocus.getValue(o.tag))
-                            .onFocusChanged { if (it.isFocused) focusedCard = i }
+                            .onFocusChanged { if (it.isFocused) { focusedCard = i; focusedTag = o.tag } }
                             .width(tileWidth).height(76.dp).testTag(o.tag),
                         container = Tokens.Raised.copy(alpha = 0.85f),
                         shape = Tokens.SmallShape,

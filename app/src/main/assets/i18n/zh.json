@@ -974,5 +974,7 @@
 "A folder another app keeps the same on your devices (Syncthing, Dropbox, OneDrive), or a USB drive you move.": "由其他应用在你各台设备上保持一致的文件夹（Syncthing、Dropbox、OneDrive），或你随身携带的 U 盘。",
 "Choose a folder": "选择文件夹",
 "Changes from both devices were kept": "已保留两台设备上的更改",
-"Channel counts beside the groups": "在分组旁显示频道数量"
+"Channel counts beside the groups": "在分组旁显示频道数量",
+"Browse folders (USB drives)": "浏览文件夹（U 盘）",
+"Channels with an archive, in the TV guide and the channel list: Left goes to the programmes you can watch again. Hold Left for the groups.": "有回看的频道，在电视指南和频道列表中：按左键转到可以回看的节目。长按左键打开分组。"
 }

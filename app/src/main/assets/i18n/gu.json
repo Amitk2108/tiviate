@@ -975,5 +975,7 @@
 "A folder another app keeps the same on your devices (Syncthing, Dropbox, OneDrive), or a USB drive you move.": "એક ફોલ્ડર જેને બીજી એપ તમારાં ઉપકરણો પર એકસરખું રાખે છે (Syncthing, Dropbox, OneDrive), અથવા તમે ખસેડો તે USB ડ્રાઇવ.",
 "Choose a folder": "ફોલ્ડર પસંદ કરો",
 "Changes from both devices were kept": "બંને ઉપકરણોના ફેરફારો રાખવામાં આવ્યા",
-"Channel counts beside the groups": "ગ્રુપની બાજુમાં ચેનલોની સંખ્યા"
+"Channel counts beside the groups": "ગ્રુપની બાજુમાં ચેનલોની સંખ્યા",
+"Browse folders (USB drives)": "ફોલ્ડર બ્રાઉઝ કરો (USB ડ્રાઇવ)",
+"Channels with an archive, in the TV guide and the channel list: Left goes to the programmes you can watch again. Hold Left for the groups.": "આર્કાઇવ ધરાવતી ચેનલો, ટીવી ગાઇડ અને ચેનલ સૂચિમાં: ડાબું બટન ફરી જોઈ શકાય તેવા કાર્યક્રમો પર લઈ જાય છે. ગ્રુપ માટે ડાબું બટન દબાવી રાખો."
 }

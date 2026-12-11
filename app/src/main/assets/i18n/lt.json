@@ -974,5 +974,7 @@
 "A folder another app keeps the same on your devices (Syncthing, Dropbox, OneDrive), or a USB drive you move.": "Aplankas, kurį kita programa palaiko vienodą jūsų įrenginiuose (Syncthing, Dropbox, OneDrive), arba USB diskas, kurį perkeliate.",
 "Choose a folder": "Pasirinkti aplanką",
 "Changes from both devices were kept": "Abiejų įrenginių pakeitimai išsaugoti",
-"Channel counts beside the groups": "Kanalų skaičius šalia grupių"
+"Channel counts beside the groups": "Kanalų skaičius šalia grupių",
+"Browse folders (USB drives)": "Naršyti aplankus (USB diskai)",
+"Channels with an archive, in the TV guide and the channel list: Left goes to the programmes you can watch again. Hold Left for the groups.": "Kanalai su archyvu, TV programoje ir kanalų sąraše: Kairėn pereina prie laidų, kurias galite žiūrėti dar kartą. Laikykite Kairėn – atsidarys grupės."
 }

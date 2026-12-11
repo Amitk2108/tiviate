@@ -282,7 +282,7 @@ fun GuideScreen() {
             listIndex = if (archiveStart) (onAir - 1).coerceAtLeast(0) else onAir // the archive opens on what aired last
         }
     }
-    LaunchedEffect(listIndex, listView) { if (listView && listIndex >= 0) programmeList.animateScrollToItem((listIndex - 2).coerceAtLeast(0)) }
+    LaunchedEffect(listIndex, listView) { if (listView && listIndex >= 0) runCatching { programmeList.animateScrollToItem((listIndex - 2).coerceAtLeast(0)) } /* report #156 */ }
 
     fun openList(channel: app.tiviate.data.db.ChannelEntity? = channelAt(state.row)) {
         listChannel = channel

@@ -975,5 +975,7 @@
 "A folder another app keeps the same on your devices (Syncthing, Dropbox, OneDrive), or a USB drive you move.": "Başka bir uygulamanın cihazlarınızda aynı tuttuğu bir klasör (Syncthing, Dropbox, OneDrive) veya taşıdığınız bir USB sürücü.",
 "Choose a folder": "Klasör seç",
 "Changes from both devices were kept": "İki cihazdaki değişiklikler de korundu",
-"Channel counts beside the groups": "Grupların yanında kanal sayısı"
+"Channel counts beside the groups": "Grupların yanında kanal sayısı",
+"Browse folders (USB drives)": "Klasörlere göz at (USB sürücüler)",
+"Channels with an archive, in the TV guide and the channel list: Left goes to the programmes you can watch again. Hold Left for the groups.": "Arşivi olan kanallar, TV rehberinde ve kanal listesinde: Sol, yeniden izleyebileceğiniz programlara gider. Gruplar için Sol'a basılı tutun."
 }

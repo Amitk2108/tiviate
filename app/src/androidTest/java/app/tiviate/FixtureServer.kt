@@ -77,6 +77,11 @@ class FixtureServer {
                     // Rewind live TV (0.7.4): a plain live MPEG-TS channel (12 s of the test video per connection).
                     path == "/livets.m3u" -> MockResponse().setBody("#EXTM3U\n#EXTINF:-1 group-title=\"News\",Live TS\n${url("/live/plain/1.ts")}\n")
                     // Reddit (Cool_Preference4053): a live MPEG-TS channel with two audio languages (English, German), 12 s.
+                    // Raima (TOX3): an HLS playlist that names only the video codec, while its segments also carry sound.
+                    path == "/videocodec.m3u" -> MockResponse().setBody("#EXTM3U\n#EXTINF:-1 group-title=\"News\",Codec Only Video\n${url("/vo/master.m3u8")}\n")
+                    path == "/vo/master.m3u8" -> MockResponse().setBody("#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=800000,CODECS=\"avc1.42c01e\"\nmedia.m3u8\n")
+                    path == "/vo/media.m3u8" -> MockResponse().setBody("#EXTM3U\n#EXT-X-VERSION:3\n#EXT-X-TARGETDURATION:12\n#EXT-X-MEDIA-SEQUENCE:0\n#EXTINF:12.0,\nseg.ts\n#EXT-X-ENDLIST\n")
+                    path == "/vo/seg.ts" -> MockResponse().setHeader("Content-Type", "video/mp2t").setBody(okio.Buffer().apply { write(assets.open("fixture/live/two-audio.ts").use { s -> s.readBytes() }) })
                     path == "/twoaudio.m3u" -> MockResponse().setBody("#EXTM3U\n#EXTINF:-1 group-title=\"News\",Two Audio\n${url("/live/two/1.ts")}\n")
                     path == "/live/two/1.ts" -> MockResponse().setHeader("Content-Type", "video/mp2t").setChunkedBody(
                         okio.Buffer().apply { write(assets.open("fixture/live/two-audio.ts").use { s -> s.readBytes() }) }, 64 * 1024,

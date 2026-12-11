@@ -975,5 +975,7 @@
 "A folder another app keeps the same on your devices (Syncthing, Dropbox, OneDrive), or a USB drive you move.": "საქაღალდე, რომელსაც სხვა აპი ერთნაირად ინახავს თქვენს მოწყობილობებზე (Syncthing, Dropbox, OneDrive), ან USB დისკი, რომელსაც გადაიტანთ.",
 "Choose a folder": "საქაღალდის არჩევა",
 "Changes from both devices were kept": "ორივე მოწყობილობის ცვლილებები შენარჩუნდა",
-"Channel counts beside the groups": "არხების რაოდენობა ჯგუფების გვერდით"
+"Channel counts beside the groups": "არხების რაოდენობა ჯგუფების გვერდით",
+"Browse folders (USB drives)": "საქაღალდეების დათვალიერება (USB დისკები)",
+"Channels with an archive, in the TV guide and the channel list: Left goes to the programmes you can watch again. Hold Left for the groups.": "არქივიანი არხები, ტელეგიდსა და არხების სიაში: მარცხენა გადადის გადაცემებზე, რომლებსაც თავიდან ნახავთ. ჯგუფებისთვის მარცხენა ხანგრძლივად დააჭირეთ."
 }

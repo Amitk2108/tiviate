@@ -974,5 +974,7 @@
 "A folder another app keeps the same on your devices (Syncthing, Dropbox, OneDrive), or a USB drive you move.": "Kansio, jonka toinen sovellus pitää samana laitteillasi (Syncthing, Dropbox, OneDrive), tai USB-asema, jota siirrät.",
 "Choose a folder": "Valitse kansio",
 "Changes from both devices were kept": "Molempien laitteiden muutokset säilytettiin",
-"Channel counts beside the groups": "Kanavien määrä ryhmien vieressä"
+"Channel counts beside the groups": "Kanavien määrä ryhmien vieressä",
+"Browse folders (USB drives)": "Selaa kansioita (USB-asemat)",
+"Channels with an archive, in the TV guide and the channel list: Left goes to the programmes you can watch again. Hold Left for the groups.": "Arkistolliset kanavat, TV-oppaassa ja kanavaluettelossa: Vasen siirtyy ohjelmiin, jotka voit katsoa uudelleen. Pidä Vasen painettuna ryhmiä varten."
 }

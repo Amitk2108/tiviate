@@ -975,5 +975,7 @@
 "A folder another app keeps the same on your devices (Syncthing, Dropbox, OneDrive), or a USB drive you move.": "Фасцикла коју друга апликација одржава истом на вашим уређајима (Syncthing, Dropbox, OneDrive), или USB диск који преносите.",
 "Choose a folder": "Изаберите фасциклу",
 "Changes from both devices were kept": "Промене са оба уређаја су задржане",
-"Channel counts beside the groups": "Број канала поред група"
+"Channel counts beside the groups": "Број канала поред група",
+"Browse folders (USB drives)": "Прегледај фасцикле (USB дискови)",
+"Channels with an archive, in the TV guide and the channel list: Left goes to the programmes you can watch again. Hold Left for the groups.": "Канали са архивом, у ТВ водичу и листи канала: Лево води на емисије које можете поново да гледате. Задржите Лево за групе."
 }

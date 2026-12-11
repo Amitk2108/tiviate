@@ -970,5 +970,7 @@
 "A folder another app keeps the same on your devices (Syncthing, Dropbox, OneDrive), or a USB drive you move.": "En mappe som en annen app holder lik på enhetene dine (Syncthing, Dropbox, OneDrive), eller en USB-stasjon du flytter.",
 "Choose a folder": "Velg en mappe",
 "Changes from both devices were kept": "Endringer fra begge enhetene ble beholdt",
-"Channel counts beside the groups": "Antall kanaler ved gruppene"
+"Channel counts beside the groups": "Antall kanaler ved gruppene",
+"Browse folders (USB drives)": "Bla gjennom mapper (USB-stasjoner)",
+"Channels with an archive, in the TV guide and the channel list: Left goes to the programmes you can watch again. Hold Left for the groups.": "Kanaler med arkiv, i TV-guiden og i kanallisten: Venstre går til programmene du kan se igjen. Hold Venstre for gruppene."
 }

@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -14,6 +15,7 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.List
 import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.LiveTv
 import androidx.compose.material.icons.rounded.Movie
@@ -121,12 +123,27 @@ fun GroupChips(
     val counts = app.tiviate.ui.player.groupCountsShown()
     val state = rememberLazyListState()
     val selectedIndex = entries.indexOfFirst { it is GroupEntry.Pick && it.category == selected }
-    LaunchedEffect(selectedIndex) { if (selectedIndex > 0) state.animateScrollToItem((selectedIndex - 1).coerceAtLeast(0)) }
+    // Report #156: Compose can throw "entered drag with non-zero pending scroll" here; the row just stays where it is.
+    LaunchedEffect(selectedIndex) { if (selectedIndex > 0) runCatching { state.animateScrollToItem((selectedIndex - 1).coerceAtLeast(0)) } }
+    var listOpen by remember { mutableStateOf(false) }
+    // Beside the row, not in it: the phone's sheet is drawn in the layout, and inside the row it would be squeezed to nothing.
+    if (listOpen) GroupsSheet(entries, selected, counts, { listOpen = false; onPick(it) }, { listOpen = false; onSwitch(it) }) { listOpen = false }
     Row(Modifier.fillMaxWidth().background(Tokens.Background), verticalAlignment = Alignment.CenterVertically) {
         // Pinned before the groups: scrolling them to the open group never hides it.
         if (onPlaylists != null) {
             val name = playlistName ?: t("Playlists")
             Pill((if (name.length > 16) name.take(15) + "…" else name) + "  ▾", false, Modifier.padding(start = 12.dp).testTag("phone_playlist_chip"), onPlaylists)
+        }
+        // Report #151, owner 11 Dec: with 200+ groups swiping is a chore; Groups lists them all, with a search.
+        FocusSurface(
+            onClick = { listOpen = true },
+            modifier = Modifier.padding(start = 12.dp).height(48.dp).border(1.dp, Tokens.Raised, Tokens.PillShape).testTag("phone_groups_list"),
+            container = Color.Transparent, shape = Tokens.PillShape, scale = 1f,
+        ) {
+            Row(Modifier.align(Alignment.Center).padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Icon(Icons.AutoMirrored.Rounded.List, contentDescription = null, tint = Tokens.Text, modifier = Modifier.size(20.dp))
+                Text(t("Groups"), maxLines = 1, style = TextStyle(color = Tokens.Text, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold))
+            }
         }
         LazyRow(
             state = state,
@@ -185,5 +202,51 @@ fun ViewChips(selected: PhoneView, guide: Boolean = true) {
         ).filterNotNull()) {
             Pill(label, view == selected, Modifier.testTag(tag)) { if (view == PhoneView.PROGRAMMES) PhoneHomeView.showProgrammes(null) else PhoneHomeView.current = view }
         }
+    }
+}
+
+/** Every group one under the other, with a search at the top, in a sheet over most of the screen (report #151). */
+@Composable
+private fun GroupsSheet(
+    entries: List<GroupEntry>, selected: Category, counts: Boolean,
+    onPick: (Category) -> Unit, onSwitch: (PlaylistEntity) -> Unit, onDismiss: () -> Unit,
+) {
+    var query by remember { mutableStateOf("") }
+    fun label(e: GroupEntry) = when (e) {
+        is GroupEntry.Pick -> e.label
+        is GroupEntry.SwitchPlaylist -> tf("Playlist: %s", e.playlist.name)
+    }
+    val shown = remember(entries, query) { entries.filter { query.isBlank() || label(it).contains(query.trim(), ignoreCase = true) } }
+    // Its own window over the whole screen: drawn in the list below the video, it covered only half the screen.
+    androidx.compose.ui.window.Dialog(onDismiss, androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+    app.tiviate.ui.components.BottomSheet(onDismiss, "phone_groups_dialog") {
+        Column(Modifier.fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(t("Groups"), style = TextStyle(color = Tokens.Text, fontSize = Tokens.HeadingSize, fontWeight = FontWeight.SemiBold))
+            app.tiviate.ui.components.TvTextField(
+                t("Search"), query, { query = it }, tag = "phone_groups_search",
+                keyboardType = androidx.compose.ui.text.input.KeyboardType.Text, imeAction = androidx.compose.ui.text.input.ImeAction.Search, clearable = true,
+            )
+            if (shown.isEmpty()) Text(tf("Nothing found for “%s”", query.trim()), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize))
+            androidx.compose.foundation.lazy.LazyColumn(Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                items(shown.size) { i ->
+                    val e = shown[i]
+                    val isSelected = e is GroupEntry.Pick && e.category == selected
+                    val count = (e as? GroupEntry.Pick)?.count?.takeIf { counts }
+                    FocusSurface(
+                        onClick = { when (e) { is GroupEntry.Pick -> onPick(e.category); is GroupEntry.SwitchPlaylist -> onSwitch(e.playlist) } },
+                        modifier = Modifier.fillMaxWidth().testTag("choice_${label(e)}"),
+                        scale = 1f,
+                    ) {
+                        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Text(label(e), modifier = Modifier.weight(1f), maxLines = 2, overflow = TextOverflow.Ellipsis,
+                                style = TextStyle(color = if (isSelected) Tokens.Cyan else Tokens.Text, fontSize = Tokens.BodySize, fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal))
+                            count?.let { Text("$it", style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize)) }
+                            if (isSelected) Text("  ✓", style = TextStyle(color = Tokens.Cyan, fontSize = Tokens.BodySize, fontWeight = FontWeight.Bold))
+                        }
+                    }
+                }
+            }
+        }
+    }
     }
 }

@@ -974,5 +974,7 @@
 "A folder another app keeps the same on your devices (Syncthing, Dropbox, OneDrive), or a USB drive you move.": "Mapa koju druga aplikacija drži istom na vašim uređajima (Syncthing, Dropbox, OneDrive) ili USB pogon koji premještate.",
 "Choose a folder": "Odaberite mapu",
 "Changes from both devices were kept": "Promjene s oba uređaja su zadržane",
-"Channel counts beside the groups": "Broj kanala uz grupe"
+"Channel counts beside the groups": "Broj kanala uz grupe",
+"Browse folders (USB drives)": "Pregledaj mape (USB pogoni)",
+"Channels with an archive, in the TV guide and the channel list: Left goes to the programmes you can watch again. Hold Left for the groups.": "Kanali s arhivom, u TV vodiču i popisu kanala: Lijevo vodi na emisije koje možete ponovno gledati. Držite Lijevo za grupe."
 }

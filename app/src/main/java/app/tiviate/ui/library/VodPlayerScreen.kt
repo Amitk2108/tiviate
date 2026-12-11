@@ -67,6 +67,7 @@ import app.tiviate.ui.player.Choice
 import app.tiviate.ui.player.ChoiceDialog
 import app.tiviate.ui.player.SeekBar
 import app.tiviate.ui.player.VideoSlot
+import app.tiviate.ui.player.sideSwipes
 import app.tiviate.ui.player.focusSoon
 import app.tiviate.ui.t
 import app.tiviate.ui.tf
@@ -193,6 +194,9 @@ fun VodPlayerScreen(item: VodPlay) {
     LaunchedEffect(toButtons) { if (toButtons > 0) focusSoon(pause) }
     LaunchedEffect(item) { focusSoon(root) } // per item: the next episode comes on in this same screen
     BackHandler(enabled = picker == null) { nav.back() }
+    // Brightness and volume swipes, as on live TV (sofiane, 11 Dec).
+    var sideLevel by remember { mutableStateOf<Pair<Int, Float>?>(null) }
+    LaunchedEffect(sideLevel) { if (sideLevel != null) { kotlinx.coroutines.delay(900); sideLevel = null } }
 
     Box(
         Modifier.fillMaxSize().testTag("vod_player")
@@ -216,9 +220,11 @@ fun VodPlayerScreen(item: VodPlay) {
                 }
             }
             .focusable()
-            .pointerInput(Unit) { detectTapGestures { controls = !controls; touched() } },
+            .pointerInput(Unit) { detectTapGestures { controls = !controls; touched() } }
+            .sideSwipes(settings.touchSideGestures, onLevel = { sideLevel = it; touched() }),
     ) {
         VideoSlot(settings.displayMode, settings.zoomPercent, Modifier.fillMaxSize())
+        sideLevel?.let { (zone, level) -> app.tiviate.ui.player.SideLevelIndicator(zone, level, Modifier.align(if (zone < 0) Alignment.CenterStart else Alignment.CenterEnd).padding(horizontal = 48.dp).testTag("vod_side_level")) }
         when {
             playback.issue != null -> Column(Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(t(playback.issue!!.title), style = TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize))

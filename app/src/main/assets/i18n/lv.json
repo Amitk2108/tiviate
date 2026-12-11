@@ -973,5 +973,7 @@
 "A folder another app keeps the same on your devices (Syncthing, Dropbox, OneDrive), or a USB drive you move.": "Mape, ko cita lietotne uztur vienādu jūsu ierīcēs (Syncthing, Dropbox, OneDrive), vai USB disks, ko pārnēsājat.",
 "Choose a folder": "Izvēlēties mapi",
 "Changes from both devices were kept": "Abu ierīču izmaiņas saglabātas",
-"Channel counts beside the groups": "Kanālu skaits blakus grupām"
+"Channel counts beside the groups": "Kanālu skaits blakus grupām",
+"Browse folders (USB drives)": "Pārlūkot mapes (USB diski)",
+"Channels with an archive, in the TV guide and the channel list: Left goes to the programmes you can watch again. Hold Left for the groups.": "Kanāli ar arhīvu, TV programmā un kanālu sarakstā: Pa kreisi pāriet uz raidījumiem, kurus varat skatīties vēlreiz. Turiet Pa kreisi, lai atvērtu grupas."
 }

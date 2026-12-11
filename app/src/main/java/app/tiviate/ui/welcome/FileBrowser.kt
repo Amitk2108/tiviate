@@ -39,8 +39,9 @@ import app.tiviate.ui.t
 @Composable
 fun FileBrowser(onPicked: (String) -> Unit, onCancel: () -> Unit) {
     val context = LocalContext.current
-    val root = remember { Environment.getExternalStorageDirectory() }
-    var dir by remember { mutableStateOf(File(root, Environment.DIRECTORY_DOWNLOADS).takeIf { it.isDirectory } ?: root) }
+    // Up to /storage, where USB drives and SD cards are (report #154), when the device lets Tiviate list it.
+    val root = remember { File("/storage").takeIf { it.listFiles()?.isNotEmpty() == true } ?: Environment.getExternalStorageDirectory() }
+    var dir by remember { mutableStateOf(File(Environment.getExternalStorageDirectory(), Environment.DIRECTORY_DOWNLOADS).takeIf { it.isDirectory } ?: root) }
     var granted by remember {
         mutableStateOf(
             Build.VERSION.SDK_INT > Build.VERSION_CODES.S_V2 ||

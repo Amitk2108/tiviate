@@ -158,7 +158,11 @@ fun ChannelPanel(
     refocus: Int = 0,
     /** "Loop lists": a single Down on the last row goes to the first, Up on the first to the last. */
     wrap: Boolean = false,
+    /** "Left goes back to aired programmes": on such a channel Left opens [onArchive], a held Left the groups. */
+    hasArchive: (ChannelEntity) -> Boolean = { false },
+    onArchive: (ChannelEntity) -> Unit = {},
 ) {
+    val leftPress = remember { app.tiviate.ui.components.LongPressDetector() }
     val listState = rememberLazyListState(initialFirstVisibleItemIndex = (initialIndex - 3).coerceAtLeast(0))
     val rowFocus = remember { FocusRequester() }
     var focused by remember { mutableStateOf<ChannelEntity?>(current) }
@@ -266,6 +270,15 @@ fun ChannelPanel(
                 modifier = Modifier
                     .fillMaxSize()
                     .onPreviewKeyEvent { e ->
+                        val archived = focused?.takeIf { e.key == Key.DirectionLeft && hasArchive(it) }
+                        if (archived != null) {
+                            when (leftPress.onKey(e.nativeKeyEvent)) {
+                                app.tiviate.ui.components.KeyAction.Short -> onArchive(archived)
+                                app.tiviate.ui.components.KeyAction.Long -> onOpenRail()
+                                app.tiviate.ui.components.KeyAction.None -> Unit
+                            }
+                            return@onPreviewKeyEvent true
+                        }
                         when (e.type) {
                             // Release stops the hold (the hold below is what moves the focus).
                             KeyEventType.KeyUp -> when (e.key) {

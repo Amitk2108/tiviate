@@ -208,6 +208,8 @@ fun AddPlaylistScreen(type: PlaylistType, editId: Long? = null) {
                         modifier = Modifier.focusRequester(firstField),
                         tag = "choose_file",
                     )
+                    // Report #154: a TV box whose own file picker doesn't show its USB drive.
+                    ActionButton(t("Browse folders (USB drives)"), onClick = { showBrowser = true }, tag = "browse_folders")
                     TvTextField(t("Name (optional)"), name, { name = it }, tag = "field_name", keyboardType = KeyboardType.Text)
                     TvTextField(t("TV guide address (optional)"), epgUrl, { epgUrl = it }, toSave, tag = "field_epg")
                 }

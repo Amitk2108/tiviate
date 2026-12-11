@@ -135,7 +135,11 @@ class PhoneFeaturesTest {
         rule.waitUntil(10_000) { runBlocking { graph.db.recordings().observeActive().first() }.any { it.title == title } }
         rule.waitUntil(5_000) { !rule.onAllNodesWithTagExists("phone_programme_sheet") }
         rule.onAllNodes(onNow)[0].performClick()
-        rule.waitUntil(5_000) { rule.onAllNodes(androidx.compose.ui.test.hasTestTag("phone_record") and hasText("Cancel recording")).fetchSemanticsNodes().isNotEmpty() }
+        // The test stream is short: on a fast device the recording can already be done, and then Record is right again.
+        rule.waitUntil(5_000) {
+            rule.onAllNodes(androidx.compose.ui.test.hasTestTag("phone_record") and hasText("Cancel recording")).fetchSemanticsNodes().isNotEmpty() ||
+                runBlocking { graph.db.recordings().observeActive().first() }.none { it.title == title }
+        }
     }
 
     /** Discussion #69: turning the phone sideways in Settings keeps the section that was open, not General. */
@@ -423,5 +427,34 @@ class PhoneFeaturesTest {
         rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("movie_play") }
         rule.onNodeWithTag("movie_play").performClick()
         rule.waitUntil(15_000) { rule.onAllNodesWithTagExists("vod_player") && graph.player.engine.state.value.isPlaying }
+    }
+
+    /** Report #151: Groups (before Favorites) lists every group one under the other, with a search; picking one opens it. */
+    @Test
+    fun theGroupsButtonListsThemOneUnderTheOther() {
+        start(xtream = false) { it.copy(groupCounts = false) }
+        rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("phone_groups_list") }
+        rule.onNodeWithTag("phone_groups_list").performClick()
+        rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("phone_groups_dialog") && rule.onAllNodesWithTagExists("choice_Entertainment") }
+        // The search keeps only the groups whose name has what was typed.
+        rule.onNodeWithTag("phone_groups_search").performClick()
+        rule.onNode(androidx.compose.ui.test.hasSetTextAction() and androidx.compose.ui.test.hasAnyAncestor(androidx.compose.ui.test.hasTestTag("phone_groups_search")) or
+            (androidx.compose.ui.test.hasSetTextAction() and androidx.compose.ui.test.hasTestTag("phone_groups_search"))).performTextInput("enter")
+        rule.waitUntil(5_000) { !rule.onAllNodesWithTagExists("choice_News & Sports") && rule.onAllNodesWithTagExists("choice_Entertainment") }
+        rule.onNodeWithTag("choice_Entertainment").performClick()
+        rule.waitUntil(5_000) { !rule.onAllNodesWithTagExists("phone_groups_dialog") }
+        rule.waitUntil(5_000) { rule.textExists("Cobalt Movies") && !rule.textExists("Aurora News") }
+    }
+
+    /** sofiane (11 Dec): films have the brightness and volume swipes too. */
+    @Test
+    fun aSwipeOnTheRightSideOfAFilmShowsTheVolumeLevel() {
+        moviesAndSeriesFromTheBottomBar()
+        InstrumentationRegistry.getInstrumentation().uiAutomation.setRotation(UiAutomation.ROTATION_FREEZE_90)
+        rule.waitForIdle()
+        rule.onNodeWithTag("vod_player").performTouchInput {
+            swipe(Offset(width * 0.92f, height * 0.75f), Offset(width * 0.92f, height * 0.35f), durationMillis = 500)
+        }
+        rule.waitUntil(3_000) { rule.onAllNodesWithTagExists("vod_side_level") }
     }
 }

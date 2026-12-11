@@ -975,5 +975,7 @@
 "A folder another app keeps the same on your devices (Syncthing, Dropbox, OneDrive), or a USB drive you move.": "Ένας φάκελος που μια άλλη εφαρμογή κρατά ίδιο στις συσκευές σας (Syncthing, Dropbox, OneDrive), ή ένα USB που μεταφέρετε.",
 "Choose a folder": "Επιλογή φακέλου",
 "Changes from both devices were kept": "Οι αλλαγές και των δύο συσκευών κρατήθηκαν",
-"Channel counts beside the groups": "Αριθμός καναλιών δίπλα στις ομάδες"
+"Channel counts beside the groups": "Αριθμός καναλιών δίπλα στις ομάδες",
+"Browse folders (USB drives)": "Περιήγηση φακέλων (μονάδες USB)",
+"Channels with an archive, in the TV guide and the channel list: Left goes to the programmes you can watch again. Hold Left for the groups.": "Κανάλια με αρχείο, στον οδηγό τηλεόρασης και στη λίστα καναλιών: το Αριστερά πηγαίνει στα προγράμματα που μπορείτε να ξαναδείτε. Κρατήστε πατημένο το Αριστερά για τις ομάδες."
 }

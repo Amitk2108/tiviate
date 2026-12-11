@@ -975,5 +975,7 @@
 "A folder another app keeps the same on your devices (Syncthing, Dropbox, OneDrive), or a USB drive you move.": "Egy mappa, amelyet egy másik alkalmazás egyformán tart az eszközeiden (Syncthing, Dropbox, OneDrive), vagy egy USB-meghajtó, amelyet átviszel.",
 "Choose a folder": "Mappa választása",
 "Changes from both devices were kept": "Mindkét eszköz módosításai megmaradtak",
-"Channel counts beside the groups": "Csatornák száma a csoportok mellett"
+"Channel counts beside the groups": "Csatornák száma a csoportok mellett",
+"Browse folders (USB drives)": "Mappák böngészése (USB-meghajtók)",
+"Channels with an archive, in the TV guide and the channel list: Left goes to the programmes you can watch again. Hold Left for the groups.": "Archívummal rendelkező csatornák, a TV-műsorban és a csatornalistában: a Balra az újra megnézhető műsorokhoz visz. Tartsd lenyomva a Balra gombot a csoportokhoz."
 }

@@ -68,3 +68,15 @@ class DisplayModeMatcherTest {
         assertEquals("unknown video size fills the screen", 1920 to 1080, f(DisplayMode.FIT, 0, 0))
     }
 }
+
+/** GitHub #81: holding Left/Right in the archive goes faster the longer it is held. */
+class ArchiveSkipTest {
+    @Test
+    fun aHeldSkipGrowsFromTheSetStepToOneAndThenFiveMinutes() {
+        assertEquals("a press: the set skip", 10, archiveStepSec(heldMs = 0, skipSec = 10))
+        assertEquals(10, archiveStepSec(heldMs = 1_400, skipSec = 10))
+        assertEquals("held a while: a minute", 60, archiveStepSec(heldMs = 2_000, skipSec = 10))
+        assertEquals("held long: five minutes", 300, archiveStepSec(heldMs = 5_000, skipSec = 10))
+        assertEquals("a bigger set skip is never made smaller", 600, archiveStepSec(heldMs = 5_000, skipSec = 600))
+    }
+}

@@ -975,5 +975,7 @@
 "A folder another app keeps the same on your devices (Syncthing, Dropbox, OneDrive), or a USB drive you move.": "תיקייה שאפליקציה אחרת שומרת זהה במכשירים שלכם (Syncthing, Dropbox, OneDrive), או כונן USB שאתם מעבירים.",
 "Choose a folder": "בחירת תיקייה",
 "Changes from both devices were kept": "השינויים משני המכשירים נשמרו",
-"Channel counts beside the groups": "מספר הערוצים ליד הקבוצות"
+"Channel counts beside the groups": "מספר הערוצים ליד הקבוצות",
+"Browse folders (USB drives)": "עיון בתיקיות (כונני USB)",
+"Channels with an archive, in the TV guide and the channel list: Left goes to the programmes you can watch again. Hold Left for the groups.": "ערוצים עם ארכיון, במדריך הטלוויזיה וברשימת הערוצים: שמאלה עובר לתוכניות שאפשר לצפות בהן שוב. החזיקו שמאלה לקבוצות."
 }

@@ -113,6 +113,8 @@ class EpgSyncer(
         val idOnly = idOnlyMatch()
         relinked.forEach { EpgLinker(db, clock, loose, idOnly).relink(it) }
         db.epg().deleteEndedBefore(clock() - pastMs, clock() - archiveMs)
+        // Discussion #50: a refresh writes the whole guide again; the database's write-ahead log stays that big unless cut back.
+        runCatching { db.openHelper.writableDatabase.query("PRAGMA wal_checkpoint(TRUNCATE)").close() }
         return EpgSyncResult(total, ok, failed)
     }
 

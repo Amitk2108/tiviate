@@ -576,7 +576,7 @@ private fun RemoteSection() {
         ToggleRow(t("Left goes back to aired programmes"), settings.leftToArchive, {
             scope.launch { graph.settings.update { it.copy(leftToArchive = !it.leftToArchive) } }
         }, tag = "setting_left_archive")
-        Caption(t("TV guide, channels with an archive: Left moves to programmes you can watch again. Hold Left for the groups."))
+        Caption(t("Channels with an archive, in the TV guide and the channel list: Left goes to the programmes you can watch again. Hold Left for the groups."))
         val nav = LocalNavigator.current
         ActionButton(t("Option cards (show, hide, order)"), { nav.push(Screen.OptionCards) }, tag = "setting_option_cards")
         ActionButton(t("Remote buttons"), { nav.push(Screen.RemoteButtonSettings) }, tag = "setting_remote_buttons")
@@ -1713,7 +1713,10 @@ private fun BackupRows() {
                 backups = app.tiviate.data.backup.BackupFiles.list(context)
             }
         }, tag = "backup_now", icon = androidx.compose.material.icons.Icons.Rounded.Backup)
-        ActionButton(t("Choose a file…"), { pick.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) }, tag = "backup_pick", icon = androidx.compose.material.icons.Icons.Rounded.FolderOpen)
+        ActionButton(t("Choose a file…"), {
+            // Report #158: Fire TV has no file picker.
+            runCatching { pick.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) }.onFailure { status = t("This device can't pick a file.") }
+        }, tag = "backup_pick", icon = androidx.compose.material.icons.Icons.Rounded.FolderOpen)
     }
     // Moving to the renamed app on Google Play (owner, 8 Dec 2026): the whole backup handed straight to it.
     app.tiviate.data.backup.AppMove.newPackage?.let { pkg ->

@@ -972,5 +972,7 @@
 "A folder another app keeps the same on your devices (Syncthing, Dropbox, OneDrive), or a USB drive you move.": "Ein Ordner, den eine andere App auf deinen Geräten gleich hält (Syncthing, Dropbox, OneDrive), oder ein USB-Stick, den du umsteckst.",
 "Choose a folder": "Ordner wählen",
 "Changes from both devices were kept": "Änderungen beider Geräte wurden übernommen",
-"Channel counts beside the groups": "Anzahl der Sender neben den Gruppen"
+"Channel counts beside the groups": "Anzahl der Sender neben den Gruppen",
+"Browse folders (USB drives)": "Ordner durchsuchen (USB-Laufwerke)",
+"Channels with an archive, in the TV guide and the channel list: Left goes to the programmes you can watch again. Hold Left for the groups.": "Sender mit Archiv, im TV-Guide und in der Senderliste: Links geht zu den Sendungen, die du noch einmal sehen kannst. Links gedrückt halten für die Gruppen."
 }

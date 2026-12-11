@@ -975,5 +975,7 @@
 "A folder another app keeps the same on your devices (Syncthing, Dropbox, OneDrive), or a USB drive you move.": "மற்றொரு ஆப் உங்கள் சாதனங்களில் ஒன்றாக வைத்திருக்கும் கோப்புறை (Syncthing, Dropbox, OneDrive), அல்லது நீங்கள் எடுத்துச் செல்லும் USB டிரைவ்.",
 "Choose a folder": "கோப்புறையைத் தேர்வுசெய்",
 "Changes from both devices were kept": "இரு சாதனங்களின் மாற்றங்களும் வைக்கப்பட்டன",
-"Channel counts beside the groups": "குழுக்களுக்கு அருகில் சேனல்களின் எண்ணிக்கை"
+"Channel counts beside the groups": "குழுக்களுக்கு அருகில் சேனல்களின் எண்ணிக்கை",
+"Browse folders (USB drives)": "கோப்புறைகளை உலாவு (USB டிரைவ்கள்)",
+"Channels with an archive, in the TV guide and the channel list: Left goes to the programmes you can watch again. Hold Left for the groups.": "காப்பகம் உள்ள சேனல்கள், டிவி வழிகாட்டியிலும் சேனல் பட்டியலிலும்: இடது பொத்தான் மீண்டும் பார்க்கக்கூடிய நிகழ்ச்சிகளுக்குச் செல்லும். குழுக்களுக்கு இடது பொத்தானை அழுத்திப் பிடிக்கவும்."
 }
