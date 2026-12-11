@@ -13,6 +13,8 @@ data class XmltvProgramme(
     val category: String?,
     val iconUrl: String?,
     val episode: String?,
+    /** `<new/>`: a first showing (the guide marks it "New"). */
+    val isNew: Boolean = false,
 ) {
     companion object { const val CATEGORY_SEPARATOR = "\u001F" }
 }

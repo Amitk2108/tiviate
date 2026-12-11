@@ -50,6 +50,9 @@ class XmltvParserTest {
         assertEquals("News", p.category)
         assertEquals("S1E2", p.episode)
         assertEquals("https://img/prog1.jpg?w=740&fmt=jpg", p.iconUrl)
+        // <new/>: a first showing (the guide marks it "New").
+        assertTrue(p.isNew)
+        assertFalse(parse().programmes.first { it.title == "Last Without Stop" }.isNew)
     }
 
     @Test

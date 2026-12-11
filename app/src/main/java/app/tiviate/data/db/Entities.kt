@@ -42,6 +42,8 @@ data class PlaylistEntity(
     val nameSuffixes: String? = null,
     /** Xtream: the server's time zone (its catch-up links use local time); null = UTC. */
     val serverTimezone: String? = null,
+    /** Xtream: the provider's other addresses ("b.tv:8080, c.tv"), tried when the server doesn't answer. */
+    val xtreamBackupServers: String? = null,
 )
 
 /** Playlists with the same Xtream login share one provider account (one connection limit). */
@@ -181,6 +183,8 @@ data class ProgrammeEntity(
     val iconUrl: String? = null,
     val episode: String? = null,
     val generation: Int,
+    /** The guide's `<new/>`: a first showing, marked "New". */
+    @ColumnInfo(defaultValue = "0") val isNew: Boolean = false,
 )
 
 data class CategoryRow(

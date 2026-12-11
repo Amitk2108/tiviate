@@ -80,3 +80,16 @@ class ArchiveSkipTest {
         assertEquals("a bigger set skip is never made smaller", 600, archiveStepSec(heldMs = 5_000, skipSec = 600))
     }
 }
+
+/** Reddit (alex-young5808): switching channels on a wide phone, the kept picture isn't stretched to the screen and back. */
+class KeptVideoSizeTest {
+    @Test
+    fun whileTheNextChannelsSizeIsUnknownTheLastOneStandsIn() {
+        val last = androidx.compose.ui.unit.IntSize(1920, 1080)
+        assertEquals(last, keptVideoSize(androidx.compose.ui.unit.IntSize(0, 0), last))
+        assertEquals(androidx.compose.ui.unit.IntSize(720, 576), keptVideoSize(androidx.compose.ui.unit.IntSize(720, 576), last))
+        // On a 20:9 phone the frame then stays 16:9 (Fit), not the whole screen.
+        val phone = videoFrame(DisplayMode.FIT, 100, 2400, 1080, last.width, last.height)
+        assertEquals(1920, phone.width)
+    }
+}

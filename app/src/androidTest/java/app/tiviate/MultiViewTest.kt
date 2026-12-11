@@ -79,6 +79,24 @@ class MultiViewTest {
     }
 
     /** 0.7.4 (Tevium idea): one big picture and three small ones down the right, when turned on. */
+    /** The layout from Multiview itself: OK on a tile, then the layout. */
+    @Test
+    fun theLayoutSwitchesFromTheTileMenu() {
+        Remote.down()
+        rule.waitUntil(3_000) { rule.onAllNodesWithTagExists("options_panel") }
+        rule.waitForIdle()
+        repeat(20) { if (runCatching { rule.onNodeWithTag("option_multiview").assertIsFocused() }.isFailure) { Remote.right(); rule.waitForIdle() } }
+        Remote.ok()
+        rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("multiview_screen") && !rule.onAllNodesWithTagExists("multiview_big") }
+        rule.waitForIdle()
+        Remote.ok()
+        rule.waitUntil(5_000) { rule.textExists("One big picture and three small") }
+        androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand("screencap -p /sdcard/tiviate-tv-multiview-layout.png").close(); Thread.sleep(800)
+        rule.onNode(androidx.compose.ui.test.hasText("One big picture and three small")).activate()
+        rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("multiview_big") }
+        runBlocking { graph.settings.update { it.copy(multiViewBig = false) } }
+    }
+
     @Test
     fun oneBigPictureAndThreeSmall() {
         runBlocking { graph.settings.update { it.copy(multiViewBig = true) } }

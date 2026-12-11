@@ -7,7 +7,7 @@ class CategoryTest {
 
     @Test
     fun everyCategoryIsRememberedAndRestored() {
-        val all = listOf(Category.All, Category.Favorites, Category.Recent, Category.Group("Hindi News"), Category.Custom(7, "Mine: kids"))
+        val all = listOf(Category.All, Category.Favorites, Category.AllFavorites, Category.AllRecent, Category.CatchUp, Category.Recent, Category.Group("Hindi News"), Category.Custom(7, "Mine: kids"))
         for (c in all) assertEquals(c, Category.restore(Category.remember(c)))
     }
 

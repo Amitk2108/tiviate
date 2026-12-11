@@ -65,6 +65,7 @@ fun AddPlaylistScreen(type: PlaylistType, editId: Long? = null) {
     var epgUrl by remember { mutableStateOf("") }
     var userAgent by remember { mutableStateOf("") }
     var server by remember { mutableStateOf("") }
+    var backups by remember { mutableStateOf("") }
     var username by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     var serial by remember { mutableStateOf("") }
@@ -85,6 +86,7 @@ fun AddPlaylistScreen(type: PlaylistType, editId: Long? = null) {
         epgUrl = p.epgUrl.orEmpty()
         userAgent = p.userAgent.orEmpty()
         server = p.xtreamServer.orEmpty()
+        backups = p.xtreamBackupServers.orEmpty()
         username = p.xtreamUser.orEmpty()
         if (type == PlaylistType.STALKER) StalkerBox.decode(p.xtreamPass).let { (sn, id) -> serial = sn; deviceId = id } else password = p.xtreamPass.orEmpty()
         preferHls = p.preferHls
@@ -112,7 +114,7 @@ fun AddPlaylistScreen(type: PlaylistType, editId: Long? = null) {
                 when (type) {
                     PlaylistType.M3U_URL -> repo.updateM3uUrl(editId, name, url, epgUrl, userAgent)
                     PlaylistType.M3U_FILE -> repo.updateM3uFile(editId, name, fileUri!!, epgUrl)
-                    PlaylistType.XTREAM -> repo.updateXtream(editId, name, XtreamCredentials(server, username, password), preferHls, userAgent)
+                    PlaylistType.XTREAM -> repo.updateXtream(editId, name, XtreamCredentials(server, username, password), preferHls, userAgent, backups)
                     PlaylistType.STALKER -> repo.updateStalker(editId, name, url, StalkerUrls.mac(username)!!, userAgent, StalkerBox.encode(serial, deviceId))
                 }
                 nav.push(Screen.Syncing(editId, isEdit = true)) // reload with the new details
@@ -121,7 +123,7 @@ fun AddPlaylistScreen(type: PlaylistType, editId: Long? = null) {
             val id = when (type) {
                 PlaylistType.M3U_URL -> repo.addM3uUrl(name.ifBlank { defaultName(url) }, url, epgUrl, userAgent)
                 PlaylistType.M3U_FILE -> repo.addM3uFile(name.ifBlank { t("Local playlist") }, fileUri!!, epgUrl)
-                PlaylistType.XTREAM -> repo.addXtream(name.ifBlank { defaultName(server) }, XtreamCredentials(server, username, password), preferHls, userAgent)
+                PlaylistType.XTREAM -> repo.addXtream(name.ifBlank { defaultName(server) }, XtreamCredentials(server, username, password), preferHls, userAgent, backups)
                 PlaylistType.STALKER -> repo.addStalker(name.ifBlank { defaultName(url) }, url, StalkerUrls.mac(username)!!, userAgent, StalkerBox.encode(serial, deviceId))
             }
             nav.push(Screen.Syncing(id))
@@ -184,6 +186,8 @@ fun AddPlaylistScreen(type: PlaylistType, editId: Long? = null) {
                     TvTextField(t("Password"), password, { password = it }, tag = "field_password", password = true)
                     TvTextField(t("Name (optional)"), name, { name = it }, tag = "field_name", keyboardType = KeyboardType.Text)
                     TvTextField(t("User-Agent (optional)"), userAgent, { userAgent = it }, tag = "field_ua", keyboardType = KeyboardType.Text)
+                    // The provider's other addresses, tried when the server doesn't answer.
+                    TvTextField(t("Backup server addresses (optional)"), backups, { backups = it }, tag = "field_backups", hint = "http://backup.example:8080, …", keyboardType = KeyboardType.Uri)
                     ToggleRow(t("Prefer HLS (.m3u8) streams"), preferHls, { preferHls = !preferHls }, toSave, tag = "field_hls")
                 }
                 PlaylistType.STALKER -> {

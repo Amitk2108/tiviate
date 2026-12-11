@@ -2,6 +2,50 @@
 
 All notable changes to Tiviate. Versions follow `versionName` in `app/build.gradle.kts`.
 
+## 0.8.9 — 2026-12-11
+
+### Added
+- **Playlists as sections in the groups** (Reddit, LAUNCHdano): with several playlists, the groups start with **All
+  playlists** (Global favorites and **Recent from all playlists**), then each playlist as a section: the one in use open
+  with its groups, the others closed (OK switches to one). OK on the open one closes it, and opens it again. In the TV
+  guide, the player's channel list and the phone's Groups sheet; Settings → Appearance can turn it off.
+- **The channel's programmes beside the channel list** (GitHub #83, #84; TV): Right goes to them, with what the channel
+  aired (when its archive has it) above what's on now and later. OK plays an aired one from the archive, the one on now,
+  or sets a reminder for a later one; Left or Back returns to the channel. Settings → Appearance can turn it off.
+- **Search looks in every playlist** (Reddit, n8th8n): channels, programmes, films and series of the other enabled
+  playlists come after the one in use, with the playlist's name.
+- **Movies & Series from the playlist that has them** (n8th8n): live TV from an M3U link and films from an Xtream
+  account beside it now work together.
+- **Series in the phone's bottom bar** (report #159), next to Movies.
+- **Lock groups in Movies & Series** (Reddit, WillingObscurity): Manage groups → Lock groups; their films and series
+  ask for the PIN.
+- **The TV guide stays in the player's options with the guide turned off** (Reddit, Vincenz-G), when the playlist has
+  one; Right and Back keep their guide-less ways.
+- **Films and series point to TMDB**: without a key, the details say what a free TMDB key adds (descriptions, pictures,
+  cast) and open Settings → API keys.
+
+- **Phones: Manage groups from the Groups list** (Reddit, opolanin26), to put them in order quickly.
+- **Backup server addresses** for Xtream accounts (Add/Edit playlist): when the server doesn't answer, Tiviate tries the
+  provider's other addresses, for the playlist's update and for a channel that can't connect; the one that answers
+  becomes the server.
+- **Record series**: hold OK on a programme (Menu in the guide) → Record series, every airing or skipping repeats; the
+  show's coming airings on that channel are booked as the guide lists them.
+- **Download a whole season**, now or tonight at 2:00, one episode after another (Settings → Recording → downloads on).
+- **Mark season watched**, and **Episodes** in the film/episode player to jump to any episode.
+- **Goal alerts for my teams** (Settings → Sports, with scores on): while Tiviate is open, a goal of a team you follow
+  (football, hockey) shows for a few seconds.
+- **A PIN on a grown-up profile** (Settings → Profiles → a profile → Ask for the PIN).
+- **"New" on first showings** in the guide, when the guide marks them (XMLTV `<new/>`).
+- **Test builds** (Settings → About): early versions with the newest fixes, before the release.
+- **Multi-view**: the layout (one big and three small, or four equal) from a tile's OK menu.
+- **Tidier Settings** (discussion #83): Playback's options under Picture and sound, Live TV and the archive, Films and
+  series and More; the rarely needed ones folded under Advanced. In Appearance, App icon and Clock fold away.
+
+### Fixed
+- **The picture stretched for a moment when changing channels** on phones wider than 16:9 (Reddit, alex-young5808).
+- **The update prompt's Install sat under the phone's Android buttons** (Reddit, gilvicentefc), and so could the PIN pad
+  and other popups drawn over every screen.
+
 ## 0.8.8 — 2026-12-11
 
 ### Fixed

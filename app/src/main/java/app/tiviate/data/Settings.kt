@@ -191,6 +191,8 @@ data class AppSettings(
     /** Channel list: the programme on now under each name; the description in the details card. */
     val listShowProgramme: Boolean = true,
     val listShowDescription: Boolean = true,
+    /** TV: the focused channel's programmes beside the channel list, Right goes into them (GitHub #83, #84). */
+    val programmesBesideList: Boolean = true,
     val guideHighlight: GuideHighlight = GuideHighlight.ON_AIR,
     /** Channel list and options close after this many idle seconds; 0 = stay until closed (10 by default: owner, discussion #42). */
     val panelTimeoutSec: Int = 10,
@@ -217,6 +219,8 @@ data class AppSettings(
     val englishSubtitles: Boolean = true,
     /** Look for a new Tiviate on GitHub Releases once a day. */
     val checkUpdates: Boolean = true,
+    /** "Test builds": pre-releases with the newest fixes are offered too (a report's fix early). */
+    val testBuilds: Boolean = false,
     // --- Parental control
     /** Hash of the parental PIN (see [Parental]); null = no PIN. */
     val pinHash: String? = null,
@@ -225,6 +229,10 @@ data class AppSettings(
     /** Locked channels as "playlistId:stableKey" and groups as "playlistId|group": they need the PIN to play. */
     val lockedChannels: Set<String> = emptySet(),
     val lockedGroups: Set<String> = emptySet(),
+    /** Grown-up profiles (ids) that ask for the PIN before someone switches to them. */
+    val lockedProfiles: Set<String> = emptySet(),
+    /** Record series rules ([app.tiviate.data.record.SeriesRecordings.Rule.stored]). */
+    val seriesRecordings: Set<String> = emptySet(),
     /** Probe catch-up on channels whose playlist says nothing about it (many servers keep one anyway). */
     val catchupGuess: Boolean = false,
     /** Settings open only with the PIN. */
@@ -350,6 +358,8 @@ data class AppSettings(
     val showSports: Boolean = true,
     /** The number of channels beside each group (Reddit, flchamp89: some want them gone). */
     val groupCounts: Boolean = true,
+    /** Several playlists: "All playlists" and each playlist as a section in the groups (owner 11 Dec, LAUNCHdano); off = one list. */
+    val playlistSections: Boolean = true,
     /** The leagues picked (ids from [app.tiviate.core.sports.Leagues]); null = the device country's, empty = none. */
     val sportsLeagues: Set<String>? = null,
     /** Followed teams, each "league␟teamId␟name" (␟ = \u001F). */
@@ -362,6 +372,8 @@ data class AppSettings(
     val sportsPreview: Boolean = false,
     /** Sports → "Live events only" (Reddit, flchamp89): what is on now and the provider's event channels, not what starts later. */
     val sportsLiveOnly: Boolean = false,
+    /** A goal of a followed team (football, hockey) pops up over any screen while Tiviate is open. */
+    val goalAlerts: Boolean = true,
     // --- B2: appearance
     val accent: AccentColor = AccentColor.CYAN,
     val backgroundTheme: BackgroundTheme = BackgroundTheme.DARK,
@@ -508,6 +520,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
             p[RECENT_DELAY] = next.recentDelaySec
             p[LIST_SHOW_PROGRAMME] = next.listShowProgramme
             p[LIST_SHOW_DESCRIPTION] = next.listShowDescription
+            p[PROGRAMMES_BESIDE_LIST] = next.programmesBesideList
             p[GUIDE_HIGHLIGHT] = next.guideHighlight.name
             p[PANEL_TIMEOUT] = next.panelTimeoutSec
             p[CHANNEL_DISPLAY] = next.channelDisplayModes.map { (k, v) -> "${v.name}=$k" }.toSet()
@@ -524,10 +537,13 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
             p[PREFER_SURROUND] = next.preferSurround
             p[ENGLISH_SUBTITLES] = next.englishSubtitles
             p[CHECK_UPDATES] = next.checkUpdates
+            p[TEST_BUILDS] = next.testBuilds
             p.setOrRemove(PIN_HASH, next.pinHash)
             p.setOrRemove(PIN_RECOVERY, next.pinRecoveryHash)
             p[LOCKED_CHANNELS] = next.lockedChannels
             p[LOCKED_GROUPS] = next.lockedGroups
+            p[LOCKED_PROFILES] = next.lockedProfiles
+            p[SERIES_RECORDINGS] = next.seriesRecordings
             p[CATCHUP_GUESS] = next.catchupGuess
             p[LOCK_SETTINGS] = next.lockSettings
             p[REMINDERS] = next.reminders
@@ -597,12 +613,14 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
             p[SPORTS_SCORES] = next.sportsScores
             p[SHOW_SPORTS] = next.showSports
             p[GROUP_COUNTS] = next.groupCounts
+            p[PLAYLIST_SECTIONS] = next.playlistSections
             p.setOrRemove(SPORTS_LEAGUES, next.sportsLeagues)
             p[SPORTS_TEAMS] = next.sportsTeams
             p[SPORTS_BEST_QUALITY] = next.sportsBestQuality
             p[SPORTS_HIDE_SCORES] = next.sportsHideScores.name
             p[SPORTS_PREVIEW] = next.sportsPreview
             p[SPORTS_LIVE_ONLY] = next.sportsLiveOnly
+            p[GOAL_ALERTS] = next.goalAlerts
             p[ACCENT] = next.accent.name
             p[BACKGROUND] = next.backgroundTheme.name
             p[FONT_SIZE] = next.fontSize.name
@@ -678,6 +696,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         recentDelaySec = p[RECENT_DELAY] ?: 5,
         listShowProgramme = p[LIST_SHOW_PROGRAMME] ?: true,
         listShowDescription = p[LIST_SHOW_DESCRIPTION] ?: true,
+        programmesBesideList = p[PROGRAMMES_BESIDE_LIST] ?: true,
         guideHighlight = p[GUIDE_HIGHLIGHT]?.let { runCatching { GuideHighlight.valueOf(it) }.getOrNull() } ?: GuideHighlight.ON_AIR,
         panelTimeoutSec = p[PANEL_TIMEOUT] ?: 10,
         channelDisplayModes = p[CHANNEL_DISPLAY].orEmpty().mapNotNull { entry ->
@@ -699,10 +718,13 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         preferSurround = p[PREFER_SURROUND] ?: false,
         englishSubtitles = p[ENGLISH_SUBTITLES] ?: true,
         checkUpdates = p[CHECK_UPDATES] ?: true,
+        testBuilds = p[TEST_BUILDS] ?: false,
         pinHash = p[PIN_HASH],
         pinRecoveryHash = p[PIN_RECOVERY],
         lockedChannels = p[LOCKED_CHANNELS] ?: emptySet(),
         lockedGroups = p[LOCKED_GROUPS] ?: emptySet(),
+        lockedProfiles = p[LOCKED_PROFILES] ?: emptySet(),
+        seriesRecordings = p[SERIES_RECORDINGS] ?: emptySet(),
         catchupGuess = p[CATCHUP_GUESS] ?: false,
         lockSettings = p[LOCK_SETTINGS] ?: false,
         reminders = p[REMINDERS] ?: emptySet(),
@@ -772,12 +794,14 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         sportsScores = p[SPORTS_SCORES] ?: false,
         showSports = p[SHOW_SPORTS] ?: true,
         groupCounts = p[GROUP_COUNTS] ?: true,
+        playlistSections = p[PLAYLIST_SECTIONS] ?: true,
         sportsLeagues = p[SPORTS_LEAGUES],
         sportsTeams = p[SPORTS_TEAMS] ?: emptySet(),
         sportsBestQuality = p[SPORTS_BEST_QUALITY] ?: true,
         sportsHideScores = enumOr(p[SPORTS_HIDE_SCORES], ScoreSpoilers.OFF),
         sportsPreview = p[SPORTS_PREVIEW] ?: false,
         sportsLiveOnly = p[SPORTS_LIVE_ONLY] ?: false,
+        goalAlerts = p[GOAL_ALERTS] ?: true,
         accent = enumOr(p[ACCENT], AccentColor.CYAN),
         backgroundTheme = enumOr(p[BACKGROUND], BackgroundTheme.DARK),
         fontSize = enumOr(p[FONT_SIZE], FontSize.MEDIUM),
@@ -859,6 +883,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         private val RECENT_DELAY = intPreferencesKey("recent_delay_sec")
         private val LIST_SHOW_PROGRAMME = booleanPreferencesKey("list_show_programme")
         private val LIST_SHOW_DESCRIPTION = booleanPreferencesKey("list_show_description")
+        private val PROGRAMMES_BESIDE_LIST = booleanPreferencesKey("programmes_beside_list")
         private val GUIDE_HIGHLIGHT = stringPreferencesKey("guide_highlight")
         private val PANEL_TIMEOUT = intPreferencesKey("panel_timeout_sec")
         private val CHANNEL_DISPLAY = stringSetPreferencesKey("channel_display_modes")
@@ -875,10 +900,13 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         private val PREFER_SURROUND = booleanPreferencesKey("prefer_surround")
         private val ENGLISH_SUBTITLES = booleanPreferencesKey("english_subtitles")
         private val CHECK_UPDATES = booleanPreferencesKey("check_updates")
+        private val TEST_BUILDS = booleanPreferencesKey("test_builds")
         private val PIN_HASH = stringPreferencesKey("parental_pin_hash")
         private val PIN_RECOVERY = stringPreferencesKey("parental_recovery_hash")
         private val LOCKED_CHANNELS = stringSetPreferencesKey("locked_channels")
         private val LOCKED_GROUPS = stringSetPreferencesKey("locked_groups")
+        private val LOCKED_PROFILES = stringSetPreferencesKey("locked_profiles")
+        private val SERIES_RECORDINGS = stringSetPreferencesKey("series_recordings")
         private val CATCHUP_GUESS = booleanPreferencesKey("catchup_guess")
         private val LOCK_SETTINGS = booleanPreferencesKey("lock_settings")
         private val REMINDERS = stringSetPreferencesKey("reminders")
@@ -952,6 +980,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         private val FOLLOW_TILT = booleanPreferencesKey("follow_tilt")
         private val SHOW_SPORTS = booleanPreferencesKey("show_sports")
         private val GROUP_COUNTS = booleanPreferencesKey("group_counts")
+        private val PLAYLIST_SECTIONS = booleanPreferencesKey("playlist_sections")
         private val VIDEO_TEXTURE = booleanPreferencesKey("video_texture_view")
         private val FAILOVER = booleanPreferencesKey("failover_to_other_playlists")
         private val FAILOVER_SIBLINGS = booleanPreferencesKey("failover_within_playlist")
@@ -963,6 +992,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         private val SPORTS_HIDE_SCORES = stringPreferencesKey("sports_hide_scores")
         private val SPORTS_PREVIEW = booleanPreferencesKey("sports_preview")
         private val SPORTS_LIVE_ONLY = booleanPreferencesKey("sports_live_only")
+        private val GOAL_ALERTS = booleanPreferencesKey("goal_alerts")
         private val ACCENT = stringPreferencesKey("accent")
         private val BACKGROUND = stringPreferencesKey("background_theme")
         private val FONT_SIZE = stringPreferencesKey("font_size")

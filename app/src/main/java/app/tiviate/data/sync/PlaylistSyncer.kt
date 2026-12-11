@@ -129,12 +129,21 @@ class PlaylistSyncer(
     }
 
     private fun syncXtream(p: PlaylistEntity, writer: ChannelWriter): PlaylistSyncResult {
-        val creds = XtreamCredentials(
-            XtreamUrls.normalizeServer(requireNotNull(p.xtreamServer)),
-            requireNotNull(p.xtreamUser),
-            requireNotNull(p.xtreamPass),
-        )
-        val account = http.getOrThrow(XtreamUrls.api(creds), p.userAgent, "Account").use { XtreamJson.account(it.body.source()) }
+        val main = XtreamUrls.normalizeServer(requireNotNull(p.xtreamServer))
+        var creds = XtreamCredentials(main, requireNotNull(p.xtreamUser), requireNotNull(p.xtreamPass))
+        fun account(c: XtreamCredentials) = http.getOrThrow(XtreamUrls.api(c), p.userAgent, "Account").use { XtreamJson.account(it.body.source()) }
+        val account = try {
+            account(creds)
+        } catch (e: SyncException) {
+            // The server doesn't answer: the provider's other addresses. The one that answers becomes the
+            // server, so live TV, films and the guide all use it; the old one waits as a backup for next time.
+            val backups = app.tiviate.core.xtream.XtreamServers.parse(p.xtreamBackupServers).filter { it != main }
+            val (alt, found) = backups.firstNotNullOfOrNull { b -> runCatching { b to account(creds.copy(server = b)) }.getOrNull() } ?: throw e
+            creds = creds.copy(server = alt)
+            db.playlists().moveServerBlocking(p.id, alt, (listOf(main) + backups.filter { it != alt }).joinToString(", "))
+            app.tiviate.data.EventLog.problem("Sync", "${p.name}: the server didn't answer (${e.message}); ${java.net.URI(alt).host} did, and is the server now")
+            found
+        }
         if (!account.authorized) throw SyncException("Xtream login failed — check the server, username and password")
         val ext = XtreamUrls.preferredExtension(account.allowedFormats, p.preferHls)
 

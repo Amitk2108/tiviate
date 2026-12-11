@@ -20,6 +20,22 @@ class MigrationTest {
     @get:Rule
     val helper = MigrationTestHelper(InstrumentationRegistry.getInstrumentation(), TiviateDatabase::class.java)
 
+    /** v9 (0.8.9): playlists keep their login; backup addresses and the guide's "New" start empty. */
+    @Test
+    fun playlistsKeepTheirLoginWhenBackupAddressesArrive() {
+        val v8 = "migration-v8-test.db"
+        helper.createDatabase(v8, 8).apply {
+            execSQL("INSERT INTO playlist (id, name, type, xtreamServer, xtreamUser, xtreamPass, preferHls, enabled, sortIndex, loadLive, loadMovies, loadSeries) VALUES (1, 'X', 'XTREAM', 'http://a.tv', 'u', 'p', 0, 1, 0, 1, 1, 1)")
+            close()
+        }
+        val db = helper.runMigrationsAndValidate(v8, 9, true, Migrations.MIGRATION_8_9)
+        db.query("SELECT xtreamServer, xtreamBackupServers FROM playlist WHERE id = 1").use { c ->
+            assertTrue(c.moveToFirst())
+            assertEquals("http://a.tv", c.getString(0))
+            assertTrue(c.isNull(1))
+        }
+    }
+
     /** v5: series keep their data and the new extras start empty. */
     @Test
     fun seriesSurviveTheMoviesAndSeriesUpgrade() {

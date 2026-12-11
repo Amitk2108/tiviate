@@ -93,8 +93,8 @@ fun AppRoot() {
         val now = System.currentTimeMillis()
         if (app.tiviate.BuildConfig.SELF_UPDATE && app.tiviate.data.update.UpdateChecker.dueForCheck(s.checkUpdates, s.lastUpdateCheck, now)) {
             graph.settings.update { it.copy(lastUpdateCheck = now) }
-            val latest = app.tiviate.data.update.UpdateChecker.latest(graph.http)
-            if (latest != null && app.tiviate.data.update.UpdateChecker.shouldOffer(latest.version, app.tiviate.BuildConfig.VERSION_NAME, s.skippedUpdate)) {
+            val latest = app.tiviate.data.update.UpdateChecker.latest(graph.http, s.testBuilds)
+            if (latest != null && app.tiviate.data.update.UpdateChecker.shouldOffer(latest.version, app.tiviate.BuildConfig.VERSION_NAME, s.skippedUpdate, s.testBuilds)) {
                 app.tiviate.ui.components.UpdatePrompt.release = latest
             }
         }
@@ -276,6 +276,37 @@ fun AppRoot() {
             }
             LaunchedEffect(toast) { if (toast != null) { kotlinx.coroutines.delay(3_000); toast = null } }
             toast?.let { app.tiviate.ui.player.Toast(it) }
+            // Record series: what the next two days bring is booked when Tiviate opens and every hour while it is open.
+            androidx.lifecycle.compose.LifecycleStartEffect(Unit) {
+                val job = graph.appScope.launch {
+                    while (true) {
+                        runCatching { app.tiviate.data.record.SeriesRecordings.bookDue(context) }
+                        kotlinx.coroutines.delay(3_600_000L)
+                    }
+                }
+                onStopOrDispose { job.cancel() }
+            }
+            // Goal alerts: while Tiviate is open, a minute's look at the followed teams' live games.
+            var goal by remember { mutableStateOf<String?>(null) }
+            androidx.lifecycle.compose.LifecycleStartEffect(Unit) {
+                val job = graph.appScope.launch {
+                    var lines: Map<String, String>? = null
+                    while (true) {
+                        val s = graph.settings.latest
+                        if (s.sportsScores && s.goalAlerts && s.sportsTeams.isNotEmpty()) {
+                            val mine = runCatching { graph.scores.board(null, app.tiviate.data.SportsDay.TODAY)?.mine?.map { it.game } }.getOrNull()
+                            if (mine != null) {
+                                lines?.let { before -> app.tiviate.core.sports.GoalAlerts.scored(before, mine).firstOrNull()?.let { goal = tf("Goal: %s", app.tiviate.core.sports.GoalAlerts.text(it)) } }
+                                lines = app.tiviate.core.sports.GoalAlerts.lines(mine)
+                            }
+                        } else lines = null
+                        kotlinx.coroutines.delay(60_000)
+                    }
+                }
+                onStopOrDispose { job.cancel() }
+            }
+            LaunchedEffect(goal) { if (goal != null) { kotlinx.coroutines.delay(8_000); goal = null } }
+            goal?.let { app.tiviate.ui.player.Toast(it) }
             app.tiviate.ui.components.UpdatePrompt.release?.let { r -> app.tiviate.ui.components.UpdateDialog(r) { app.tiviate.ui.components.UpdatePrompt.release = null } }
             fun unlock(pin: String): Boolean {
                 if (!app.tiviate.data.Parental.matches(appSettings, pin)) return false

@@ -11,6 +11,7 @@ import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -67,6 +68,9 @@ fun BottomSheet(onDismiss: (() -> Unit)?, tag: String, content: @Composable Colu
                     .background(Tokens.Surface, RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp))
                     .pointerInput(Unit) { detectTapGestures { } } // a tap on the sheet itself doesn't close it
                     .padding(horizontal = 16.dp)
+                    // Sheets drawn over every screen (the update prompt, the PIN pad) sit outside the screens' own room for
+                    // the system bars: their buttons stayed under a phone's three Android buttons (Reddit, gilvicentefc).
+                    .navigationBarsPadding()
                     .padding(bottom = 16.dp),
             ) {
                 // The handle: drag down to close.

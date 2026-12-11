@@ -14,6 +14,33 @@ class ParentalTest {
         catchupDays = null, sortIndex = 1, syncStamp = 1,
     )
 
+    /** A grown-up profile can ask for the PIN; leaving a kids profile always does. */
+    @Test
+    fun aLockedProfileAsksForThePinToSwitchToIt() {
+        val me = app.tiviate.data.db.ProfileEntity(id = 1, name = "Me")
+        val dad = app.tiviate.data.db.ProfileEntity(id = 2, name = "Dad")
+        val kid = app.tiviate.data.db.ProfileEntity(id = 3, name = "Kid", kids = true)
+        val s = AppSettings(pinHash = Parental.hash("1234"), lockedProfiles = setOf("2"))
+        assertTrue(Profiles.needsPin(s, active = me, target = dad))
+        assertFalse(Profiles.needsPin(s, active = dad, target = me))
+        assertFalse("already watching", Profiles.needsPin(s, active = dad, target = dad))
+        assertTrue("leaving a kids profile", Profiles.needsPin(s, active = kid, target = me))
+        assertFalse("no PIN set: nothing to ask", Profiles.needsPin(s.copy(pinHash = null), active = me, target = dad))
+    }
+
+    /** Reddit (WillingObscurity): a locked Movies & Series group locks its titles, apart from a TV group of the same name. */
+    @Test
+    fun aLockedLibraryGroupLocksItsTitlesOnly() {
+        val key = Parental.libraryGroupKey(3, series = false, "Kids")
+        val s = AppSettings(pinHash = Parental.hash("1234"), lockedGroups = setOf(key))
+        assertTrue(Parental.libraryLocked(s, 3, series = false, "Kids"))
+        assertFalse("the series' group of that name", Parental.libraryLocked(s, 3, series = true, "Kids"))
+        assertFalse("another playlist's", Parental.libraryLocked(s, 4, series = false, "Kids"))
+        assertFalse("the TV group of that name", Parental.locked(s, channel("a", "Kids")))
+        assertFalse("no PIN, no lock", Parental.libraryLocked(s.copy(pinHash = null), 3, series = false, "Kids"))
+        assertTrue("films without a group lock as one", Parental.libraryLocked(s.copy(lockedGroups = setOf(Parental.libraryGroupKey(3, false, null))), 3, false, null))
+    }
+
     @Test
     fun thePinIsStoredAsAHashOnly() {
         val hash = Parental.hash("1234")

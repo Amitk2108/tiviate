@@ -108,6 +108,7 @@ fun PhoneGuide(modifier: Modifier = Modifier.fillMaxSize(), embedded: Boolean = 
             onSwitch = { vm.switchPlaylist(it.id) },
             playlistName = playlist?.name,
             onPlaylists = if (playlists.count { it.enabled } > 1) ({ pickingPlaylist = true }) else null,
+            sections = settings.playlistSections, playlists = playlists, activeId = playlist?.id,
         )
         BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
             // About an hour and a half fits a phone held upright; wider screens show more.
@@ -236,8 +237,34 @@ internal fun ProgrammeDetails(ch: ChannelEntity, block: FocusBlock, now: Long, o
     // Already being recorded (or booked): the button cancels it, as in the TV's programme menu.
     val active by remember { graph.db.recordings().observeActive() }.collectAsStateWithLifecycle(emptyList())
     val booked = block.programme?.let { p -> active.firstOrNull { it.playlistId == ch.playlistId && it.stableKey == ch.stableKey && it.stopMs >= p.stopMs && it.title == p.title } }
+    // Record series: the rule for this show on this channel, if there is one.
+    val seriesRules = settings.seriesRecordings.mapNotNull(app.tiviate.data.record.SeriesRecordings.Rule::parse)
+        .filter { r -> r.playlistId == ch.playlistId && r.stableKey == ch.stableKey && block.programme?.title?.equals(r.title, ignoreCase = true) == true }
+    var askSeries by remember { mutableStateOf(false) }
+    if (askSeries) block.programme?.let { p ->
+        fun add(skip: Boolean) {
+            askSeries = false
+            onClose()
+            graph.appScope.launch {
+                graph.settings.update { it.copy(seriesRecordings = it.seriesRecordings + app.tiviate.data.record.SeriesRecordings.Rule(ch.playlistId, ch.stableKey, p.title, skip).stored) }
+                app.tiviate.data.record.SeriesRecordings.bookDue(context)
+            }
+        }
+        app.tiviate.ui.player.ChoiceDialog(
+            t("Record series"),
+            listOf(app.tiviate.ui.player.Choice(t("Every airing"), false) { add(false) }, app.tiviate.ui.player.Choice(t("Skip repeats"), false) { add(true) }),
+            message = t("Records the show each time the guide lists it on this channel. Skip repeats leaves out episodes recorded before."),
+            tag = "series_record_dialog", onDismiss = { askSeries = false },
+        )
+        return
+    }
     ProgrammeSheet(ch, block, now, onWatch = onWatch, onClose = onClose, reminded = block.programme?.let { app.tiviate.data.Reminders.key(ch.playlistId, ch.stableKey, it.startMs) in reminders },
         recording = booked != null,
+        series = if (!settings.recordingAllowed) null else seriesRules.isNotEmpty(),
+        onSeries = {
+            if (seriesRules.isEmpty()) askSeries = true
+            else graph.appScope.launch { graph.settings.update { s -> s.copy(seriesRecordings = s.seriesRecordings - seriesRules.map { it.stored }.toSet()) } }
+        },
         onRemind = { p ->
             haptics.performHapticFeedback(HapticFeedbackType.Confirm)
             scope.launch { app.tiviate.data.Reminders.toggle(context, graph.settings, ch, p.title, p.startMs) }
@@ -261,13 +288,19 @@ private fun ProgrammeSheet(
     /** Null when recording is turned off (Settings → Recording): no Record button. */
     onRecord: ((app.tiviate.data.db.ProgrammeEntity) -> Unit)? = null,
     recording: Boolean = false,
+    /** Record series: null when recording is off; true while this show is recorded as a series. */
+    series: Boolean? = null,
+    onSeries: () -> Unit = {},
 ) {
     app.tiviate.ui.components.BottomSheet(onClose, "phone_programme_scrim") {
         Column(Modifier.fillMaxWidth().padding(horizontal = 4.dp).testTag("phone_programme_sheet"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             val p = block.programme
             Text(channel.name, style = TextStyle(color = Tokens.Cyan, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold))
             Text(p?.title ?: t("No programme information"), maxLines = 2, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Text, fontSize = Tokens.HeadingSize, fontWeight = FontWeight.SemiBold))
-            Text("${formatTime(block.startMs)} – ${formatTime(block.stopMs)}", style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text("${formatTime(block.startMs)} – ${formatTime(block.stopMs)}", style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
+                if (p?.isNew == true) app.tiviate.ui.components.NewBadge()
+            }
             p?.description?.let { Text(it, maxLines = 6, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Text, fontSize = Tokens.CaptionSize)) }
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 ActionButton(t("Watch"), onWatch, primary = true, tag = "phone_watch")
@@ -278,6 +311,7 @@ private fun ProgrammeSheet(
                 if (p != null && onRecord != null && p.stopMs > System.currentTimeMillis()) ActionButton(if (recording) t("Cancel recording") else t("Record"), { onRecord(p) }, tag = "phone_record")
                 ActionButton(t("Close"), onClose)
             }
+            if (p != null && series != null) ActionButton(if (series) t("Stop recording the series") else t("Record series"), onSeries, tag = "phone_record_series")
         }
     }
 }

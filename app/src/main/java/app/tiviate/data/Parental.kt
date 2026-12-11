@@ -26,6 +26,13 @@ object Parental {
     fun channelKey(channel: ChannelEntity) = "${channel.playlistId}:${channel.stableKey}"
     fun groupKey(playlistId: Long, group: String) = "$playlistId|$group"
 
+    /** A Movies & Series group (Reddit, WillingObscurity); "pid#…" never equals a channel group's "pid|…". */
+    fun libraryGroupKey(playlistId: Long, series: Boolean, group: String?) = "$playlistId#${if (series) "series" else "movies"}|${group.orEmpty()}"
+
+    /** A film or series of a locked group (and a PIN is set): its details and playing ask for the PIN. */
+    fun libraryLocked(settings: AppSettings, playlistId: Long, series: Boolean, group: String?): Boolean =
+        settings.pinHash != null && libraryGroupKey(playlistId, series, group) in settings.lockedGroups
+
     /** The channel, or its group, is locked (and a PIN is set). */
     fun locked(settings: AppSettings, channel: ChannelEntity): Boolean {
         if (settings.pinHash == null) return false

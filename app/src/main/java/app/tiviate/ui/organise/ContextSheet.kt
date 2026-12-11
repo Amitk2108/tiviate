@@ -64,6 +64,8 @@ private sealed interface SheetDialog {
     data object AddToGroup : SheetDialog
     data object RenameGroup : SheetDialog
     data object CreateGroup : SheetDialog
+    /** Record series: every airing, or skipping episodes already recorded. */
+    data object SeriesRecord : SheetDialog
     /** The PIN first, then [then] (removing a lock needs the PIN). */
     data class Pin(val then: () -> Unit) : SheetDialog
 }
@@ -130,6 +132,27 @@ fun ChannelSheet(
                     onClose()
                 }
             }, onCancel = { dialog = null }, tag = "channel_number_dialog")
+            return
+        }
+        SheetDialog.SeriesRecord -> if (ch != null && target.programmeTitle != null) {
+            fun add(skip: Boolean) {
+                val rule = app.tiviate.data.record.SeriesRecordings.Rule(ch.playlistId, ch.stableKey, target.programmeTitle, skip)
+                scope.launch {
+                    graph.settings.update { it.copy(seriesRecordings = it.seriesRecordings + rule.stored) }
+                    app.tiviate.data.record.SeriesRecordings.bookDue(context)
+                    onMessage(tf("Recording every \"%s\" on %s", target.programmeTitle, ch.name))
+                    onClose()
+                }
+            }
+            app.tiviate.ui.player.ChoiceDialog(
+                t("Record series"),
+                listOf(
+                    app.tiviate.ui.player.Choice(t("Every airing"), false) { add(false) },
+                    app.tiviate.ui.player.Choice(t("Skip repeats"), false) { add(true) },
+                ),
+                message = t("Records the show each time the guide lists it on this channel. Skip repeats leaves out episodes recorded before."),
+                tag = "series_record_dialog", onDismiss = { dialog = null },
+            )
             return
         }
         SheetDialog.GuideTime -> if (ch?.epgRef != null) {
@@ -219,6 +242,19 @@ fun ChannelSheet(
                     }
                 })
             }
+            // Record series: this show on this channel, each time the guide lists it.
+            if (settings.recordingAllowed && ch != null) {
+                val series = settings.seriesRecordings.mapNotNull(app.tiviate.data.record.SeriesRecordings.Rule::parse)
+                    .filter { it.playlistId == ch.playlistId && it.stableKey == ch.stableKey && it.title.equals(target.programmeTitle, ignoreCase = true) }
+                if (series.isEmpty()) add(SheetItem.Row("sheet_record_series", t("Record series")) { dialog = SheetDialog.SeriesRecord })
+                else add(SheetItem.Row("sheet_record_series", t("Stop recording the series")) {
+                    scope.launch {
+                        graph.settings.update { s -> s.copy(seriesRecordings = s.seriesRecordings - series.map { it.stored }.toSet()) }
+                        onMessage(t("Series recording stopped. Recordings already booked stay in Recordings."))
+                        onClose()
+                    }
+                })
+            }
             if (ch != null && start != null && start > System.currentTimeMillis()) {
                 val reminded = app.tiviate.data.Reminders.key(ch.playlistId, ch.stableKey, start) in app.tiviate.data.Reminders.keys(settings)
                 add(SheetItem.Row("sheet_remind", if (reminded) t("Cancel reminder") else t("Remind me")) {
@@ -255,7 +291,7 @@ fun ChannelSheet(
                     scope.launch { graph.channels.removeFromCustomGroup(cat.id, listOf(ch.stableKey)); onClose() }
                 })
             }
-            if (cat == Category.Recent) {
+            if (cat == Category.Recent || cat == Category.AllRecent) {
                 add(SheetItem.Row("sheet_remove_recent", t("Remove from Recent")) {
                     scope.launch { graph.db.history().remove(target.playlistId, ch.stableKey); onMessage(t("Removed from Recent")); onClose() }
                 })
@@ -263,9 +299,9 @@ fun ChannelSheet(
         }
         add(SheetItem.Header(categoryLabel(cat)))
         if (cat == Category.Favorites) add(SheetItem.Row("sheet_manage_favorites", t("Manage Favorites")) { onClose(); nav.push(Screen.ManageChannels(target.playlistId, cat, reorder = true)) })
-        // Favourites from all playlists only gathers channels: each is managed in its own playlist.
-        if (cat != Category.AllFavorites) add(SheetItem.Row("sheet_visibility", t("Manage visibility")) { onClose(); nav.push(Screen.ManageChannels(target.playlistId, cat, reorder = false)) })
-        if (cat != Category.Recent && cat != Category.Favorites && cat != Category.AllFavorites) {
+        // Favourites and Recent from all playlists only gather channels: each is managed in its own playlist.
+        if (cat != Category.AllFavorites && cat != Category.AllRecent) add(SheetItem.Row("sheet_visibility", t("Manage visibility")) { onClose(); nav.push(Screen.ManageChannels(target.playlistId, cat, reorder = false)) })
+        if (cat != Category.Recent && cat != Category.Favorites && cat != Category.AllFavorites && cat != Category.AllRecent) {
             add(SheetItem.Row("sheet_reorder", t("Reorder channels")) { onClose(); nav.push(Screen.ManageChannels(target.playlistId, cat, reorder = true)) })
         }
         if (cat == Category.All || cat is Category.Group) {

@@ -72,6 +72,9 @@ fun videoFrame(mode: DisplayMode, zoomPercent: Int, containerW: Int, containerH:
     return IntSize(Math.round(w * z), Math.round(h * z))
 }
 
+/** The video's size to lay out: while the next channel's isn't known yet (0×0), the last one's. */
+fun keptVideoSize(current: IntSize, last: IntSize): IntSize = if (current.width > 0 && current.height > 0) current else last
+
 /** GitHub #81: a held Left/Right in the archive goes faster the longer it is held: the set skip, then 1, then 5 minutes. */
 fun archiveStepSec(heldMs: Long, skipSec: Int): Int = when {
     heldMs < 1_500 -> skipSec

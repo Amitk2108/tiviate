@@ -8,6 +8,8 @@ import androidx.compose.material.icons.rounded.Bookmark
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.PlaylistPlay
+import androidx.compose.material.icons.rounded.ExpandLess
+import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.graphics.Brush
@@ -92,6 +94,8 @@ sealed interface GroupEntry {
     data class Pick(val category: Category, val label: String, val count: Int?) : GroupEntry
     /** Another playlist: OK switches to it. */
     data class SwitchPlaylist(val playlist: PlaylistEntity) : GroupEntry
+    /** A section's title in [groupTree]: "All playlists" (null), or the playlist in use, which OK closes and opens again. */
+    data class Header(val playlist: PlaylistEntity?) : GroupEntry
 }
 
 /** Favorites, All channels, Recent, your own groups, the provider's groups, then the other playlists (if any). */
@@ -111,12 +115,52 @@ fun groupEntries(
     if (!favoritesOnly) {
         if (showAll) add(GroupEntry.Pick(Category.All, t("All channels"), groups.sumOf { it.count }.takeIf { it > 0 }))
         if (showRecent) add(GroupEntry.Pick(Category.Recent, t("Recent"), null))
+        if (showRecent && playlists.count { it.enabled } > 1) add(GroupEntry.Pick(Category.AllRecent, t("Recent from all playlists"), null))
         if (showCatchup) add(GroupEntry.Pick(Category.CatchUp, t("Catch-up"), null))
         custom.forEach { add(GroupEntry.Pick(Category.Custom(it.id, it.name), it.name, null)) }
         groups.forEach { g -> g.name?.let { add(GroupEntry.Pick(Category.Group(it), g.shownName ?: it, g.count)) } }
     }
     playlists.filter { it.id != activeId && it.enabled }.forEach { add(GroupEntry.SwitchPlaylist(it)) }
 }
+
+/** The lists every enabled playlist shares, at the top of [groupTree] under "All playlists". */
+internal fun isAllPlaylists(c: Category) = c == Category.AllFavorites || c == Category.AllRecent
+
+/**
+ * Several playlists (Reddit, LAUNCHdano; owner 11 Dec): "All playlists" with their favourites and recents, then each
+ * playlist as a section in the playlists' order, the one in use open with its groups and the others closed (OK on one
+ * switches to it). One playlist's groups at a time; one playlist alone keeps the plain list ([flat] as it is).
+ */
+internal fun <T> playlistSections(
+    flat: List<T>, playlists: List<PlaylistEntity>, activeId: Long?,
+    shared: (T) -> Boolean, own: (T) -> Boolean, header: (PlaylistEntity?) -> T, other: (PlaylistEntity) -> T,
+): List<T> {
+    val on = playlists.filter { it.enabled }
+    if (on.size < 2 || on.none { it.id == activeId }) return flat
+    val all = flat.filter(shared)
+    return buildList {
+        if (all.isNotEmpty()) { add(header(null)); addAll(all) }
+        on.forEach { p -> if (p.id == activeId) { add(header(p)); addAll(flat.filter(own)) } else add(other(p)) }
+    }
+}
+
+/** [entries] with the open playlist closed: its groups (everything after its header up to the next non-group) go. */
+internal fun <T> closedSection(entries: List<T>, openHeader: (T) -> Boolean, group: (T) -> Boolean): List<T> {
+    val h = entries.indexOfFirst(openHeader)
+    if (h < 0) return entries
+    val end = (h + 1 until entries.size).firstOrNull { !group(entries[it]) } ?: entries.size
+    return entries.subList(0, h + 1) + entries.subList(end, entries.size)
+}
+
+fun groupTree(flat: List<GroupEntry>, playlists: List<PlaylistEntity>, activeId: Long?): List<GroupEntry> = playlistSections(
+    flat, playlists, activeId,
+    shared = { it is GroupEntry.Pick && isAllPlaylists(it.category) },
+    own = { it is GroupEntry.Pick && !isAllPlaylists(it.category) },
+    header = { GroupEntry.Header(it) }, other = { GroupEntry.SwitchPlaylist(it) },
+)
+
+fun closeSection(entries: List<GroupEntry>): List<GroupEntry> =
+    closedSection(entries, { it is GroupEntry.Header && it.playlist != null }, { it is GroupEntry.Pick })
 
 /** "Catch-up" is offered when its setting is on and a channel of the playlist has an archive (an empty one trapped the remote, Reddit). */
 @Composable
@@ -152,19 +196,26 @@ fun GroupsColumn(
     onHold: (Category) -> Unit = {},
 ) {
     val counts = app.tiviate.ui.player.groupCountsShown()
+    // Playlists as sections ([groupTree]): OK on the open one closes it, and opens it again.
+    val tree = entries.any { it is GroupEntry.Header }
+    var open by remember { androidx.compose.runtime.mutableStateOf(true) }
+    val shown = if (open) entries else closeSection(entries)
     val first = remember { FocusRequester() }
     // Focus starts on the group the column opened on; moving through the groups then shows each one's
     // channels (onBrowse) without pulling the focus back here.
     val openedOn = remember { selected }
+    // Counted on the whole list, so closing and opening the section doesn't move the focus.
     val openedIndex = entries.indexOfFirst { it is GroupEntry.Pick && it.category == openedOn }.coerceAtLeast(0)
-    val selectedIndex = entries.indexOfFirst { it is GroupEntry.Pick && it.category == selected }.coerceAtLeast(0)
+    // A closed section's group isn't listed: its header stands in.
+    val selectedIndex = shown.indexOfFirst { it is GroupEntry.Pick && it.category == selected }.takeIf { it >= 0 }
+        ?: shown.indexOfFirst { it is GroupEntry.Header && it.playlist != null }.coerceAtLeast(0)
     val listState = rememberLazyListState(initialFirstVisibleItemIndex = (openedIndex - 4).coerceAtLeast(0))
     // Keyed on the index: the groups often arrive after the column opens, which moves the current group.
     // Not keyed on the selection (it trails the focus while browsing, and would pull the focus back).
     // Coming back from the side menu, the focus returns to the group being shown, not the first one.
     LaunchedEffect(openedIndex, active) { if (active) focusSoon(first) }
     // Reddit (pawdog): a long Left jumps to the other playlists at the end of a long list; a short Left still opens the side menu.
-    val playlistsAt = entries.indexOfFirst { it is GroupEntry.SwitchPlaylist }
+    val playlistsAt = shown.indexOfFirst { it is GroupEntry.SwitchPlaylist }
     val playlistFocus = remember { FocusRequester() }
     val leftPress = remember { app.tiviate.ui.components.LongPressDetector() }
     val scope = androidx.compose.runtime.rememberCoroutineScope()
@@ -189,8 +240,8 @@ fun GroupsColumn(
             .testTag("guide_groups"),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        // Heading: the playlist these groups belong to.
-        playlistName?.let {
+        // Heading: the playlist these groups belong to (the sections name their own).
+        playlistName?.takeIf { !tree }?.let {
             Row(Modifier.padding(horizontal = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Box(Modifier.size(30.dp).background(Tokens.BrandGradient, CircleShape), contentAlignment = Alignment.Center) {
                     Icon(Icons.Rounded.PlaylistPlay, contentDescription = null, tint = Tokens.Text, modifier = Modifier.size(18.dp))
@@ -199,31 +250,54 @@ fun GroupsColumn(
             }
         }
         LazyColumn(state = listState, verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            items(entries.size) { i ->
-                val e = entries[i]
+            items(shown.size) { i ->
+                val e = shown[i]
+                if (e is GroupEntry.Header && e.playlist == null) {
+                    Text(
+                        t("All playlists"), modifier = Modifier.padding(start = 12.dp, top = 4.dp).testTag("group_header_all"),
+                        style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold),
+                    )
+                    return@items
+                }
                 val (label, isSelected) = when (e) {
                     is GroupEntry.Pick -> e.label to (e.category == selected)
-                    is GroupEntry.SwitchPlaylist -> tf("Playlist: %s", e.playlist.name) to false
+                    is GroupEntry.SwitchPlaylist -> (if (tree) e.playlist.name else tf("Playlist: %s", e.playlist.name)) to false
+                    is GroupEntry.Header -> e.playlist!!.name to false
                 }
                 val icon = when (e) {
-                    is GroupEntry.SwitchPlaylist -> Icons.Rounded.PlaylistPlay
+                    is GroupEntry.SwitchPlaylist, is GroupEntry.Header -> Icons.Rounded.PlaylistPlay
                     is GroupEntry.Pick -> when (e.category) {
                         Category.Favorites, Category.AllFavorites -> Icons.Rounded.Star
                         Category.All -> Icons.Rounded.LiveTv
-                        Category.Recent, Category.CatchUp -> Icons.Rounded.History
+                        Category.Recent, Category.AllRecent, Category.CatchUp -> Icons.Rounded.History
                         is Category.Custom -> Icons.Rounded.Bookmark
                         is Category.Group -> Icons.Rounded.Folder
                     }
                 }
                 val count = (e as? GroupEntry.Pick)?.count?.takeIf { counts }
                 FocusSurface(
-                    onClick = { browse.flush(); when (e) { is GroupEntry.Pick -> onPick(e.category); is GroupEntry.SwitchPlaylist -> onSwitch(e.playlist) } },
+                    onClick = {
+                        browse.flush()
+                        when (e) {
+                            is GroupEntry.Pick -> onPick(e.category)
+                            is GroupEntry.SwitchPlaylist -> onSwitch(e.playlist)
+                            is GroupEntry.Header -> open = !open
+                        }
+                    },
                     onLongClick = (e as? GroupEntry.Pick)?.let { p -> { onHold(p.category) } },
                     modifier = (if (i == selectedIndex) Modifier.focusRequester(first) else Modifier)
                         .then(if (i == playlistsAt) Modifier.focusRequester(playlistFocus) else Modifier)
+                        // A section's lists sit a little in from its title.
+                        .padding(start = if (tree && e is GroupEntry.Pick) 12.dp else 0.dp)
                         .fillMaxWidth()
                         .onFocusChanged { if (it.isFocused && e is GroupEntry.Pick) browse.focus(e.category) }
-                        .testTag("group_" + (if (e is GroupEntry.Pick) e.label else "playlist_${(e as GroupEntry.SwitchPlaylist).playlist.id}")),
+                        .testTag(
+                            "group_" + when (e) {
+                                is GroupEntry.Pick -> e.label
+                                is GroupEntry.SwitchPlaylist -> "playlist_${e.playlist.id}"
+                                is GroupEntry.Header -> "header_${e.playlist?.id}"
+                            },
+                        ),
                     container = if (isSelected) Tokens.Selected else Color.Transparent,
                     shape = Tokens.SmallShape,
                     scale = 1.02f,
@@ -244,6 +318,11 @@ fun GroupsColumn(
                                 fontSize = Tokens.BodySize,
                                 fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
                             ),
+                        )
+                        // A section: ^ open, v closed (the others open by switching to them).
+                        if (tree && e !is GroupEntry.Pick) Icon(
+                            if (e is GroupEntry.Header && open) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
+                            contentDescription = null, tint = Tokens.TextSecondary, modifier = Modifier.size(20.dp),
                         )
                         // Channel count as a quiet badge on the right.
                         count?.let {

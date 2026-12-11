@@ -67,6 +67,7 @@ class XmltvParser(
         var icon: String? = null
         var episode: String? = null
         var episodeIsOnscreen = false
+        var isNew = false
         val depth = p.depth
         while (true) {
             val e = p.next()
@@ -78,6 +79,7 @@ class XmltvParser(
                 "desc" -> if (desc == null) desc = readText(p).ifEmpty { null }
                 "category" -> readText(p).takeIf { it.isNotEmpty() }?.let { categories += it }
                 "icon" -> if (icon == null) icon = p.getAttributeValue(null, "src")?.trim()?.ifEmpty { null }
+                "new" -> isNew = true
                 "episode-num" -> {
                     val onscreen = p.getAttributeValue(null, "system") == "onscreen"
                     val text = readText(p).ifEmpty { null }
@@ -104,6 +106,7 @@ class XmltvParser(
             category = categories.joinToString(XmltvProgramme.CATEGORY_SEPARATOR).ifEmpty { null },
             iconUrl = icon,
             episode = episode,
+            isNew = isNew,
         )
         if (stop == null || stop <= start) openEnded[channel] = prog else emit(prog, handler)
     }

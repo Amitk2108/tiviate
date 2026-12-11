@@ -268,6 +268,8 @@ class SettingsTest {
     fun anAppIconCanBePicked() {
         launchWith(xtream = false)
         rule.onNodeWithTag("section_appearance").activate()
+        rule.waitUntil(3_000) { rule.onAllNodesWithTagExists("setting_app_icon_group") }
+        rule.onNodeWithTag("setting_app_icon_group").activate() // folded away (discussion #83)
         rule.waitUntil(3_000) { rule.onAllNodesWithTagExists("app_icon_retro") }
         rule.onNodeWithTag("app_icon_retro").activate()
         rule.waitUntil(3_000) { rule.textExists("The new icon appears after you leave Tiviate.") }

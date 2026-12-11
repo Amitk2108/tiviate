@@ -53,6 +53,24 @@ class UpdateCheckerTest {
         assertTrue(UpdateChecker.shouldOffer("0.3.0", current = "0.1.0", skipped = "0.2.0"))
     }
 
+    /** "Test builds" (a report's fix before the release): pre-releases tagged x.y.z-test.N, offered only when asked. */
+    @Test
+    fun testBuildsAreOfferedOnlyOnTheTestChannelAndAReleaseBeatsThem() {
+        assertFalse("stable channel", UpdateChecker.isNewer("0.9.0-test.1", "0.8.9"))
+        assertTrue(UpdateChecker.isNewer("0.9.0-test.1", "0.8.9", testBuilds = true))
+        assertTrue(UpdateChecker.isNewer("0.9.0-test.2", "0.9.0-test.1", testBuilds = true))
+        assertFalse(UpdateChecker.isNewer("0.9.0-test.1", "0.9.0-test.2", testBuilds = true))
+        assertTrue("the release beats its test builds", UpdateChecker.isNewer("0.9.0", "0.9.0-test.2"))
+        assertFalse("a test build isn't newer than its release", UpdateChecker.isNewer("0.9.0-test.3", "0.9.0", testBuilds = true))
+        assertFalse(UpdateChecker.isNewer("0.9.0-beta", "0.8.9", testBuilds = true))
+        val list = """[
+            {"tag_name":"v0.9.0-test.1","draft":false,"prerelease":true,"body":"Test","assets":[{"name":"Tiviate.apk","browser_download_url":"https://x/t.apk","size":5}]},
+            {"tag_name":"v0.8.9","draft":false,"prerelease":false,"body":"Rel","assets":[{"name":"Tiviate.apk","browser_download_url":"https://x/r.apk","size":6}]}
+        ]"""
+        assertEquals("0.9.0-test.1", UpdateChecker.parseNewest(list, testBuilds = true)!!.version)
+        assertEquals("0.8.9", UpdateChecker.parseNewest(list, testBuilds = false)!!.version)
+    }
+
     @Test
     fun releaseNotesShowAsPlainText() {
         val md = "Made by **Amit** ([@Amitk2108](https://github.com/Amitk2108)).\n\n> **Player only.** No channels.\n\n## Install\n- `adb install`"

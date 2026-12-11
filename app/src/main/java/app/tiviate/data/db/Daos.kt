@@ -16,6 +16,10 @@ import kotlinx.coroutines.flow.Flow
 interface PlaylistDao {
     @Insert suspend fun insert(p: PlaylistEntity): Long
     @Update suspend fun update(p: PlaylistEntity)
+
+    /** An Xtream account's backup address answered while the server didn't: it becomes the server. */
+    @Query("UPDATE playlist SET xtreamServer = :server, xtreamBackupServers = :backups WHERE id = :id")
+    fun moveServerBlocking(id: Long, server: String, backups: String)
     @Query("DELETE FROM playlist WHERE id = :id") suspend fun delete(id: Long)
     @Query("SELECT * FROM playlist WHERE id = :id") suspend fun get(id: Long): PlaylistEntity?
 

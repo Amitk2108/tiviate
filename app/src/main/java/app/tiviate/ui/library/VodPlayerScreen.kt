@@ -243,6 +243,8 @@ fun VodPlayerScreen(item: VodPlay) {
                     ActionButton(t("Audio"), { picker = "audio" }, tag = "vod_audio")
                     ActionButton(t("Subtitles"), { picker = "subtitles" }, tag = "vod_subtitles")
                     if (settings.filmSpeed) ActionButton(tf("Speed %s", speedLabel(engine.speed)), { picker = "speed" }, tag = "vod_speed")
+                    // Any episode of the series, without leaving the player.
+                    if (item.seriesId != null) ActionButton(t("Episodes"), { picker = "episodes" }, tag = "vod_episodes")
                     if (item.seriesId != null) {
                         ActionButton(t("Intro ends here"), {
                             engine.seekInfo()?.positionMs?.let { at -> introEnd = at; rememberChoice { it.copy(introEndMs = at) } }
@@ -272,6 +274,20 @@ fun VodPlayerScreen(item: VodPlay) {
                     withTimeoutOrNull(15_000) { while (engine.textTracks().none { it.label.contains(ONLINE_LABEL) }) delay(300) }
                     engine.textTracks().firstOrNull { it.label.contains(ONLINE_LABEL) && !it.selected }?.let(engine::selectText)
                 }
+            }
+            "episodes" -> {
+                val all by androidx.compose.runtime.produceState<List<VodPlay>?>(null, item) { value = runCatching { graph.library.episodesOf(item) }.getOrDefault(emptyList()) }
+                ChoiceDialog(
+                    t("Episodes"),
+                    all.orEmpty().map { e ->
+                        Choice(e.title.removePrefix("${e.seriesName} · "), e.itemKey == item.itemKey) {
+                            picker = null
+                            if (e.itemKey != item.itemKey) { nav.back(); nav.push(Screen.VodPlayer(e)) }
+                        }
+                    },
+                    empty = if (all == null) t("Loading episodes…") else t("The episodes couldn't be loaded."),
+                    tag = "vod_episodes_picker", onDismiss = { picker = null },
+                )
             }
             "speed" -> ChoiceDialog(
                 t("Speed"),

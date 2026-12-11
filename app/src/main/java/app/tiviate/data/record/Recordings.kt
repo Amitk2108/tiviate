@@ -85,11 +85,55 @@ object Recordings {
         return id
     }
 
+    /** Downloads in [DOWNLOAD_QUEUE] stopped by the viewer: each one ends at its next progress, and the queue goes on. */
+    internal val stopping: MutableSet<Long> = java.util.concurrent.ConcurrentHashMap.newKeySet()
+
+    /** Queued downloads run one after another: providers often allow a single connection at a time. */
+    private const val DOWNLOAD_QUEUE = "downloads"
+
+    /**
+     * "Download season": every one of [plays], one at a time, from [atMs] on (Tonight at 2:00), or now.
+     * Each shows in Recordings at once, as waiting.
+     */
+    suspend fun downloadAll(context: Context, plays: List<app.tiviate.data.VodPlay>, atMs: Long? = null): Int {
+        if (plays.isEmpty()) return 0
+        val graph = (context.applicationContext as TiviateApp).graph
+        val now = System.currentTimeMillis()
+        val start = atMs ?: now
+        val requests = plays.mapIndexed { i, play ->
+            val id = graph.db.recordings().insert(
+                RecordingEntity(
+                    playlistId = play.playlistId, stableKey = play.itemKey, channelName = play.seriesName ?: t("Film"), title = play.title,
+                    startMs = start, stopMs = start, status = RecordingStatus.SCHEDULED, url = play.url,
+                ),
+            )
+            OneTimeWorkRequestBuilder<RecordingWorker>().setInputData(workDataOf(RecordingWorker.KEY_ID to id))
+                .addTag(RecordingWorker.TAG).addTag(workName(id))
+                .apply { if (i == 0 && start > now) setInitialDelay(start - now, TimeUnit.MILLISECONDS) }
+                .build()
+        }
+        var chain = WorkManager.getInstance(context).beginUniqueWork(DOWNLOAD_QUEUE, ExistingWorkPolicy.APPEND_OR_REPLACE, requests.first())
+        requests.drop(1).forEach { chain = chain.then(it) }
+        chain.enqueue()
+        return plays.size
+    }
+
+    /** The next 2:00 at night ("Tonight at 2:00"): today's while it's still to come. */
+    fun tonightAt2(nowMs: Long, zone: java.util.TimeZone = java.util.TimeZone.getDefault()): Long {
+        val c = java.util.Calendar.getInstance(zone).apply {
+            timeInMillis = nowMs
+            set(java.util.Calendar.HOUR_OF_DAY, 2); set(java.util.Calendar.MINUTE, 0); set(java.util.Calendar.SECOND, 0); set(java.util.Calendar.MILLISECOND, 0)
+        }
+        if (c.timeInMillis <= nowMs) c.add(java.util.Calendar.DAY_OF_MONTH, 1)
+        return c.timeInMillis
+    }
+
     /** Stops a recording that is running (the file is kept) or calls off one still to come. */
     suspend fun stop(context: Context, id: Long) {
         val graph = (context.applicationContext as TiviateApp).graph
         val r = graph.db.recordings().get(id) ?: return
         if (r.status == RecordingStatus.SCHEDULED) graph.db.recordings().setStatus(id, RecordingStatus.CANCELLED)
+        stopping += id // a queued download ends at its next progress (cancelling its work would cancel the rest of the queue)
         WorkManager.getInstance(context).cancelUniqueWork(workName(id))
     }
 
@@ -97,6 +141,7 @@ object Recordings {
     suspend fun delete(context: Context, id: Long) {
         val graph = (context.applicationContext as TiviateApp).graph
         val r = graph.db.recordings().get(id) ?: return
+        stopping += id
         WorkManager.getInstance(context).cancelUniqueWork(workName(id))
         r.path?.let { runCatching { File(it).delete() } }
         graph.db.recordings().delete(id)
@@ -110,6 +155,9 @@ object Recordings {
         return "${r.channelName} - ${r.title} - $date".replace(Regex("""[\\/:*?"<>|\u0000-\u001F]"""), "_").take(120).trim()
     }
 }
+
+/** A queued download the viewer stopped ([Recordings.stop]). */
+internal class StoppedByViewer : Exception()
 
 /** Runs one recording in the foreground (a notification shows while it records). */
 class RecordingWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
@@ -143,6 +191,7 @@ class RecordingWorker(context: Context, params: WorkerParameters) : CoroutineWor
         try {
             val open = { ext: String -> File(dir, "${Recordings.fileName(r)}.$ext").also { file = it }.outputStream().buffered(256 * 1024) }
             val onProgress = { total: Long ->
+                if (id in Recordings.stopping) throw StoppedByViewer()
                 bytes = total
                 val now = System.currentTimeMillis()
                 if (now - lastSaved > 5_000) { lastSaved = now; kotlinx.coroutines.runBlocking { dao.setFile(id, file?.path, total) } }
@@ -161,6 +210,11 @@ class RecordingWorker(context: Context, params: WorkerParameters) : CoroutineWor
             }
             dao.setFile(id, file?.path, bytes)
             dao.setStatus(id, if (bytes > 0) RecordingStatus.DONE else RecordingStatus.FAILED, if (bytes > 0) null else t("Nothing was received from the channel"))
+        } catch (e: StoppedByViewer) {
+            // Stopped: it ends here (a queued download's queue goes on); a recording keeps what it has.
+            Recordings.stopping -= id
+            dao.setFile(id, file?.path, bytes)
+            dao.setStatus(id, if (bytes > 0 && download == null) RecordingStatus.DONE else RecordingStatus.CANCELLED)
         } catch (e: CancellationException) {
             // Stopped by the viewer: what was recorded stays (a download stopped halfway isn't done).
             withContext(NonCancellable) {

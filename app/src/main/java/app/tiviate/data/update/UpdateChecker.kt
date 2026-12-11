@@ -24,34 +24,53 @@ object UpdateChecker {
     const val LATEST_URL = "https://api.github.com/repos/Amitk2108/tiviate/releases/latest"
     private const val DAY_MS = 24 * 3_600_000L
 
-    /** True when [remote] is a plain release (x.y.z) newer than [current]. Pre-releases are never offered. */
-    fun isNewer(remote: String, current: String): Boolean {
+    const val RELEASES_URL = "https://api.github.com/repos/Amitk2108/tiviate/releases?per_page=10"
+
+    /**
+     * True when [remote] is newer than [current]. Releases are x.y.z; test builds x.y.z-test.N (GitHub pre-releases), offered
+     * only with [testBuilds] ("Test builds" in Settings). A release beats its own test builds.
+     */
+    fun isNewer(remote: String, current: String, testBuilds: Boolean = false): Boolean {
         val r = parts(remote) ?: return false
         val c = parts(current) ?: return false
-        for (i in 0 until maxOf(r.size, c.size)) {
-            val a = r.getOrElse(i) { 0 }
-            val b = c.getOrElse(i) { 0 }
+        if (r.second != null && !testBuilds) return false
+        for (i in 0 until maxOf(r.first.size, c.first.size)) {
+            val a = r.first.getOrElse(i) { 0 }
+            val b = c.first.getOrElse(i) { 0 }
             if (a != b) return a > b
         }
-        return false
+        val rt = r.second
+        val ct = c.second
+        return when {
+            rt == null -> ct != null
+            ct == null -> false
+            else -> rt > ct
+        }
     }
 
-    private fun parts(v: String): List<Int>? {
-        val clean = v.trim().removePrefix("v").removePrefix("V")
-        if (clean.isEmpty() || !clean.all { it.isDigit() || it == '.' }) return null
-        return clean.split('.').map { it.toIntOrNull() ?: return null }
+    /** x.y.z → (numbers, null); x.y.z-test.N → (numbers, N); anything else → null. */
+    private fun parts(v: String): Pair<List<Int>, Int?>? {
+        val m = Regex("""^[vV]?(\d+(?:\.\d+)*)(?:-test\.(\d+))?$""").matchEntire(v.trim()) ?: return null
+        return m.groupValues[1].split('.').map { it.toInt() } to m.groupValues[2].takeIf { it.isNotEmpty() }?.toInt()
     }
 
     fun dueForCheck(enabled: Boolean, lastCheckAt: Long, nowMs: Long): Boolean = enabled && nowMs - lastCheckAt >= DAY_MS
 
     /** Offer [remote] unless the viewer chose "Later" for exactly that version. */
-    fun shouldOffer(remote: String, current: String, skipped: String?): Boolean =
-        isNewer(remote, current) && remote.removePrefix("v") != skipped?.removePrefix("v")
+    fun shouldOffer(remote: String, current: String, skipped: String?, testBuilds: Boolean = false): Boolean =
+        isNewer(remote, current, testBuilds) && remote.removePrefix("v") != skipped?.removePrefix("v")
 
     /** The latest release from GitHub's JSON, or null for drafts, pre-releases or a release without an APK. */
-    fun parseLatest(json: String): Release? = runCatching {
-        val o = JSONObject(json)
-        if (o.optBoolean("draft") || o.optBoolean("prerelease")) return null
+    fun parseLatest(json: String): Release? = runCatching { release(JSONObject(json), testBuilds = false) }.getOrNull()
+
+    /** The newest release in GitHub's list (newest first); with [testBuilds], pre-releases count too. */
+    fun parseNewest(json: String, testBuilds: Boolean): Release? = runCatching {
+        val list = org.json.JSONArray(json)
+        (0 until list.length()).firstNotNullOfOrNull { release(list.getJSONObject(it), testBuilds) }
+    }.getOrNull()
+
+    private fun release(o: JSONObject, testBuilds: Boolean): Release? {
+        if (o.optBoolean("draft") || (o.optBoolean("prerelease") && !testBuilds)) return null
         val tag = o.getString("tag_name").removePrefix("v")
         val assets = o.optJSONArray("assets") ?: return null
         for (i in 0 until assets.length()) {
@@ -60,13 +79,15 @@ object UpdateChecker {
                 return Release(tag, a.getString("browser_download_url"), a.optLong("size"), o.optString("body"))
             }
         }
-        null
-    }.getOrNull()
+        return null
+    }
 
-    suspend fun latest(http: OkHttpClient): Release? = withContext(Dispatchers.IO) {
+    suspend fun latest(http: OkHttpClient, testBuilds: Boolean = false): Release? = withContext(Dispatchers.IO) {
         runCatching {
-            val req = Request.Builder().url(LATEST_URL).header("Accept", "application/vnd.github+json").build()
-            http.newCall(req).execute().use { if (it.isSuccessful) parseLatest(it.body.string()) else null }
+            val req = Request.Builder().url(if (testBuilds) RELEASES_URL else LATEST_URL).header("Accept", "application/vnd.github+json").build()
+            http.newCall(req).execute().use {
+                if (!it.isSuccessful) null else if (testBuilds) parseNewest(it.body.string(), testBuilds = true) else parseLatest(it.body.string())
+            }
         }.getOrNull()
     }
 

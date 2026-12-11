@@ -186,6 +186,23 @@ class ChannelRepositoryTest {
         assertEquals(listOf("A"), repo.search(pid, "a").channels.map { it.name })
     }
 
+    /** Reddit (n8th8n): search looks in the other enabled playlists too, after the one in use. */
+    @Test
+    fun searchAlsoLooksInTheOtherPlaylists() = runBlocking {
+        fun channels(pid: Long, vararg names: String) = names.mapIndexed { i, n ->
+            ChannelEntity(
+                playlistId = pid, stableKey = n, number = i + 1, name = n, groupName = "G", logoUrl = null, streamUrl = "s$pid-$i",
+                tvgId = null, tvgName = null, userAgent = null, referrer = null, epgRef = null, logoFallback = null,
+                catchupDays = null, sortIndex = i + 1, syncStamp = 1,
+            )
+        }
+        val home = db.playlists().insert(PlaylistEntity(name = "Home", type = PlaylistType.M3U_URL, url = "u1", sortIndex = 0))
+        val sport = db.playlists().insert(PlaylistEntity(name = "Sport", type = PlaylistType.M3U_URL, url = "u2", sortIndex = 1))
+        db.channels().insertAll(channels(sport, "Sky Sports", "Arena") + channels(home, "Sky News", "Kids"))
+        assertEquals(listOf("Sky News"), repo.search(home, "sky").channels.map { it.name })
+        assertEquals(listOf("Sky News", "Sky Sports"), repo.search(home, "sky", others = listOf(sport)).channels.map { it.name })
+    }
+
     /** GitHub #32: Cyrillic and accented names are found whatever the case typed (SQLite's simple tokenizer folds ASCII only). */
     @Test
     fun searchFindsNamesOutsideAsciiWhateverTheCase() = runBlocking {
@@ -624,6 +641,30 @@ class ChannelRepositoryTest {
         assertEquals(listOf("Movies", "Goal"), repo.list(home, Category.AllFavorites).map { it.name })
         assertEquals("the same from any playlist", listOf("Movies", "Goal"), repo.list(sport, Category.AllFavorites).map { it.name })
         assertEquals("zapping crosses playlists", "Goal", repo.neighbor(home, Category.AllFavorites, db.channels().byKey(home, "Movies")!!, forward = true)?.name)
+    }
+
+    /** Owner 11 Dec (TiviMate's "All playlists"): what was watched last in any enabled playlist, newest first; hidden channels stay out. */
+    @Test
+    fun recentFromAllPlaylistsListsEveryEnabledPlaylistsHistory() = runBlocking {
+        fun channels(pid: Long, vararg names: String) = names.mapIndexed { i, n ->
+            ChannelEntity(
+                playlistId = pid, stableKey = n, number = i + 1, name = n, groupName = "G", logoUrl = null, streamUrl = "s$pid-$i",
+                tvgId = null, tvgName = null, userAgent = null, referrer = null, epgRef = null, logoFallback = null,
+                catchupDays = null, sortIndex = i + 1, syncStamp = 1,
+            )
+        }
+        val home = db.playlists().insert(PlaylistEntity(name = "Home", type = PlaylistType.M3U_URL, url = "u1", sortIndex = 0))
+        val sport = db.playlists().insert(PlaylistEntity(name = "Sport", type = PlaylistType.M3U_URL, url = "u2", sortIndex = 1))
+        val off = db.playlists().insert(PlaylistEntity(name = "Off", type = PlaylistType.M3U_URL, url = "u3", sortIndex = 2, enabled = false))
+        db.channels().insertAll(channels(home, "News", "Movies", "Kids") + channels(sport, "Arena", "Goal") + channels(off, "Old"))
+        db.history().record(home, "Movies", nowMs = 1, watchedSec = 5)
+        db.history().record(sport, "Goal", nowMs = 3, watchedSec = 5)
+        db.history().record(home, "News", nowMs = 2, watchedSec = 5)
+        db.history().record(home, "Kids", nowMs = 4, watchedSec = 5)
+        db.history().record(off, "Old", nowMs = 5, watchedSec = 5)
+        db.channels().setHidden(home, listOf("Kids"), true)
+        assertEquals(listOf("Goal", "News", "Movies"), repo.list(home, Category.AllRecent).map { it.name })
+        assertEquals("the same from any playlist", listOf("Goal", "News", "Movies"), repo.list(sport, Category.AllRecent).map { it.name })
     }
 
     /** The browsing list is folded by its query, so its size (placeholders included) and positions match zapping's. */

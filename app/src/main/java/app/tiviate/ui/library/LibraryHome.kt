@@ -98,6 +98,11 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 
+/** The Movies or the Series tab, kept between visits; the phone's Movies and Series buttons pick it. */
+object LibraryTab {
+    var series by mutableStateOf(false)
+}
+
 /**
  * Movies & Series home: a large picture of one title at the top (it follows the highlighted poster; until then it
  * turns through recent titles), then rows: Continue watching, Recently added, My list, Favorites and one per group.
@@ -109,8 +114,11 @@ fun LibraryScreen() {
     val tv = LocalFormFactor.current == FormFactor.TV
     val phone = !tv && LocalFormFactor.current == FormFactor.PHONE
     val settings by graph.settings.screenSettings.collectAsStateWithLifecycle(AppSettings())
-    val pid = settings.activePlaylistId ?: return
-    var seriesTab by rememberSaveable { mutableStateOf(false) }
+    // The playlist in use, or the one beside it with the films (Reddit, n8th8n).
+    val shownPid by remember(settings.activePlaylistId) { graph.library.libraryPlaylist(settings.activePlaylistId) }.collectAsStateWithLifecycle(-1L)
+    // -1: not looked up yet; null: no playlist has films, so the one in use (its tabs say they're empty, and why).
+    val pid = (if (shownPid == -1L) return else shownPid) ?: settings.activePlaylistId ?: return
+    var seriesTab by LibraryTab::series
     var query by rememberSaveable { mutableStateOf("") }
     val search = query.trim()
     var heroImage by remember { mutableStateOf<String?>(null) }
@@ -169,7 +177,7 @@ fun LibraryScreen() {
                     )
                 }
             }
-            if (phone) PhoneBottomBar(PhoneTab.LIBRARY)
+            if (phone) PhoneBottomBar(if (seriesTab) PhoneTab.SERIES else PhoneTab.LIBRARY)
         }
         if (drawer) LibraryDrawer(pid, seriesTab) { drawer = false }
         holding?.let { ResumeMenu(it, onRemove = { removing = it.progress.itemKey }) { holding = null } }
@@ -584,6 +592,8 @@ private fun ResumeRow(pid: Long, resume: List<Resume>, cardWidth: Dp, onHold: (R
         scope.launch {
             val playlist = graph.playlists.get(pid) ?: return@launch
             val movie = graph.db.vod().movie(pid, streamId) ?: return@launch
+            // A locked group's film goes by its details, which ask for the PIN.
+            if (!graph.player.unlocked.value && app.tiviate.data.Parental.libraryLocked(graph.settings.latest, pid, false, movie.category)) { nav.push(Screen.MovieDetails(pid, streamId)); return@launch }
             nav.push(Screen.VodPlayer(graph.library.moviePlay(playlist, movie, p.positionMs)))
         }
     }

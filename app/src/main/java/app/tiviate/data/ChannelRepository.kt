@@ -41,6 +41,8 @@ sealed interface Category {
     data object Favorites : Category
     /** The favourites of every enabled playlist, playlist by playlist (Reddit: a Mi Box user's idea). */
     data object AllFavorites : Category
+    /** What was watched last in every enabled playlist ("All playlists" in the groups, owner 11 Dec). */
+    data object AllRecent : Category
     /** Every channel with an archive (an imd-tv idea, 0.7.4). */
     data object CatchUp : Category
     data object Recent : Category
@@ -56,6 +58,7 @@ sealed interface Category {
             All -> null
             Favorites -> "${TAG}favorites"
             AllFavorites -> "${TAG}allfavorites"
+            AllRecent -> "${TAG}allrecent"
             CatchUp -> "${TAG}catchup"
             Recent -> "${TAG}recent"
             is Group -> c.name
@@ -66,6 +69,7 @@ sealed interface Category {
             saved == null -> All
             saved == "${TAG}favorites" -> Favorites
             saved == "${TAG}allfavorites" -> AllFavorites
+            saved == "${TAG}allrecent" -> AllRecent
             saved == "${TAG}catchup" -> CatchUp
             saved == "${TAG}recent" -> Recent
             saved.startsWith("${TAG}custom:") -> saved.removePrefix("${TAG}custom:").let { rest ->
@@ -127,6 +131,8 @@ class ChannelRepository(
     /** [channel]'s place (from 1) in [category]; null when it isn't listed there (opened from search, say). */
     suspend fun placeOf(playlistId: Long, category: Category, channel: ChannelEntity): Int? =
         orderedIds(playlistId, category).indexOf(channel.id).takeIf { it >= 0 }?.plus(1)
+
+    suspend fun playlist(id: Long): PlaylistEntity? = db.playlists().get(id)
 
     fun groups(playlistId: Long): Flow<List<CategoryRow>> =
         db.channels().categories(playlistId).map { rows -> rows.filter { it.name != null } }.distinctUntilChanged()
@@ -259,7 +265,7 @@ class ChannelRepository(
         when (category) {
             Category.Favorites -> orderedKeys.forEachIndexed { i, k -> db.favorites().setPosition(playlistId, k, i) }
             is Category.Custom -> orderedKeys.forEachIndexed { i, k -> db.organise().setMemberPosition(category.id, k, i) }
-            Category.Recent, Category.AllFavorites, Category.CatchUp -> Unit
+            Category.Recent, Category.AllFavorites, Category.AllRecent, Category.CatchUp -> Unit
             Category.All, is Category.Group -> {
                 // Reuse the list's current sort keys so channels outside this list keep their places.
                 val current = db.channels().listRaw(ChannelQuery.select(playlistId, category, ChannelSort.MANUAL, includeHidden = true))
@@ -410,10 +416,11 @@ class ChannelRepository(
      * Channels whose name starts with the typed words, and programmes on now or in the next 3 hours. [channels]: the
      * channel part already found with [searchChannels] (the screen shows those first).
      */
-    suspend fun search(playlistId: Long, text: String, favoritesFirst: Boolean = false, channels: List<ChannelEntity>? = null): SearchResult {
+    /** [others]: the other enabled playlists, searched after [playlistId] (Reddit, n8th8n: live TV in one, films in another). */
+    suspend fun search(playlistId: Long, text: String, favoritesFirst: Boolean = false, channels: List<ChannelEntity>? = null, others: List<Long> = emptyList()): SearchResult {
         if (ftsQuery(text) == null) return SearchResult(emptyList(), emptyList())
-        val found = channels ?: searchChannels(playlistId, text, favoritesFirst)
-        return SearchResult(found, emptyList()).withProgrammes(playlistId, text)
+        val found = channels ?: (listOf(playlistId) + others).flatMap { searchChannels(it, text, favoritesFirst) }
+        return SearchResult(found, emptyList()).withProgrammes(listOf(playlistId) + others, text)
     }
 
     /** The channel part of [search]: an index lookup, quick on any list; the search screen shows it before the guide's part (GitHub #52). */
@@ -435,7 +442,7 @@ class ChannelRepository(
     }
 
     /** The guide's part of [search]: programmes on now, later this week, and in the archive. */
-    private suspend fun SearchResult.withProgrammes(playlistId: Long, text: String): SearchResult {
+    private suspend fun SearchResult.withProgrammes(playlistIds: List<Long>, text: String): SearchResult {
         val now = clock()
         val q = text.trim()
         val soon = now + 3 * 3_600_000L
@@ -446,7 +453,8 @@ class ChannelRepository(
         val programmes = found.filter { it.stopMs > now && it.startMs < soon }.sortedBy { it.startMs }.take(60)
         val later = found.filter { it.startMs >= soon }.sortedBy { it.startMs }.take(60)
         val past = found.filter { it.stopMs <= now }
-        val byRef = chunkedIn((programmes + later + past).map { it.epgRef }.distinct()) { db.channels().byEpgRefs(playlistId, it) }
+        // The first playlist's channel wins when several have the programme.
+        val byRef = chunkedIn((programmes + later + past).map { it.epgRef }.distinct()) { refs -> playlistIds.flatMap { db.channels().byEpgRefs(it, refs) } }
             .groupBy { it.epgRef }
         // Hidden channels and hidden groups stay out of search, as they do everywhere else (byEpgRefs has visible ones only).
         fun hits(list: List<ProgrammeEntity>) = list.mapNotNull { p -> byRef[p.epgRef]?.firstOrNull()?.let { ProgrammeHit(p, it) } }

@@ -440,7 +440,9 @@ class FixtureServer {
                     val s = start + k * slot
                     // The scores tests' live game: on Beacon Sports now and for at least the next hour.
                     val sub = if (name == "Beacon Sports" && k in 1..4) "<sub-title>Arsenal v Chelsea</sub-title>" else ""
-                    appendLine("""<programme start="${fmt(s)}" stop="${fmt(s + slot)}" channel="$id"><title>$name Show ${k + 1}</title>$sub$category<desc>Episode ${k + 1} of $name.</desc></programme>""")
+                    // Aurora News' show on now is a first showing (the guide's "New").
+                    val isNew = if (name == "Aurora News" && k == 2) "<new/>" else ""
+                    appendLine("""<programme start="${fmt(s)}" stop="${fmt(s + slot)}" channel="$id"><title>$name Show ${k + 1}</title>$sub$category<desc>Episode ${k + 1} of $name.</desc>$isNew</programme>""")
                 }
             }
             appendLine("</tv>")

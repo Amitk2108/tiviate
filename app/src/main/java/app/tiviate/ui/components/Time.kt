@@ -1,6 +1,9 @@
 package app.tiviate.ui.components
 
 import android.text.format.DateFormat
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.platform.testTag
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -102,4 +105,15 @@ fun Spinner(size: Dp = 44.dp, modifier: Modifier = Modifier) {
             style = Stroke(stroke),
         )
     }
+}
+
+/** The guide's "New": a first showing (XMLTV `<new/>`), beside a programme's time (a TiviMate update's idea). */
+@androidx.compose.runtime.Composable
+fun NewBadge(modifier: androidx.compose.ui.Modifier = androidx.compose.ui.Modifier) {
+    androidx.tv.material3.Text(
+        app.tiviate.ui.t("New"),
+        modifier = modifier.border(1.dp, app.tiviate.ui.theme.Tokens.Cyan, app.tiviate.ui.theme.Tokens.PillShape)
+            .padding(horizontal = 8.dp, vertical = 1.dp).testTag("programme_new"),
+        style = androidx.compose.ui.text.TextStyle(color = app.tiviate.ui.theme.Tokens.Cyan, fontSize = app.tiviate.ui.theme.Tokens.CaptionSize, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold),
+    )
 }

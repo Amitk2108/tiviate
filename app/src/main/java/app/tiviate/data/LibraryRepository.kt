@@ -17,6 +17,9 @@ import app.tiviate.data.db.TitlePrefEntity
 import app.tiviate.data.db.VodMarkEntity
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.transformLatest
 import app.tiviate.core.meta.Kind
@@ -57,6 +60,20 @@ data class Resume(val progress: WatchProgressEntity, val next: VodPlay? = null)
 class LibraryRepository(private val db: TiviateDatabase, private val http: OkHttpClient) {
 
     fun count(playlistId: Long) = db.vod().libraryCount(playlistId)
+    fun seriesCount(playlistId: Long) = db.vod().seriesCount(playlistId)
+
+    /**
+     * The playlist Movies & Series show: the one in use when it has films or series, otherwise the first enabled one that
+     * does (Reddit, n8th8n: live TV from an M3U link, films from an Xtream account beside it). Null: none has any.
+     */
+    fun libraryPlaylist(activeId: Long?): Flow<Long?> = activeId?.let { db.vod().libraryPlaylist(it).distinctUntilChanged() } ?: flowOf(null)
+
+    /** How many films and series Movies & Series show for [activeId] ([libraryPlaylist]'s). */
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+    fun shownCount(activeId: Long?): Flow<Int> = libraryPlaylist(activeId).flatMapLatest { it?.let(::count) ?: flowOf(0) }
+
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+    fun shownSeriesCount(activeId: Long?): Flow<Int> = libraryPlaylist(activeId).flatMapLatest { it?.let(::seriesCount) ?: flowOf(0) }
 
     suspend fun movieDetails(p: PlaylistEntity, streamId: Long): XtreamDetails = withContext(Dispatchers.IO) {
         runCatching {
@@ -98,6 +115,24 @@ class LibraryRepository(private val db: TiviateDatabase, private val http: OkHtt
         val next = episodes.getOrNull(i + 1) ?: return null
         val at = db.vod().progress(p.id, episodeKey(next.id))?.takeIf { !it.finished }?.positionMs ?: 0
         return episodePlay(p, series.seriesId, series.name, next, series.cover, at)
+    }
+
+    /** Every episode of [item]'s series (by season, then number), each from where the viewer stopped: the player's Episodes list. */
+    suspend fun episodesOf(item: VodPlay): List<VodPlay> {
+        val seriesId = item.seriesId ?: return emptyList()
+        val p = db.playlists().get(item.playlistId) ?: return emptyList()
+        val series = db.vod().seriesItem(p.id, seriesId) ?: return emptyList()
+        val episodes = seriesInfo(p, seriesId).episodes.sortedWith(compareBy({ it.season }, { it.episode }))
+        val progress = progressFor(p.id, episodes.map { episodeKey(it.id) }).first().associateBy { it.itemKey }
+        return episodes.map { e -> episodePlay(p, seriesId, series.name, e, series.cover, progress[episodeKey(e.id)]?.takeIf { !it.finished }?.positionMs ?: 0) }
+    }
+
+    /** "Mark season watched": each of [episodes] counts as watched, in order, so the next one comes after the last. */
+    suspend fun markWatched(p: PlaylistEntity, s: SeriesEntity, episodes: List<XtreamEpisode>, now: Long = System.currentTimeMillis()) {
+        episodes.sortedWith(compareBy({ it.season }, { it.episode })).forEachIndexed { i, e ->
+            val play = episodePlay(p, s.seriesId, s.name, e, s.cover, 0)
+            db.vod().saveProgress(WatchProgressEntity(p.id, play.itemKey, play.title, play.poster, 0, (e.durationSec ?: 0) * 1000L, now + i, s.seriesId, true))
+        }
     }
 
     /** What "Watch now" plays for a series: where the viewer stopped, the episode after a finished one, or the first. */

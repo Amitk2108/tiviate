@@ -66,6 +66,8 @@ class PlayerController(
     private var copies = 0
     /** Channels whose own link failed, and the copy that took over: later tunes go straight to it (until Home or "Try again"). */
     private val movedTo = HashMap<Long, PlaylistChannel>()
+    /** Each playlist's server and backup addresses (Xtream), read when one of its channels is tuned: a failing link needs them at once. */
+    private val servers = java.util.concurrent.ConcurrentHashMap<Long, Pair<String, String>>()
 
     private var historyJob: Job? = null
 
@@ -176,6 +178,9 @@ class PlayerController(
         engineOrNull?.archiveSpan = null
         vodActive = false
         resetChain()
+        if (!servers.containsKey(channel.playlistId)) scope.launch {
+            channels.playlist(channel.playlistId)?.let { p -> servers[p.id] = p.xtreamServer.orEmpty() to p.xtreamBackupServers.orEmpty() }
+        }
         val copy = movedTo[channel.id]?.takeIf { settings.failoverToOtherPlaylists && allowed(it.channel) }
         if (copy != null) playCopy(copy) else playOwn(channel, playlistUserAgent)
         scope.launch { settingsStore.update { it.copy(lastChannelKey = channel.stableKey, lastChannelPlaylistId = channel.playlistId) } }
@@ -206,6 +211,14 @@ class PlayerController(
         )
     }
 
+    /** [own] from one of its provider's backup addresses ([url]): still the channel's own stream, on another server. */
+    private fun playBackup(own: ChannelEntity, url: String) {
+        _playingFrom.value = null
+        markTried(url)
+        app.tiviate.data.EventLog.note("Player", "Trying the playlist's backup address ${runCatching { java.net.URI(url).host }.getOrNull()}")
+        engine.play(url, headers(own), userAgent(own, lastUserAgent), own.stableKey, drm = DrmSupport.of(own), manifestMime = DrmSupport.mime(own.manifestType), quick = true)
+    }
+
     /** Plays one of the channel's sources the viewer picked by hand: the picked link stays until the next tune. */
     fun playSource(source: PlaylistChannel) {
         val own = _current.value ?: return
@@ -234,19 +247,26 @@ class PlayerController(
      */
     private fun failover(issue: PlaybackIssue, detail: String?): Boolean {
         val own = _current.value ?: return false
-        if (vodActive || _catchup.value != null || !settings.failoverToOtherPlaylists) return false
+        if (vodActive || _catchup.value != null) return false
         val from = _playingFrom.value
+        // The provider's backup addresses first: the same link on another of its servers.
+        val backup = if (from != null) null else servers[own.playlistId]?.let { (server, backups) ->
+            app.tiviate.core.xtream.XtreamServers.onBackups(own.streamUrl, server.ifEmpty { null }, app.tiviate.core.xtream.XtreamServers.parse(backups))
+        }?.firstOrNull { it !in tried }
+        if (backup == null && !settings.failoverToOtherPlaylists) return false
         if (from == null) ownIssue = issue
         attempts += listOfNotNull(from?.playlist?.name, detail).joinToString(": ")
         val started = engine.startCount
+        val others = settings.failoverToOtherPlaylists
         scope.launch {
-            val sibling = if (settings.repeatsAsSources && settings.failoverWithinPlaylist) runCatching { channels.siblingSources(own) }.getOrDefault(emptyList())
+            val sibling = if (others && settings.repeatsAsSources && settings.failoverWithinPlaylist) runCatching { channels.siblingSources(own) }.getOrDefault(emptyList())
                 .firstOrNull { it.channel.streamUrl !in tried && allowed(it.channel) } else null
-            val next = runCatching { channels.elsewhere(own) }.getOrDefault(emptyList())
+            val next = if (!others) null else runCatching { channels.elsewhere(own) }.getOrDefault(emptyList())
                 .firstOrNull { it.channel.streamUrl !in tried && allowed(it.channel) }?.takeIf { copies < MAX_COPIES }
             val e = engineOrNull ?: return@launch
             if (e.startCount != started || e.state.value.channelKey == null) return@launch // a tune, retry or stop came first
             when {
+                backup != null -> playBackup(own, backup)
                 sibling != null -> playCopy(sibling)
                 next != null -> playCopy(next)
                 own.streamUrl !in tried -> { movedTo.remove(own.id); playOwn(own, lastUserAgent) } // came straight to a copy: the own link once more

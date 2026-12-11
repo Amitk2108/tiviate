@@ -220,6 +220,8 @@ class ReadmeScreenshots {
         rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("settings_screen") }
         rule.onNodeWithTag("section_appearance").activate()
         rule.waitForIdle()
+        rule.onNodeWithTag("setting_app_icon_group").activate() // folded away
+        rule.waitForIdle()
         rule.onNodeWithTag("app_icon_dark").performScrollTo() // the whole picker in view
         rule.onNodeWithTag("app_icon_retro").requestFocusOnNode()
         shot("19-app-icon")

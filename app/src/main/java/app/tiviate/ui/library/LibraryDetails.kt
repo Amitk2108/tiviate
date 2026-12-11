@@ -96,6 +96,7 @@ fun MovieDetailsScreen(playlistId: Long, streamId: Long) {
     val downloads by remember { graph.settings.screenSettings.map { it.downloads } }.collectAsStateWithLifecycle(false)
     val context = LocalContext.current
     val m = movie ?: return
+    if (pinFirst(playlistId, series = false, m.category)) return
     val p = playlist ?: return
     val resumeAt = progress.firstOrNull()?.takeIf { !it.finished && it.positionMs > 0 }?.positionMs
     val d = details ?: XtreamDetails()
@@ -127,6 +128,21 @@ fun MovieDetailsScreen(playlistId: Long, streamId: Long) {
     )
 }
 
+/** A title of a locked group (Settings → Parental control; Reddit, WillingObscurity): the PIN first, Cancel goes back. */
+@Composable
+private fun pinFirst(playlistId: Long, series: Boolean, group: String?): Boolean {
+    val graph = LocalGraph.current
+    val nav = LocalNavigator.current
+    val settings by graph.settings.screenSettings.collectAsStateWithLifecycle<app.tiviate.data.AppSettings?>(null)
+    val unlocked by graph.player.unlocked.collectAsStateWithLifecycle()
+    val s = settings ?: return true
+    if (unlocked || !app.tiviate.data.Parental.libraryLocked(s, playlistId, series, group)) return false
+    app.tiviate.ui.components.PinDialog(t("Enter the PIN"), onPin = { pin ->
+        app.tiviate.data.Parental.matches(s, pin).also { if (it) graph.player.unlock() }
+    }, onCancel = { nav.back() })
+    return true
+}
+
 /** Downloads [play] with the recordings (they list, play and delete it), and says so. */
 private fun startDownload(context: android.content.Context, graph: app.tiviate.AppGraph, play: app.tiviate.data.VodPlay) {
     graph.appScope.launch { app.tiviate.data.record.Recordings.download(context, play) }
@@ -155,6 +171,7 @@ fun SeriesDetailsScreen(playlistId: Long, seriesId: Long) {
     val progress by remember(playlistId, keys) { graph.library.progressFor(playlistId, keys) }.collectAsStateWithLifecycle(emptyList())
     val seasons = remember(episodes) { episodes.map { it.season }.distinct() }
     val s = series ?: return
+    if (pinFirst(playlistId, series = true, s.category)) return
     val p = playlist ?: return
     val d = info?.details
     val (tmdb, ratings) = onlineInfo(Kind.TV, s.name, (s.year ?: d?.year)?.toIntOrNull())
@@ -269,8 +286,16 @@ private fun Episodes(
         requesters.getOrNull(index)?.let { focusSoon(it) }
         target = null
     }
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    var downloadAsk by remember { mutableStateOf(false) }
     val list = @Composable { modifier: Modifier ->
         Column(modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            // The whole season watched at once, or downloaded (now, or tonight at 2:00), one episode after another.
+            val allWatched = inSeason.isNotEmpty() && inSeason.all { byKey[LibraryRepository.episodeKey(it.id)]?.finished == true }
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                if (!allWatched && inSeason.isNotEmpty()) ActionButton(t("Mark season watched"), { scope.launch { graph.library.markWatched(p, s, inSeason) } }, tag = "series_season_watched")
+                if (downloads && inSeason.isNotEmpty()) ActionButton(t("Download season"), { downloadAsk = true }, tag = "series_season_download")
+            }
             if (inSeason.size > 30) ActionButton(t("Go to episode"), { asking = true }, tag = "series_goto", icon = Icons.Rounded.Search)
             inSeason.forEachIndexed { i, e ->
                 val prog = byKey[LibraryRepository.episodeKey(e.id)]
@@ -311,6 +336,22 @@ private fun Episodes(
             }
             list(Modifier.fillMaxWidth())
         }
+    }
+    if (downloadAsk) {
+        fun queue(at: Long?) {
+            downloadAsk = false
+            val plays = inSeason.map { graph.library.episodePlay(p, s.seriesId, s.name, it, s.cover, 0) }
+            graph.appScope.launch { app.tiviate.data.record.Recordings.downloadAll(context, plays, at) }
+            android.widget.Toast.makeText(context, tf("Downloading %d episodes. They're in Recordings.", plays.size), android.widget.Toast.LENGTH_LONG).show()
+        }
+        app.tiviate.ui.player.ChoiceDialog(
+            t("Download season"),
+            listOf(
+                app.tiviate.ui.player.Choice(t("Now"), false) { queue(null) },
+                app.tiviate.ui.player.Choice(t("Tonight at 2:00"), false) { queue(app.tiviate.data.record.Recordings.tonightAt2(System.currentTimeMillis())) },
+            ),
+            tag = "series_download_when", onDismiss = { downloadAsk = false },
+        )
     }
     if (asking) {
         TextInputDialog(
@@ -364,6 +405,9 @@ private fun DetailsLayout(
     val first = remember { FocusRequester() }
     // Again once the episodes arrive: they take the first focus.
     LaunchedEffect(below == null) { focusSoon(first) }
+    val graph = LocalGraph.current
+    val nav = LocalNavigator.current
+    val noTmdb by remember { graph.settings.screenSettings.map { it.tmdbKey.isNullOrBlank() } }.collectAsStateWithLifecycle(false)
     BoxWithConstraints(Modifier.fillMaxSize().testTag("library_details")) {
         val narrow = maxWidth < 600.dp
         // The first focus goes to the episodes when there are some, otherwise to the first button.
@@ -376,6 +420,18 @@ private fun DetailsLayout(
             if (credits.isNotEmpty()) Text(credits, maxLines = 3, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
             actions(firstAction)
             if (cast.isNotEmpty()) CastRow(cast, onPerson)
+            // TMDB was there all along but hard to find (sofiane, 11 Dec): without a key, say what it adds and go there.
+            if (noTmdb) FocusSurface(
+                onClick = { app.tiviate.ui.settings.settingsOnApiKeys(); nav.push(Screen.Settings) },
+                container = androidx.compose.ui.graphics.Color.Transparent, shape = Tokens.SmallShape, scale = 1f,
+                modifier = Modifier.testTag("details_tmdb_hint"),
+            ) {
+                Text(
+                    t("More details, pictures and cast: add a free TMDB key") + "  ›",
+                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
+                    style = TextStyle(color = Tokens.Cyan, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold),
+                )
+            }
         }
         when {
             narrow -> Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(Tokens.SafeMargin), verticalArrangement = Arrangement.spacedBy(10.dp)) {

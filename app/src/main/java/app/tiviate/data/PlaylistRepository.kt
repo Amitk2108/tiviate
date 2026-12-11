@@ -66,7 +66,8 @@ class PlaylistRepository(
     suspend fun addM3uFile(name: String, uri: String, epgUrl: String?): Long =
         db.playlists().insert(PlaylistEntity(name = name, type = PlaylistType.M3U_FILE, url = uri, epgUrl = epgUrl.blankToNull()))
 
-    suspend fun addXtream(name: String, creds: XtreamCredentials, preferHls: Boolean, userAgent: String? = null): Long =
+    /** [backups]: the provider's other addresses, as typed ([app.tiviate.core.xtream.XtreamServers.parse]). */
+    suspend fun addXtream(name: String, creds: XtreamCredentials, preferHls: Boolean, userAgent: String? = null, backups: String? = null): Long =
         db.playlists().insert(
             PlaylistEntity(
                 name = name,
@@ -76,8 +77,11 @@ class PlaylistRepository(
                 xtreamPass = creds.password,
                 preferHls = preferHls,
                 userAgent = userAgent.blankToNull(),
+                xtreamBackupServers = backupList(backups),
             ),
         )
+
+    private fun backupList(text: String?) = app.tiviate.core.xtream.XtreamServers.parse(text).joinToString(", ").ifEmpty { null }
 
     /** A Stalker portal: its address (as the provider wrote it) and the MAC address the provider registered. */
     /** [box]: the serial number and device ID some portals check ([app.tiviate.data.stalker.StalkerBox]), or null. */
@@ -141,7 +145,7 @@ class PlaylistRepository(
     }
 
     /** [preferHls] / [userAgent] null = keep as is; a blank User-Agent clears it. */
-    suspend fun updateXtream(id: Long, name: String, creds: XtreamCredentials, preferHls: Boolean? = null, userAgent: String? = null) = edit(id) {
+    suspend fun updateXtream(id: Long, name: String, creds: XtreamCredentials, preferHls: Boolean? = null, userAgent: String? = null, backups: String? = null) = edit(id) {
         it.copy(
             name = name.trim().ifEmpty { it.name },
             xtreamServer = XtreamUrls.normalizeServer(creds.server),
@@ -149,6 +153,7 @@ class PlaylistRepository(
             xtreamPass = creds.password,
             preferHls = preferHls ?: it.preferHls,
             userAgent = if (userAgent == null) it.userAgent else userAgent.blankToNull(),
+            xtreamBackupServers = if (backups == null) it.xtreamBackupServers else backupList(backups),
         )
     }
 

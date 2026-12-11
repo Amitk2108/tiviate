@@ -39,6 +39,11 @@ object ChannelQuery {
                 fromFor(sort), "c.playlistId = ? AND $visible AND (c.catchupType IS NOT NULL OR c.catchupSource IS NOT NULL OR COALESCE(c.catchupDays, 0) > 0)",
                 orderFor(sort), listOf(playlistId),
             )
+            // Every enabled playlist's history ([playlistId] isn't used), newest first.
+            Category.AllRecent -> Parts(
+                "channel c JOIN history h ON h.playlistId = c.playlistId AND h.stableKey = c.stableKey JOIN playlist p ON p.id = c.playlistId",
+                "p.enabled = 1 AND $hiddenOnly", "h.lastWatchedAt DESC", emptyList(),
+            )
             Category.Recent -> Parts(
                 "channel c JOIN history h ON h.playlistId = c.playlistId AND h.stableKey = c.stableKey",
                 "c.playlistId = ? AND $hiddenOnly", "h.lastWatchedAt DESC", listOf(playlistId),

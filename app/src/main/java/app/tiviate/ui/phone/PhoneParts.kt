@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.height
@@ -17,10 +18,13 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.List
 import androidx.compose.material.icons.rounded.CalendarMonth
+import androidx.compose.material.icons.rounded.ExpandLess
+import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.LiveTv
 import androidx.compose.material.icons.rounded.Movie
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.Tv
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -50,7 +54,7 @@ import app.tiviate.ui.t
 import app.tiviate.ui.tf
 import app.tiviate.ui.theme.Tokens
 
-enum class PhoneTab { LIVE, GUIDE, LIBRARY }
+enum class PhoneTab { LIVE, GUIDE, LIBRARY, SERIES }
 
 /** What the Live screen shows below the video (GitHub issue #5: watching while browsing). */
 enum class PhoneView { CHANNELS, PROGRAMMES, GUIDE }
@@ -89,10 +93,19 @@ fun PhoneBottomBar(selected: PhoneTab, onHome: Boolean = false) {
         }
         // Movies & Series: Xtream accounts that have them.
         val pid by graph.settings.screenSettings.map { it.activePlaylistId }.collectAsState(initial = null)
-        val library by remember(pid) { pid?.let { graph.library.count(it) } ?: kotlinx.coroutines.flow.flowOf(0) }.collectAsState(initial = 0)
+        val library by remember(pid) { graph.library.shownCount(pid) }.collectAsState(initial = 0)
         if (library > 0 || selected == PhoneTab.LIBRARY) {
             BarItem(Icons.Rounded.Movie, t("Movies"), selected == PhoneTab.LIBRARY, "tab_library") {
+                app.tiviate.ui.library.LibraryTab.series = false
                 if (selected != PhoneTab.LIBRARY) { nav.replaceAll(Screen.Player); nav.push(Screen.Library) }
+            }
+        }
+        // Series beside Movies (report #159, sofiane): the same Movies & Series screen, on its Series tab.
+        val series by remember(pid) { graph.library.shownSeriesCount(pid) }.collectAsState(initial = 0)
+        if (series > 0 || selected == PhoneTab.SERIES) {
+            BarItem(Icons.Rounded.Tv, t("Series"), selected == PhoneTab.SERIES, "tab_series") {
+                app.tiviate.ui.library.LibraryTab.series = true
+                if (selected != PhoneTab.SERIES) { nav.replaceAll(Screen.Player); nav.push(Screen.Library) }
             }
         }
         BarItem(Icons.Rounded.Search, t("Search"), false, "tab_search") { nav.push(Screen.Search) }
@@ -100,12 +113,13 @@ fun PhoneBottomBar(selected: PhoneTab, onHome: Boolean = false) {
     }
 }
 
+// Equal shares of the bar: six entries (with Series) still fit a narrow phone; a long label ends in "…".
 @Composable
-private fun BarItem(icon: ImageVector, label: String, selected: Boolean, tag: String, onClick: () -> Unit) {
-    FocusSurface(onClick = onClick, modifier = Modifier.testTag(tag), container = Color.Transparent, shape = Tokens.SmallShape, scale = 1f) {
-        Column(Modifier.padding(horizontal = 14.dp, vertical = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+private fun RowScope.BarItem(icon: ImageVector, label: String, selected: Boolean, tag: String, onClick: () -> Unit) {
+    FocusSurface(onClick = onClick, modifier = Modifier.weight(1f).testTag(tag), container = Color.Transparent, shape = Tokens.SmallShape, scale = 1f) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = 2.dp, vertical = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Icon(icon, contentDescription = null, tint = if (selected) Tokens.Cyan else Tokens.TextSecondary, modifier = Modifier.size(24.dp))
-            Text(label, maxLines = 1, style = TextStyle(color = if (selected) Tokens.Cyan else Tokens.TextSecondary, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold))
+            Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = if (selected) Tokens.Cyan else Tokens.TextSecondary, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold))
         }
     }
 }
@@ -118,8 +132,11 @@ private fun BarItem(icon: ImageVector, label: String, selected: Boolean, tag: St
 fun GroupChips(
     all: List<GroupEntry>, selected: Category, onPick: (Category) -> Unit, onSwitch: (PlaylistEntity) -> Unit,
     playlistName: String? = null, onPlaylists: (() -> Unit)? = null,
+    /** Settings → Appearance → "Playlists as sections": the Groups sheet lists them as sections ([app.tiviate.ui.guide.groupTree]). */
+    sections: Boolean = false, playlists: List<PlaylistEntity> = emptyList(), activeId: Long? = null,
 ) {
     val entries = if (onPlaylists != null) all.filter { it !is GroupEntry.SwitchPlaylist } else all
+    val sheet = remember(all, sections, playlists, activeId) { if (sections) app.tiviate.ui.guide.groupTree(all, playlists, activeId) else all }
     val counts = app.tiviate.ui.player.groupCountsShown()
     val state = rememberLazyListState()
     val selectedIndex = entries.indexOfFirst { it is GroupEntry.Pick && it.category == selected }
@@ -127,7 +144,12 @@ fun GroupChips(
     LaunchedEffect(selectedIndex) { if (selectedIndex > 0) runCatching { state.animateScrollToItem((selectedIndex - 1).coerceAtLeast(0)) } }
     var listOpen by remember { mutableStateOf(false) }
     // Beside the row, not in it: the phone's sheet is drawn in the layout, and inside the row it would be squeezed to nothing.
-    if (listOpen) GroupsSheet(entries, selected, counts, { listOpen = false; onPick(it) }, { listOpen = false; onSwitch(it) }) { listOpen = false }
+    val nav = LocalNavigator.current
+    if (listOpen) GroupsSheet(
+        sheet, selected, counts, { listOpen = false; onPick(it) }, { listOpen = false; onSwitch(it) },
+        // Reddit (opolanin26): rearranging them is a tap away (Manage groups → Reorder groups).
+        onManage = activeId?.let { id -> { listOpen = false; nav.push(Screen.ManageGroups(id)) } },
+    ) { listOpen = false }
     Row(Modifier.fillMaxWidth().background(Tokens.Background), verticalAlignment = Alignment.CenterVertically) {
         // Pinned before the groups: scrolling them to the open group never hides it.
         if (onPlaylists != null) {
@@ -156,8 +178,9 @@ fun GroupChips(
                 val label = when (e) {
                     is GroupEntry.Pick -> e.label + (e.count?.takeIf { counts }?.let { "  $it" } ?: "")
                     is GroupEntry.SwitchPlaylist -> tf("Playlist: %s", e.playlist.name)
+                    is GroupEntry.Header -> e.playlist?.name ?: t("All playlists") // sections are only in the sheet
                 }
-                Pill(label, isSelected) { when (e) { is GroupEntry.Pick -> onPick(e.category); is GroupEntry.SwitchPlaylist -> onSwitch(e.playlist) } }
+                Pill(label, isSelected) { when (e) { is GroupEntry.Pick -> onPick(e.category); is GroupEntry.SwitchPlaylist -> onSwitch(e.playlist); is GroupEntry.Header -> Unit } }
             }
         }
     }
@@ -209,19 +232,34 @@ fun ViewChips(selected: PhoneView, guide: Boolean = true) {
 @Composable
 private fun GroupsSheet(
     entries: List<GroupEntry>, selected: Category, counts: Boolean,
-    onPick: (Category) -> Unit, onSwitch: (PlaylistEntity) -> Unit, onDismiss: () -> Unit,
+    onPick: (Category) -> Unit, onSwitch: (PlaylistEntity) -> Unit, onManage: (() -> Unit)? = null, onDismiss: () -> Unit,
 ) {
     var query by remember { mutableStateOf("") }
+    // Playlists as sections: a tap on the open one closes it, and opens it again.
+    val tree = entries.any { it is GroupEntry.Header }
+    var open by remember { mutableStateOf(true) }
     fun label(e: GroupEntry) = when (e) {
         is GroupEntry.Pick -> e.label
-        is GroupEntry.SwitchPlaylist -> tf("Playlist: %s", e.playlist.name)
+        is GroupEntry.SwitchPlaylist -> if (tree) e.playlist.name else tf("Playlist: %s", e.playlist.name)
+        is GroupEntry.Header -> e.playlist?.name ?: t("All playlists")
     }
-    val shown = remember(entries, query) { entries.filter { query.isBlank() || label(it).contains(query.trim(), ignoreCase = true) } }
+    // A search looks through every group, without the section titles.
+    val shown = remember(entries, query, open) {
+        if (query.isBlank()) (if (open) entries else app.tiviate.ui.guide.closeSection(entries))
+        else entries.filter { it !is GroupEntry.Header && label(it).contains(query.trim(), ignoreCase = true) }
+    }
     // Its own window over the whole screen: drawn in the list below the video, it covered only half the screen.
     androidx.compose.ui.window.Dialog(onDismiss, androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
     app.tiviate.ui.components.BottomSheet(onDismiss, "phone_groups_dialog") {
         Column(Modifier.fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(t("Groups"), style = TextStyle(color = Tokens.Text, fontSize = Tokens.HeadingSize, fontWeight = FontWeight.SemiBold))
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text(t("Groups"), modifier = Modifier.weight(1f), style = TextStyle(color = Tokens.Text, fontSize = Tokens.HeadingSize, fontWeight = FontWeight.SemiBold))
+                onManage?.let { manage ->
+                    FocusSurface(onClick = manage, container = Color.Transparent, shape = Tokens.SmallShape, scale = 1f, modifier = Modifier.testTag("phone_groups_manage")) {
+                        Text(t("Manage groups"), modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp), style = TextStyle(color = Tokens.Cyan, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold))
+                    }
+                }
+            }
             app.tiviate.ui.components.TvTextField(
                 t("Search"), query, { query = it }, tag = "phone_groups_search",
                 keyboardType = androidx.compose.ui.text.input.KeyboardType.Text, imeAction = androidx.compose.ui.text.input.ImeAction.Search, clearable = true,
@@ -230,18 +268,37 @@ private fun GroupsSheet(
             androidx.compose.foundation.lazy.LazyColumn(Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 items(shown.size) { i ->
                     val e = shown[i]
+                    if (e is GroupEntry.Header && e.playlist == null) {
+                        Text(label(e), modifier = Modifier.padding(start = 16.dp, top = 6.dp).testTag("phone_groups_header_all"),
+                            style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold))
+                        return@items
+                    }
                     val isSelected = e is GroupEntry.Pick && e.category == selected
                     val count = (e as? GroupEntry.Pick)?.count?.takeIf { counts }
+                    val section = tree && query.isBlank() && e !is GroupEntry.Pick
                     FocusSurface(
-                        onClick = { when (e) { is GroupEntry.Pick -> onPick(e.category); is GroupEntry.SwitchPlaylist -> onSwitch(e.playlist) } },
-                        modifier = Modifier.fillMaxWidth().testTag("choice_${label(e)}"),
+                        onClick = {
+                            when (e) {
+                                is GroupEntry.Pick -> onPick(e.category)
+                                is GroupEntry.SwitchPlaylist -> onSwitch(e.playlist)
+                                is GroupEntry.Header -> open = !open
+                            }
+                        },
+                        // A section's groups sit a little in from its title.
+                        modifier = Modifier.padding(start = if (tree && query.isBlank() && e is GroupEntry.Pick) 16.dp else 0.dp).fillMaxWidth()
+                            .testTag(if (e is GroupEntry.Header) "phone_groups_header_${e.playlist?.id}" else "choice_${label(e)}"),
                         scale = 1f,
                     ) {
                         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                             Text(label(e), modifier = Modifier.weight(1f), maxLines = 2, overflow = TextOverflow.Ellipsis,
-                                style = TextStyle(color = if (isSelected) Tokens.Cyan else Tokens.Text, fontSize = Tokens.BodySize, fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal))
+                                style = TextStyle(color = if (isSelected) Tokens.Cyan else Tokens.Text, fontSize = Tokens.BodySize, fontWeight = if (isSelected || section) FontWeight.SemiBold else FontWeight.Normal))
                             count?.let { Text("$it", style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize)) }
                             if (isSelected) Text("  ✓", style = TextStyle(color = Tokens.Cyan, fontSize = Tokens.BodySize, fontWeight = FontWeight.Bold))
+                            // ^ open, v closed (the others open by switching to them).
+                            if (section) Icon(
+                                if (e is GroupEntry.Header && open) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
+                                contentDescription = null, tint = Tokens.TextSecondary, modifier = Modifier.size(22.dp),
+                            )
                         }
                     }
                 }

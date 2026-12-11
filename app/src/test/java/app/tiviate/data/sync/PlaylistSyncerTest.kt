@@ -181,6 +181,26 @@ class PlaylistSyncerTest {
         assertEquals("$server/xmltv.php?username=u&password=p", h.db.playlists().get(id)!!.detectedEpgUrl)
     }
 
+    /** The server doesn't answer, a backup address does: the channels load from it and it becomes the server. */
+    @Test
+    fun xtreamTriesTheBackupAddressesWhenTheServerIsDown() = runBlocking {
+        h.routes["/player_api.php?username=u&password=p&action=get_live_categories"] = { text("""[{"category_id":"1","category_name":"News"}]""") }
+        h.routes["/player_api.php?username=u&password=p&action=get_live_streams"] = {
+            text("""[{"num":1,"name":"News 1","stream_id":5,"stream_icon":"","epg_channel_id":"","category_id":"1","tv_archive":0}]""")
+        }
+        h.routes["/player_api.php?username=u&password=p"] = { text("""{"user_info":{"auth":1,"status":"Active","allowed_output_formats":["ts"]}}""") }
+        val down = java.net.ServerSocket(0).use { "http://127.0.0.1:${it.localPort}" } // closed again: nothing answers there
+        val backup = h.url("/").trimEnd('/')
+        val id = h.db.playlists().insert(
+            PlaylistEntity(name = "X", type = PlaylistType.XTREAM, xtreamServer = down, xtreamUser = "u", xtreamPass = "p", xtreamBackupServers = "http://127.0.0.1:1, $backup"),
+        )
+        assertEquals(1, h.playlistSyncer().sync(id).channels)
+        assertEquals("$backup/live/u/p/5.ts", h.db.channels().allInPlaylist(id).single().streamUrl)
+        val p = h.db.playlists().get(id)!!
+        assertEquals("the answering address is the server now", backup, p.xtreamServer)
+        assertEquals("the old one waits as a backup", listOf(down, "http://127.0.0.1:1"), app.tiviate.core.xtream.XtreamServers.parse(p.xtreamBackupServers))
+    }
+
     @Test
     fun xtreamUnauthorizedFails() = runBlocking {
         h.routes["/player_api.php"] = { text("""{"user_info":{"auth":0}}""") }

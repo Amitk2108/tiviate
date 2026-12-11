@@ -42,4 +42,5 @@ interface RecordingDao {
     @Query("UPDATE recording SET status = :status, error = :error WHERE id = :id") suspend fun setStatus(id: Long, status: String, error: String? = null)
     @Query("UPDATE recording SET path = :path, bytes = :bytes WHERE id = :id") suspend fun setFile(id: Long, path: String?, bytes: Long)
     @Query("DELETE FROM recording WHERE id = :id") suspend fun delete(id: Long)
+    @Query("SELECT * FROM recording WHERE playlistId = :playlistId AND stableKey = :stableKey") suspend fun forChannel(playlistId: Long, stableKey: String): List<RecordingEntity>
 }

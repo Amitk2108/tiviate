@@ -128,6 +128,16 @@ interface VodDao {
     @Query("SELECT (SELECT COUNT(*) FROM movie WHERE playlistId = :playlistId) + (SELECT COUNT(*) FROM series WHERE playlistId = :playlistId)")
     fun libraryCount(playlistId: Long): Flow<Int>
 
+    @Query("SELECT COUNT(*) FROM series WHERE playlistId = :playlistId")
+    fun seriesCount(playlistId: Long): Flow<Int>
+
+    /** Whose films and series Movies & Series show: [activeId]'s when it has some, otherwise the first enabled playlist's that does. */
+    @Query(
+        """SELECT p.id FROM playlist p WHERE p.enabled = 1 AND (EXISTS (SELECT 1 FROM movie m WHERE m.playlistId = p.id) OR EXISTS (SELECT 1 FROM series s WHERE s.playlistId = p.id))
+           ORDER BY p.id = :activeId DESC, p.sortIndex, p.id LIMIT 1""",
+    )
+    fun libraryPlaylist(activeId: Long): Flow<Long?>
+
     @Query("SELECT category AS name, COUNT(*) AS count FROM movie WHERE playlistId = :playlistId GROUP BY category HAVING NOT $MOVIE_GROUP_HIDDEN ORDER BY $MOVIE_GROUP_ORDER")
     fun movieCategories(playlistId: Long): Flow<List<LibraryCategory>>
 

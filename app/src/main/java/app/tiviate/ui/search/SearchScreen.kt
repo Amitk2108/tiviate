@@ -91,6 +91,9 @@ fun SearchScreen(sports: Boolean = false, radar: Boolean = false) {
     var result by remember { mutableStateOf(SearchResult(emptyList(), emptyList())) }
     var searching by remember { mutableStateOf(false) }
     var userAgent by remember { mutableStateOf<String?>(null) }
+    // Every enabled playlist is searched, the one in use first (Reddit, n8th8n): what others' results need to show and play.
+    var activePid by remember { mutableStateOf<Long?>(null) }
+    var playlistsById by remember { mutableStateOf<Map<Long, app.tiviate.data.db.PlaylistEntity>>(emptyMap()) }
     val field = remember { FocusRequester() }
     val context = androidx.compose.ui.platform.LocalContext.current
     var toast by remember { mutableStateOf<String?>(null) }
@@ -186,15 +189,22 @@ fun SearchScreen(sports: Boolean = false, radar: Boolean = false) {
         delay(300) // debounce typing
         val pid = graph.settings.settings.first().activePlaylistId ?: run { searching = false; return@LaunchedEffect }
         userAgent = graph.playlists.get(pid)?.userAgent
+        val enabled = graph.playlists.playlists.first().filter { it.enabled }
+        activePid = pid
+        playlistsById = enabled.associateBy { it.id }
+        val others = enabled.map { it.id }.filter { it != pid }
         // Channels at once, the guide's programmes after: on a TV with big guides those took 15 s, and the channels
         // waited with them under "Nothing found" (GitHub #52).
-        result = if (text.isBlank()) SearchResult(emptyList(), emptyList()) else SearchResult(graph.channels.searchChannels(pid, text, searchSettings.searchFavoritesFirst), emptyList())
+        result = if (text.isBlank()) SearchResult(emptyList(), emptyList()) else
+            SearchResult((listOf(pid) + others).flatMap { graph.channels.searchChannels(it, text, searchSettings.searchFavoritesFirst) }, emptyList())
         val q = text.trim()
-        titles = if (q.length < 2 || !searchSettings.searchLibrary || kids) emptyList() else {
-            graph.db.vod().findMovies(pid, q).map { Triple(it.name, t("Movies"), Screen.MovieDetails(pid, it.streamId) as Screen) } +
-                graph.db.vod().findSeries(pid, q).map { Triple(it.name, t("Series"), Screen.SeriesDetails(pid, it.seriesId)) }
+        titles = if (q.length < 2 || !searchSettings.searchLibrary || kids) emptyList() else (listOf(pid) + others).flatMap { id ->
+            // Another playlist's titles say whose they are.
+            val from = playlistsById[id]?.name?.takeIf { id != pid }?.let { "  ·  $it" }.orEmpty()
+            graph.db.vod().findMovies(id, q).map { Triple(it.name, t("Movies") + from, Screen.MovieDetails(id, it.streamId) as Screen) } +
+                graph.db.vod().findSeries(id, q).map { Triple(it.name, t("Series") + from, Screen.SeriesDetails(id, it.seriesId)) }
         }
-        if (text.isNotBlank()) result = graph.channels.search(pid, text, searchSettings.searchFavoritesFirst, result.channels)
+        if (text.isNotBlank()) result = graph.channels.search(pid, text, searchSettings.searchFavoritesFirst, result.channels, others)
         searching = false
     }
 
@@ -208,7 +218,8 @@ fun SearchScreen(sports: Boolean = false, radar: Boolean = false) {
             val q = text
             graph.appScope.launch { graph.settings.update { it.copy(recentSearches = app.tiviate.data.rememberSearch(it.recentSearches, q)) } }
         }
-        if (channel.stableKey == current?.stableKey && channel.playlistId == current?.playlistId) fullscreen() else graph.player.tune(channel, userAgent)
+        if (channel.stableKey == current?.stableKey && channel.playlistId == current?.playlistId) fullscreen()
+        else graph.player.tune(channel, if (channel.playlistId == activePid) userAgent else playlistsById[channel.playlistId]?.userAgent)
     }
 
     // Preview on focus: after a moment on a live game's card, its best channel plays beside the board.
@@ -493,7 +504,13 @@ fun SearchScreen(sports: Boolean = false, radar: Boolean = false) {
                                 FocusSurface(onClick = { play(c) }, modifier = Modifier.width(220.dp).then(step).testTag("search_channel_$i")) {
                                     Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                                         ChannelLogo(c, 44.dp)
-                                        Text(c.name, maxLines = 2, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize, fontWeight = FontWeight.Medium))
+                                        Column {
+                                            Text(c.name, maxLines = 2, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize, fontWeight = FontWeight.Medium))
+                                            // Another playlist's channel says whose it is.
+                                            if (c.playlistId != activePid) playlistsById[c.playlistId]?.let {
+                                                Text(it.name, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.testTag("search_channel_playlist"), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
+                                            }
+                                        }
                                     }
                                 }
                             }

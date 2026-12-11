@@ -233,6 +233,13 @@ fun MultiViewScreen() {
                 (at as? PickAt.Channels)?.let { it.group ?: t("All channels") },
             ).joinToString(" · "),
             buildList {
+                // The layout from here too, not only in Settings: on the list the picker opens with.
+                val opening = at.let { it == null || it is PickAt.Channels && it.group == null }
+                if (opening) add(Choice(if (big) t("Four equal pictures") else t("One big picture and three small"), false) {
+                    graph.appScope.launch { graph.settings.update { it.copy(multiViewBig = !it.multiViewBig) } }
+                    picking = false
+                    root.requestFocusSafely()
+                })
                 // One big and three small: a small tile's channel can swap into the big one (an imd-tv idea).
                 if (big && selected != 0 && tiles[selected] != null) add(Choice(t("Make main picture"), false) {
                     val small = tiles[selected]

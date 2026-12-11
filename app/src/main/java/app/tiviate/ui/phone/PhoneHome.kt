@@ -181,6 +181,7 @@ fun PhoneHome() {
             onSwitch = { vm.switchPlaylist(it.id) },
             playlistName = playlist?.name,
             onPlaylists = if (playlists.count { it.enabled } > 1) ({ pickingPlaylist = true }) else null,
+            sections = settings.playlistSections, playlists = playlists, activeId = playlist?.id,
         )
         val listState = rememberLazyListState()
         LaunchedEffect(listState, channels) {

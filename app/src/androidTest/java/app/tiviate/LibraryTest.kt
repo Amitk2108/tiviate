@@ -85,6 +85,27 @@ class LibraryTest {
     }
 
 
+    /** Reddit (WillingObscurity): a locked Movies & Series group's film asks for the PIN before its details. */
+    @Test
+    fun aFilmOfALockedGroupAsksForThePin() {
+        runBlocking {
+            graph.settings.update {
+                it.copy(pinHash = app.tiviate.data.Parental.hash("2468"), lockedGroups = setOf(app.tiviate.data.Parental.libraryGroupKey(playlistId, series = false, "Films")))
+            }
+        }
+        try {
+            openLibrary()
+            scrollToRow("c:Films")
+            rule.onNodeWithTag("library_row_Films_item_0").activate()
+            rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("pin_dialog") }
+            org.junit.Assert.assertTrue("no details before the PIN", !rule.onAllNodesWithTagExists("movie_play"))
+            listOf(android.view.KeyEvent.KEYCODE_2, android.view.KeyEvent.KEYCODE_4, android.view.KeyEvent.KEYCODE_6, android.view.KeyEvent.KEYCODE_8).forEach { Remote.press(it) }
+            rule.waitUntil(5_000) { !rule.onAllNodesWithTagExists("pin_dialog") && rule.onAllNodesWithTagExists("movie_play") }
+        } finally {
+            runBlocking { graph.settings.update { it.copy(pinHash = null, lockedGroups = emptySet()) } }
+        }
+    }
+
     @Test
     fun aFilmPlaysAndResumesThenLiveTvComesBack() {
         openLibrary()
@@ -267,6 +288,55 @@ class LibraryTest {
         rule.waitUntil(5_000) { shows("library_item_0", "New Film") && shows("library_item_1", "Tears of Steel") }
         rule.onNodeWithTag("library_cat_all").activate()
         rule.waitUntil(5_000) { shows("library_item_0", "Test Film") }
+    }
+
+    private fun openTestShow() {
+        openLibrary()
+        rule.onNodeWithTag("library_tab_series").activate()
+        scrollToRow("c:Shows")
+        rule.waitUntil(5_000) { shows("library_row_Shows_item_0", "Test Show") }
+        rule.onNodeWithTag("library_row_Shows_item_0").activate()
+        rule.waitUntil(5_000) { rule.textExists("Pilot") }
+    }
+
+    /** A whole season counts as watched at once. */
+    @Test
+    fun aSeasonMarkedWatchedShowsEveryEpisodeWatched() {
+        openTestShow()
+        rule.onNodeWithTag("series_season_watched").activate()
+        rule.waitUntil(5_000) { rule.onAllNodes(androidx.compose.ui.test.hasText("Watched")).fetchSemanticsNodes().size >= 2 }
+        androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand("screencap -p /sdcard/tiviate-tv-season-watched.png").close(); Thread.sleep(800)
+        org.junit.Assert.assertTrue("the button goes once all are watched", !rule.onAllNodesWithTagExists("series_season_watched"))
+    }
+
+    /** Episodes in the player jumps to another episode without leaving it. */
+    @Test
+    fun theEpisodesListInThePlayerPlaysAnotherEpisode() {
+        openTestShow()
+        rule.onNodeWithTag("series_episode_0").activate()
+        rule.waitUntil(15_000) { rule.onAllNodesWithTagExists("vod_player") && graph.player.engine.state.value.isPlaying }
+        repeat(3) { if (!rule.onAllNodesWithTagExists("vod_episodes")) { Remote.down(); rule.waitForIdle() } }
+        rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("vod_episodes") }
+        rule.onNodeWithTag("vod_episodes").activate()
+        rule.waitUntil(10_000) { rule.onAllNodesWithTagExists("vod_episodes_picker") && rule.onAllNodes(androidx.compose.ui.test.hasText("E2", substring = true)).fetchSemanticsNodes().isNotEmpty() }
+        androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand("screencap -p /sdcard/tiviate-tv-episodes-picker.png").close(); Thread.sleep(800)
+        rule.onAllNodes(androidx.compose.ui.test.hasText("E2", substring = true))[0].activate()
+        rule.waitUntil(15_000) { graph.player.engine.currentUrl.orEmpty().contains("/series/u/p/702") && graph.player.engine.state.value.isPlaying }
+    }
+
+    /** The whole season downloads, one episode after another. */
+    @Test
+    fun aSeasonDownloadsEpisodeAfterEpisode() {
+        try {
+            runBlocking { graph.settings.update { it.copy(downloads = true) } }
+            openTestShow()
+            rule.onNodeWithTag("series_season_download").activate()
+            rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("series_download_when") }
+            rule.onNode(androidx.compose.ui.test.hasText("Now")).activate()
+            rule.waitUntil(10_000) { runBlocking { graph.db.recordings().observeAll().first() }.count { it.url?.contains("/series/") == true } >= 2 }
+        } finally {
+            runBlocking { graph.settings.update { it.copy(downloads = false) } }
+        }
     }
 
     /** When an episode ends, the next one plays (Settings → Player can turn it off). */

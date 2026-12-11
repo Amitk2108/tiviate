@@ -33,6 +33,33 @@ class HiddenLibraryGroupsTest {
     fun tearDown() = db.close()
 
     /** Films Alpha (Action), Delta (Drama), Omega (no group); series Crime Show (Crime), Comedy Show (Comedy). */
+    /** Reddit (n8th8n): live TV from an M3U link, films from an Xtream account: Movies & Series show the account's. */
+    @Test
+    fun moviesAndSeriesComeFromThePlaylistThatHasThem() = runBlocking {
+        val m3u = db.playlists().insert(PlaylistEntity(name = "Live", type = PlaylistType.M3U_URL, url = "u", sortIndex = 0))
+        val off = db.playlists().insert(PlaylistEntity(name = "Off", type = PlaylistType.XTREAM, xtreamServer = "http://o", xtreamUser = "u", xtreamPass = "p", sortIndex = 1, enabled = false))
+        vod.upsertMoviesBlocking(listOf(MovieEntity(off, 1, "Old", null, null, null, "mp4", addedAt = null, sortIndex = 1, syncStamp = 1)))
+        assertEquals("none (the one that's off doesn't count)", null, repo.libraryPlaylist(m3u).first())
+        val films = seed()
+        assertEquals(films, repo.libraryPlaylist(m3u).first())
+        assertEquals(5, repo.shownCount(m3u).first())
+        assertEquals(2, repo.shownSeriesCount(m3u).first())
+        assertEquals("the one in use, when it has some", films, repo.libraryPlaylist(films).first())
+    }
+
+    /** "Mark season watched" counts each episode as watched, the season's last one last (the next comes after it). */
+    @Test
+    fun aSeasonMarkedWatchedCountsEveryEpisodeAsWatched() = runBlocking {
+        val pid = seed()
+        val p = db.playlists().get(pid)!!
+        val s = vod.seriesItem(pid, 7)!!
+        fun ep(id: Long, season: Int, n: Int) = app.tiviate.core.xtream.XtreamEpisode(id, season, n, "E$n", "mp4", null, null, 1500)
+        repo.markWatched(p, s, listOf(ep(101, 1, 1), ep(102, 1, 2), ep(103, 1, 3)), now = 1_000)
+        val rows = listOf(101L, 102L, 103L).map { vod.progress(pid, LibraryRepository.episodeKey(it))!! }
+        assertTrue(rows.all { it.finished && it.seriesId == 7L })
+        assertEquals("the last episode is the one watched last", LibraryRepository.episodeKey(103), vod.lastProgressOfSeries(pid, 7)!!.itemKey)
+    }
+
     private suspend fun seed(): Long {
         val pid = db.playlists().insert(PlaylistEntity(name = "P", type = PlaylistType.XTREAM, xtreamServer = "http://h", xtreamUser = "u", xtreamPass = "p"))
         vod.upsertMoviesBlocking(

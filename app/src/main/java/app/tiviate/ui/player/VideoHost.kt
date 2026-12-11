@@ -97,6 +97,10 @@ fun VideoHost(engine: PlaybackEngine) {
     }
     val b = box.value
     val target = spec.bounds
+    // Switching channels the next one's size isn't known for a moment: the last one stands in, so on a phone wider
+    // than 16:9 the kept picture isn't stretched to the whole screen and back (Reddit, alex-young5808).
+    val kept = remember { object { var size = androidx.compose.ui.unit.IntSize.Zero } }
+    val video = keptVideoSize(androidx.compose.ui.unit.IntSize(playback.videoWidth, playback.videoHeight), kept.size).also { kept.size = it }
     // Black fades in behind the picture as it grows to fill its place.
     val fill = if (target.width <= 0f) 1f else (b.width / target.width).coerceIn(0f, 1f)
     Box(
@@ -106,7 +110,7 @@ fun VideoHost(engine: PlaybackEngine) {
         },
     ) {
         VideoSurface(
-            engine, spec.mode, spec.zoomPercent, playback.videoWidth, playback.videoHeight,
+            engine, spec.mode, spec.zoomPercent, video.width, video.height,
             Modifier
                 .offset { IntOffset(b.left.roundToInt(), b.top.roundToInt()) }
                 .size(with(density) { b.width.toDp() }, with(density) { b.height.toDp() }),

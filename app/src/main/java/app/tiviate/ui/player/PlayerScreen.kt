@@ -191,7 +191,8 @@ fun PlayerScreen() {
 
     // The TV guide, or the channel list when the viewer turned the guide off.
     // Opened from the video (Right, the Guide key, a card or button): Back in the guide comes back here (GitHub #63).
-    fun openGuide() { if (settings.guideScreen) { app.tiviate.ui.guide.GuideLaunch.fromVideo = true; nav.push(Screen.Guide) } else openPanel(categories = false) }
+    fun showGuide() { app.tiviate.ui.guide.GuideLaunch.fromVideo = true; nav.push(Screen.Guide) }
+    fun openGuide() { if (settings.guideScreen) showGuide() else openPanel(categories = false) }
 
     // The player options: the cards in the options row, and the actions remote buttons can be given (Settings → Remote buttons).
     // Reddit (AXO831): the channels watched before the previous one, as cards after it (shown and hidden with it).
@@ -204,7 +205,9 @@ fun PlayerScreen() {
         val ch = current
         return listOfNotNull(
             OptionItem("option_channels", t("Channels"), null) { vm.lastOptionTag = "option_channels"; openPanel(categories = false) },
-            if (settings.guideScreen) OptionItem("option_guide", t("TV guide"), null) { vm.close(); openGuide() } else null,
+            // With the guide turned off it stays here when the playlist has one: Right and Back keep their guide-less ways,
+            // and Back from it returns to the channel (Reddit, Vincenz-G).
+            if (settings.guideScreen || hasGuide) OptionItem("option_guide", t("TV guide"), null) { vm.close(); showGuide() } else null,
             // Phones: a tap opens this menu straight away (GitHub #48), so leaving fullscreen is one of its first cards.
             if (phoneFullscreen) OptionItem("option_exit_fullscreen", t("Exit fullscreen"), null) { vm.close(); leaveFullscreen() } else null,
             // TVs: the same way out, also for touch screens in the TV layout that have no Back key (discussion #43).
@@ -589,11 +592,11 @@ fun PlayerScreen() {
                     category = category,
                     current = current,
                     categoriesFocused = o.categoriesFocused,
-                    railEntries = remember(groups, playlists, playlist?.id, customGroups, settings.showAllChannels, settings.showFavoritesGroup, settings.showRecentGroup, hasGuide, settings.sportsScores, settings.showSports, settings.favoritesOnly, showCatchup) {
+                    railEntries = remember(groups, playlists, playlist?.id, customGroups, settings.showAllChannels, settings.showFavoritesGroup, settings.showRecentGroup, hasGuide, settings.sportsScores, settings.showSports, settings.favoritesOnly, showCatchup, settings.playlistSections) {
                         railEntries(
                             groups, playlists, playlist?.id, customGroups,
                             settings.showAllChannels, settings.showFavoritesGroup, settings.showRecentGroup, sports = settings.showSports && (hasGuide || settings.sportsScores), favoritesOnly = settings.favoritesOnly, showCatchup = showCatchup,
-                        )
+                        ).let { if (settings.playlistSections) railTree(it, playlists, playlist?.id) else it }
                     },
                     onRowMenu = { ch -> sheet = SheetTarget(ch.playlistId, ch, category) },
                     onGroupMenu = { c -> playlist?.id?.let { sheet = SheetTarget(it, null, c) } },
@@ -622,6 +625,7 @@ fun PlayerScreen() {
                             RailEntry.Sports -> { vm.close(); nav.push(Screen.Sports) }
                             RailEntry.Settings -> { vm.close(); nav.push(Screen.Settings) }
                             is RailEntry.SwitchPlaylist -> { vm.close(); vm.switchPlaylist(entry.playlist.id) }
+                            is RailEntry.Header -> Unit // the list opens and closes its section itself
                             is RailEntry.Pick -> {
                                 browsing = null
                                 vm.selectCategory(entry.category)
@@ -655,6 +659,28 @@ fun PlayerScreen() {
                     // Reports #154 #155: Left on a channel with an archive opens what it aired, as in TiviMate.
                     hasArchive = { c -> settings.leftToArchive && settings.guideScreen && app.tiviate.core.catchup.Catchup.supported(app.tiviate.core.catchup.Catchup.effectiveType(c.catchupType, c.catchupSource, settings.catchupGuess), c.catchupSource) },
                     onArchive = { c -> vm.close(); app.tiviate.ui.guide.GuideLaunch.archiveOf = c.stableKey; app.tiviate.ui.guide.GuideLaunch.fromVideo = true; nav.push(Screen.Guide) },
+                    programmes = settings.programmesBesideList && app.tiviate.ui.LocalFormFactor.current == app.tiviate.ui.FormFactor.TV,
+                    playable = { c, p ->
+                        app.tiviate.core.catchup.Catchup.available(
+                            app.tiviate.core.catchup.Catchup.effectiveType(c.catchupType, c.catchupSource, settings.catchupGuess), c.catchupSource, c.catchupDays,
+                            p.startMs, p.stopMs, System.currentTimeMillis(),
+                        )
+                    },
+                    // OK on a programme: an aired one plays from the archive, the one on now plays, a later one gets a reminder.
+                    onProgramme = { c, p ->
+                        val at = System.currentTimeMillis()
+                        when {
+                            p.stopMs <= at -> graph.appScope.launch {
+                                val pl = graph.playlists.get(c.playlistId)
+                                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) { if (graph.player.playCatchup(c, pl, p.title, p.startMs, p.stopMs)) vm.close() }
+                            }
+                            p.startMs <= at -> { vm.tune(c); vm.close() }
+                            else -> graph.appScope.launch {
+                                val set = app.tiviate.data.Reminders.toggle(context, graph.settings, c, p.title, p.startMs)
+                                vm.showToast(if (set) tf("Reminder set for %s", app.tiviate.ui.guide.dayLabel(p.startMs, at) + " " + android.text.format.DateFormat.getTimeFormat(context).format(java.util.Date(p.startMs))) else t("Reminder cancelled"))
+                            }
+                        }
+                    },
                 )
             }
             Overlay.Options -> {

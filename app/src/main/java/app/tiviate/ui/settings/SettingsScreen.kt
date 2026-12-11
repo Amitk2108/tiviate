@@ -26,6 +26,8 @@ import androidx.compose.material.icons.rounded.FolderOpen
 import androidx.compose.material.icons.rounded.Link
 import androidx.compose.foundation.layout.size
 import androidx.tv.material3.Icon
+import androidx.compose.material.icons.rounded.ExpandLess
+import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Lock
@@ -167,6 +169,14 @@ fun SettingsScreen(playInSettings: Boolean) {
 /** The section the viewer had open last: Settings reopens where they left it, focus included. */
 private object SettingsMemory {
     var section: Section = Section.GENERAL
+    /** Phones: open [section] at once (a hint elsewhere sent the viewer here), not the list. */
+    var jump = false
+}
+
+/** Settings opens on API keys: the films' "free TMDB key" hint (sofiane, 11 Dec: TMDB was there but hard to find). */
+fun settingsOnApiKeys() {
+    SettingsMemory.section = Section.API_KEYS
+    SettingsMemory.jump = true
 }
 
 @Composable
@@ -188,7 +198,8 @@ private fun TwoPaneSettings(video: (@Composable (Modifier) -> Unit)? = null) {
 /** Phones: the sections as a list; a tap opens one full width, Back (or the edge swipe) returns. */
 @Composable
 private fun PhoneSettings() {
-    var open by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf<Section?>(null) }
+    var open by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(SettingsMemory.section.takeIf { SettingsMemory.jump }) }
+    SettingsMemory.jump = false
     androidx.activity.compose.BackHandler(enabled = open != null) { open = null }
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 12.dp).testTag("settings_screen"), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         val s = open
@@ -273,6 +284,12 @@ private fun ProfilesSection() {
     var acting by remember { mutableStateOf<app.tiviate.data.db.ProfileEntity?>(null) }
     var renaming by remember { mutableStateOf<app.tiviate.data.db.ProfileEntity?>(null) }
     var choosing by remember { mutableStateOf<app.tiviate.data.db.ProfileEntity?>(null) }
+    // The PIN first (switching to a profile that asks for it, or no longer asking): then [pinThen].
+    var pinThen by remember { mutableStateOf<(() -> Unit)?>(null) }
+    pinThen?.let { then ->
+        PinDialog(t("Enter the PIN"), onPin = { pin -> app.tiviate.data.Parental.matches(settings, pin).also { if (it) { pinThen = null; then() } } }, onCancel = { pinThen = null })
+        return
+    }
     SectionColumn {
         Heading(t("Profiles"))
         ToggleRow(t("Profiles"), settings.profiles, {
@@ -281,7 +298,8 @@ private fun ProfilesSection() {
         Caption(t("Everyone who watches gets their own favourites, recent channels, Continue watching, My list and teams; Tiviate asks who's watching when it starts. A kids profile shows only the groups you choose, and leaving it needs the PIN."))
         if (settings.profiles) {
             profiles.forEach { p ->
-                val note = listOfNotNull(t("Kids").takeIf { p.kids }, t("Watching").takeIf { p.id == settings.activeProfileId }).joinToString(" · ")
+                val pinned = settings.pinHash != null && p.id.toString() in settings.lockedProfiles
+                val note = listOfNotNull(t("Kids").takeIf { p.kids }, t("PIN").takeIf { pinned }, t("Watching").takeIf { p.id == settings.activeProfileId }).joinToString(" · ")
                 ValueRow(p.name, note, "setting_profile_${p.id}") { acting = p }
             }
             ActionButton(t("Add profile"), { naming = false }, tag = "setting_add_profile")
@@ -311,7 +329,25 @@ private fun ProfilesSection() {
         app.tiviate.ui.player.ChoiceDialog(
             p.name,
             buildList {
-                if (!watching) add(app.tiviate.ui.player.Choice(t("Watch as this profile"), false) { acting = null; graph.appScope.launch { app.tiviate.ui.profiles.switchProfile(graph, p) } })
+                if (!watching) add(app.tiviate.ui.player.Choice(t("Watch as this profile"), false) {
+                    acting = null
+                    val switch = { graph.appScope.launch { app.tiviate.ui.profiles.switchProfile(graph, p) }; Unit }
+                    val active = profiles.firstOrNull { it.id == settings.activeProfileId }
+                    if (app.tiviate.data.Profiles.needsPin(settings, active, p)) pinThen = switch else switch()
+                })
+                // A grown-up profile that asks for the PIN before anyone switches to it.
+                if (!p.kids) {
+                    val pinned = p.id.toString() in settings.lockedProfiles
+                    add(app.tiviate.ui.player.Choice(if (pinned) t("Remove the PIN") else t("Ask for the PIN"), false) {
+                        acting = null
+                        val change = { scope.launch { graph.settings.update { it.copy(lockedProfiles = if (pinned) it.lockedProfiles - p.id.toString() else it.lockedProfiles + p.id.toString()) } }; Unit }
+                        when {
+                            settings.pinHash == null -> android.widget.Toast.makeText(context, t("Set a PIN first: Settings → Parental control"), android.widget.Toast.LENGTH_LONG).show()
+                            pinned -> pinThen = change
+                            else -> change()
+                        }
+                    })
+                }
                 add(app.tiviate.ui.player.Choice(t("Rename"), false) { acting = null; renaming = p })
                 if (p.kids) add(app.tiviate.ui.player.Choice(t("Choose groups"), false) { acting = null; choosing = p })
                 if (!watching) add(app.tiviate.ui.player.Choice(t("Delete"), false) { acting = null; scope.launch { graph.profiles.delete(p.id) } })
@@ -505,6 +541,7 @@ private fun GeneralSection() {
         Caption(t("When off, Tiviate starts on the TV guide; OK on a channel plays it."))
         ToggleRow(t("Show the TV guide"), settings.guideScreen, { update { it.copy(guideScreen = !it.guideScreen) } }, tag = "setting_guide_screen")
         Caption(t("When off, Tiviate opens fullscreen, Right opens the channel list and Back leaves the app."))
+        if (!settings.guideScreen) Caption(t("The TV guide is still in the player's options when your playlist has one."))
         ToggleRow(t("Confirm exit with a second Back"), settings.confirmExit, { update { it.copy(confirmExit = !it.confirmExit) } }, tag = "setting_confirm_exit")
         // GitHub #63 (trmdi): Back from the guide back to the channel, not out of Tiviate.
         ToggleRow(t("Back in the TV guide returns to the channel"), settings.guideBackToVideo, { update { it.copy(guideBackToVideo = !it.guideBackToVideo) } }, tag = "setting_guide_back_to_video")
@@ -1131,6 +1168,8 @@ private fun SportsSection() {
                 update { it.copy(sportsHideScores = app.tiviate.data.ScoreSpoilers.entries.after(it.sportsHideScores)) }
             }
             Caption(t("Spoiler-free: scores stay hidden until you ask. OK on a finished game, or hold OK on any game, shows its score."))
+            ToggleRow(t("Goal alerts for my teams"), settings.goalAlerts, { update { it.copy(goalAlerts = !it.goalAlerts) } }, tag = "setting_goal_alerts")
+            Caption(t("While Tiviate is open, a goal of a team you follow (football, hockey) shows for a few seconds over any screen."))
             ToggleRow(t("Preview a game while choosing"), settings.sportsPreview, { update { it.copy(sportsPreview = !it.sportsPreview) } }, tag = "setting_sports_preview")
             Caption(t("Resting on a live game for a moment plays its channel beside the scores."))
             Heading(t("Leagues"))
@@ -1163,6 +1202,7 @@ private fun PlayerSection() {
     fun update(transform: (AppSettings) -> AppSettings) = scope.launch { graph.settings.update(transform) }
     SectionColumn {
         Heading(t("Playback"))
+        // Discussion #83: related options together, the rarely needed ones folded away (Advanced, at the end).
         val label = settings.bufferPreset.label
         FocusSurface(onClick = { update { it.copy(bufferPreset = nextPreset(it.bufferPreset)) } }, modifier = Modifier.fillMaxWidth().testTag("setting_buffer")) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -1171,33 +1211,19 @@ private fun PlayerSection() {
             }
         }
         Caption(t("A bigger buffer helps if channels often pause to load; a smaller one changes channels faster on a good connection."))
-        ToggleRow(t("Prefer software video decoder"), settings.preferSoftwareDecoder, { update { it.copy(preferSoftwareDecoder = !it.preferSoftwareDecoder) } }, tag = "setting_software")
-        ToggleRow(t("Prefer software audio decoder"), settings.preferSoftwareAudio, { update { it.copy(preferSoftwareAudio = !it.preferSoftwareAudio) } }, tag = "setting_software_audio")
-        Caption(t("Turn on if a channel plays without sound or the sound stutters."))
-        ToggleRow(t("Audio passthrough (Dolby, DTS)"), settings.audioPassthrough, { update { it.copy(audioPassthrough = !it.audioPassthrough) } }, tag = "setting_passthrough")
-        Caption(t("Surround sound goes to the TV, soundbar or receiver as it is, when it can take it. Turn off if one gives no sound: Tiviate then decodes it."))
         ToggleRow(t("Always highest quality"), settings.highestQuality, { update { it.copy(highestQuality = !it.highestQuality) } }, tag = "setting_highest_quality")
         Caption(t("Off: automatic — the quality follows your connection."))
-        ToggleRow(t("Tunneled playback"), settings.tunneling, { update { it.copy(tunneling = !it.tunneling) } }, tag = "setting_tunneling")
+        ToggleRow(t("Black screen while switching channels"), settings.blackOnSwitch, { update { it.copy(blackOnSwitch = !it.blackOnSwitch) } }, tag = "setting_black")
+        Heading(t("Picture and sound"))
         ToggleRow(t("Match TV refresh rate to video"), settings.matchRefreshRate, { update { it.copy(matchRefreshRate = !it.matchRefreshRate) } }, tag = "setting_afr")
         Caption(t("Refresh-rate matching removes judder on 25/50 fps channels; the screen may blink when it switches."))
         ToggleRow(t("Prefer surround sound (5.1/7.1) when a channel has it"), settings.preferSurround, { update { it.copy(preferSurround = !it.preferSurround) } }, tag = "setting_surround")
+        ToggleRow(t("Audio passthrough (Dolby, DTS)"), settings.audioPassthrough, { update { it.copy(audioPassthrough = !it.audioPassthrough) } }, tag = "setting_passthrough")
+        Caption(t("Surround sound goes to the TV, soundbar or receiver as it is, when it can take it. Turn off if one gives no sound: Tiviate then decodes it."))
         ValueRow(t("Audio sync"), app.tiviate.ui.player.audioSyncLabel(settings.audioOffsetMs), "setting_audio_sync") {
             update { it.copy(audioOffsetMs = listOf(0, 50, 100, 150, 200, 300, 400, 500, -500, -400, -300, -200, -150, -100, -50).after(it.audioOffsetMs)) }
         }
-        ToggleRow(t("Black screen while switching channels"), settings.blackOnSwitch, { update { it.copy(blackOnSwitch = !it.blackOnSwitch) } }, tag = "setting_black")
-        ToggleRow(t("Use TextureView for the video"), settings.videoTextureView, { update { it.copy(videoTextureView = !it.videoTextureView) } }, tag = "setting_texture_view")
-        Caption(t("Keeps the last picture on screen while switching (some TVs turn green without it); may cost HDR or overlays on others."))
-        // Swipes need a touch screen; a TV remote has none (review of PR #60).
-        if (app.tiviate.ui.LocalFormFactor.current != app.tiviate.ui.FormFactor.TV) {
-            ToggleRow(t("Brightness and volume gestures"), settings.touchSideGestures, { update { it.copy(touchSideGestures = !it.touchSideGestures) } }, tag = "setting_touch_gestures")
-            Caption(t("Phones and tablets: swipe up/down in the left quarter of the screen to change brightness and in the right quarter for volume; the middle of the screen still changes channels."))
-            // Discussion #69 (AlexYangYH): turning the phone works also with its rotation lock on.
-            ToggleRow(t("Turn with the device, even with auto-rotate off"), settings.followTilt, { update { it.copy(followTilt = !it.followTilt) } }, tag = "setting_follow_tilt")
-            Caption(t("Sideways goes fullscreen and upright brings back the list and the TV guide, whatever the rotation lock says."))
-            // GitHub #73: the clock and battery stay in view; fullscreen video still hides them.
-            ToggleRow(t("Show the status bar when the phone is upright"), settings.statusBarUpright, { update { it.copy(statusBarUpright = !it.statusBarUpright) } }, tag = "setting_status_bar")
-        }
+        Heading(t("Live TV and the archive"))
         ToggleRow(t("Rewind live TV"), settings.liveRewind, { update { it.copy(liveRewind = !it.liveRewind) } }, tag = "setting_live_rewind")
         if (settings.liveRewind) {
             ValueRow(t("Keep the last"), tf("%d min", settings.liveRewindMinutes), "setting_live_rewind_minutes") {
@@ -1209,10 +1235,6 @@ private fun PlayerSection() {
         ValueRow(t("Skip with Left/Right in the archive"), settings.archiveSkipSec.let { if (it < 60) tf("%d s", it) else tf("%d min", it / 60) }, "setting_archive_skip") {
             update { it.copy(archiveSkipSec = listOf(5, 10, 15, 30, 60, 120, 300).after(it.archiveSkipSec)) }
         }
-        ToggleRow(t("Speed button for films and episodes"), settings.filmSpeed, { update { it.copy(filmSpeed = !it.filmSpeed) } }, tag = "setting_film_speed")
-        Caption(t("Play films and episodes from 0.5× to 2×. Live channels always play at normal speed."))
-        ToggleRow(t("Multi-view: one big picture and three small"), settings.multiViewBig, { update { it.copy(multiViewBig = !it.multiViewBig) } }, tag = "setting_multiview_big")
-        Caption(t("Off: four pictures of the same size."))
         ToggleRow(t("Play from another playlist when a channel can't play"), settings.failoverToOtherPlaylists, { update { it.copy(failoverToOtherPlaylists = !it.failoverToOtherPlaylists) } }, tag = "setting_failover")
         ToggleRow(t("Play a channel's repeats as its sources"), settings.repeatsAsSources, { update { it.copy(repeatsAsSources = !it.repeatsAsSources) } }, tag = "setting_repeats_as_sources")
         Caption(t("Multi-source lists (one channel listed with several links) show one row; the player's Sources option picks a link."))
@@ -1221,9 +1243,25 @@ private fun PlayerSection() {
             ToggleRow(t("Try the channel's other sources in the same list"), settings.failoverWithinPlaylist, { update { it.copy(failoverWithinPlaylist = !it.failoverWithinPlaylist) } }, tag = "setting_failover_siblings")
             Caption(t("Multi-source lists (one channel listed with several links) play the next link when one fails."))
         }
-        ToggleRow(t("Try catch-up even when the playlist says nothing about it"), settings.catchupGuess, { update { it.copy(catchupGuess = !it.catchupGuess) } }, tag = "setting_catchup_guess")
+        Heading(t("Films and series"))
+        ToggleRow(t("Speed button for films and episodes"), settings.filmSpeed, { update { it.copy(filmSpeed = !it.filmSpeed) } }, tag = "setting_film_speed")
+        Caption(t("Play films and episodes from 0.5× to 2×. Live channels always play at normal speed."))
+        ToggleRow(t("Play the next episode automatically"), settings.autoNextEpisode, { update { it.copy(autoNextEpisode = !it.autoNextEpisode) } }, tag = "setting_auto_next")
+        Heading(t("More"))
+        ToggleRow(t("Multi-view: one big picture and three small"), settings.multiViewBig, { update { it.copy(multiViewBig = !it.multiViewBig) } }, tag = "setting_multiview_big")
+        Caption(t("Off: four pictures of the same size."))
         ToggleRow(t("Always open channels in another player"), settings.alwaysExternalPlayer, { update { it.copy(alwaysExternalPlayer = !it.alwaysExternalPlayer) } }, tag = "setting_external")
         ToggleRow(t("Picture-in-picture when Home is pressed"), settings.pipOnHome, { update { it.copy(pipOnHome = !it.pipOnHome) } }, tag = "setting_pip_home")
+        // Swipes need a touch screen; a TV remote has none (review of PR #60).
+        if (app.tiviate.ui.LocalFormFactor.current != app.tiviate.ui.FormFactor.TV) {
+            ToggleRow(t("Brightness and volume gestures"), settings.touchSideGestures, { update { it.copy(touchSideGestures = !it.touchSideGestures) } }, tag = "setting_touch_gestures")
+            Caption(t("Phones and tablets: swipe up/down in the left quarter of the screen to change brightness and in the right quarter for volume; the middle of the screen still changes channels."))
+            // Discussion #69 (AlexYangYH): turning the phone works also with its rotation lock on.
+            ToggleRow(t("Turn with the device, even with auto-rotate off"), settings.followTilt, { update { it.copy(followTilt = !it.followTilt) } }, tag = "setting_follow_tilt")
+            Caption(t("Sideways goes fullscreen and upright brings back the list and the TV guide, whatever the rotation lock says."))
+            // GitHub #73: the clock and battery stay in view; fullscreen video still hides them.
+            ToggleRow(t("Show the status bar when the phone is upright"), settings.statusBarUpright, { update { it.copy(statusBarUpright = !it.statusBarUpright) } }, tag = "setting_status_bar")
+        }
         // Phones and tablets only: on TVs it would lag and fail.
         if (app.tiviate.ui.LocalFormFactor.current != app.tiviate.ui.FormFactor.TV) {
             val bgContext = androidx.compose.ui.platform.LocalContext.current
@@ -1238,7 +1276,6 @@ private fun PlayerSection() {
             }, tag = "setting_background_playback")
             Caption(t("Leaving Tiviate or turning the screen off keeps the sound playing, with play/pause in the notification."))
         }
-        ToggleRow(t("Play the next episode automatically"), settings.autoNextEpisode, { update { it.copy(autoNextEpisode = !it.autoNextEpisode) } }, tag = "setting_auto_next")
         val captionContext = androidx.compose.ui.platform.LocalContext.current
         ActionButton(t("Subtitle style (TV settings)"), {
             runCatching { captionContext.startActivity(android.content.Intent(android.provider.Settings.ACTION_CAPTIONING_SETTINGS).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) }
@@ -1255,7 +1292,30 @@ private fun PlayerSection() {
         ToggleRow(t("Subtitles on for English channels"), settings.englishSubtitles, { update { it.copy(englishSubtitles = !it.englishSubtitles) } }, tag = "setting_subs_english")
         ValueRow(t("Display mode"), settings.displayMode.label, "setting_display_mode") { update { it.copy(displayMode = DisplayMode.entries.after(it.displayMode)) } }
         ValueRow(t("Zoom"), "${settings.zoomPercent}%", "setting_zoom") { update { it.copy(zoomPercent = listOf(100, 110, 120, 130, 140, 150).after(it.zoomPercent)) } }
+        // For a channel that plays without sound or a picture that turns green: most never need these.
+        Folded(t("Advanced"), "setting_playback_advanced") {
+            ToggleRow(t("Prefer software video decoder"), settings.preferSoftwareDecoder, { update { it.copy(preferSoftwareDecoder = !it.preferSoftwareDecoder) } }, tag = "setting_software")
+            ToggleRow(t("Prefer software audio decoder"), settings.preferSoftwareAudio, { update { it.copy(preferSoftwareAudio = !it.preferSoftwareAudio) } }, tag = "setting_software_audio")
+            Caption(t("Turn on if a channel plays without sound or the sound stutters."))
+            ToggleRow(t("Tunneled playback"), settings.tunneling, { update { it.copy(tunneling = !it.tunneling) } }, tag = "setting_tunneling")
+            ToggleRow(t("Use TextureView for the video"), settings.videoTextureView, { update { it.copy(videoTextureView = !it.videoTextureView) } }, tag = "setting_texture_view")
+            Caption(t("Keeps the last picture on screen while switching (some TVs turn green without it); may cost HDR or overlays on others."))
+            ToggleRow(t("Try catch-up even when the playlist says nothing about it"), settings.catchupGuess, { update { it.copy(catchupGuess = !it.catchupGuess) } }, tag = "setting_catchup_guess")
+        }
     }
+}
+
+/** A group of options folded away until opened (discussion #83: the rarely needed ones out of the way). */
+@Composable
+private fun Folded(title: String, tag: String, content: @Composable () -> Unit) {
+    var open by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+    FocusSurface(onClick = { open = !open }, modifier = Modifier.fillMaxWidth().padding(top = 8.dp).testTag(tag), container = Color.Transparent) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(title, modifier = Modifier.weight(1f), style = TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold))
+            Icon(if (open) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore, contentDescription = null, tint = Tokens.TextSecondary)
+        }
+    }
+    if (open) content()
 }
 
 private fun nextPreset(p: BufferPreset) = BufferPreset.entries[(p.ordinal + 1) % BufferPreset.entries.size]
@@ -1312,6 +1372,7 @@ private fun AppearanceSection() {
         }, tag = "setting_clear_images")
         ToggleRow(t("Two-line channel names"), settings.twoLineNames, { update { it.copy(twoLineNames = !it.twoLineNames) } }, tag = "setting_two_line_names")
         ToggleRow(t("Channel counts beside the groups"), settings.groupCounts, { update { it.copy(groupCounts = !it.groupCounts) } }, tag = "setting_group_counts")
+        ToggleRow(t("Playlists as sections in the groups"), settings.playlistSections, { update { it.copy(playlistSections = !it.playlistSections) } }, tag = "setting_playlist_sections")
         ToggleRow(t("Two-line programme titles in the guide"), settings.twoLineTitles, { update { it.copy(twoLineTitles = !it.twoLineTitles) } }, tag = "setting_two_line_titles")
         ToggleRow(t("Show playlist and group name in the info bar"), settings.showPlaylistAndGroup, { update { it.copy(showPlaylistAndGroup = !it.showPlaylistAndGroup) } }, tag = "setting_show_source")
         ToggleRow(t("Animations"), settings.animations, { update { it.copy(animations = !it.animations) } }, tag = "setting_animations")
@@ -1336,13 +1397,14 @@ private fun AppearanceSection() {
         Caption(folderNote ?: t("Pictures named like a channel (for example \"BBC One.png\") replace its logo."))
         // The Play build has its own single icon (TVphile's); the picker's choices are Tiviate's.
         if (!BuildConfig.PLAY) {
-            Heading(t("App icon"))
-            AppIconPicker()
+            // Discussion #83: set once, so folded away.
+            Folded(t("App icon"), "setting_app_icon_group") { AppIconPicker() }
         }
-        Heading(t("Clock"))
-        ValueRow(t("Clock size"), settings.clockSize.label, "setting_clock_size") { update { it.copy(clockSize = app.tiviate.data.ClockSize.entries.after(it.clockSize)) } }
-        ToggleRow(t("Show the date"), settings.clockShowDate, { update { it.copy(clockShowDate = !it.clockShowDate) } }, tag = "setting_clock_date")
-        ValueRow(t("Clock on the video"), settings.clockCorner.label, "setting_clock_corner") { update { it.copy(clockCorner = app.tiviate.data.ClockCorner.entries.after(it.clockCorner)) } }
+        Folded(t("Clock"), "setting_clock_group") {
+            ValueRow(t("Clock size"), settings.clockSize.label, "setting_clock_size") { update { it.copy(clockSize = app.tiviate.data.ClockSize.entries.after(it.clockSize)) } }
+            ToggleRow(t("Show the date"), settings.clockShowDate, { update { it.copy(clockShowDate = !it.clockShowDate) } }, tag = "setting_clock_date")
+            ValueRow(t("Clock on the video"), settings.clockCorner.label, "setting_clock_corner") { update { it.copy(clockCorner = app.tiviate.data.ClockCorner.entries.after(it.clockCorner)) } }
+        }
         Heading(t("Groups list"))
         ToggleRow(t("Show \"All channels\""), settings.showAllChannels, { update { it.copy(showAllChannels = !it.showAllChannels) } }, tag = "setting_show_all")
         ToggleRow(t("Show \"Favorites\""), settings.showFavoritesGroup, { update { it.copy(showFavoritesGroup = !it.showFavoritesGroup) } }, tag = "setting_show_favorites")
@@ -1376,6 +1438,10 @@ private fun AppearanceSection() {
         }
         ToggleRow(t("Show what's on in the channel list"), settings.listShowProgramme, { update { it.copy(listShowProgramme = !it.listShowProgramme) } }, tag = "setting_list_programme")
         ToggleRow(t("Show programme descriptions"), settings.listShowDescription, { update { it.copy(listShowDescription = !it.listShowDescription) } }, tag = "setting_list_description")
+        if (LocalFormFactor.current == FormFactor.TV) {
+            ToggleRow(t("The channel's programmes beside the list"), settings.programmesBesideList, { update { it.copy(programmesBesideList = !it.programmesBesideList) } }, tag = "setting_programmes_beside_list")
+            Caption(t("Right goes to them: OK plays an aired one from the archive, the one on now, or sets a reminder for a later one."))
+        }
         ValueRow(t("Highlight in the TV guide"), settings.guideHighlight.label, "setting_guide_highlight") {
             update { it.copy(guideHighlight = GuideHighlight.entries.after(it.guideHighlight)) }
         }
@@ -1559,11 +1625,11 @@ private fun UpdateRows() {
             checking = true
             result = null
             scope.launch {
-                val latest = app.tiviate.data.update.UpdateChecker.latest(graph.http)
+                val latest = app.tiviate.data.update.UpdateChecker.latest(graph.http, settings.testBuilds)
                 checking = false
                 result = when {
                     latest == null -> t("Couldn't check for updates")
-                    app.tiviate.data.update.UpdateChecker.isNewer(latest.version, BuildConfig.VERSION_NAME) -> { app.tiviate.ui.components.UpdatePrompt.release = latest; null }
+                    app.tiviate.data.update.UpdateChecker.isNewer(latest.version, BuildConfig.VERSION_NAME, settings.testBuilds) -> { app.tiviate.ui.components.UpdatePrompt.release = latest; null }
                     else -> t("You have the latest version")
                 }
             }
@@ -1571,6 +1637,8 @@ private fun UpdateRows() {
         result?.let { Caption(it) }
     }
     ToggleRow(t("Check for updates automatically"), settings.checkUpdates, { scope.launch { graph.settings.update { it.copy(checkUpdates = !it.checkUpdates) } } }, tag = "setting_check_updates")
+    ToggleRow(t("Test builds"), settings.testBuilds, { scope.launch { graph.settings.update { it.copy(testBuilds = !it.testBuilds) } } }, tag = "setting_test_builds")
+    Caption(t("Early versions with the newest fixes, before the release. They can have new bugs; the next release replaces them."))
 }
 
 /**

@@ -231,6 +231,7 @@ class EpgSyncer(
                 iconUrl = p.iconUrl,
                 episode = p.episode,
                 generation = generation,
+                isNew = p.isNew,
             )
             count++
             if (buffer.size >= BATCH) flush()

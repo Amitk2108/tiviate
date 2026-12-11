@@ -100,12 +100,17 @@ class PlayerNavigationTest {
         rule.waitUntil(5_000) { current() == "Beacon Sports" }
         Remote.left()
         rule.waitUntil(5_000) { current() == "Aurora News" }
-        // No guide: its card is gone from the options. (The Guide key would open the channel list, but Android TV and
-        // Google TV keep that key for the system's own live TV app, so a test can't press it there.)
-        Remote.down()
-        rule.waitUntil(3_000) { rule.onAllNodesWithTagExists("options_panel") && rule.onAllNodesWithTagExists("option_channels") }
-        assertTrue(!rule.onAllNodesWithTagExists("option_guide"))
+        // Guide turned off: Right and Back keep their guide-less ways, but the playlist has a guide, so its card stays in the
+        // options and Back from the guide returns to the channel (Reddit, Vincenz-G, 0.8.9). (The Guide key would open the
+        // channel list, but Android TV and Google TV keep that key for the system's own live TV app, so a test can't press it.)
         assertTrue(!rule.onAllNodesWithTagExists("guide_screen"))
+        Remote.down()
+        rule.waitUntil(3_000) { rule.onAllNodesWithTagExists("options_panel") && rule.onAllNodesWithTagExists("option_guide") }
+        rule.onNodeWithTag("option_guide").activate()
+        rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("guide_screen") }
+        Remote.back()
+        rule.waitUntil(5_000) { !rule.onAllNodesWithTagExists("guide_screen") }
+        assertTrue("still playing", graph.player.engine.state.value.isPlaying)
     }
 
     @Test

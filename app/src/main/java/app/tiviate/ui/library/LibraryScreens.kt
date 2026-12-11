@@ -75,7 +75,9 @@ fun LibraryAllScreen(series: Boolean, category: String?, all: Boolean, newestFir
     val nav = LocalNavigator.current
     val phone = LocalFormFactor.current == FormFactor.PHONE
     val settings by graph.settings.screenSettings.collectAsStateWithLifecycle(AppSettings())
-    val pid = settings.activePlaylistId ?: return
+    val shownPid by remember(settings.activePlaylistId) { graph.library.libraryPlaylist(settings.activePlaylistId) }.collectAsStateWithLifecycle(-1L)
+    // -1: not looked up yet; null: no playlist has films, so the one in use (its tabs say they're empty, and why).
+    val pid = (if (shownPid == -1L) return else shownPid) ?: settings.activePlaylistId ?: return
     var chosen by rememberSaveable { mutableStateOf(category) }
     var everything by rememberSaveable { mutableStateOf(all) }
     var sort by rememberSaveable { mutableStateOf(if (newestFirst) VodSort.NEWEST else VodSort.PROVIDER) }
@@ -119,7 +121,7 @@ fun LibraryAllScreen(series: Boolean, category: String?, all: Boolean, newestFir
             }
             LibraryGrid(pid, series, everything, chosen, search = "", sort = sort, genre = genre, modifier = Modifier.weight(1f))
         }
-        if (phone) PhoneBottomBar(PhoneTab.LIBRARY)
+        if (phone) PhoneBottomBar(if (series) PhoneTab.SERIES else PhoneTab.LIBRARY)
     }
 }
 

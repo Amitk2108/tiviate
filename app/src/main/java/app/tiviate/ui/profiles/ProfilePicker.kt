@@ -17,6 +17,7 @@ import app.tiviate.ui.components.PinDialog
 import app.tiviate.ui.player.Choice
 import app.tiviate.ui.player.ChoiceDialog
 import app.tiviate.ui.t
+import app.tiviate.ui.tf
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
@@ -33,16 +34,20 @@ fun ProfilePicker(onDone: () -> Unit) {
         graph.appScope.launch { switchProfile(graph, p) }
     }
     leaving?.let { p ->
-        PinDialog(t("Enter the PIN to leave the kids profile"), onPin = { pin -> Parental.matches(settings, pin).also { ok -> if (ok) go(p) } }, onCancel = { leaving = null })
+        PinDialog(
+            if (active?.kids == true) t("Enter the PIN to leave the kids profile") else tf("Enter the PIN for %s", p.name),
+            onPin = { pin -> Parental.matches(settings, pin).also { ok -> if (ok) go(p) } }, onCancel = { leaving = null },
+        )
         return
     }
     ChoiceDialog(
         t("Who's watching?"),
         profiles.map { p ->
-            Choice(if (p.kids) p.name + " · " + t("Kids") else p.name, p.id == active?.id) {
+            val locked = settings.pinHash != null && p.id.toString() in settings.lockedProfiles
+            Choice(if (p.kids) p.name + " · " + t("Kids") else if (locked) p.name + " · " + t("PIN") else p.name, p.id == active?.id) {
                 when {
                     p.id == active?.id -> onDone()
-                    active?.kids == true -> leaving = p
+                    app.tiviate.data.Profiles.needsPin(settings, active, p) -> leaving = p
                     else -> go(p)
                 }
             }

@@ -262,6 +262,26 @@ fun ManageLibraryGroupsScreen(playlistId: Long, series: Boolean) {
     val groups by remember(playlistId, series) { graph.library.groups(playlistId, series) }.collectAsState(initial = emptyList())
     // Reorder groups (Reddit, WillingObscurity): the same list as the TV groups'; films without a group are "Other" (key "").
     var reorder by remember { mutableStateOf(false) }
+    // Lock groups (WillingObscurity again): their titles ask for the PIN, as a locked TV group's channels do.
+    var locking by remember { mutableStateOf(false) }
+    val settings by graph.settings.screenSettings.collectAsState(initial = graph.settings.latest)
+    var pinFor by remember { mutableStateOf<(() -> Unit)?>(null) }
+    var note by remember { mutableStateOf<String?>(null) }
+    fun toggleLock(name: String?) {
+        val key = app.tiviate.data.Parental.libraryGroupKey(playlistId, series, name)
+        val locked = key in settings.lockedGroups
+        val change = { scope.launch { graph.settings.update { it.copy(lockedGroups = if (locked) it.lockedGroups - key else it.lockedGroups + key) } }; Unit }
+        when {
+            settings.pinHash == null -> note = t("Set a PIN first: Settings → Parental control")
+            locked && !graph.player.unlocked.value -> pinFor = change
+            else -> change()
+        }
+    }
+    pinFor?.let { then ->
+        app.tiviate.ui.components.PinDialog(t("Enter the PIN"), onPin = { pin ->
+            app.tiviate.data.Parental.matches(settings, pin).also { if (it) { graph.player.unlock(); pinFor = null; then() } }
+        }, onCancel = { pinFor = null })
+    }
     val list = remember { mutableStateListOf<Pair<String, String>>() }
     LaunchedEffect(reorder) { if (reorder) { list.clear(); list.addAll(groups.map { it.name.orEmpty() to (it.name ?: t("Other")) }) } }
     val first = remember { FocusRequester() }
@@ -269,12 +289,17 @@ fun ManageLibraryGroupsScreen(playlistId: Long, series: Boolean) {
     fun setHidden(names: List<String?>, hidden: Boolean) { scope.launch { graph.library.setGroupsHidden(playlistId, series, names, hidden) } }
     ManagerFrame(
         t("Manage groups"),
-        if (reorder) t("OK picks a group; Up/Down move it; Left/Right send it to the top or bottom; OK again puts it down.") else t("OK shows or hides a group."),
+        when {
+            reorder -> t("OK picks a group; Up/Down move it; Left/Right send it to the top or bottom; OK again puts it down.")
+            locking -> note ?: t("OK locks or unlocks a group: its titles ask for the PIN.")
+            else -> t("OK shows or hides a group.")
+        },
         "manage_library_groups",
         actions = {
-            ActionButton(if (reorder) t("Show or hide groups") else t("Reorder groups"), { reorder = !reorder }, tag = "library_groups_mode")
+            ActionButton(if (reorder) t("Show or hide groups") else t("Reorder groups"), { reorder = !reorder; locking = false }, tag = "library_groups_mode")
+            if (!reorder) ActionButton(if (locking) t("Show or hide groups") else t("Lock groups"), { locking = !locking; note = null }, tag = "library_groups_lock_mode")
             if (reorder) ActionButton(t("Reset order"), { scope.launch { graph.library.resetGroupOrder(playlistId, series); reorder = false } }, tag = "library_groups_reset")
-            if (!reorder) {
+            if (!reorder && !locking) {
                 ActionButton(t("Hide all"), { setHidden(groups.map { it.name }, true) }, tag = "library_groups_hide_all")
                 ActionButton(t("Show all"), { setHidden(groups.map { it.name }, false) }, tag = "library_groups_show_all")
             }
@@ -287,15 +312,17 @@ fun ManageLibraryGroupsScreen(playlistId: Long, series: Boolean) {
         }
         LazyColumn(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             itemsIndexed(groups, key = { _, g -> g.name?.let { "g:$it" } ?: "other" }) { i, g ->
+                val locked = app.tiviate.data.Parental.libraryGroupKey(playlistId, series, g.name) in settings.lockedGroups
                 FocusSurface(
-                    onClick = { setHidden(listOf(g.name), !g.hidden) },
+                    onClick = { if (locking) toggleLock(g.name) else setHidden(listOf(g.name), !g.hidden) },
                     modifier = (if (i == 0) Modifier.focusRequester(first) else Modifier).fillMaxWidth().testTag("library_group_row_$i"),
                     container = Color.Transparent,
                     scale = 1.01f,
                 ) {
                     Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                         Text((g.name ?: t("Other")) + "  ·  ${g.count}", modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = if (g.hidden) Tokens.TextSecondary else Tokens.Text, fontSize = Tokens.BodySize))
-                        Text(if (g.hidden) t("Hidden") else t("Shown"), style = TextStyle(color = if (g.hidden) Tokens.TextSecondary else Tokens.Cyan, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold))
+                        if (locking) Text(if (locked) t("Locked") else t("Not locked"), modifier = Modifier.testTag("library_group_lock_$i"), style = TextStyle(color = if (locked) Tokens.Cyan else Tokens.TextSecondary, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold))
+                        else Text(if (g.hidden) t("Hidden") else t("Shown"), style = TextStyle(color = if (g.hidden) Tokens.TextSecondary else Tokens.Cyan, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold))
                     }
                 }
             }
