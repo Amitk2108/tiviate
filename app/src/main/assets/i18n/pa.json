@@ -1023,5 +1023,13 @@
 "Sync failed: wrong code. Type the code the other device shows.": "ਸਿੰਕ ਅਸਫਲ: ਗਲਤ ਕੋਡ। ਦੂਜਾ ਡਿਵਾਈਸ ਜੋ ਕੋਡ ਦਿਖਾਉਂਦਾ ਹੈ ਉਹ ਲਿਖੋ।",
 "Sync failed: the other device didn't answer. Open Settings → Sync on it, on the same Wi-Fi.": "ਸਿੰਕ ਅਸਫਲ: ਦੂਜੇ ਡਿਵਾਈਸ ਨੇ ਜਵਾਬ ਨਹੀਂ ਦਿੱਤਾ। ਉਸ 'ਤੇ ਸੈਟਿੰਗਾਂ → ਸਿੰਕ ਖੋਲ੍ਹੋ, ਉਸੇ Wi-Fi 'ਤੇ।",
 "Sync failed: %s": "ਸਿੰਕ ਅਸਫਲ: %s",
-"Largest": "ਸਭ ਤੋਂ ਵੱਡਾ"
+"Largest": "ਸਭ ਤੋਂ ਵੱਡਾ",
+"Username (optional)": "ਯੂਜ਼ਰਨੇਮ (ਵਿਕਲਪਿਕ)",
+"Password (optional)": "ਪਾਸਵਰਡ (ਵਿਕਲਪਿਕ)",
+"Switch to the channel when it starts": "ਸ਼ੁਰੂ ਹੋਣ 'ਤੇ ਚੈਨਲ 'ਤੇ ਜਾਓ",
+"Switching in %s": "%s ਵਿੱਚ ਚੈਨਲ ਬਦਲੇਗਾ",
+"TV guide font size": "ਟੀਵੀ ਗਾਈਡ: ਫ਼ੌਂਟ ਦਾ ਆਕਾਰ",
+"Same as the app": "ਐਪ ਵਾਂਗ",
+"Time shown in the guide": "ਗਾਈਡ ਵਿੱਚ ਦਿਖਾਇਆ ਸਮਾਂ",
+"Two pictures side by side": "ਨਾਲ-ਨਾਲ ਦੋ ਤਸਵੀਰਾਂ"
 }

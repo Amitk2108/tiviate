@@ -122,6 +122,38 @@ class GuideTest {
         rule.waitUntil(3_000) { rule.onNodeWithTag("guide_preview").fetchSemanticsNode().size.height < large * 0.75f }
     }
 
+    /** Discussion #107: the preview shows the playing channel's picture quality. */
+    @Test
+    fun thePreviewShowsThePictureQuality() {
+        openGuide()
+        rule.waitUntil(10_000) { rule.onAllNodesWithTagExists("guide_preview_quality") }
+        val height = graph.player.engine.state.value.videoHeight
+        org.junit.Assert.assertTrue(rule.textExists(app.tiviate.ui.player.resolutionLabel(height)))
+    }
+
+    /** Reddit (dberthia): the guide has its own text size; its rows grow with it while the app's size stays. */
+    @Test
+    fun theGuidesOwnFontSizeMakesItsRowsTaller() {
+        openGuide()
+        val usual = rule.onNodeWithTag("guide_selected_row").fetchSemanticsNode().size.height
+        runBlocking { graph.settings.update { it.copy(guideFontSize = app.tiviate.data.FontSize.LARGEST) } }
+        rule.waitUntil(5_000) { rule.onNodeWithTag("guide_selected_row").fetchSemanticsNode().size.height > usual * 1.3f }
+        org.junit.Assert.assertEquals(app.tiviate.data.FontSize.MEDIUM, runBlocking { graph.settings.settings.first().fontSize })
+    }
+
+    /** GitHub #102: with the smaller preview, the programme's picture beside it was bigger than the video itself. */
+    @Test
+    fun theProgrammePictureIsNeverBiggerThanTheSmallerPreview() {
+        runBlocking { graph.settings.update { it.copy(guideSmallPreview = true) } }
+        Remote.right()
+        rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("guide_preview") }
+        rule.waitUntil(10_000) { rule.onAllNodesWithTagExists("guide_programme_icon") }
+        rule.waitForIdle()
+        val video = rule.onNodeWithTag("guide_preview").fetchSemanticsNode().size
+        val picture = rule.onNodeWithTag("guide_programme_icon").fetchSemanticsNode().size
+        org.junit.Assert.assertTrue("picture $picture, video $video", picture.width <= video.width + 1)
+    }
+
     @Test
     fun okOnAnEarlierProgrammePlaysTheChannelAndReturnsToNow() {
         openGuide()

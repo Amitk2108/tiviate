@@ -35,13 +35,17 @@ import kotlinx.coroutines.delay
 
 /** A programme with a reminder is about to start: watch it now, or not. Goes away by itself after a minute. */
 @Composable
-fun ReminderPrompt(reminder: Reminder, onWatch: () -> Unit, onDismiss: () -> Unit) {
+fun ReminderPrompt(reminder: Reminder, onWatch: () -> Unit, onDismiss: () -> Unit, autoSwitch: Boolean = false) {
     val watch = remember { FocusRequester() }
     BackHandler(onBack = onDismiss)
     LaunchedEffect(reminder) { focusSoon(watch) }
-    LaunchedEffect(reminder) { delay(60_000); onDismiss() }
+    LaunchedEffect(reminder, autoSwitch) {
+        val (wait, switch) = reminderEnd(autoSwitch, reminder.startMs - System.currentTimeMillis())
+        delay(wait)
+        if (switch) onWatch() else onDismiss()
+    }
     if (usesBottomSheets()) {
-        BottomSheet(onDismiss, "reminder_prompt") { ReminderBody(reminder, watch, onWatch, onDismiss) }
+        BottomSheet(onDismiss, "reminder_prompt") { ReminderBody(reminder, watch, onWatch, onDismiss, autoSwitch) }
         return
     }
     Box(
@@ -49,12 +53,12 @@ fun ReminderPrompt(reminder: Reminder, onWatch: () -> Unit, onDismiss: () -> Uni
             .focusProperties { onExit = { cancelFocusChange() } }.focusGroup(),
         contentAlignment = Alignment.BottomEnd,
     ) {
-        Column(Modifier.widthIn(max = 460.dp).background(Tokens.Surface, Tokens.Shape).padding(20.dp)) { ReminderBody(reminder, watch, onWatch, onDismiss) }
+        Column(Modifier.widthIn(max = 460.dp).background(Tokens.Surface, Tokens.Shape).padding(20.dp)) { ReminderBody(reminder, watch, onWatch, onDismiss, autoSwitch) }
     }
 }
 
 @Composable
-private fun ReminderBody(reminder: Reminder, watch: FocusRequester, onWatch: () -> Unit, onDismiss: () -> Unit) {
+private fun ReminderBody(reminder: Reminder, watch: FocusRequester, onWatch: () -> Unit, onDismiss: () -> Unit, autoSwitch: Boolean) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(t("Reminder"), style = TextStyle(color = Tokens.Cyan, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold))
             Text(reminder.title, maxLines = 2, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Text, fontSize = Tokens.HeadingSize, fontWeight = FontWeight.SemiBold))
@@ -62,7 +66,7 @@ private fun ReminderBody(reminder: Reminder, watch: FocusRequester, onWatch: () 
             // Counts down to the start (reminders can come up to 15 minutes early).
             val now by produceState(System.currentTimeMillis()) { while (true) { value = System.currentTimeMillis(); delay(1_000) } }
             reminderCountdown(reminder.startMs - now)?.let {
-                Text(tf("Starts in %s", it), modifier = Modifier.testTag("reminder_countdown"), style = TextStyle(color = Tokens.Cyan, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold))
+                Text(if (autoSwitch) tf("Switching in %s", it) else tf("Starts in %s", it), modifier = Modifier.testTag("reminder_countdown"), style = TextStyle(color = Tokens.Cyan, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold))
             }
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 ActionButton(t("Watch"), onWatch, Modifier.focusRequester(watch), primary = true, tag = "reminder_watch")
@@ -70,6 +74,13 @@ private fun ReminderBody(reminder: Reminder, watch: FocusRequester, onWatch: () 
             }
         }
 }
+
+/**
+ * How the prompt ends: (wait, then switch?). With [autoSwitch] it stays until the start and then plays the channel
+ * (Dismiss cancels that); otherwise it goes away after a minute, as before.
+ */
+internal fun reminderEnd(autoSwitch: Boolean, leftMs: Long): Pair<Long, Boolean> =
+    if (autoSwitch) leftMs.coerceAtLeast(0) to true else 60_000L to false
 
 /** "m:ss" until the start, counting a part-second as a whole one; null once it has started. */
 internal fun reminderCountdown(leftMs: Long): String? {

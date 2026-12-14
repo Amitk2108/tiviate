@@ -114,4 +114,25 @@ class MultiViewTest {
         rule.onNodeWithTag("choice_Beacon Sports", useUnmergedTree = true).activate()
         rule.waitUntil(15_000) { tilePlaying(2) && tilePlaying(0) }
     }
+
+    /** Reddit (dberthia): more layouts; two pictures side by side, the right one chosen with Right and OK. */
+    @Test
+    fun twoPicturesSideBySide() {
+        runBlocking { graph.settings.update { it.copy(multiViewTwo = true) } }
+        Remote.down()
+        rule.waitUntil(3_000) { rule.onAllNodesWithTagExists("options_panel") }
+        rule.waitForIdle()
+        repeat(20) { if (runCatching { rule.onNodeWithTag("option_multiview").assertIsFocused() }.isFailure) { Remote.right(); rule.waitForIdle() } }
+        Remote.ok()
+        rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("multiview_two") }
+        rule.waitUntil(15_000) { tilePlaying(0) }
+        Remote.right() // the right-hand picture
+        Remote.ok()
+        rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("multiview_picker") && rule.textExists("Tile 2") && rule.textExists("Beacon Sports") }
+        rule.onNodeWithTag("choice_Beacon Sports", useUnmergedTree = true).activate()
+        rule.waitUntil(15_000) { tilePlaying(0) && tilePlaying(1) }
+        org.junit.Assert.assertTrue("no third picture", !rule.onAllNodesWithTagExists("multiview_tile_2"))
+        androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand("screencap -p /sdcard/tiviate-tv/multiview_two.png").close(); Thread.sleep(800)
+        runBlocking { graph.settings.update { it.copy(multiViewTwo = false) } }
+    }
 }

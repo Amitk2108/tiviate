@@ -372,6 +372,12 @@ interface FavoriteDao {
 
     @Query("UPDATE favorite SET position = :position WHERE playlistId = :playlistId AND stableKey = :key")
     suspend fun setPosition(playlistId: Long, key: String, position: Int)
+
+    @Query("UPDATE favorite SET globalPosition = :position WHERE playlistId = :playlistId AND stableKey = :key")
+    suspend fun setGlobalPosition(playlistId: Long, key: String, position: Int)
+
+    @Query("UPDATE favorite SET globalPosition = NULL")
+    suspend fun clearGlobalPositions()
 }
 
 @Dao

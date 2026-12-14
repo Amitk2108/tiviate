@@ -1022,5 +1022,13 @@
 "Sync failed: wrong code. Type the code the other device shows.": "Sinchronizuoti nepavyko: neteisingas kodas. Įveskite kodą, kurį rodo kitas įrenginys.",
 "Sync failed: the other device didn't answer. Open Settings → Sync on it, on the same Wi-Fi.": "Sinchronizuoti nepavyko: kitas įrenginys neatsakė. Atidarykite jame Nustatymai → Sinchronizavimas, tame pačiame Wi-Fi tinkle.",
 "Sync failed: %s": "Sinchronizuoti nepavyko: %s",
-"Largest": "Didžiausias"
+"Largest": "Didžiausias",
+"Username (optional)": "Naudotojo vardas (neprivaloma)",
+"Password (optional)": "Slaptažodis (neprivaloma)",
+"Switch to the channel when it starts": "Perjungti į kanalą, kai prasidės",
+"Switching in %s": "Perjungiama po %s",
+"TV guide font size": "TV programa: Šrifto dydis",
+"Same as the app": "Kaip programėlėje",
+"Time shown in the guide": "Gide rodomas laikas",
+"Two pictures side by side": "Du vaizdai šalia vienas kito"
 }

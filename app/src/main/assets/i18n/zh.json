@@ -1022,5 +1022,13 @@
 "Sync failed: wrong code. Type the code the other device shows.": "同步失败：代码错误。请输入另一台设备显示的代码。",
 "Sync failed: the other device didn't answer. Open Settings → Sync on it, on the same Wi-Fi.": "同步失败：另一台设备没有响应。请在它上面打开设置 → 同步，并连接同一 Wi-Fi。",
 "Sync failed: %s": "同步失败：%s",
-"Largest": "最大"
+"Largest": "最大",
+"Username (optional)": "用户名（可选）",
+"Password (optional)": "密码（可选）",
+"Switch to the channel when it starts": "节目开始时切换到该频道",
+"Switching in %s": "%s 后切换",
+"TV guide font size": "电视节目指南: 字体大小",
+"Same as the app": "与应用相同",
+"Time shown in the guide": "节目指南显示的时长",
+"Two pictures side by side": "左右两个画面"
 }

@@ -2,6 +2,48 @@
 
 All notable changes to Tiviate. Versions follow `versionName` in `app/build.gradle.kts`.
 
+## 0.9.1 — 2026-12-14
+
+### Fixed
+- **Blank space in the TV guide** (GitHub #98, and the owner's TV): a programme longer than the time on screen (a film
+  that began earlier) was cut short, leaving the rest of its row empty. It now runs to its real end, on TVs and phones.
+- **Same-Wi-Fi sync always failed** (GitHub #104; Reddit): "NetworkOnMainThreadException". Sync now talks to the other
+  device in the background.
+- **A crash on some ".m3u8" links** (report #178): a link that streams video instead of a list filled the memory; it is
+  now played as a stream, and a list is never read past 2 MB.
+- **The archive of channels whose link carries a token** (GitHub #103): with `catchup="append"` the archive's part was
+  added with a second "?", which the server refused; it now goes on with "&".
+- **Down on the "Unavailable" card** (GitHub #100) no longer slips to the options behind it.
+- **An extra guide link typed and then "Update guide now"** (GitHub #106) is now added instead of lost.
+- **The programmes beside the channel list** (GitHub #84) now show on boxes that call themselves tablets.
+- **Back from a film or series opened from Search** (Reddit) comes back to the results, not an empty search.
+- **Back in Movies & Series** (Reddit, dberthia) keeps the grid's sort and place.
+- **Hidden groups no longer show in Reorder** (Reddit), for TV groups and for Movies & Series.
+- **Programme pictures** (GitHub #97) show whole instead of cropped, and are never bigger than the video beside them
+  (GitHub #102, with the smaller preview).
+- **Radar's focused button** is no longer cut off at the top.
+
+### Added
+- **Smooth scrolling in the phone's TV guide** (GitHub #89): it follows the finger instead of jumping 2 minutes at a
+  time, with the times on the half hours. **Time shown in the guide** (Settings → TV guide, phones and tablets): less
+  time on screen makes each programme wider.
+- **A Live button on the progress bar** (Sofiane): after rewinding live TV or from the archive, on phones and tablets;
+  on a TV, Options → Back to live now also shows after rewinding.
+- **Reminders that switch channel** (GitHub #94): Settings → TV guide → "Switch to the channel when it starts". The
+  reminder counts down and, if nobody answers, plays the channel when the programme starts.
+- **Global favorites in your own order** (email, Juan Carlos): long press → Reorder channels arranges favourites of
+  several playlists in one list.
+- **A filter in Manage groups** (Reddit, dberthia): type part of a name; Hide all, Show all and Invert then act on the
+  groups it shows (for example every group of one language).
+- **TV guide font size** (Reddit, dberthia): the guide's text apart from the rest of the app (Settings → Appearance).
+- **Multi-view: two pictures side by side** (Reddit, dberthia), besides four equal and one big with three small.
+- **Stalker portals with a username and password** (GitHub #109): two optional fields in the portal form.
+- **The picture quality on the guide's preview** (discussion #107): 720p, 1080p, 4K.
+- **Reload in Option cards** (GitHub #84), so it can be ordered and hidden like the others.
+- **"Last channel"**: the option that goes back to the channel watched before is no longer called "Previous channel"
+  (Reddit, dberthia).
+- **No frame behind channel logos** once a logo has loaded (Sofiane).
+
 ## 0.9.0 — 2026-12-11
 
 ### Fixed

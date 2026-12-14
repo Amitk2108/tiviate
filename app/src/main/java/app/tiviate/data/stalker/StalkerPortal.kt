@@ -72,6 +72,16 @@ class StalkerPortal(private val http: OkHttpClient, private val zone: () -> Stri
             } catch (e: IOException) {
                 null
             } ?: continue
+            // GitHub #109: portals with a login and password take them right after the handshake, with the token.
+            StalkerBox.credentials(box)?.let { (login, password) ->
+                // Only a plain "no" stops here: a portal without do_auth answers something else and is used as before.
+                val refused = runCatching {
+                    get(endpoint, "type=stb&action=do_auth&login=${enc(login)}&password=${enc(password)}", portal, mac, userAgent, token) {
+                        REFUSED.containsMatchIn(it.readUtf8())
+                    }
+                }.getOrNull() == true
+                if (refused) throw SyncException("The portal didn't accept this username and password. Check the ones your provider gave you.")
+            }
             // Most portals only accept the token once the box has sent its profile; the answer itself isn't needed.
             runCatching { get(endpoint, PROFILE + StalkerBox.query(box), portal, mac, userAgent, token) { } }
             return Session(endpoint, token).also { sessions[key] = it }
@@ -103,24 +113,31 @@ class StalkerPortal(private val http: OkHttpClient, private val zone: () -> Stri
         const val MAG_AGENT = "Mozilla/5.0 (QtEmbedded; U; Linux; C) AppleWebKit/533.3 (KHTML, like Gecko) MAG200 stbapp ver: 2 rev: 250 Safari/533.3"
         private const val PROFILE = "type=stb&action=get_profile&hd=1&num_banks=2&stb_type=MAG250&image_version=218&video_out=hdmi" +
             "&auth_second_step=1&hw_version=1.7-BD-00&not_valid_token=0&client_type=STB&api_signature=262&prehash=0"
+        private val REFUSED = Regex("\"js\"\\s*:\\s*false")
     }
 }
 
 /**
- * The box's serial number and device ID, for portals that check them besides the MAC (Reddit: "many portals require it").
- * Kept as "sn=…&device_id=…" in the playlist's unused password column (no database migration) and sent with the box profile.
+ * The box's serial number and device ID, for portals that check them besides the MAC (Reddit: "many portals require it"),
+ * and the portal's login and password where it has them (GitHub #109). Kept as "sn=…&device_id=…&login=…&password=…" in
+ * the playlist's unused password column (no database migration).
  */
 object StalkerBox {
-    fun encode(serial: String, deviceId: String): String? = listOfNotNull(
+    fun encode(serial: String, deviceId: String, login: String = "", password: String = ""): String? = listOfNotNull(
         serial.trim().ifEmpty { null }?.let { "sn=" + URLEncoder.encode(it, "UTF-8") },
         deviceId.trim().ifEmpty { null }?.let { "device_id=" + URLEncoder.encode(it, "UTF-8") },
+        login.trim().ifEmpty { null }?.let { "login=" + URLEncoder.encode(it, "UTF-8") },
+        password.ifEmpty { null }?.let { "password=" + URLEncoder.encode(it, "UTF-8") },
     ).joinToString("&").ifEmpty { null }
 
+    private fun fields(saved: String?): Map<String, String> =
+        saved.orEmpty().split('&').mapNotNull { p -> p.split('=', limit = 2).takeIf { it.size == 2 }?.let { it[0] to java.net.URLDecoder.decode(it[1], "UTF-8") } }.toMap()
+
     /** The saved serial number and device ID ("" when not given). */
-    fun decode(saved: String?): Pair<String, String> {
-        val parts = saved.orEmpty().split('&').mapNotNull { p -> p.split('=', limit = 2).takeIf { it.size == 2 }?.let { it[0] to java.net.URLDecoder.decode(it[1], "UTF-8") } }.toMap()
-        return parts["sn"].orEmpty() to parts["device_id"].orEmpty()
-    }
+    fun decode(saved: String?): Pair<String, String> = fields(saved).let { it["sn"].orEmpty() to it["device_id"].orEmpty() }
+
+    /** The saved login and password; null when the portal has no login. */
+    fun credentials(saved: String?): Pair<String, String>? = fields(saved).let { f -> f["login"]?.let { it to f["password"].orEmpty() } }
 
     /** The profile's extra fields: a MAG box sends its device ID twice (device_id and device_id2). */
     fun query(saved: String?): String {

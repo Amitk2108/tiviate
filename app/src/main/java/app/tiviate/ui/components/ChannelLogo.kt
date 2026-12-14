@@ -2,6 +2,7 @@ package app.tiviate.ui.components
 
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
 import coil3.request.ImageRequest
 import coil3.compose.LocalPlatformContext
@@ -178,7 +179,8 @@ fun ChannelLogo(channel: ChannelEntity, baseSize: Dp, modifier: Modifier = Modif
     val context = LocalPlatformContext.current
     // Decoded at twice the tile size: the TV scales the whole picture up to 4K, so small logos stay crisp.
     val request = remember(url, px) { url?.let { ImageRequest.Builder(context).data(it).size(px * 2).build() } }
-    Box(modifier.size(size).clip(Tokens.LogoShape).background(Tokens.Raised), contentAlignment = Alignment.Center) {
+    // The grey tile is only a placeholder: a logo that arrived stands on its own (report #184, Sofiane).
+    Box(modifier.size(size).clip(Tokens.LogoShape).background(if (loaded) Color.Transparent else Tokens.Raised), contentAlignment = Alignment.Center) {
         if (showMonogram && !loaded) Monogram(channel.name, size)
         if (request != null) {
             AsyncImage(

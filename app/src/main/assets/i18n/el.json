@@ -1023,5 +1023,13 @@
 "Sync failed: wrong code. Type the code the other device shows.": "Ο συγχρονισμός απέτυχε: λάθος κωδικός. Πληκτρολογήστε τον κωδικό που δείχνει η άλλη συσκευή.",
 "Sync failed: the other device didn't answer. Open Settings → Sync on it, on the same Wi-Fi.": "Ο συγχρονισμός απέτυχε: η άλλη συσκευή δεν απάντησε. Ανοίξτε σε αυτήν Ρυθμίσεις → Συγχρονισμός, στο ίδιο Wi-Fi.",
 "Sync failed: %s": "Ο συγχρονισμός απέτυχε: %s",
-"Largest": "Πολύ μεγάλο"
+"Largest": "Πολύ μεγάλο",
+"Username (optional)": "Όνομα χρήστη (προαιρετικά)",
+"Password (optional)": "Κωδικός πρόσβασης (προαιρετικά)",
+"Switch to the channel when it starts": "Μετάβαση στο κανάλι όταν ξεκινά",
+"Switching in %s": "Μετάβαση σε %s",
+"TV guide font size": "Οδηγός TV: Μέγεθος γραμματοσειράς",
+"Same as the app": "Όπως στην εφαρμογή",
+"Time shown in the guide": "Χρόνος που εμφανίζεται στον οδηγό",
+"Two pictures side by side": "Δύο εικόνες δίπλα δίπλα"
 }

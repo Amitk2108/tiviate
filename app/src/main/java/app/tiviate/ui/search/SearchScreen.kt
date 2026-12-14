@@ -78,6 +78,9 @@ import kotlinx.coroutines.flow.map
 import app.tiviate.ui.t
 import app.tiviate.ui.tf
 
+/** The last search, kept while the app runs: Back from a result returns to it. */
+private var lastSearch = ""
+
 /**
  * Channels by name and what's on now/next by title. Results update as the viewer types. With nothing typed, and on
  * the Sports screen ([sports]), the sport in the viewer's own guide: OK plays a game on now, or reminds of a later one.
@@ -87,7 +90,9 @@ import app.tiviate.ui.tf
 fun SearchScreen(sports: Boolean = false, radar: Boolean = false) {
     val graph = LocalGraph.current
     val nav = LocalNavigator.current
-    var text by remember { mutableStateOf("") }
+    // Reddit (n8th8n): Back from a film or series opened from the results came to an empty search.
+    var text by remember { mutableStateOf(if (sports || radar) "" else lastSearch) }
+    LaunchedEffect(text) { if (!sports && !radar) lastSearch = text }
     var result by remember { mutableStateOf(SearchResult(emptyList(), emptyList())) }
     var searching by remember { mutableStateOf(false) }
     var userAgent by remember { mutableStateOf<String?>(null) }
@@ -360,7 +365,8 @@ fun SearchScreen(sports: Boolean = false, radar: Boolean = false) {
         }
     }
     Column(
-        Modifier.weight(1f).fillMaxWidth().verticalScroll(androidx.compose.foundation.rememberScrollState()).padding(horizontal = Tokens.SafeMargin).padding(bottom = Tokens.SafeMargin)
+        // Room on top: the scrolling page cut off the top of a focused chip in its first row (Radar's kinds).
+        Modifier.weight(1f).fillMaxWidth().verticalScroll(androidx.compose.foundation.rememberScrollState()).padding(horizontal = Tokens.SafeMargin).padding(top = 6.dp, bottom = Tokens.SafeMargin)
             .focusRequester(body).focusRestorer().focusGroup(),
         verticalArrangement = Arrangement.spacedBy(24.dp),
     ) {

@@ -1023,5 +1023,13 @@
 "Sync failed: wrong code. Type the code the other device shows.": "ஒத்திசைவு தோல்வி: தவறான குறியீடு. மற்ற சாதனம் காட்டும் குறியீட்டை உள்ளிடவும்.",
 "Sync failed: the other device didn't answer. Open Settings → Sync on it, on the same Wi-Fi.": "ஒத்திசைவு தோல்வி: மற்ற சாதனம் பதிலளிக்கவில்லை. அதில் அமைப்புகள் → ஒத்திசைவு திறக்கவும், அதே Wi-Fi இல்.",
 "Sync failed: %s": "ஒத்திசைவு தோல்வி: %s",
-"Largest": "மிகப் பெரியது"
+"Largest": "மிகப் பெரியது",
+"Username (optional)": "பயனர்பெயர் (விருப்பத்தேர்வு)",
+"Password (optional)": "கடவுச்சொல் (விருப்பத்தேர்வு)",
+"Switch to the channel when it starts": "தொடங்கும்போது சேனலுக்கு மாறு",
+"Switching in %s": "%s இல் மாறும்",
+"TV guide font size": "டிவி வழிகாட்டி: எழுத்து அளவு",
+"Same as the app": "ஆப்பில் உள்ளது போல",
+"Time shown in the guide": "வழிகாட்டியில் காட்டப்படும் நேரம்",
+"Two pictures side by side": "அருகருகே இரண்டு படங்கள்"
 }

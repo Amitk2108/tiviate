@@ -514,7 +514,7 @@ private fun DetailsCard(channel: ChannelEntity, info: NowNext?, now: Long, showD
         ) {
             val p = info?.now
             p?.iconUrl?.let { url ->
-                RemoteImage(url, modifier = Modifier.fillMaxWidth().height(200.dp).background(Tokens.Raised, Tokens.SmallShape))
+                RemoteImage(url, contentScale = androidx.compose.ui.layout.ContentScale.Fit, modifier = Modifier.fillMaxWidth().height(200.dp).background(Tokens.Raised, Tokens.SmallShape)) // whole (#97)
             }
             Text(channel.name, style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
             if (p != null) {

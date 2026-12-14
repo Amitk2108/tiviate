@@ -71,7 +71,7 @@ enum class LogoStyle(override val english: String) : Labelled { ROUNDED("Rounded
 
 /** The fullscreen options cards, in their default order. */
 val DEFAULT_OPTION_CARDS = listOf(
-    "option_channels", "option_guide", "option_exit", "option_archive", "option_playpause", "option_previous", "option_audio", "option_speed", "option_subtitles", "option_display", "option_zoom",
+    "option_channels", "option_guide", "option_exit", "option_archive", "option_playpause", "option_reload", "option_previous", "option_audio", "option_speed", "option_subtitles", "option_display", "option_zoom",
     "option_quality", "option_audio_sync", "option_stats", "option_sleep", "option_screen_off", "option_record", "option_multiview", "option_favorite", "option_channel", "option_pip",
     "option_external", "option_search", "option_settings",
 )
@@ -286,6 +286,8 @@ data class AppSettings(
     val filmSpeed: Boolean = true,
     /** Multi-view: one big tile and three small ones, instead of 2 × 2 (off by default). */
     val multiViewBig: Boolean = false,
+    /** Multi-view with two pictures side by side (Reddit, dberthia); over [multiViewBig]. */
+    val multiViewTwo: Boolean = false,
     /** Films and episodes get a Download button; downloads list with the recordings. */
     val downloads: Boolean = true,
     /** Rewind live TV (off by default): live channels play from Tiviate's own buffer on the device, this many minutes long. */
@@ -300,6 +302,12 @@ data class AppSettings(
     val activeProfileId: Long? = null,
     /** How many minutes before a programme starts its reminder comes. */
     val reminderLeadMinutes: Int = 1,
+    /** GitHub #94: a reminder left unanswered switches to its channel when the programme starts. */
+    val reminderAutoSwitch: Boolean = false,
+    /** Reddit (dberthia): the TV guide's own text size; null follows [fontSize]. */
+    val guideFontSize: FontSize? = null,
+    /** GitHub #89: the minutes across the phone guide (twice that on wide screens); fewer make the tiles wider. */
+    val phoneGuideMinutes: Int = 90,
     /** Search: favourite channels above the others. */
     val searchFavoritesFirst: Boolean = true,
     /** Search: the last searches show under the empty field. */
@@ -575,6 +583,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
             p[RECORD_LATE] = next.recordLateMin
             p[FILM_SPEED] = next.filmSpeed
             p[MULTIVIEW_BIG] = next.multiViewBig
+            p[MULTIVIEW_TWO] = next.multiViewTwo
             p[DOWNLOADS] = next.downloads
             p[LIVE_REWIND] = next.liveRewind
             p[LIVE_REWIND_MIN] = next.liveRewindMinutes
@@ -583,6 +592,9 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
             p[PROFILES] = next.profiles
             p.setOrRemove(ACTIVE_PROFILE, next.activeProfileId)
             p[REMINDER_LEAD] = next.reminderLeadMinutes
+            p[REMINDER_AUTO_SWITCH] = next.reminderAutoSwitch
+            p.setOrRemove(GUIDE_FONT_SIZE, next.guideFontSize?.name)
+            p[PHONE_GUIDE_MINUTES] = next.phoneGuideMinutes
             p[SEARCH_FAVORITES_FIRST] = next.searchFavoritesFirst
             p[SEARCH_HISTORY_ON] = next.searchHistoryOn
             p[RECENT_SEARCHES] = next.recentSearches.joinToString("")
@@ -756,6 +768,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         recordLateMin = p[RECORD_LATE] ?: 2,
         filmSpeed = p[FILM_SPEED] ?: true,
         multiViewBig = p[MULTIVIEW_BIG] ?: false,
+        multiViewTwo = p[MULTIVIEW_TWO] ?: false,
         downloads = p[DOWNLOADS] ?: true,
         liveRewind = p[LIVE_REWIND] ?: false,
         liveRewindMinutes = p[LIVE_REWIND_MIN] ?: 30,
@@ -764,6 +777,9 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         profiles = p[PROFILES] ?: false,
         activeProfileId = p[ACTIVE_PROFILE],
         reminderLeadMinutes = p[REMINDER_LEAD] ?: 1,
+        reminderAutoSwitch = p[REMINDER_AUTO_SWITCH] ?: false,
+        guideFontSize = p[GUIDE_FONT_SIZE]?.let { n -> FontSize.entries.firstOrNull { it.name == n } },
+        phoneGuideMinutes = p[PHONE_GUIDE_MINUTES] ?: 90,
         searchFavoritesFirst = p[SEARCH_FAVORITES_FIRST] ?: true,
         searchHistoryOn = p[SEARCH_HISTORY_ON] ?: true,
         recentSearches = p[RECENT_SEARCHES]?.split('')?.filter { it.isNotBlank() }.orEmpty(),
@@ -946,6 +962,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         private val RECORD_LATE = intPreferencesKey("record_late_min")
         private val FILM_SPEED = booleanPreferencesKey("film_speed")
         private val MULTIVIEW_BIG = booleanPreferencesKey("multiview_big")
+        private val MULTIVIEW_TWO = booleanPreferencesKey("multiview_two")
         private val DOWNLOADS = booleanPreferencesKey("downloads")
         private val DEFAULTS_VERSION = intPreferencesKey("defaults_version")
         private val LIVE_REWIND = booleanPreferencesKey("live_rewind")
@@ -955,6 +972,9 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         private val PROFILES = booleanPreferencesKey("profiles")
         private val ACTIVE_PROFILE = longPreferencesKey("active_profile")
         private val REMINDER_LEAD = intPreferencesKey("reminder_lead_minutes")
+        private val REMINDER_AUTO_SWITCH = booleanPreferencesKey("reminder_auto_switch")
+        private val GUIDE_FONT_SIZE = stringPreferencesKey("guide_font_size")
+        private val PHONE_GUIDE_MINUTES = intPreferencesKey("phone_guide_minutes")
         private val SEARCH_FAVORITES_FIRST = booleanPreferencesKey("search_favorites_first")
         private val SEARCH_HISTORY_ON = booleanPreferencesKey("search_history_on")
         private val RECENT_SEARCHES = stringPreferencesKey("recent_searches")

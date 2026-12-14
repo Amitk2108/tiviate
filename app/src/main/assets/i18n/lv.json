@@ -1021,5 +1021,13 @@
 "Sync failed: wrong code. Type the code the other device shows.": "Sinhronizācija neizdevās: nepareizs kods. Ievadiet kodu, ko rāda otra ierīce.",
 "Sync failed: the other device didn't answer. Open Settings → Sync on it, on the same Wi-Fi.": "Sinhronizācija neizdevās: otra ierīce neatbildēja. Atveriet tajā Iestatījumi → Sinhronizācija tajā pašā Wi-Fi.",
 "Sync failed: %s": "Sinhronizācija neizdevās: %s",
-"Largest": "Vislielākais"
+"Largest": "Vislielākais",
+"Username (optional)": "Lietotājvārds (nav obligāts)",
+"Password (optional)": "Parole (nav obligāts)",
+"Switch to the channel when it starts": "Pārslēgties uz kanālu, kad tas sākas",
+"Switching in %s": "Pārslēgšana pēc %s",
+"TV guide font size": "TV programma: Fonta lielums",
+"Same as the app": "Kā lietotnē",
+"Time shown in the guide": "Ceļvedī rādītais laiks",
+"Two pictures side by side": "Divi attēli blakus"
 }

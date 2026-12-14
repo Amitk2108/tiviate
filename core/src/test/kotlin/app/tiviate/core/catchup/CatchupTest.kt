@@ -68,6 +68,15 @@ class CatchupTest {
         assertNull(best("xc", null, "http://host/playlist.m3u8", start, end, now))
     }
 
+    /** GitHub #103 (Wink): "append" on a link that already has a query (a token) goes on with "&", not a second "?". */
+    @Test
+    fun appendOnALinkWithATokenJoinsTheQuery() {
+        assertEquals(
+            "https://cdn.example/CH/manifest.mpd?token=AB&offset=-7200&utcstart=$n",
+            best("append", "?offset=-\${offset}&utcstart=\${timestamp}", "https://cdn.example/CH/manifest.mpd?token=AB", start, end, now),
+        )
+    }
+
     @Test
     fun defaultAndAppendFillTheTemplate() {
         assertEquals(

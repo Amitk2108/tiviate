@@ -1023,5 +1023,13 @@
 "Sync failed: wrong code. Type the code the other device shows.": "Error al sincronizar: código incorrecto. Escribe el código que muestra el otro dispositivo.",
 "Sync failed: the other device didn't answer. Open Settings → Sync on it, on the same Wi-Fi.": "Error al sincronizar: el otro dispositivo no respondió. Abre Ajustes → Sincronizar en él, en la misma red Wi-Fi.",
 "Sync failed: %s": "Error al sincronizar: %s",
-"Largest": "La más grande"
+"Largest": "La más grande",
+"Username (optional)": "Usuario (opcional)",
+"Password (optional)": "Contraseña (opcional)",
+"Switch to the channel when it starts": "Cambiar al canal cuando empiece",
+"Switching in %s": "Cambio en %s",
+"TV guide font size": "Guía de TV: Tamaño de letra",
+"Same as the app": "Igual que la app",
+"Time shown in the guide": "Tiempo mostrado en la guía",
+"Two pictures side by side": "Dos imágenes una al lado de la otra"
 }

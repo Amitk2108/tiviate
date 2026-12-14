@@ -1022,5 +1022,13 @@
 "Sync failed: wrong code. Type the code the other device shows.": "Sinkronizacija nije uspjela: pogrešan kod. Upišite kod koji prikazuje drugi uređaj.",
 "Sync failed: the other device didn't answer. Open Settings → Sync on it, on the same Wi-Fi.": "Sinkronizacija nije uspjela: drugi uređaj nije odgovorio. Otvorite na njemu Postavke → Sinkronizacija, na istoj Wi-Fi mreži.",
 "Sync failed: %s": "Sinkronizacija nije uspjela: %s",
-"Largest": "Najveći"
+"Largest": "Najveći",
+"Username (optional)": "Korisničko ime (neobavezno)",
+"Password (optional)": "Zaporka (neobavezno)",
+"Switch to the channel when it starts": "Prebaci na kanal kad počne",
+"Switching in %s": "Prebacivanje za %s",
+"TV guide font size": "TV vodič: Veličina fonta",
+"Same as the app": "Kao u aplikaciji",
+"Time shown in the guide": "Vrijeme prikazano u vodiču",
+"Two pictures side by side": "Dvije slike jedna uz drugu"
 }

@@ -140,6 +140,19 @@ class SyncEngineTest {
         assertEquals(SyncProblem.OTHER, syncProblem(org.json.JSONException("bad")))
     }
 
+    /** GitHub #104, Reddit (Jack2102, n8th8n): "Sync failed: NetworkOnMainThreadException": the other device's answer was read on the screen's thread. */
+    @Test
+    fun aSyncTalksToTheOtherDeviceOffTheMainThread() = runBlocking {
+        var onMain: Boolean? = null
+        val store = object : SyncStore {
+            override val id = "lan:box"
+            override suspend fun read(): String? { onMain = android.os.Looper.myLooper() == android.os.Looper.getMainLooper(); return null }
+            override suspend fun write(json: String) {}
+        }
+        SyncEngine(Device(setup("tv")), Bases()).sync(store)
+        assertEquals(false, onMain)
+    }
+
     /** GitHub #92: an IPv6 address made "http://fe80::1%wlan0:8723", which no request can use. */
     @Test
     fun theOtherDevicesAddressIsOneARequestCanUse() {

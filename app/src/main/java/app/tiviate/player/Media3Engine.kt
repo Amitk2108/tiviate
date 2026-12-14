@@ -392,6 +392,7 @@ class Media3Engine(
         reconnector.reset()
         reconnector.quick = quick
         pausedAtMs = null
+        rewound = false
         applyPreferences(settings) // a new channel starts from the "for all channels" choices
         surroundChecked = false
         subtitlesChecked = false
@@ -569,6 +570,7 @@ class Media3Engine(
         if (paused == null) {
             player.pause()
             pausedAtMs = SystemClock.elapsedRealtime()
+            rewound = true // live TV picks up from here, behind the live picture
             _state.update { it.copy(isPaused = true) }
         } else {
             pausedAtMs = null
@@ -576,7 +578,7 @@ class Media3Engine(
             when {
                 isFilm() -> player.play() // a paused film carries on from the same place
                 // Long pauses on live streams: rejoin the live edge with a fresh connection.
-                SystemClock.elapsedRealtime() - paused > LIVE_REJOIN_MS -> startCurrent()
+                SystemClock.elapsedRealtime() - paused > LIVE_REJOIN_MS -> { rewound = false; startCurrent() }
                 else -> player.play()
             }
         }
@@ -595,6 +597,7 @@ class Media3Engine(
     fun goLive() {
         if (request == null) return
         pausedAtMs = null
+        rewound = false
         _state.update { it.copy(isPaused = false) }
         startCurrent()
     }
@@ -659,15 +662,20 @@ class Media3Engine(
         // A live list's last few segments aren't worth a bar; Tiviate's own buffer (Rewind live TV) has one from the start.
         val ownBuffer = bufferedLocal != null && bufferedLink == request?.url
         if (live && duration < MIN_REWIND_MS && !ownBuffer) return null
-        return SeekInfo(p.currentPosition.coerceIn(0, duration), duration, live)
+        return SeekInfo(p.currentPosition.coerceIn(0, duration), duration, live, rewound = live && rewound)
     }
+
+    /** The viewer paused live TV or moved back in it: the bar's Live button and Options → Back to live show. */
+    private var rewound = false
 
     override fun seekTo(positionMs: Long) {
         val info = seekInfo() ?: return
         val target = positionMs.coerceIn(0, info.durationMs)
         if (archiveSpan != null) app.tiviate.data.EventLog.note("Player", "Archive seek ${info.positionMs / 1000}s → ${target / 1000}s of ${info.durationMs / 1000}s")
         // Forward into the live end of a rewind window: back to the live edge (going back always goes back, even in a short window).
-        if (info.live && target >= info.durationMs - LIVE_EDGE_MS && target > info.positionMs) player.seekToDefaultPosition() else player.seekTo(target)
+        val toEdge = info.live && target >= info.durationMs - LIVE_EDGE_MS && target > info.positionMs
+        if (info.live) rewound = !toEdge
+        if (toEdge) player.seekToDefaultPosition() else player.seekTo(target)
     }
 
     override fun seekBy(deltaMs: Long) {

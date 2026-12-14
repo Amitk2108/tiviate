@@ -87,17 +87,36 @@ private const val TILES = 4
 
 enum class TileMove { LEFT, RIGHT, UP, DOWN }
 
-/** The tile the D-pad moves to: in 2 × 2, or with one big tile (0) left and three small (1-3) down the right ([big]). */
-internal fun multiViewMove(selected: Int, move: TileMove, big: Boolean): Int = if (big) when (move) {
-    TileMove.LEFT -> 0
-    TileMove.RIGHT -> if (selected == 0) 1 else selected
-    TileMove.UP -> if (selected >= 2) selected - 1 else selected
-    TileMove.DOWN -> if (selected in 1..2) selected + 1 else selected
-} else when (move) {
-    TileMove.LEFT -> if (selected % 2 == 1) selected - 1 else selected
-    TileMove.RIGHT -> if (selected % 2 == 0) selected + 1 else selected
-    TileMove.UP -> if (selected >= 2) selected - 2 else selected
-    TileMove.DOWN -> if (selected < 2) selected + 2 else selected
+/** 2 × 2, one big and three small, or two side by side (Reddit, dberthia: more layouts). */
+internal enum class MultiLayout { GRID, BIG, TWO }
+
+internal fun multiLayout(big: Boolean, two: Boolean): MultiLayout = when {
+    two -> MultiLayout.TWO
+    big -> MultiLayout.BIG
+    else -> MultiLayout.GRID
+}
+
+internal fun multiViewMove(selected: Int, move: TileMove, big: Boolean): Int = multiViewMove(selected, move, if (big) MultiLayout.BIG else MultiLayout.GRID)
+
+/** The tile the D-pad moves to: in 2 × 2, with one big tile (0) left and three small (1-3) down the right, or two side by side. */
+internal fun multiViewMove(selected: Int, move: TileMove, layout: MultiLayout): Int = when (layout) {
+    MultiLayout.BIG -> when (move) {
+        TileMove.LEFT -> 0
+        TileMove.RIGHT -> if (selected == 0) 1 else selected
+        TileMove.UP -> if (selected >= 2) selected - 1 else selected
+        TileMove.DOWN -> if (selected in 1..2) selected + 1 else selected
+    }
+    MultiLayout.TWO -> when (move) {
+        TileMove.LEFT -> 0
+        TileMove.RIGHT -> 1
+        TileMove.UP, TileMove.DOWN -> selected
+    }
+    MultiLayout.GRID -> when (move) {
+        TileMove.LEFT -> if (selected % 2 == 1) selected - 1 else selected
+        TileMove.RIGHT -> if (selected % 2 == 0) selected + 1 else selected
+        TileMove.UP -> if (selected >= 2) selected - 2 else selected
+        TileMove.DOWN -> if (selected < 2) selected + 2 else selected
+    }
 }
 
 /**
@@ -122,7 +141,8 @@ fun MultiViewScreen() {
     // Empty for a tile replaces one still waiting.
     val pickLock = remember { Mutex() }
     val picks = remember { arrayOfNulls<Job>(TILES) }
-    val big by produceState(false) { graph.settings.screenSettings.collect { value = it.multiViewBig } }
+    val layout by produceState(MultiLayout.GRID) { graph.settings.screenSettings.collect { value = multiLayout(it.multiViewBig, it.multiViewTwo) } }
+    val big = layout == MultiLayout.BIG
     val playlistUa by produceState<String?>(null) {
         value = graph.settings.settings.first().activePlaylistId?.let { graph.playlists.get(it)?.userAgent }
     }
@@ -166,10 +186,10 @@ fun MultiViewScreen() {
             .onKeyEvent { e ->
                 if (e.type != KeyEventType.KeyDown || picking) return@onKeyEvent false
                 when (e.nativeKeyEvent.keyCode) {
-                    AndroidKeyEvent.KEYCODE_DPAD_LEFT -> { selected = multiViewMove(selected, TileMove.LEFT, big); true }
-                    AndroidKeyEvent.KEYCODE_DPAD_RIGHT -> { selected = multiViewMove(selected, TileMove.RIGHT, big); true }
-                    AndroidKeyEvent.KEYCODE_DPAD_UP -> { selected = multiViewMove(selected, TileMove.UP, big); true }
-                    AndroidKeyEvent.KEYCODE_DPAD_DOWN -> { selected = multiViewMove(selected, TileMove.DOWN, big); true }
+                    AndroidKeyEvent.KEYCODE_DPAD_LEFT -> { selected = multiViewMove(selected, TileMove.LEFT, layout); true }
+                    AndroidKeyEvent.KEYCODE_DPAD_RIGHT -> { selected = multiViewMove(selected, TileMove.RIGHT, layout); true }
+                    AndroidKeyEvent.KEYCODE_DPAD_UP -> { selected = multiViewMove(selected, TileMove.UP, layout); true }
+                    AndroidKeyEvent.KEYCODE_DPAD_DOWN -> { selected = multiViewMove(selected, TileMove.DOWN, layout); true }
                     AndroidKeyEvent.KEYCODE_DPAD_CENTER, AndroidKeyEvent.KEYCODE_ENTER -> { picking = true; true }
                     else -> false
                 }
@@ -181,7 +201,12 @@ fun MultiViewScreen() {
             choice = tiles[i], index = i, selected = i == selected, http = graph.http,
             modifier = modifier.pointerInput(i) { detectTapGestures { if (selected == i) picking = true else selected = i } },
         )
-        if (big) {
+        if (layout == MultiLayout.TWO) {
+            // Two side by side: tiles 2 and 3 stay closed (no players, no connections).
+            Row(Modifier.fillMaxSize().testTag("multiview_two")) {
+                for (i in 0 until 2) tile(i, Modifier.weight(1f).fillMaxSize())
+            }
+        } else if (big) {
             Row(Modifier.fillMaxSize().testTag("multiview_big")) {
                 tile(0, Modifier.weight(3f).fillMaxSize())
                 Column(Modifier.weight(1f).fillMaxSize()) { for (i in 1 until TILES) tile(i, Modifier.weight(1f).fillMaxWidth()) }
@@ -235,11 +260,15 @@ fun MultiViewScreen() {
             buildList {
                 // The layout from here too, not only in Settings: on the list the picker opens with.
                 val opening = at.let { it == null || it is PickAt.Channels && it.group == null }
-                if (opening) add(Choice(if (big) t("Four equal pictures") else t("One big picture and three small"), false) {
-                    graph.appScope.launch { graph.settings.update { it.copy(multiViewBig = !it.multiViewBig) } }
+                fun layoutChoice(to: MultiLayout, label: String) = add(Choice(label, false) {
+                    graph.appScope.launch { graph.settings.update { it.copy(multiViewBig = to == MultiLayout.BIG, multiViewTwo = to == MultiLayout.TWO) } }
+                    if (to == MultiLayout.TWO && selected > 1) selected = 0
                     picking = false
                     root.requestFocusSafely()
                 })
+                if (opening && layout != MultiLayout.GRID) layoutChoice(MultiLayout.GRID, t("Four equal pictures"))
+                if (opening && layout != MultiLayout.BIG) layoutChoice(MultiLayout.BIG, t("One big picture and three small"))
+                if (opening && layout != MultiLayout.TWO) layoutChoice(MultiLayout.TWO, t("Two pictures side by side"))
                 // One big and three small: a small tile's channel can swap into the big one (an imd-tv idea).
                 if (big && selected != 0 && tiles[selected] != null) add(Choice(t("Make main picture"), false) {
                     val small = tiles[selected]

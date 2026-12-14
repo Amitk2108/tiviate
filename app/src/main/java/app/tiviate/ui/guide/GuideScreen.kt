@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -84,6 +85,12 @@ import app.tiviate.ui.tf
 
 @Composable
 fun GuideScreen() {
+    val settings by LocalGraph.current.settings.screenSettings.collectAsStateWithLifecycle(AppSettings())
+    GuideTextSize(settings) { GuideScreenBody() }
+}
+
+@Composable
+private fun GuideScreenBody() {
     val graph = LocalGraph.current
     val nav = LocalNavigator.current
     val activity = androidx.compose.ui.platform.LocalContext.current as? android.app.Activity
@@ -524,6 +531,15 @@ fun GuideScreen() {
                     playback.issue != null -> Text(t(playback.issue!!.title), modifier = Modifier.padding(16.dp), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
                     playback.isBuffering -> app.tiviate.ui.components.Spinner(32.dp)
                 }
+                // Discussion #107: the playing channel's picture quality, as the info bar shows it.
+                if (playback.videoHeight > 0 && playback.issue == null) {
+                    Text(
+                        app.tiviate.ui.player.resolutionLabel(playback.videoHeight),
+                        modifier = Modifier.align(Alignment.BottomEnd).padding(8.dp).background(Tokens.Scrim, Tokens.SmallShape)
+                            .padding(horizontal = 8.dp, vertical = 2.dp).testTag("guide_preview_quality"),
+                        style = TextStyle(color = Tokens.Text, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold),
+                    )
+                }
             }
             val focusedChannel = withTick(tick) { if (listView) listChannel else channelAt(state.row) }
             withTick(tick) {
@@ -583,7 +599,7 @@ fun GuideScreen() {
                     val focusedBlock = withTick(tick) { state.focused }
                     val windowMs = state.windowMs
                     BoxWithConstraints(Modifier.fillMaxSize()) {
-                    val rowHeight = wholeRowHeight(maxHeight, usual = guideRowHeight(settings.fontSize.scale), smallest = 48.dp * settings.fontSize.scale.coerceAtLeast(1f))
+                    val rowHeight = wholeRowHeight(maxHeight, usual = guideRowHeight(guideScale(settings)), smallest = 48.dp * guideScale(settings).coerceAtLeast(1f))
                     LazyColumn(
                         state = listState,
                         modifier = Modifier.fillMaxSize(),
@@ -688,8 +704,14 @@ private fun FocusDetails(block: FocusBlock?, channelName: String?, now: Long, mo
             }
             p?.description?.takeIf { description }?.let { Text(it, maxLines = 4, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Text, fontSize = Tokens.CaptionSize)) }
         }
+        // GitHub #97: whole, not cropped: a portrait poster cut to 16:9 showed only its middle. GitHub #102: as tall as the
+        // video beside it at most, so with the smaller preview the picture isn't bigger than the video.
         p?.iconUrl?.let { url ->
-            RemoteImage(url, contentScale = ContentScale.Crop, modifier = Modifier.width(240.dp).aspectRatio(16f / 9f).background(Tokens.Raised, Tokens.SmallShape))
+            RemoteImage(
+                url, contentScale = ContentScale.Fit,
+                modifier = Modifier.widthIn(max = 240.dp).fillMaxHeight().aspectRatio(16f / 9f, matchHeightConstraintsFirst = true)
+                    .background(Tokens.Raised, Tokens.SmallShape).testTag("guide_programme_icon"),
+            )
         }
     }
 }
@@ -701,7 +723,7 @@ private fun ProgrammeDetailsDialog(block: FocusBlock, onClose: () -> Unit) {
     Box(Modifier.fillMaxSize().background(Tokens.Scrim).testTag("programme_details"), contentAlignment = Alignment.Center) {
         Column(Modifier.width(620.dp).background(Tokens.Surface, Tokens.Shape).padding(28.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             val p = block.programme
-            p?.iconUrl?.let { RemoteImage(it, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxWidth().height(240.dp).background(Tokens.Raised, Tokens.SmallShape)) }
+            p?.iconUrl?.let { RemoteImage(it, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxWidth().height(240.dp).background(Tokens.Raised, Tokens.SmallShape)) }
             Text(p?.title ?: t("No programme information"), style = TextStyle(color = Tokens.Text, fontSize = Tokens.TitleSize, fontWeight = FontWeight.SemiBold))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text("${formatTime(block.startMs)} – ${formatTime(block.stopMs)}", style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize))

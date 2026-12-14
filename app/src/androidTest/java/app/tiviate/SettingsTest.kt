@@ -263,6 +263,19 @@ class SettingsTest {
         rule.waitUntil(10_000) { runBlocking { graph.db.epg().observeSources().first().all { it.lastSyncAt != null } } }
     }
 
+    /** GitHub #106: a link typed and then "Update guide now" (without Add) is kept and loaded. */
+    @Test
+    fun aTypedGuideLinkIsAddedByUpdateGuideNow() {
+        launchWith(xtream = false)
+        rule.onNodeWithTag("section_guide").activate()
+        rule.waitUntil(3_000) { rule.onAllNodesWithTagExists("epg_url") }
+        rule.onNodeWithTag("epg_url").activate()
+        rule.onNodeWithTag("epg_url_input").performTextInput(" " + fixtures.url("/epg.xml?manual=1") + " ")
+        rule.onNodeWithTag("epg_refresh").activate()
+        rule.waitUntil(5_000) { runBlocking { graph.db.epg().observeSources().first().size == 2 } }
+        rule.waitUntil(10_000) { runBlocking { graph.db.epg().observeSources().first().all { it.lastSyncAt != null } } }
+    }
+
     /** Reddit wish: a choice of app icons (TV and player styles); the launcher changes once Tiviate leaves the screen. */
     @Test
     fun anAppIconCanBePicked() {

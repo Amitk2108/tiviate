@@ -157,8 +157,14 @@ fun PhoneHome() {
                     }
                     RoundButton(Icons.Rounded.Fullscreen, t("Fullscreen")) { fullscreen() }
                 }
-                // Films and rewindable live channels: the seek bar along the bottom of the video.
-                app.tiviate.ui.player.SeekBar(graph.player.engine, Modifier.align(Alignment.BottomCenter).padding(horizontal = 8.dp), onUse = ::touched)
+                // Films and rewindable live channels: the seek bar along the bottom of the video. From the archive, its
+                // Live button plays the channel live again (Sofiane: Go to Live on the progress bar).
+                val archived by graph.player.catchup.collectAsStateWithLifecycle()
+                app.tiviate.ui.player.SeekBar(
+                    graph.player.engine, Modifier.align(Alignment.BottomCenter).padding(horizontal = 8.dp), onUse = ::touched,
+                    span = archived?.let { it.startMs to it.stopMs },
+                    onLive = { current?.let { graph.player.tune(it, playlist?.userAgent) } },
+                )
             }
         }
 

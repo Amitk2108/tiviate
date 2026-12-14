@@ -371,6 +371,8 @@ class FixtureServer {
                 val i = Regex("hls_([0-9]+)").find(q.queryParameter("cmd").orEmpty())?.groupValues?.get(1) ?: "0"
                 js("""{"cmd":"ffmpeg ${url("/mag/hls/master.m3u8")}?ch=$i&play_token=fresh"}""")
             }
+            // GitHub #109: this portal's login is user / pass.
+            "do_auth" -> js(if (q.queryParameter("login") == "user" && q.queryParameter("password") == "pass") "true" else "false")
             else -> js("{}")
         }
     }
@@ -447,7 +449,9 @@ class FixtureServer {
                     val sub = if (name == "Beacon Sports" && k in 1..4) "<sub-title>Arsenal v Chelsea</sub-title>" else ""
                     // Aurora News' show on now is a first showing (the guide's "New").
                     val isNew = if (name == "Aurora News" && k == 2) "<new/>" else ""
-                    appendLine("""<programme start="${fmt(s)}" stop="${fmt(s + slot)}" channel="$id"><title>$name Show ${k + 1}</title>$sub$category<desc>Episode ${k + 1} of $name.</desc>$isNew</programme>""")
+                    // GitHub #102: Aurora News' programmes have a picture.
+                    val icon = if (name == "Aurora News") """<icon src="${url("/img/prog_$k.png")}"/>""" else ""
+                    appendLine("""<programme start="${fmt(s)}" stop="${fmt(s + slot)}" channel="$id"><title>$name Show ${k + 1}</title>$sub$category<desc>Episode ${k + 1} of $name.</desc>$isNew$icon</programme>""")
                 }
             }
             appendLine("</tv>")

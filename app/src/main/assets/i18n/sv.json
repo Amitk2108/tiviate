@@ -1019,5 +1019,13 @@
 "Sync failed: wrong code. Type the code the other device shows.": "Synkroniseringen misslyckades: fel kod. Skriv koden som den andra enheten visar.",
 "Sync failed: the other device didn't answer. Open Settings → Sync on it, on the same Wi-Fi.": "Synkroniseringen misslyckades: den andra enheten svarade inte. Öppna Inställningar → Synkronisering på den, på samma wifi.",
 "Sync failed: %s": "Synkroniseringen misslyckades: %s",
-"Largest": "Störst"
+"Largest": "Störst",
+"Username (optional)": "Användarnamn (valfritt)",
+"Password (optional)": "Lösenord (valfritt)",
+"Switch to the channel when it starts": "Byt till kanalen när det börjar",
+"Switching in %s": "Byter om %s",
+"TV guide font size": "TV-guide: Teckenstorlek",
+"Same as the app": "Som i appen",
+"Time shown in the guide": "Tid som visas i guiden",
+"Two pictures side by side": "Två bilder bredvid varandra"
 }

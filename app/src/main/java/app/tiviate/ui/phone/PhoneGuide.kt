@@ -16,6 +16,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -67,6 +68,12 @@ private val LOGO_COLUMN = 72.dp
  */
 @Composable
 fun PhoneGuide(modifier: Modifier = Modifier.fillMaxSize(), embedded: Boolean = false) {
+    val settings by LocalGraph.current.settings.screenSettings.collectAsStateWithLifecycle(AppSettings())
+    app.tiviate.ui.guide.GuideTextSize(settings) { PhoneGuideBody(modifier, embedded) }
+}
+
+@Composable
+private fun PhoneGuideBody(modifier: Modifier, embedded: Boolean) {
     val graph = LocalGraph.current
     val nav = LocalNavigator.current
     val haptics = LocalHapticFeedback.current
@@ -111,13 +118,16 @@ fun PhoneGuide(modifier: Modifier = Modifier.fillMaxSize(), embedded: Boolean = 
             sections = settings.playlistSections, playlists = playlists, activeId = playlist?.id,
         )
         BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
-            // About an hour and a half fits a phone held upright; wider screens show more.
-            val windowMs = if (maxWidth < 600.dp) 90 * 60_000L else 3 * 60 * 60_000L
+            // About an hour and a half fits a phone held upright (Settings → TV guide changes it); wider screens show twice that.
+            val windowMs = phoneGuideWindowMs(settings.phoneGuideMinutes, wide = maxWidth >= 600.dp)
             val state = remember(windowMs) { GuideState(System.currentTimeMillis(), windowMs = windowMs) }
             val archiveDays by remember(playlist?.id) { playlist?.id?.let { graph.db.channels().archiveDays(it) } ?: kotlinx.coroutines.flow.flowOf(0) }
                 .collectAsStateWithLifecycle(0)
             LaunchedEffect(state, settings.epgPastDays, archiveDays) { state.pastDays = maxOf(settings.epgPastDays, archiveDays) }
             var viewStart by remember(state) { mutableLongStateOf(state.viewStartMs) }
+            // Dragged pixels short of a step: read only while drawing, so sliding doesn't recompose the rows.
+            var slidePx by remember(state) { mutableFloatStateOf(0f) }
+            val slide = remember(state) { { slidePx } }
             val stripWidth = maxWidth - LOGO_COLUMN
             val stripPx = with(LocalDensity.current) { stripWidth.toPx() }
             val logoPx = with(LocalDensity.current) { LOGO_COLUMN.toPx() }
@@ -125,7 +135,7 @@ fun PhoneGuide(modifier: Modifier = Modifier.fillMaxSize(), embedded: Boolean = 
             val first = listState.firstVisibleItemIndex
             val visibleRefs = (first until minOf(first + 14, items.itemCount)).mapNotNull { if (it < items.itemCount) items.peek(it)?.epgRef else null }
             val slot = state.floorToSlot(viewStart)
-            LaunchedEffect(slot, visibleRefs) { vm.ensureProgrammes(visibleRefs, slot, slot + windowMs + state.slotMs) }
+            LaunchedEffect(slot, visibleRefs) { vm.ensureProgrammes(visibleRefs, slot - state.slotMs, slot + windowMs + state.slotMs) }
             LaunchedEffect(category) { listState.scrollToItem(0) }
             // Open on the playing channel, like the TV guide does: the phone guide otherwise always
             // started at the top of the list, including every time the bottom bar switched to it.
@@ -148,23 +158,17 @@ fun PhoneGuide(modifier: Modifier = Modifier.fillMaxSize(), embedded: Boolean = 
                         ActionButton(t("Now"), { state.backToNow(System.currentTimeMillis(), emptyList()); viewStart = state.viewStartMs })
                     }
                 }
-                GuideHeader(viewStart, windowMs, state.slotMs, stripWidth, "", channelWidth = LOGO_COLUMN)
+                GuideHeader(viewStart, windowMs, state.slotMs, stripWidth, "", channelWidth = LOGO_COLUMN, slide = slide)
                 Box(
                     Modifier.fillMaxSize()
                         // Dragging sideways moves through time; up and down is the list's own scrolling.
                         .pointerInput(stripPx, windowMs) {
-                            var pending = 0f
-                            detectHorizontalDragGestures(onDragEnd = { pending = 0f }) { change, dx ->
+                            detectHorizontalDragGestures(onDragEnd = { slidePx = 0f }, onDragCancel = { slidePx = 0f }) { change, dx ->
                                 change.consume()
-                                // Redrawing every row on every drag frame is too slow on low-end phones:
-                                // move in 2-minute steps instead (still smooth to the eye).
-                                pending += dx
-                                val ms = (-pending / stripPx * windowMs).toLong()
-                                if (kotlin.math.abs(ms) >= 2 * 60_000L) {
-                                    pending = 0f
-                                    state.panBy(ms)
-                                    viewStart = state.viewStartMs
-                                }
+                                // Redrawing every row on every drag frame is too slow on low-end phones: the rows move
+                                // in 2-minute steps and only slide in between (GitHub #89: it moved by jumps).
+                                slidePx = state.drag(slidePx + dx, stripPx, app.tiviate.ui.guide.SLIDE_STEP_MS)
+                                viewStart = state.viewStartMs
                             }
                         },
                 ) {
@@ -172,7 +176,7 @@ fun PhoneGuide(modifier: Modifier = Modifier.fillMaxSize(), embedded: Boolean = 
                         items(count = items.itemCount, key = items.itemKey { it.id }, contentType = { "row" }) { i ->
                             val channel = items[i]
                             val rowList = channel?.epgRef?.let { vm.programmes[it] }.orEmpty()
-                            val empty = remember(rowList, viewStart, windowMs) { state.emptyBlocks(rowList, viewStart, viewStart + windowMs) }
+                            val empty = remember(rowList, viewStart, windowMs) { state.emptyBlocks(rowList, viewStart - app.tiviate.ui.guide.SLIDE_STEP_MS, viewStart + windowMs + app.tiviate.ui.guide.SLIDE_STEP_MS) }
                             Box(
                                 Modifier.fillMaxWidth().testTag("phone_guide_row_$i").pointerInput(channel?.id, viewStart, rowList) {
                                     detectTapGestures { pos ->
@@ -199,12 +203,13 @@ fun PhoneGuide(modifier: Modifier = Modifier.fillMaxSize(), embedded: Boolean = 
                                     channelWidth = LOGO_COLUMN,
                                     reminders = reminders,
                                     showTimes = true,
-                                    rowHeight = app.tiviate.ui.guide.guideRowHeight(settings.fontSize.scale),
+                                    rowHeight = app.tiviate.ui.guide.guideRowHeight(app.tiviate.ui.guide.guideScale(settings)),
+                                    slide = slide,
                                 )
                             }
                         }
                     }
-                    NowLine(viewStart, windowMs, now, stripWidth, channelWidth = LOGO_COLUMN)
+                    NowLine(viewStart, windowMs, now, stripWidth, channelWidth = LOGO_COLUMN, slide = slide)
                     if (items.itemCount == 0) {
                         Text(t("No channels here yet"), modifier = Modifier.align(Alignment.Center), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize))
                     }
@@ -226,6 +231,14 @@ fun PhoneGuide(modifier: Modifier = Modifier.fillMaxSize(), embedded: Boolean = 
         }, onClose = { details = null })
     }
 }
+
+/** GitHub #89 (trmdi): the time across the phone guide; fewer minutes make every programme's tile wider. */
+internal fun phoneGuideWindowMs(minutes: Int, wide: Boolean): Long = minutes * 60_000L * (if (wide) 2 else 1)
+
+private val PHONE_GUIDE_MINUTES = listOf(60, 90, 120, 180)
+
+/** Settings: 1 h, 1½ h, 2 h, 3 h, then 1 h again. */
+internal fun nextPhoneGuideMinutes(current: Int): Int = PHONE_GUIDE_MINUTES.getOrNull(PHONE_GUIDE_MINUTES.indexOf(current) + 1) ?: PHONE_GUIDE_MINUTES.first()
 
 /** A programme's sheet with Watch, Remind me and Record (the phone guide and "This channel"). */
 @Composable

@@ -1023,5 +1023,13 @@
 "Sync failed: wrong code. Type the code the other device shows.": "Đồng bộ thất bại: sai mã. Hãy nhập mã mà thiết bị kia hiển thị.",
 "Sync failed: the other device didn't answer. Open Settings → Sync on it, on the same Wi-Fi.": "Đồng bộ thất bại: thiết bị kia không phản hồi. Mở Cài đặt → Đồng bộ trên thiết bị đó, cùng mạng Wi-Fi.",
 "Sync failed: %s": "Đồng bộ thất bại: %s",
-"Largest": "Lớn nhất"
+"Largest": "Lớn nhất",
+"Username (optional)": "Tên người dùng (không bắt buộc)",
+"Password (optional)": "Mật khẩu (không bắt buộc)",
+"Switch to the channel when it starts": "Chuyển sang kênh khi chương trình bắt đầu",
+"Switching in %s": "Chuyển sau %s",
+"TV guide font size": "Lịch phát sóng: Cỡ chữ",
+"Same as the app": "Giống ứng dụng",
+"Time shown in the guide": "Thời gian hiển thị trong lịch",
+"Two pictures side by side": "Hai hình cạnh nhau"
 }

@@ -1023,5 +1023,13 @@
 "Sync failed: wrong code. Type the code the other device shows.": "Synchronizácia zlyhala: nesprávny kód. Zadajte kód, ktorý ukazuje druhé zariadenie.",
 "Sync failed: the other device didn't answer. Open Settings → Sync on it, on the same Wi-Fi.": "Synchronizácia zlyhala: druhé zariadenie neodpovedalo. Otvorte na ňom Nastavenia → Synchronizácia, v rovnakej sieti Wi-Fi.",
 "Sync failed: %s": "Synchronizácia zlyhala: %s",
-"Largest": "Najväčší"
+"Largest": "Najväčší",
+"Username (optional)": "Používateľské meno (voliteľné)",
+"Password (optional)": "Heslo (voliteľné)",
+"Switch to the channel when it starts": "Prepnúť na kanál, keď sa začne",
+"Switching in %s": "Prepnutie o %s",
+"TV guide font size": "TV sprievodca: Veľkosť písma",
+"Same as the app": "Ako v aplikácii",
+"Time shown in the guide": "Čas zobrazený v sprievodcovi",
+"Two pictures side by side": "Dva obrazy vedľa seba"
 }

@@ -107,7 +107,14 @@ data class ChannelEntity(
 data class ChannelFts(val name: String)
 
 @Entity(tableName = "favorite", primaryKeys = ["playlistId", "stableKey"])
-data class FavoriteEntity(val playlistId: Long, val stableKey: String, val addedAt: Long, @ColumnInfo(defaultValue = "0") val position: Int = 0)
+data class FavoriteEntity(
+    val playlistId: Long,
+    val stableKey: String,
+    val addedAt: Long,
+    @ColumnInfo(defaultValue = "0") val position: Int = 0,
+    /** Its place in Global favorites, arranged across playlists (Juan Carlos); null until the viewer arranges them. */
+    val globalPosition: Int? = null,
+)
 
 /** Viewer choices for a provider group: hidden, position in the groups list, own name. */
 @Entity(tableName = "group_pref", primaryKeys = ["playlistId", "name"])

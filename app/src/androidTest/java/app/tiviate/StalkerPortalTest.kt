@@ -44,4 +44,24 @@ class StalkerPortalTest {
         assertTrue("the portal made the link (with the token)", "create_link" in fixtures.stalkerActions)
         assertTrue("its genres are the groups", graph.player.current.value!!.groupName == "News & Sports")
     }
+
+    /** GitHub #109: a portal with its own username and password, typed in the form, logs in and plays. */
+    @Test
+    fun aPortalWithAUsernameAndPasswordLogsIn() {
+        rule.waitUntil(10_000) { rule.onAllNodesWithTagExists("welcome_screen") }
+        rule.onNodeWithTag("welcome_stalker").activate()
+        rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("field_portal") }
+        rule.onNodeWithTag("field_portal").activate()
+        rule.onNodeWithTag("field_portal_input").performTextInput(fixtures.url("/c/"))
+        rule.onNodeWithTag("field_mac").activate()
+        rule.onNodeWithTag("field_mac_input").performTextInput("00:1A:79:00:00:01")
+        rule.onNodeWithTag("field_stalker_login").activate()
+        rule.onNodeWithTag("field_stalker_login_input").performTextInput("user")
+        rule.onNodeWithTag("field_stalker_password").activate()
+        rule.onNodeWithTag("field_stalker_password_input").performTextInput("pass")
+        rule.onNodeWithTag("save_playlist").activate()
+        rule.waitUntil(30_000) { rule.onAllNodesWithTagExists("guide_screen") }
+        rule.waitUntil(10_000) { rule.textExists(fixtures.channelNames.first()) }
+        assertTrue("it logged in", "do_auth" in fixtures.stalkerActions)
+    }
 }

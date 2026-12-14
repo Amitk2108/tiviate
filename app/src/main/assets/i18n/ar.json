@@ -1023,5 +1023,13 @@
 "Sync failed: wrong code. Type the code the other device shows.": "فشلت المزامنة: رمز خاطئ. اكتب الرمز الذي يعرضه الجهاز الآخر.",
 "Sync failed: the other device didn't answer. Open Settings → Sync on it, on the same Wi-Fi.": "فشلت المزامنة: لم يستجب الجهاز الآخر. افتح الإعدادات → المزامنة عليه، على شبكة Wi-Fi نفسها.",
 "Sync failed: %s": "فشلت المزامنة: %s",
-"Largest": "الأكبر"
+"Largest": "الأكبر",
+"Username (optional)": "اسم المستخدم (اختياري)",
+"Password (optional)": "كلمة المرور (اختياري)",
+"Switch to the channel when it starts": "الانتقال إلى القناة عند بدء البرنامج",
+"Switching in %s": "التبديل خلال %s",
+"TV guide font size": "دليل التلفزيون: حجم الخط",
+"Same as the app": "مثل التطبيق",
+"Time shown in the guide": "المدة المعروضة في الدليل",
+"Two pictures side by side": "صورتان جنبًا إلى جنب"
 }

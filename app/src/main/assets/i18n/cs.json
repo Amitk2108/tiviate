@@ -1022,5 +1022,13 @@
 "Sync failed: wrong code. Type the code the other device shows.": "Synchronizace selhala: chybný kód. Zadejte kód, který ukazuje druhé zařízení.",
 "Sync failed: the other device didn't answer. Open Settings → Sync on it, on the same Wi-Fi.": "Synchronizace selhala: druhé zařízení neodpovědělo. Otevřete na něm Nastavení → Synchronizace, ve stejné síti Wi-Fi.",
 "Sync failed: %s": "Synchronizace selhala: %s",
-"Largest": "Největší"
+"Largest": "Největší",
+"Username (optional)": "Uživatelské jméno (volitelné)",
+"Password (optional)": "Heslo (volitelné)",
+"Switch to the channel when it starts": "Přepnout na kanál, když pořad začne",
+"Switching in %s": "Přepnutí za %s",
+"TV guide font size": "TV průvodce: Velikost písma",
+"Same as the app": "Stejně jako aplikace",
+"Time shown in the guide": "Čas zobrazený v průvodci",
+"Two pictures side by side": "Dva obrazy vedle sebe"
 }

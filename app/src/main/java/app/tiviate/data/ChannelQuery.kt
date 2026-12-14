@@ -29,10 +29,13 @@ object ChannelQuery {
                 "channel c JOIN favorite f ON f.playlistId = c.playlistId AND f.stableKey = c.stableKey",
                 "c.playlistId = ? AND $hiddenOnly", favoritesOrder(sort), listOf(playlistId),
             )
-            // Every enabled playlist's favourites ([playlistId] isn't used): playlist by playlist, each in its own order.
+            // Every enabled playlist's favourites ([playlistId] isn't used): in the viewer's own order across playlists
+            // (Juan Carlos), then playlist by playlist, each in its own order. Sorted by name or number, that order rules.
             Category.AllFavorites -> Parts(
                 "channel c JOIN favorite f ON f.playlistId = c.playlistId AND f.stableKey = c.stableKey JOIN playlist p ON p.id = c.playlistId",
-                "p.enabled = 1 AND $hiddenOnly", "p.sortIndex, p.id, " + favoritesOrder(sort), emptyList(),
+                "p.enabled = 1 AND $hiddenOnly",
+                (if (sort == ChannelSort.NAME || sort == ChannelSort.NUMBER) "" else "f.globalPosition IS NULL, f.globalPosition, ") + "p.sortIndex, p.id, " + favoritesOrder(sort),
+                emptyList(),
             )
             // imd-tv idea (0.7.4): every channel with an archive (a type, a link or days of catch-up).
             Category.CatchUp -> Parts(

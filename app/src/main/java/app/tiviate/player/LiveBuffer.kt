@@ -88,8 +88,17 @@ class LiveBuffer(private val dir: File, private val http: OkHttpClient, val wind
         val source = first.body.source()
         source.request(16)
         val head = source.buffer.snapshot(minOf(16L, source.buffer.size).toInt()).utf8()
-        val hls = url.substringBefore('?').endsWith(".m3u8") || first.header("Content-Type").orEmpty().contains("mpegurl", ignoreCase = true) || Hls.isPlaylist(head)
-        if (hls) fillHls(url, first.use { it.body.string() }, userAgent, headers, onAdded) else fillPlain(url, first, userAgent, headers, onAdded)
+        val claimsHls = url.substringBefore('?').endsWith(".m3u8") || first.header("Content-Type").orEmpty().contains("mpegurl", ignoreCase = true)
+        // Report #178: a ".m3u8" link that streams video (TS packets start with 'G', 0x47) isn't a list; read as one it
+        // grew to 272 MB and ran out of memory. A list is also never read past 2 MB.
+        val hls = Hls.isPlaylist(head) || (claimsHls && !head.startsWith("G"))
+        if (hls) fillHls(url, first.use { playlistText(it) }, userAgent, headers, onAdded) else fillPlain(url, first, userAgent, headers, onAdded)
+    }
+
+    private fun playlistText(response: Response): String {
+        val source = response.body.source()
+        if (source.request(MAX_PLAYLIST_BYTES + 1)) throw java.io.IOException("Not a playlist: over 2 MB")
+        return source.buffer.readUtf8()
     }
 
     private suspend fun fillPlain(url: String, first: Response, userAgent: String, headers: Map<String, String>, onAdded: () -> Unit) {
@@ -207,6 +216,7 @@ class LiveBuffer(private val dir: File, private val http: OkHttpClient, val wind
     }
 
     companion object {
+        private const val MAX_PLAYLIST_BYTES = 2L * 1024 * 1024
         const val PLAYLIST = "live.m3u8"
         /** Segments before the player starts. */
         private const val READY = 2

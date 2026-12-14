@@ -1023,5 +1023,13 @@
 "Sync failed: wrong code. Type the code the other device shows.": "הסנכרון נכשל: קוד שגוי. הקלידו את הקוד שמוצג במכשיר השני.",
 "Sync failed: the other device didn't answer. Open Settings → Sync on it, on the same Wi-Fi.": "הסנכרון נכשל: המכשיר השני לא ענה. פתחו בו הגדרות → סנכרון, באותה רשת Wi-Fi.",
 "Sync failed: %s": "הסנכרון נכשל: %s",
-"Largest": "הגדול ביותר"
+"Largest": "הגדול ביותר",
+"Username (optional)": "שם משתמש (לא חובה)",
+"Password (optional)": "סיסמה (לא חובה)",
+"Switch to the channel when it starts": "מעבר לערוץ כשהתוכנית מתחילה",
+"Switching in %s": "מעבר בעוד %s",
+"TV guide font size": "מדריך שידורים: גודל גופן",
+"Same as the app": "כמו באפליקציה",
+"Time shown in the guide": "הזמן שמוצג במדריך",
+"Two pictures side by side": "שתי תמונות זו לצד זו"
 }

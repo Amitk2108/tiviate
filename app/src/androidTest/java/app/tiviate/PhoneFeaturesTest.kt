@@ -156,6 +156,41 @@ class PhoneFeaturesTest {
         assertTrue("Playback stays open", rule.onAllNodesWithTagExists("setting_follow_tilt"))
     }
 
+    /** GitHub #89 (trmdi): showing less time in the phone guide makes each programme's tile wider. */
+    @Test
+    fun lessTimeInThePhoneGuideMakesTheTilesWider() {
+        start(xtream = false)
+        playFirstChannel()
+        rule.onNodeWithTag("tab_guide").performClick()
+        val titles = hasText("Aurora News Show", substring = true) and hasAnyAncestor(hasTestTag("phone_guide_row_0"))
+        // From one programme's title to the next one's: a 30-minute tile.
+        fun tile() = rule.onAllNodes(titles, useUnmergedTree = true).fetchSemanticsNodes().map { it.boundsInRoot.left }.sorted().let { it[1] - it[0] }
+        rule.waitUntil(10_000) { rule.onAllNodes(titles, useUnmergedTree = true).fetchSemanticsNodes().size >= 2 }
+        val usual = tile()
+        runBlocking { graph.settings.update { it.copy(phoneGuideMinutes = 60) } }
+        rule.waitUntil(5_000) { runCatching { tile() > usual * 1.4f }.getOrDefault(false) }
+    }
+
+    /** GitHub #89: dragged sideways, the guide follows the finger pixel by pixel instead of jumping 2 minutes at a time. */
+    @Test
+    fun theGuideFollowsTheFingerSideways() {
+        start(xtream = false)
+        playFirstChannel()
+        rule.onNodeWithTag("tab_guide").performClick()
+        val titles = hasText("Aurora News Show", substring = true) and hasAnyAncestor(hasTestTag("phone_guide_row_0"))
+        fun titleX() = rule.onAllNodes(titles, useUnmergedTree = true).fetchSemanticsNodes().maxOf { it.boundsInRoot.left }
+        rule.waitUntil(10_000) { rule.onAllNodes(titles, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
+        val row = rule.onNodeWithTag("phone_guide_row_0")
+        row.performTouchInput { down(center); moveBy(Offset(-60f, 0f)) } // past the touch slop: the drag has begun
+        val before = titleX()
+        row.performTouchInput { moveBy(Offset(-6f, 0f)) } // well short of a 2-minute step
+        val after = titleX()
+        InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand("screencap -p /sdcard/tiviate-phone/guide_slide.png").close()
+        Thread.sleep(800)
+        row.performTouchInput { up() }
+        assertEquals(before - 6f, after, 1f)
+    }
+
     /** GitHub issue #5: the guide opens below the video, which keeps playing; a logo plays that channel there. */
     @Test
     fun theGuideOpensBelowThePlayingVideo() {
@@ -181,6 +216,25 @@ class PhoneFeaturesTest {
         rule.onNodeWithTag("phone_watch").performClick()
         rule.waitUntil(10_000) { graph.player.catchup.value != null }
         assertTrue("the video stays", rule.onAllNodesWithTagExists("phone_video"))
+    }
+
+    /** Sofiane (report #184): from the archive, the progress bar's Live button plays the channel live again. */
+    @Test
+    fun theLiveButtonOnTheProgressBarLeavesTheArchive() {
+        start(xtream = false)
+        playFirstChannel()
+        rule.onNodeWithTag("phone_view_programmes").performClick()
+        rule.waitUntil(10_000) { rule.textExists("Aurora News Show 2") }
+        rule.onNode(hasText("Aurora News Show 2")).performClick()
+        rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("phone_programme_sheet") }
+        rule.onNodeWithTag("phone_watch").performClick()
+        rule.waitUntil(10_000) { graph.player.catchup.value != null && graph.player.engine.state.value.isPlaying }
+        rule.onNodeWithTag("phone_video").performClick() // the controls
+        rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("seek_go_live") }
+        InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand("screencap -p /sdcard/tiviate-phone/go_live.png").close()
+        Thread.sleep(800)
+        rule.onNodeWithTag("seek_go_live").performClick()
+        rule.waitUntil(10_000) { graph.player.catchup.value == null && graph.player.current.value?.name == "Aurora News" }
     }
 
     /** GitHub #72: in "This channel", a tap on the programme on air of the channel playing shows its details. */
@@ -306,6 +360,35 @@ class PhoneFeaturesTest {
         rule.onNodeWithTag("reorder_0").performClick() // pick it
         rule.onNodeWithTag("reorder_down").performClick()
         rule.waitUntil(3_000) { rule.onAllNodes(hasTestTag("reorder_1") and hasText("Aurora News", substring = true)).fetchSemanticsNodes().isNotEmpty() }
+    }
+
+    /** Juan Carlos (email): Global favorites arranged in one order across playlists, from the long-press menu. */
+    @Test
+    fun globalFavoritesAreArrangedAcrossPlaylists() {
+        var a = 0L
+        var b = 0L
+        start(xtream = false, configure = { it }) // one playlist; a second one below
+        runBlocking {
+            a = graph.playlists.playlists.first().single().id
+            b = graph.playlists.addM3uUrl("Second", fixtures.url("/list.m3u"), null, null)
+            graph.playlists.sync(b).first { it is SyncProgress.Done || it is SyncProgress.Failed }
+            graph.channels.toggleFavorite(a, graph.channels.list(a, app.tiviate.data.Category.All)[0].stableKey)
+            graph.channels.toggleFavorite(b, graph.channels.list(b, app.tiviate.data.Category.All)[1].stableKey)
+            graph.settings.update { it.copy(lastGroup = app.tiviate.data.Category.remember(app.tiviate.data.Category.AllFavorites)) }
+        }
+        scenario?.close()
+        scenario = ActivityScenario.launch(MainActivity::class.java)
+        rule.waitUntil(15_000) { rule.onAllNodes(hasTestTag("phone_channel_1") and hasText("Beacon Sports", substring = true)).fetchSemanticsNodes().isNotEmpty() }
+        rule.onNodeWithTag("phone_channel_0").performTouchInput { longClick() }
+        rule.waitUntil(3_000) { rule.onAllNodesWithTagExists("sheet_reorder") }
+        rule.onNodeWithTag("sheet_reorder").performScrollTo().performClick()
+        rule.waitUntil(5_000) { rule.onAllNodes(hasTestTag("reorder_0") and hasText("Aurora News", substring = true)).fetchSemanticsNodes().isNotEmpty() }
+        rule.onNodeWithTag("reorder_0").performClick() // pick it
+        rule.onNodeWithTag("reorder_down").performClick()
+        rule.onNodeWithTag("reorder_1").performClick() // put it down
+        rule.waitUntil(5_000) {
+            runBlocking { graph.channels.list(a, app.tiviate.data.Category.AllFavorites).map { it.name } } == listOf("Beacon Sports", "Aurora News")
+        }
     }
 
     /** Reddit request: with "Keep playing in the background", Home leaves the sound playing (media notification); coming back ends it. */

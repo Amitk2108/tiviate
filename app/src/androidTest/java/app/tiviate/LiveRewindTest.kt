@@ -58,8 +58,11 @@ class LiveRewindTest {
         launch(rewind = true)
         rule.waitUntil(20_000) { onMain { graph.player.engine.seekInfo() }?.let { it.live && it.durationMs >= 4_000 } == true }
         val before = onMain { graph.player.engine.seekInfo()!!.positionMs }
+        // Playing on its own is the live picture; moved back, it's behind (the Live button and Back to live show).
+        assertTrue("live at first", !onMain { graph.player.engine.seekInfo()!!.rewound })
         onMain { graph.player.engine.seekBy(-3_000) }
         rule.waitUntil(5_000) { onMain { graph.player.engine.seekInfo()!!.positionMs } < before - 1_000 }
+        assertTrue("behind after going back", onMain { graph.player.engine.seekInfo()!!.rewound })
         assertTrue("kept on the device", java.io.File(ApplicationProvider.getApplicationContext<TiviateApp>().cacheDir, "live/live.m3u8").exists())
     }
 

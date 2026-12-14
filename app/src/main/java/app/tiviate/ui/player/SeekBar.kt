@@ -67,6 +67,7 @@ private const val STEP_MS = 10_000L
  * line focused, Left/Right move 10 seconds. [interactive] false only shows where playback is.
  * [span]: the archived programme (start, stop in epoch ms) being watched: the bar then reads as clock
  * times, so it covers the whole programme the guide announced, not just the part the server served.
+ * [onLive]: back to the channel live from an archived programme (a "Live" button on touch screens).
  */
 @Composable
 fun SeekBar(
@@ -75,6 +76,7 @@ fun SeekBar(
     interactive: Boolean = true,
     onUse: () -> Unit = {},
     span: Pair<Long, Long>? = null,
+    onLive: (() -> Unit)? = null,
 ) {
     var info by remember { mutableStateOf(engine.seekInfo()) }
     var dragged by remember { mutableStateOf<Float?>(null) }
@@ -191,12 +193,27 @@ fun SeekBar(
             val thumb = if (dragged != null || focused) 18.dp else 14.dp
             Box(Modifier.offset(x = (maxWidth - thumb) * fraction.coerceIn(0f, 1f)).size(thumb).background(Tokens.Cyan, CircleShape))
         }
-        // Live: a tap on "Live" goes back to the live edge.
-        Text(
-            right, style = label,
-            modifier = if (i.live && interactive && !tv) Modifier.testTag("seek_live").pointerInput(Unit) { detectTapGestures { seekTo(1f) } } else Modifier,
-        )
+        // Live: a tap on "Live" goes back to the live edge; behind it, "Live" is a button (Sofiane: a Go to Live button).
+        if (interactive && !tv && span == null && behindLive(i, archive = false)) {
+            LiveButton(label) { seekTo(1f) }
+        } else {
+            Text(
+                right, style = label,
+                modifier = if (i.live && interactive && !tv) Modifier.testTag("seek_live").pointerInput(Unit) { detectTapGestures { seekTo(1f) } } else Modifier,
+            )
+        }
         if (interactive && !tv) SeekButton(Icons.Rounded.Forward10, t("Forward 10 seconds"), "seek_forward") { jump(STEP_MS) }
+        if (interactive && !tv && span != null && onLive != null) LiveButton(label) { onUse(); onLive() }
+    }
+}
+
+/** Behind the live picture: live TV the viewer paused or rewound, or a programme from the archive ([archive]). */
+internal fun behindLive(info: SeekInfo?, archive: Boolean): Boolean = archive || (info != null && info.live && info.rewound)
+
+@Composable
+private fun LiveButton(style: TextStyle, onClick: () -> Unit) {
+    FocusSurface(onClick = onClick, container = Tokens.Scrim, shape = Tokens.PillShape, scale = 1f, modifier = Modifier.testTag("seek_go_live")) {
+        Text(t("Live"), modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp), style = style.copy(color = Tokens.Live, fontWeight = FontWeight.SemiBold))
     }
 }
 

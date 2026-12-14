@@ -1023,5 +1023,13 @@
 "Sync failed: wrong code. Type the code the other device shows.": "സിങ്ക് പരാജയപ്പെട്ടു: തെറ്റായ കോഡ്. മറ്റേ ഉപകരണം കാണിക്കുന്ന കോഡ് ടൈപ്പ് ചെയ്യുക.",
 "Sync failed: the other device didn't answer. Open Settings → Sync on it, on the same Wi-Fi.": "സിങ്ക് പരാജയപ്പെട്ടു: മറ്റേ ഉപകരണം മറുപടി നൽകിയില്ല. അതിൽ ക്രമീകരണം → സിങ്ക് തുറക്കുക, അതേ Wi-Fi-യിൽ.",
 "Sync failed: %s": "സിങ്ക് പരാജയപ്പെട്ടു: %s",
-"Largest": "ഏറ്റവും വലുത്"
+"Largest": "ഏറ്റവും വലുത്",
+"Username (optional)": "ഉപയോക്തൃനാമം (ഐച്ഛികം)",
+"Password (optional)": "പാസ്‌വേഡ് (ഐച്ഛികം)",
+"Switch to the channel when it starts": "ആരംഭിക്കുമ്പോൾ ചാനലിലേക്ക് മാറുക",
+"Switching in %s": "%s കഴിഞ്ഞ് മാറും",
+"TV guide font size": "ടിവി ഗൈഡ്: ഫോണ്ട് വലുപ്പം",
+"Same as the app": "ആപ്പിലെ പോലെ",
+"Time shown in the guide": "ഗൈഡിൽ കാണിക്കുന്ന സമയം",
+"Two pictures side by side": "അടുത്തടുത്ത് രണ്ട് ചിത്രങ്ങൾ"
 }

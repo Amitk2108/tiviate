@@ -261,6 +261,12 @@ class ChannelRepository(
      * "Reorder channels" inside [category]: [orderedKeys] is the new order of that list. Favorites
      * and custom groups store their own positions; groups and All share the channels' manual order.
      */
+    /** Global favorites in the viewer's order, across playlists (playlist id, channel key); the rest follow as before. */
+    suspend fun reorderGlobalFavorites(ordered: List<Pair<Long, String>>) = db.withTransaction {
+        db.favorites().clearGlobalPositions()
+        ordered.forEachIndexed { i, (playlistId, key) -> db.favorites().setGlobalPosition(playlistId, key, i) }
+    }
+
     suspend fun reorder(playlistId: Long, category: Category, orderedKeys: List<String>) = db.withTransaction {
         when (category) {
             Category.Favorites -> orderedKeys.forEachIndexed { i, k -> db.favorites().setPosition(playlistId, k, i) }

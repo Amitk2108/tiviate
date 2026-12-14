@@ -29,6 +29,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.foundation.focusGroup
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -97,6 +99,9 @@ fun ErrorCard(
         Column(
             Modifier
                 .width(640.dp)
+                // GitHub #100: Down moved the focus to the options behind the card.
+                .focusProperties { onExit = { cancelFocusChange() } }
+                .focusGroup()
                 .background(Tokens.Surface, Tokens.Shape)
                 .border(1.dp, Tokens.Outline, Tokens.Shape)
                 .padding(horizontal = 36.dp, vertical = 32.dp),

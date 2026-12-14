@@ -89,6 +89,18 @@ class LiveBufferTest {
         buffer.stop()
     }
 
+    /** Report #178 (0.9.0 crash): a ".m3u8" link that streams video was read whole as a playlist, 272 MB, out of memory. */
+    @Test
+    fun anM3u8LinkThatStreamsVideoIsBufferedAsAStream() = runBlocking {
+        routes["/live/index.m3u8"] = {
+            MockResponse().setBody(Buffer().write(video.reduce(ByteArray::plus))).setHeader("Content-Type", "application/vnd.apple.mpegurl")
+        }
+        val buffer = LiveBuffer(dir, OkHttpClient(), windowMs = 60_000)
+        assertTrue(buffer.start(server.url("/live/index.m3u8").toString(), "Tiviate-test", emptyMap())!!.endsWith("live.m3u8"))
+        waitFor("segments cut from the stream") { playlist().split("#EXTINF").size - 1 >= 3 }
+        buffer.stop()
+    }
+
     @Test
     fun aLinkThatDoesNotPlayGivesNoList() = runBlocking {
         val buffer = LiveBuffer(dir, OkHttpClient(), windowMs = 60_000)

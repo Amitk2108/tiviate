@@ -57,6 +57,45 @@ class StalkerSyncTest {
         assertTrue(profile, profile.contains("&sn=SN+1&device_id=AB12&device_id2=AB12&"))
     }
 
+    /** GitHub #109: a portal with a login and password gets do_auth right after the handshake, with the token. */
+    @Test
+    fun aLoginAndPasswordGoToThePortalRightAfterTheHandshake() = runBlocking {
+        portalAnswers()
+        h.routes["/portal.php?type=stb&action=do_auth"] = { answer("true") }
+        val box = app.tiviate.data.stalker.StalkerBox.encode("", "", login = " user ", password = "p@ss")
+        assertEquals("user" to "p@ss", app.tiviate.data.stalker.StalkerBox.credentials(box))
+        assertEquals("the box fields stay as they were", "" to "", app.tiviate.data.stalker.StalkerBox.decode(box))
+        val id = h.db.playlists().insert(PlaylistEntity(name = "Portal", type = PlaylistType.STALKER, url = h.url("/c/"), xtreamUser = "00:1A:79:00:00:01", xtreamPass = box))
+        syncer.sync(id)
+        val requests = List(h.server.requestCount) { h.server.takeRequest() }
+        val auth = requests.indexOfFirst { "action=do_auth" in it.path.orEmpty() }
+        assertEquals("right after the handshake", 1, auth)
+        assertTrue(requests[auth].path, requests[auth].path!!.contains("login=user&password=p%40ss"))
+        assertEquals("Bearer T1", requests[auth].getHeader("Authorization"))
+    }
+
+    @Test
+    fun aLoginThePortalRefusesSaysSo() = runBlocking {
+        portalAnswers()
+        h.routes["/portal.php?type=stb&action=do_auth"] = { answer("false") }
+        h.routes["/server/load.php?type=stb&action=handshake"] = { answer("[]") }
+        val box = app.tiviate.data.stalker.StalkerBox.encode("", "", login = "user", password = "wrong")
+        val id = h.db.playlists().insert(PlaylistEntity(name = "Portal", type = PlaylistType.STALKER, url = h.url("/c/"), xtreamUser = "00:1A:79:00:00:01", xtreamPass = box))
+        try {
+            syncer.sync(id)
+            fail("synced with a refused login")
+        } catch (e: SyncException) {
+            assertTrue(e.message, e.message!!.contains("username and password"))
+        }
+    }
+
+    @Test
+    fun withoutALoginThereIsNoDoAuth() = runBlocking {
+        portalAnswers()
+        syncer.sync(playlist())
+        assertTrue(List(h.server.requestCount) { h.server.takeRequest().path.orEmpty() }.none { "do_auth" in it })
+    }
+
     @Test
     fun withoutASerialNumberTheProfileIsAsBefore() = runBlocking {
         portalAnswers()

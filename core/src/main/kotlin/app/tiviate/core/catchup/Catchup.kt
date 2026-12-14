@@ -50,15 +50,19 @@ object Catchup {
             "shift" -> listOfNotNull(source?.takeIf { it.contains("://") }?.let { expand(it, t, local) }, shift(liveUrl, t))
             "auto" -> auto(liveUrl, t, zone, local)
             "flussonic", "flussonic-hls", "flussonic-ts", "fs" -> flussonic(liveUrl, t, preferTs = kind == "flussonic-ts" || kind == "fs")
-            "append" -> listOf(liveUrl + expand(source!!, t, local))
+            "append" -> listOf(joinQuery(liveUrl, expand(source!!, t, local)))
             // "default" (or no type): the source is the whole link; a relative one is added to the stream link.
-            else -> listOf(expand(source!!, t, local).let { if (it.contains("://")) it else liveUrl + it })
+            else -> listOf(expand(source!!, t, local).let { if (it.contains("://")) it else joinQuery(liveUrl, it) })
         }
     }
 
     private class Times(val start: Long, val end: Long, val now: Long) {
         val duration get() = (end - start).coerceAtLeast(0)
     }
+
+    /** GitHub #103: "?a=1" added to a link that already has a query (a token) goes on with "&", not a second "?". */
+    private fun joinQuery(liveUrl: String, suffix: String) =
+        if (suffix.startsWith("?") && '?' in liveUrl) liveUrl + "&" + suffix.drop(1) else liveUrl + suffix
 
     /** The "shift" form most servers take: `?utc=<start>&lutc=<now>` on the live link. */
     private fun shift(liveUrl: String, t: Times) = liveUrl + (if ('?' in liveUrl) "&" else "?") + "utc=${t.start}&lutc=${t.now}"

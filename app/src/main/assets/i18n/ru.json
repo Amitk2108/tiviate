@@ -1023,5 +1023,13 @@
 "Sync failed: wrong code. Type the code the other device shows.": "Синхронизация не удалась: неверный код. Введите код, который показывает другое устройство.",
 "Sync failed: the other device didn't answer. Open Settings → Sync on it, on the same Wi-Fi.": "Синхронизация не удалась: другое устройство не ответило. Откройте на нём Настройки → Синхронизация, в той же сети Wi-Fi.",
 "Sync failed: %s": "Синхронизация не удалась: %s",
-"Largest": "Самый крупный"
+"Largest": "Самый крупный",
+"Username (optional)": "Имя пользователя (необязательно)",
+"Password (optional)": "Пароль (необязательно)",
+"Switch to the channel when it starts": "Переключать на канал, когда начнётся передача",
+"Switching in %s": "Переключение через %s",
+"TV guide font size": "Телегид: Размер шрифта",
+"Same as the app": "Как в приложении",
+"Time shown in the guide": "Время на экране в телегиде",
+"Two pictures side by side": "Две картинки рядом"
 }

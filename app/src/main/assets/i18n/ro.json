@@ -1017,5 +1017,13 @@
 "Sync failed: wrong code. Type the code the other device shows.": "Sincronizarea a eșuat: cod greșit. Tastează codul afișat de celălalt dispozitiv.",
 "Sync failed: the other device didn't answer. Open Settings → Sync on it, on the same Wi-Fi.": "Sincronizarea a eșuat: celălalt dispozitiv nu a răspuns. Deschide Setări → Sincronizare pe el, în aceeași rețea Wi-Fi.",
 "Sync failed: %s": "Sincronizarea a eșuat: %s",
-"Largest": "Cel mai mare"
+"Largest": "Cel mai mare",
+"Username (optional)": "Nume de utilizator (opțional)",
+"Password (optional)": "Parolă (opțional)",
+"Switch to the channel when it starts": "Comută pe canal când începe",
+"Switching in %s": "Comutare în %s",
+"TV guide font size": "Ghid TV: Dimensiunea fontului",
+"Same as the app": "Ca în aplicație",
+"Time shown in the guide": "Timp afișat în ghid",
+"Two pictures side by side": "Două imagini una lângă alta"
 }

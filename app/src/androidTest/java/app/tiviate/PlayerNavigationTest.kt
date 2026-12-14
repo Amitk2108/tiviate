@@ -196,7 +196,9 @@ class PlayerNavigationTest {
         Remote.menu()
         rule.waitUntil(3_000) { rule.onAllNodesWithTagExists("options_panel") }
         rule.waitForIdle()
-        repeat(12) { if (runCatching { rule.onNodeWithTag("option_favorite").assertIsFocused() }.isFailure) { Remote.right(); rule.waitForIdle() } }
+        // Reload sits early among the cards since 0.9.1 (GitHub #84): Favorite is further along.
+        repeat(25) { if (runCatching { rule.onNodeWithTag("option_favorite").assertIsFocused() }.isFailure) { Remote.right(); rule.waitForIdle() } }
+        rule.onNodeWithTag("option_favorite").assertIsFocused()
         Remote.ok()
         rule.waitUntil(3_000) { runBlocking { graph.channels.favoriteKeys(graph.player.current.value!!.playlistId).first().isNotEmpty() } }
     }
@@ -277,6 +279,19 @@ class PlayerNavigationTest {
         rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("guide_screen") }
         assertEquals("the channel keeps playing in the preview", starts, graph.player.engine.startCount)
         assertNotEquals(null, graph)
+    }
+
+    /** GitHub #100: Down on the "Unavailable" card stays on its buttons; it moved to the options behind the card. */
+    @Test
+    fun downStaysOnTheErrorCard() {
+        fixtures.failStreams = true
+        Remote.up() // tune the next channel: its stream now fails
+        rule.waitUntil(20_000) { rule.onAllNodesWithTagExists("error_card") }
+        rule.waitForIdle()
+        rule.onNodeWithTag("error_retry").assertIsFocused()
+        Remote.down()
+        rule.waitForIdle()
+        rule.onNodeWithTag("error_retry").assertIsFocused()
     }
 
     @Test

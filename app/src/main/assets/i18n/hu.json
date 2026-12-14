@@ -1023,5 +1023,13 @@
 "Sync failed: wrong code. Type the code the other device shows.": "A szinkronizálás nem sikerült: hibás kód. Írd be a kódot, amelyet a másik eszköz mutat.",
 "Sync failed: the other device didn't answer. Open Settings → Sync on it, on the same Wi-Fi.": "A szinkronizálás nem sikerült: a másik eszköz nem válaszolt. Nyisd meg rajta: Beállítások → Szinkronizálás, ugyanazon a Wi-Fin.",
 "Sync failed: %s": "A szinkronizálás nem sikerült: %s",
-"Largest": "Legnagyobb"
+"Largest": "Legnagyobb",
+"Username (optional)": "Felhasználónév (nem kötelező)",
+"Password (optional)": "Jelszó (nem kötelező)",
+"Switch to the channel when it starts": "Váltás a csatornára, amikor elkezdődik",
+"Switching in %s": "Váltás %s múlva",
+"TV guide font size": "Műsorújság: Betűméret",
+"Same as the app": "Mint az alkalmazásban",
+"Time shown in the guide": "Az útmutatóban látható idő",
+"Two pictures side by side": "Két kép egymás mellett"
 }

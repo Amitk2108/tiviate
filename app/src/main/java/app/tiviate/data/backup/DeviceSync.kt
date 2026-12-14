@@ -49,7 +49,12 @@ enum class SyncDirection { AUTO, SEND, TAKE }
  */
 class SyncEngine(private val side: SyncSide, private val bases: SyncBases) {
 
-    suspend fun sync(store: SyncStore, direction: SyncDirection = SyncDirection.AUTO, onFailure: (Throwable) -> Unit = {}): SyncResult = runCatching {
+    // Off the main thread: the stores read the other device's answer as it arrives, and Android refuses network
+    // reads on the main thread ("Sync failed: NetworkOnMainThreadException", GitHub #104).
+    suspend fun sync(store: SyncStore, direction: SyncDirection = SyncDirection.AUTO, onFailure: (Throwable) -> Unit = {}): SyncResult =
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { syncHere(store, direction, onFailure) }
+
+    private suspend fun syncHere(store: SyncStore, direction: SyncDirection, onFailure: (Throwable) -> Unit): SyncResult = runCatching {
         val local = side.snapshot()
         val remote = store.read()
         suspend fun done(newLocal: String, newRemote: String, result: SyncResult): SyncResult {

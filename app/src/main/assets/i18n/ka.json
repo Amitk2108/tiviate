@@ -1023,5 +1023,13 @@
 "Sync failed: wrong code. Type the code the other device shows.": "სინქრონიზაცია ვერ მოხერხდა: არასწორი კოდი. აკრიფეთ კოდი, რომელსაც მეორე მოწყობილობა აჩვენებს.",
 "Sync failed: the other device didn't answer. Open Settings → Sync on it, on the same Wi-Fi.": "სინქრონიზაცია ვერ მოხერხდა: მეორე მოწყობილობამ არ უპასუხა. გახსენით მასზე პარამეტრები → სინქრონიზაცია, იმავე Wi-Fi-ში.",
 "Sync failed: %s": "სინქრონიზაცია ვერ მოხერხდა: %s",
-"Largest": "უდიდესი"
+"Largest": "უდიდესი",
+"Username (optional)": "მომხმარებლის სახელი (არასავალდებულო)",
+"Password (optional)": "პაროლი (არასავალდებულო)",
+"Switch to the channel when it starts": "არხზე გადართვა, როცა დაიწყება",
+"Switching in %s": "გადართვა %s-ში",
+"TV guide font size": "ტელეგიდი: შრიფტის ზომა",
+"Same as the app": "როგორც აპში",
+"Time shown in the guide": "გიდში ნაჩვენები დრო",
+"Two pictures side by side": "ორი სურათი გვერდიგვერდ"
 }

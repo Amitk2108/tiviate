@@ -46,6 +46,8 @@ class Navigator(initial: Screen) {
     private val stack = mutableStateListOf(initial)
 
     val current: Screen get() = stack.last()
+    /** Every open screen, oldest first. */
+    val entries: List<Screen> get() = stack
     val canGoBack: Boolean get() = stack.size > 1
     /** The screen under the current one, if any. */
     val previous: Screen? get() = stack.getOrNull(stack.lastIndex - 1)

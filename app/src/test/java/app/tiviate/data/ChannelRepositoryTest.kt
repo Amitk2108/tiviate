@@ -643,6 +643,29 @@ class ChannelRepositoryTest {
         assertEquals("zapping crosses playlists", "Goal", repo.neighbor(home, Category.AllFavorites, db.channels().byKey(home, "Movies")!!, forward = true)?.name)
     }
 
+    /** Juan Carlos (email): Global favorites in his own order, mixing playlists; ones he hasn't placed follow, as before. */
+    @Test
+    fun globalFavoritesFollowTheViewersOwnOrderAcrossPlaylists() = runBlocking {
+        fun channels(pid: Long, vararg names: String) = names.mapIndexed { i, n ->
+            ChannelEntity(
+                playlistId = pid, stableKey = n, number = i + 1, name = n, groupName = "G", logoUrl = null, streamUrl = "s$pid-$i",
+                tvgId = null, tvgName = null, userAgent = null, referrer = null, epgRef = null, logoFallback = null,
+                catchupDays = null, sortIndex = i + 1, syncStamp = 1,
+            )
+        }
+        val home = db.playlists().insert(PlaylistEntity(name = "Home", type = PlaylistType.M3U_URL, url = "u1", sortIndex = 0))
+        val sport = db.playlists().insert(PlaylistEntity(name = "Sport", type = PlaylistType.M3U_URL, url = "u2", sortIndex = 1))
+        db.channels().insertAll(channels(home, "News", "Movies") + channels(sport, "Arena", "Goal"))
+        db.favorites().toggle(home, "News", nowMs = 1)
+        db.favorites().toggle(home, "Movies", nowMs = 2)
+        db.favorites().toggle(sport, "Arena", nowMs = 3)
+        db.favorites().toggle(sport, "Goal", nowMs = 4)
+        assertEquals("playlist by playlist until arranged", listOf("News", "Movies", "Arena", "Goal"), repo.list(home, Category.AllFavorites).map { it.name })
+        repo.reorderGlobalFavorites(listOf(sport to "Goal", home to "Movies", sport to "Arena"))
+        assertEquals(listOf("Goal", "Movies", "Arena", "News"), repo.list(home, Category.AllFavorites).map { it.name })
+        assertEquals("each playlist's own Favorites keep their order", listOf("News", "Movies"), repo.list(home, Category.Favorites).map { it.name })
+    }
+
     /** Owner 11 Dec (TiviMate's "All playlists"): what was watched last in any enabled playlist, newest first; hidden channels stay out. */
     @Test
     fun recentFromAllPlaylistsListsEveryEnabledPlaylistsHistory() = runBlocking {

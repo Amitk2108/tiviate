@@ -1079,11 +1079,18 @@ private fun GuideSection() {
         TvTextField(t("Add a guide link"), url, { url = it }, tag = "epg_url", hint = "http://…/guide.xml.gz")
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             ActionButton(t("Add"), {
-                if (url.startsWith("http")) scope.launch { graph.playlists.addEpgSource(url); url = "" }
+                val link = url.trim()
+                if (link.startsWith("http", ignoreCase = true)) scope.launch { graph.playlists.addEpgSource(link); url = "" }
             }, tag = "epg_add")
             ActionButton(guide?.let { g -> g.percent?.let { tf("Updating guide… %d%%", it) } ?: tf("Updating guide… %d programmes", g.programmes) } ?: t("Update guide now"), {
                 val pid = settings.activePlaylistId ?: return@ActionButton
-                if (!updating) graph.appScope.launch { runCatching { graph.playlists.refreshGuide(pid) } }
+                // GitHub #106: a link typed but not added was left out of the update, and nowhere in the list.
+                val link = url.trim().takeIf { it.startsWith("http", ignoreCase = true) }
+                if (link != null) url = ""
+                if (!updating) graph.appScope.launch {
+                    link?.let { graph.playlists.addEpgSource(it) }
+                    runCatching { graph.playlists.refreshGuide(pid) }
+                }
             }, primary = true, tag = "epg_refresh")
         }
         if (manualSources > 1) Caption(t("When two guide links have the same channel, the higher one wins (from the next guide update)."))
@@ -1116,6 +1123,14 @@ private fun GuideSection() {
         ValueRow(t("Reminders come before the start"), tf("%d min", settings.reminderLeadMinutes), "setting_reminder_lead") {
             scope.launch { graph.settings.update { it.copy(reminderLeadMinutes = listOf(1, 2, 5, 10, 15).after(it.reminderLeadMinutes)) } }
         }
+        // GitHub #89 (trmdi): phones and tablets choose how much time the guide shows; less time, wider tiles.
+        if (app.tiviate.ui.LocalFormFactor.current != app.tiviate.ui.FormFactor.TV) {
+            ValueRow(t("Time shown in the guide"), tf("%d min", settings.phoneGuideMinutes), "setting_phone_guide_minutes") {
+                scope.launch { graph.settings.update { it.copy(phoneGuideMinutes = app.tiviate.ui.phone.nextPhoneGuideMinutes(it.phoneGuideMinutes)) } }
+            }
+        }
+        // GitHub #94: a reminder nobody answers switches to its channel when the programme starts.
+        ToggleRow(t("Switch to the channel when it starts"), settings.reminderAutoSwitch, { scope.launch { graph.settings.update { it.copy(reminderAutoSwitch = !it.reminderAutoSwitch) } } }, tag = "setting_reminder_auto_switch")
         // My reminders: the ones still to come; OK cancels one.
         val upcoming = app.tiviate.data.Reminders.all(settings).filter { it.startMs > System.currentTimeMillis() }
         if (upcoming.isNotEmpty()) {
@@ -1248,8 +1263,11 @@ private fun PlayerSection() {
         Caption(t("Play films and episodes from 0.5× to 2×. Live channels always play at normal speed."))
         ToggleRow(t("Play the next episode automatically"), settings.autoNextEpisode, { update { it.copy(autoNextEpisode = !it.autoNextEpisode) } }, tag = "setting_auto_next")
         Heading(t("More"))
-        ToggleRow(t("Multi-view: one big picture and three small"), settings.multiViewBig, { update { it.copy(multiViewBig = !it.multiViewBig) } }, tag = "setting_multiview_big")
-        Caption(t("Off: four pictures of the same size."))
+        // Reddit (dberthia): more Multi-view layouts; four equal, one big and three small, or two side by side.
+        val multiLayout = when { settings.multiViewTwo -> t("Two pictures side by side"); settings.multiViewBig -> t("One big picture and three small"); else -> t("Four equal pictures") }
+        ValueRow(t("Multi-view"), multiLayout, "setting_multiview_layout") {
+            update { s -> when { s.multiViewTwo -> s.copy(multiViewTwo = false, multiViewBig = false); s.multiViewBig -> s.copy(multiViewBig = false, multiViewTwo = true); else -> s.copy(multiViewBig = true) } }
+        }
         ToggleRow(t("Always open channels in another player"), settings.alwaysExternalPlayer, { update { it.copy(alwaysExternalPlayer = !it.alwaysExternalPlayer) } }, tag = "setting_external")
         ToggleRow(t("Picture-in-picture when Home is pressed"), settings.pipOnHome, { update { it.copy(pipOnHome = !it.pipOnHome) } }, tag = "setting_pip_home")
         // Swipes need a touch screen; a TV remote has none (review of PR #60).
@@ -1360,6 +1378,10 @@ private fun AppearanceSection() {
         ValueRow(t("Accent colour"), settings.accent.label, "setting_accent") { update { it.copy(accent = app.tiviate.data.AccentColor.entries.after(it.accent)) } }
         ValueRow(t("Background"), settings.backgroundTheme.label, "setting_background") { update { it.copy(backgroundTheme = app.tiviate.data.BackgroundTheme.entries.after(it.backgroundTheme)) } }
         ValueRow(t("Font size"), settings.fontSize.label, "setting_font_size") { update { it.copy(fontSize = app.tiviate.data.FontSize.entries.after(it.fontSize)) } }
+        // Reddit (dberthia): the guide's text apart from the rest of the app.
+        ValueRow(t("TV guide font size"), settings.guideFontSize?.label ?: t("Same as the app"), "setting_guide_font_size") {
+            update { it.copy(guideFontSize = app.tiviate.ui.guide.nextGuideFontSize(it.guideFontSize)) }
+        }
         ToggleRow(t("Bigger channel logos"), settings.bigLogos, { update { it.copy(bigLogos = !it.bigLogos) } }, tag = "setting_big_logos")
         ValueRow(t("Panel transparency"), "${settings.panelTransparency} %", "setting_transparency") { update { it.copy(panelTransparency = listOf(0, 20, 40, 60).after(it.panelTransparency)) } }
         ValueRow(t("Logo style"), settings.logoStyle.label, "setting_logo_style") { update { it.copy(logoStyle = app.tiviate.data.LogoStyle.entries.after(it.logoStyle)) } }

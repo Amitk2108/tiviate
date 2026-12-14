@@ -221,7 +221,8 @@ fun PlayerScreen() {
                 vm.lastOptionTag = "option_playpause"
                 vm.togglePause()
             },
-            if (playback.isPaused || catchup != null) OptionItem("option_live", t("Back to live"), null) {
+            // Also after rewinding live TV and playing on (Sofiane: back to live from the timeline).
+            if (playback.isPaused || catchup != null || behindLive(engine.seekInfo(), archive = false)) OptionItem("option_live", t("Back to live"), null) {
                 vm.lastOptionTag = "option_playpause"
                 // From an archived programme: the channel live again; after a pause: the live edge.
                 if (catchup != null) ch?.let { graph.player.tune(it, playlist?.userAgent) } else engine.goLive()
@@ -231,7 +232,7 @@ fun PlayerScreen() {
             OptionItem("option_audio", t("Audio"), playback.audioLabel ?: t("Default")) { pick("option_audio", PickerKind.AUDIO) },
             if (catchup != null) OptionItem("option_speed", t("Speed"), app.tiviate.ui.library.speedLabel(engine.speed)) { pick("option_speed", PickerKind.SPEED) } else null,
             graph.player.previous.value?.let { prev ->
-                OptionItem("option_previous", t("Previous channel"), prev.name) { vm.lastOptionTag = "option_previous"; vm.close(); vm.previousChannel() }
+                OptionItem("option_previous", t("Last channel"), prev.name) { vm.lastOptionTag = "option_previous"; vm.close(); vm.previousChannel() }
             },
             *earlier.mapIndexed { i, c ->
                 OptionItem("option_recent_${i + 1}", t("Recent"), c.name) { vm.lastOptionTag = "option_recent_${i + 1}"; vm.close(); vm.playEarlier(c) }
@@ -661,7 +662,8 @@ fun PlayerScreen() {
                     // Reports #154 #155: Left on a channel with an archive opens what it aired, as in TiviMate.
                     hasArchive = { c -> settings.leftToArchive && settings.guideScreen && app.tiviate.core.catchup.Catchup.supported(app.tiviate.core.catchup.Catchup.effectiveType(c.catchupType, c.catchupSource, settings.catchupGuess), c.catchupSource) },
                     onArchive = { c -> vm.close(); app.tiviate.ui.guide.GuideLaunch.archiveOf = c.stableKey; app.tiviate.ui.guide.GuideLaunch.fromVideo = true; nav.push(Screen.Guide) },
-                    programmes = settings.programmesBesideList && app.tiviate.ui.LocalFormFactor.current == app.tiviate.ui.FormFactor.TV,
+                    // Every box with this list, not just those that say they're a TV (#84: an Amlogic box counted as a tablet).
+                    programmes = settings.programmesBesideList && app.tiviate.ui.LocalFormFactor.current != app.tiviate.ui.FormFactor.PHONE,
                     playable = { c, p ->
                         app.tiviate.core.catchup.Catchup.available(
                             app.tiviate.core.catchup.Catchup.effectiveType(c.catchupType, c.catchupSource, settings.catchupGuess), c.catchupSource, c.catchupDays,
@@ -698,7 +700,12 @@ fun PlayerScreen() {
                     savedScroll = vm.optionsScroll,
                     onLeave = { vm.optionsScroll = it },
                     onUse = { vm.lastOptionTag = it },
-                    top = { SeekBar(engine, onUse = { lastInputAt = SystemClock.uptimeMillis() }, span = catchup?.let { it.startMs to it.stopMs }) },
+                    top = {
+                        SeekBar(
+                            engine, onUse = { lastInputAt = SystemClock.uptimeMillis() }, span = catchup?.let { it.startMs to it.stopMs },
+                            onLive = { vm.close(); ch?.let { graph.player.tune(it, playlist?.userAgent) } },
+                        )
+                    },
                     inCatchup = catchup != null,
                     number = bannerPlace.takeIf { ch?.id == bannerChannel?.id },
                     options = optionItems(subtitle).filter { (if (it.tag.startsWith("option_recent_")) "option_previous" else it.tag) !in settings.hiddenOptionCards }

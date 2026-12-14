@@ -23,4 +23,16 @@ class MultiViewMoveTest {
         assertEquals("back to the big one from any small one", 0, walk(true, 2, TileMove.LEFT))
         assertEquals("the big one goes nowhere up, down or left", 0, walk(true, 0, TileMove.UP, TileMove.DOWN, TileMove.LEFT))
     }
+
+    /** Reddit (dberthia): more layouts; two pictures side by side (tiles 0 and 1). */
+    @Test
+    fun twoSideBySide() {
+        fun two(from: Int, vararg moves: TileMove) = moves.fold(from) { at, m -> multiViewMove(at, m, MultiLayout.TWO) }
+        assertEquals(1, two(0, TileMove.RIGHT, TileMove.RIGHT))
+        assertEquals(0, two(1, TileMove.LEFT))
+        assertEquals("up and down stay", 1, two(1, TileMove.UP, TileMove.DOWN))
+        assertEquals(MultiLayout.TWO, multiLayout(big = true, two = true))
+        assertEquals(MultiLayout.BIG, multiLayout(big = true, two = false))
+        assertEquals(MultiLayout.GRID, multiLayout(big = false, two = false))
+    }
 }

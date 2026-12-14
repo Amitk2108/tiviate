@@ -1023,5 +1023,13 @@
 "Sync failed: wrong code. Type the code the other device shows.": "সিঙ্ক ব্যর্থ: ভুল কোড। অন্য ডিভাইসে দেখানো কোডটি লিখুন।",
 "Sync failed: the other device didn't answer. Open Settings → Sync on it, on the same Wi-Fi.": "সিঙ্ক ব্যর্থ: অন্য ডিভাইসটি সাড়া দেয়নি। সেটিতে সেটিংস → সিঙ্ক খুলুন, একই Wi-Fi-তে।",
 "Sync failed: %s": "সিঙ্ক ব্যর্থ: %s",
-"Largest": "সবচেয়ে বড়"
+"Largest": "সবচেয়ে বড়",
+"Username (optional)": "ইউজারনেম (ঐচ্ছিক)",
+"Password (optional)": "পাসওয়ার্ড (ঐচ্ছিক)",
+"Switch to the channel when it starts": "শুরু হলে চ্যানেলে চলে যান",
+"Switching in %s": "%s পরে চ্যানেল বদলাবে",
+"TV guide font size": "টিভি গাইড: ফন্টের আকার",
+"Same as the app": "অ্যাপের মতো",
+"Time shown in the guide": "গাইডে দেখানো সময়",
+"Two pictures side by side": "পাশাপাশি দুটি ছবি"
 }

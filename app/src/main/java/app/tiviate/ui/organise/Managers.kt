@@ -133,7 +133,8 @@ private fun ReorderChannels(playlistId: Long, category: Category) {
     var removing by remember { mutableStateOf(false) }
     LaunchedEffect(playlistId, category, loads) {
         list.clear()
-        list.addAll(graph.channels.list(playlistId, category).map { it.stableKey to "${it.number}  ${it.name}" })
+        // Global favorites gather several playlists: the key names the playlist too (Juan Carlos).
+        list.addAll(graph.channels.list(playlistId, category).map { (if (category == Category.AllFavorites) "${it.playlistId}|${it.stableKey}" else it.stableKey) to "${it.number}  ${it.name}" })
     }
     ManagerFrame(
         if (category == Category.Favorites) t("Manage Favorites") else tf("Reorder channels · %s", categoryLabel(category)),
@@ -154,6 +155,10 @@ private fun ReorderChannels(playlistId: Long, category: Category) {
         } else {
             ReorderList(list, onDrop = { ordered ->
                 scope.launch {
+                    if (category == Category.AllFavorites) {
+                        graph.channels.reorderGlobalFavorites(ordered.map { (key, _) -> key.substringBefore('|').toLong() to key.substringAfter('|') })
+                        return@launch
+                    }
                     graph.channels.reorder(playlistId, category, ordered.map { it.first })
                     if (category == Category.All || category is Category.Group) graph.settings.update { it.copy(channelSort = ChannelSort.MANUAL) }
                 }
@@ -188,6 +193,27 @@ private fun FavoriteRemoval(playlistId: Long, rows: List<Pair<String, String>>) 
     }
 }
 
+/** Reddit (dberthia): the groups whose [name] has [query] in it, any case; all of them for an empty query. */
+internal fun <T> matching(items: List<T>, query: String, name: (T) -> String): List<T> =
+    query.trim().let { q -> if (q.isEmpty()) items else items.filter { name(it).contains(q, ignoreCase = true) } }
+
+/** The filter box above a group list; Hide all, Show all and Invert then act on the groups it lets through. */
+@Composable
+private fun GroupFilter(value: String, onChange: (String) -> Unit, tag: String) {
+    app.tiviate.ui.components.TvTextField(
+        t("Search"), value, onChange, Modifier.fillMaxWidth(), tag = tag,
+        keyboardType = androidx.compose.ui.text.input.KeyboardType.Text, clearable = true,
+    )
+}
+
+/** Reorder rows (name to label) of the shown groups: hidden ones stayed in the list (Reddit, Jack2102 and WillingObscurity). */
+internal fun groupReorderRows(groups: List<GroupRow>): List<Pair<String, String>> =
+    groups.filterNot { it.hidden }.map { it.name to (it.label ?: it.name) }
+
+/** The same for Movies or Series; films without a group are [other] (key ""). */
+internal fun libraryReorderRows(groups: List<app.tiviate.data.db.LibraryGroup>, other: String): List<Pair<String, String>> =
+    groups.filterNot { it.hidden }.map { it.name.orEmpty() to (it.name ?: other) }
+
 /** Provider groups: show or hide them, give them your own order. */
 @Composable
 fun ManageGroupsScreen(playlistId: Long) {
@@ -196,8 +222,10 @@ fun ManageGroupsScreen(playlistId: Long) {
     val groups by graph.channels.allGroups(playlistId).collectAsState(initial = emptyList<GroupRow>())
     var reorder by remember { mutableStateOf(false) }
     val list = remember { mutableStateListOf<Pair<String, String>>() }
-    LaunchedEffect(reorder) { if (reorder) { list.clear(); list.addAll(groups.map { it.name to (it.label ?: it.name) }) } }
+    LaunchedEffect(reorder) { if (reorder) { list.clear(); list.addAll(groupReorderRows(groups)) } }
     val first = remember { FocusRequester() }
+    var filter by remember { mutableStateOf("") }
+    val shown = remember(groups, filter) { matching(groups, filter) { it.label ?: it.name } }
     LaunchedEffect(groups.isNotEmpty(), reorder) { if (groups.isNotEmpty() && !reorder) focusSoon(first) }
     ManagerFrame(
         t("Manage groups"),
@@ -207,19 +235,19 @@ fun ManageGroupsScreen(playlistId: Long) {
             ActionButton(if (reorder) t("Show or hide groups") else t("Reorder groups"), { reorder = !reorder }, tag = "groups_mode")
             if (reorder) ActionButton(t("Reset order"), { scope.launch { graph.channels.resetGroupOrder(playlistId); reorder = false } }, tag = "groups_reset")
             if (!reorder) {
-                ActionButton(t("Hide all"), { scope.launch { graph.channels.setGroupsHidden(playlistId, groups.map { it.name }, true) } }, tag = "groups_hide_all")
+                ActionButton(t("Hide all"), { scope.launch { graph.channels.setGroupsHidden(playlistId, shown.map { it.name }, true) } }, tag = "groups_hide_all")
                 ActionButton(t("Show all"), {
                     scope.launch {
-                        graph.channels.setGroupsHidden(playlistId, groups.map { it.name }, false)
+                        graph.channels.setGroupsHidden(playlistId, shown.map { it.name }, false)
                         // Groups that weren't loaded ("Don't load hidden groups") come with a reload.
-                        if (groups.any { it.hidden && it.count == 0 }) graph.appScope.launch { graph.playlists.sync(playlistId).collect { } }
+                        if (shown.any { it.hidden && it.count == 0 }) graph.appScope.launch { graph.playlists.sync(playlistId).collect { } }
                     }
                 }, tag = "groups_show_all")
                 ActionButton(t("Invert"), {
                     scope.launch {
-                        val (hidden, shown) = groups.partition { it.hidden }
+                        val (hidden, visible) = shown.partition { it.hidden }
                         graph.channels.setGroupsHidden(playlistId, hidden.map { it.name }, false)
-                        graph.channels.setGroupsHidden(playlistId, shown.map { it.name }, true)
+                        graph.channels.setGroupsHidden(playlistId, visible.map { it.name }, true)
                         if (hidden.any { it.count == 0 }) graph.appScope.launch { graph.playlists.sync(playlistId).collect { } }
                     }
                 }, tag = "groups_invert")
@@ -229,8 +257,9 @@ fun ManageGroupsScreen(playlistId: Long) {
         if (reorder) {
             ReorderList(list, onDrop = { ordered -> scope.launch { graph.channels.reorderGroups(playlistId, ordered.map { it.first }) } })
         } else {
+            GroupFilter(filter, { filter = it }, "groups_filter")
             LazyColumn(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                itemsIndexed(groups, key = { _, g -> g.name }) { i, g ->
+                itemsIndexed(shown, key = { _, g -> g.name }) { i, g ->
                     FocusSurface(
                         onClick = {
                             scope.launch {
@@ -283,10 +312,13 @@ fun ManageLibraryGroupsScreen(playlistId: Long, series: Boolean) {
         }, onCancel = { pinFor = null })
     }
     val list = remember { mutableStateListOf<Pair<String, String>>() }
-    LaunchedEffect(reorder) { if (reorder) { list.clear(); list.addAll(groups.map { it.name.orEmpty() to (it.name ?: t("Other")) }) } }
+    val other = t("Other")
+    LaunchedEffect(reorder) { if (reorder) { list.clear(); list.addAll(libraryReorderRows(groups, other)) } }
     val first = remember { FocusRequester() }
     LaunchedEffect(groups.isNotEmpty(), reorder) { if (groups.isNotEmpty() && !reorder) focusSoon(first) }
     fun setHidden(names: List<String?>, hidden: Boolean) { scope.launch { graph.library.setGroupsHidden(playlistId, series, names, hidden) } }
+    var filter by remember { mutableStateOf("") }
+    val shown = remember(groups, filter, other) { matching(groups, filter) { it.name ?: other } }
     ManagerFrame(
         t("Manage groups"),
         when {
@@ -300,8 +332,8 @@ fun ManageLibraryGroupsScreen(playlistId: Long, series: Boolean) {
             if (!reorder) ActionButton(if (locking) t("Show or hide groups") else t("Lock groups"), { locking = !locking; note = null }, tag = "library_groups_lock_mode")
             if (reorder) ActionButton(t("Reset order"), { scope.launch { graph.library.resetGroupOrder(playlistId, series); reorder = false } }, tag = "library_groups_reset")
             if (!reorder && !locking) {
-                ActionButton(t("Hide all"), { setHidden(groups.map { it.name }, true) }, tag = "library_groups_hide_all")
-                ActionButton(t("Show all"), { setHidden(groups.map { it.name }, false) }, tag = "library_groups_show_all")
+                ActionButton(t("Hide all"), { setHidden(shown.map { it.name }, true) }, tag = "library_groups_hide_all")
+                ActionButton(t("Show all"), { setHidden(shown.map { it.name }, false) }, tag = "library_groups_show_all")
             }
         },
     ) {
@@ -310,8 +342,9 @@ fun ManageLibraryGroupsScreen(playlistId: Long, series: Boolean) {
             ReorderList(list, onDrop = { ordered -> scope.launch { graph.library.reorderGroups(playlistId, series, ordered.map { (key, _) -> names.firstOrNull { it.orEmpty() == key } }) } })
             return@ManagerFrame
         }
+        GroupFilter(filter, { filter = it }, "library_groups_filter")
         LazyColumn(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            itemsIndexed(groups, key = { _, g -> g.name?.let { "g:$it" } ?: "other" }) { i, g ->
+            itemsIndexed(shown, key = { _, g -> g.name?.let { "g:$it" } ?: "other" }) { i, g ->
                 val locked = app.tiviate.data.Parental.libraryGroupKey(playlistId, series, g.name) in settings.lockedGroups
                 FocusSurface(
                     onClick = { if (locking) toggleLock(g.name) else setHidden(listOf(g.name), !g.hidden) },
@@ -396,7 +429,7 @@ fun ReorderList(items: SnapshotStateList<Pair<String, String>>, onDrop: (List<Pa
 
 /** Names of the fullscreen option cards, for the "Option cards" setting. */
 val OPTION_CARD_TITLES = mapOf(
-    "option_channels" to "Channels", "option_guide" to "TV guide", "option_exit" to "Exit Tiviate", "option_archive" to "Archive", "option_playpause" to "Pause / Back to live", "option_previous" to "Previous channel",
+    "option_channels" to "Channels", "option_guide" to "TV guide", "option_exit" to "Exit Tiviate", "option_archive" to "Archive", "option_playpause" to "Pause / Back to live", "option_previous" to "Last channel",
     "option_audio" to "Audio", "option_speed" to "Speed", "option_subtitles" to "Subtitles", "option_display" to "Display", "option_zoom" to "Zoom",
     "option_quality" to "Quality", "option_audio_sync" to "Audio sync", "option_stats" to "Stats", "option_sleep" to "Sleep timer", "option_screen_off" to "Screen off",
     "option_record" to "Record", "option_multiview" to "Multi-view", "option_favorite" to "Favorite", "option_channel" to "Channel options", "option_pip" to "Picture-in-picture",

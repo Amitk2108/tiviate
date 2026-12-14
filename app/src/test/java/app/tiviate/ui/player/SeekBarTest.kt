@@ -22,4 +22,14 @@ class SeekBarTest {
         assertEquals("−5:00" to "Live", seekLabels(SeekInfo(positionMs = 1_500_000, durationMs = 1_800_000, live = true)))
         assertEquals("at the live edge nothing is shown", "" to "Live", seekLabels(SeekInfo(1_795_000, 1_800_000, true)))
     }
+
+    @Test
+    fun goLiveShowsWhenBehindLiveOrInTheArchive() {
+        assertEquals("rewound live TV", true, behindLive(SeekInfo(1_500_000, 1_800_000, true, rewound = true), archive = false))
+        // HLS live plays some 20 s behind the list's end by itself: that is the live picture, not "behind live".
+        assertEquals("live, as it plays by itself", false, behindLive(SeekInfo(1_780_000, 1_800_000, true), archive = false))
+        assertEquals("a film", false, behindLive(SeekInfo(5_000, 7_200_000, false), archive = false))
+        assertEquals("an archived programme", true, behindLive(SeekInfo(5_000, 3_600_000, false), archive = true))
+        assertEquals("nothing to seek", false, behindLive(null, archive = false))
+    }
 }

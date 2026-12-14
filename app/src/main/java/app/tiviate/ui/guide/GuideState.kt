@@ -111,6 +111,18 @@ class GuideState(
         viewStartMs = clampView(viewStartMs + ms)
     }
 
+    /**
+     * The phone guide dragged [shiftPx] (right is earlier) on a strip [stripPx] wide. Whole [stepMs] steps move the
+     * view; the rest comes back, in pixels, to be drawn as a slide (GitHub #89: it moved by steps, not smoothly).
+     * At either end of the guide there is nothing left to slide.
+     */
+    fun drag(shiftPx: Float, stripPx: Float, stepMs: Long): Float {
+        val reachable = clampView(viewStartMs + (-shiftPx / stripPx * windowMs).toLong()) - viewStartMs
+        val step = reachable / stepMs * stepMs
+        if (step != 0L) panBy(step)
+        return -(reachable - step).toFloat() / windowMs * stripPx
+    }
+
     fun jumpHours(hours: Int, programmesInRow: List<ProgrammeEntity>) {
         followsNow = false
         viewStartMs = clampView(viewStartMs + hours * 3_600_000L)

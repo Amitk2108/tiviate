@@ -356,6 +356,23 @@ class MoviesSeriesTest {
         rule.waitUntil(5_000) { shows("library_item_0", "Sintel") && shows("library_item_1", "Big Buck Bunny") }
     }
 
+    /** Reddit (dberthia): Back from a film comes back to the grid as it was, sort included. */
+    @Test
+    fun backFromAFilmKeepsTheGridsSort() {
+        openLibrary()
+        scrollToRow("c:Open Films")
+        rule.onNodeWithTag("library_all_Open Films").activate()
+        rule.waitUntil(5_000) { shows("library_item_0", "Big Buck Bunny") }
+        rule.onNodeWithTag("library_sort").activate() // newest
+        rule.waitUntil(5_000) { shows("library_item_0", "Tears of Steel") }
+        rule.onNodeWithTag("library_item_0").activate()
+        rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("library_details") }
+        Remote.back()
+        rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("library_all_screen") }
+        rule.waitForIdle()
+        rule.waitUntil(5_000) { shows("library_item_0", "Tears of Steel") }
+    }
+
     @Test
     fun aGenreFiltersSeries() {
         openLibrary()

@@ -70,6 +70,9 @@ fun AddPlaylistScreen(type: PlaylistType, editId: Long? = null) {
     var password by remember { mutableStateOf("") }
     var serial by remember { mutableStateOf("") }
     var deviceId by remember { mutableStateOf("") }
+    // GitHub #109: a Stalker portal's own login, when the provider gave one.
+    var stalkerLogin by remember { mutableStateOf("") }
+    var stalkerPassword by remember { mutableStateOf("") }
     var fileUri by remember { mutableStateOf<String?>(null) }
     var preferHls by remember { mutableStateOf(false) }
     var showBrowser by remember { mutableStateOf(false) }
@@ -88,7 +91,12 @@ fun AddPlaylistScreen(type: PlaylistType, editId: Long? = null) {
         server = p.xtreamServer.orEmpty()
         backups = p.xtreamBackupServers.orEmpty()
         username = p.xtreamUser.orEmpty()
-        if (type == PlaylistType.STALKER) StalkerBox.decode(p.xtreamPass).let { (sn, id) -> serial = sn; deviceId = id } else password = p.xtreamPass.orEmpty()
+        if (type == PlaylistType.STALKER) {
+            StalkerBox.decode(p.xtreamPass).let { (sn, id) -> serial = sn; deviceId = id }
+            StalkerBox.credentials(p.xtreamPass)?.let { (l, pw) -> stalkerLogin = l; stalkerPassword = pw }
+        } else {
+            password = p.xtreamPass.orEmpty()
+        }
         preferHls = p.preferHls
         if (type == PlaylistType.M3U_FILE) fileUri = p.url else url = p.url.orEmpty()
     }
@@ -115,7 +123,7 @@ fun AddPlaylistScreen(type: PlaylistType, editId: Long? = null) {
                     PlaylistType.M3U_URL -> repo.updateM3uUrl(editId, name, url, epgUrl, userAgent)
                     PlaylistType.M3U_FILE -> repo.updateM3uFile(editId, name, fileUri!!, epgUrl)
                     PlaylistType.XTREAM -> repo.updateXtream(editId, name, XtreamCredentials(server, username, password), preferHls, userAgent, backups)
-                    PlaylistType.STALKER -> repo.updateStalker(editId, name, url, StalkerUrls.mac(username)!!, userAgent, StalkerBox.encode(serial, deviceId))
+                    PlaylistType.STALKER -> repo.updateStalker(editId, name, url, StalkerUrls.mac(username)!!, userAgent, StalkerBox.encode(serial, deviceId, stalkerLogin, stalkerPassword))
                 }
                 nav.push(Screen.Syncing(editId, isEdit = true)) // reload with the new details
                 return@launch
@@ -124,7 +132,7 @@ fun AddPlaylistScreen(type: PlaylistType, editId: Long? = null) {
                 PlaylistType.M3U_URL -> repo.addM3uUrl(name.ifBlank { defaultName(url) }, url, epgUrl, userAgent)
                 PlaylistType.M3U_FILE -> repo.addM3uFile(name.ifBlank { t("Local playlist") }, fileUri!!, epgUrl)
                 PlaylistType.XTREAM -> repo.addXtream(name.ifBlank { defaultName(server) }, XtreamCredentials(server, username, password), preferHls, userAgent, backups)
-                PlaylistType.STALKER -> repo.addStalker(name.ifBlank { defaultName(url) }, url, StalkerUrls.mac(username)!!, userAgent, StalkerBox.encode(serial, deviceId))
+                PlaylistType.STALKER -> repo.addStalker(name.ifBlank { defaultName(url) }, url, StalkerUrls.mac(username)!!, userAgent, StalkerBox.encode(serial, deviceId, stalkerLogin, stalkerPassword))
             }
             nav.push(Screen.Syncing(id))
         }
@@ -196,6 +204,8 @@ fun AddPlaylistScreen(type: PlaylistType, editId: Long? = null) {
                     // Some portals also check the box's serial number and device ID (Reddit).
                     TvTextField(t("Serial number (optional)"), serial, { serial = it }, tag = "field_serial", keyboardType = KeyboardType.Text)
                     TvTextField(t("Device ID (optional)"), deviceId, { deviceId = it }, tag = "field_device_id", keyboardType = KeyboardType.Text)
+                    TvTextField(t("Username (optional)"), stalkerLogin, { stalkerLogin = it }, tag = "field_stalker_login", keyboardType = KeyboardType.Text)
+                    TvTextField(t("Password (optional)"), stalkerPassword, { stalkerPassword = it }, tag = "field_stalker_password", password = true)
                     TvTextField(t("Name (optional)"), name, { name = it }, tag = "field_name", keyboardType = KeyboardType.Text)
                     TvTextField(t("User-Agent (optional)"), userAgent, { userAgent = it }, toSave, tag = "field_ua", keyboardType = KeyboardType.Text)
                 }

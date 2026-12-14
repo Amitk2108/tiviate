@@ -1016,5 +1016,13 @@
 "Sync failed: wrong code. Type the code the other device shows.": "Synchroniseren mislukt: verkeerde code. Typ de code die het andere apparaat toont.",
 "Sync failed: the other device didn't answer. Open Settings → Sync on it, on the same Wi-Fi.": "Synchroniseren mislukt: het andere apparaat antwoordde niet. Open daarop Instellingen → Synchroniseren, op hetzelfde wifi.",
 "Sync failed: %s": "Synchroniseren mislukt: %s",
-"Largest": "Grootst"
+"Largest": "Grootst",
+"Username (optional)": "Gebruikersnaam (optioneel)",
+"Password (optional)": "Wachtwoord (optioneel)",
+"Switch to the channel when it starts": "Overschakelen naar de zender als het begint",
+"Switching in %s": "Overschakelen over %s",
+"TV guide font size": "Tv-gids: Tekstgrootte",
+"Same as the app": "Zoals de app",
+"Time shown in the guide": "Getoonde tijd in de gids",
+"Two pictures side by side": "Twee beelden naast elkaar"
 }

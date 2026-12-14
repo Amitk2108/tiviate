@@ -1023,5 +1023,13 @@
 "Sync failed: wrong code. Type the code the other device shows.": "ಸಿಂಕ್ ವಿಫಲವಾಗಿದೆ: ತಪ್ಪು ಕೋಡ್. ಇನ್ನೊಂದು ಸಾಧನ ತೋರಿಸುವ ಕೋಡ್ ಟೈಪ್ ಮಾಡಿ.",
 "Sync failed: the other device didn't answer. Open Settings → Sync on it, on the same Wi-Fi.": "ಸಿಂಕ್ ವಿಫಲವಾಗಿದೆ: ಇನ್ನೊಂದು ಸಾಧನ ಉತ್ತರಿಸಲಿಲ್ಲ. ಅದರಲ್ಲಿ ಸೆಟ್ಟಿಂಗ್‌ಗಳು → ಸಿಂಕ್ ತೆರೆಯಿರಿ, ಅದೇ Wi-Fi ನಲ್ಲಿ.",
 "Sync failed: %s": "ಸಿಂಕ್ ವಿಫಲವಾಗಿದೆ: %s",
-"Largest": "ಅತಿ ದೊಡ್ಡದು"
+"Largest": "ಅತಿ ದೊಡ್ಡದು",
+"Username (optional)": "ಬಳಕೆದಾರ ಹೆಸರು (ಐಚ್ಛಿಕ)",
+"Password (optional)": "ಪಾಸ್‌ವರ್ಡ್ (ಐಚ್ಛಿಕ)",
+"Switch to the channel when it starts": "ಆರಂಭವಾದಾಗ ಚಾನಲ್‌ಗೆ ಬದಲಿಸಿ",
+"Switching in %s": "%s ನಲ್ಲಿ ಬದಲಾಗುತ್ತದೆ",
+"TV guide font size": "ಟಿವಿ ಗೈಡ್: ಫಾಂಟ್ ಗಾತ್ರ",
+"Same as the app": "ಆ್ಯಪ್‌ನಂತೆಯೇ",
+"Time shown in the guide": "ಮಾರ್ಗದರ್ಶಿಯಲ್ಲಿ ತೋರಿಸುವ ಸಮಯ",
+"Two pictures side by side": "ಅಕ್ಕಪಕ್ಕ ಎರಡು ಚಿತ್ರಗಳು"
 }

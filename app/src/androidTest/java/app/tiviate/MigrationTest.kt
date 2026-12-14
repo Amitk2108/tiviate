@@ -20,6 +20,22 @@ class MigrationTest {
     @get:Rule
     val helper = MigrationTestHelper(InstrumentationRegistry.getInstrumentation(), TiviateDatabase::class.java)
 
+    /** v10 (0.9.1): favourites stay, and start without a place in the Global favorites order. */
+    @Test
+    fun favoritesSurviveTheGlobalOrderUpgrade() {
+        val v9 = "migration-v9-test.db"
+        helper.createDatabase(v9, 9).apply {
+            execSQL("INSERT INTO favorite (playlistId, stableKey, addedAt, position) VALUES (1, 'k7', 99, 3)")
+            close()
+        }
+        val db = helper.runMigrationsAndValidate(v9, 10, true, Migrations.MIGRATION_9_10)
+        db.query("SELECT position, globalPosition FROM favorite WHERE stableKey = 'k7'").use { c ->
+            assertTrue(c.moveToFirst())
+            assertEquals(3, c.getInt(0))
+            assertTrue(c.isNull(1))
+        }
+    }
+
     /** v9 (0.8.9): playlists keep their login; backup addresses and the guide's "New" start empty. */
     @Test
     fun playlistsKeepTheirLoginWhenBackupAddressesArrive() {

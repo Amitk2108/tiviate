@@ -16,9 +16,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
@@ -55,13 +57,30 @@ val GUIDE_CHANNEL_WIDTH = 250.dp
 /** A guide row's usual height for the chosen text size: taller rows for bigger text (discussion #20, Skmlog). */
 fun guideRowHeight(fontScale: Float): Dp = GUIDE_ROW_HEIGHT * fontScale.coerceAtLeast(1f)
 
+/** The guide's text scale: its own size if set (Reddit, dberthia), else the app's. */
+fun guideScale(s: app.tiviate.data.AppSettings): Float = (s.guideFontSize ?: s.fontSize).scale
+
+/** Settings → TV guide font size: the app's size, then Small … Largest, then the app's again. */
+fun nextGuideFontSize(current: app.tiviate.data.FontSize?): app.tiviate.data.FontSize? =
+    if (current == null) app.tiviate.data.FontSize.entries.first() else app.tiviate.data.FontSize.entries.getOrNull(current.ordinal + 1)
+
+/** Draws [content] at the guide's own text size (the app's whole text size is set once, at the root). */
+@Composable
+fun GuideTextSize(s: app.tiviate.data.AppSettings, content: @Composable () -> Unit) {
+    val own = s.guideFontSize
+    val d = androidx.compose.ui.platform.LocalDensity.current
+    val density = if (own == null || own == s.fontSize) d else androidx.compose.ui.unit.Density(d.density, d.fontScale / s.fontSize.scale * own.scale)
+    androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalDensity provides density, content = content)
+}
+
 /** Time ruler over the programme columns: one label per slot. */
 @Composable
-fun GuideHeader(viewStartMs: Long, windowMs: Long, slotMs: Long, stripWidth: Dp, dayLabel: String, channelWidth: Dp = GUIDE_CHANNEL_WIDTH) {
+fun GuideHeader(viewStartMs: Long, windowMs: Long, slotMs: Long, stripWidth: Dp, dayLabel: String, channelWidth: Dp = GUIDE_CHANNEL_WIDTH, slide: (() -> Float)? = null) {
     Row(Modifier.fillMaxWidth().height(36.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(dayLabel, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.width(channelWidth).padding(start = if (channelWidth < 120.dp) 4.dp else 16.dp), style = TextStyle(color = Tokens.Cyan, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold))
-        Box(Modifier.width(stripWidth).fillMaxHeight().clipToBounds()) {
-            var t = viewStartMs
+        Box(Modifier.width(stripWidth).fillMaxHeight().clipToBounds().slide(slide)) {
+            // The phone guide stops anywhere (20:02): its labels stay on the half hours; one partly scrolled away is left out.
+            var t = if (slide == null) viewStartMs else viewStartMs + Math.floorMod(-(viewStartMs + java.util.TimeZone.getDefault().getOffset(viewStartMs)), slotMs)
             while (t < viewStartMs + windowMs) {
                 val x = stripWidth * ((t - viewStartMs).toFloat() / windowMs)
                 Text(formatTime(t), modifier = Modifier.offset(x = x + 8.dp).align(Alignment.CenterStart), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.Medium))
@@ -99,6 +118,8 @@ fun GuideRow(
     rowHeight: Dp = GUIDE_ROW_HEIGHT,
     /** The phone guide: each programme's start time under its title (GitHub #89). */
     showTimes: Boolean = false,
+    /** The phone guide: pixels dragged short of a [SLIDE_STEP_MS] step, drawn as a slide without recomposing the row. */
+    slide: (() -> Float)? = null,
 ) {
     Row(
         Modifier.fillMaxWidth().height(rowHeight).padding(vertical = 2.dp)
@@ -106,14 +127,15 @@ fun GuideRow(
             .then(if (focused != null) Modifier.border(3.dp, Tokens.Selector, Tokens.SmallShape).testTag("guide_selected_row") else Modifier),
     ) {
         ChannelCell(channel, isPlaying, showNumber, rowFocused = focused != null, width = channelWidth, number = number)
-        Box(Modifier.width(stripWidth).fillMaxHeight().clipToBounds()) {
+        Box(Modifier.width(stripWidth).fillMaxHeight().clipToBounds().slide(slide)) {
             val viewEnd = viewStartMs + windowMs
+            val edge = if (slide == null) 0L else SLIDE_STEP_MS // sliding brings up to a step either side into view
             val type = channel?.let { app.tiviate.core.catchup.Catchup.effectiveType(it.catchupType, it.catchupSource, guessCatchup) }
             val archive = channel != null && (type != null || !channel.catchupSource.isNullOrBlank())
             fun replay(startMs: Long, stopMs: Long) =
                 archive && app.tiviate.core.catchup.Catchup.available(type, channel!!.catchupSource, channel.catchupDays, startMs, stopMs, nowMs)
             for (p in programmes) {
-                if (p.stopMs <= viewStartMs || p.startMs >= viewEnd) continue
+                if (p.stopMs <= viewStartMs - edge || p.startMs >= viewEnd + edge) continue
                 val isFocused = focused?.programme?.id == p.id && focused.programme != null
                 val reminded = channel != null && reminders.isNotEmpty() && app.tiviate.data.Reminders.key(channel.playlistId, channel.stableKey, p.startMs) in reminders
                 ProgrammeBlock(p.title, p.startMs, p.stopMs, viewStartMs, windowMs, stripWidth, nowMs, isFocused, highlight = highlight, replay = replay(p.startMs, p.stopMs), reminded = reminded, showTime = showTimes)
@@ -218,6 +240,8 @@ private fun ProgrammeBlock(
     Box(
         Modifier
             .offset(x = stripWidth * place.start)
+            // GitHub #98: wider than the strip (a long programme), its width was cut to the strip's and the row ended early.
+            .wrapContentWidth(Alignment.Start, unbounded = true)
             .width(stripWidth * place.width)
             .fillMaxHeight()
             .padding(end = 3.dp)
@@ -262,12 +286,17 @@ private fun ProgrammeBlock(
 
 /** Vertical line marking the current time across the programme columns. */
 @Composable
-fun NowLine(viewStartMs: Long, windowMs: Long, nowMs: Long, stripWidth: Dp, channelWidth: Dp = GUIDE_CHANNEL_WIDTH) {
+fun NowLine(viewStartMs: Long, windowMs: Long, nowMs: Long, stripWidth: Dp, channelWidth: Dp = GUIDE_CHANNEL_WIDTH, slide: (() -> Float)? = null) {
     if (nowMs < viewStartMs || nowMs >= viewStartMs + windowMs) return
     val x = channelWidth + stripWidth * ((nowMs - viewStartMs).toFloat() / windowMs)
     Box(Modifier.fillMaxSize()) {
-        Box(Modifier.offset(x = x).width(2.dp).fillMaxHeight().background(Tokens.Cyan))
+        Box(Modifier.offset(x = x).slide(slide).width(2.dp).fillMaxHeight().background(Tokens.Cyan))
     }
 }
 
 private val ELAPSED = Color(0xFF16263D)
+
+/** The phone guide moves its rows in steps this long; drags in between only slide them ([GuideState.drag]). */
+internal const val SLIDE_STEP_MS = 2 * 60_000L
+
+private fun Modifier.slide(by: (() -> Float)?): Modifier = if (by == null) this else graphicsLayer { translationX = by() }

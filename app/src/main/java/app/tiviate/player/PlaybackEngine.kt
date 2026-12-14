@@ -42,7 +42,8 @@ data class PlaybackState(
 )
 
 /** Where playback is in a stream that can be moved through (films, or live with a rewind window). */
-data class SeekInfo(val positionMs: Long, val durationMs: Long, val live: Boolean)
+/** [rewound]: live TV the viewer paused or moved back in (a live stream also plays a little behind its end by itself). */
+data class SeekInfo(val positionMs: Long, val durationMs: Long, val live: Boolean, val rewound: Boolean = false)
 
 /**
  * The small surface the UI needs from a player. Media3 is the implementation today; another
