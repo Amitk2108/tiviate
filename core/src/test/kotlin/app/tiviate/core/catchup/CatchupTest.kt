@@ -77,6 +77,19 @@ class CatchupTest {
         )
     }
 
+    /** Report #232 (DuneHD): "&offset=…" on a link without a query starts it with "?"; one with a query keeps "&". */
+    @Test
+    fun appendStartingWithAmpersandOnALinkWithoutAQuery() {
+        assertEquals(
+            "https://cdn.example/CH/manifest.mpd?offset=-7200&utcstart=$n",
+            best("append", "&offset=-\${offset}&utcstart=\${timestamp}", "https://cdn.example/CH/manifest.mpd", start, end, now),
+        )
+        assertEquals(
+            "https://cdn.example/CH/manifest.mpd?token=AB&offset=-7200&utcstart=$n",
+            best("append", "&offset=-\${offset}&utcstart=\${timestamp}", "https://cdn.example/CH/manifest.mpd?token=AB", start, end, now),
+        )
+    }
+
     @Test
     fun defaultAndAppendFillTheTemplate() {
         assertEquals(

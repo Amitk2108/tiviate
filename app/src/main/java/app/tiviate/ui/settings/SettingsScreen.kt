@@ -1486,7 +1486,7 @@ private fun PlayerSection() {
         ToggleRow(t("Always highest quality"), settings.highestQuality, { update { it.copy(highestQuality = !it.highestQuality) } }, tag = "setting_highest_quality", caption = t("Off: automatic — the quality follows your connection."))
         ToggleRow(t("Black screen while switching channels"), settings.blackOnSwitch, { update { it.copy(blackOnSwitch = !it.blackOnSwitch) } }, tag = "setting_black")
         Heading(t("Picture and sound"))
-        ToggleRow(t("Match TV refresh rate to video"), settings.matchRefreshRate, { update { it.copy(matchRefreshRate = !it.matchRefreshRate) } }, tag = "setting_afr", caption = t("Refresh-rate matching removes judder on 25/50 fps channels; the screen may blink when it switches."))
+        ToggleRow(t("Match TV refresh rate to video"), settings.matchRefreshRate, { update { it.copy(matchRefreshRate = !it.matchRefreshRate) } }, tag = "setting_afr", caption = t("Switches the TV to each channel's frame rate (50 Hz for 25 or 50 fps, 60 Hz for 30 or 60 fps), which removes judder; the screen may blink when it switches."))
         ToggleRow(t("Prefer surround sound (5.1/7.1) when a channel has it"), settings.preferSurround, { update { it.copy(preferSurround = !it.preferSurround) } }, tag = "setting_surround")
         ToggleRow(t("Upmix stereo to 5.1"), settings.stereoUpmix, { update { it.copy(stereoUpmix = !it.stereoUpmix) } },
             tag = "setting_stereo_upmix", caption = t("Requires 5.1 PCM output. Passthrough skips the effect. Tunneling is suspended while upmix is on."))
@@ -1631,6 +1631,7 @@ private fun AppearanceSection() {
             update { it.copy(guideFontSize = app.tiviate.ui.guide.nextGuideFontSize(it.guideFontSize)) }
         }
         ValueRow(t("Panel transparency"), "${settings.panelTransparency} %", "setting_transparency") { update { it.copy(panelTransparency = listOf(0, 20, 40, 60).after(it.panelTransparency)) } }
+        ToggleRow(t("Solid black info bar"), settings.solidInfoBar, { update { it.copy(solidInfoBar = !it.solidInfoBar) } }, tag = "setting_solid_info_bar")
         ToggleRow(t("Animations"), settings.animations, { update { it.copy(animations = !it.animations) } }, tag = "setting_animations")
         ToggleRow(t("Loading spinner"), settings.loadingSpinner, { update { it.copy(loadingSpinner = !it.loadingSpinner) } }, tag = "setting_loading_spinner", caption = t("The spinning wheel while a channel opens or changes."))
         Heading(t("Channels"))

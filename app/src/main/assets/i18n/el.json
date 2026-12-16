@@ -190,7 +190,7 @@
 "Prefer software video decoder": "Προτίμηση αποκωδικοποιητή βίντεο λογισμικού",
 "Tunneled playback": "Αναπαραγωγή μέσω σήραγγας",
 "Match TV refresh rate to video": "Προσαρμογή ρυθμού ανανέωσης τηλεόρασης στο βίντεο",
-"Refresh-rate matching removes judder on 25/50 fps channels; the screen may blink when it switches.": "Η προσαρμογή του ρυθμού ανανέωσης εξαλείφει το τρεμόπαιγμα σε κανάλια 25/50 fps. Η οθόνη μπορεί να αναβοσβήσει κατά την αλλαγή.",
+"Switches the TV to each channel's frame rate (50 Hz for 25 or 50 fps, 60 Hz for 30 or 60 fps), which removes judder; the screen may blink when it switches.": "Αλλάζει την τηλεόραση στον ρυθμό καρέ κάθε καναλιού (50 Hz για 25 ή 50 fps, 60 Hz για 30 ή 60 fps), κάτι που εξαλείφει το τρεμόπαιγμα· η οθόνη μπορεί να αναβοσβήσει κατά την αλλαγή.",
 "Prefer surround sound (5.1/7.1) when a channel has it": "Προτίμηση ήχου surround (5.1/7.1) όταν το κανάλι τον διαθέτει",
 "Black screen while switching channels": "Μαύρη οθόνη κατά την αλλαγή καναλιού",
 "Always open channels in another player": "Πάντα άνοιγμα καναλιών σε άλλη εφαρμογή αναπαραγωγής",
@@ -1066,5 +1066,6 @@
 "Move to the bottom": "Μετακίνηση στο τέλος",
 "Show video and sound details": "Εμφάνιση στοιχείων εικόνας και ήχου",
 "The resolution, frame rate and sound format beside the channel's name.": "Η ανάλυση, ο ρυθμός καρέ και η μορφή ήχου δίπλα στο όνομα του καναλιού.",
-"Episode %d": "Επεισόδιο %d"
+"Episode %d": "Επεισόδιο %d",
+"Solid black info bar": "Συμπαγής μαύρη γραμμή πληροφοριών"
 }

@@ -190,7 +190,7 @@
 "Prefer software video decoder": "تفضيل وحدة فك ترميز الفيديو البرمجية",
 "Tunneled playback": "التشغيل النفقي",
 "Match TV refresh rate to video": "مطابقة معدل تحديث التلفزيون مع الفيديو",
-"Refresh-rate matching removes judder on 25/50 fps channels; the screen may blink when it switches.": "تزيل مطابقة معدل التحديث التقطّع في قنوات 25/50 fps، وقد تومض الشاشة عند التبديل.",
+"Switches the TV to each channel's frame rate (50 Hz for 25 or 50 fps, 60 Hz for 30 or 60 fps), which removes judder; the screen may blink when it switches.": "يبدّل التلفاز إلى معدل إطارات كل قناة (50 هرتز لـ 25 أو 50 إطارًا/ث، و60 هرتز لـ 30 أو 60 إطارًا/ث)، ما يزيل التقطّع؛ قد تومض الشاشة عند التبديل.",
 "Prefer surround sound (5.1/7.1) when a channel has it": "تفضيل الصوت المحيطي (5.1/7.1) عند توفره في القناة",
 "Black screen while switching channels": "شاشة سوداء أثناء تبديل القنوات",
 "Always open channels in another player": "فتح القنوات دائمًا في مشغّل آخر",
@@ -1066,5 +1066,6 @@
 "Move to the bottom": "نقل إلى الأسفل",
 "Show video and sound details": "إظهار تفاصيل الصورة والصوت",
 "The resolution, frame rate and sound format beside the channel's name.": "الدقة ومعدل الإطارات وصيغة الصوت بجانب اسم القناة.",
-"Episode %d": "الحلقة %d"
+"Episode %d": "الحلقة %d",
+"Solid black info bar": "شريط معلومات أسود بالكامل"
 }

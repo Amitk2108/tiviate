@@ -190,7 +190,7 @@
 "Prefer software video decoder": "Предпочитать программный видеодекодер",
 "Tunneled playback": "Туннельное воспроизведение",
 "Match TV refresh rate to video": "Подстраивать частоту телевизора под видео",
-"Refresh-rate matching removes judder on 25/50 fps channels; the screen may blink when it switches.": "Подстройка частоты убирает рывки на каналах 25/50 кадров; при переключении экран может мигнуть.",
+"Switches the TV to each channel's frame rate (50 Hz for 25 or 50 fps, 60 Hz for 30 or 60 fps), which removes judder; the screen may blink when it switches.": "Переключает телевизор на частоту кадров каждого канала (50 Гц для 25 или 50 кадр/с, 60 Гц для 30 или 60 кадр/с), что убирает рывки; при переключении экран может мигнуть.",
 "Prefer surround sound (5.1/7.1) when a channel has it": "Предпочитать объёмный звук (5.1/7.1), если он есть",
 "Black screen while switching channels": "Чёрный экран при переключении каналов",
 "Always open channels in another player": "Всегда открывать каналы в другом плеере",
@@ -1066,5 +1066,6 @@
 "Move to the bottom": "Переместить в конец",
 "Show video and sound details": "Показывать данные изображения и звука",
 "The resolution, frame rate and sound format beside the channel's name.": "Разрешение, частота кадров и формат звука рядом с названием канала.",
-"Episode %d": "Серия %d"
+"Episode %d": "Серия %d",
+"Solid black info bar": "Сплошная чёрная инфопанель"
 }

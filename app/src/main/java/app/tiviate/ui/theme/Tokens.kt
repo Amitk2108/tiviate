@@ -37,6 +37,7 @@ object ThemeState {
     var clockSize by mutableStateOf(ClockSize.MEDIUM)
     var clockShowDate by mutableStateOf(false)
     var showStreamBadges by mutableStateOf(true)
+    var solidInfoBar by mutableStateOf(false)
     var loadingSpinner by mutableStateOf(true)
     var guideLogosFirst by mutableStateOf(false)
     var bigLogos by mutableStateOf(false)
@@ -55,6 +56,7 @@ object ThemeState {
         clockSize = s.clockSize
         clockShowDate = s.clockShowDate
         showStreamBadges = s.showStreamBadges
+        solidInfoBar = s.solidInfoBar
     }
 }
 

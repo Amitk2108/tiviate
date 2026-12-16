@@ -189,7 +189,7 @@
 "Prefer software video decoder": "Yazılım video kod çözücüyü tercih et",
 "Tunneled playback": "Tünelli oynatma",
 "Match TV refresh rate to video": "TV yenileme hızını videoya eşle",
-"Refresh-rate matching removes judder on 25/50 fps channels; the screen may blink when it switches.": "Yenileme hızı eşleme, 25/50 fps kanallarda takılmayı giderir; geçiş sırasında ekran kısa süre kararabilir.",
+"Switches the TV to each channel's frame rate (50 Hz for 25 or 50 fps, 60 Hz for 30 or 60 fps), which removes judder; the screen may blink when it switches.": "TV'yi her kanalın kare hızına geçirir (25 veya 50 fps için 50 Hz, 30 veya 60 fps için 60 Hz), böylece takılmalar giderilir; geçişte ekran bir an yanıp sönebilir.",
 "Prefer surround sound (5.1/7.1) when a channel has it": "Kanalda varsa surround sesi (5.1/7.1) tercih et",
 "Black screen while switching channels": "Kanal değiştirirken siyah ekran",
 "Always open channels in another player": "Kanalları her zaman başka bir oynatıcıda aç",
@@ -1066,5 +1066,6 @@
 "Move to the bottom": "En alta taşı",
 "Show video and sound details": "Görüntü ve ses ayrıntılarını göster",
 "The resolution, frame rate and sound format beside the channel's name.": "Kanal adının yanında çözünürlük, kare hızı ve ses biçimi.",
-"Episode %d": "%d. bölüm"
+"Episode %d": "%d. bölüm",
+"Solid black info bar": "Tamamen siyah bilgi çubuğu"
 }

@@ -57,6 +57,28 @@ class PlaybackIssueTest {
     }
 }
 
+/** Report #240: a decoder that stops showing frames while the sound (the clock) carries on. */
+class FrozenPictureWatchTest {
+
+    @Test
+    fun framesThatStopWhileTheClockRunsAreFrozen() {
+        val w = FrozenPictureWatch(limitMs = 6_000)
+        assertFalse(w.onSample(0, playing = true, framesShown = 10, positionMs = 0))
+        assertFalse(w.onSample(5_000, playing = true, framesShown = 10, positionMs = 5_000))
+        assertTrue(w.onSample(6_000, playing = true, framesShown = 10, positionMs = 6_000))
+    }
+
+    @Test
+    fun newFramesPauseOrAStoppedClockAreNot() {
+        val w = FrozenPictureWatch(limitMs = 6_000)
+        w.onSample(0, playing = true, framesShown = 10, positionMs = 0)
+        assertFalse(w.onSample(7_000, playing = true, framesShown = 11, positionMs = 7_000)) // a new frame
+        assertFalse(w.onSample(14_000, playing = false, framesShown = 11, positionMs = 7_000)) // paused
+        w.onSample(20_000, playing = true, framesShown = 11, positionMs = 7_000)
+        assertFalse(w.onSample(27_000, playing = true, framesShown = 11, positionMs = 7_500)) // the whole stream stalled: the watchdog's case
+    }
+}
+
 class StallWatchdogTest {
 
     @Test

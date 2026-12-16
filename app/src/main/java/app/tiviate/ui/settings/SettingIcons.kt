@@ -274,6 +274,7 @@ private val SETTING_ICONS: Map<String, ImageVector> = mapOf(
     "setting_font_size" to Icons.Rounded.FormatSize,
     "setting_guide_font_size" to Icons.Rounded.FormatSize,
     "setting_transparency" to Icons.Rounded.Opacity,
+    "setting_solid_info_bar" to Icons.Rounded.Opacity,
     "setting_animations" to Icons.Rounded.Animation,
     "setting_loading_spinner" to Icons.Rounded.HourglassEmpty,
     "setting_big_logos" to Icons.Rounded.ZoomOutMap,

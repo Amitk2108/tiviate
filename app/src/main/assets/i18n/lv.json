@@ -187,7 +187,7 @@
 "Prefer software video decoder": "Dot priekšroku programmatūras video dekoderim",
 "Tunneled playback": "Tunelētā atskaņošana",
 "Match TV refresh rate to video": "Pielāgot televizora atsvaidzes intensitāti video",
-"Refresh-rate matching removes judder on 25/50 fps channels; the screen may blink when it switches.": "Atsvaidzes intensitātes pielāgošana novērš raustīšanos 25/50 fps kanālos; pārslēdzoties ekrāns var nomirgot.",
+"Switches the TV to each channel's frame rate (50 Hz for 25 or 50 fps, 60 Hz for 30 or 60 fps), which removes judder; the screen may blink when it switches.": "Pārslēdz televizoru uz katra kanāla kadru frekvenci (50 Hz pie 25 vai 50 fps, 60 Hz pie 30 vai 60 fps), kas novērš raustīšanos; pārslēdzot ekrāns var nomirgot.",
 "Prefer surround sound (5.1/7.1) when a channel has it": "Dot priekšroku telpiskajai skaņai (5.1/7.1), ja kanālam tā ir",
 "Black screen while switching channels": "Melns ekrāns, pārslēdzot kanālus",
 "Always open channels in another player": "Vienmēr atvērt kanālus citā atskaņotājā",
@@ -1064,5 +1064,6 @@
 "Move to the bottom": "Pārvietot uz leju",
 "Show video and sound details": "Rādīt attēla un skaņas datus",
 "The resolution, frame rate and sound format beside the channel's name.": "Izšķirtspēja, kadru nomaiņas ātrums un skaņas formāts blakus kanāla nosaukumam.",
-"Episode %d": "%d. sērija"
+"Episode %d": "%d. sērija",
+"Solid black info bar": "Pilnīgi melna informācijas josla"
 }

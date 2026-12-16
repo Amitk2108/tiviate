@@ -56,7 +56,7 @@ fun ZapBanner(
     Box(
         modifier
             .fillMaxWidth()
-            .background(Brush.verticalGradient(listOf(Color.Transparent, Tokens.Scrim)))
+            .background(if (app.tiviate.ui.theme.ThemeState.solidInfoBar) Brush.verticalGradient(listOf(Color.Black, Color.Black)) else Brush.verticalGradient(listOf(Color.Transparent, Tokens.Scrim)))
             .padding(start = Tokens.SafeMargin, end = Tokens.SafeMargin, top = 64.dp, bottom = 36.dp)
             .testTag("zap_banner"),
     ) {

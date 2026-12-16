@@ -190,7 +190,7 @@
 "Prefer software video decoder": "პროგრამული ვიდეოდეკოდერის უპირატესობა",
 "Tunneled playback": "გვირაბული დაკვრა",
 "Match TV refresh rate to video": "ტელევიზორის განახლების სიხშირის მორგება ვიდეოზე",
-"Refresh-rate matching removes judder on 25/50 fps channels; the screen may blink when it switches.": "განახლების სიხშირის მორგება აქრობს კანკალს 25/50 fps არხებზე; გადართვისას ეკრანი შეიძლება წამით ჩაქრეს.",
+"Switches the TV to each channel's frame rate (50 Hz for 25 or 50 fps, 60 Hz for 30 or 60 fps), which removes judder; the screen may blink when it switches.": "ტელევიზორს თითოეული არხის კადრების სიხშირეზე გადართავს (50 ჰც 25 ან 50 კადრ/წმ-ისთვის, 60 ჰც 30 ან 60 კადრ/წმ-ისთვის), რაც ხტუნვას აშორებს; გადართვისას ეკრანი შეიძლება ციმციმებდეს.",
 "Prefer surround sound (5.1/7.1) when a channel has it": "გარსშემომცველი ხმის (5.1/7.1) უპირატესობა, თუ არხს აქვს",
 "Black screen while switching channels": "შავი ეკრანი არხის გადართვისას",
 "Always open channels in another player": "არხების ყოველთვის სხვა ფლეერში გახსნა",
@@ -1066,5 +1066,6 @@
 "Move to the bottom": "ბოლოში გადატანა",
 "Show video and sound details": "ვიდეოსა და ხმის დეტალების ჩვენება",
 "The resolution, frame rate and sound format beside the channel's name.": "გარჩევადობა, კადრების სიხშირე და ხმის ფორმატი არხის სახელთან.",
-"Episode %d": "ეპიზოდი %d"
+"Episode %d": "ეპიზოდი %d",
+"Solid black info bar": "სრულად შავი ინფორმაციის ზოლი"
 }

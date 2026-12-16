@@ -121,6 +121,29 @@ class StallWatchdog(private val bufferingLimitMs: Long = 20_000, private val fro
     }
 }
 
+/**
+ * The picture stopped while the sound plays on (Reddit and report #240, Google TV Streamer: the box's video decoder froze
+ * live TV on every channel, the software one played it). The stall watchdog can't see it: the clock still moves.
+ */
+class FrozenPictureWatch(private val limitMs: Long = 6_000) {
+    private var frames = -1L
+    private var since = 0L
+    private var position = 0L
+
+    fun reset() { frames = -1L }
+
+    /** True when no new frame was shown for [limitMs] while playback moved on by about as much. */
+    fun onSample(nowMs: Long, playing: Boolean, framesShown: Long, positionMs: Long): Boolean {
+        if (!playing || framesShown != frames) {
+            frames = framesShown
+            since = nowMs
+            position = positionMs
+            return false
+        }
+        return nowMs - since >= limitMs && positionMs - position >= limitMs - 1_000
+    }
+}
+
 object StreamType {
     /** Picks the media type from the URL path; null lets ExoPlayer detect progressive formats (e.g. MPEG-TS). */
     fun mimeFromUrl(url: String): String? {

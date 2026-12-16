@@ -186,7 +186,7 @@
 "Prefer software video decoder": "Uprednostniť softvérový dekodér videa",
 "Tunneled playback": "Tunelované prehrávanie",
 "Match TV refresh rate to video": "Prispôsobiť obnovovaciu frekvenciu televízora videu",
-"Refresh-rate matching removes judder on 25/50 fps channels; the screen may blink when it switches.": "Prispôsobenie frekvencie odstráni trhanie pri kanáloch 25/50 fps; obrazovka môže pri prepnutí bliknúť.",
+"Switches the TV to each channel's frame rate (50 Hz for 25 or 50 fps, 60 Hz for 30 or 60 fps), which removes judder; the screen may blink when it switches.": "Prepne televízor na snímkovú frekvenciu každého kanála (50 Hz pre 25 alebo 50 fps, 60 Hz pre 30 alebo 60 fps), čo odstráni trhanie; obrazovka môže pri prepnutí bliknúť.",
 "Prefer surround sound (5.1/7.1) when a channel has it": "Uprednostniť priestorový zvuk (5.1/7.1), ak ho kanál má",
 "Black screen while switching channels": "Čierna obrazovka pri prepínaní kanálov",
 "Always open channels in another player": "Vždy otvárať kanály v inom prehrávači",
@@ -1066,5 +1066,6 @@
 "Move to the bottom": "Presunúť úplne dole",
 "Show video and sound details": "Zobraziť údaje o obraze a zvuku",
 "The resolution, frame rate and sound format beside the channel's name.": "Rozlíšenie, snímková frekvencia a formát zvuku vedľa názvu kanála.",
-"Episode %d": "Diel %d"
+"Episode %d": "Diel %d",
+"Solid black info bar": "Plná čierna informačná lišta"
 }

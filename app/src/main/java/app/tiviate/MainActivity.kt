@@ -34,6 +34,21 @@ class TiviateActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // GitHub #115 (Huawei): Back at the first screen closed Tiviate while "Keep playing in the background" went on, and
+        // coming back built every screen again, which stopped and reloaded the stream. With the sound going on, Back now
+        // leaves Tiviate as Home does (Android 12 and later already do so). Added first, so every screen's own Back wins.
+        onBackPressedDispatcher.addCallback(this, object : androidx.activity.OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                val player = graph.player
+                if (app.tiviate.player.BackgroundPlayback.wanted(onTv, player.backgroundPlayback, player.engine.state.value.isPlaying, isInPictureInPictureMode)) {
+                    moveTaskToBack(true)
+                } else {
+                    isEnabled = false
+                    onBackPressedDispatcher.onBackPressed()
+                    isEnabled = true
+                }
+            }
+        })
         // TVs stay landscape; phones and tablets turn freely (upright = video and list, sideways = fullscreen).
         if (app.tiviate.ui.forcedFormFactor == app.tiviate.ui.FormFactor.TV || app.tiviate.ui.isTvDevice(this)) {
             requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE

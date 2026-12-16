@@ -200,6 +200,9 @@ fun PlayerScreen() {
         value = vm.earlierChannels(setOfNotNull(current?.id, graph.player.previous.value?.id))
     }
 
+    val libraryCount by remember(playlist?.id) { graph.library.shownCount(playlist?.id) }.collectAsStateWithLifecycle(0)
+    val kidsOn by graph.profiles.kidsOn.collectAsStateWithLifecycle(false)
+
     fun optionItems(subtitle: String): List<OptionItem> {
         fun pick(tag: String, kind: PickerKind) { vm.lastOptionTag = tag; vm.open(Overlay.Picker(kind)) }
         val ch = current
@@ -208,6 +211,8 @@ fun PlayerScreen() {
             // With the guide turned off it stays here when the playlist has one: Right and Back keep their guide-less ways,
             // and Back from it returns to the channel (Reddit, Vincenz-G).
             if (settings.guideScreen || hasGuide) OptionItem("option_guide", t("TV guide"), null) { vm.close(); showGuide() } else null,
+            // Discussion #15 (MagedShahen-0o0): with the guide turned off, Movies & Series was hard to reach on a TV.
+            if (libraryCount > 0 && !kidsOn) OptionItem("option_library", t("Movies & Series"), null) { vm.close(); nav.push(Screen.Library) } else null,
             // Phones: a tap opens this menu straight away (GitHub #48), so leaving fullscreen is one of its first cards.
             if (phoneFullscreen) OptionItem("option_exit_fullscreen", t("Exit fullscreen"), null) { vm.close(); leaveFullscreen() } else null,
             // TVs: the same way out, also for touch screens in the TV layout that have no Back key (discussion #43).

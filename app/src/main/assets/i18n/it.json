@@ -181,7 +181,7 @@
 "Prefer software video decoder": "Preferisci il decoder video software",
 "Tunneled playback": "Riproduzione in tunnel",
 "Match TV refresh rate to video": "Adatta la frequenza del TV al video",
-"Refresh-rate matching removes judder on 25/50 fps channels; the screen may blink when it switches.": "Adattare la frequenza elimina gli scatti sui canali a 25/50 fps; lo schermo può lampeggiare al cambio.",
+"Switches the TV to each channel's frame rate (50 Hz for 25 or 50 fps, 60 Hz for 30 or 60 fps), which removes judder; the screen may blink when it switches.": "Porta il televisore alla frequenza di ogni canale (50 Hz per 25 o 50 fps, 60 Hz per 30 o 60 fps), eliminando gli scatti; lo schermo può lampeggiare al cambio.",
 "Prefer surround sound (5.1/7.1) when a channel has it": "Preferisci l'audio surround (5.1/7.1) se il canale lo ha",
 "Black screen while switching channels": "Schermo nero durante il cambio canale",
 "Always open channels in another player": "Apri sempre i canali in un altro lettore",
@@ -1060,5 +1060,6 @@
 "Move to the bottom": "Sposta in fondo",
 "Show video and sound details": "Mostra dettagli di video e audio",
 "The resolution, frame rate and sound format beside the channel's name.": "Risoluzione, fotogrammi al secondo e formato audio accanto al nome del canale.",
-"Episode %d": "Episodio %d"
+"Episode %d": "Episodio %d",
+"Solid black info bar": "Barra informazioni nera opaca"
 }

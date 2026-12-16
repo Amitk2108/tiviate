@@ -190,7 +190,7 @@
 "Prefer software video decoder": "Дај предност софтверском видео декодеру",
 "Tunneled playback": "Тунелована репродукција",
 "Match TV refresh rate to video": "Усклади освежавање ТВ-а са видеом",
-"Refresh-rate matching removes judder on 25/50 fps channels; the screen may blink when it switches.": "Усклађивање освежавања уклања трзање на каналима од 25/50 fps; екран може да трепне при промени.",
+"Switches the TV to each channel's frame rate (50 Hz for 25 or 50 fps, 60 Hz for 30 or 60 fps), which removes judder; the screen may blink when it switches.": "Пребацује телевизор на брзину сличица сваког канала (50 Hz за 25 или 50 fps, 60 Hz за 30 или 60 fps), што уклања трзање; екран може трепнути при пребацивању.",
 "Prefer surround sound (5.1/7.1) when a channel has it": "Дај предност звуку окружења (5.1/7.1) када га канал има",
 "Black screen while switching channels": "Црни екран при промени канала",
 "Always open channels in another player": "Увек отварај канале у другом плејеру",
@@ -1066,5 +1066,6 @@
 "Move to the bottom": "Премести на дно",
 "Show video and sound details": "Прикажи податке о слици и звуку",
 "The resolution, frame rate and sound format beside the channel's name.": "Резолуција, број слика у секунди и формат звука поред назива канала.",
-"Episode %d": "Епизода %d"
+"Episode %d": "Епизода %d",
+"Solid black info bar": "Потпуно црна трака са информацијама"
 }

@@ -183,7 +183,7 @@
 "Prefer software video decoder": "Preferați decodorul video software",
 "Tunneled playback": "Redare tunelată",
 "Match TV refresh rate to video": "Potriviți rata de reîmprospătare a televizorului cu videoclipul",
-"Refresh-rate matching removes judder on 25/50 fps channels; the screen may blink when it switches.": "Potrivirea ratei de reîmprospătare elimină sacadarea pe canalele de 25/50 fps; ecranul poate clipi la comutare.",
+"Switches the TV to each channel's frame rate (50 Hz for 25 or 50 fps, 60 Hz for 30 or 60 fps), which removes judder; the screen may blink when it switches.": "Trece televizorul pe frecvența fiecărui canal (50 Hz pentru 25 sau 50 fps, 60 Hz pentru 30 sau 60 fps), ceea ce elimină sacadarea; ecranul poate clipi la comutare.",
 "Prefer surround sound (5.1/7.1) when a channel has it": "Preferați sunetul surround (5.1/7.1) când canalul îl are",
 "Black screen while switching channels": "Ecran negru la schimbarea canalului",
 "Always open channels in another player": "Deschideți mereu canalele în alt player",
@@ -1060,5 +1060,6 @@
 "Move to the bottom": "Mută jos de tot",
 "Show video and sound details": "Arată detaliile de imagine și sunet",
 "The resolution, frame rate and sound format beside the channel's name.": "Rezoluția, cadrele pe secundă și formatul sunetului lângă numele canalului.",
-"Episode %d": "Episodul %d"
+"Episode %d": "Episodul %d",
+"Solid black info bar": "Bară de informații complet neagră"
 }

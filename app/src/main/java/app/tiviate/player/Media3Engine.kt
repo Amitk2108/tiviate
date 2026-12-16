@@ -194,6 +194,16 @@ class Media3Engine(
                 if (reconnector.onSample(SystemClock.elapsedRealtime(), p.isPlaying, buffering, p.currentPosition)) {
                     app.tiviate.data.EventLog.note("Player", if (buffering) "Stuck loading for 20 s (retry ${reconnector.attempt})" else "Picture stuck for 10 s (retry ${reconnector.attempt})")
                 }
+                // Tunnelled video keeps no frame counts; a software decoder already in use has nothing to fall back to.
+                val video = p.videoFormat
+                if (video != null && !softwareVideo && !settings.preferSoftwareDecoder && !settings.useTunneling) {
+                    val shown = p.videoDecoderCounters?.let { it.ensureUpdated(); it.renderedOutputBufferCount.toLong() }
+                    if (shown != null && frozenPicture.onSample(SystemClock.elapsedRealtime(), p.isPlaying, shown, p.currentPosition)) {
+                        softwareVideo = true
+                        app.tiviate.data.EventLog.note("Player", "The picture stopped while the sound played (${video.sampleMimeType} ${video.width}×${video.height}): software video decoder from now on")
+                        rebuildAndResume()
+                    }
+                }
             }
             main.postDelayed(this, 1_000)
         }
@@ -245,7 +255,7 @@ class Media3Engine(
         }
 
         override fun onTracksChanged(tracks: Tracks) {
-            if (settings.preferSurround && !surroundChecked) preferSurround(tracks)
+            if (!audioChecked && restoreAudio()) Unit else if (settings.preferSurround && !surroundChecked) preferSurround(tracks)
             if (!subtitlesChecked && !restoreSubtitles()) englishChannelSubtitles(tracks)
             if (!tracks.isEmpty) describeTracks(tracks).takeIf { it != tracksNoted }?.let { tracksNoted = it; app.tiviate.data.EventLog.note("Player", "Tracks: $it") }
             // Raima (TOX3, reports #152 #153): HD channels played without sound, no audio track at all. Their HLS playlist names only
@@ -320,7 +330,7 @@ class Media3Engine(
             .setEnableDecoderFallback(true)
             // FFmpeg audio only when the device has no decoder for the track (AC3/DTS on many TV chips).
             .setExtensionRendererMode(if (s.preferSoftwareAudio || softwareAudio) DefaultRenderersFactory.EXTENSION_RENDERER_MODE_PREFER else DefaultRenderersFactory.EXTENSION_RENDERER_MODE_ON)
-        if (s.preferSoftwareDecoder) renderers.setMediaCodecSelector(SOFTWARE_FIRST)
+        if (s.preferSoftwareDecoder || softwareVideo) renderers.setMediaCodecSelector(SOFTWARE_FIRST)
 
         val preset = s.bufferPreset
         val loadControl = DefaultLoadControl.Builder()
@@ -338,6 +348,9 @@ class Media3Engine(
                 /* handleAudioFocus = */ true,
             )
             .setWakeMode(C.WAKE_MODE_NETWORK)
+            // Report #237 (Vontar X3): the video's decoder let go of the screen slower than Media3's 2 s, which ended
+            // playback ("Detaching surface timed out") as the picture moved between the guide's preview and fullscreen.
+            .setDetachSurfaceTimeoutMs(8_000)
             .build()
             .apply {
                 videoChangeFrameRateStrategy = frameRateStrategy(s)
@@ -403,6 +416,7 @@ class Media3Engine(
         rewound = false
         applyPreferences(settings) // a new channel starts from the "for all channels" choices
         surroundChecked = false
+        audioChecked = false
         subtitlesChecked = false
         tracksNoted = null
         frameRateMeter.reset()
@@ -427,6 +441,7 @@ class Media3Engine(
         startCount++
         main.removeCallbacks(retryRunnable)
         reconnector.onStarted()
+        frozenPicture.reset()
         // A player-side client: same pool as the app's, plus the catch-up end tag (see SealCatchupInterceptor).
         val network = OkHttpDataSource.Factory(http.newBuilder().addInterceptor(SealCatchupInterceptor()).addInterceptor(ManifestTokenInterceptor()).build())
             .setUserAgent(r.userAgent)
@@ -499,6 +514,20 @@ class Media3Engine(
     /** The box's own sound decoder failed: FFmpeg's from now on, for this run of the app (GitHub #88). */
     private var softwareAudio = false
 
+    /** The box's own video decoder froze the picture: the software one from now on, for this run of the app (report #240). */
+    private var softwareVideo = false
+    private val frozenPicture = FrozenPictureWatch()
+
+    /** A new player with the decoders chosen now, carrying on where the stream was. */
+    private fun rebuildAndResume() {
+        player.removeListener(listener)
+        player.release()
+        player = buildPlayer(settings)
+        applyPreferences(settings)
+        boundView?.player = player
+        startCurrent(keepPlace = true)
+    }
+
     private fun handleError(error: PlaybackException) {
         val r = request ?: return
         when {
@@ -507,12 +536,7 @@ class Media3Engine(
                 // channel again with the software decoder, as "Prefer software audio decoder" would.
                 softwareAudio = true
                 app.tiviate.data.EventLog.note("Player", "Sound decoder failed (${(error as androidx.media3.exoplayer.ExoPlaybackException).rendererFormat?.sampleMimeType}): software audio from now on")
-                player.removeListener(listener)
-                player.release()
-                player = buildPlayer(settings)
-                applyPreferences(settings)
-                boundView?.player = player
-                startCurrent(keepPlace = true)
+                rebuildAndResume()
                 return
             }
             error.errorCode == PlaybackException.ERROR_CODE_BEHIND_LIVE_WINDOW -> {
@@ -757,8 +781,28 @@ class Media3Engine(
         (f.codecs?.substringBefore('.')?.takeIf { it.isNotBlank() } ?: f.sampleMimeType?.substringAfter('/') ?: "?").uppercase(Locale.ROOT)
 
     override fun selectAudio(option: TrackOption) {
-        val group = player.currentTracks.groups.getOrNull(option.groupIndex) ?: return
+        request?.channelKey?.let { audioPicks[it] = TextPick(option.language, option.label) }
         app.tiviate.data.EventLog.note("Player", "Audio picked: ${option.label}")
+        applyAudio(option)
+    }
+
+    /** GitHub #134 (zlxyc): the sound track picked on each channel, put back when it plays again, while Tiviate runs. */
+    private val audioPicks = HashMap<String, TextPick>()
+    private var audioChecked = false
+
+    /** The channel's own sound choice, if it has one; false lets the defaults (surround first, language) decide. */
+    private fun restoreAudio(): Boolean {
+        val pick = request?.channelKey?.let { audioPicks[it] } ?: return false
+        val options = options(C.TRACK_TYPE_AUDIO)
+        if (options.isEmpty()) return true // its tracks aren't listed yet: again when they are
+        audioChecked = true
+        val match = options.firstOrNull { it.language == pick.language && it.label == pick.label } ?: options.firstOrNull { it.language == pick.language }
+        if (match != null && !match.selected) applyAudio(match)
+        return true
+    }
+
+    private fun applyAudio(option: TrackOption) {
+        val group = player.currentTracks.groups.getOrNull(option.groupIndex) ?: return
         player.trackSelectionParameters = player.trackSelectionParameters.buildUpon()
             .setTrackTypeDisabled(C.TRACK_TYPE_AUDIO, false)
             .setOverrideForType(TrackSelectionOverride(group.mediaTrackGroup, option.trackIndex.takeIf { it < group.length } ?: return))

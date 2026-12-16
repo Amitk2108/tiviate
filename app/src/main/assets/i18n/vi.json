@@ -188,7 +188,7 @@
 "Prefer software video decoder": "Ưu tiên bộ giải mã video phần mềm",
 "Tunneled playback": "Phát qua tunnel",
 "Match TV refresh rate to video": "Khớp tần số quét của TV với video",
-"Refresh-rate matching removes judder on 25/50 fps channels; the screen may blink when it switches.": "Khớp tần số quét giúp hết giật hình trên kênh 25/50 fps; màn hình có thể nháy khi chuyển đổi.",
+"Switches the TV to each channel's frame rate (50 Hz for 25 or 50 fps, 60 Hz for 30 or 60 fps), which removes judder; the screen may blink when it switches.": "Chuyển TV sang tần số khung hình của từng kênh (50 Hz cho 25 hoặc 50 fps, 60 Hz cho 30 hoặc 60 fps), giúp hết giật hình; màn hình có thể nháy khi chuyển.",
 "Prefer surround sound (5.1/7.1) when a channel has it": "Ưu tiên âm thanh vòm (5.1/7.1) khi kênh có hỗ trợ",
 "Black screen while switching channels": "Màn hình đen khi chuyển kênh",
 "Always open channels in another player": "Luôn mở kênh bằng trình phát khác",
@@ -1066,5 +1066,6 @@
 "Move to the bottom": "Chuyển xuống cuối",
 "Show video and sound details": "Hiện thông tin hình và âm thanh",
 "The resolution, frame rate and sound format beside the channel's name.": "Độ phân giải, số khung hình và định dạng âm thanh cạnh tên kênh.",
-"Episode %d": "Tập %d"
+"Episode %d": "Tập %d",
+"Solid black info bar": "Thanh thông tin đen hoàn toàn"
 }

@@ -2,6 +2,30 @@
 
 All notable changes to Tiviate. Versions follow `versionName` in `app/build.gradle.kts`.
 
+## 0.9.6 — 2026-12-16
+
+### Fixed
+- **Live TV froze while the sound played on** with some boxes' own video decoder (Reddit and report #240, Google TV
+  Streamer): when no new picture comes for six seconds while the sound plays, Tiviate switches to the software video
+  decoder by itself and carries on (the same as "Prefer software video decoder"), and the report says so.
+- **The sound track picked on a channel is remembered for it** too, like the subtitles in 0.9.5 (GitHub #134, zlxyc).
+- **The archive of "append" playlists asked a wrong address** when the channel's link had no query: `manifest.mpd&offset=…`
+  instead of `manifest.mpd?offset=…`, which servers refused (report #232).
+- **Playback stopped with "Detaching surface timed out"** on slower boxes as the picture moved between the guide's preview and
+  fullscreen, in the archive and live (report #237, Vontar X3): the player now waits for the box.
+- **The phone guide could close Tiviate** when the channel list emptied (a playlist update) while it was finding the channel
+  playing (report #231).
+
+### Improved
+- **Movies & Series in the player's options** (after Exit), so it is one press away also with the TV guide turned off
+  (discussion #15).
+- **Settings → Appearance → "Solid black info bar"**: the info bar on solid black instead of a fade over the picture
+  (Reddit).
+- **Phones, Back at the first screen while the sound plays on in the background** leaves Tiviate as Home does, instead of
+  closing it: coming back no longer starts the stream again (GitHub #115).
+- **Match TV refresh rate**: the setting's text says what it does, 50 Hz for 25 or 50 fps and 60 Hz for 30 or 60 fps
+  (discussion #121).
+
 ## 0.9.5 — 2026-12-16
 
 ### Fixed

@@ -190,7 +190,7 @@
 "Prefer software video decoder": "സോഫ്റ്റ്‌വെയർ വീഡിയോ ഡീകോഡറിന് മുൻഗണന നൽകുക",
 "Tunneled playback": "ടണൽഡ് പ്ലേബാക്ക്",
 "Match TV refresh rate to video": "ടിവിയുടെ റിഫ്രഷ് റേറ്റ് വീഡിയോയ്ക്ക് അനുസരിച്ചാക്കുക",
-"Refresh-rate matching removes judder on 25/50 fps channels; the screen may blink when it switches.": "റിഫ്രഷ് റേറ്റ് പൊരുത്തപ്പെടുത്തുന്നത് 25/50 fps ചാനലുകളിലെ വിറയൽ ഒഴിവാക്കും; മാറുമ്പോൾ സ്ക്രീൻ ഒന്നു മിന്നിയേക്കാം.",
+"Switches the TV to each channel's frame rate (50 Hz for 25 or 50 fps, 60 Hz for 30 or 60 fps), which removes judder; the screen may blink when it switches.": "ഓരോ ചാനലിന്റെയും ഫ്രെയിം റേറ്റിലേക്ക് ടിവിയെ മാറ്റുന്നു (25 അല്ലെങ്കിൽ 50 fps-ന് 50 Hz, 30 അല്ലെങ്കിൽ 60 fps-ന് 60 Hz), ഇത് ഇടർച്ച ഒഴിവാക്കുന്നു; മാറുമ്പോൾ സ്ക്രീൻ മിന്നിയേക്കാം.",
 "Prefer surround sound (5.1/7.1) when a channel has it": "ചാനലിൽ സറൗണ്ട് ശബ്ദം (5.1/7.1) ഉണ്ടെങ്കിൽ അതിന് മുൻഗണന നൽകുക",
 "Black screen while switching channels": "ചാനൽ മാറുമ്പോൾ കറുത്ത സ്ക്രീൻ",
 "Always open channels in another player": "ചാനലുകൾ എപ്പോഴും മറ്റൊരു പ്ലേയറിൽ തുറക്കുക",
@@ -1066,5 +1066,6 @@
 "Move to the bottom": "ഏറ്റവും താഴേക്ക് നീക്കുക",
 "Show video and sound details": "വീഡിയോയുടെയും ശബ്ദത്തിന്റെയും വിവരങ്ങൾ കാണിക്കുക",
 "The resolution, frame rate and sound format beside the channel's name.": "ചാനലിന്റെ പേരിനടുത്ത് റെസല്യൂഷൻ, ഫ്രെയിം റേറ്റ്, ശബ്ദ ഫോർമാറ്റ്.",
-"Episode %d": "എപ്പിസോഡ് %d"
+"Episode %d": "എപ്പിസോഡ് %d",
+"Solid black info bar": "പൂർണ്ണമായും കറുത്ത വിവര ബാർ"
 }

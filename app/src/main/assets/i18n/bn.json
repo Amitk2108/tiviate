@@ -190,7 +190,7 @@
 "Prefer software video decoder": "সফটওয়্যার ভিডিও ডিকোডার ব্যবহার করুন",
 "Tunneled playback": "টানেলড প্লেব্যাক",
 "Match TV refresh rate to video": "টিভির রিফ্রেশ রেট ভিডিওর সঙ্গে মেলান",
-"Refresh-rate matching removes judder on 25/50 fps channels; the screen may blink when it switches.": "রিফ্রেশ রেট মেলালে 25/50 fps চ্যানেলে ঝাঁকুনি থাকে না; বদলানোর সময় স্ক্রিন একবার ঝলকাতে পারে।",
+"Switches the TV to each channel's frame rate (50 Hz for 25 or 50 fps, 60 Hz for 30 or 60 fps), which removes judder; the screen may blink when it switches.": "প্রতিটি চ্যানেলের ফ্রেম রেট অনুযায়ী টিভি বদলায় (25 বা 50 fps-এর জন্য 50 Hz, 30 বা 60 fps-এর জন্য 60 Hz), এতে ঝাঁকুনি দূর হয়; বদলানোর সময় স্ক্রিন একবার ঝলকাতে পারে।",
 "Prefer surround sound (5.1/7.1) when a channel has it": "চ্যানেলে সারাউন্ড সাউন্ড (5.1/7.1) থাকলে সেটাই বেছে নিন",
 "Black screen while switching channels": "চ্যানেল বদলানোর সময় কালো স্ক্রিন",
 "Always open channels in another player": "চ্যানেল সবসময় অন্য প্লেয়ারে খুলুন",
@@ -1066,5 +1066,6 @@
 "Move to the bottom": "একদম নিচে নিন",
 "Show video and sound details": "ভিডিও ও সাউন্ডের তথ্য দেখান",
 "The resolution, frame rate and sound format beside the channel's name.": "চ্যানেলের নামের পাশে রেজোলিউশন, ফ্রেম রেট আর সাউন্ডের ফরম্যাট।",
-"Episode %d": "পর্ব %d"
+"Episode %d": "পর্ব %d",
+"Solid black info bar": "নিরেট কালো তথ্য বার"
 }

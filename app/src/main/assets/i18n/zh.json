@@ -190,7 +190,7 @@
 "Prefer software video decoder": "优先使用软件视频解码器",
 "Tunneled playback": "隧道播放",
 "Match TV refresh rate to video": "让电视刷新率匹配视频",
-"Refresh-rate matching removes judder on 25/50 fps channels; the screen may blink when it switches.": "刷新率匹配可消除 25/50 fps 频道的画面抖动；切换时屏幕可能会闪烁。",
+"Switches the TV to each channel's frame rate (50 Hz for 25 or 50 fps, 60 Hz for 30 or 60 fps), which removes judder; the screen may blink when it switches.": "将电视切换到每个频道的帧率（25 或 50 fps 用 50 Hz，30 或 60 fps 用 60 Hz），消除卡顿；切换时屏幕可能闪一下。",
 "Prefer surround sound (5.1/7.1) when a channel has it": "频道支持时优先使用环绕声（5.1/7.1）",
 "Black screen while switching channels": "切换频道时显示黑屏",
 "Use TextureView for the video": "视频使用 TextureView 渲染",
@@ -1065,5 +1065,6 @@
 "Move to the bottom": "移到底部",
 "Show video and sound details": "显示画面和声音信息",
 "The resolution, frame rate and sound format beside the channel's name.": "频道名称旁显示分辨率、帧率和声音格式。",
-"Episode %d": "第 %d 集"
+"Episode %d": "第 %d 集",
+"Solid black info bar": "纯黑信息栏"
 }

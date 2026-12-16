@@ -190,7 +190,7 @@
 "Prefer software video decoder": "Teikti pirmenybę programiniam vaizdo dekoderiui",
 "Tunneled playback": "Tunelinis atkūrimas",
 "Match TV refresh rate to video": "Derinti televizoriaus atnaujinimo dažnį prie vaizdo",
-"Refresh-rate matching removes judder on 25/50 fps channels; the screen may blink when it switches.": "Atnaujinimo dažnio derinimas pašalina trūkčiojimą 25/50 fps kanaluose; perjungiant ekranas gali mirktelėti.",
+"Switches the TV to each channel's frame rate (50 Hz for 25 or 50 fps, 60 Hz for 30 or 60 fps), which removes judder; the screen may blink when it switches.": "Perjungia televizorių į kiekvieno kanalo kadrų dažnį (50 Hz – 25 ar 50 kadr./s, 60 Hz – 30 ar 60 kadr./s), tai pašalina trūkčiojimą; perjungiant ekranas gali mirktelėti.",
 "Prefer surround sound (5.1/7.1) when a channel has it": "Teikti pirmenybę erdviniam garsui (5.1/7.1), kai kanalas jį turi",
 "Black screen while switching channels": "Juodas ekranas perjungiant kanalus",
 "Always open channels in another player": "Visada atidaryti kanalus kitame grotuve",
@@ -1065,5 +1065,6 @@
 "Move to the bottom": "Perkelti į apačią",
 "Show video and sound details": "Rodyti vaizdo ir garso duomenis",
 "The resolution, frame rate and sound format beside the channel's name.": "Raiška, kadrų dažnis ir garso formatas šalia kanalo pavadinimo.",
-"Episode %d": "%d serija"
+"Episode %d": "%d serija",
+"Solid black info bar": "Visiškai juoda informacijos juosta"
 }

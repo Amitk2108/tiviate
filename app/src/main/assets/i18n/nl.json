@@ -179,7 +179,7 @@
 "Prefer software video decoder": "Softwarematige videodecoder verkiezen",
 "Tunneled playback": "Getunneld afspelen",
 "Match TV refresh rate to video": "Verversingsfrequentie van de tv aan de video aanpassen",
-"Refresh-rate matching removes judder on 25/50 fps channels; the screen may blink when it switches.": "Aanpassen voorkomt haperen bij zenders met 25/50 fps; het scherm kan even knipperen bij het wisselen.",
+"Switches the TV to each channel's frame rate (50 Hz for 25 or 50 fps, 60 Hz for 30 or 60 fps), which removes judder; the screen may blink when it switches.": "Zet de tv op de beeldfrequentie van elk kanaal (50 Hz bij 25 of 50 fps, 60 Hz bij 30 of 60 fps), wat schokken wegneemt; het scherm kan even knipperen bij het wisselen.",
 "Prefer surround sound (5.1/7.1) when a channel has it": "Surroundgeluid (5.1/7.1) verkiezen als de zender het heeft",
 "Black screen while switching channels": "Zwart beeld tijdens zenderwissel",
 "Always open channels in another player": "Zenders altijd in een andere speler openen",
@@ -1059,5 +1059,6 @@
 "Move to the bottom": "Naar onder",
 "Show video and sound details": "Beeld- en geluidsgegevens tonen",
 "The resolution, frame rate and sound format beside the channel's name.": "De resolutie, beeldsnelheid en het geluidsformaat naast de naam van de zender.",
-"Episode %d": "Aflevering %d"
+"Episode %d": "Aflevering %d",
+"Solid black info bar": "Volledig zwarte infobalk"
 }

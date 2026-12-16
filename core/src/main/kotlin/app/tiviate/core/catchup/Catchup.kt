@@ -71,9 +71,15 @@ object Catchup {
         val duration get() = (end - start).coerceAtLeast(0)
     }
 
-    /** GitHub #103: "?a=1" added to a link that already has a query (a token) goes on with "&", not a second "?". */
-    private fun joinQuery(liveUrl: String, suffix: String) =
-        if (suffix.startsWith("?") && '?' in liveUrl) liveUrl + "&" + suffix.drop(1) else liveUrl + suffix
+    /**
+     * GitHub #103: "?a=1" added to a link that already has a query (a token) goes on with "&", not a second "?". Report #232:
+     * "&offset=…" added to a link without one starts the query with "?" (manifest.mpd&offset=… was refused, HTTP 421).
+     */
+    private fun joinQuery(liveUrl: String, suffix: String) = when {
+        suffix.startsWith("?") && '?' in liveUrl -> liveUrl + "&" + suffix.drop(1)
+        suffix.startsWith("&") && '?' !in liveUrl -> liveUrl + "?" + suffix.drop(1)
+        else -> liveUrl + suffix
+    }
 
     /** The "shift" form most servers take: `?utc=<start>&lutc=<now>` on the live link. */
     private fun shift(liveUrl: String, t: Times) = liveUrl + (if ('?' in liveUrl) "&" else "?") + "utc=${t.start}&lutc=${t.now}"

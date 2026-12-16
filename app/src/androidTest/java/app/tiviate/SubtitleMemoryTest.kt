@@ -67,6 +67,16 @@ class SubtitleMemoryTest {
         assertTrue("the picked subtitles came back", shown)
     }
 
+    /** GitHub #134 (zlxyc): the sound track picked on a channel comes back with it too. */
+    @Test
+    fun theSoundTrackPickedStaysWithTheChannel() {
+        zapAndBack(forAll = false) {
+            val german = graph.player.engine.audioTracks().first { it.language?.startsWith("de") == true }
+            graph.player.engine.selectAudio(german)
+        }
+        rule.waitUntil(5_000) { onMain { graph.player.engine.audioTracks().firstOrNull { it.selected }?.language?.startsWith("de") == true } }
+    }
+
     @Test
     fun subtitlesTurnedOffStayOffWithTheChannel() {
         val shown = zapAndBack(forAll = true) { graph.player.engine.selectText(null) }

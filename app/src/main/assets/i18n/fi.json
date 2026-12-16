@@ -188,7 +188,7 @@
 "Prefer software video decoder": "Suosi ohjelmistopohjaista videodekooderia",
 "Tunneled playback": "Tunneloitu toisto",
 "Match TV refresh rate to video": "Sovita TV:n virkistystaajuus videoon",
-"Refresh-rate matching removes judder on 25/50 fps channels; the screen may blink when it switches.": "Virkistystaajuuden sovitus poistaa nykimisen 25/50 fps:n kanavilta; näyttö voi välähtää vaihdon aikana.",
+"Switches the TV to each channel's frame rate (50 Hz for 25 or 50 fps, 60 Hz for 30 or 60 fps), which removes judder; the screen may blink when it switches.": "Vaihtaa television kunkin kanavan kuvataajuuteen (50 Hz 25 tai 50 fps:lle, 60 Hz 30 tai 60 fps:lle), mikä poistaa nykimisen; kuva voi välähtää vaihdon aikana.",
 "Prefer surround sound (5.1/7.1) when a channel has it": "Suosi tilaääntä (5.1/7.1), kun kanavalla on sellainen",
 "Black screen while switching channels": "Musta näyttö kanavaa vaihdettaessa",
 "Always open channels in another player": "Avaa kanavat aina toisessa soittimessa",
@@ -1065,5 +1065,6 @@
 "Move to the bottom": "Siirrä alimmaksi",
 "Show video and sound details": "Näytä kuvan ja äänen tiedot",
 "The resolution, frame rate and sound format beside the channel's name.": "Tarkkuus, kuvataajuus ja äänimuoto kanavan nimen vieressä.",
-"Episode %d": "Jakso %d"
+"Episode %d": "Jakso %d",
+"Solid black info bar": "Täysin musta tietopalkki"
 }

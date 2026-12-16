@@ -1,0 +1,1 @@
+Fixed: live TV freezing with sound on some boxes (now switches to the software decoder by itself); the archive of some playlists; "Detaching surface timed out" on slower boxes. The sound track picked on a channel is remembered.

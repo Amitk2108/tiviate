@@ -190,7 +190,7 @@
 "Prefer software video decoder": "సాఫ్ట్‌వేర్ వీడియో డీకోడర్‌ను ఉపయోగించు",
 "Tunneled playback": "టన్నెల్డ్ ప్లేబ్యాక్",
 "Match TV refresh rate to video": "టీవీ రిఫ్రెష్ రేట్‌ను వీడియోకు సరిపోల్చు",
-"Refresh-rate matching removes judder on 25/50 fps channels; the screen may blink when it switches.": "రిఫ్రెష్ రేట్ సరిపోల్చడం 25/50 fps ఛానెల్స్‌లో కుదుపులను తొలగిస్తుంది; మారేటప్పుడు స్క్రీన్ ఒకసారి మినుకుమనవచ్చు.",
+"Switches the TV to each channel's frame rate (50 Hz for 25 or 50 fps, 60 Hz for 30 or 60 fps), which removes judder; the screen may blink when it switches.": "ప్రతి ఛానల్ ఫ్రేమ్ రేట్‌కు టీవీని మారుస్తుంది (25 లేదా 50 fps కి 50 Hz, 30 లేదా 60 fps కి 60 Hz), దీనివల్ల కుదుపులు పోతాయి; మారేటప్పుడు స్క్రీన్ మెరవవచ్చు.",
 "Prefer surround sound (5.1/7.1) when a channel has it": "ఛానెల్‌లో సరౌండ్ సౌండ్ (5.1/7.1) ఉంటే దానికే ప్రాధాన్యం ఇవ్వు",
 "Black screen while switching channels": "ఛానెల్ మారేటప్పుడు నల్లని స్క్రీన్",
 "Always open channels in another player": "ఛానెల్స్‌ను ఎప్పుడూ వేరే ప్లేయర్‌లో తెరువు",
@@ -1066,5 +1066,6 @@
 "Move to the bottom": "కిందికి తరలించు",
 "Show video and sound details": "వీడియో, ధ్వని వివరాలు చూపించు",
 "The resolution, frame rate and sound format beside the channel's name.": "ఛానెల్ పేరు పక్కన రిజల్యూషన్, ఫ్రేమ్ రేట్, ధ్వని ఫార్మాట్.",
-"Episode %d": "ఎపిసోడ్ %d"
+"Episode %d": "ఎపిసోడ్ %d",
+"Solid black info bar": "పూర్తి నలుపు సమాచార పట్టీ"
 }

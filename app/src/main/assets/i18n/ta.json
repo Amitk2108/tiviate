@@ -190,7 +190,7 @@
 "Prefer software video decoder": "மென்பொருள் வீடியோ டிகோடரைப் பயன்படுத்து",
 "Tunneled playback": "டனல்டு பிளேபேக்",
 "Match TV refresh rate to video": "டிவியின் ரெஃப்ரெஷ் ரேட்டை வீடியோவுக்குப் பொருத்து",
-"Refresh-rate matching removes judder on 25/50 fps channels; the screen may blink when it switches.": "ரெஃப்ரெஷ் ரேட் பொருத்தம் 25/50 fps சேனல்களில் நடுக்கத்தை நீக்கும்; மாறும்போது திரை ஒருமுறை மின்னக்கூடும்.",
+"Switches the TV to each channel's frame rate (50 Hz for 25 or 50 fps, 60 Hz for 30 or 60 fps), which removes judder; the screen may blink when it switches.": "ஒவ்வொரு சேனலின் பிரேம் வீதத்துக்கு டிவியை மாற்றுகிறது (25 அல்லது 50 fps-க்கு 50 Hz, 30 அல்லது 60 fps-க்கு 60 Hz), இதனால் தடுமாற்றம் நீங்கும்; மாறும்போது திரை மின்னலாம்.",
 "Prefer surround sound (5.1/7.1) when a channel has it": "சேனலில் சரவுண்ட் ஒலி (5.1/7.1) இருந்தால் அதையே தேர்ந்தெடு",
 "Black screen while switching channels": "சேனல் மாறும்போது கருப்புத் திரை",
 "Always open channels in another player": "சேனல்களை எப்போதும் வேறு பிளேயரில் திற",
@@ -1066,5 +1066,6 @@
 "Move to the bottom": "கீழே நகர்த்து",
 "Show video and sound details": "வீடியோ, ஒலி விவரங்களைக் காட்டு",
 "The resolution, frame rate and sound format beside the channel's name.": "சேனல் பெயருக்கு அருகில் தெளிவுத்திறன், பிரேம் வீதம், ஒலி வடிவம்.",
-"Episode %d": "அத்தியாயம் %d"
+"Episode %d": "அத்தியாயம் %d",
+"Solid black info bar": "முழு கருப்பு தகவல் பட்டை"
 }

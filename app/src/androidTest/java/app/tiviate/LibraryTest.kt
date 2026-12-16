@@ -85,6 +85,25 @@ class LibraryTest {
     }
 
 
+    /** Discussion #15 (MagedShahen-0o0): Movies & Series is one of the player's options, also with the guide screen off. */
+    @Test
+    fun moviesAndSeriesOpenFromThePlayersOptions() {
+        runBlocking { graph.settings.update { it.copy(guideScreen = false) } }
+        try {
+            rule.waitForIdle()
+            Remote.down()
+            rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("options_panel") && rule.onAllNodesWithTagExists("option_library") }
+            rule.waitForIdle()
+            // Focus starts on Play/Pause, after it.
+            repeat(12) { if (runCatching { rule.onNodeWithTag("option_library").assertIsFocused() }.isFailure) { Remote.left(); rule.waitForIdle() } }
+            rule.onNodeWithTag("option_library").assertIsFocused()
+            Remote.ok()
+            rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("library_screen") }
+        } finally {
+            runBlocking { graph.settings.update { it.copy(guideScreen = true) } }
+        }
+    }
+
     /** Reddit (WillingObscurity): a locked Movies & Series group's film asks for the PIN before its details. */
     @Test
     fun aFilmOfALockedGroupAsksForThePin() {

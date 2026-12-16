@@ -183,7 +183,7 @@
 "Prefer software video decoder": "Foretræk softwarevideodekoder",
 "Tunneled playback": "Tunneleret afspilning",
 "Match TV refresh rate to video": "Tilpas TV'ets opdateringshastighed til videoen",
-"Refresh-rate matching removes judder on 25/50 fps channels; the screen may blink when it switches.": "Tilpasning af opdateringshastigheden fjerner hakken på kanaler med 25/50 fps; skærmen kan blinke, når den skifter.",
+"Switches the TV to each channel's frame rate (50 Hz for 25 or 50 fps, 60 Hz for 30 or 60 fps), which removes judder; the screen may blink when it switches.": "Skifter tv'et til hver kanals billedfrekvens (50 Hz ved 25 eller 50 fps, 60 Hz ved 30 eller 60 fps), hvilket fjerner hakken; skærmen kan blinke, når den skifter.",
 "Prefer surround sound (5.1/7.1) when a channel has it": "Foretræk surroundlyd (5.1/7.1), når en kanal har det",
 "Black screen while switching channels": "Sort skærm under kanalskift",
 "Always open channels in another player": "Åbn altid kanaler i en anden afspiller",
@@ -1060,5 +1060,6 @@
 "Move to the bottom": "Flyt nederst",
 "Show video and sound details": "Vis oplysninger om billede og lyd",
 "The resolution, frame rate and sound format beside the channel's name.": "Opløsning, billedfrekvens og lydformat ved siden af kanalens navn.",
-"Episode %d": "Afsnit %d"
+"Episode %d": "Afsnit %d",
+"Solid black info bar": "Helt sort infolinje"
 }

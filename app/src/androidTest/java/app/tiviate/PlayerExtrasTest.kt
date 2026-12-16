@@ -120,6 +120,19 @@ class PlayerExtrasTest {
         assertTrue("the info bar stays", rule.onAllNodesWithTagExists("zap_banner"))
     }
 
+    /** Reddit (Academic-Chance4660): the info bar on solid black instead of a fade over the picture. */
+    @Test
+    fun theInfoBarCanBeSolidBlack() {
+        launch()
+        runBlocking { graph.settings.update { it.copy(solidInfoBar = true) } }
+        rule.waitUntil(3_000) { app.tiviate.ui.theme.ThemeState.solidInfoBar }
+        Remote.press(KeyEvent.KEYCODE_INFO)
+        rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("zap_banner") }
+        rule.waitForIdle()
+        InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand("screencap -p /sdcard/tiviate-solid-infobar.png").close()
+        Thread.sleep(800)
+    }
+
     @Test
     fun peekFromTheInfoBarOnlySwitchesOnOk() {
         launch()

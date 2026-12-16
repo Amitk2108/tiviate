@@ -190,7 +190,7 @@
 "Prefer software video decoder": "Szoftveres videodekóder előnyben részesítése",
 "Tunneled playback": "Alagutas lejátszás",
 "Match TV refresh rate to video": "A TV frissítési frekvenciájának igazítása a videóhoz",
-"Refresh-rate matching removes judder on 25/50 fps channels; the screen may blink when it switches.": "A frissítési frekvencia igazítása megszünteti a szaggatást a 25/50 fps-es csatornákon; váltáskor a képernyő felvillanhat.",
+"Switches the TV to each channel's frame rate (50 Hz for 25 or 50 fps, 60 Hz for 30 or 60 fps), which removes judder; the screen may blink when it switches.": "A tévét minden csatorna képfrissítéséhez igazítja (25 vagy 50 fps-hez 50 Hz, 30 vagy 60 fps-hez 60 Hz), így megszűnik az akadozás; váltáskor a kép felvillanhat.",
 "Prefer surround sound (5.1/7.1) when a channel has it": "Térhatású hang (5.1/7.1) előnyben részesítése, ha elérhető",
 "Black screen while switching channels": "Fekete kép csatornaváltáskor",
 "Always open channels in another player": "Csatornák megnyitása mindig másik lejátszóban",
@@ -1066,5 +1066,6 @@
 "Move to the bottom": "Áthelyezés az aljára",
 "Show video and sound details": "Kép- és hangadatok megjelenítése",
 "The resolution, frame rate and sound format beside the channel's name.": "A felbontás, a képkockasebesség és a hangformátum a csatorna neve mellett.",
-"Episode %d": "%d. epizód"
+"Episode %d": "%d. epizód",
+"Solid black info bar": "Teljesen fekete információs sáv"
 }

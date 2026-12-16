@@ -190,7 +190,7 @@
 "Prefer software video decoder": "העדפת מפענח וידאו בתוכנה",
 "Tunneled playback": "ניגון במנהור",
 "Match TV refresh rate to video": "התאמת קצב הרענון של הטלוויזיה לווידאו",
-"Refresh-rate matching removes judder on 25/50 fps channels; the screen may blink when it switches.": "התאמת קצב הרענון מונעת גמגום בערוצי 25/50 fps; המסך עשוי להבהב בזמן המעבר.",
+"Switches the TV to each channel's frame rate (50 Hz for 25 or 50 fps, 60 Hz for 30 or 60 fps), which removes judder; the screen may blink when it switches.": "מעביר את הטלוויזיה לקצב הפריימים של כל ערוץ (50 הרץ ל-25 או 50 fps, ‏60 הרץ ל-30 או 60 fps), וכך מעלים קפיצות; המסך עשוי להבהב בעת המעבר.",
 "Prefer surround sound (5.1/7.1) when a channel has it": "העדפת סראונד (5.1/7.1) כשהערוץ תומך בו",
 "Black screen while switching channels": "מסך שחור בזמן החלפת ערוץ",
 "Always open channels in another player": "פתיחת ערוצים תמיד בנגן אחר",
@@ -1066,5 +1066,6 @@
 "Move to the bottom": "העבר לסוף הרשימה",
 "Show video and sound details": "הצגת פרטי תמונה וקול",
 "The resolution, frame rate and sound format beside the channel's name.": "הרזולוציה, קצב הפריימים ותבנית הקול ליד שם הערוץ.",
-"Episode %d": "פרק %d"
+"Episode %d": "פרק %d",
+"Solid black info bar": "פס מידע שחור אטום"
 }
