@@ -676,6 +676,8 @@
 "Turn on": "Ενεργοποίηση",
 "Update a playlist when switching to it": "Ενημέρωση λίστας κατά την εναλλαγή σε αυτήν",
 "When two guide links have the same channel, the higher one wins (from the next guide update).": "Όταν δύο σύνδεσμοι οδηγού έχουν το ίδιο κανάλι, κερδίζει ο ψηλότερος (από την επόμενη ενημέρωση του οδηγού).",
+"Upmix stereo to 5.1": "Μετατροπή στερεοφωνικού ήχου σε 5.1",
+"Requires 5.1 PCM output. Passthrough skips the effect. Tunneling is suspended while upmix is on.": "Απαιτείται έξοδος PCM 5.1. Το εφέ παρακάμπτεται κατά τη διέλευση ήχου. Η αναπαραγωγή μέσω σήραγγας απενεργοποιείται όσο είναι ενεργή η μετατροπή.",
 "Audio passthrough (Dolby, DTS)": "Διέλευση ήχου (Dolby, DTS)",
 "For udp:// and rtp:// multicast channels: the address of a udpxy proxy on your network.": "Για κανάλια multicast udp:// και rtp://: η διεύθυνση ενός διακομιστή μεσολάβησης udpxy στο δίκτυό σας.",
 "Movies and series in search": "Ταινίες και σειρές στην αναζήτηση",

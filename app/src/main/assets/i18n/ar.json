@@ -676,6 +676,8 @@
 "Turn on": "تشغيل",
 "Update a playlist when switching to it": "تحديث قائمة التشغيل عند التبديل إليها",
 "When two guide links have the same channel, the higher one wins (from the next guide update).": "عندما يحتوي رابطا دليل على القناة نفسها، يفوز الأعلى (من تحديث الدليل التالي).",
+"Upmix stereo to 5.1": "تحويل صوت الستيريو إلى 5.1",
+"Requires 5.1 PCM output. Passthrough skips the effect. Tunneling is suspended while upmix is on.": "يتطلب إخراج PCM ‏5.1. لا يُطبّق التحويل عند تمرير الصوت مباشرةً. يتوقف التشغيل النفقي مؤقتًا عند تفعيل التحويل.",
 "Audio passthrough (Dolby, DTS)": "تمرير الصوت (Dolby وDTS)",
 "For udp:// and rtp:// multicast channels: the address of a udpxy proxy on your network.": "لقنوات البث المتعدد udp:// وrtp://: عنوان وكيل udpxy على شبكتك.",
 "Movies and series in search": "الأفلام والمسلسلات في البحث",

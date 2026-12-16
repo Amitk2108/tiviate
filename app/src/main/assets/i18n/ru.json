@@ -676,6 +676,8 @@
 "Turn on": "Включить",
 "Update a playlist when switching to it": "Обновлять плейлист при переключении на него",
 "When two guide links have the same channel, the higher one wins (from the next guide update).": "Если в двух ссылках телегида один и тот же канал, побеждает верхняя (со следующего обновления телегида).",
+"Upmix stereo to 5.1": "Преобразовать стереозвук в 5.1",
+"Requires 5.1 PCM output. Passthrough skips the effect. Tunneling is suspended while upmix is on.": "Требуется выход PCM 5.1. При передаче звука без обработки эффект не применяется. Пока включено преобразование, туннельное воспроизведение отключено.",
 "Audio passthrough (Dolby, DTS)": "Передача звука без обработки (Dolby, DTS)",
 "For udp:// and rtp:// multicast channels: the address of a udpxy proxy on your network.": "Для мультикаст-каналов udp:// и rtp://: адрес прокси udpxy в вашей сети.",
 "Movies and series in search": "Фильмы и сериалы в поиске",

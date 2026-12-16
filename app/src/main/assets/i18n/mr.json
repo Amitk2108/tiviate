@@ -676,6 +676,8 @@
 "Turn on": "चालू करा",
 "Update a playlist when switching to it": "प्लेलिस्टवर जाताना ती अपडेट करा",
 "When two guide links have the same channel, the higher one wins (from the next guide update).": "दोन मार्गदर्शक लिंकमध्ये एकच चॅनेल असल्यास वरची जिंकते (पुढील मार्गदर्शक अपडेटपासून).",
+"Upmix stereo to 5.1": "स्टिरिओ ध्वनी 5.1 मध्ये रूपांतरित करा",
+"Requires 5.1 PCM output. Passthrough skips the effect. Tunneling is suspended while upmix is on.": "5.1 PCM आउटपुट आवश्यक आहे. ऑडिओ पासथ्रूमध्ये हा परिणाम लागू होत नाही. अपमिक्स चालू असताना टनेल्ड प्लेबॅक बंद राहतो.",
 "Audio passthrough (Dolby, DTS)": "ऑडिओ पासथ्रू (Dolby, DTS)",
 "For udp:// and rtp:// multicast channels: the address of a udpxy proxy on your network.": "udp:// आणि rtp:// मल्टिकास्ट चॅनेलसाठी: तुमच्या नेटवर्कवरील udpxy प्रॉक्सीचा पत्ता.",
 "Movies and series in search": "शोधात चित्रपट आणि मालिका",

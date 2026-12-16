@@ -676,6 +676,8 @@
 "Turn on": "ჩართვა",
 "Update a playlist when switching to it": "პლეილისტის განახლება მასზე გადართვისას",
 "When two guide links have the same channel, the higher one wins (from the next guide update).": "როცა ორ გიდის ბმულს ერთი არხი აქვს, ზედა იმარჯვებს (გიდის შემდეგი განახლებიდან).",
+"Upmix stereo to 5.1": "სტერეო ხმის გარდაქმნა 5.1 ფორმატში",
+"Requires 5.1 PCM output. Passthrough skips the effect. Tunneling is suspended while upmix is on.": "საჭიროა 5.1 PCM აუდიოგამოსასვლელი. აუდიოს პირდაპირი გატარებისას ეფექტი არ გამოიყენება. სანამ გარდაქმნა ჩართულია, გვირაბული დაკვრა გამორთულია.",
 "Audio passthrough (Dolby, DTS)": "აუდიოს გატარება (Dolby, DTS)",
 "For udp:// and rtp:// multicast channels: the address of a udpxy proxy on your network.": "udp:// და rtp:// multicast არხებისთვის: udpxy პროქსის მისამართი თქვენს ქსელში.",
 "Movies and series in search": "ფილმები და სერიალები ძიებაში",

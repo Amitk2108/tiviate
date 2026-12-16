@@ -670,6 +670,8 @@
 "Turn on": "Porniți",
 "Update a playlist when switching to it": "Actualizați o listă când comutați la ea",
 "When two guide links have the same channel, the higher one wins (from the next guide update).": "Când două linkuri de ghid au același canal, câștigă cel de sus (de la următoarea actualizare a ghidului).",
+"Upmix stereo to 5.1": "Extinde sunetul stereo la 5.1",
+"Requires 5.1 PCM output. Passthrough skips the effect. Tunneling is suspended while upmix is on.": "Necesită ieșire PCM 5.1. Transmiterea audio directă ocolește efectul. Redarea tunelată este dezactivată cât timp este activă conversia.",
 "Audio passthrough (Dolby, DTS)": "Transmitere audio directă (Dolby, DTS)",
 "For udp:// and rtp:// multicast channels: the address of a udpxy proxy on your network.": "Pentru canale multicast udp:// și rtp://: adresa unui proxy udpxy din rețeaua dvs.",
 "Movies and series in search": "Filme și seriale în căutare",

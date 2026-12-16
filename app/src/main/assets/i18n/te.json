@@ -676,6 +676,8 @@
 "Turn on": "ఆన్ చేయి",
 "Update a playlist when switching to it": "ప్లేలిస్ట్‌కు మారినప్పుడు దాన్ని అప్‌డేట్ చేయి",
 "When two guide links have the same channel, the higher one wins (from the next guide update).": "రెండు గైడ్ లింక్‌లలో ఒకే ఛానెల్ ఉంటే పైది గెలుస్తుంది (తదుపరి గైడ్ అప్‌డేట్ నుండి).",
+"Upmix stereo to 5.1": "స్టీరియో ఆడియోను 5.1కి మార్చండి",
+"Requires 5.1 PCM output. Passthrough skips the effect. Tunneling is suspended while upmix is on.": "5.1 PCM అవుట్‌పుట్ అవసరం. ఆడియో పాస్‌త్రూలో ఈ ప్రభావం వర్తించదు. అప్‌మిక్స్ ఆన్‌లో ఉన్నప్పుడు టన్నెల్డ్ ప్లేబ్యాక్ ఆఫ్‌లో ఉంటుంది.",
 "Audio passthrough (Dolby, DTS)": "ఆడియో పాస్‌త్రూ (Dolby, DTS)",
 "For udp:// and rtp:// multicast channels: the address of a udpxy proxy on your network.": "udp:// మరియు rtp:// మల్టీకాస్ట్ ఛానెల్‌ల కోసం: మీ నెట్‌వర్క్‌లోని udpxy ప్రాక్సీ చిరునామా.",
 "Movies and series in search": "శోధనలో సినిమాలు మరియు సిరీస్‌లు",

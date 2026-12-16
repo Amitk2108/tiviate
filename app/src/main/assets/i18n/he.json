@@ -676,6 +676,8 @@
 "Turn on": "הפעלה",
 "Update a playlist when switching to it": "עדכון רשימת השמעה במעבר אליה",
 "When two guide links have the same channel, the higher one wins (from the next guide update).": "כששני קישורי מדריך כוללים אותו ערוץ, העליון גובר (מעדכון המדריך הבא).",
+"Upmix stereo to 5.1": "הרחבת צליל סטריאו ל־5.1",
+"Requires 5.1 PCM output. Passthrough skips the effect. Tunneling is suspended while upmix is on.": "נדרש פלט PCM ב־5.1 ערוצים. בהעברת שמע ישירה האפקט אינו מופעל. ניגון במנהור מושבת כל עוד הרחבת הצליל פעילה.",
 "Audio passthrough (Dolby, DTS)": "העברת שמע ישירה (Dolby, DTS)",
 "For udp:// and rtp:// multicast channels: the address of a udpxy proxy on your network.": "לערוצי multicast של udp:// ו-rtp://: הכתובת של שרת proxy מסוג udpxy ברשת שלך.",
 "Movies and series in search": "סרטים וסדרות בחיפוש",

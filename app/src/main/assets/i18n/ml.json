@@ -676,6 +676,8 @@
 "Turn on": "ഓണാക്കുക",
 "Update a playlist when switching to it": "പ്ലേലിസ്റ്റിലേക്ക് മാറുമ്പോൾ അത് അപ്ഡേറ്റ് ചെയ്യുക",
 "When two guide links have the same channel, the higher one wins (from the next guide update).": "രണ്ട് ഗൈഡ് ലിങ്കുകളിൽ ഒരേ ചാനൽ ഉണ്ടെങ്കിൽ മുകളിലുള്ളത് ജയിക്കും (അടുത്ത ഗൈഡ് അപ്ഡേറ്റ് മുതൽ).",
+"Upmix stereo to 5.1": "സ്റ്റീരിയോ ശബ്‌ദം 5.1 ആക്കുക",
+"Requires 5.1 PCM output. Passthrough skips the effect. Tunneling is suspended while upmix is on.": "5.1 PCM ഔട്ട്‌പുട്ട് ആവശ്യമാണ്. ഓഡിയോ പാസ്‌ത്രൂ ഉപയോഗിക്കുമ്പോൾ ഈ ഇഫക്റ്റ് ബാധകമല്ല. അപ്‌മിക്സ് ഓണായിരിക്കുമ്പോൾ ടണൽഡ് പ്ലേബാക്ക് ഓഫായിരിക്കും.",
 "Audio passthrough (Dolby, DTS)": "ഓഡിയോ പാസ്‌ത്രൂ (Dolby, DTS)",
 "For udp:// and rtp:// multicast channels: the address of a udpxy proxy on your network.": "udp://, rtp:// മൾട്ടികാസ്റ്റ് ചാനലുകൾക്ക്: നിങ്ങളുടെ നെറ്റ്‌വർക്കിലെ udpxy പ്രോക്സിയുടെ വിലാസം.",
 "Movies and series in search": "തിരയലിൽ സിനിമകളും സീരീസുകളും",

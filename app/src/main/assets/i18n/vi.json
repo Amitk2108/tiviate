@@ -676,6 +676,8 @@
 "Turn on": "Bật",
 "Update a playlist when switching to it": "Cập nhật danh sách phát khi chuyển sang nó",
 "When two guide links have the same channel, the higher one wins (from the next guide update).": "Khi hai liên kết lịch phát sóng có cùng một kênh, liên kết ở trên được ưu tiên (từ lần cập nhật lịch tiếp theo).",
+"Upmix stereo to 5.1": "Chuyển âm thanh nổi thành 5.1",
+"Requires 5.1 PCM output. Passthrough skips the effect. Tunneling is suspended while upmix is on.": "Cần đầu ra PCM 5.1. Chế độ truyền thẳng âm thanh bỏ qua hiệu ứng này. Chế độ phát qua tunnel tạm tắt khi bật tính năng chuyển đổi.",
 "Audio passthrough (Dolby, DTS)": "Truyền thẳng âm thanh (Dolby, DTS)",
 "For udp:// and rtp:// multicast channels: the address of a udpxy proxy on your network.": "Cho kênh multicast udp:// và rtp://: địa chỉ proxy udpxy trong mạng của bạn.",
 "Movies and series in search": "Phim và phim bộ trong tìm kiếm",

@@ -40,6 +40,18 @@ class I18nTest {
     }
 
     @Test
+    fun upmixHasALabelAndAnExplanationInEveryNonEnglishLanguage() {
+        val label = "Upmix stereo to 5.1"
+        val help = "Requires 5.1 PCM output. Passthrough skips the effect. Tunneling is suspended while upmix is on."
+        for ((tag, _) in I18n.LANGUAGES) {
+            if (tag == "en" || tag == "en-US") continue
+            I18n.use(context, tag)
+            assertTrue(tag, t(label) != label && t(label).contains("5.1"))
+            assertTrue(tag, t(help) != help && t(help).contains("PCM"))
+        }
+    }
+
+    @Test
     fun europeanPortugueseIsOfferedAndLoads() {
         assertTrue(I18n.LANGUAGES.any { it.first == "pt-PT" })
         I18n.use(context, "pt-PT")

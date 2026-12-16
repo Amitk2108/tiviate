@@ -679,6 +679,8 @@
 "Turn on": "开启",
 "Update a playlist when switching to it": "切换到播放列表时更新它",
 "When two guide links have the same channel, the higher one wins (from the next guide update).": "两个节目指南链接包含同一频道时，排在上面的优先（从下次更新节目指南起）。",
+"Upmix stereo to 5.1": "将立体声上混为 5.1 声道",
+"Requires 5.1 PCM output. Passthrough skips the effect. Tunneling is suspended while upmix is on.": "需要支持 5.1 声道 PCM 输出。音频直通时不应用此效果。启用上混时会暂时关闭隧道播放。",
 "Audio passthrough (Dolby, DTS)": "音频直通（Dolby、DTS）",
 "For udp:// and rtp:// multicast channels: the address of a udpxy proxy on your network.": "用于 udp:// 和 rtp:// 组播频道：你网络中 udpxy 代理的地址。",
 "Movies and series in search": "搜索中包含电影和剧集",

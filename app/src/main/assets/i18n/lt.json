@@ -675,6 +675,8 @@
 "Turn on": "Įjungti",
 "Update a playlist when switching to it": "Atnaujinti grojaraštį perjungiant į jį",
 "When two guide links have the same channel, the higher one wins (from the next guide update).": "Kai dvi gido nuorodos turi tą patį kanalą, laimi aukštesnė (nuo kito gido atnaujinimo).",
+"Upmix stereo to 5.1": "Išplėsti stereogarsą iki 5.1",
+"Requires 5.1 PCM output. Passthrough skips the effect. Tunneling is suspended while upmix is on.": "Reikia 5.1 PCM išvesties. Tiesiogiai perduodant garsą efektas netaikomas. Kol įjungtas garso išplėtimas, tunelinis atkūrimas išjungtas.",
 "Audio passthrough (Dolby, DTS)": "Garso perdavimas (Dolby, DTS)",
 "For udp:// and rtp:// multicast channels: the address of a udpxy proxy on your network.": "udp:// ir rtp:// multicast kanalams: udpxy tarpinio serverio adresas jūsų tinkle.",
 "Movies and series in search": "Filmai ir serialai paieškoje",

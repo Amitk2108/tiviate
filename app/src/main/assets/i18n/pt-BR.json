@@ -674,6 +674,8 @@
 "Turn on": "Ligar",
 "Update a playlist when switching to it": "Atualizar uma playlist ao trocar para ela",
 "When two guide links have the same channel, the higher one wins (from the next guide update).": "Quando dois links de guia têm o mesmo canal, vence o de cima (a partir da próxima atualização do guia).",
+"Upmix stereo to 5.1": "Converter áudio estéreo em 5.1",
+"Requires 5.1 PCM output. Passthrough skips the effect. Tunneling is suspended while upmix is on.": "Requer saída PCM 5.1. O passthrough de áudio ignora o efeito. A reprodução em túnel fica desativada enquanto a conversão estiver ativa.",
 "Audio passthrough (Dolby, DTS)": "Passthrough de áudio (Dolby, DTS)",
 "For udp:// and rtp:// multicast channels: the address of a udpxy proxy on your network.": "Para canais multicast udp:// e rtp://: o endereço de um proxy udpxy na sua rede.",
 "Movies and series in search": "Filmes e séries na pesquisa",
