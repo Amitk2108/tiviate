@@ -675,6 +675,8 @@
 "Turn on": "Zapnout",
 "Update a playlist when switching to it": "Aktualizovat playlist při přepnutí na něj",
 "When two guide links have the same channel, the higher one wins (from the next guide update).": "Když mají dva odkazy průvodce stejný kanál, vyhrává ten výš (od příští aktualizace průvodce).",
+"Upmix stereo to 5.1": "Převést stereo na zvuk 5.1",
+"Requires 5.1 PCM output. Passthrough skips the effect. Tunneling is suspended while upmix is on.": "Vyžaduje výstup PCM 5.1. Při průchodu zvuku se efekt nepoužije. Po dobu převodu je tunelované přehrávání vypnuté.",
 "Audio passthrough (Dolby, DTS)": "Průchod zvuku (Dolby, DTS)",
 "For udp:// and rtp:// multicast channels: the address of a udpxy proxy on your network.": "Pro multicastové kanály udp:// a rtp://: adresa proxy udpxy ve vaší síti.",
 "Movies and series in search": "Filmy a seriály ve vyhledávání",

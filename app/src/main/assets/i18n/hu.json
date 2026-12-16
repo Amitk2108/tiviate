@@ -676,6 +676,8 @@
 "Turn on": "Bekapcsolás",
 "Update a playlist when switching to it": "Lejátszási lista frissítése, amikor átváltasz rá",
 "When two guide links have the same channel, the higher one wins (from the next guide update).": "Ha két műsorújság-hivatkozásban ugyanaz a csatorna, a felsőé az elsőbbség (a következő frissítéstől).",
+"Upmix stereo to 5.1": "Sztereó hang felkeverése 5.1-re",
+"Requires 5.1 PCM output. Passthrough skips the effect. Tunneling is suspended while upmix is on.": "5.1-es PCM-kimenet szükséges. Közvetlen hangtovábbításkor a hatás kimarad. Felkeverés közben az alagutas lejátszás ki van kapcsolva.",
 "Audio passthrough (Dolby, DTS)": "Hang továbbítása (Dolby, DTS)",
 "For udp:// and rtp:// multicast channels: the address of a udpxy proxy on your network.": "udp:// és rtp:// multicast csatornákhoz: egy udpxy proxy címe a hálózatodon.",
 "Movies and series in search": "Filmek és sorozatok a keresésben",

@@ -676,6 +676,8 @@
 "Turn on": "ਚਾਲੂ ਕਰੋ",
 "Update a playlist when switching to it": "ਪਲੇਲਿਸਟ 'ਤੇ ਜਾਣ ਵੇਲੇ ਉਸਨੂੰ ਅੱਪਡੇਟ ਕਰੋ",
 "When two guide links have the same channel, the higher one wins (from the next guide update).": "ਜਦੋਂ ਦੋ ਗਾਈਡ ਲਿੰਕਾਂ ਵਿੱਚ ਇੱਕੋ ਚੈਨਲ ਹੋਵੇ, ਤਾਂ ਉੱਪਰ ਵਾਲਾ ਜਿੱਤਦਾ ਹੈ (ਅਗਲੇ ਗਾਈਡ ਅੱਪਡੇਟ ਤੋਂ)।",
+"Upmix stereo to 5.1": "ਸਟੀਰੀਓ ਆਵਾਜ਼ ਨੂੰ 5.1 ਵਿੱਚ ਬਦਲੋ",
+"Requires 5.1 PCM output. Passthrough skips the effect. Tunneling is suspended while upmix is on.": "5.1 PCM ਆਉਟਪੁੱਟ ਦੀ ਲੋੜ ਹੈ। ਆਡੀਓ ਪਾਸਥਰੂ ਵਿੱਚ ਇਹ ਪ੍ਰਭਾਵ ਲਾਗੂ ਨਹੀਂ ਹੁੰਦਾ। ਅੱਪਮਿਕਸ ਚਾਲੂ ਹੋਣ ਵੇਲੇ ਟਨਲਡ ਪਲੇਬੈਕ ਬੰਦ ਰਹਿੰਦਾ ਹੈ।",
 "Audio passthrough (Dolby, DTS)": "ਆਡੀਓ ਪਾਸਥਰੂ (Dolby, DTS)",
 "For udp:// and rtp:// multicast channels: the address of a udpxy proxy on your network.": "udp:// ਅਤੇ rtp:// ਮਲਟੀਕਾਸਟ ਚੈਨਲਾਂ ਲਈ: ਤੁਹਾਡੇ ਨੈੱਟਵਰਕ 'ਤੇ udpxy ਪ੍ਰੌਕਸੀ ਦਾ ਪਤਾ।",
 "Movies and series in search": "ਖੋਜ ਵਿੱਚ ਫ਼ਿਲਮਾਂ ਅਤੇ ਸੀਰੀਜ਼",

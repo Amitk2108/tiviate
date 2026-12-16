@@ -676,6 +676,8 @@
 "Turn on": "Укључи",
 "Update a playlist when switching to it": "Ажурирај листу при пребацивању на њу",
 "When two guide links have the same channel, the higher one wins (from the next guide update).": "Када две везе водича имају исти канал, побеђује виша (од следећег ажурирања водича).",
+"Upmix stereo to 5.1": "Претвори стерео звук у 5.1",
+"Requires 5.1 PCM output. Passthrough skips the effect. Tunneling is suspended while upmix is on.": "Потребан је PCM излаз 5.1. При директном пролазу звука ефекат се не примењује. Тунелована репродукција је искључена док је претварање укључено.",
 "Audio passthrough (Dolby, DTS)": "Пролаз звука (Dolby, DTS)",
 "For udp:// and rtp:// multicast channels: the address of a udpxy proxy on your network.": "За multicast канале udp:// и rtp://: адреса udpxy проксија у вашој мрежи.",
 "Movies and series in search": "Филмови и серије у претрази",

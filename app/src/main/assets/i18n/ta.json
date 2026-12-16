@@ -676,6 +676,8 @@
 "Turn on": "இயக்கு",
 "Update a playlist when switching to it": "பிளேலிஸ்டுக்கு மாறும்போது அதைப் புதுப்பி",
 "When two guide links have the same channel, the higher one wins (from the next guide update).": "இரண்டு வழிகாட்டி இணைப்புகளில் ஒரே சேனல் இருந்தால் மேலே உள்ளது வெல்லும் (அடுத்த வழிகாட்டி புதுப்பிப்பிலிருந்து).",
+"Upmix stereo to 5.1": "ஸ்டீரியோ ஒலியை 5.1 ஆக மாற்று",
+"Requires 5.1 PCM output. Passthrough skips the effect. Tunneling is suspended while upmix is on.": "5.1 PCM வெளியீடு தேவை. ஆடியோ பாஸ்த்ரூவில் இந்த விளைவு பயன்படுத்தப்படாது. அப்மிக்ஸ் இயக்கத்தில் இருக்கும்போது டனல்டு பிளேபேக் முடக்கப்படும்.",
 "Audio passthrough (Dolby, DTS)": "ஆடியோ பாஸ்த்ரூ (Dolby, DTS)",
 "For udp:// and rtp:// multicast channels: the address of a udpxy proxy on your network.": "udp:// மற்றும் rtp:// மல்டிகாஸ்ட் சேனல்களுக்கு: உங்கள் நெட்வொர்க்கில் உள்ள udpxy ப்ராக்ஸியின் முகவரி.",
 "Movies and series in search": "தேடலில் திரைப்படங்கள் மற்றும் தொடர்கள்",

@@ -676,6 +676,8 @@
 "Turn on": "Aç",
 "Update a playlist when switching to it": "Bir oynatma listesine geçerken onu güncelle",
 "When two guide links have the same channel, the higher one wins (from the next guide update).": "İki rehber bağlantısında aynı kanal varsa üstteki kazanır (bir sonraki rehber güncellemesinden itibaren).",
+"Upmix stereo to 5.1": "Stereo sesi 5.1'e genişlet",
+"Requires 5.1 PCM output. Passthrough skips the effect. Tunneling is suspended while upmix is on.": "5.1 PCM çıkışı gerekir. Doğrudan ses geçişinde efekt uygulanmaz. Bu özellik açıkken tünelli oynatma devre dışı kalır.",
 "Audio passthrough (Dolby, DTS)": "Ses geçişi (Dolby, DTS)",
 "For udp:// and rtp:// multicast channels: the address of a udpxy proxy on your network.": "udp:// ve rtp:// çok noktaya yayın kanalları için: ağındaki bir udpxy proxy'sinin adresi.",
 "Movies and series in search": "Aramada filmler ve diziler",

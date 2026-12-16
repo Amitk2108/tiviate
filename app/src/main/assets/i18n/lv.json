@@ -674,6 +674,8 @@
 "Turn on": "Ieslēgt",
 "Update a playlist when switching to it": "Atjaunināt sarakstu, pārslēdzoties uz to",
 "When two guide links have the same channel, the higher one wins (from the next guide update).": "Ja divās ceļveža saitēs ir viens kanāls, uzvar augstākā (no nākamā ceļveža atjauninājuma).",
+"Upmix stereo to 5.1": "Pārveidot stereo skaņu par 5.1",
+"Requires 5.1 PCM output. Passthrough skips the effect. Tunneling is suspended while upmix is on.": "Nepieciešama 5.1 PCM izvade. Audio caurlaides režīmā efekts netiek lietots. Kamēr pārveidošana ir ieslēgta, tunelētā atskaņošana ir izslēgta.",
 "Audio passthrough (Dolby, DTS)": "Audio caurlaide (Dolby, DTS)",
 "For udp:// and rtp:// multicast channels: the address of a udpxy proxy on your network.": "udp:// un rtp:// multiraides kanāliem: udpxy starpniekservera adrese jūsu tīklā.",
 "Movies and series in search": "Filmas un seriāli meklēšanā",

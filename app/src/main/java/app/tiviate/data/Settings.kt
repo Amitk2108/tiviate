@@ -417,6 +417,7 @@ data class AppSettings(
     val animations: Boolean = true,
     /** UI language tag, null = the TV's language. */
     val language: String? = null,
+    val stereoUpmix: Boolean = false,
 ) {
     fun displayModeFor(channelKey: String?): DisplayMode = channelKey?.let { channelDisplayModes[it] } ?: displayMode
 }
@@ -611,6 +612,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
             p[PIN_LOCKOUT] = next.pinLockout
             p.setOrRemove(UDP_PROXY, next.udpProxy)
             p[AUDIO_PASSTHROUGH] = next.audioPassthrough
+            p[STEREO_UPMIX] = next.stereoUpmix
             p[GUIDE_LOGOS_FIRST] = next.guideLogosFirst
             p.setOrRemove(LOGO_FOLDER, next.logoFolder)
             p[PROGRAMME_HISTORY] = next.programmeHistory.joinToString("")
@@ -798,6 +800,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         pinLockout = p[PIN_LOCKOUT] ?: true,
         udpProxy = p[UDP_PROXY],
         audioPassthrough = p[AUDIO_PASSTHROUGH] ?: true,
+        stereoUpmix = p[STEREO_UPMIX] ?: false,
         guideLogosFirst = p[GUIDE_LOGOS_FIRST] ?: false,
         logoFolder = p[LOGO_FOLDER],
         programmeHistory = p[PROGRAMME_HISTORY]?.split('')?.filter { it.isNotBlank() }.orEmpty(),
@@ -995,6 +998,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         private val PIN_LOCKOUT = booleanPreferencesKey("pin_lockout")
         private val UDP_PROXY = stringPreferencesKey("udp_proxy")
         private val AUDIO_PASSTHROUGH = booleanPreferencesKey("audio_passthrough")
+        private val STEREO_UPMIX = booleanPreferencesKey("stereo_upmix")
         private val GUIDE_LOGOS_FIRST = booleanPreferencesKey("guide_logos_first")
         private val LOGO_FOLDER = stringPreferencesKey("logo_folder")
         private val PROGRAMME_HISTORY = stringPreferencesKey("programme_history")

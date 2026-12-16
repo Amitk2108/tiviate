@@ -675,6 +675,8 @@
 "Turn on": "Ota käyttöön",
 "Update a playlist when switching to it": "Päivitä soittolista, kun vaihdat siihen",
 "When two guide links have the same channel, the higher one wins (from the next guide update).": "Kun kahdessa opaslinkissä on sama kanava, ylempi voittaa (seuraavasta oppaan päivityksestä alkaen).",
+"Upmix stereo to 5.1": "Laajenna stereo 5.1-ääneksi",
+"Requires 5.1 PCM output. Passthrough skips the effect. Tunneling is suspended while upmix is on.": "Vaatii 5.1-PCM-ulostulon. Äänen läpivienti ohittaa tehosteen. Tunneloitu toisto on pois käytöstä, kun laajennus on käytössä.",
 "Audio passthrough (Dolby, DTS)": "Äänen läpivienti (Dolby, DTS)",
 "For udp:// and rtp:// multicast channels: the address of a udpxy proxy on your network.": "udp://- ja rtp://-monilähetyskanaville: verkkosi udpxy-välityspalvelimen osoite.",
 "Movies and series in search": "Elokuvat ja sarjat haussa",

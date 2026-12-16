@@ -672,6 +672,8 @@
 "Turn on": "Slå på",
 "Update a playlist when switching to it": "Uppdatera en spellista när du byter till den",
 "When two guide links have the same channel, the higher one wins (from the next guide update).": "När två guidelänkar har samma kanal vinner den översta (från nästa guideuppdatering).",
+"Upmix stereo to 5.1": "Utöka stereoljud till 5.1",
+"Requires 5.1 PCM output. Passthrough skips the effect. Tunneling is suspended while upmix is on.": "Kräver 5.1-utgång för PCM. Effekten används inte vid ljudgenomströmning. Tunnlad uppspelning är avstängd medan funktionen är aktiv.",
 "Audio passthrough (Dolby, DTS)": "Ljudgenomströmning (Dolby, DTS)",
 "For udp:// and rtp:// multicast channels: the address of a udpxy proxy on your network.": "För multicastkanaler med udp:// och rtp://: adressen till en udpxy-proxy i ditt nätverk.",
 "Movies and series in search": "Filmer och serier i sökningen",

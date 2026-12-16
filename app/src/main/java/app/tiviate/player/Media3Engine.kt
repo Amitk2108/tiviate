@@ -9,6 +9,7 @@ import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.Format
 import androidx.media3.exoplayer.audio.AudioSink
+import androidx.media3.exoplayer.audio.DefaultAudioSink
 import androidx.media3.exoplayer.audio.ForwardingAudioSink
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MimeTypes
@@ -217,7 +218,8 @@ class Media3Engine(
                     if (!it.played) {
                         // The settings that change what is heard, for a report on a silent channel (TOX3 reports).
                         val how = listOfNotNull(
-                            if (settings.liveRewind) "rewind" else null, if (settings.tunneling) "tunneling" else null,
+                            if (settings.liveRewind) "rewind" else null, if (settings.useTunneling) "tunneling" else null,
+                            if (settings.stereoUpmix) "stereo upmix enabled" else null,
                             if (settings.audioPassthrough) null else "passthrough off", if (settings.preferSoftwareAudio) "software audio" else null,
                             if (settings.matchRefreshRate) "refresh rate match" else null,
                         ).joinToString(", ")
@@ -292,21 +294,22 @@ class Media3Engine(
             .build()
     }
 
+    // Hardware tunneling bypasses PCM processing. Preserve the user's preference for later.
+    private val AppSettings.useTunneling get() = tunneling && !videoTextureView && !stereoUpmix
+
     private fun buildPlayer(s: AppSettings): ExoPlayer {
         val renderers = object : DefaultRenderersFactory(context) {
             // Audio sync: the picture follows the audio clock, so shifting the reported clock shifts sound against picture.
             override fun buildAudioSink(context: Context, enableFloatOutput: Boolean, enableAudioOutputPlaybackParams: Boolean): AudioSink? {
-                val sink = if (s.audioPassthrough) {
-                    super.buildAudioSink(context, enableFloatOutput, enableAudioOutputPlaybackParams) ?: return null
-                } else {
-                    // "Audio passthrough" off: the sink claims plain stereo PCM only, so Dolby/DTS are decoded here (FFmpeg if need be).
-                    @Suppress("DEPRECATION")
-                    androidx.media3.exoplayer.audio.DefaultAudioSink.Builder()
-                        .setAudioCapabilities(androidx.media3.exoplayer.audio.AudioCapabilities.DEFAULT_AUDIO_CAPABILITIES)
-                        .setEnableFloatOutput(enableFloatOutput)
-                        .setEnableAudioOutputPlaybackParameters(enableAudioOutputPlaybackParams)
-                        .build()
+                // Without a Context the sink defaults to PCM only, forcing Dolby/DTS decoding.
+                @Suppress("DEPRECATION")
+                val builder = if (s.audioPassthrough) DefaultAudioSink.Builder(context) else DefaultAudioSink.Builder()
+                if (s.stereoUpmix) {
+                    builder.setAudioProcessors(arrayOf(StereoUpmix { rate -> supportsPcm51(context, rate) }))
                 }
+                val sink = builder.setEnableFloatOutput(enableFloatOutput)
+                    .setEnableAudioOutputPlaybackParameters(enableAudioOutputPlaybackParams)
+                    .build()
                 return object : ForwardingAudioSink(sink) {
                     override fun getCurrentPositionUs(sourceEnded: Boolean): Long {
                         return shiftAudioClock(super.getCurrentPositionUs(sourceEnded), audioOffsetUs)
@@ -325,7 +328,7 @@ class Media3Engine(
             .setPrioritizeTimeOverSizeThresholds(true)
             .build()
         val trackSelector = DefaultTrackSelector(context).apply {
-            setParameters(buildUponParameters().setTunnelingEnabled(s.tunneling && !s.videoTextureView)) // tunnelling needs a SurfaceView
+            setParameters(buildUponParameters().setTunnelingEnabled(s.useTunneling)) // tunnelling needs a SurfaceView
         }
         return ExoPlayer.Builder(context, renderers)
             .setLoadControl(loadControl)
@@ -363,6 +366,7 @@ class Media3Engine(
             newSettings.preferSoftwareDecoder != settings.preferSoftwareDecoder ||
             newSettings.preferSoftwareAudio != settings.preferSoftwareAudio ||
             newSettings.audioPassthrough != settings.audioPassthrough ||
+            newSettings.stereoUpmix != settings.stereoUpmix ||
             newSettings.tunneling != settings.tunneling ||
             newSettings.videoTextureView != settings.videoTextureView
         val prefsChanged = newSettings.preferredAudioLanguage != settings.preferredAudioLanguage ||
@@ -767,7 +771,7 @@ class Media3Engine(
      * (Reddit). The stream restarts where it was, keeping the track just chosen (a channel change is what clears it).
      */
     private fun restartIfTunneled() {
-        if (settings.tunneling && !settings.videoTextureView && request != null) main.post { startCurrent(keepPlace = true) }
+        if (settings.useTunneling && request != null) main.post { startCurrent(keepPlace = true) }
     }
 
     override fun selectText(option: TrackOption?) {
