@@ -272,11 +272,12 @@ fun ChannelPanel(
         }
     }
 
+    val screenWidth = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp.dp
     Row(Modifier.fillMaxSize()) {
         if (categoriesFocused) CategoriesRail(railEntries, category, onRail, onCloseRail, onBrowse, onGroupMenu)
         Column(
             Modifier
-                .width(400.dp)
+                .width(if (descriptionUnderVideo) screenWidth * PreviewLayout.CHANNELS else 400.dp)
                 .fillMaxHeight()
                 .background(panelBackground())
                 .padding(top = 24.dp, start = 16.dp, end = 12.dp)
@@ -396,6 +397,7 @@ fun ChannelPanel(
                     ch, now, programmeFocus, showDescription && !descriptionUnderVideo, { playable(ch, it) }, { onProgramme(ch, it) },
                     onLeft = { runCatching { rowHandles[ch.id]?.requestFocus() } },
                     onAbout = { about = it },
+                    width = if (descriptionUnderVideo) screenWidth * PreviewLayout.PROGRAMMES else 360.dp,
                 )
                 if (descriptionUnderVideo && showDescription) DescriptionUnderVideo(about)
             } else DetailsCard(ch, ch.epgRef?.let(nowNext::get), now, showDescription, Modifier.weight(1f))
@@ -404,18 +406,40 @@ fun ChannelPanel(
 }
 
 /**
+ * The channel list with the preview window, as shares of the screen's width (discussion #121's sketch, GitHub #127): the
+ * channels, the programmes, then the whole video window with the description under it, both as wide as that third column.
+ * With fixed widths a 960 dp TV left the third column 200 dp: the programmes hid most of the video, the description was a strip.
+ */
+/** A popup laid from the window's corner, whatever it was opened from. */
+private object WholeScreen : androidx.compose.ui.window.PopupPositionProvider {
+    override fun calculatePosition(
+        anchorBounds: androidx.compose.ui.unit.IntRect, windowSize: androidx.compose.ui.unit.IntSize,
+        layoutDirection: androidx.compose.ui.unit.LayoutDirection, popupContentSize: androidx.compose.ui.unit.IntSize,
+    ) = androidx.compose.ui.unit.IntOffset.Zero
+}
+
+internal object PreviewLayout {
+    const val CHANNELS = 0.31f
+    const val PROGRAMMES = 0.28f
+
+    /** The video window (16:9) and the description under it: the third column less a margin each side. */
+    fun videoWidth(screenWidth: androidx.compose.ui.unit.Dp) = screenWidth * (1f - CHANNELS - PROGRAMMES) - Tokens.SafeMargin * 2
+}
+
+/**
  * Discussion #121 (puxxi2003): with the video in its window at the top right, the space under it was empty while the
- * description had four lines at the bottom of the programmes. The window is 42 % of the screen wide, 16:9 (PlayerScreen).
+ * description had four lines at the bottom of the programmes. Window and description are [PreviewLayout.videoWidth] wide.
  */
 @Composable
 private fun androidx.compose.foundation.layout.RowScope.DescriptionUnderVideo(p: app.tiviate.data.db.ProgrammeEntity?) {
     androidx.compose.foundation.layout.BoxWithConstraints(Modifier.weight(1f).fillMaxHeight()) {
         val screenWidth = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp.dp
-        val top = Tokens.SafeMargin + screenWidth * 0.42f * 9f / 16f + 16.dp
+        val width = PreviewLayout.videoWidth(screenWidth)
+        val top = Tokens.SafeMargin + width * 9f / 16f + 16.dp
         val text = p?.description ?: return@BoxWithConstraints
         Column(
             Modifier.align(Alignment.TopEnd).padding(top = top, end = Tokens.SafeMargin, bottom = Tokens.SafeMargin)
-                .width(minOf(maxWidth - Tokens.SafeMargin, screenWidth * 0.42f))
+                .width(minOf(maxWidth - Tokens.SafeMargin, width))
                 .background(panelBackground(), RoundedCornerShape(16.dp)).padding(18.dp).testTag("channel_programme_about_wide"),
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
@@ -437,6 +461,7 @@ private fun ProgrammeColumn(
     playable: (app.tiviate.data.db.ProgrammeEntity) -> Boolean, onPick: (app.tiviate.data.db.ProgrammeEntity) -> Unit, onLeft: () -> Unit,
     /** The programme described (the focused one, else the one on now), for a description shown elsewhere. */
     onAbout: (app.tiviate.data.db.ProgrammeEntity?) -> Unit = {},
+    width: androidx.compose.ui.unit.Dp = 360.dp,
 ) {
     val graph = app.tiviate.ui.LocalGraph.current
     val archive = app.tiviate.core.catchup.Catchup.supported(channel.catchupType, channel.catchupSource)
@@ -453,11 +478,19 @@ private fun ProgrammeColumn(
     // Brought to what's on now once per channel, not at every reload (the viewer may have scrolled).
     LaunchedEffect(channel.epgRef, list.isNotEmpty()) { if (list.isNotEmpty()) state.scrollToItem((nowIndex - 2).coerceAtLeast(0)) }
     var shown by remember(channel.id) { mutableStateOf<app.tiviate.data.db.ProgrammeEntity?>(null) }
+    var details by remember(channel.id) { mutableStateOf<app.tiviate.data.db.ProgrammeEntity?>(null) }
+    // Its own window over the whole screen: Back closes it, and the programme keeps the focus for when it does.
+    details?.let { p ->
+        androidx.compose.ui.window.Popup(
+            popupPositionProvider = WholeScreen, onDismissRequest = { details = null },
+            properties = androidx.compose.ui.window.PopupProperties(focusable = true),
+        ) { app.tiviate.ui.guide.ProgrammeDetailsDialog(p, p.startMs, p.stopMs) { details = null } }
+    }
     // Back returns to the channel. (The system takes the Back key before the screen sees it, so a key handler can't.)
     var focusedHere by remember { mutableStateOf(false) }
     androidx.activity.compose.BackHandler(enabled = focusedHere) { onLeft() }
     Column(
-        Modifier.width(360.dp).fillMaxHeight().background(panelBackground())
+        Modifier.width(width).fillMaxHeight().background(panelBackground())
             // A thin line between the channels and this channel's programmes.
             .drawBehind { drawLine(Tokens.Outline, androidx.compose.ui.geometry.Offset(0f, 0f), androidx.compose.ui.geometry.Offset(0f, size.height), 1.dp.toPx()) }
             .padding(top = 24.dp, start = 12.dp, end = 16.dp, bottom = 16.dp)
@@ -474,7 +507,8 @@ private fun ProgrammeColumn(
             modifier = Modifier.weight(1f).onPreviewKeyEvent { e ->
                 when {
                     e.key == Key.DirectionLeft -> { if (e.type == KeyEventType.KeyDown) onLeft(); true }
-                    e.key == Key.DirectionRight -> true
+                    // GitHub #127 (selivanoff2009): Right shows the programme's whole description.
+                    e.key == Key.DirectionRight -> { if (e.type == KeyEventType.KeyDown) shown?.let { details = it }; true }
                     else -> false
                 }
             },

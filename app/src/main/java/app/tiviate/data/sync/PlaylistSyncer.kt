@@ -117,6 +117,7 @@ class PlaylistSyncer(
                     tvgName = e.tvgName,
                     userAgent = e.userAgent,
                     referrer = e.referrer,
+                    headers = app.tiviate.core.m3u.StoredHeaders.encode(e.headers),
                     epgRef = null,
                     logoFallback = null,
                     catchupDays = e.catchupDays,

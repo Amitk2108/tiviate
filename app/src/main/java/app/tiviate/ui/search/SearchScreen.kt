@@ -610,6 +610,10 @@ fun SearchScreen(sports: Boolean = false, radar: Boolean = false) {
         if (text.isNotBlank() && result.channels.isEmpty() && result.programmes.isEmpty() && result.later.isEmpty() && result.archive.isEmpty() && titles.isEmpty()) {
             Text(if (searching) t("Searching…") else tf("Nothing found for “%s”", text), modifier = Modifier.testTag("search_status"), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize))
         }
+        // GitHub #124 (trmdi): what is on now on each channel found.
+        val channelsNow by androidx.compose.runtime.produceState(emptyMap<String, app.tiviate.data.NowNext>(), result.channels) {
+            value = graph.channels.nowNext(result.channels.mapNotNull { it.epgRef })
+        }
         if (result.channels.isNotEmpty()) {
             Section(t("Channels"), result.channels.size) {
                 // Columns of three, not one long row (GitHub #46); at most 50 are found, so no lazy list is needed.
@@ -631,6 +635,9 @@ fun SearchScreen(sports: Boolean = false, radar: Boolean = false) {
                                         ChannelLogo(c, 40.dp)
                                         Column {
                                             Text(c.name, maxLines = 2, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold))
+                                            c.epgRef?.let { channelsNow[it]?.now }?.let { p ->
+                                                Text(p.title, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.testTag("search_channel_now"), style = TextStyle(color = Tokens.Cyan, fontSize = Tokens.CaptionSize))
+                                            }
                                             // Another playlist's channel says whose it is.
                                             if (c.playlistId != activePid) playlistsById[c.playlistId]?.let {
                                                 Text(it.name, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.testTag("search_channel_playlist"), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))

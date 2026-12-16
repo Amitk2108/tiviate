@@ -38,6 +38,43 @@ class M3uParserTest {
         assertEquals("the playlist's archive link", "?utc={utc}", sourced.single().catchupSource)
     }
 
+    /** Request headers as TiviMate reads them: #EXTHTTP JSON (before or after #EXTINF) and Kodi's link|Name=value&…. */
+    @Test
+    fun requestHeadersFromExthttpAndAfterThePipe() {
+        val (_, entries, _) = parse(
+            """
+            #EXTM3U
+            #EXTINF:-1,One
+            #EXTHTTP:{"cookie":"s=a\"b; t=1","User-Agent":"Box/1"}
+            http://h/one.mpd
+            #EXTHTTP:{"Origin":"http://o"}
+            #EXTINF:-1,Two
+            http://h/two.m3u8?x=1|Cookie=k%3Dv+w&Referer=http%3A%2F%2Fr%2F&User-Agent=Agent%202
+            #EXTINF:-1,Three
+            http://h/three.ts
+            """.trimIndent(),
+        )
+        val (one, two, three) = entries
+        assertEquals("http://h/one.mpd", one.url)
+        assertEquals(mapOf("cookie" to "s=a\"b; t=1"), one.headers)
+        assertEquals("Box/1", one.userAgent)
+        assertEquals("http://h/two.m3u8?x=1", two.url)
+        assertEquals(mapOf("Origin" to "http://o", "Cookie" to "k=v+w"), two.headers)
+        assertEquals("http://r/", two.referrer)
+        assertEquals("Agent 2", two.userAgent)
+        assertEquals(emptyMap<String, String>(), three.headers)
+        assertEquals(mapOf("Origin" to "http://o", "Cookie" to "k=v+w"), StoredHeaders.decode(StoredHeaders.encode(two.headers)))
+    }
+
+    @Test
+    fun kodiStreamHeaders() {
+        val (_, entries, _) = parse(
+            "#EXTM3U\n#EXTINF:-1,K\n#KODIPROP:inputstream.adaptive.stream_headers=cookie=a%3Db&user-agent=K%201\nhttp://h/k.mpd\n",
+        )
+        assertEquals(mapOf("cookie" to "a=b"), entries.single().headers)
+        assertEquals("K 1", entries.single().userAgent)
+    }
+
     @Test
     fun parsesBasicAttributes() {
         val (_, entries, stats) = parse(

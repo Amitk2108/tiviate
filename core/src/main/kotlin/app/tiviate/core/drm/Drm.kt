@@ -73,8 +73,8 @@ object Drm {
     }
 
     private fun pairKeys(text: String): Map<String, String> = text.split(',', ';', ' ', '\n').mapNotNull { pair ->
-        val kid = cleanHex(pair.substringBefore(':', ""))
-        val key = cleanHex(pair.substringAfter(':', ""))
+        val kid = fromB64OrHex(pair.substringBefore(':', ""))
+        val key = fromB64OrHex(pair.substringAfter(':', ""))
         if (kid != null && key != null) kid to key else null
     }.toMap()
 

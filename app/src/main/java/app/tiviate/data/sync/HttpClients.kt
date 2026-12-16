@@ -27,6 +27,7 @@ object HttpClients {
         .followSslRedirects(true)
         .retryOnConnectionFailure(true)
         .dns(Ipv4FirstDns())
+        .cookieJar(SessionCookies())
         .addInterceptor { chain ->
             val req = chain.request()
             chain.proceed(if (req.header("User-Agent") == null) req.newBuilder().header("User-Agent", userAgent).build() else req)
@@ -43,6 +44,27 @@ class Ipv4FirstDns(private val delegate: Dns = Dns.SYSTEM) : Dns {
     override fun lookup(hostname: String): List<InetAddress> {
         val (v4, other) = delegate.lookup(hostname).partition { it is Inet4Address }
         return v4 + other
+    }
+}
+
+/**
+ * The cookies servers set, sent back to them until Tiviate closes, as browsers and other players do: some providers set
+ * a session cookie on one request (a playlist, an "activate" channel) and refuse the streams without it. Memory only.
+ */
+class SessionCookies : okhttp3.CookieJar {
+    private val jar = java.util.concurrent.CopyOnWriteArrayList<okhttp3.Cookie>()
+
+    override fun saveFromResponse(url: okhttp3.HttpUrl, cookies: List<okhttp3.Cookie>) {
+        for (c in cookies) {
+            jar.removeAll { it.name == c.name && it.domain == c.domain && it.path == c.path }
+            if (c.expiresAt > System.currentTimeMillis()) jar += c
+        }
+    }
+
+    override fun loadForRequest(url: okhttp3.HttpUrl): List<okhttp3.Cookie> {
+        val now = System.currentTimeMillis()
+        jar.removeAll { it.expiresAt <= now }
+        return jar.filter { it.matches(url) }
     }
 }
 

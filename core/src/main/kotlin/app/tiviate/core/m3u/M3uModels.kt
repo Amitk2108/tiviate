@@ -23,6 +23,18 @@ data class M3uEntry(
     val drmLicense: String? = null,
     /** `inputstream.adaptive.manifest_type` (mpd, hls…), for links that don't show it. */
     val manifestType: String? = null,
+    /** Other request headers (a cookie…) from `#EXTHTTP:{…}` or a Kodi-style `link|Name=value&…`. */
+    val headers: Map<String, String> = emptyMap(),
 )
+
+/** A channel's extra request headers as stored: one "Name: value" per line. */
+object StoredHeaders {
+    fun encode(headers: Map<String, String>): String? =
+        headers.entries.joinToString("\n") { (k, v) -> "${k.trim()}: ${v.replace('\r', ' ').replace('\n', ' ').trim()}" }.ifEmpty { null }
+
+    fun decode(stored: String?): Map<String, String> = stored.orEmpty().lineSequence()
+        .mapNotNull { line -> line.indexOf(':').takeIf { it > 0 }?.let { line.substring(0, it).trim() to line.substring(it + 1).trim() } }
+        .toMap()
+}
 
 data class M3uStats(val entries: Int, val skipped: Int)

@@ -157,6 +157,46 @@ class FixtureServer {
                     path.startsWith("/channel/n595c8c2e/") -> asset("fixture/hls/" + path.removePrefix("/channel/n595c8c2e/"))
                     // DRM: a ClearKey-protected DASH stream (12 s), named only as "ClearKey" in its manifest.
                     path == "/drm.m3u" -> MockResponse().setBody(drmPlaylist())
+                    // ClearKey from a licence server that answers in a playlist player's format (0.9.5): plain "kid:key" hex,
+                    // or {"kid":"key"} to a GET only; Android's ClearKey takes neither as it comes.
+                    path == "/ckhex.m3u" || path == "/ckget.m3u" -> MockResponse().setBody(
+                        "#EXTM3U\n#EXTINF:-1,Key Server\n#KODIPROP:inputstream.adaptive.license_type=clearkey\n" +
+                            "#KODIPROP:inputstream.adaptive.license_key=${url(if (path == "/ckhex.m3u") "/keys/hex" else "/keys/getonly")}\n" +
+                            "#KODIPROP:inputstream.adaptive.manifest_type=mpd\n${url("/drm/manifest")}\n",
+                    )
+                    path == "/keys/hex" -> { keyRequests += request.method.orEmpty(); MockResponse().setBody("$DRM_KID:$DRM_KEY") }
+                    path == "/keys/getonly" -> {
+                        keyRequests += request.method.orEmpty()
+                        if (request.method == "GET") MockResponse().setBody("{\"$DRM_KID\":\"$DRM_KEY\"}") else MockResponse().setResponseCode(405)
+                    }
+                    // Request headers from the playlist (0.9.5): each stream is served only with its cookie. h1 names it in
+                    // #EXTHTTP, h2 after the link's "|", and h3's comes from the server itself, set as the playlist loads.
+                    path == "/h1.m3u" -> MockResponse().setBody("#EXTM3U\n#EXTINF:-1,Cookie Box\n#EXTHTTP:{\"cookie\":\"x=1\"}\n${url("/guard-x/master.m3u8")}\n")
+                    path == "/h2.m3u" -> MockResponse().setBody("#EXTM3U\n#EXTINF:-1,Pipe Box\n${url("/guard-y/master.m3u8")}|Cookie=y%3D2&User-Agent=Pipe%20Agent\n")
+                    path == "/h3.m3u" -> MockResponse().setHeader("Set-Cookie", "s=3; Path=/").setBody("#EXTM3U\n#EXTINF:-1,Session Box\n${url("/guard-s/master.m3u8")}\n")
+                    path.startsWith("/guard-") -> {
+                        val need = mapOf("x" to "x=1", "y" to "y=2", "s" to "s=3")[path.removePrefix("/guard-").substringBefore('/')]
+                        val ok = need != null && request.getHeader("Cookie").orEmpty().split(';').any { it.trim() == need }
+                        guarded += path.split('/')[1] + if (ok) "" else " (refused)"
+                        if (ok) asset("fixture/hls/" + path.substringAfter('/', "").substringAfter('/')) else MockResponse().setResponseCode(403)
+                    }
+                    // Jio through a playlist proxy (an email, 16 Dec): the proxy redirects to the CDN's manifest with a token,
+                    // and the CDN serves the manifest and its relative segments only with that token (403 otherwise).
+                    path == "/jio.m3u" -> MockResponse().setBody(
+                        "#EXTM3U\n#EXTINF:-1 tvg-id=\"1132\" group-title=\"Entertainment\",Star Plus HD\n" +
+                            "#KODIPROP:inputstream.adaptive.license_type=clearkey\n#KODIPROP:inputstream.adaptive.license_key=$DRM_KID:$DRM_KEY\n" +
+                            "#EXTVLCOPT:http-user-agent=plaYtv/7.1.3 (Linux;Android 13)\n${url("/jioproxy/jtv9.mpd")}?id=1132\n",
+                    )
+                    path == "/jioproxy/jtv9.mpd" -> MockResponse().setResponseCode(302).setHeader("Location", "/cdn/WDVLive/index.mpd?__hdnea__=st~exp~hmac")
+                    path.startsWith("/cdn/WDVLive/") -> {
+                        val token = request.requestUrl?.queryParameter("__hdnea__") == "st~exp~hmac"
+                        jioRequests += path.substringAfterLast('/') + if (token) "" else " (no token)"
+                        when {
+                            !token -> MockResponse().setResponseCode(403)
+                            path.endsWith("/index.mpd") -> asset("fixture/drm/manifest.mpd")
+                            else -> asset("fixture/drm/" + path.substringAfterLast('/'))
+                        }
+                    }
                     path == "/drm/manifest" -> asset("fixture/drm/manifest.mpd")
                     path.startsWith("/drm/") -> asset("fixture" + path)
                     path == "/big.m3u" -> MockResponse().setBody(bigPlaylist())
@@ -353,6 +393,15 @@ class FixtureServer {
         }
         return bitmap
     }
+
+    /** The method of each request to the test ClearKey licence servers. */
+    val keyRequests = java.util.concurrent.CopyOnWriteArrayList<String>()
+
+    /** Each request for a cookie-guarded stream ("guard-x"…), marked "(refused)" when its cookie was missing. */
+    val guarded = java.util.concurrent.CopyOnWriteArrayList<String>()
+
+    /** Each file asked of the fake Jio CDN, marked "(no token)" when the request lacked it. */
+    val jioRequests = java.util.concurrent.CopyOnWriteArrayList<String>()
 
     /** The Range header of each request for the made-up-length live channel ("none" when it had none). */
     val liveRanges = java.util.concurrent.CopyOnWriteArrayList<String>()

@@ -790,7 +790,8 @@ private fun FocusDetails(block: FocusBlock?, channel: app.tiviate.data.db.Channe
                     }
                 }
             }
-            p?.description?.takeIf { description }?.let { Text(it, maxLines = 4, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Text, fontSize = Tokens.CaptionSize)) }
+            // Discussion #132 (dav-hofmann): as much of it as the space below holds, not four lines with room left under them.
+            p?.description?.takeIf { description }?.let { Text(it, modifier = Modifier.weight(1f, fill = false).testTag("guide_description"), overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Text, fontSize = Tokens.CaptionSize)) }
         }
         // Design 4: the time left as a ring on a card, over the programme's picture or the channel's logo.
         if (card) {
@@ -856,16 +857,19 @@ private fun TimeCard(pictureUrl: String?, channel: app.tiviate.data.db.ChannelEn
 }
 
 @Composable
-private fun ProgrammeDetailsDialog(block: FocusBlock, onClose: () -> Unit) {
+private fun ProgrammeDetailsDialog(block: FocusBlock, onClose: () -> Unit) = ProgrammeDetailsDialog(block.programme, block.startMs, block.stopMs, onClose)
+
+/** A programme's picture, title, times and whole description, over the screen; also the channel list's Right (GitHub #127). */
+@Composable
+internal fun ProgrammeDetailsDialog(p: app.tiviate.data.db.ProgrammeEntity?, startMs: Long, stopMs: Long, onClose: () -> Unit) {
     val first = remember { FocusRequester() }
     LaunchedEffect(Unit) { focusSoon(first) }
     Box(Modifier.fillMaxSize().background(Tokens.Scrim).testTag("programme_details"), contentAlignment = Alignment.Center) {
         Column(Modifier.width(620.dp).background(Tokens.Surface, Tokens.Shape).padding(28.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            val p = block.programme
             p?.iconUrl?.let { RemoteImage(it, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxWidth().height(240.dp).background(Tokens.Raised, Tokens.SmallShape)) }
             Text(p?.title ?: t("No programme information"), style = TextStyle(color = Tokens.Text, fontSize = Tokens.TitleSize, fontWeight = FontWeight.SemiBold))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text("${formatTime(block.startMs)} – ${formatTime(block.stopMs)}", style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize))
+                Text("${formatTime(startMs)} – ${formatTime(stopMs)}", style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize))
                 if (p?.isNew == true) app.tiviate.ui.components.NewBadge()
             }
             p?.description?.let { Text(it, style = TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize)) }

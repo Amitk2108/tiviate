@@ -264,6 +264,17 @@ class FeatureSprintTest {
         rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("search_channel_0") }
     }
 
+    /** GitHub #124 (trmdi): a channel found says what's on now. */
+    @Test
+    fun searchShowsWhatIsOnNowOnTheChannelsFound() {
+        val id = addM3u()
+        launch(id) { it.copy(recentSearches = listOf("delta")) }
+        openSearch()
+        rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("recent_search_0") }
+        rule.onNodeWithTag("recent_search_0").activate()
+        rule.waitUntil(10_000) { rule.onAllNodesWithTagExists("search_channel_now") }
+    }
+
     @Test
     fun searchFindsFilmsAndSeries() {
         val id = runBlocking {

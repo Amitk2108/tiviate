@@ -1,0 +1,1 @@
+Fixed: channels that said "Your provider denied access" or couldn't be unlocked; the remote freezing while a big guide updates. Subtitles remembered per channel. Bigger description beside the channel list, Right for the whole of it.

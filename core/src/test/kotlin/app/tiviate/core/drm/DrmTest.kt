@@ -53,8 +53,11 @@ class DrmTest {
         assertEquals(mapOf(kid to key), Drm.license("""{"$kid":"$key"}""")?.clearKeys)
         // A JWK set (base64url).
         assertEquals(mapOf(kid to key), Drm.license("""{"keys":[{"kty":"oct","k":"dqbGXF6nYgRr10mi5jLMuw","kid":"p-YcNz4hkDPCEJH6YHvzuA"}],"type":"temporary"}""")?.clearKeys)
+        // A base64 pair, as some key servers answer.
+        assertEquals(mapOf(kid to key), Drm.license("p-YcNz4hkDPCEJH6YHvzuA:dqbGXF6nYgRr10mi5jLMuw")?.clearKeys)
         assertNull(Drm.license(" "))
         assertNull(Drm.license("not a key"))
+        assertNull(Drm.license("<html><body>error: denied</body></html>"))
     }
 
     @Test

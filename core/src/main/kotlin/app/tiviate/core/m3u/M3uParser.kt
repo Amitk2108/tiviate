@@ -20,6 +20,7 @@ object M3uParser {
     ): M3uStats {
         var pending: Pending? = null
         val kodiBefore = HashMap<String, String>() // #KODIPROP lines before the next #EXTINF
+        val httpBefore = LinkedHashMap<String, String>() // #EXTHTTP lines before the next #EXTINF
         var entries = 0
         var skipped = 0
         var firstLine = true
@@ -38,8 +39,13 @@ object M3uParser {
                 line.startsWith("#EXTM3U") -> parseHeader(line.removePrefix("#EXTM3U")).let { header = it.attrs; onHeader(it) }
                 line.startsWith("#EXTINF:") -> {
                     if (pending != null) skipped++
-                    pending = parseExtinf(line.removePrefix("#EXTINF:")).also { it.kodi.putAll(kodiBefore); kodiBefore.clear() }
+                    pending = parseExtinf(line.removePrefix("#EXTINF:")).also {
+                        it.kodi.putAll(kodiBefore); kodiBefore.clear()
+                        it.headers.putAll(httpBefore); httpBefore.clear()
+                    }
                 }
+                // Request headers as JSON (TiviMate and others): {"cookie":"…","User-Agent":"…"}.
+                line.startsWith("#EXTHTTP:") -> (pending?.headers ?: httpBefore).putAll(jsonStrings(line.removePrefix("#EXTHTTP:")))
                 // Kodi properties (DRM, manifest type) come just before or just after #EXTINF.
                 line.startsWith("#KODIPROP:") -> {
                     val prop = line.removePrefix("#KODIPROP:")
@@ -48,13 +54,14 @@ object M3uParser {
                 }
                 line.startsWith("#EXTGRP:") -> pending?.extGroup = line.removePrefix("#EXTGRP:").trim().ifEmpty { null }
                 line.startsWith("#EXTVLCOPT:") -> pending?.let { applyVlcOpt(it, line.removePrefix("#EXTVLCOPT:")) }
-                line.startsWith("#") -> Unit // Other directives (#KODIPROP, #EXTHTTP…) are not used yet.
+                line.startsWith("#") -> Unit // Other directives are not used.
                 // A line without #EXTINF counts only if it is a link: an HTML error page or other text served
                 // instead of the playlist must not turn into "channels".
                 pending == null && !BARE_URL.matches(line) -> skipped++
                 else -> {
-                    onEntry((pending ?: Pending.forBareUrl(line).also { it.kodi.putAll(kodiBefore) }).toEntry(line, header))
+                    onEntry((pending ?: Pending.forBareUrl(line).also { it.kodi.putAll(kodiBefore); it.headers.putAll(httpBefore) }).toEntry(line, header))
                     kodiBefore.clear()
+                    httpBefore.clear()
                     entries++
                     pending = null
                 }
@@ -150,6 +157,8 @@ object M3uParser {
         var referrer: String? = null
         /** `#KODIPROP` properties, lowercased keys. */
         val kodi = HashMap<String, String>()
+        /** `#EXTHTTP` request headers, as named. */
+        val headers = LinkedHashMap<String, String>()
 
         fun attr(key: String): String? = attrs[key]?.takeIf { it.isNotBlank() }
 
@@ -162,7 +171,17 @@ object M3uParser {
             return scheme to kodi["inputstream.adaptive.license_key"]?.ifBlank { null }?.takeIf { scheme != null }
         }
 
-        fun toEntry(url: String, header: Map<String, String> = emptyMap()): M3uEntry {
+        fun toEntry(line: String, header: Map<String, String> = emptyMap()): M3uEntry {
+            // Kodi-style headers after the link: link|User-Agent=…&Cookie=…
+            val url = line.substringBefore('|')
+            val all = LinkedHashMap(headers).apply {
+                // Kodi's inputstream.adaptive headers, written like the part after a link's "|".
+                listOf("manifest_headers", "stream_headers").forEach { kodi["inputstream.adaptive.$it"]?.let { h -> putAll(pipeHeaders(h)) } }
+                putAll(pipeHeaders(line.substringAfter('|', "")))
+            }
+            fun take(vararg names: String) = all.keys.firstOrNull { k -> names.any { it.equals(k, ignoreCase = true) } }?.let { all.remove(it) }?.ifBlank { null }
+            val headerAgent = take("User-Agent")
+            val headerReferrer = take("Referer", "Referrer")
             val tvgName = attr("tvg-name")
             // Archive: the channel's own attributes, else the playlist's (#EXTM3U line). tvg-rec and timeshift give
             // the days other players read; days without a type leave the type to the link ("auto").
@@ -189,12 +208,13 @@ object M3uParser {
                 catchup = type,
                 catchupSource = source,
                 catchupDays = days,
-                userAgent = userAgent ?: attr("user-agent") ?: attr("http-user-agent"),
-                referrer = referrer ?: attr("http-referrer") ?: attr("referrer"),
+                userAgent = userAgent ?: headerAgent ?: attr("user-agent") ?: attr("http-user-agent"),
+                referrer = referrer ?: headerReferrer ?: attr("http-referrer") ?: attr("referrer"),
                 attrs = attrs,
                 drmScheme = drm().first,
                 drmLicense = drm().second,
                 manifestType = kodi["inputstream.adaptive.manifest_type"]?.lowercase()?.ifBlank { null },
+                headers = all,
             )
         }
 
@@ -202,6 +222,22 @@ object M3uParser {
             fun forBareUrl(url: String) = Pending(title = "", attrs = emptyMap())
         }
     }
+
+    // shortcut: flat {"name":"value"} objects only (what #EXTHTTP holds); no \u escapes or nesting, a JSON library if lists need them.
+    private val JSON_PAIR = Regex(""""((?:[^"\\]|\\.)*)"\s*:\s*"((?:[^"\\]|\\.)*)"""")
+    private val JSON_ESCAPE = Regex("""\\(.)""")
+
+    internal fun jsonStrings(json: String): Map<String, String> = JSON_PAIR.findAll(json).associate { m ->
+        fun unescape(s: String) = JSON_ESCAPE.replace(s) { e -> when (val c = e.groupValues[1]) { "n", "r", "t" -> " "; else -> c } }
+        unescape(m.groupValues[1]) to unescape(m.groupValues[2])
+    }.filterKeys { it.isNotBlank() }
+
+    /** `Name=value&Other=value`, values percent-encoded as Kodi writes them (a "+" stays a "+"). */
+    internal fun pipeHeaders(s: String): Map<String, String> = s.split('&').mapNotNull { pair ->
+        val eq = pair.indexOf('=').takeIf { it > 0 } ?: return@mapNotNull null
+        val value = pair.substring(eq + 1).let { v -> runCatching { java.net.URLDecoder.decode(v.replace("+", "%2B"), "UTF-8") }.getOrDefault(v) }
+        pair.substring(0, eq).trim() to value
+    }.filter { it.first.isNotEmpty() }.toMap()
 
     private fun nameFromUrl(url: String): String =
         url.substringBefore('?').trimEnd('/').substringAfterLast('/').ifEmpty { url }

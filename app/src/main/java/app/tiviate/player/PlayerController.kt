@@ -298,7 +298,7 @@ class PlayerController(
         }
     }
 
-    private fun headers(channel: ChannelEntity) = buildMap { channel.referrer?.let { put("Referer", it) } }
+    private fun headers(channel: ChannelEntity) = channel.requestHeaders()
 
     private fun userAgent(channel: ChannelEntity, playlistUserAgent: String?) =
         channel.userAgent ?: playlistUserAgent ?: app.tiviate.data.stalker.StalkerLinks.userAgent(channel.streamUrl) ?: settings.defaultUserAgent ?: HttpClients.defaultUserAgent

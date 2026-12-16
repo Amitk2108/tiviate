@@ -99,7 +99,13 @@ data class ChannelEntity(
     val manifestType: String? = null,
     /** The viewer's own number for it (0.7.4, an imd-tv idea); syncs then keep [number]. */
     val ownNumber: Int? = null,
-)
+    /** Other request headers from the playlist (`#EXTHTTP`, `link|Cookie=…`), see [app.tiviate.core.m3u.StoredHeaders]. */
+    val headers: String? = null,
+) {
+    /** What every request for this channel's stream sends, besides its User-Agent. */
+    fun requestHeaders(): Map<String, String> =
+        app.tiviate.core.m3u.StoredHeaders.decode(headers) + listOfNotNull(referrer?.let { "Referer" to it })
+}
 
 /** unicode61: Cyrillic, Greek and accented names match whatever the case typed (GitHub #32). */
 @Fts4(contentEntity = ChannelEntity::class, tokenizer = FtsOptions.TOKENIZER_UNICODE61)

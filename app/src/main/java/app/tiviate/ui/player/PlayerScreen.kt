@@ -534,7 +534,8 @@ fun PlayerScreen() {
         // Channel list in preview mode: the video moves into a window at the top right.
         val preview = settings.listPreview && overlay is Overlay.Panel
         val videoModifier = if (preview) {
-            Modifier.align(Alignment.TopEnd).padding(Tokens.SafeMargin).fillMaxWidth(0.42f).aspectRatio(16f / 9f)
+            Modifier.align(Alignment.TopEnd).padding(Tokens.SafeMargin)
+                .width(PreviewLayout.videoWidth(androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp.dp)).aspectRatio(16f / 9f)
         } else {
             Modifier.fillMaxSize()
         }
@@ -924,7 +925,12 @@ private fun MatchRefreshRate(enabled: Boolean, frameRate: Float?) {
         val display = activity.windowManager.defaultDisplay
         val modes = display.supportedModes.map { DisplayModeInfo(it.modeId, it.physicalWidth, it.physicalHeight, it.refreshRate) }
         val cur = display.mode.let { DisplayModeInfo(it.modeId, it.physicalWidth, it.physicalHeight, it.refreshRate) }
-        val target = DisplayModeMatcher.pick(modes, cur, frameRate) ?: return@LaunchedEffect
+        val target = DisplayModeMatcher.pick(modes, cur, frameRate)
+        // Discussion #121 (puxxi2003: "never switches between 50 and 60 Hz"): what was found, for the report.
+        fun hz(f: Float) = String.format(java.util.Locale.ROOT, "%.2f", f)
+        val rates = modes.filter { it.width == cur.width && it.height == cur.height }.map { hz(it.refreshRate) }.distinct().joinToString(", ")
+        app.tiviate.data.EventLog.note("Player", "Refresh rate: video ${hz(frameRate)} fps, screen ${hz(cur.refreshRate)} Hz at ${cur.width}×${cur.height} (modes: $rates Hz) → ${target?.let { hz(it.refreshRate) + " Hz" } ?: "no match"}")
+        target ?: return@LaunchedEffect
         if (target.id != cur.id) {
             val attrs = activity.window.attributes
             attrs.preferredDisplayModeId = target.id

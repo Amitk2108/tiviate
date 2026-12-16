@@ -158,7 +158,12 @@ class EpgSyncer(
         // A playlist may list several guide links (comma-separated): each is read, one that fails doesn't stop the rest.
         val links = source.url.split(',').map { it.trim() }.filter { it.isNotEmpty() }
         var failure: Exception? = null
-        for (link in links) {
+        // GitHub #130 (TCL, Android 9): a 580,000-programme guide read at the screen's own priority made garbage faster than
+        // the collector freed it, and the UI thread waited on it: the remote stopped answering until the guide was in.
+        val tid = android.os.Process.myTid()
+        val priority = android.os.Process.getThreadPriority(tid)
+        android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND)
+        try { for (link in links) {
             try {
                 http.getOrThrow(link, userAgent, "Guide").use { response ->
                     XmltvParser(newPullParser, windowStartMs = now - archiveMs, windowEndMs = now + futureMs)
@@ -171,6 +176,8 @@ class EpgSyncer(
                 if (links.size == 1) throw e
                 failure = e
             }
+        } } finally {
+            android.os.Process.setThreadPriority(tid, priority)
         }
         handler.flush()
         // Its playlist was deleted while the guide loaded (GitHub #90): what was written goes too.
@@ -250,9 +257,10 @@ class EpgSyncer(
 
         fun flush() {
             if (buffer.isEmpty()) return
-            db.epg().insertProgrammesBlocking(ArrayList(buffer))
+            db.epg().insertProgrammesBlocking(buffer)
             buffer.clear()
             onProgress(count)
+            Thread.sleep(BATCH_PAUSE_MS) // the collector catches up between batches (#130): ~12 s over 580,000 programmes
         }
     }
 
@@ -279,6 +287,7 @@ class EpgSyncer(
     companion object {
         const val DAY = 86_400_000L
         private const val BATCH = 500
+        private const val BATCH_PAUSE_MS = 10L
         /** The guide's error while the device's clock isn't set (Settings shows it translated). */
         const val CLOCK_WRONG = "This device's date is wrong, so the guide wasn't updated. Set the date and time in the device's settings."
         // shortcut: a fixed date before this release; a clock earlier than it is unset. Move it on in a later release if needed.

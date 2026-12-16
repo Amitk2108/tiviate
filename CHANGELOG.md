@@ -2,6 +2,32 @@
 
 All notable changes to Tiviate. Versions follow `versionName` in `app/build.gradle.kts`.
 
+## 0.9.5 — 2026-12-16
+
+### Fixed
+- **Channels that said "Your provider denied access" or "This channel's protection couldn't be unlocked" while other
+  players showed them.** Tiviate now reads playlists the way those players do:
+  - request headers from `#EXTHTTP:{"cookie":…}` lines, from Kodi's `link|Cookie=…&User-Agent=…`, and from Kodi's
+    `stream_headers` / `manifest_headers`, sent with every request for the channel (stream, pieces, licence, multi-view,
+    recording);
+  - cookies a server sets are sent back to it while Tiviate is open;
+  - a DASH manifest reached with a token in its address passes the token on to its pieces (`manifest.mpd?token=…`
+    links that stayed black, GitHub #127);
+  - ClearKey licence servers that answer with plain `kid:key`, `{"kid":"key"}` or base64 keys, or take only a GET.
+- **The remote froze while a very big guide updated** on slower TVs (GitHub #130, TCL Android 9): the guide is now read
+  at background priority with short pauses, so the screen keeps answering; the update takes a few seconds longer.
+- **Subtitles picked on a channel are remembered for it** (a language, or Off) and come back when you return, whatever
+  "Enable subtitles on all channels" says (GitHub #126, zlxyc).
+
+### Improved
+- **Channel list with the small video window**: the columns are shares of the screen, so on every TV the third column
+  holds the whole video window with the full description under it (discussion #121's sketch; GitHub #127).
+- **Right on a programme beside the channel list** opens its whole description, picture and times (GitHub #127).
+- **TV guide**: the description at the top uses all the room there is instead of four lines (discussion #132).
+- **Search**: each channel found shows what's on now (GitHub #124, trmdi).
+- **Match TV refresh rate**: the report now says the channel's frame rate, the screen's mode, the modes on offer and the
+  one picked (discussion #121).
+
 ## 0.9.4 — 2026-12-16
 
 ### Fixed

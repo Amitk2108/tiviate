@@ -20,6 +20,14 @@ class MigrationTest {
     @get:Rule
     val helper = MigrationTestHelper(InstrumentationRegistry.getInstrumentation(), TiviateDatabase::class.java)
 
+    /** v11 (0.9.5): channels gain request headers from the playlist, empty until the next sync. */
+    @Test
+    fun channelsGainRequestHeaders() {
+        val v10 = "migration-v10-test.db"
+        helper.createDatabase(v10, 10).close()
+        helper.runMigrationsAndValidate(v10, 11, true, Migrations.MIGRATION_10_11).close()
+    }
+
     /** v10 (0.9.1): favourites stay, and start without a place in the Global favorites order. */
     @Test
     fun favoritesSurviveTheGlobalOrderUpgrade() {

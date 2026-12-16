@@ -433,7 +433,7 @@ private fun Tile(choice: TileChoice?, index: Int, selected: Boolean, http: OkHtt
 @OptIn(UnstableApi::class)
 private fun tilePlayer(context: Context, http: OkHttpClient, userAgent: String, channel: ChannelEntity): ExoPlayer {
     val network = OkHttpDataSource.Factory(http).setUserAgent(userAgent)
-        .setDefaultRequestProperties(buildMap { channel.referrer?.let { put("Referer", it) } })
+        .setDefaultRequestProperties(channel.requestHeaders())
     val selector = DefaultTrackSelector(context).apply { setParameters(buildUponParameters().setMaxVideoSize(1280, 720)) }
     val sources = DefaultMediaSourceFactory(DefaultDataSource.Factory(context, network))
     app.tiviate.player.DrmSupport.of(channel)?.let { spec -> val manager = app.tiviate.player.DrmSupport.sessionManager(spec, network); sources.setDrmSessionManagerProvider { manager } }

@@ -74,6 +74,27 @@ class PlayerNavigationTest {
         org.junit.Assert.assertFalse("not also at the foot of the programmes", rule.onAllNodesWithTagExists("channel_programme_about"))
     }
 
+    /** GitHub #127 (selivanoff2009): Right on a programme beside the list shows its whole description; Back closes it. */
+    @Test
+    fun rightOnAProgrammeShowsItsWholeDescription() {
+        runBlocking { graph.settings.update { it.copy(okOpensChannelList = true, listPreview = true, programmesBesideList = true, listShowDescription = true) } }
+        rule.waitForIdle()
+        Remote.ok()
+        rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("channel_programmes") && rule.onAllNodesWithTagExists("channel_programme_about_wide") }
+        val shell = androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().uiAutomation
+        shell.executeShellCommand("screencap -p /sdcard/tiviate-panel-preview.png").close()
+        Thread.sleep(800)
+        Remote.right() // into the programmes
+        rule.waitForIdle()
+        Remote.right()
+        rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("programme_details") }
+        shell.executeShellCommand("screencap -p /sdcard/tiviate-programme-details.png").close()
+        Thread.sleep(800)
+        Remote.back()
+        rule.waitUntil(5_000) { !rule.onAllNodesWithTagExists("programme_details") }
+        org.junit.Assert.assertTrue("the list stays", rule.onAllNodesWithTagExists("channel_programmes"))
+    }
+
     /** GitHub issue #10: OK opens the channel list (TiviMate's way) when turned on; holding OK still opens the options. */
     @Test
     fun okCanOpenTheChannelList() {
