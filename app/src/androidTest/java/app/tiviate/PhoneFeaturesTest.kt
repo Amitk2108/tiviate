@@ -436,6 +436,25 @@ class PhoneFeaturesTest {
         graph.player.onAppHidden()
     }
 
+    /** GitHub #115 (yufeilai666): with "Keep playing in the background", Back at the first screen leaves Tiviate as Home does, not closing it. */
+    @Test
+    fun backAtTheFirstScreenKeepsTheSoundPlayingWithBackgroundPlaybackOn() {
+        if (android.os.Build.VERSION.SDK_INT >= 33) {
+            InstrumentationRegistry.getInstrumentation().uiAutomation.grantRuntimePermission(context.packageName, android.Manifest.permission.POST_NOTIFICATIONS)
+        }
+        start(xtream = false) { it.copy(backgroundPlayback = true) }
+        playFirstChannel()
+        val device = androidx.test.uiautomator.UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
+        // Back steps out of fullscreen and any panel first; the last one used to close Tiviate.
+        repeat(6) { if (!app.tiviate.player.BackgroundPlayback.running) { device.pressBack(); Thread.sleep(1_000) } }
+        rule.waitUntil(10_000) { app.tiviate.player.BackgroundPlayback.running }
+        Thread.sleep(2_000)
+        assertTrue("not closed", scenario?.state != androidx.lifecycle.Lifecycle.State.DESTROYED)
+        assertTrue("still playing in the background", graph.player.engine.state.value.isPlaying)
+        scenario = null
+        graph.player.onAppHidden()
+    }
+
     /** Without the setting, Home still stops playback (the provider connection is freed). */
     @Test
     fun homeStopsPlaybackWithBackgroundPlaybackOff() {
