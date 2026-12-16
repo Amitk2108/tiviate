@@ -1,0 +1,1 @@
+Fixed: some Full HD channels started for a moment and then loaded again every 20 to 40 seconds. Live channels now play like in other players.

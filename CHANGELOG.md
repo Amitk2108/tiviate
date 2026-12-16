@@ -2,6 +2,15 @@
 
 All notable changes to Tiviate. Versions follow `versionName` in `app/build.gradle.kts`.
 
+## 0.9.4 — 2026-12-16
+
+### Fixed
+- **Full HD channels looping**: a channel started for a moment, then loaded again every 20 to 40 seconds, with no
+  error, while other players showed it fine (report #234, gilvicentefc). Its server gives the live stream a made-up
+  length, and the player went to that "end" to measure the stream, on a second connection that never brought the
+  picture. Live channels are now read as they come, as other players do; films, recordings and the archive keep
+  their length for seeking. A stream stuck loading is now written in the report too.
+
 ## 0.9.3 — 2026-12-16
 
 ### New

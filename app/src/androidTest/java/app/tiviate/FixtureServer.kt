@@ -88,6 +88,15 @@ class FixtureServer {
                     path == "/live/fhd/1.ts" -> MockResponse().setHeader("Content-Type", "video/mp2t").setChunkedBody(
                         okio.Buffer().apply { write(assets.open("fixture/live/fhd-mp2.ts").use { s -> s.readBytes() }) }, 64 * 1024,
                     )
+                    // Report #234 (gilvicentefc): a Full HD live channel at a link without an extension, from a server that gives the live
+                    // stream a made-up length and answers any Range with the live stream from its start.
+                    path == "/madeup.m3u" -> MockResponse().setBody("#EXTM3U\n#EXTINF:-1 group-title=\"News\",FHD Live\n${url("/live/madeup/1203")}\n")
+                    path == "/live/madeup/1203" -> {
+                        liveRanges += request.getHeader("Range") ?: "none"
+                        MockResponse().setHeader("Content-Type", "video/mp2t")
+                            .setBody(okio.Buffer().apply { write(assets.open("fixture/live/fhd-mp2.ts").use { s -> s.readBytes() }) })
+                            .setHeader("Content-Length", "2147483647")
+                    }
                     path == "/live/two/1.ts" -> MockResponse().setHeader("Content-Type", "video/mp2t").setChunkedBody(
                         okio.Buffer().apply { write(assets.open("fixture/live/two-audio.ts").use { s -> s.readBytes() }) }, 64 * 1024,
                     )
@@ -344,6 +353,9 @@ class FixtureServer {
         }
         return bitmap
     }
+
+    /** The Range header of each request for the made-up-length live channel ("none" when it had none). */
+    val liveRanges = java.util.concurrent.CopyOnWriteArrayList<String>()
 
     /** The actions the fake Stalker portal was asked for, in order. */
     val stalkerActions = java.util.concurrent.CopyOnWriteArrayList<String>()
