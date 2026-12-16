@@ -115,6 +115,19 @@ class StreamTypeTest {
         assertNull(StreamType.mimeFromUrl("http://h/stream"))
     }
 
+    /** Report #234: live links are opened with no length; files keep theirs for seeking. */
+    @Test
+    fun liveLinksHaveNoLengthToBelieve() {
+        assertTrue(StreamType.lengthIsMadeUp("http://h:8080/u/p/1203"))
+        assertTrue(StreamType.lengthIsMadeUp("http://h/live/u/p/1203.ts?token=a.mp4"))
+        assertTrue(StreamType.lengthIsMadeUp("https://h/index.m3u8"))
+        assertTrue(StreamType.lengthIsMadeUp("stalker://5/live?cmd=ffrt%20http://x/ch/1"))
+        assertFalse(StreamType.lengthIsMadeUp("http://h/movie/u/p/77.MKV"))
+        assertFalse(StreamType.lengthIsMadeUp("https://h/films/a.mp4?sig=1"))
+        assertFalse(StreamType.lengthIsMadeUp("file:///data/user/0/app.tiviate/files/rec/1.ts"))
+        assertFalse(StreamType.lengthIsMadeUp("content://media/external/video/5"))
+    }
+
     @Test
     fun looksLikeHlsChecksPlaylistHeader() {
         assertTrue(StreamType.looksLikeHls("﻿#EXTM3U\n#EXT-X-VERSION:4".toByteArray()))

@@ -188,7 +188,11 @@ class Media3Engine(
         override fun run() {
             val p = player
             if (request != null && pausedAtMs == null) {
-                reconnector.onSample(SystemClock.elapsedRealtime(), p.isPlaying, p.playbackState == Player.STATE_BUFFERING, p.currentPosition)
+                val buffering = p.playbackState == Player.STATE_BUFFERING
+                // Logged: these restarts were silent, and a loop of them (report #234) left nothing to go on.
+                if (reconnector.onSample(SystemClock.elapsedRealtime(), p.isPlaying, buffering, p.currentPosition)) {
+                    app.tiviate.data.EventLog.note("Player", if (buffering) "Stuck loading for 20 s (retry ${reconnector.attempt})" else "Picture stuck for 10 s (retry ${reconnector.attempt})")
+                }
             }
             main.postDelayed(this, 1_000)
         }
@@ -450,7 +454,8 @@ class Media3Engine(
                 }
             }
             .build()
-        val factory = DefaultMediaSourceFactory(dataSource, EXTRACTORS)
+        val live = archiveSpan == null && !r.channelKey.startsWith(VOD_KEY) && StreamType.lengthIsMadeUp(r.url)
+        val factory = DefaultMediaSourceFactory(if (live) androidx.media3.datasource.DataSource.Factory { LengthUnknown(dataSource.createDataSource()) } else dataSource, EXTRACTORS)
         r.drm?.let { spec -> val manager = DrmSupport.sessionManager(spec, network); factory.setDrmSessionManagerProvider { manager } }
         // A kind of link this build has no player part for (rtsp://, Smooth Streaming): the error card, not a crash (report #132).
         val source = try {
@@ -943,4 +948,17 @@ private object HlsIgnoringPlaylistCodecs : androidx.media3.exoplayer.hls.HlsExtr
     ) = androidx.media3.exoplayer.hls.HlsExtractorFactory.DEFAULT.createExtractor(
         uri, format.buildUpon().setCodecs(null).build(), muxedCaptionFormats, timestampAdjuster, responseHeaders, sniffingExtractorInput, playerId,
     )
+}
+
+/**
+ * A live stream opened as it comes, its length unknown (report #234). With a length, Media3's TS reader jumps to the stream's
+ * "end" to measure it: a second connection, which a live server answers with the stream from its start, and Media3 skips
+ * through that until the watchdog starts over, every 20 s, with no error. VLC never asks for the end.
+ */
+@OptIn(UnstableApi::class)
+private class LengthUnknown(private val upstream: androidx.media3.datasource.DataSource) : androidx.media3.datasource.DataSource by upstream {
+    override fun open(dataSpec: androidx.media3.datasource.DataSpec): Long {
+        upstream.open(dataSpec)
+        return C.LENGTH_UNSET.toLong()
+    }
 }

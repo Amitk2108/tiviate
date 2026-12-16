@@ -132,6 +132,19 @@ object StreamType {
         }
     }
 
+    /**
+     * True for a live channel's link whose length the player should not believe (report #234): many servers give a live
+     * stream a made-up length. Local files and links ending in a film container keep theirs, as seeking in them needs it.
+     */
+    fun lengthIsMadeUp(url: String): Boolean {
+        if (url.substringBefore(':').lowercase() in LOCAL_SCHEMES) return false
+        val name = url.substringBefore('?').substringBefore('#').substringAfterLast('/')
+        return name.substringAfterLast('.', "").lowercase() !in FILE_CONTAINERS
+    }
+
+    private val LOCAL_SCHEMES = setOf("file", "content", "asset", "android.resource")
+    private val FILE_CONTAINERS = setOf("mp4", "m4v", "mkv", "webm", "mov", "avi", "wmv", "3gp")
+
     /** True when the first bytes of a response are an HLS playlist (used when a URL has no extension). */
     fun looksLikeHls(firstBytes: ByteArray): Boolean =
         firstBytes.toString(Charsets.UTF_8).trimStart('﻿', ' ', '\t', '\r', '\n').startsWith("#EXTM3U")
@@ -174,8 +187,11 @@ class Reconnector(
         watchdog.reset()
     }
 
-    fun onSample(nowMs: Long, isPlaying: Boolean, isBuffering: Boolean, positionMs: Long) {
-        if (!waiting && watchdog.onSample(nowMs, isPlaying, isBuffering, positionMs)) onIssue(PlaybackIssue.NO_CONNECTION, STALL_DETAIL)
+    /** True when the stream was found stuck (it reconnects, or gives up when the retries are spent). */
+    fun onSample(nowMs: Long, isPlaying: Boolean, isBuffering: Boolean, positionMs: Long): Boolean {
+        if (waiting || !watchdog.onSample(nowMs, isPlaying, isBuffering, positionMs)) return false
+        onIssue(PlaybackIssue.NO_CONNECTION, STALL_DETAIL)
+        return true
     }
 
     /**

@@ -22,6 +22,9 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import okhttp3.OkHttpClient
 
+/** Starts the engine key of a film, an episode or a recording: what the engine plays as a file, not as live TV. */
+internal const val VOD_KEY = "vod:"
+
 /**
  * App-wide owner of the single player. The guide preview and fullscreen use the same engine, so
  * opening a channel from the preview never reconnects — important for providers that allow only
@@ -94,7 +97,7 @@ class PlayerController(
         _playingFrom.value = null
         vodActive = true
         vodEnded.value = false
-        engine.play(url, emptyMap(), userAgent ?: settings.defaultUserAgent ?: HttpClients.defaultUserAgent, "vod:$key", startAtMs, subtitle = subtitle)
+        engine.play(url, emptyMap(), userAgent ?: settings.defaultUserAgent ?: HttpClients.defaultUserAgent, "$VOD_KEY$key", startAtMs, subtitle = subtitle)
     }
 
     /** Leaves a film or episode: the player stops, so the live screens start the channel again. */
