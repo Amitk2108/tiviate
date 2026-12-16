@@ -152,6 +152,88 @@ class StalkerSyncTest {
         }
     }
 
+    /** GitHub #108: a portal's films (and an older portal's series among them) and its series list load into Movies & Series. */
+    @Test
+    fun aPortalsFilmsAndSeriesLoadIntoMoviesAndSeries() = runBlocking {
+        portalAnswers()
+        h.routes["/portal.php?type=vod&action=get_categories"] = { answer("""[{"id":"*","title":"All"},{"id":"3","title":"Action"}]""") }
+        h.routes["/portal.php?type=vod&action=get_ordered_list&category=*&genre=*&sortby=added&p=1"] = {
+            answer(
+                """{"total_items":3,"max_page_items":2,"data":[
+                {"id":"501","name":"Sintel","cmd":"/media/file_501.mpg","screenshot_uri":"/stalker_portal/screenshots/501.jpg","category_id":"3","rating_imdb":"7.5","added":"2024-03-01 18:30:00"},
+                {"id":"502","name":"Old Show","cmd":"/media/file_502.mpg","category_id":"3","is_series":"1"}]}""",
+            )
+        }
+        h.routes["/portal.php?type=vod&action=get_ordered_list&category=*&genre=*&sortby=added&p=2"] = {
+            answer("""{"total_items":3,"max_page_items":2,"data":[{"id":"503","name":"Big Buck Bunny","cmd":"eyJ0eXBlIjoibW92aWUifQ==","screenshot_uri":"http://img.tv/503.jpg"}]}""")
+        }
+        h.routes["/portal.php?type=series&action=get_categories"] = { answer("""[{"id":"9","title":"Drama"}]""") }
+        h.routes["/portal.php?type=series&action=get_ordered_list&category=*"] = {
+            answer("""{"total_items":1,"max_page_items":14,"data":[{"id":"7","name":"Tears of Steel","category_id":"9","description":"Robots.","year":"2012"}]}""")
+        }
+        val id = playlist()
+        assertEquals(4, LibrarySyncer(h.db, h.http, clock = { h.now }, stalker = portal).sync(id))
+        val sintel = h.db.vod().movie(id, 501)!!
+        assertEquals(listOf("Sintel", "Action", "7.5", "/media/file_501.mpg"), listOf(sintel.name, sintel.category, sintel.rating, sintel.extension))
+        assertEquals("a path on the portal becomes a link", h.url("/stalker_portal/screenshots/501.jpg"), sintel.poster)
+        assertEquals("a film on the second page", "Big Buck Bunny", h.db.vod().movie(id, 503)?.name)
+        assertEquals("a series among the films is a series", null, h.db.vod().movie(id, 502))
+        assertEquals("Action", h.db.vod().seriesItem(id, 502)?.category)
+        val tears = h.db.vod().seriesItem(id, 7)!!
+        assertEquals(listOf("Tears of Steel", "Drama", "Robots.", "2012"), listOf(tears.name, tears.category, tears.plot, tears.year))
+        val p = h.db.playlists().get(id)!!
+        val film = app.tiviate.data.LibraryRepository(h.db, h.http, portal).moviePlay(p, sintel, 0)
+        assertEquals(StalkerLinks.Link(id, "vod", "/media/file_501.mpg", null, null, null), StalkerLinks.link(film.url))
+        assertTrue("as a MAG box", film.userAgent!!.contains("MAG200"))
+    }
+
+    /** GitHub #108: a portal series' episodes come from its seasons; each plays by its season's command and its number. */
+    @Test
+    fun aPortalSeriesPlaysEachEpisodeByItsSeasonsCommandAndNumber() = runBlocking {
+        portalAnswers()
+        h.routes["/portal.php?type=series&action=get_ordered_list&movie_id=7"] = {
+            answer("""{"total_items":2,"data":[{"id":"7:1","name":"Season 1","cmd":"eyJzZWFzb24iOjF9","series":[1,2]},{"id":"7:2","name":"Season 2","cmd":"eyJzZWFzb24iOjJ9","series":["1"]}]}""")
+        }
+        h.routes["/portal.php?type=vod&action=create_link"] = { answer("""{"cmd":"ffmpeg http://edge.tv/vod/7-2-1.mkv?token=t"}""") }
+        val id = playlist()
+        val p = h.db.playlists().get(id)!!
+        val repo = app.tiviate.data.LibraryRepository(h.db, h.http, portal)
+        val episodes = repo.seriesInfo(p, 7).episodes
+        assertEquals(listOf(1 to 1, 1 to 2, 2 to 1), episodes.map { it.season to it.episode })
+        assertEquals("one id each", 3, episodes.map { it.id }.toSet().size)
+        val link = StalkerLinks.link(repo.episodePlay(p, 7, "Tears of Steel", episodes.last(), null, 0).url)!!
+        assertEquals(Triple("vod", "eyJzZWFzb24iOjJ9", 1), Triple(link.kind, link.cmd, link.episode))
+        assertEquals("http://edge.tv/vod/7-2-1.mkv?token=t", portal.vodLink(h.url("/c/"), "00:1A:79:00:00:01", link.cmd, link.episode, null))
+        val asked = List(h.server.requestCount) { h.server.takeRequest().path.orEmpty() }.last { "create_link" in it }
+        assertTrue(asked, "type=vod" in asked && "&series=1&" in asked)
+    }
+
+    /** GitHub #111: an archived programme plays through the portal's own guide: the programme's id, then tv_archive's link. */
+    @Test
+    fun aPortalChannelsArchivePlaysThroughThePortalsGuide() = runBlocking {
+        portalAnswers()
+        h.routes["/portal.php?type=itv&action=get_all_channels"] = {
+            answer("""{"total_items":1,"data":[{"id":"10","name":"Aurora News","number":"7","cmd":"ffmpeg http://localhost/ch/10_","tv_archive":"1","tv_archive_duration":"168"}]}""")
+        }
+        val start = 1_797_229_500L
+        h.routes["/portal.php?type=epg&action=get_simple_data_table&ch_id=10"] = {
+            answer(
+                """{"total_items":2,"max_page_items":10,"data":[{"id":"554","start_timestamp":"${start - 3600}","stop_timestamp":"$start"},
+                {"id":"555","start_timestamp":"${start + 60}","stop_timestamp":"${start + 3000}","mark_archive":"1"}]}""",
+            )
+        }
+        h.routes["/portal.php?type=tv_archive&action=create_link&cmd=auto+%2Fmedia%2F555.mpg"] = { answer("""{"cmd":"ffmpeg http://edge.tv/archive/555.m3u8?token=a"}""") }
+        val id = playlist()
+        syncer.sync(id)
+        val ch = h.db.channels().allInPlaylist(id).single()
+        assertEquals("168 hours: 7 days", "stalker" to 7, ch.catchupType to ch.catchupDays)
+        val url = app.tiviate.core.catchup.Catchup.urls(ch.catchupType, null, ch.streamUrl, start * 1000, (start + 3000) * 1000, (start + 9000) * 1000).single()
+        val link = StalkerLinks.link(url)!!
+        assertEquals(Triple("archive", "10", start), Triple(link.kind, link.channelId, link.startSec))
+        assertEquals("the guide's programme a minute off is the one", "http://edge.tv/archive/555.m3u8?token=a",
+            portal.archiveLink(h.url("/c/"), "00:1A:79:00:00:01", link.channelId!!, link.startSec!!, null))
+    }
+
     /** Reddit, r/Tiviate: a portal's channels loaded but wouldn't play. Their streams go out as the MAG box the portal knows. */
     @Test
     fun aPortalChannelsStreamGoesOutAsAMagBox() {

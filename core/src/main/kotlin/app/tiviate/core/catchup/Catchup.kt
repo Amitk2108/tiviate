@@ -30,7 +30,7 @@ object Catchup {
 
     /** Whether the channel's playlist entry describes an archive Tiviate can play. */
     fun supported(type: String?, source: String?): Boolean =
-        type?.trim()?.lowercase() in setOf("xc", "shift", "flussonic", "flussonic-hls", "flussonic-ts", "fs", "auto") || !source.isNullOrBlank()
+        type?.trim()?.lowercase() in setOf("xc", "shift", "flussonic", "flussonic-hls", "flussonic-ts", "fs", "auto", STALKER) || !source.isNullOrBlank()
 
     /**
      * The archive links for the programme from [startMs] to [endMs], best first (empty when the channel has
@@ -46,6 +46,7 @@ object Catchup {
         val t = Times(startMs / 1000, endMs / 1000, nowMs / 1000)
         return when (val kind = type?.trim()?.lowercase()) {
             "xc" -> listOfNotNull(xtream(liveUrl, t, zone))
+            STALKER -> listOfNotNull(stalker(liveUrl, t))
             // A whole archive link (often another host, GitHub #31) is what the provider means; the live link's form comes next.
             "shift" -> listOfNotNull(source?.takeIf { it.contains("://") }?.let { expand(it, t, local) }, shift(liveUrl, t))
             "auto" -> auto(liveUrl, t, zone, local)
@@ -54,6 +55,16 @@ object Catchup {
             // "default" (or no type): the source is the whole link; a relative one is added to the stream link.
             else -> listOf(expand(source!!, t, local).let { if (it.contains("://")) it else joinQuery(liveUrl, it) })
         }
+    }
+
+    /** A Stalker portal channel's archive (GitHub #111): the portal makes the link at play time from the channel and start. */
+    const val STALKER = "stalker"
+
+    /** "stalker://12/live?cmd=…&ch=…" → "stalker://12/archive?cmd=…&ch=…&start=…&end=…"; null without the portal's channel id. */
+    private fun stalker(liveUrl: String, t: Times): String? {
+        if (!liveUrl.startsWith("stalker://") || "&ch=" !in liveUrl) return null
+        val head = liveUrl.substringBefore('?')
+        return head.substringBeforeLast('/') + "/archive?" + liveUrl.substringAfter('?') + "&start=${t.start}&end=${t.end}"
     }
 
     private class Times(val start: Long, val end: Long, val now: Long) {

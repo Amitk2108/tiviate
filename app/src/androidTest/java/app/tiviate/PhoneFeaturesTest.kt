@@ -191,6 +191,26 @@ class PhoneFeaturesTest {
         assertEquals(before - 6f, after, 1f)
     }
 
+    /** GitHub #123 (trmdi): once a drag goes sideways, the finger drifting up or down doesn't turn it into scrolling. */
+    @Test
+    fun aSidewaysDragStaysSidewaysWhenTheFingerDrifts() {
+        start(xtream = false)
+        playFirstChannel()
+        rule.onNodeWithTag("tab_guide").performClick()
+        val titles = hasText("Aurora News Show", substring = true) and hasAnyAncestor(hasTestTag("phone_guide_row_0"))
+        rule.waitUntil(10_000) { rule.onAllNodes(titles, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
+        rule.waitForIdle()
+        fun rowTop() = rule.onAllNodes(hasTestTag("phone_guide_row_0")).fetchSemanticsNodes().firstOrNull()?.boundsInRoot?.top ?: Float.NaN
+        val top = rowTop()
+        val row = rule.onNodeWithTag("phone_guide_row_0")
+        row.performTouchInput { down(center); moveBy(Offset(-60f, 0f)) } // sideways first
+        row.performTouchInput { moveBy(Offset(-10f, -150f)); moveBy(Offset(-10f, -150f)) } // then the finger drifts up a lot
+        rule.waitForIdle()
+        val during = rowTop()
+        row.performTouchInput { up() }
+        assertEquals("the list didn't scroll", top, during, 1f)
+    }
+
     /** GitHub issue #5: the guide opens below the video, which keeps playing; a logo plays that channel there. */
     @Test
     fun theGuideOpensBelowThePlayingVideo() {

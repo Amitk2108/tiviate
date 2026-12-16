@@ -347,6 +347,8 @@ class FixtureServer {
 
     /** The actions the fake Stalker portal was asked for, in order. */
     val stalkerActions = java.util.concurrent.CopyOnWriteArrayList<String>()
+    /** The same as "type/action" ("vod/create_link"). */
+    val stalkerCalls = java.util.concurrent.CopyOnWriteArrayList<String>()
 
     /**
      * A Stalker portal (at /c/, its API at /portal.php) for the MAC 00:1A:79:00:00:01 only: a token, two genres and the
@@ -355,7 +357,9 @@ class FixtureServer {
     private fun stalker(request: RecordedRequest): MockResponse {
         val q = request.requestUrl!!
         val action = q.queryParameter("action").orEmpty()
+        val type = q.queryParameter("type").orEmpty()
         stalkerActions += action
+        stalkerCalls += "$type/$action"
         fun js(body: String) = MockResponse().setBody("""{"js":$body}""")
         if (request.getHeader("Cookie")?.contains("mac=00:1A:79:00:00:01") != true) return js("[]")
         if (action != "handshake" && request.getHeader("Authorization") != "Bearer FIXTURE-TOKEN") return js(""""Authorization failed."""")
@@ -364,12 +368,32 @@ class FixtureServer {
             "get_genres" -> js("""[{"id":"*","title":"All"},{"id":"1","title":"News & Sports"},{"id":"2","title":"Entertainment"}]""")
             "get_all_channels" -> js(
                 channelNames.mapIndexed { i, name ->
-                    """{"id":"${100 + i}","name":"$name","number":"${i + 1}","cmd":"ffmpeg http://localhost/ch/hls_$i.m3u8","tv_genre_id":"${if (i < 2) 1 else 2}","xmltv_id":"ch$i"}"""
+                    // Aurora News keeps a 3-day archive (72 hours), played through the portal's guide (GitHub #111).
+                    val archive = if (i == 0) ""","tv_archive":"1","tv_archive_duration":"72"""" else ""
+                    """{"id":"${100 + i}","name":"$name","number":"${i + 1}","cmd":"ffmpeg http://localhost/ch/hls_$i.m3u8","tv_genre_id":"${if (i < 2) 1 else 2}","xmltv_id":"ch$i"$archive}"""
                 }.joinToString(",", """{"total_items":5,"data":[""", "]}"),
             )
-            "create_link" -> {
-                val i = Regex("hls_([0-9]+)").find(q.queryParameter("cmd").orEmpty())?.groupValues?.get(1) ?: "0"
-                js("""{"cmd":"ffmpeg ${url("/mag/hls/master.m3u8")}?ch=$i&play_token=fresh"}""")
+            "create_link" -> when (type) {
+                // Films, episodes and the archive play the same test stream, with a fresh token too.
+                "vod", "tv_archive" -> js("""{"cmd":"ffmpeg ${url("/mag/hls/master.m3u8")}?$type=1&play_token=fresh"}""")
+                else -> {
+                    val i = Regex("hls_([0-9]+)").find(q.queryParameter("cmd").orEmpty())?.groupValues?.get(1) ?: "0"
+                    js("""{"cmd":"ffmpeg ${url("/mag/hls/master.m3u8")}?ch=$i&play_token=fresh"}""")
+                }
+            }
+            // GitHub #108: two films in one group, and a series of three episodes in one season.
+            "get_categories" -> js(if (type == "series") """[{"id":"9","title":"Portal Drama"}]""" else """[{"id":"*","title":"All"},{"id":"3","title":"Portal Action"}]""")
+            "get_ordered_list" -> when {
+                q.queryParameter("movie_id") != null -> js("""{"total_items":1,"data":[{"id":"7:1","name":"Season 1","cmd":"season-7-1","series":[1,2,3]}]}""")
+                type == "series" -> js("""{"total_items":1,"max_page_items":14,"data":[{"id":"7","name":"Portal Series","category_id":"9","description":"A portal's series."}]}""")
+                else -> js("""{"total_items":2,"max_page_items":14,"data":[{"id":"501","name":"Portal Film","cmd":"/media/file_501.mpg","category_id":"3"},{"id":"502","name":"Second Portal Film","cmd":"/media/file_502.mpg","category_id":"3"}]}""")
+            }
+            // The portal's own guide: the hours of the asked day, each its own programme id.
+            "get_simple_data_table" -> {
+                val day = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.ROOT).parse(q.queryParameter("date").orEmpty())?.time?.div(1000) ?: 0L
+                js((0 until 24).joinToString(",", """{"total_items":24,"max_page_items":24,"data":[""", "]}") { h ->
+                    """{"id":"p$h","start_timestamp":"${day + h * 3600}","stop_timestamp":"${day + (h + 1) * 3600}","mark_archive":"1"}"""
+                })
             }
             // GitHub #109: this portal's login is user / pass.
             "do_auth" -> js(if (q.queryParameter("login") == "user" && q.queryParameter("password") == "pass") "true" else "false")

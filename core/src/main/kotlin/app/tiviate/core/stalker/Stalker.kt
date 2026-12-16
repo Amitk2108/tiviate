@@ -17,7 +17,38 @@ data class StalkerChannel(
     val logo: String?,
     val genreId: String?,
     val xmltvId: String?,
+    /** Days of archive (tv_archive); null when the channel has none (GitHub #111). */
+    val archiveDays: Int? = null,
 )
+
+/**
+ * A film or a series in a portal's lists (type=vod / type=series, GitHub #108). [cmd] is turned into a link at play time;
+ * [isSeries]: an old-style portal lists series among its films.
+ */
+data class StalkerVod(
+    val id: String,
+    val name: String,
+    val cmd: String?,
+    val poster: String?,
+    val categoryId: String?,
+    val rating: String?,
+    val year: String?,
+    val plot: String?,
+    val genre: String?,
+    val director: String?,
+    val cast: String?,
+    val addedAt: Long?,
+    val isSeries: Boolean,
+)
+
+/** One season of a portal series: its command, played with the episode's number (create_link's "series"). */
+data class StalkerSeason(val number: Int, val name: String, val cmd: String, val episodes: List<Int>)
+
+/** A programme in the portal's own guide: its id makes the archive link. */
+data class StalkerProgramme(val id: String, val startSec: Long, val stopSec: Long, val archived: Boolean)
+
+/** One page of a portal list and how many items the whole list has. */
+data class StalkerPage<T>(val items: List<T>, val total: Int?, val perPage: Int?)
 
 /** Addresses, as providers write them and as the portal's API wants them. */
 object StalkerUrls {
@@ -122,6 +153,16 @@ object StalkerJson {
         out
     } ?: emptyList()
 
+    /** A page of films or series (get_ordered_list). */
+    fun vodPage(src: BufferedSource): StalkerPage<StalkerVod> = page(src) { r -> vod(r) } ?: StalkerPage(emptyList(), 0, null)
+
+    /** A series' seasons (get_ordered_list with movie_id): each with its command and the numbers of its episodes. */
+    fun seasons(src: BufferedSource): List<StalkerSeason> = page(src) { r -> season(r) }?.items.orEmpty()
+        .mapIndexed { i, s -> if (s.number > 0) s else s.copy(number = i + 1) }
+
+    /** A page of the portal's guide for one channel (get_simple_data_table). */
+    fun programmes(src: BufferedSource): StalkerPage<StalkerProgramme> = page(src) { r -> programme(r) } ?: StalkerPage(emptyList(), 0, null)
+
     /** The playable link create_link answers with. */
     fun link(src: BufferedSource): String? = js(src) { r ->
         var cmd: String? = null
@@ -137,6 +178,8 @@ object StalkerJson {
         var logo: String? = null
         var genre: String? = null
         var xmltv: String? = null
+        var archive = false
+        var duration: Long? = null
         obj(r) { n ->
             when (n) {
                 "id" -> { id = string(r); true }
@@ -146,11 +189,111 @@ object StalkerJson {
                 "logo" -> { logo = string(r); true }
                 "tv_genre_id" -> { genre = string(r); true }
                 "xmltv_id" -> { xmltv = string(r); true }
+                "tv_archive", "archive" -> { archive = truthy(string(r)) || archive; true }
+                "tv_archive_duration" -> { duration = long(r); true }
                 else -> false
             }
         }
-        return StalkerChannel(id ?: return null, name ?: return null, number, cmd ?: return null, logo, genre, xmltv)
+        return StalkerChannel(id ?: return null, name ?: return null, number, cmd ?: return null, logo, genre, xmltv, if (archive) archiveDays(duration) else null)
     }
+
+    /**
+     * tv_archive_duration is in hours on Ministra portals and in days on portals that copy its API: a long one is hours.
+     * shortcut: 15 or more counts as hours; ask a reporter for their portal's answer if an archive length looks wrong.
+     */
+    internal fun archiveDays(duration: Long?): Int = when {
+        duration == null || duration <= 0 -> 7
+        duration >= 15 -> ((duration + 23) / 24).toInt()
+        else -> duration.toInt()
+    }
+
+    private fun truthy(v: String?) = v == "1" || v.equals("true", ignoreCase = true)
+
+    private fun vod(r: JsonReader): StalkerVod? {
+        val f = HashMap<String, String?>()
+        obj(r) { n ->
+            when (n) {
+                "id", "name", "cmd", "screenshot_uri", "category_id", "rating_imdb", "year", "description", "genres_str",
+                "director", "actors", "added", "is_series", "o_name" -> { f[n] = string(r); true }
+                else -> false
+            }
+        }
+        val id = f["id"] ?: return null
+        val name = f["name"] ?: f["o_name"] ?: return null
+        return StalkerVod(
+            id, name, f["cmd"], f["screenshot_uri"], f["category_id"], f["rating_imdb"]?.takeUnless { it == "0" || it == "N/A" },
+            f["year"]?.takeUnless { it == "0" || it == "N/A" }, f["description"], f["genres_str"], f["director"], f["actors"],
+            f["added"]?.let(::time), truthy(f["is_series"]),
+        )
+    }
+
+    private fun season(r: JsonReader): StalkerSeason? {
+        var name: String? = null
+        var cmd: String? = null
+        var number = 0
+        var episodes: List<Int> = emptyList()
+        obj(r) { n ->
+            when (n) {
+                "name" -> { name = string(r); true }
+                "cmd" -> { cmd = string(r); true }
+                "season_number" -> { number = long(r)?.toInt() ?: 0; true }
+                "series" -> { episodes = numbers(r); true }
+                else -> false
+            }
+        }
+        val title = name ?: return null
+        if (number <= 0) number = SEASON_NUMBER.find(title)?.value?.toIntOrNull() ?: 0
+        return StalkerSeason(number, title, cmd ?: return null, episodes)
+    }
+
+    private fun programme(r: JsonReader): StalkerProgramme? {
+        var id: String? = null
+        var start: Long? = null
+        var stop: Long? = null
+        var archived = false
+        obj(r) { n ->
+            when (n) {
+                "id" -> { id = string(r); true }
+                "start_timestamp" -> { start = long(r); true }
+                "stop_timestamp" -> { stop = long(r); true }
+                "mark_archive" -> { archived = truthy(string(r)); true }
+                else -> false
+            }
+        }
+        return StalkerProgramme(id ?: return null, start ?: return null, stop ?: return null, archived)
+    }
+
+    /** [1, 2, 3] or ["1", "2"]: the episode numbers of a season. */
+    private fun numbers(r: JsonReader): List<Int> {
+        if (r.peek() != JsonReader.Token.BEGIN_ARRAY) { r.skipValue(); return emptyList() }
+        val out = ArrayList<Int>()
+        r.beginArray()
+        while (r.hasNext()) long(r)?.toInt()?.let(out::add)
+        r.endArray()
+        return out
+    }
+
+    /** "2024-03-01 18:30:00" (the portal's time; taken as UTC, it only orders the list) in ms. */
+    private fun time(s: String): Long? = runCatching {
+        java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", java.util.Locale.ROOT).apply { timeZone = java.util.TimeZone.getTimeZone("UTC") }.parse(s)?.time
+    }.getOrNull()
+
+    private fun <T> page(src: BufferedSource, item: (JsonReader) -> T?): StalkerPage<T>? = js(src) { r ->
+        val out = ArrayList<T>()
+        var total: Int? = null
+        var perPage: Int? = null
+        obj(r) { n ->
+            when (n) {
+                "data" -> { array(r) { item(r)?.let(out::add) }; true }
+                "total_items" -> { total = long(r)?.toInt(); true }
+                "max_page_items" -> { perPage = long(r)?.toInt(); true }
+                else -> false
+            }
+        }
+        StalkerPage(out, total, perPage)
+    }
+
+    private val SEASON_NUMBER = Regex("[0-9]+")
 
     /** Reads the answer's "js" with [read]; null when the answer isn't the portal's. */
     private fun <T> js(src: BufferedSource, read: (JsonReader) -> T): T? = runCatching {

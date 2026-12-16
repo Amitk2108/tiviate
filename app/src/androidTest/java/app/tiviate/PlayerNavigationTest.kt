@@ -63,6 +63,17 @@ class PlayerNavigationTest {
         rule.waitUntil(5_000) { current() == "Aurora News" }
     }
 
+    /** Discussion #121 (puxxi2003): with the video in its preview window, the programme's description goes under it, whole. */
+    @Test
+    fun withThePreviewWindowTheDescriptionGoesUnderTheVideo() {
+        runBlocking { graph.settings.update { it.copy(okOpensChannelList = true, listPreview = true, programmesBesideList = true, listShowDescription = true) } }
+        rule.waitForIdle()
+        Remote.ok()
+        rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("channel_programmes") }
+        rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("channel_programme_about_wide") && rule.textExists("of Aurora News.") }
+        org.junit.Assert.assertFalse("not also at the foot of the programmes", rule.onAllNodesWithTagExists("channel_programme_about"))
+    }
+
     /** GitHub issue #10: OK opens the channel list (TiviMate's way) when turned on; holding OK still opens the options. */
     @Test
     fun okCanOpenTheChannelList() {

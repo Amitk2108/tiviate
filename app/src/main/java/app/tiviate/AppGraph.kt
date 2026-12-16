@@ -51,7 +51,7 @@ class AppGraph(context: Context) {
     val longBack = kotlinx.coroutines.flow.MutableSharedFlow<Unit>(extraBufferCapacity = 1)
 
     /** Movies & Series (Xtream). */
-    val library: app.tiviate.data.LibraryRepository by lazy { app.tiviate.data.LibraryRepository(db, http) }
+    val library: app.tiviate.data.LibraryRepository by lazy { app.tiviate.data.LibraryRepository(db, http, stalker) }
     val profiles: app.tiviate.data.Profiles by lazy { app.tiviate.data.Profiles(db, settings) }
     val meta: app.tiviate.data.MetaRepository by lazy {
         val version = runCatching { appContext.packageManager.getPackageInfo(appContext.packageName, 0).versionName }.getOrNull() ?: "1"
@@ -66,9 +66,15 @@ class AppGraph(context: Context) {
 
     val player: PlayerController by lazy {
         app.tiviate.data.stalker.StalkerLinks.resolve = { link ->
-            app.tiviate.data.stalker.StalkerLinks.parse(link)?.let { (playlistId, cmd) ->
-                val p = kotlinx.coroutines.runBlocking { db.playlists().get(playlistId) }
-                if (p?.url == null || p.xtreamUser == null) null else stalker.link(p.url, p.xtreamUser, cmd, p.userAgent, p.xtreamPass)
+            app.tiviate.data.stalker.StalkerLinks.link(link)?.let { l ->
+                val p = kotlinx.coroutines.runBlocking { db.playlists().get(l.playlistId) }
+                if (p?.url == null || p.xtreamUser == null) null
+                else when (l.kind) {
+                    // GitHub #108 (films and episodes) and #111 (the archive).
+                    "vod" -> stalker.vodLink(p.url, p.xtreamUser, l.cmd, l.episode, p.userAgent, p.xtreamPass)
+                    "archive" -> l.channelId?.let { ch -> l.startSec?.let { start -> stalker.archiveLink(p.url, p.xtreamUser, ch, start, p.userAgent, p.xtreamPass) } }
+                    else -> stalker.link(p.url, p.xtreamUser, l.cmd, p.userAgent, p.xtreamPass)
+                }
             }
         }
         app.tiviate.data.stalker.StalkerLinks.headers = { link ->
@@ -86,7 +92,7 @@ class AppGraph(context: Context) {
             http = http,
             playlistSyncer = PlaylistSyncer(db, http, openLocal = ::openLocal, skipHiddenGroups = { settings.settings.first().skipHiddenGroups }, oneNumberForRepeats = { settings.settings.first().oneNumberForRepeats }, plainNames = { settings.settings.first().plainChannelNames }, looseGuideMatch = { settings.settings.first().looseGuideMatch }, guideIdOnly = { settings.settings.first().guideIdOnly }, stalker = stalker),
             epgSyncer = EpgSyncer(db, http, newPullParser = { Xml.newPullParser() }, pastDays = { settings.settings.first().epgPastDays }, descriptions = { settings.settings.first().guideDescriptions }, looseMatch = { settings.settings.first().looseGuideMatch }, idOnlyMatch = { settings.settings.first().guideIdOnly }, channelOffsets = { app.tiviate.data.GuideOffsets.decode(settings.settings.first().guideOffsets) }),
-            librarySyncer = app.tiviate.data.sync.LibrarySyncer(db, http),
+            librarySyncer = app.tiviate.data.sync.LibrarySyncer(db, http, stalker = stalker),
             scope = appScope,
             appUpdatedAt = { appContext.packageManager.getPackageInfo(appContext.packageName, 0).lastUpdateTime },
             plainNames = { settings.settings.first().plainChannelNames },

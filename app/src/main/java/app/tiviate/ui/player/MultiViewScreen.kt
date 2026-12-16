@@ -179,18 +179,38 @@ fun MultiViewScreen() {
         channel?.let { graph.player.tune(it, playlistUa) }
     }
     BackHandler(enabled = !picking) { leave() }
+    // One big and three small: a small tile's channel swaps into the big one (an imd-tv idea). Also straight from the
+    // tile: hold OK, or on a touch screen a double tap or a long press (discussion #122, AlexYangYH).
+    fun makeMain(i: Int): Boolean {
+        if (!big || i == 0 || tiles[i] == null) return false
+        val small = tiles[i]
+        tiles[i] = tiles[0]
+        tiles[0] = small
+        selected = 0
+        return true
+    }
+    val okPress = remember { app.tiviate.ui.components.LongPressDetector() }
 
     Column(
         Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Color.Black).testTag("multiview_screen")
             .focusRequester(root)
             .onKeyEvent { e ->
-                if (e.type != KeyEventType.KeyDown || picking) return@onKeyEvent false
-                when (e.nativeKeyEvent.keyCode) {
+                if (picking) return@onKeyEvent false
+                val code = e.nativeKeyEvent.keyCode
+                if (code == AndroidKeyEvent.KEYCODE_DPAD_CENTER || code == AndroidKeyEvent.KEYCODE_ENTER) {
+                    when (okPress.onKey(e.nativeKeyEvent)) {
+                        app.tiviate.ui.components.KeyAction.Short -> picking = true
+                        app.tiviate.ui.components.KeyAction.Long -> if (!makeMain(selected)) picking = true
+                        app.tiviate.ui.components.KeyAction.None -> Unit
+                    }
+                    return@onKeyEvent true
+                }
+                if (e.type != KeyEventType.KeyDown) return@onKeyEvent false
+                when (code) {
                     AndroidKeyEvent.KEYCODE_DPAD_LEFT -> { selected = multiViewMove(selected, TileMove.LEFT, layout); true }
                     AndroidKeyEvent.KEYCODE_DPAD_RIGHT -> { selected = multiViewMove(selected, TileMove.RIGHT, layout); true }
                     AndroidKeyEvent.KEYCODE_DPAD_UP -> { selected = multiViewMove(selected, TileMove.UP, layout); true }
                     AndroidKeyEvent.KEYCODE_DPAD_DOWN -> { selected = multiViewMove(selected, TileMove.DOWN, layout); true }
-                    AndroidKeyEvent.KEYCODE_DPAD_CENTER, AndroidKeyEvent.KEYCODE_ENTER -> { picking = true; true }
                     else -> false
                 }
             }
@@ -199,7 +219,9 @@ fun MultiViewScreen() {
         @Composable
         fun tile(i: Int, modifier: Modifier) = Tile(
             choice = tiles[i], index = i, selected = i == selected, http = graph.http,
-            modifier = modifier.pointerInput(i) { detectTapGestures { if (selected == i) picking = true else selected = i } },
+            modifier = modifier.pointerInput(i) {
+                detectTapGestures(onDoubleTap = { makeMain(i) }, onLongPress = { makeMain(i) }) { if (selected == i) picking = true else selected = i }
+            },
         )
         if (layout == MultiLayout.TWO) {
             // Two side by side: tiles 2 and 3 stay closed (no players, no connections).
@@ -269,12 +291,8 @@ fun MultiViewScreen() {
                 if (opening && layout != MultiLayout.GRID) layoutChoice(MultiLayout.GRID, t("Four equal pictures"))
                 if (opening && layout != MultiLayout.BIG) layoutChoice(MultiLayout.BIG, t("One big picture and three small"))
                 if (opening && layout != MultiLayout.TWO) layoutChoice(MultiLayout.TWO, t("Two pictures side by side"))
-                // One big and three small: a small tile's channel can swap into the big one (an imd-tv idea).
                 if (big && selected != 0 && tiles[selected] != null) add(Choice(t("Make main picture"), false) {
-                    val small = tiles[selected]
-                    tiles[selected] = tiles[0]
-                    tiles[0] = small
-                    selected = 0
+                    makeMain(selected)
                     picking = false
                     root.requestFocusSafely()
                 })

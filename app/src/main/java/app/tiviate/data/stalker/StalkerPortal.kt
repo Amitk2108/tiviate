@@ -2,6 +2,8 @@ package app.tiviate.data.stalker
 
 import app.tiviate.core.stalker.StalkerChannel
 import app.tiviate.core.stalker.StalkerJson
+import app.tiviate.core.stalker.StalkerSeason
+import app.tiviate.core.stalker.StalkerVod
 import app.tiviate.core.stalker.StalkerUrls
 import app.tiviate.data.sync.SyncException
 import java.io.IOException
@@ -50,6 +52,91 @@ class StalkerPortal(private val http: OkHttpClient, private val zone: () -> Stri
             },
         )
         return made ?: own
+    }
+
+    /** Film or series groups (id → name) of [type] "vod" or "series"; empty when the portal has none. */
+    fun categories(portal: String, mac: String, userAgent: String?, box: String?, type: String): Map<String, String> =
+        runCatching { call(portal, mac, userAgent, box, "type=$type&action=get_categories") { StalkerJson.genres(it).ifEmpty { null } } }.getOrNull().orEmpty()
+
+    /**
+     * Every film or series of [type] ("vod", "series"), page by page (GitHub #108), each page to [onPage]. Portals send
+     * 14 a page: [maxPages] keeps a huge library from asking thousands of times. Returns how many came.
+     * shortcut: at most [maxPages] pages a list (14 × 400 = 5,600 titles); load per group on demand if a provider has more.
+     */
+    fun titles(portal: String, mac: String, userAgent: String?, box: String?, type: String, maxPages: Int = 400, onPage: (List<StalkerVod>) -> Unit): Int {
+        var count = 0
+        var page = 1
+        while (page <= maxPages) {
+            val got = call(portal, mac, userAgent, box, "type=$type&action=get_ordered_list&category=*&genre=*&sortby=added&p=$page") { StalkerJson.vodPage(it) }
+                ?: break
+            if (got.items.isEmpty()) break
+            onPage(got.items)
+            count += got.items.size
+            val per = got.perPage ?: got.items.size
+            val total = got.total
+            if (total != null && page * per >= total) break
+            page++
+        }
+        return count
+    }
+
+    /**
+     * A series' seasons. Portals that list series apart (type=series) give them by the series' id; older ones, which list
+     * series among their films, the same way under type=vod.
+     */
+    fun seasons(portal: String, mac: String, userAgent: String?, box: String?, seriesId: String): List<StalkerSeason> {
+        for (type in listOf("series", "vod")) {
+            val found = runCatching {
+                call(portal, mac, userAgent, box, "type=$type&action=get_ordered_list&movie_id=${enc(seriesId)}&season_id=0&episode_id=0&p=1") {
+                    StalkerJson.seasons(it).ifEmpty { null }
+                }
+            }.getOrNull()
+            if (!found.isNullOrEmpty()) return found
+        }
+        return emptyList()
+    }
+
+    /** A film's link, or an episode's ([episode]: its number in the season the command names). */
+    fun vodLink(portal: String, mac: String, cmd: String, episode: Int?, userAgent: String?, box: String? = null): String? {
+        val made = runCatching {
+            call(portal, mac, userAgent, box, "type=vod&action=create_link&cmd=${enc(cmd)}&series=${episode ?: ""}&forced_storage=undefined&disable_ad=0&download=0") {
+                StalkerJson.link(it)
+            }
+        }.getOrNull()
+        app.tiviate.data.EventLog.note("Stalker", if (made != null) "film link on ${server(made)}: ${StalkerUrls.shape(made)}" else "no film link: create_link answered nothing")
+        return made ?: StalkerUrls.streamUrl(cmd)?.takeUnless { "//localhost" in it }
+    }
+
+    /**
+     * An archive link (GitHub #111): the portal's own guide for the channel [channelId] that day gives the programme's id,
+     * and tv_archive's create_link the link for it. [startSec] is the programme's start in the guide Tiviate shows; the
+     * portal's may differ by a few minutes.
+     */
+    fun archiveLink(portal: String, mac: String, channelId: String, startSec: Long, userAgent: String?, box: String? = null): String? {
+        val day = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.ROOT).apply { timeZone = java.util.TimeZone.getTimeZone(zone()) }
+            .format(java.util.Date(startSec * 1000))
+        var programme: app.tiviate.core.stalker.StalkerProgramme? = null
+        var page = 1
+        while (programme == null && page <= 12) {
+            val got = runCatching {
+                call(portal, mac, userAgent, box, "type=epg&action=get_simple_data_table&ch_id=${enc(channelId)}&date=$day&p=$page") { StalkerJson.programmes(it) }
+            }.getOrNull() ?: break
+            programme = got.items.minByOrNull { kotlin.math.abs(it.startSec - startSec) }?.takeIf { kotlin.math.abs(it.startSec - startSec) <= 15 * 60 || startSec in it.startSec until it.stopSec }
+            val total = got.total
+            if (got.items.isEmpty() || total == null || page * (got.perPage ?: got.items.size) >= total) break
+            page++
+        }
+        val id = programme?.id ?: run {
+            app.tiviate.data.EventLog.note("Stalker", "archive: the portal's guide has no programme at that time for channel $channelId")
+            return null
+        }
+        val made = runCatching {
+            call(portal, mac, userAgent, box, "type=tv_archive&action=create_link&cmd=${enc("auto /media/$id.mpg")}&series=&forced_storage=&disable_ad=0&download=0") {
+                StalkerJson.link(it)
+            }
+        }.getOrNull()
+        app.tiviate.data.EventLog.note("Stalker", if (made != null) "archive link on ${server(made)}: ${StalkerUrls.shape(made)}" else "no archive link: tv_archive's create_link answered nothing")
+        return made
     }
 
     private fun server(link: String): String = runCatching { java.net.URI(link).let { "${it.host}:${if (it.port > 0) it.port else 80}" } }.getOrDefault("?")
@@ -154,19 +241,37 @@ object StalkerBox {
 object StalkerLinks {
     const val SCHEME = "stalker"
 
-    /** "stalker://12/live.m3u8?cmd=…": the name tells the player it's HLS when the command shows it (else it finds out). */
-    fun of(playlistId: Long, cmd: String): String {
-        val hls = StalkerUrls.streamUrl(cmd)?.substringBefore('?')?.endsWith(".m3u8") == true || "extension=m3u8" in cmd
-        return "$SCHEME://$playlistId/${if (hls) "live.m3u8" else "live"}?cmd=" + URLEncoder.encode(cmd, "UTF-8")
+    /**
+     * "stalker://12/live.m3u8?cmd=…&ch=…": the name tells the player it's HLS when the command shows it (else it finds out);
+     * [channelId] (the portal's) is what its archive needs.
+     */
+    fun of(playlistId: Long, cmd: String, channelId: String? = null): String =
+        "$SCHEME://$playlistId/${if (hls(cmd)) "live.m3u8" else "live"}?cmd=" + URLEncoder.encode(cmd, "UTF-8") +
+            (channelId?.let { "&ch=" + URLEncoder.encode(it, "UTF-8") } ?: "")
+
+    /** A film's link, or an episode's ([episode]: its number in the season the command names). GitHub #108. */
+    fun vod(playlistId: Long, cmd: String, episode: Int? = null): String =
+        "$SCHEME://$playlistId/${if (hls(cmd)) "vod.m3u8" else "vod"}?cmd=" + URLEncoder.encode(cmd, "UTF-8") + (episode?.let { "&series=$it" } ?: "")
+
+    private fun hls(cmd: String) = StalkerUrls.streamUrl(cmd)?.substringBefore('?')?.endsWith(".m3u8") == true || "extension=m3u8" in cmd
+
+    /** A stored link: its playlist, what it is ("live", "vod", "archive"), the command and what goes with it. */
+    data class Link(val playlistId: Long, val kind: String, val cmd: String, val channelId: String?, val episode: Int?, val startSec: Long?)
+
+    fun link(link: String): Link? {
+        if (!link.startsWith("$SCHEME://")) return null
+        val rest = link.removePrefix("$SCHEME://")
+        val id = rest.substringBefore('/').toLongOrNull() ?: return null
+        val kind = rest.substringAfter('/').substringBefore('?').substringBefore('.')
+        val q = rest.substringAfter('?', "").split('&').mapNotNull { p ->
+            p.split('=', limit = 2).takeIf { it.size == 2 }?.let { it[0] to java.net.URLDecoder.decode(it[1], "UTF-8") }
+        }.toMap()
+        val cmd = q["cmd"]?.ifEmpty { null } ?: return null
+        return Link(id, kind, cmd, q["ch"], q["series"]?.toIntOrNull(), q["start"]?.toLongOrNull())
     }
 
     /** The playlist id and the command of a stored link; null for any other link. */
-    fun parse(link: String): Pair<Long, String>? {
-        if (!link.startsWith("$SCHEME://")) return null
-        val id = link.removePrefix("$SCHEME://").substringBefore('/').toLongOrNull() ?: return null
-        val cmd = link.substringAfter("?cmd=", "").ifEmpty { return null }
-        return id to java.net.URLDecoder.decode(cmd, "UTF-8")
-    }
+    fun parse(link: String): Pair<Long, String>? = link(link)?.let { it.playlistId to it.cmd }
 
     @Volatile var resolve: (String) -> String? = { null }
 

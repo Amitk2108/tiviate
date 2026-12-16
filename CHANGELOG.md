@@ -2,6 +2,25 @@
 
 All notable changes to Tiviate. Versions follow `versionName` in `app/build.gradle.kts`.
 
+## 0.9.3 — 2026-12-16
+
+### New
+- **Stalker portals: Movies & Series.** A portal's films and series now load into Movies & Series, in the portal's
+  groups, as for an Xtream login; series open on their seasons and episodes, and everything plays through a fresh link
+  from the portal (GitHub #108, kidkanjas). Series that older portals list among their films show as series too.
+- **Stalker portals: the archive.** Channels with an archive on the portal (tv_archive) can play aired programmes, from
+  the TV guide or with Left, through the portal's own guide (GitHub #111).
+
+### Fixed
+- **Phone guide: a sideways drag turned into scrolling** when the finger drifted up or down. Which way a drag goes is
+  now decided at its start, and a sideways one stays sideways (GitHub #123, trmdi).
+
+### Improved
+- **The player's channel list with the preview window**: the programme's description goes under the video, whole,
+  instead of four lines at the foot of the programmes (discussion #121, puxxi2003).
+- **Multi-view, one big and three small**: hold OK on a small picture (double tap or long press on a touch screen) to
+  make it the big one (discussion #122, AlexYangYH).
+
 ## 0.9.2 — 2026-12-15
 
 ### A new look on TV

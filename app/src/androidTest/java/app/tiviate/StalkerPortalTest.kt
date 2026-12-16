@@ -4,6 +4,7 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import kotlinx.coroutines.flow.first
 import org.junit.After
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -43,6 +44,53 @@ class StalkerPortalTest {
         assertTrue("the channel's own link is the portal's", graph.player.current.value!!.streamUrl.startsWith("stalker://"))
         assertTrue("the portal made the link (with the token)", "create_link" in fixtures.stalkerActions)
         assertTrue("its genres are the groups", graph.player.current.value!!.groupName == "News & Sports")
+    }
+
+    private fun addPortal(): AppGraph {
+        rule.waitUntil(10_000) { rule.onAllNodesWithTagExists("welcome_screen") }
+        rule.onNodeWithTag("welcome_stalker").activate()
+        rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("field_portal") }
+        rule.onNodeWithTag("field_portal").activate()
+        rule.onNodeWithTag("field_portal_input").performTextInput(fixtures.url("/c/"))
+        rule.onNodeWithTag("field_mac").activate()
+        rule.onNodeWithTag("field_mac_input").performTextInput("00:1A:79:00:00:01")
+        rule.onNodeWithTag("save_playlist").activate()
+        rule.waitUntil(30_000) { rule.onAllNodesWithTagExists("guide_screen") }
+        rule.waitUntil(10_000) { rule.textExists(fixtures.channelNames.first()) }
+        return (rule.activity.application as TiviateApp).graph
+    }
+
+    /** GitHub #108: a portal's films and series come into Movies & Series; a film and an episode play through the portal's links. */
+    @Test
+    fun aPortalsFilmsAndSeriesComeIntoTheLibraryAndPlay() {
+        val graph = addPortal()
+        val id = kotlinx.coroutines.runBlocking { graph.settings.settings.first().activePlaylistId }!!
+        rule.waitUntil(30_000) { kotlinx.coroutines.runBlocking { graph.db.vod().movie(id, 501) != null && graph.db.vod().seriesItem(id, 7) != null } }
+        val p = kotlinx.coroutines.runBlocking { graph.playlists.get(id) }!!
+        val film = kotlinx.coroutines.runBlocking { graph.db.vod().movie(id, 501) }!!
+        assertTrue("in its group", film.category == "Portal Action")
+        rule.runOnUiThread { graph.library.moviePlay(p, film, 0).let { graph.player.playVod(it.url, it.itemKey, 0, it.userAgent) } }
+        rule.waitUntil(20_000) { graph.player.engine.state.value.isPlaying }
+        assertTrue("the portal made the film's link", "vod/create_link" in fixtures.stalkerCalls)
+        val episodes = kotlinx.coroutines.runBlocking { graph.library.seriesInfo(p, 7).episodes }
+        assertTrue("three episodes in season 1", episodes.map { it.season to it.episode } == listOf(1 to 1, 1 to 2, 1 to 3))
+    }
+
+    /** GitHub #111: a portal channel with an archive plays an aired programme through the portal's guide and tv_archive. */
+    @Test
+    fun aPortalChannelsArchivePlays() {
+        val graph = addPortal()
+        val id = kotlinx.coroutines.runBlocking { graph.settings.settings.first().activePlaylistId }!!
+        val channel = kotlinx.coroutines.runBlocking { graph.db.channels().allInPlaylist(id) }.first { it.name == fixtures.channelNames.first() }
+        assertTrue("its archive is the portal's", channel.catchupType == "stalker" && channel.catchupDays == 3)
+        val hour = 3_600_000L
+        val start = (System.currentTimeMillis() / hour - 3) * hour // three hours ago, on the hour
+        val p = kotlinx.coroutines.runBlocking { graph.playlists.get(id) }
+        var played = false
+        rule.runOnUiThread { played = graph.player.playCatchup(channel, p, "Aired", start, start + hour) }
+        assertTrue(played)
+        rule.waitUntil(20_000) { graph.player.engine.state.value.isPlaying }
+        assertTrue(fixtures.stalkerCalls.toString(), "epg/get_simple_data_table" in fixtures.stalkerCalls && "tv_archive/create_link" in fixtures.stalkerCalls)
     }
 
     /** GitHub #109: a portal with its own username and password, typed in the form, logs in and plays. */

@@ -150,7 +150,8 @@ fun MovieDetailsScreen(playlistId: Long, streamId: Long) {
                     ActionButton(t("Play"), { nav.push(Screen.VodPlayer(graph.library.moviePlay(p, m, 0))) }, first.then(share), primary = true, tag = "movie_play", icon = Icons.Rounded.PlayArrow)
                 }
             }
-            ExtraButtons(playlistId, key, d.trailer, m.name, if (downloads) ({ startDownload(context, graph, graph.library.moviePlay(p, m, 0)) }) else null)
+            // A portal's link is made at play time (and expires): no download for its films.
+            ExtraButtons(playlistId, key, d.trailer, m.name, if (downloads && p.type != app.tiviate.data.db.PlaylistType.STALKER) ({ startDownload(context, graph, graph.library.moviePlay(p, m, 0)) }) else null)
         },
         more = alike.filter { it.streamId != streamId }.take(20),
         onMore = { nav.push(if (it is MovieEntity) Screen.MovieDetails(playlistId, it.streamId) else Screen.SeriesDetails(playlistId, (it as SeriesEntity).seriesId)) },
@@ -407,12 +408,12 @@ private fun Episodes(p: PlaylistEntity, s: SeriesEntity, episodes: List<XtreamEp
     var downloadAsk by remember { mutableStateOf(false) }
     fun play(e: XtreamEpisode, at: Long) = nav.push(Screen.VodPlayer(graph.library.episodePlay(p, s.seriesId, s.name, e, s.cover, at)))
     // Hold OK (a long press on phones) downloads one, when Settings → Recording allows downloads.
-    fun downloadOf(e: XtreamEpisode): (() -> Unit)? = if (downloads) { { startDownload(context, graph, graph.library.episodePlay(p, s.seriesId, s.name, e, s.cover, 0)) } } else null
+    fun downloadOf(e: XtreamEpisode): (() -> Unit)? = if (downloads && p.type != app.tiviate.data.db.PlaylistType.STALKER) { { startDownload(context, graph, graph.library.episodePlay(p, s.seriesId, s.name, e, s.cover, 0)) } } else null
     // The whole season watched at once, or downloaded (now, or tonight at 2:00), one episode after another.
     val allWatched = inSeason.isNotEmpty() && inSeason.all { byKey[LibraryRepository.episodeKey(it.id)]?.finished == true }
     val seasonActions = @Composable {
         if (!allWatched && inSeason.isNotEmpty()) ActionButton(t("Mark season watched"), { scope.launch { graph.library.markWatched(p, s, inSeason) } }, tag = "series_season_watched", icon = Icons.Rounded.CheckCircle)
-        if (downloads && inSeason.isNotEmpty()) ActionButton(t("Download season"), { downloadAsk = true }, tag = "series_season_download", icon = Icons.Rounded.Download)
+        if (downloads && p.type != app.tiviate.data.db.PlaylistType.STALKER && inSeason.isNotEmpty()) ActionButton(t("Download season"), { downloadAsk = true }, tag = "series_season_download", icon = Icons.Rounded.Download)
         if (inSeason.size > 30) ActionButton(t("Go to episode"), { asking = true }, tag = "series_goto", icon = Icons.Rounded.Search)
     }
     if (tv) {

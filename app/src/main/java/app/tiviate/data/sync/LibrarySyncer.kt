@@ -27,6 +27,7 @@ class LibrarySyncer(
     private val db: TiviateDatabase,
     private val http: OkHttpClient,
     private val clock: () -> Long = System::currentTimeMillis,
+    private val stalker: app.tiviate.data.stalker.StalkerPortal = app.tiviate.data.stalker.StalkerPortal(http),
 ) {
     private val _problems = MutableStateFlow<Map<Long, String>>(emptyMap())
     /** Why the last load of a playlist's films or series failed (shown on an empty Movies & Series tab). */
@@ -41,6 +42,7 @@ class LibrarySyncer(
      */
     suspend fun sync(playlistId: Long): Int = withContext(Dispatchers.IO) {
         val p = db.playlists().get(playlistId) ?: return@withContext 0
+        if (p.type == app.tiviate.data.db.PlaylistType.STALKER) return@withContext syncPortal(p)
         val creds = LibraryRepository.libraryCreds(p) ?: run {
             // An M3U link edited away from a panel's: what the old one loaded can't be played any more.
             db.vod().deleteMovies(p.id)
@@ -102,16 +104,94 @@ class LibrarySyncer(
         return seriesCount
     }
 
+    /**
+     * A Stalker portal's films and series (GitHub #108): its film list, and its series list where it has one apart (older
+     * portals list series among the films, marked as series). Each title keeps the portal's command ([MovieEntity.extension]
+     * for a film); the link is made when it plays.
+     */
+    private fun syncPortal(p: PlaylistEntity): Int {
+        val portal = p.url ?: return 0
+        val mac = p.xtreamUser ?: return 0
+        val stamp = clock()
+        val root = portal.trim().substringBefore("://", "http") + "://" + portal.trim().substringAfter("://").substringBefore('/')
+        fun picture(u: String?) = u?.takeIf { it.isNotBlank() }?.let { if (it.startsWith("/")) root + it else it }
+        val result = runCatching {
+            var films = 0
+            var shows = 0
+            if (p.loadMovies || p.loadSeries) {
+                val groups = rank(stalker.categories(portal, mac, p.userAgent, p.xtreamPass, "vod").map { (id, name) -> XtreamCategory(id, name) })
+                val movies = ArrayList<MovieEntity>(BATCH)
+                val oldSeries = ArrayList<SeriesEntity>()
+                var position = 0
+                stalker.titles(portal, mac, p.userAgent, p.xtreamPass, "vod") { page ->
+                    for (v in page) {
+                        val (category, rank) = v.categoryId?.let(groups::get) ?: (null to groups.size)
+                        val id = titleId(v.id)
+                        if (v.isSeries) {
+                            // shortcut: a series opens its seasons by its numeric id; one with another kind of id is left out.
+                            if (p.loadSeries && v.id.toLongOrNull() != null) oldSeries += series(p, v, id, category, sortIndex(rank, ++position), stamp, ::picture)
+                        } else if (p.loadMovies && v.cmd != null) {
+                            movies += MovieEntity(p.id, id, v.name, category, picture(v.poster), v.rating, v.cmd.orEmpty(), v.addedAt, sortIndex(rank, ++position), stamp)
+                            if (movies.size >= BATCH) { db.vod().upsertMoviesBlocking(ArrayList(movies)); movies.clear() }
+                        }
+                    }
+                }
+                if (movies.isNotEmpty()) db.vod().upsertMoviesBlocking(movies)
+                if (oldSeries.isNotEmpty()) db.vod().upsertSeriesBlocking(oldSeries)
+                films = position - oldSeries.size
+                shows = oldSeries.size
+            }
+            if (p.loadSeries) {
+                val groups = rank(stalker.categories(portal, mac, p.userAgent, p.xtreamPass, "series").map { (id, name) -> XtreamCategory(id, name) })
+                val list = ArrayList<SeriesEntity>(BATCH)
+                var position = 0
+                stalker.titles(portal, mac, p.userAgent, p.xtreamPass, "series") { page ->
+                    for (v in page) {
+                        val (category, rank) = v.categoryId?.let(groups::get) ?: (null to groups.size)
+                        if (v.id.toLongOrNull() == null) continue // see above: seasons are asked for by a numeric id
+                        list += series(p, v, titleId(v.id), category, sortIndex(rank, ++position), stamp, ::picture)
+                        if (list.size >= BATCH) { db.vod().upsertSeriesBlocking(ArrayList(list)); list.clear() }
+                    }
+                }
+                if (list.isNotEmpty()) db.vod().upsertSeriesBlocking(list)
+                shows += position
+            }
+            films to shows
+        }
+        // Only after the lists arrived: what the portal dropped (or a list turned off) goes.
+        result.onSuccess {
+            db.vod().deleteStaleMoviesBlocking(p.id, stamp)
+            db.vod().deleteStaleSeriesBlocking(p.id, stamp)
+        }
+        val failure = result.exceptionOrNull()
+        _problems.update { if (failure == null) it - p.id else it + (p.id to (failure.message ?: failure.javaClass.simpleName)) }
+        if (failure is CancellationException) throw failure
+        failure?.let { throw it }
+        return result.getOrThrow().let { (films, shows) -> films + shows }
+    }
+
+    private fun series(p: PlaylistEntity, v: app.tiviate.core.stalker.StalkerVod, id: Long, category: String?, sort: Int, stamp: Long, picture: (String?) -> String?) =
+        SeriesEntity(
+            p.id, id, v.name, category, picture(v.poster), v.plot, v.rating, v.genre, v.year, sort, stamp,
+            castNames = v.cast, director = v.director, lastModified = v.addedAt,
+        )
+
     /** Category id → (name, position in the provider's order). */
     private fun rank(list: List<XtreamCategory>): Map<String, Pair<String, Int>> =
         list.withIndex().associate { (i, c) -> c.id to (c.name to i) }
 
-    private companion object {
-        const val BATCH = 500
-        /** Items keep the provider's order inside their category; categories keep theirs. */
-        const val BAND = 1_000_000
+    companion object {
+        private const val BATCH = 500
 
-        fun sortIndex(rank: Int, position: Int): Int =
+        /**
+         * A portal's title id as the number the library keys titles by: its own when it is one, else a stable hash of it
+         * (some portals use "123:1"-like ids).
+         */
+        fun titleId(id: String): Long = id.toLongOrNull() ?: (id.hashCode().toLong() and 0x7FFFFFFFL) + (1L shl 40)
+        /** Items keep the provider's order inside their category; categories keep theirs. */
+        private const val BAND = 1_000_000
+
+        private fun sortIndex(rank: Int, position: Int): Int =
             (rank.toLong() * BAND + position % BAND).coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
     }
 }

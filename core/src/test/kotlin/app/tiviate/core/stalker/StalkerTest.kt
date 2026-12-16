@@ -87,6 +87,23 @@ class StalkerTest {
         assertNull(StalkerJson.link(src("""{"js":{"error":"nothing_to_play"}}""")))
     }
 
+    /** GitHub #108: a season's number from its name when the portal gives none; episode numbers as numbers or text. */
+    @Test
+    fun seasonsGiveTheirCommandAndEpisodes() {
+        val seasons = StalkerJson.seasons(src("""{"js":{"data":[{"name":"Сезон 3","cmd":"c3","series":["1","2"]},{"name":"Specials","cmd":"c0","series":[5]}]}}"""))
+        assertEquals(listOf(StalkerSeason(3, "Сезон 3", "c3", listOf(1, 2)), StalkerSeason(2, "Specials", "c0", listOf(5))), seasons)
+    }
+
+    /** GitHub #111: an archive's length is in hours on Ministra portals and in days on the ones that copy its API. */
+    @Test
+    fun archiveLengthsInHoursOrDays() {
+        assertEquals(7, StalkerJson.archiveDays(168))
+        assertEquals(3, StalkerJson.archiveDays(3))
+        assertEquals("none given: a week", 7, StalkerJson.archiveDays(null))
+        val ch = StalkerJson.channels(src("""{"js":{"data":[{"id":"1","name":"A","cmd":"c","tv_archive":1,"tv_archive_duration":"72"},{"id":"2","name":"B","cmd":"c","tv_archive":"0"}]}}"""))
+        assertEquals(listOf(3, null), ch.map { it.archiveDays })
+    }
+
     @Test
     fun brokenAnswersGiveNothing() {
         assertEquals(emptyList<StalkerChannel>(), StalkerJson.channels(src("""{"js":"Authorization failed."}""")))

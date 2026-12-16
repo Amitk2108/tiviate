@@ -113,6 +113,14 @@ class MultiViewTest {
         rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("multiview_picker") && rule.textExists("Tile 3") && rule.textExists("Beacon Sports") }
         rule.onNodeWithTag("choice_Beacon Sports", useUnmergedTree = true).activate()
         rule.waitUntil(15_000) { tilePlaying(2) && tilePlaying(0) }
+        // Discussion #122: holding OK on a small picture makes it the big one, without the menu.
+        rule.waitForIdle()
+        Remote.hold(android.view.KeyEvent.KEYCODE_DPAD_CENTER) // held as a remote holds it (repeats past the 500 ms the app waits for)
+        rule.waitUntil(5_000) {
+            rule.onAllNodes(hasTestTag("multiview_tile_0") and androidx.compose.ui.test.hasAnyDescendant(androidx.compose.ui.test.hasText("Beacon Sports", substring = true)), useUnmergedTree = true)
+                .fetchSemanticsNodes().isNotEmpty()
+        }
+        org.junit.Assert.assertFalse("no menu on a held OK", rule.onAllNodesWithTagExists("multiview_picker"))
     }
 
     /** Reddit (dberthia): more layouts; two pictures side by side, the right one chosen with Right and OK. */

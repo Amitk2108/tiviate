@@ -213,14 +213,16 @@ class PlaylistSyncer(
                     groupName = c.genreId?.let(lineup.groups::get),
                     // Some portals give their logos as paths on the portal itself.
                     logoUrl = c.logo?.let { if (it.startsWith("/")) root + it else it },
-                    streamUrl = app.tiviate.data.stalker.StalkerLinks.of(p.id, c.cmd),
+                    streamUrl = app.tiviate.data.stalker.StalkerLinks.of(p.id, c.cmd, c.id),
                     tvgId = c.xmltvId,
                     tvgName = null,
                     userAgent = null,
                     referrer = null,
                     epgRef = null,
                     logoFallback = null,
-                    catchupDays = null,
+                    // GitHub #111: the portal's archive, played through its own guide (Catchup.STALKER).
+                    catchupDays = c.archiveDays,
+                    catchupType = c.archiveDays?.let { app.tiviate.core.catchup.Catchup.STALKER },
                     sortIndex = position,
                     syncStamp = writer.stamp,
                 ),

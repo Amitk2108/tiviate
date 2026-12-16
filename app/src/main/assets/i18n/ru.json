@@ -1063,5 +1063,6 @@
 "Move to the top": "Переместить в начало",
 "Move to the bottom": "Переместить в конец",
 "Show video and sound details": "Показывать данные изображения и звука",
-"The resolution, frame rate and sound format beside the channel's name.": "Разрешение, частота кадров и формат звука рядом с названием канала."
+"The resolution, frame rate and sound format beside the channel's name.": "Разрешение, частота кадров и формат звука рядом с названием канала.",
+"Episode %d": "Серия %d"
 }

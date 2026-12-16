@@ -1193,7 +1193,7 @@ private fun PlaylistCard(index: Int, p: PlaylistEntity, active: Boolean, movable
     if (choosingCountries) CountriesDialog(p.id, countries) { choosingCountries = false }
     // What to load (an imd-tv idea, 0.7.4): only accounts with films and series offer it.
     var loadChoices by remember { mutableStateOf(false) }
-    val hasLibrary = remember(p) { runCatching { app.tiviate.data.LibraryRepository.libraryCreds(p) }.getOrNull() != null }
+    val hasLibrary = remember(p) { p.type == app.tiviate.data.db.PlaylistType.STALKER || runCatching { app.tiviate.data.LibraryRepository.libraryCreds(p) }.getOrNull() != null }
     fun setLoad(live: Boolean = p.loadLive, movies: Boolean = p.loadMovies, series: Boolean = p.loadSeries) = graph.appScope.launch {
         graph.playlists.setLoad(p.id, live, movies, series)
         graph.playlists.sync(p.id).collect { }

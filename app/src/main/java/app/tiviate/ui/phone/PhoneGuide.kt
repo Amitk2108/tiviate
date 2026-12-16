@@ -4,7 +4,11 @@ import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.positionChange
+import kotlin.math.abs
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -161,14 +165,35 @@ private fun PhoneGuideBody(modifier: Modifier, embedded: Boolean) {
                 GuideHeader(viewStart, windowMs, state.slotMs, stripWidth, dayLabel(viewStart, now), channelWidth = LOGO_COLUMN, slide = slide, nowMs = now)
                 Box(
                     Modifier.fillMaxSize()
-                        // Dragging sideways moves through time; up and down is the list's own scrolling.
+                        // Dragging sideways moves through time; up and down is the list's own scrolling. Which one is decided
+                        // at the start: once sideways, the moves are taken before the list sees them (the Initial pass), so a
+                        // finger drifting up or down no longer turns it into scrolling (GitHub #123, trmdi).
                         .pointerInput(stripPx, windowMs) {
-                            detectHorizontalDragGestures(onDragEnd = { slidePx = 0f }, onDragCancel = { slidePx = 0f }) { change, dx ->
-                                change.consume()
-                                // Redrawing every row on every drag frame is too slow on low-end phones: the rows move
-                                // in 2-minute steps and only slide in between (GitHub #89: it moved by jumps).
-                                slidePx = state.drag(slidePx + dx, stripPx, app.tiviate.ui.guide.SLIDE_STEP_MS)
-                                viewStart = state.viewStartMs
+                            awaitEachGesture {
+                                val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                                val slop = viewConfiguration.touchSlop
+                                var sideways = false
+                                var totalX = 0f
+                                var totalY = 0f
+                                while (true) {
+                                    val change = awaitPointerEvent(PointerEventPass.Initial).changes.firstOrNull { it.id == down.id } ?: break
+                                    if (!change.pressed) break
+                                    val delta = change.positionChange()
+                                    if (!sideways) {
+                                        if (change.isConsumed) break // the list took it
+                                        totalX += delta.x
+                                        totalY += delta.y
+                                        if (abs(totalY) > slop && abs(totalY) >= abs(totalX)) break // up or down: the list scrolls
+                                        if (abs(totalX) <= slop) continue
+                                        sideways = true
+                                    }
+                                    change.consume()
+                                    // Redrawing every row on every drag frame is too slow on low-end phones: the rows move
+                                    // in 2-minute steps and only slide in between (GitHub #89: it moved by jumps).
+                                    slidePx = state.drag(slidePx + delta.x, stripPx, app.tiviate.ui.guide.SLIDE_STEP_MS)
+                                    viewStart = state.viewStartMs
+                                }
+                                if (sideways) slidePx = 0f
                             }
                         },
                 ) {

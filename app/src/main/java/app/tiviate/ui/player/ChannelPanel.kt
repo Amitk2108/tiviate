@@ -196,8 +196,12 @@ fun ChannelPanel(
     /** An aired programme the channel's archive still has. */
     playable: (ChannelEntity, app.tiviate.data.db.ProgrammeEntity) -> Boolean = { _, _ -> false },
     onProgramme: (ChannelEntity, app.tiviate.data.db.ProgrammeEntity) -> Unit = { _, _ -> },
+    /** "Preview in the channel list" (the video in a window at the top right): the programme's description goes under it. */
+    descriptionUnderVideo: Boolean = false,
 ) {
     val programmeFocus = remember { FocusRequester() }
+    // The programme the programmes column describes, for the space under the video window (discussion #121).
+    var about by remember { mutableStateOf<app.tiviate.data.db.ProgrammeEntity?>(null) }
     val leftPress = remember { app.tiviate.ui.components.LongPressDetector() }
     val listState = rememberLazyListState(initialFirstVisibleItemIndex = (initialIndex - 3).coerceAtLeast(0))
     val rowFocus = remember { FocusRequester() }
@@ -389,10 +393,35 @@ fun ChannelPanel(
         if (!categoriesFocused) focused?.let { ch ->
             if (programmes && ch.epgRef != null) {
                 ProgrammeColumn(
-                    ch, now, programmeFocus, showDescription, { playable(ch, it) }, { onProgramme(ch, it) },
+                    ch, now, programmeFocus, showDescription && !descriptionUnderVideo, { playable(ch, it) }, { onProgramme(ch, it) },
                     onLeft = { runCatching { rowHandles[ch.id]?.requestFocus() } },
+                    onAbout = { about = it },
                 )
+                if (descriptionUnderVideo && showDescription) DescriptionUnderVideo(about)
             } else DetailsCard(ch, ch.epgRef?.let(nowNext::get), now, showDescription, Modifier.weight(1f))
+        }
+    }
+}
+
+/**
+ * Discussion #121 (puxxi2003): with the video in its window at the top right, the space under it was empty while the
+ * description had four lines at the bottom of the programmes. The window is 42 % of the screen wide, 16:9 (PlayerScreen).
+ */
+@Composable
+private fun androidx.compose.foundation.layout.RowScope.DescriptionUnderVideo(p: app.tiviate.data.db.ProgrammeEntity?) {
+    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.weight(1f).fillMaxHeight()) {
+        val screenWidth = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp.dp
+        val top = Tokens.SafeMargin + screenWidth * 0.42f * 9f / 16f + 16.dp
+        val text = p?.description ?: return@BoxWithConstraints
+        Column(
+            Modifier.align(Alignment.TopEnd).padding(top = top, end = Tokens.SafeMargin, bottom = Tokens.SafeMargin)
+                .width(minOf(maxWidth - Tokens.SafeMargin, screenWidth * 0.42f))
+                .background(panelBackground(), RoundedCornerShape(16.dp)).padding(18.dp).testTag("channel_programme_about_wide"),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            Text(p.title, maxLines = 2, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize, fontWeight = FontWeight.Bold))
+            Text("${formatTime(p.startMs)} – ${formatTime(p.stopMs)}" + (p.episode?.let { "  ·  $it" } ?: ""), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
+            Text(text, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Text, fontSize = Tokens.CaptionSize, lineHeight = 18.sp))
         }
     }
 }
@@ -406,6 +435,8 @@ fun ChannelPanel(
 private fun ProgrammeColumn(
     channel: ChannelEntity, now: Long, entry: FocusRequester, showDescription: Boolean,
     playable: (app.tiviate.data.db.ProgrammeEntity) -> Boolean, onPick: (app.tiviate.data.db.ProgrammeEntity) -> Unit, onLeft: () -> Unit,
+    /** The programme described (the focused one, else the one on now), for a description shown elsewhere. */
+    onAbout: (app.tiviate.data.db.ProgrammeEntity?) -> Unit = {},
 ) {
     val graph = app.tiviate.ui.LocalGraph.current
     val archive = app.tiviate.core.catchup.Catchup.supported(channel.catchupType, channel.catchupSource)
@@ -486,6 +517,7 @@ private fun ProgrammeColumn(
         }
         // What the focused programme is about (or the one on now's, until the focus comes here).
         val about = shown ?: list.getOrNull(nowIndex)
+        LaunchedEffect(about) { onAbout(about) }
         val aboutText = about?.description
         if (showDescription && about != null && aboutText != null) aboutText.let {
             Column(Modifier.fillMaxWidth().background(Tokens.Surface, RoundedCornerShape(14.dp)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
