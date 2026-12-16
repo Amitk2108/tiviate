@@ -130,7 +130,7 @@ class EpgSyncer(
         val url = playlist.epgUrl?.takeIf { it.isNotBlank() } ?: playlist.detectedEpgUrl ?: return
         val existing = db.epg().autoSource(playlist.id)
         if (existing == null) {
-            db.epg().insertSource(EpgSourceEntity(url = url, name = "${playlist.name} guide", origin = EpgOrigin.AUTO, playlistId = playlist.id))
+            db.epg().insertSource(EpgSourceEntity(url = url, name = playlist.name.let { if (it.endsWith("guide", ignoreCase = true)) it else "$it guide" }, origin = EpgOrigin.AUTO, playlistId = playlist.id))
         } else if (existing.url != url) {
             db.epg().updateSource(existing.copy(url = url))
         }
@@ -258,7 +258,7 @@ class EpgSyncer(
 
     /** O(1) "does any playlist channel correspond to this guide channel?" checks. */
     private class WantedChannels(private val tvgIds: Set<String>, private val names: Set<String>) {
-        fun hasTvgId(id: String) = id.lowercase() in tvgIds
+        fun hasTvgId(id: String) = id.lowercase().let { it in tvgIds || (EpgMatcher.feedless(it) ?: it) in tvgIds }
         fun matches(c: XmltvChannel) = hasTvgId(c.id) || c.displayNames.any { NameNormalizer.guideKey(it) in names }
 
         companion object {
@@ -266,7 +266,8 @@ class EpgSyncer(
                 val ids = HashSet<String>()
                 val names = HashSet<String>()
                 for ((tvgId, tvgName, name) in rows) {
-                    tvgId?.takeIf { it.isNotBlank() }?.let { ids += it.trim().lowercase() }
+                    // GitHub #114: "arte.de@SD" also wants the guide's "ARTE.de".
+                    tvgId?.takeIf { it.isNotBlank() }?.trim()?.lowercase()?.let { ids += it; EpgMatcher.feedless(it)?.let(ids::add) }
                     tvgName?.let { NameNormalizer.guideKey(it).takeIf(String::isNotEmpty)?.let(names::add) }
                     NameNormalizer.guideKey(name).takeIf(String::isNotEmpty)?.let(names::add)
                 }

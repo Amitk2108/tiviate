@@ -19,8 +19,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.material.icons.rounded.Smartphone
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -69,11 +71,15 @@ fun PhonePanel(
     }
     val code by link.code.collectAsState()
     val address = remember(running) { if (running) link.address() else null }
+    // A rounded panel as in Settings: a phone badge and title, the steps, the code beside the QR in a pill.
     Column(
-        modifier.background(Tokens.Surface, Tokens.SmallShape).padding(16.dp).testTag("phone_panel"),
+        modifier.background(Tokens.Surface, androidx.compose.foundation.shape.RoundedCornerShape(24.dp)).padding(18.dp).testTag("phone_panel"),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Text(t("Easier with your phone"), style = TextStyle(color = Tokens.Cyan, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold))
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            RowIcon(androidx.compose.material.icons.Icons.Rounded.Smartphone)
+            Text(t("Easier with your phone"), style = TextStyle(color = Tokens.Text, fontSize = 17.sp, fontWeight = FontWeight.Bold))
+        }
         if (address == null) {
             Text(t("Connect this TV to your Wi-Fi or network to send the details from a phone."), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
             return@Column
@@ -81,11 +87,15 @@ fun PhonePanel(
         Step(1, t("Connect your phone to the same Wi-Fi as this TV."))
         Step(2, t("Scan the code with the phone's camera, or open this address in its browser:"))
         Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
-            QrImage("$address/?code=$code", 112.dp, Modifier.testTag("phone_qr"))
+            QrImage("$address/?code=$code", 108.dp, Modifier.clip(androidx.compose.foundation.shape.RoundedCornerShape(14.dp)).testTag("phone_qr"))
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(address, modifier = Modifier.testTag("phone_address"), style = TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold))
                 Text(t("Code"), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
-                Text(code, modifier = Modifier.testTag("phone_code"), style = TextStyle(color = Tokens.Cyan, fontSize = 30.sp, fontWeight = FontWeight.Bold, letterSpacing = 4.sp))
+                Text(
+                    code,
+                    modifier = Modifier.background(Tokens.Selected, Tokens.PillShape).padding(horizontal = 14.dp, vertical = 2.dp).testTag("phone_code"),
+                    style = TextStyle(color = Tokens.Cyan, fontSize = 28.sp, fontWeight = FontWeight.Bold, letterSpacing = 4.sp),
+                )
             }
         }
         Step(3, t("Enter the code shown here (scanning fills it in)."))

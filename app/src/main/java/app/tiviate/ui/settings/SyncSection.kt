@@ -30,6 +30,7 @@ import app.tiviate.data.backup.SyncResult
 import app.tiviate.data.backup.SyncStore
 import app.tiviate.ui.LocalGraph
 import app.tiviate.ui.components.ActionButton
+import app.tiviate.ui.components.RowText
 import app.tiviate.ui.components.ToggleRow
 import app.tiviate.ui.components.TvTextField
 import app.tiviate.ui.t
@@ -104,17 +105,14 @@ internal fun SyncSection() {
             "folder" -> FolderSync()
         }
         if (settings.syncMode in setOf("drive", "webdav", "folder") && graph.deviceSync.store(settings) != null) {
-            ToggleRow(t("Sync by itself"), settings.syncAuto, { graph.appScope.launch { graph.settings.update { it.copy(syncAuto = !it.syncAuto) } } }, tag = "setting_sync_auto")
-            Caption(t("When the app opens and when you leave it."))
-            ActionButton(if (running) t("Syncing…") else t("Sync now"), { if (!running) run(null) }, tag = "setting_sync_now")
+            ToggleRow(t("Sync by itself"), settings.syncAuto, { graph.appScope.launch { graph.settings.update { it.copy(syncAuto = !it.syncAuto) } } }, tag = "setting_sync_auto", caption = t("When the app opens and when you leave it."))
+            NavRow(if (running) t("Syncing…") else t("Sync now"), { if (!running) run(null) }, tag = "setting_sync_now")
         }
         val choice = choosing
         if (choice != null) {
             Caption(t("This device and the other one were both set up before their first sync. Which setup should both keep?"))
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                ActionButton(t("Keep this device's setup"), { run(choice, SyncDirection.SEND) }, tag = "setting_sync_send")
-                ActionButton(t("Use the other setup"), { run(choice, SyncDirection.TAKE) }, tag = "setting_sync_take")
-            }
+            NavRow(t("Keep this device's setup"), { run(choice, SyncDirection.SEND) }, tag = "setting_sync_send")
+            NavRow(t("Use the other setup"), { run(choice, SyncDirection.TAKE) }, tag = "setting_sync_take")
         }
         val last = problem?.takeIf { settings.syncLastResult == SyncResult.FAILED.name }?.let(::problemLabel) ?: resultLabel(settings.syncLastResult)
         (message ?: last?.takeIf { settings.syncLastAt > 0 }?.let {
@@ -137,16 +135,17 @@ private fun WifiSync(onSync: (SyncStore) -> Unit) {
     val peers by remember { graph.deviceSync.peers(host.name) }.collectAsStateWithLifecycle(emptyList())
     var picked by remember { mutableStateOf<app.tiviate.data.backup.DeviceSyncManager.Peer?>(null) }
     var theirCode by remember { mutableStateOf("") }
-    Caption(t("Open Settings → Sync on the other device too, on the same Wi-Fi."))
+    // Design A: this device's code, the search and the devices found sit in the panel under "Way to sync".
     if (hosting) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(tf("This device (%s), code:", host.name), style = TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize))
-            Text(code, modifier = Modifier.testTag("sync_wifi_code"), style = TextStyle(color = Tokens.Cyan, fontSize = 26.sp, fontWeight = FontWeight.Bold, letterSpacing = 4.sp))
+        InfoRow(tf("This device (%s), code:", host.name), caption = t("Open Settings → Sync on the other device too, on the same Wi-Fi.")) {
+            Text(code, modifier = Modifier.testTag("sync_wifi_code"), style = TextStyle(color = Tokens.Cyan, fontSize = 28.sp, fontWeight = FontWeight.Bold, letterSpacing = 4.sp))
         }
+    } else {
+        Caption(t("Open Settings → Sync on the other device too, on the same Wi-Fi."))
     }
-    if (peers.isEmpty()) Caption(t("Looking for other devices…"))
+    if (peers.isEmpty()) InfoRow(t("Looking for other devices…"), color = Tokens.TextSecondary)
     peers.forEachIndexed { i, p ->
-        ActionButton(tf("Sync with %s", p.name), { picked = p; theirCode = "" }, tag = "sync_peer_$i")
+        NavRow(tf("Sync with %s", p.name), { picked = p; theirCode = "" }, tag = "sync_peer_$i")
     }
     picked?.let { p ->
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -180,8 +179,7 @@ private fun DriveSync() {
             }
         }, tag = "sync_drive_sign_in", primary = true)
     } else {
-        Caption(t("Signed in to Google Drive."))
-        ActionButton(t("Sign out"), { graph.appScope.launch { graph.settings.update { it.copy(syncDriveRefresh = null) } } }, tag = "sync_drive_sign_out")
+        NavRow(t("Sign out"), { graph.appScope.launch { graph.settings.update { it.copy(syncDriveRefresh = null) } } }, tag = "sync_drive_sign_out", caption = t("Signed in to Google Drive."))
     }
     code?.let { c ->
         Text(tf("On your phone or computer, open %s and enter:", c.url), style = TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize))
@@ -237,7 +235,8 @@ private fun FolderSync() {
         }
     }
     Caption(t("A folder another app keeps the same on your devices (Syncthing, Dropbox, OneDrive), or a USB drive you move."))
-    ActionButton(t("Choose a folder"), { runCatching { picker.launch(null) }.onFailure { note = t("This device can't pick a folder.") } }, tag = "sync_folder_pick")
-    settings.syncFolder?.let { Caption(android.net.Uri.parse(it).lastPathSegment.orEmpty()) }
-    note?.let { Caption(it) }
+    NavRow(
+        t("Choose a folder"), { runCatching { picker.launch(null) }.onFailure { note = t("This device can't pick a folder.") } }, tag = "sync_folder_pick",
+        caption = note ?: settings.syncFolder?.let { android.net.Uri.parse(it).lastPathSegment.orEmpty() },
+    )
 }

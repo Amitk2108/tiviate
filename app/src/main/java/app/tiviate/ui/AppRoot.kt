@@ -1,5 +1,10 @@
 package app.tiviate.ui
 
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.systemBars
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.runtime.setValue
@@ -233,8 +238,13 @@ fun AppRoot() {
                     .focusProperties { onEnter = { if (dialogOpen) cancelFocusChange() } }
                     .focusRequester(screensFocus)
                     .focusGroup()
-                    // Phones and tablets: keep clear of the status bar, navigation bar and camera cut-out.
-                    .then(if (formFactor != FormFactor.TV && !immersive) Modifier.safeDrawingPadding() else Modifier),
+                    // Phones and tablets: keep clear of the status bar, navigation bar and camera cut-out. TVs and fullscreen
+                    // video: of system bars that can't hide (GitHub #120: a car screen's bar at the top covered the video
+                    // and the menu); where bars hide, as on TVs and phones in fullscreen, this is no room at all.
+                    .then(
+                        if (formFactor != FormFactor.TV && !immersive) Modifier.safeDrawingPadding()
+                        else Modifier.windowInsetsPadding(androidx.compose.foundation.layout.WindowInsets.systemBars),
+                    ),
             ) {
             // The restore question takes Back over the screens behind it (GitHub #45): theirs give way while it is up.
             androidx.compose.runtime.CompositionLocalProvider(LocalScreenActive provides (restoreUri == null)) {
@@ -333,7 +343,10 @@ fun AppRoot() {
                     onCancel = { graph.player.pinRequest.value = null },
                 )
                 askProfile -> app.tiviate.ui.profiles.ProfilePicker(onDone = { graph.askProfile.value = false })
-                crashOffer -> app.tiviate.ui.player.ChoiceDialog(
+                crashOffer -> {
+                // Back on TV is the owner's: here it is "Not now" (it went to the screen behind, the dialog stayed).
+                BackHandler { crashOffer = false; app.tiviate.data.Logs.forgetCrash(appContext.filesDir) }
+                app.tiviate.ui.player.ChoiceDialog(
                     t("Tiviate closed unexpectedly last time"),
                     listOfNotNull(
                         // With the relay running: straight to the developer, now or every time (owner, 4 Dec 2026).
@@ -357,6 +370,7 @@ fun AppRoot() {
                     message = t("A report helps fix it. Logins are taken out of it, and you choose where it goes."),
                     tag = "crash_offer", onDismiss = { crashOffer = false; app.tiviate.data.Logs.forgetCrash(appContext.filesDir) },
                 )
+                }
                 grownUpsOnly -> app.tiviate.ui.components.PinDialog(t("This is for grown-ups. Enter the PIN"), onPin = ::unlock, onCancel = { nav.back() })
                 settingsLocked -> app.tiviate.ui.components.PinDialog(t("Enter the PIN to open Settings"), onPin = ::unlock, onCancel = { nav.back() })
                 // A restore replaces the settings: with Settings locked, the PIN comes first.

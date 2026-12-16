@@ -117,3 +117,10 @@ fun NewBadge(modifier: androidx.compose.ui.Modifier = androidx.compose.ui.Modifi
         style = androidx.compose.ui.text.TextStyle(color = app.tiviate.ui.theme.Tokens.Cyan, fontSize = app.tiviate.ui.theme.Tokens.CaptionSize, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold),
     )
 }
+
+/** "45 min", "1 h 13 min", "2 h". */
+fun hoursMinutes(minutes: Int): String = when {
+    minutes < 60 -> app.tiviate.ui.tf("%d min", minutes)
+    minutes % 60 == 0 -> app.tiviate.ui.tf("%d h", minutes / 60)
+    else -> app.tiviate.ui.tf("%d h %d min", minutes / 60, minutes % 60)
+}

@@ -195,7 +195,7 @@ class ReadmeScreenshots {
         Remote.left()
         rule.waitUntil(3_000) { rule.onAllNodesWithTagExists("rail_sports") }
         rule.onNodeWithTag("rail_sports").activate()
-        rule.waitUntil(10_000) { rule.onAllNodesWithTagExists("sports_game_9001") && rule.textExists("SHOWING IT") }
+        rule.waitUntil(10_000) { rule.onAllNodesWithTagExists("sports_game_9001") && rule.textExists("Showing it") }
         rule.waitForIdle()
         rule.onNodeWithTag("sports_game_9001").requestFocusOnNode()
         Remote.longOk()
@@ -244,7 +244,7 @@ class ReadmeScreenshots {
         Thread.sleep(6_000)
         shot("phone-library")
         rule.onNodeWithTag("tab_search").activate()
-        rule.waitUntil(10_000) { rule.onAllNodesWithTagExists("sports_game_9001") && rule.textExists("SHOWING IT") }
+        rule.waitUntil(10_000) { rule.onAllNodesWithTagExists("sports_game_9001") && rule.textExists("Showing it") }
         androidx.test.espresso.Espresso.closeSoftKeyboard() // Search puts the cursor in its field
         Thread.sleep(2_000)
         shot("phone-sports")

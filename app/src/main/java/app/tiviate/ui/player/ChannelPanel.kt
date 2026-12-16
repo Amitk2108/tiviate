@@ -1,5 +1,15 @@
 package app.tiviate.ui.player
 
+import androidx.compose.material.icons.rounded.PlaylistPlay
+import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.SportsSoccer
+import androidx.compose.material.icons.rounded.Search
+import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.foundation.shape.RoundedCornerShape
+import app.tiviate.ui.components.ListFocusRoom
 import kotlinx.coroutines.launch
 import androidx.compose.foundation.border
 import androidx.compose.foundation.background
@@ -264,32 +274,55 @@ fun ChannelPanel(
             Modifier
                 .width(400.dp)
                 .fillMaxHeight()
-                .background(Tokens.Scrim)
-                .padding(top = 28.dp, start = 20.dp, end = 12.dp)
+                .background(panelBackground())
+                .padding(top = 24.dp, start = 16.dp, end = 12.dp)
                 .testTag("channel_panel"),
         ) {
             // GitHub #79: a car screen gets this layout without a remote; tapping the group's name opens the groups, as Left does.
             Row(
-                Modifier.padding(start = 8.dp, bottom = 12.dp).testTag("channel_panel_title")
+                Modifier.padding(start = 4.dp, bottom = 10.dp).testTag("channel_panel_title")
                     .pointerInput(onOpenRail) { detectTapGestures { onOpenRail() } },
                 verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 if (app.tiviate.ui.LocalFormFactor.current != app.tiviate.ui.FormFactor.TV) {
-                    androidx.tv.material3.Icon(androidx.compose.material.icons.Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = t("Groups"), tint = Tokens.Cyan, modifier = Modifier.padding(end = 8.dp).size(24.dp))
+                    androidx.tv.material3.Icon(androidx.compose.material.icons.Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = t("Groups"), tint = Tokens.Cyan, modifier = Modifier.size(24.dp))
                 }
-                Text(categoryLabel(category), style = TextStyle(color = Tokens.Cyan, fontSize = Tokens.HeadingSize, fontWeight = FontWeight.SemiBold))
+                Box(Modifier.size(38.dp).background(Tokens.Cyan.copy(alpha = 0.16f), RoundedCornerShape(12.dp)), contentAlignment = Alignment.Center) {
+                    androidx.tv.material3.Icon(app.tiviate.ui.guide.groupIcon(category), contentDescription = null, tint = Tokens.Cyan, modifier = Modifier.size(20.dp))
+                }
+                Text(
+                    categoryLabel(category), modifier = Modifier.weight(1f, fill = false), maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    style = TextStyle(color = Tokens.Text, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = (-0.2).sp),
+                )
+                if (channels.itemCount > 0 && groupCountsShown()) Text(
+                    "${channels.itemCount}", modifier = Modifier.background(Tokens.Raised, Tokens.PillShape).padding(horizontal = 9.dp, vertical = 2.dp),
+                    style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.Bold),
+                )
             }
             if (channels.itemCount == 0) {
-                Text(
-                    t("No channels here yet"), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize),
-                    modifier = Modifier.padding(8.dp).testTag("channel_panel_empty").focusRequester(emptyFocus)
+                var emptyFocused by remember { mutableStateOf(false) }
+                Column(
+                    Modifier.padding(4.dp).fillMaxWidth()
+                        .background(Tokens.Surface, RoundedCornerShape(16.dp))
+                        .then(if (emptyFocused) Modifier.border(2.dp, Tokens.Cyan, RoundedCornerShape(16.dp)) else Modifier)
+                        .padding(16.dp)
+                        .testTag("channel_panel_empty").focusRequester(emptyFocus)
+                        .onFocusChanged { emptyFocused = it.isFocused }
                         .onPreviewKeyEvent { e ->
                             val back = e.key == Key.DirectionLeft || e.key == Key.DirectionCenter || e.key == Key.Enter || e.key == Key.NumPadEnter
                             if (back && e.type == KeyEventType.KeyDown) onOpenRail()
                             back
                         }
                         .focusable(),
-                )
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Text(t("No channels here yet"), style = TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold))
+                    // How a group like this fills up.
+                    if (category == Category.Favorites || category == Category.AllFavorites) {
+                        Text(t("Hold OK on a channel and choose Add to Favorites."), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
+                    }
+                }
             }
             LazyColumn(
                 state = listState,
@@ -329,7 +362,7 @@ fun ChannelPanel(
                         }
                     },
                 verticalArrangement = Arrangement.spacedBy(4.dp),
-                contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 40.dp),
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(top = 8.dp, bottom = 40.dp), // top: room for the first row's ring
             ) {
                 items(count = channels.itemCount, key = channels.itemKey { it.id }, contentType = { "channel" }) { index ->
                     val channel = channels[index]
@@ -393,11 +426,17 @@ private fun ProgrammeColumn(
     var focusedHere by remember { mutableStateOf(false) }
     androidx.activity.compose.BackHandler(enabled = focusedHere) { onLeft() }
     Column(
-        Modifier.width(340.dp).fillMaxHeight().background(Tokens.Scrim).padding(top = 28.dp, start = 8.dp, end = 12.dp, bottom = 16.dp)
+        Modifier.width(360.dp).fillMaxHeight().background(panelBackground())
+            // A thin line between the channels and this channel's programmes.
+            .drawBehind { drawLine(Tokens.Outline, androidx.compose.ui.geometry.Offset(0f, 0f), androidx.compose.ui.geometry.Offset(0f, size.height), 1.dp.toPx()) }
+            .padding(top = 24.dp, start = 12.dp, end = 16.dp, bottom = 16.dp)
             .onFocusChanged { focusedHere = it.hasFocus }.testTag("channel_programmes"),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Text(channel.name, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(start = 8.dp, bottom = 4.dp), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold))
+        Row(Modifier.padding(start = 4.dp, bottom = 2.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            app.tiviate.ui.components.ChannelLogo(channel, 38.dp)
+            Text(channel.name, maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Text, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold))
+        }
         if (list.isEmpty()) Text(t("No programme information"), modifier = Modifier.padding(start = 8.dp), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
         LazyColumn(
             state = state,
@@ -409,6 +448,7 @@ private fun ProgrammeColumn(
                 }
             },
             verticalArrangement = Arrangement.spacedBy(2.dp),
+            contentPadding = ListFocusRoom,
         ) {
             itemsIndexed(list, key = { _, p -> p.id }) { i, p ->
                 val aired = p.stopMs <= now
@@ -417,18 +457,20 @@ private fun ProgrammeColumn(
                 // A new day starts a little heading.
                 val day = app.tiviate.ui.guide.dayLabel(p.startMs, now)
                 if (i == 0 || app.tiviate.ui.guide.dayLabel(list[i - 1].startMs, now) != day) {
-                    Text(day, modifier = Modifier.padding(start = 8.dp, top = 6.dp), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold))
+                    Text(day, modifier = Modifier.padding(start = 8.dp, top = 8.dp, bottom = 2.dp), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.Bold))
                 }
                 FocusSurface(
                     onClick = { onPick(p) },
                     modifier = (if (i == nowIndex) Modifier.focusRequester(entry) else Modifier).fillMaxWidth()
                         .onFocusChanged { if (it.isFocused) shown = p }
                         .testTag(if (onNow) "channel_programme_now" else if (canPlay) "channel_programme_archive" else "channel_programme"),
-                    container = androidx.compose.ui.graphics.Color.Transparent, scale = 1.02f,
+                    // The one on now stands out even without the focus.
+                    container = if (onNow) Tokens.Cyan.copy(alpha = 0.12f).compositeOver(Tokens.Background) else androidx.compose.ui.graphics.Color.Transparent,
+                    shape = RoundedCornerShape(12.dp), scale = 1.02f,
                 ) {
-                    Column(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 7.dp)) {
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text(formatTime(p.startMs), style = TextStyle(color = if (onNow) Tokens.Cyan else Tokens.TextSecondary, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold))
+                    Column(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Text(formatTime(p.startMs), modifier = Modifier.widthIn(min = 58.dp), maxLines = 1, style = TextStyle(color = if (onNow) Tokens.Cyan else Tokens.TextSecondary, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold))
                             Text(
                                 p.title, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis,
                                 style = TextStyle(color = when { onNow -> Tokens.Cyan; aired && !canPlay -> Tokens.TextSecondary; else -> Tokens.Text }, fontSize = Tokens.BodySize, fontWeight = if (onNow) FontWeight.SemiBold else FontWeight.Normal),
@@ -444,8 +486,12 @@ private fun ProgrammeColumn(
         }
         // What the focused programme is about (or the one on now's, until the focus comes here).
         val about = shown ?: list.getOrNull(nowIndex)
-        if (showDescription) about?.description?.let {
-            Text(it, maxLines = 4, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(horizontal = 8.dp).testTag("channel_programme_about"), style = TextStyle(color = Tokens.Text, fontSize = Tokens.CaptionSize))
+        val aboutText = about?.description
+        if (showDescription && about != null && aboutText != null) aboutText.let {
+            Column(Modifier.fillMaxWidth().background(Tokens.Surface, RoundedCornerShape(14.dp)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(about.title, maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Text, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.Bold))
+                Text(it, maxLines = 4, overflow = TextOverflow.Ellipsis, modifier = Modifier.testTag("channel_programme_about"), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize, lineHeight = 17.sp))
+            }
         }
     }
 }
@@ -468,8 +514,8 @@ internal fun ChannelRow(
 ) {
     FocusSurface(
         onClick = onClick, onLongClick = onLongClick,
-        modifier = modifier.fillMaxWidth().height(64.dp).then(if (isPlaying) Modifier.border(1.5.dp, Tokens.LiveSoft, Tokens.Shape) else Modifier),
-        container = androidx.compose.ui.graphics.Color.Transparent, scale = 1.02f,
+        modifier = modifier.fillMaxWidth().height(64.dp).then(if (isPlaying) Modifier.border(1.5.dp, Tokens.LiveSoft, RoundedCornerShape(14.dp)) else Modifier),
+        container = androidx.compose.ui.graphics.Color.Transparent, shape = RoundedCornerShape(14.dp), scale = 1.02f,
     ) {
         if (channel == null) return@FocusSurface
         Row(Modifier.fillMaxSize().padding(horizontal = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -491,9 +537,10 @@ internal fun ChannelRow(
                         modifier = Modifier.weight(1f, fill = false),
                         maxLines = if (app.tiviate.ui.theme.ThemeState.twoLineNames) 2 else 1,
                         overflow = TextOverflow.Ellipsis,
-                        style = TextStyle(color = if (isPlaying) Tokens.Cyan else Tokens.Text, fontSize = Tokens.BodySize, fontWeight = FontWeight.Medium),
+                        style = TextStyle(color = if (isPlaying) Tokens.Cyan else Tokens.Text, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold),
                     )
                     ArchiveMark(channel)
+                    if (isPlaying) app.tiviate.ui.guide.PlayingBars("channel_playing")
                 }
                 val p = info?.now
                 if (p != null) {
@@ -509,7 +556,7 @@ internal fun ChannelRow(
 private fun DetailsCard(channel: ChannelEntity, info: NowNext?, now: Long, showDescription: Boolean, modifier: Modifier) {
     Box(modifier.fillMaxHeight().padding(Tokens.SafeMargin), contentAlignment = Alignment.BottomEnd) {
         Column(
-            Modifier.width(440.dp).background(Tokens.Scrim, Tokens.Shape).padding(20.dp),
+            Modifier.width(440.dp).background(panelBackground(), RoundedCornerShape(22.dp)).padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             val p = info?.now
@@ -609,8 +656,9 @@ private fun CategoriesRail(
         modifier = Modifier
             .width(300.dp)
             .fillMaxHeight()
-            .background(Tokens.Background.copy(alpha = 0.96f * (1f - app.tiviate.ui.theme.ThemeState.transparency / 100f)))
-            .padding(top = 28.dp, start = 16.dp, end = 12.dp)
+            // Full height, the right-hand corners rounded, a shade lighter than the channels beside it (as in the guide).
+            .background(Tokens.Raised.copy(alpha = 0.98f * (1f - app.tiviate.ui.theme.ThemeState.transparency / 100f)), RoundedCornerShape(topEnd = 28.dp, bottomEnd = 28.dp))
+            .padding(start = 12.dp, end = 12.dp) // its top space is inside the list, below: outside it cut the first ring flat
             .testTag("categories_rail")
             .onPreviewKeyEvent { e ->
                 when {
@@ -624,7 +672,8 @@ private fun CategoriesRail(
                     else -> false
                 }
             },
-        verticalArrangement = Arrangement.spacedBy(4.dp),
+        verticalArrangement = Arrangement.spacedBy(3.dp),
+        contentPadding = androidx.compose.foundation.layout.PaddingValues(top = 24.dp, bottom = 8.dp),
     ) {
         itemsIndexed(shown, key = { i, e -> "$i-${e.hashCode()}" }) { i, entry ->
             if (entry is RailEntry.Header && entry.playlist == null) {
@@ -634,15 +683,33 @@ private fun CategoriesRail(
                 )
                 return@itemsIndexed
             }
-            val (label, count, highlight) = when (entry) {
-                RailEntry.Search -> Triple(t("Search"), null, false)
-                RailEntry.Sports -> Triple(t("Sports"), null, false)
-                RailEntry.Settings -> Triple(t("Settings"), null, false)
-                // A section: ^ open, v closed (the others open by switching to them).
-                is RailEntry.SwitchPlaylist -> Triple(if (tree) "${entry.playlist.name}  ⌄" else "⇄  ${entry.playlist.name}", null, false)
-                is RailEntry.Header -> Triple(entry.playlist!!.name + if (open) "  ⌃" else "  ⌄", null, false)
-                is RailEntry.Pick -> Triple(entry.label, entry.count?.takeIf { counts }, entry.category == selected)
+            val label = when (entry) {
+                RailEntry.Search -> t("Search")
+                RailEntry.Sports -> t("Sports")
+                RailEntry.Settings -> t("Settings")
+                is RailEntry.SwitchPlaylist -> if (tree) entry.playlist.name else tf("Playlist: %s", entry.playlist.name)
+                is RailEntry.Header -> entry.playlist!!.name
+                is RailEntry.Pick -> entry.label
             }
+            val icon = when (entry) {
+                RailEntry.Search -> androidx.compose.material.icons.Icons.Rounded.Search
+                RailEntry.Sports -> androidx.compose.material.icons.Icons.Rounded.SportsSoccer
+                RailEntry.Settings -> androidx.compose.material.icons.Icons.Rounded.Settings
+                is RailEntry.SwitchPlaylist, is RailEntry.Header -> androidx.compose.material.icons.Icons.Rounded.PlaylistPlay
+                is RailEntry.Pick -> app.tiviate.ui.guide.groupIcon(entry.category)
+            }
+            val highlight = entry is RailEntry.Pick && entry.category == selected
+            val count = (entry as? RailEntry.Pick)?.count?.takeIf { counts }
+            // A section: ^ open, v closed (the others open by switching to them).
+            val expand = when (entry) {
+                is RailEntry.Header -> open
+                is RailEntry.SwitchPlaylist -> if (tree) false else null
+                else -> null
+            }
+            // A thin line before your own lists (Favorites, All channels, Recent…) end and the provider's groups begin, and before Settings.
+            val firstProviderGroup = entry is RailEntry.Pick && entry.category is Category.Group &&
+                (shown.getOrNull(i - 1) as? RailEntry.Pick)?.category?.let { it !is Category.Group } == true
+            if (firstProviderGroup || entry == RailEntry.Settings) Box(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp).height(1.dp).background(Tokens.Outline.copy(alpha = 0.6f)))
             FocusSurface(
                 onClick = { browse.flush(); if (entry is RailEntry.Header) open = !open else onRail(entry) },
                 onLongClick = (entry as? RailEntry.Pick)?.let { p -> { onHold(p.category) } },
@@ -654,18 +721,20 @@ private fun CategoriesRail(
                     .padding(start = if (tree && entry is RailEntry.Pick) 12.dp else 0.dp)
                     .fillMaxWidth()
                     .onFocusChanged { if (it.isFocused && entry is RailEntry.Pick) browse.focus(entry.category) },
-                container = androidx.compose.ui.graphics.Color.Transparent,
+                container = app.tiviate.ui.guide.groupRowColor(highlight),
+                shape = Tokens.PillShape,
                 scale = 1.02f,
             ) {
-                Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(label, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = if (highlight) Tokens.Cyan else Tokens.Text, fontSize = Tokens.BodySize, fontWeight = if (highlight) FontWeight.SemiBold else FontWeight.Normal))
-                    count?.let { Text("$it", style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize), modifier = Modifier.testTag("group_count")) }
-                }
+                app.tiviate.ui.guide.GroupRowContent(icon, label, highlight, count, expand)
             }
         }
         item { Spacer(Modifier.height(40.dp)) }
     }
 }
+
+/** The panels over the video: the app's background, nearly solid (Settings → transparency still applies), so busy pictures don't show through the text. */
+@Composable
+private fun panelBackground() = Tokens.Background.copy(alpha = 0.95f * (1f - app.tiviate.ui.theme.ThemeState.transparency / 100f))
 
 /** A clock after the name of a channel with an archive (catch-up), as on the guide's past programmes (report #149). */
 /** Settings → Appearance → "Channel counts beside the groups" (Reddit, flchamp89: some want them gone). */

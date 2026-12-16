@@ -36,6 +36,7 @@ object ThemeState {
     var twoLineTitles by mutableStateOf(false)
     var clockSize by mutableStateOf(ClockSize.MEDIUM)
     var clockShowDate by mutableStateOf(false)
+    var showStreamBadges by mutableStateOf(true)
     var loadingSpinner by mutableStateOf(true)
     var guideLogosFirst by mutableStateOf(false)
     var bigLogos by mutableStateOf(false)
@@ -53,6 +54,7 @@ object ThemeState {
         twoLineTitles = s.twoLineTitles
         clockSize = s.clockSize
         clockShowDate = s.clockShowDate
+        showStreamBadges = s.showStreamBadges
     }
 }
 
@@ -104,6 +106,8 @@ object Tokens {
     val Radius = 14.dp
     val Shape = RoundedCornerShape(Radius)
     val SmallShape = RoundedCornerShape(10.dp)
+    /** Settings rows and other list rows (Expressive look: rounder than cards' content). */
+    val RowShape = RoundedCornerShape(18.dp)
     val PillShape = RoundedCornerShape(50)
 
     /** Focused rows and cards: a glow of the accent over the raised surface (white text stays readable). */

@@ -1,5 +1,16 @@
 package app.tiviate.ui.phone
 
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.rounded.PlaylistPlay
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -54,7 +65,7 @@ import app.tiviate.ui.t
 import app.tiviate.ui.tf
 import app.tiviate.ui.theme.Tokens
 
-enum class PhoneTab { LIVE, GUIDE, LIBRARY, SERIES }
+enum class PhoneTab { LIVE, GUIDE, LIBRARY, SERIES, SEARCH, SETTINGS }
 
 /** What the Live screen shows below the video (GitHub issue #5: watching while browsing). */
 enum class PhoneView { CHANNELS, PROGRAMMES, GUIDE }
@@ -108,8 +119,13 @@ fun PhoneBottomBar(selected: PhoneTab, onHome: Boolean = false) {
                 if (selected != PhoneTab.SERIES) { nav.replaceAll(Screen.Player); nav.push(Screen.Library) }
             }
         }
-        BarItem(Icons.Rounded.Search, t("Search"), false, "tab_search") { nav.push(Screen.Search) }
-        BarItem(Icons.Rounded.Settings, t("Settings"), false, "tab_settings") { nav.push(Screen.Settings) }
+        // Tabs like the others (owner, 15 Dec: the bar stays on Search and Settings): lit there, and Back goes to Live.
+        BarItem(Icons.Rounded.Search, t("Search"), selected == PhoneTab.SEARCH, "tab_search") {
+            if (selected != PhoneTab.SEARCH) { nav.replaceAll(Screen.Player); nav.push(Screen.Search) }
+        }
+        BarItem(Icons.Rounded.Settings, t("Settings"), selected == PhoneTab.SETTINGS, "tab_settings") {
+            if (selected != PhoneTab.SETTINGS) { nav.replaceAll(Screen.Player); nav.push(Screen.Settings) }
+        }
     }
 }
 
@@ -134,8 +150,10 @@ fun GroupChips(
     playlistName: String? = null, onPlaylists: (() -> Unit)? = null,
     /** Settings → Appearance → "Playlists as sections": the Groups sheet lists them as sections ([app.tiviate.ui.guide.groupTree]). */
     sections: Boolean = false, playlists: List<PlaylistEntity> = emptyList(), activeId: Long? = null,
+    /** The playlists are switched above (the Live screen's [PlaylistSwitcher]): no playlist chips in this row. */
+    playlistsElsewhere: Boolean = false,
 ) {
-    val entries = if (onPlaylists != null) all.filter { it !is GroupEntry.SwitchPlaylist } else all
+    val entries = if (onPlaylists != null || playlistsElsewhere) all.filter { it !is GroupEntry.SwitchPlaylist } else all
     val sheet = remember(all, sections, playlists, activeId) { if (sections) app.tiviate.ui.guide.groupTree(all, playlists, activeId) else all }
     val counts = app.tiviate.ui.player.groupCountsShown()
     val state = rememberLazyListState()
@@ -186,6 +204,26 @@ fun GroupChips(
     }
 }
 
+/**
+ * The Live screen's playlist, between the video and Channels · This channel · TV guide (owner, 15 Dec: it hid among
+ * the groups, and only on Channels): its name; a tap lists the playlists.
+ */
+@Composable
+fun PlaylistSwitcher(name: String, onClick: () -> Unit) {
+    // First in the row of views (owner, 15 Dec): a chip like them, the name kept short.
+    FocusSurface(
+        onClick = onClick,
+        modifier = Modifier.height(48.dp).widthIn(max = 150.dp).testTag("phone_playlist_chip"),
+        container = Tokens.Surface, shape = Tokens.PillShape, scale = 1f,
+    ) {
+        Row(Modifier.align(Alignment.Center).padding(start = 12.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Icon(Icons.Rounded.PlaylistPlay, contentDescription = null, tint = Tokens.Cyan, modifier = Modifier.size(18.dp))
+            Text(name, modifier = Modifier.weight(1f, fill = false), maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Text, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold))
+            Icon(Icons.Rounded.ExpandMore, contentDescription = t("Playlists"), tint = Tokens.TextSecondary, modifier = Modifier.size(18.dp))
+        }
+    }
+}
+
 /** The phone's playlist chooser (GitHub #70): every enabled playlist, the active one ticked. */
 @Composable
 fun PlaylistPicker(playlists: List<PlaylistEntity>, activeId: Long?, onPick: (PlaylistEntity) -> Unit, onDismiss: () -> Unit) {
@@ -216,15 +254,52 @@ private fun Pill(label: String, selected: Boolean, modifier: Modifier = Modifier
 
 /** Channels · This channel · TV guide: what the Live screen shows below the video. */
 @Composable
-fun ViewChips(selected: PhoneView, guide: Boolean = true) {
-    Row(Modifier.fillMaxWidth().background(Tokens.Background).padding(horizontal = 12.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        for ((view, label, tag) in listOf(
-            Triple(PhoneView.CHANNELS, t("Channels"), "phone_view_channels"),
-            Triple(PhoneView.PROGRAMMES, t("This channel"), "phone_view_programmes"),
-            Triple(PhoneView.GUIDE, t("TV guide"), "phone_view_guide").takeIf { guide || selected == PhoneView.GUIDE },
-        ).filterNotNull()) {
-            Pill(label, view == selected, Modifier.testTag(tag)) { if (view == PhoneView.PROGRAMMES) PhoneHomeView.showProgrammes(null) else PhoneHomeView.current = view }
+fun ViewChips(selected: PhoneView, guide: Boolean = true, leading: (@Composable () -> Unit)? = null, onSearch: (() -> Unit)? = null) {
+    // Owner, 15 Dec: the playlist first, then the views, then search. The ends stay put; the views between them
+    // slide sideways when a language's words (or a small phone) don't leave room for all three.
+    Row(Modifier.fillMaxWidth().background(Tokens.Background).padding(horizontal = 12.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        leading?.invoke()
+        Row(Modifier.weight(1f).horizontalScroll(androidx.compose.foundation.rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            for ((view, label, tag) in listOf(
+                Triple(PhoneView.CHANNELS, t("Channels"), "phone_view_channels"),
+                Triple(PhoneView.PROGRAMMES, t("This channel"), "phone_view_programmes"),
+                Triple(PhoneView.GUIDE, t("TV guide"), "phone_view_guide").takeIf { guide || selected == PhoneView.GUIDE },
+            ).filterNotNull()) {
+                // The view on screen slides into sight: TV guide, picked, sat past the edge where nobody saw it.
+                val bring = remember { androidx.compose.foundation.relocation.BringIntoViewRequester() }
+                if (view == selected) androidx.compose.runtime.LaunchedEffect(selected) { runCatching { bring.bringIntoView() } }
+                Pill(label, view == selected, Modifier.testTag(tag).then(if (view == selected) Modifier.bringIntoViewRequester(bring) else Modifier)) {
+                    if (view == PhoneView.PROGRAMMES) PhoneHomeView.showProgrammes(null) else PhoneHomeView.current = view
+                }
+            }
         }
+        // Owner, 15 Dec: finding a channel right here, the video still playing above.
+        if (onSearch != null) RoundIcon(Icons.Rounded.Search, t("Search"), "phone_channel_search", onSearch)
+    }
+}
+
+/** A round 48 dp button with an icon (the touch-target minimum), outlined like the chips beside it. */
+@Composable
+private fun RoundIcon(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, tag: String, onClick: () -> Unit) {
+    FocusSurface(
+        onClick = onClick, modifier = Modifier.size(48.dp).border(1.dp, Tokens.Raised, CircleShape).testTag(tag),
+        container = Color.Transparent, shape = CircleShape, scale = 1f,
+    ) { Icon(icon, contentDescription = label, tint = Tokens.Text, modifier = Modifier.align(Alignment.Center).size(22.dp)) }
+}
+
+/** The Live screen's channel search, in place of Channels · This channel · TV guide: the field, and ✕ to close it. */
+@Composable
+fun ChannelSearchBar(query: String, onQuery: (String) -> Unit, onClose: () -> Unit) {
+    val field = remember { androidx.compose.ui.focus.FocusRequester() }
+    androidx.compose.runtime.LaunchedEffect(Unit) { app.tiviate.ui.player.focusSoon(field) }
+    Row(Modifier.fillMaxWidth().background(Tokens.Background).padding(horizontal = 12.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.weight(1f)) {
+            app.tiviate.ui.components.TvTextField(
+                "", query, onQuery, Modifier.fillMaxWidth().focusRequester(field), tag = "phone_channel_search_field", hint = t("Channel name"),
+                keyboardType = androidx.compose.ui.text.input.KeyboardType.Text, clearable = true, pill = true, leadingIcon = Icons.Rounded.Search,
+            )
+        }
+        RoundIcon(Icons.Rounded.Close, t("Close"), "phone_channel_search_close", onClose)
     }
 }
 

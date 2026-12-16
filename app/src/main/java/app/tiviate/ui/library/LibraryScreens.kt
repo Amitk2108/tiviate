@@ -1,5 +1,11 @@
 package app.tiviate.ui.library
 
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.rounded.Movie
+import androidx.compose.material.icons.rounded.Tv
+import androidx.compose.material.icons.rounded.Search
+import androidx.compose.ui.unit.sp
+import app.tiviate.ui.components.ListFocusRoom
 import app.tiviate.ui.components.roomForFocus
 import app.tiviate.ui.components.FocusRoom
 import androidx.compose.foundation.background
@@ -58,7 +64,6 @@ import app.tiviate.ui.components.RemoteImage
 import app.tiviate.ui.components.TvTextField
 import app.tiviate.ui.phone.PhoneBottomBar
 import app.tiviate.ui.phone.PhoneTab
-import app.tiviate.ui.player.clock
 import app.tiviate.ui.player.focusSoon
 import app.tiviate.ui.t
 import app.tiviate.ui.tf
@@ -96,10 +101,19 @@ fun LibraryAllScreen(series: Boolean, category: String?, all: Boolean, newestFir
     LaunchedEffect(Unit) { focusSoon(first) }
     Column(Modifier.fillMaxSize().testTag("library_all_screen")) {
         Column(Modifier.weight(1f).padding(horizontal = Tokens.SafeMargin).padding(top = Tokens.SafeMargin), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(
-                if (everything) (if (series) t("Series") else t("Movies")) else chosen ?: t("Other"),
-                style = TextStyle(color = Tokens.Text, fontSize = Tokens.TitleSize, fontWeight = FontWeight.SemiBold),
-            )
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                if (!phone) Box(Modifier.size(46.dp).background(Tokens.Cyan.copy(alpha = 0.16f), androidx.compose.foundation.shape.RoundedCornerShape(14.dp)), contentAlignment = Alignment.Center) {
+                    androidx.tv.material3.Icon(
+                        if (series) androidx.compose.material.icons.Icons.Rounded.Tv else androidx.compose.material.icons.Icons.Rounded.Movie,
+                        contentDescription = null, tint = Tokens.Cyan, modifier = Modifier.size(24.dp),
+                    )
+                }
+                Text(
+                    if (everything) (if (series) t("Series") else t("Movies")) else chosen ?: t("Other"),
+                    maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    style = TextStyle(color = Tokens.Text, fontSize = if (phone) Tokens.TitleSize else 28.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = (-0.3).sp),
+                )
+            }
             LazyRow(Modifier.roomForFocus(), contentPadding = FocusRoom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 item(key = "sort") { Chip(tf("Sort: %s", sortNames[sort]), sort != VodSort.PROVIDER, "library_sort") { sort = (sort + 1) % sortNames.size } }
                 item(key = "all") {
@@ -161,6 +175,7 @@ internal fun LibraryGrid(
                 modifier = Modifier.weight(1f).testTag("library_grid"),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp),
+                contentPadding = ListFocusRoom,
             ) {
                 if (series) {
                     items(shows.itemCount, key = shows.itemKey { "s${it.seriesId}" }) { i ->
@@ -183,7 +198,10 @@ internal fun LibraryGrid(
 
 @Composable
 internal fun SearchField(query: String, onChange: (String) -> Unit) =
-    TvTextField("", query, onChange, tag = "library_search", hint = t("Film or series name…"), keyboardType = KeyboardType.Text)
+    TvTextField(
+        "", query, onChange, tag = "library_search", hint = t("Film or series name…"), keyboardType = KeyboardType.Text,
+        clearable = true, pill = true, leadingIcon = androidx.compose.material.icons.Icons.Rounded.Search,
+    )
 
 /** What the highlighted film or series is about (TV): name, year, genre, rating and the description. */
 @Composable
@@ -201,7 +219,8 @@ private fun InfoPanel(item: Any?, film: XtreamDetails?) {
 internal fun TitleInfo(name: String, parts: List<String>, rating: String?, plot: String?, plotLines: Int, big: Boolean = false) {
     Text(
         name, maxLines = 2, overflow = TextOverflow.Ellipsis,
-        style = TextStyle(color = Tokens.Text, fontSize = if (big) Tokens.TitleSize * 1.3f else Tokens.HeadingSize, fontWeight = FontWeight.SemiBold),
+        style = if (big) TextStyle(color = Tokens.Text, fontSize = 36.sp, fontWeight = FontWeight.ExtraBold, lineHeight = 42.sp, letterSpacing = (-0.3).sp)
+        else TextStyle(color = Tokens.Text, fontSize = Tokens.HeadingSize, fontWeight = FontWeight.SemiBold),
     )
     MetaLine(parts, rating)
     plot?.let { Text(it, maxLines = plotLines, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize)) }
@@ -212,25 +231,29 @@ internal fun TitleInfo(name: String, parts: List<String>, rating: String?, plot:
 internal fun MetaLine(parts: List<String>, rating: String?, badges: List<Pair<String, String>> = emptyList()) {
     val shownRating = rating?.trim()?.takeIf { r -> r.isNotEmpty() && r.toDoubleOrNull()?.let { it > 0 } != false }
     if (parts.isEmpty() && shownRating == null && badges.isEmpty()) return
-    Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
-        parts.forEach { Text(it, maxLines = 1, style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.Medium)) }
+    // Wrapping onto a second line where the room ends (a phone's card): a squeezed pill broke its "★ 6.1" in two.
+    androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp), itemVerticalAlignment = Alignment.CenterVertically) {
+        parts.forEach { Text(it, maxLines = 1, softWrap = false, style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.Medium)) }
         shownRating?.let {
             Text(
-                "★ $it", Modifier.background(Tokens.Raised, Tokens.PillShape).padding(horizontal = 10.dp, vertical = 3.dp),
+                "★ $it", Modifier.background(Tokens.Raised, Tokens.PillShape).padding(horizontal = 10.dp, vertical = 3.dp), maxLines = 1, softWrap = false,
                 style = TextStyle(color = Tokens.Cyan, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold),
             )
         }
         // IMDb / Rotten Tomatoes (with the viewer's keys).
         badges.forEach { (tag, text) ->
             Text(
-                text, Modifier.testTag(tag).background(Tokens.Raised, Tokens.PillShape).padding(horizontal = 10.dp, vertical = 3.dp),
+                text, Modifier.testTag(tag).background(Tokens.Raised, Tokens.PillShape).padding(horizontal = 10.dp, vertical = 3.dp), maxLines = 1, softWrap = false,
                 style = TextStyle(color = Tokens.Text, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold),
             )
         }
     }
 }
 
-internal fun filmParts(d: XtreamDetails) = listOfNotNull(d.year, d.genre, d.durationSec?.let { clock(it * 1000L) })
+internal fun filmParts(d: XtreamDetails) = listOfNotNull(d.year, d.genre, d.durationSec?.let { runtime(it) })
+
+/** A film's or an episode's length: "1 h 32 min". */
+internal fun runtime(seconds: Int): String = app.tiviate.ui.components.hoursMinutes((seconds + 30) / 60)
 
 internal fun seriesParts(s: SeriesEntity) = listOfNotNull(s.year, s.genre)
 
@@ -252,7 +275,7 @@ internal fun PosterCard(
 ) {
     FocusSurface(
         onClick = onClick, modifier = (if (width != null) Modifier.width(width) else Modifier).testTag(tag).onFocusChanged { onFocus(it.hasFocus) },
-        shape = Tokens.SmallShape, scale = 1.05f,
+        shape = androidx.compose.foundation.shape.RoundedCornerShape(14.dp), scale = 1.05f,
     ) {
         Column {
             Box(Modifier.fillMaxWidth().aspectRatio(2f / 3f).background(Tokens.Raised), contentAlignment = Alignment.Center) {
@@ -276,7 +299,7 @@ internal fun PosterCard(
             }
             Text(
                 title, maxLines = if (width != null) 1 else 2, minLines = if (width != null) 1 else 2, overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(8.dp), style = TextStyle(color = Tokens.Text, fontSize = Tokens.CaptionSize),
+                modifier = Modifier.padding(horizontal = 9.dp, vertical = 8.dp), style = TextStyle(color = Tokens.Text, fontSize = 13.sp, fontWeight = FontWeight.Medium),
             )
         }
     }

@@ -203,10 +203,20 @@ class TiviateActivity : ComponentActivity() {
         super.onStart()
         // Settings → Sync: the other devices' changes come in when the app opens.
         graph.deviceSync.auto()
+        // Back from the TV's sleep or home screen: an old guide updates as it does when Tiviate starts (Reddit, n8th8n:
+        // sync ran on wake, the guide check only at the first start). The first start is AppRoot's.
+        if (wasHidden) lifecycleScope.launch {
+            val s = graph.settings.settings.first()
+            if (graph.playlists.needsStartSync(s.playlistUpdate, s.updateOnStart)) SyncScheduler.syncNow(this@TiviateActivity, atStart = true, delaySec = 45)
+        }
     }
+
+    /** Tiviate left the screen at least once since it started (see [onStart]). */
+    private var wasHidden = false
 
     override fun onStop() {
         super.onStop()
+        if (!isChangingConfigurations) wasHidden = true
         app.tiviate.ui.phone.Rotation.release()
         // Free the provider connection (many accounts allow only one) whenever the app leaves the screen,
         // unless "Keep playing in the background" goes on with it.

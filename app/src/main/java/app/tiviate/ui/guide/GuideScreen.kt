@@ -32,6 +32,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -40,6 +41,9 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
@@ -145,6 +149,8 @@ private fun GuideScreenBody() {
     var sheet by remember { mutableStateOf<SheetTarget?>(null) }
     // GitHub #70: the side menu's playlist entry opens the playlists to choose from.
     var pickingPlaylist by remember { mutableStateOf(false) }
+    // OK on a show still to come: a small card to be reminded, record it, or watch the channel now.
+    var upcoming by remember { mutableStateOf<Pair<app.tiviate.data.db.ChannelEntity, app.tiviate.data.db.ProgrammeEntity>?>(null) }
     val customGroups by vm.customGroups.collectAsStateWithLifecycle()
     FollowCustomGroup(category, customGroups) { vm.selectCategory(it) }
     val listState = rememberLazyListState()
@@ -228,6 +234,19 @@ private fun GuideScreenBody() {
         }
     }
 
+    // Another playlist: the focus starts again on its first channel. It kept the last playlist's show, which the header
+    // then showed beside the new playlist's channel.
+    val shownPlaylist = playlist?.id
+    val lastPlaylist = remember { arrayOfNulls<Long>(1) }
+    LaunchedEffect(shownPlaylist) {
+        val before = lastPlaylist[0]
+        lastPlaylist[0] = shownPlaylist
+        if (before == null || shownPlaylist == null || before == shownPlaylist || !initialised) return@LaunchedEffect
+        state.focusRow(0, emptyList())
+        listState.scrollToItem(0)
+        tick++
+    }
+
     // A guide left open keeps up with the clock (until the viewer moves in time).
     LaunchedEffect(now) {
         if (initialised && state.keepUpWith(System.currentTimeMillis(), rowProgrammes(state.row))) tick++
@@ -263,7 +282,7 @@ private fun GuideScreenBody() {
         // Other programmes play the channel live; a programme's description is in the long-OK menu.
         when {
             channel.stableKey == current?.stableKey -> nav.back() // already playing: go fullscreen, no reconnect
-            settings.alwaysExternalPlayer -> app.tiviate.player.ExternalPlayer.open(activity ?: return false, channel.streamUrl, channel.name)
+            settings.alwaysExternalPlayer -> app.tiviate.player.ExternalPlayer.open(activity ?: return false, channel.streamUrl, channel.name, useRemembered = true)
             else -> vm.tune(channel) // preview it here; a second OK goes fullscreen
         }
         return false
@@ -273,6 +292,8 @@ private fun GuideScreenBody() {
         val channel = channelAt(state.row) ?: return
         val block = state.focused
         val nowMs = System.currentTimeMillis()
+        // A show still to come (the owner: OK played what was on instead of offering a reminder).
+        block?.programme?.takeIf { it.startMs > nowMs }?.let { upcoming = channel to it; return }
         val live = block == null || (block.startMs <= nowMs && nowMs < block.stopMs)
         if (okOn(channel, block)) return
         if (!live) {
@@ -348,6 +369,7 @@ private fun GuideScreenBody() {
         if (tabsFocused || listView) return handleListKey(native)
         // Left on the programme on air opens the groups column; a long Left (or Left elsewhere) moves in time.
         if (native.keyCode == AndroidKeyEvent.KEYCODE_DPAD_LEFT) {
+            state.keepUpWith(System.currentTimeMillis(), rowProgrammes(state.row)) // what is on air right now, as for Right
             if (!state.leftOpensGroups(System.currentTimeMillis())) {
                 if (native.action == AndroidKeyEvent.ACTION_DOWN) {
                     state.moveTime(-1, rowProgrammes(state.row))
@@ -420,6 +442,7 @@ private fun GuideScreenBody() {
     LaunchedEffect(toast) { if (toast != null) { kotlinx.coroutines.delay(2_000); toast = null } }
     BackHandler(enabled = LocalScreenActive.current) {
         when {
+            upcoming != null -> upcoming = null
             sheet != null -> sheet = null
             pickingPlaylist -> pickingPlaylist = false
             details != null -> details = null
@@ -438,7 +461,7 @@ private fun GuideScreenBody() {
             }
         }
     }
-    LaunchedEffect(details, side, sheet) { if (details == null && sheet == null && side == SideNav.GRID && initialised) focusSoon(gridFocus) }
+    LaunchedEffect(details, side, sheet, upcoming) { if (details == null && sheet == null && upcoming == null && side == SideNav.GRID && initialised) focusSoon(gridFocus) }
     // The group browsed to is saved once the groups column closes (not on every move).
     LaunchedEffect(side) { if (side == SideNav.GRID) vm.rememberGroup() }
 
@@ -482,6 +505,13 @@ private fun GuideScreenBody() {
             }
             GroupsColumn(
                 playlistName = playlist?.name,
+                playlistKind = when (playlist?.type) {
+                    app.tiviate.data.db.PlaylistType.M3U_URL -> t("M3U link")
+                    app.tiviate.data.db.PlaylistType.M3U_FILE -> t("Local file")
+                    app.tiviate.data.db.PlaylistType.XTREAM -> t("Xtream Codes")
+                    app.tiviate.data.db.PlaylistType.STALKER -> t("Stalker portal")
+                    null -> null
+                },
                 entries = remember(groups, playlists, playlist?.id, customGroups, settings.showAllChannels, settings.showFavoritesGroup, settings.showRecentGroup, settings.favoritesOnly, showCatchup, settings.playlistSections) {
                     groupEntries(groups, playlists, playlist?.id, customGroups, settings.showAllChannels, settings.showFavoritesGroup, settings.showRecentGroup, settings.favoritesOnly, showCatchup)
                         .let { if (settings.playlistSections) groupTree(it, playlists, playlist?.id) else it }
@@ -544,7 +574,7 @@ private fun GuideScreenBody() {
             val focusedChannel = withTick(tick) { if (listView) listChannel else channelAt(state.row) }
             withTick(tick) {
                 val listed = listProgrammes.getOrNull(listIndex)?.takeIf { listView }
-                FocusDetails(listed?.let { FocusBlock(it.startMs, it.stopMs, it) } ?: state.focused.takeIf { !listView }, focusedChannel?.name, now, Modifier.weight(1f), description = !settings.guideSmallPreview)
+                FocusDetails(listed?.let { FocusBlock(it.startMs, it.stopMs, it) } ?: state.focused.takeIf { !listView }, focusedChannel, now, Modifier.weight(1f), description = !settings.guideSmallPreview)
             }
             Clock(TextStyle(color = Tokens.Text, fontSize = Tokens.HeadingSize, fontWeight = FontWeight.Medium))
         }
@@ -572,7 +602,7 @@ private fun GuideScreenBody() {
                     }
                     return@Column
                 }
-                GuideHeader(viewStart, state.windowMs, state.slotMs, stripWidth, dayLabel(viewStart, now) + "  ·  " + categoryLabel(category))
+                GuideHeader(viewStart, state.windowMs, state.slotMs, stripWidth, dayLabel(viewStart, now) + "  ·  " + categoryLabel(category), nowMs = now)
                 // Touch screens (a tablet held sideways) and pointers (an air mouse on a TV box, TOX3 report #70; TVs once
                 // ignored them): drag sideways through time, up and down through channels; a click picks, a second plays.
                 val stripPx = with(androidx.compose.ui.platform.LocalDensity.current) { stripWidth.toPx() }
@@ -598,6 +628,7 @@ private fun GuideScreenBody() {
                     val focusedRow = withTick(tick) { state.row }
                     val focusedBlock = withTick(tick) { state.focused }
                     val windowMs = state.windowMs
+                    NowLine(viewStart, state.windowMs, now, stripWidth) // under the rows: shows between tiles, behind no words
                     BoxWithConstraints(Modifier.fillMaxSize()) {
                     val rowHeight = wholeRowHeight(maxHeight, usual = guideRowHeight(guideScale(settings)), smallest = 48.dp * guideScale(settings).coerceAtLeast(1f))
                     LazyColumn(
@@ -608,6 +639,7 @@ private fun GuideScreenBody() {
                             val channel = items[i]
                             val isFocusedRow = i == focusedRow
                             val rowList = channel?.epgRef?.let { vm.programmes[it] }.orEmpty()
+                            val guideLoaded = channel?.epgRef?.let { vm.programmes.containsKey(it) } ?: true
                             val empty = remember(rowList, viewStart, windowMs) { state.emptyBlocks(rowList, viewStart, viewStart + windowMs) }
                             Box(
                                 Modifier.pointerInput(i, viewStart, rowList) {
@@ -636,18 +668,26 @@ private fun GuideScreenBody() {
                                 guessCatchup = settings.catchupGuess,
                                 number = if (app.tiviate.data.numbersFromOne(category, settings.numberEachGroup, settings.numberFavorites)) i + 1 else null,
                                 rowHeight = rowHeight,
+                                genreColours = settings.genreColours,
+                                guideLoaded = guideLoaded,
                             )
                             }
                         }
                     }
                     }
-                    NowLine(viewStart, state.windowMs, now, stripWidth)
                 }
             }
         }
     }
     }
     details?.let { ProgrammeDetailsDialog(it) { details = null } }
+    upcoming?.let { (ch, p) ->
+        UpcomingChoices(ch, p, onClose = { upcoming = null }, onMessage = { toast = it }) {
+            upcoming = null
+            // Watch now: what OK did before, the channel live, and the guide back on now.
+            if (!okOn(ch, FocusBlock(p.startMs, p.stopMs, p))) { state.backToNow(System.currentTimeMillis(), rowProgrammes(state.row)); tick++ }
+        }
+    }
     if (pickingPlaylist) {
         app.tiviate.ui.player.ChoiceDialog(
             t("Playlists"),
@@ -671,6 +711,48 @@ private fun GuideScreenBody() {
     toast?.let { app.tiviate.ui.player.Toast(it) }
 }
 
+/** OK on a show still to come (the guide, Radar): be reminded, record it (not on a kids profile), or watch the channel now. */
+@Composable
+internal fun UpcomingChoices(
+    ch: app.tiviate.data.db.ChannelEntity, p: app.tiviate.data.db.ProgrammeEntity,
+    onClose: () -> Unit, onMessage: (String) -> Unit, onWatch: () -> Unit,
+) {
+    val graph = LocalGraph.current
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val settings by graph.settings.settings.collectAsState(initial = app.tiviate.data.AppSettings())
+    val kids by graph.profiles.kidsOn.collectAsState(initial = false)
+    val active by remember { graph.db.recordings().observeActive() }.collectAsState(initial = emptyList())
+    val now = System.currentTimeMillis()
+    val reminded = app.tiviate.data.Reminders.key(ch.playlistId, ch.stableKey, p.startMs) in app.tiviate.data.Reminders.keys(settings)
+    val booked = active.firstOrNull { it.playlistId == ch.playlistId && it.stableKey == ch.stableKey && it.stopMs >= p.stopMs && it.title == p.title }
+    val choices = buildList {
+        add(app.tiviate.ui.player.Choice(if (reminded) t("Cancel reminder") else t("Remind me"), false) {
+            onClose()
+            graph.appScope.launch {
+                val set = app.tiviate.data.Reminders.toggle(context, graph.settings, ch, p.title, p.startMs)
+                onMessage(if (set) tf("Reminder set for %s", dayLabel(p.startMs, now) + " " + android.text.format.DateFormat.getTimeFormat(context).format(java.util.Date(p.startMs))) else t("Reminder cancelled"))
+            }
+        })
+        if (settings.recordingAllowed && !kids) add(app.tiviate.ui.player.Choice(if (booked != null) t("Cancel recording") else t("Record"), false) {
+            onClose()
+            graph.appScope.launch {
+                if (booked != null) {
+                    app.tiviate.data.record.Recordings.stop(context, booked.id)
+                    onMessage(t("Recording cancelled"))
+                } else {
+                    app.tiviate.data.record.Recordings.schedule(context, ch, p.title, p.startMs, p.stopMs + app.tiviate.data.record.Recordings.lateMs(settings))
+                    onMessage(t("Recording scheduled"))
+                }
+            }
+        })
+        add(app.tiviate.ui.player.Choice(t("Watch now"), false, onWatch))
+    }
+    app.tiviate.ui.player.ChoiceDialog(
+        p.title, choices, tag = "upcoming_choices", onDismiss = onClose,
+        message = dayLabel(p.startMs, now) + " · " + formatTime(p.startMs) + " – " + formatTime(p.stopMs) + " · " + ch.name,
+    )
+}
+
 /** Reads a value while depending on [tick], so the composable refreshes after GuideState changes. */
 @Composable
 private inline fun <T> withTick(@Suppress("UNUSED_PARAMETER") tick: Int, block: () -> T): T = block()
@@ -684,18 +766,24 @@ internal fun dayLabel(ms: Long, now: Long): String = when {
 
 @Composable
 /** [description]: off beside the smaller preview, where not even one line of it fits. */
-private fun FocusDetails(block: FocusBlock?, channelName: String?, now: Long, modifier: Modifier, description: Boolean = true) {
+private fun FocusDetails(block: FocusBlock?, channel: app.tiviate.data.db.ChannelEntity?, now: Long, modifier: Modifier, description: Boolean = true) {
     val p = block?.programme
-    Row(modifier.fillMaxHeight(), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+    val live = block != null && block.startMs <= now && now < block.stopMs
+    // The card only where the details keep room beside it: with the side menu and groups open the guide is narrow,
+    // and a card at full size squeezed the title and times into one letter a line.
+    androidx.compose.foundation.layout.BoxWithConstraints(modifier.fillMaxHeight()) {
+    val card = (block != null || channel != null) && maxWidth - maxHeight * 0.87f - 20.dp >= 240.dp
+    Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
         Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            channelName?.let { Text(it, style = TextStyle(color = Tokens.Cyan, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold)) }
+            channel?.name?.let { Text(it, maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Cyan, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold)) }
             Text(p?.title ?: t("No programme information"), maxLines = 2, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Text, fontSize = Tokens.HeadingSize, fontWeight = FontWeight.SemiBold))
             if (block != null) {
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text("${formatTime(block.startMs)} – ${formatTime(block.stopMs)}" + (p?.episode?.let { "  ·  $it" } ?: ""), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize))
                     if (p?.isNew == true) app.tiviate.ui.components.NewBadge()
                 }
-                if (block.startMs <= now && now < block.stopMs) {
+                // No room for the card: the time left as a line under the times, as before.
+                if (live && !card) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                         ProgressLine(progressOf(block.startMs, block.stopMs, now), Modifier.weight(1f))
                         Text(tf("%d min left", minutesLeft(block.stopMs, now)), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
@@ -704,14 +792,65 @@ private fun FocusDetails(block: FocusBlock?, channelName: String?, now: Long, mo
             }
             p?.description?.takeIf { description }?.let { Text(it, maxLines = 4, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Text, fontSize = Tokens.CaptionSize)) }
         }
-        // GitHub #97: whole, not cropped: a portrait poster cut to 16:9 showed only its middle. GitHub #102: as tall as the
-        // video beside it at most, so with the smaller preview the picture isn't bigger than the video.
-        p?.iconUrl?.let { url ->
-            RemoteImage(
-                url, contentScale = ContentScale.Fit,
-                modifier = Modifier.widthIn(max = 240.dp).fillMaxHeight().aspectRatio(16f / 9f, matchHeightConstraintsFirst = true)
-                    .background(Tokens.Raised, Tokens.SmallShape).testTag("guide_programme_icon"),
+        // Design 4: the time left as a ring on a card, over the programme's picture or the channel's logo.
+        if (card) {
+            TimeCard(p?.iconUrl, channel, block?.takeIf { live }?.let { progressOf(it.startMs, it.stopMs, now) to minutesLeft(it.stopMs, now) })
+        }
+    }
+    }
+}
+
+/** How much of the programme has played, as a ring: a faint track and the accent part. */
+@Composable
+private fun TimeRing(played: Float, modifier: Modifier, stroke: androidx.compose.ui.unit.Dp) {
+    val accent = Tokens.Cyan
+    androidx.compose.foundation.Canvas(modifier) {
+        val w = stroke.toPx()
+        val topLeft = androidx.compose.ui.geometry.Offset(w / 2, w / 2)
+        val arc = androidx.compose.ui.geometry.Size(size.width - w, size.height - w)
+        drawArc(Color.White.copy(alpha = 0.18f), 0f, 360f, false, topLeft, arc, style = androidx.compose.ui.graphics.drawscope.Stroke(w))
+        drawArc(accent, -90f, 360f * played.coerceIn(0f, 1f), false, topLeft, arc, style = androidx.compose.ui.graphics.drawscope.Stroke(w, cap = androidx.compose.ui.graphics.StrokeCap.Round))
+    }
+}
+
+/**
+ * The card beside the details: the programme's picture (GitHub #97: whole, not cropped; GitHub #102: no taller than
+ * the video beside it), else the channel's logo; on the programme airing now, a ring of how much has played and the
+ * minutes left. One shape for both, so moving between channels with and without pictures doesn't shift the details.
+ */
+@Composable
+private fun TimeCard(pictureUrl: String?, channel: app.tiviate.data.db.ChannelEntity?, left: Pair<Float, Int>?) {
+    androidx.compose.foundation.layout.BoxWithConstraints(
+        Modifier.fillMaxHeight().aspectRatio(0.87f, matchHeightConstraintsFirst = true).clip(RoundedCornerShape(16.dp)).background(Tokens.Surface),
+    ) {
+        if (pictureUrl != null) {
+            RemoteImage(pictureUrl, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize().testTag("guide_programme_icon"))
+        } else if (channel != null) {
+            app.tiviate.ui.components.ChannelLogo(
+                channel, if (left != null) 28.dp else 56.dp,
+                Modifier.align(if (left != null) Alignment.TopStart else Alignment.Center).padding(10.dp),
             )
+        }
+        left?.let { (played, minutes) ->
+            if (pictureUrl != null) {
+                // On a picture: a small badge in its corner (the owner: the big ring in the middle covered the poster).
+                Row(
+                    Modifier.align(Alignment.BottomEnd).padding(8.dp).background(Color.Black.copy(alpha = 0.72f), Tokens.PillShape)
+                        .padding(start = 5.dp, end = 10.dp, top = 5.dp, bottom = 5.dp).testTag("guide_time_ring"),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    TimeRing(played, Modifier.size(20.dp), stroke = 3.dp)
+                    Text(tf("%d min", minutes), maxLines = 1, style = TextStyle(color = Tokens.Text, fontSize = 13.sp, fontWeight = FontWeight.Bold))
+                }
+            } else {
+                // A plain card (the channel's logo): the ring big in the middle.
+                val ring = (maxHeight * 0.55f).coerceIn(44.dp, 84.dp)
+                Box(Modifier.align(Alignment.Center).size(ring).testTag("guide_time_ring"), contentAlignment = Alignment.Center) {
+                    TimeRing(played, Modifier.fillMaxSize(), stroke = 6.dp)
+                    Text(tf("%d min", minutes), maxLines = 1, style = TextStyle(color = Tokens.Text, fontSize = (ring.value * 0.19f).sp, fontWeight = FontWeight.ExtraBold))
+                }
+            }
         }
     }
 }

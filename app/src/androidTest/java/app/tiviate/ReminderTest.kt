@@ -95,6 +95,9 @@ class ReminderTest {
         // It comes up while Tiviate is open: Watch plays the channel fullscreen.
         Remote.down() // leave Aurora News so Watch has something to switch
         Remote.ok()
+        // OK on a show still to come offers Remind me / Record / Watch now.
+        rule.waitForIdle()
+        if (rule.onAllNodesWithTagExists("upcoming_choices")) rule.onNodeWithTag("choice_Watch now", useUnmergedTree = true).activate()
         rule.waitUntil(5_000) { graph.player.current.value?.name == "Beacon Sports" }
         runBlocking { Reminders.fire(context, reminder) }
         rule.waitUntil(3_000) { rule.onAllNodesWithTagExists("reminder_prompt") }

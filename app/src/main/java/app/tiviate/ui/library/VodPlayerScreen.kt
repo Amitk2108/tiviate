@@ -223,7 +223,7 @@ fun VodPlayerScreen(item: VodPlay) {
             .pointerInput(Unit) { detectTapGestures { controls = !controls; touched() } }
             .sideSwipes(settings.touchSideGestures, onLevel = { sideLevel = it; touched() }),
     ) {
-        VideoSlot(settings.displayMode, settings.zoomPercent, Modifier.fillMaxSize())
+        VideoSlot(settings.displayModeFor(VOD_DISPLAY), settings.zoomPercent, Modifier.fillMaxSize())
         sideLevel?.let { (zone, level) -> app.tiviate.ui.player.SideLevelIndicator(zone, level, Modifier.align(if (zone < 0) Alignment.CenterStart else Alignment.CenterEnd).padding(horizontal = 48.dp).testTag("vod_side_level")) }
         when {
             playback.issue != null -> Column(Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -242,6 +242,7 @@ fun VodPlayerScreen(item: VodPlay) {
                     ActionButton(if (playback.isPaused) t("Play") else t("Pause"), { engine.togglePause(); touched() }, Modifier.focusRequester(pause), primary = true, tag = "vod_pause")
                     ActionButton(t("Audio"), { picker = "audio" }, tag = "vod_audio")
                     ActionButton(t("Subtitles"), { picker = "subtitles" }, tag = "vod_subtitles")
+                    ActionButton(t("Display"), { picker = "display" }, tag = "vod_display")
                     if (settings.filmSpeed) ActionButton(tf("Speed %s", speedLabel(engine.speed)), { picker = "speed" }, tag = "vod_speed")
                     // Any episode of the series, without leaving the player.
                     if (item.seriesId != null) ActionButton(t("Episodes"), { picker = "episodes" }, tag = "vod_episodes")
@@ -289,6 +290,17 @@ fun VodPlayerScreen(item: VodPlay) {
                     tag = "vod_episodes_picker", onDismiss = { picker = null },
                 )
             }
+            // Reddit (n8th8n): a 4K show played stretched and the film player had no way to fix it.
+            "display" -> ChoiceDialog(
+                t("Display"),
+                app.tiviate.data.DisplayMode.entries.map { m ->
+                    Choice(m.label, m == settings.displayModeFor(VOD_DISPLAY)) {
+                        graph.appScope.launch { graph.settings.update { s -> s.copy(channelDisplayModes = s.channelDisplayModes + (VOD_DISPLAY to m)) } }
+                        picker = null; touched()
+                    }
+                },
+                tag = "vod_display_picker", onDismiss = { picker = null },
+            )
             "speed" -> ChoiceDialog(
                 t("Speed"),
                 SPEEDS.map { v -> Choice(speedLabel(v), v == engine.speed) { engine.setSpeed(v); picker = null; touched() } },
@@ -358,3 +370,6 @@ private fun OnlineSubtitles(item: VodPlay, onDone: () -> Unit, onChosen: (File, 
 /** The player is used on the main thread only; a database read inside an effect may resume elsewhere (it did in tests). */
 private suspend fun onMain(block: suspend kotlinx.coroutines.CoroutineScope.() -> Unit) =
     kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main.immediate, block)
+
+/** Films and episodes keep their own display mode, apart from live channels' (stored with them, under this key). */
+private const val VOD_DISPLAY = "vod"

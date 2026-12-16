@@ -121,3 +121,10 @@ fun Modifier.roomForFocus(): Modifier = layout { measurable, constraints ->
 
 private val FOCUS_ROOM = 14.dp
 val FocusRoom = androidx.compose.foundation.layout.PaddingValues(horizontal = FOCUS_ROOM)
+
+/**
+ * Up-and-down lists (the owner, 14 and 15 Dec 2026: "cutting" all over the app): room inside the list above the first row
+ * and below the last, so a focused row's ring and zoom are never cut flat at the list's edge. Every LazyColumn or
+ * grid whose rows take the focus gets it as contentPadding (or adds it to its own).
+ */
+val ListFocusRoom = androidx.compose.foundation.layout.PaddingValues(vertical = 8.dp)

@@ -189,6 +189,10 @@ class ChannelRepository(
     suspend fun positionOf(playlistId: Long, category: Category, channel: ChannelEntity): Int =
         orderedIds(playlistId, category).indexOf(channel.id).coerceAtLeast(0)
 
+    /** Is [channel] in [category]'s list? ([positionOf] says 0 for a channel that isn't.) */
+    suspend fun contains(playlistId: Long, category: Category, channel: ChannelEntity): Boolean =
+        channel.id in orderedIds(playlistId, category)
+
     // ---------------------------------------------------------------- organising
 
     suspend fun setHidden(playlistId: Long, keys: Collection<String>, hidden: Boolean) =
@@ -406,6 +410,9 @@ class ChannelRepository(
 
     /** Radar (GitHub #77): what just started and what starts soon on the playlist's visible channels, of one [kind] or all. */
     suspend fun radar(playlistId: Long, kind: app.tiviate.core.match.ProgrammeKind?): RadarNow = radarFinder.find(playlistId, kind)
+
+    /** Every kind at once: the screen picks one with [RadarNow.of]. */
+    suspend fun radar(playlistId: Long): RadarNow = radarFinder.find(playlistId)
 
     /** Current and next programme for each guide reference. */
     suspend fun nowNext(refs: List<String>): Map<String, NowNext> {

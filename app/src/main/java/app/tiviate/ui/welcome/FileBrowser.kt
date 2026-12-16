@@ -1,5 +1,6 @@
 package app.tiviate.ui.welcome
 
+import app.tiviate.ui.components.ListFocusRoom
 import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Build
@@ -64,7 +65,7 @@ fun FileBrowser(onPicked: (String) -> Unit, onCancel: () -> Unit) {
         Text(t("Choose a playlist file"), style = TextStyle(color = Tokens.Text, fontSize = Tokens.TitleSize, fontWeight = FontWeight.SemiBold))
         Text(dir.absolutePath, style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
         if (!granted) Text(t("Allow storage access to browse files."), style = TextStyle(color = Tokens.Danger, fontSize = Tokens.BodySize))
-        LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp), contentPadding = ListFocusRoom) {
             if (dir != root && dir.parentFile != null) {
                 item(key = "..") { Entry("⬆  Up one folder") { dir = dir.parentFile!! } }
             }

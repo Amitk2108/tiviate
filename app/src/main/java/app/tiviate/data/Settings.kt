@@ -307,7 +307,7 @@ data class AppSettings(
     /** Reddit (dberthia): the TV guide's own text size; null follows [fontSize]. */
     val guideFontSize: FontSize? = null,
     /** GitHub #89: the minutes across the phone guide (twice that on wide screens); fewer make the tiles wider. */
-    val phoneGuideMinutes: Int = 90,
+    val phoneGuideMinutes: Int = 60,
     /** Search: favourite channels above the others. */
     val searchFavoritesFirst: Boolean = true,
     /** Search: the last searches show under the empty field. */
@@ -390,10 +390,14 @@ data class AppSettings(
     val panelTransparency: Int = 0,
     val clockSize: ClockSize = ClockSize.MEDIUM,
     val clockShowDate: Boolean = false,
+    /** The resolution, frame rate and sound format beside the channel's name in the info bar (Reddit, Fickle_Orange_1787). */
+    val showStreamBadges: Boolean = true,
     val clockCorner: ClockCorner = ClockCorner.OFF,
     val logoStyle: LogoStyle = LogoStyle.ROUNDED,
     val twoLineNames: Boolean = false,
     val twoLineTitles: Boolean = false,
+    /** TV guide: a coloured edge on each show by genre (movies, sport, news…). */
+    val genreColours: Boolean = false,
     val showPlaylistAndGroup: Boolean = false,
     val showAllChannels: Boolean = true,
     val showFavoritesGroup: Boolean = true,
@@ -639,10 +643,12 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
             p[TRANSPARENCY] = next.panelTransparency
             p[CLOCK_SIZE] = next.clockSize.name
             p[CLOCK_DATE] = next.clockShowDate
+            p[STREAM_BADGES] = next.showStreamBadges
             p[CLOCK_CORNER] = next.clockCorner.name
             p[LOGO_STYLE] = next.logoStyle.name
             p[TWO_LINE_NAMES] = next.twoLineNames
             p[TWO_LINE_TITLES] = next.twoLineTitles
+            p[GENRE_COLOURS] = next.genreColours
             p[SHOW_PLAYLIST_GROUP] = next.showPlaylistAndGroup
             p[SHOW_ALL] = next.showAllChannels
             p[SHOW_FAVORITES] = next.showFavoritesGroup
@@ -779,7 +785,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         reminderLeadMinutes = p[REMINDER_LEAD] ?: 1,
         reminderAutoSwitch = p[REMINDER_AUTO_SWITCH] ?: false,
         guideFontSize = p[GUIDE_FONT_SIZE]?.let { n -> FontSize.entries.firstOrNull { it.name == n } },
-        phoneGuideMinutes = p[PHONE_GUIDE_MINUTES] ?: 90,
+        phoneGuideMinutes = p[PHONE_GUIDE_MINUTES] ?: 60,
         searchFavoritesFirst = p[SEARCH_FAVORITES_FIRST] ?: true,
         searchHistoryOn = p[SEARCH_HISTORY_ON] ?: true,
         recentSearches = p[RECENT_SEARCHES]?.split('')?.filter { it.isNotBlank() }.orEmpty(),
@@ -824,10 +830,12 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         panelTransparency = p[TRANSPARENCY] ?: 0,
         clockSize = enumOr(p[CLOCK_SIZE], ClockSize.MEDIUM),
         clockShowDate = p[CLOCK_DATE] ?: false,
+        showStreamBadges = p[STREAM_BADGES] ?: true,
         clockCorner = enumOr(p[CLOCK_CORNER], ClockCorner.OFF),
         logoStyle = enumOr(p[LOGO_STYLE], LogoStyle.ROUNDED),
         twoLineNames = p[TWO_LINE_NAMES] ?: false,
         twoLineTitles = p[TWO_LINE_TITLES] ?: false,
+        genreColours = p[GENRE_COLOURS] ?: false,
         showPlaylistAndGroup = p[SHOW_PLAYLIST_GROUP] ?: false,
         showAllChannels = p[SHOW_ALL] ?: true,
         showFavoritesGroup = p[SHOW_FAVORITES] ?: true,
@@ -1019,10 +1027,12 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         private val TRANSPARENCY = intPreferencesKey("panel_transparency")
         private val CLOCK_SIZE = stringPreferencesKey("clock_size")
         private val CLOCK_DATE = booleanPreferencesKey("clock_show_date")
+        private val STREAM_BADGES = booleanPreferencesKey("show_stream_badges")
         private val CLOCK_CORNER = stringPreferencesKey("clock_corner")
         private val LOGO_STYLE = stringPreferencesKey("logo_style")
         private val TWO_LINE_NAMES = booleanPreferencesKey("two_line_names")
         private val TWO_LINE_TITLES = booleanPreferencesKey("two_line_titles")
+        private val GENRE_COLOURS = booleanPreferencesKey("genre_colours")
         private val SHOW_PLAYLIST_GROUP = booleanPreferencesKey("show_playlist_and_group")
         private val SHOW_ALL = booleanPreferencesKey("show_all_channels")
         private val SHOW_FAVORITES = booleanPreferencesKey("show_favorites_group")

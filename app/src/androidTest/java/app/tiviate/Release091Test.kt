@@ -67,13 +67,16 @@ class Release091Test {
         rule.waitUntil(3_000) { rule.onAllNodesWithTagExists("guide_rail") && focused("rail_tv") }
         rule.downToRail("rail_radar")
         Remote.ok()
-        rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("radar_screen") && focused("radar_kind_0") }
-        rule.waitUntil(10_000) { rule.onAllNodesWithTagExists("radar_started_0") }
+        rule.waitUntil(10_000) { rule.onAllNodesWithTagExists("radar_screen") && focused("radar_started_0") }
         rule.waitForIdle()
         shot("radar_all")
         val before = rule.onNodeWithTag("radar_started_0").getUnclippedBoundsInRoot().left
+        Remote.left()
+        // Up only until "All": past it, Up goes on into the timeline above.
+        repeat(7) { if (!focused("radar_kind_0")) { Remote.up(); rule.waitForIdle() } }
+        rule.waitUntil(3_000) { focused("radar_kind_0") }
         for (kind in 1..6) {
-            Remote.right()
+            Remote.down()
             rule.waitUntil(3_000) { focused("radar_kind_$kind") }
             rule.waitForIdle()
             if (kind == 2 || kind == 6) shot("radar_kind_$kind")

@@ -1,5 +1,8 @@
 package app.tiviate.ui.phone
 
+import androidx.compose.material.icons.rounded.Schedule
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -114,7 +117,9 @@ private fun PhoneGuideBody(modifier: Modifier, embedded: Boolean) {
             onPick = { vm.selectCategory(it) },
             onSwitch = { vm.switchPlaylist(it.id) },
             playlistName = playlist?.name,
-            onPlaylists = if (playlists.count { it.enabled } > 1) ({ pickingPlaylist = true }) else null,
+            // Below the video the Live screen switches playlists above the views; here (the TV guide tab) the chip stays.
+            onPlaylists = if (!embedded && playlists.count { it.enabled } > 1) ({ pickingPlaylist = true }) else null,
+            playlistsElsewhere = embedded,
             sections = settings.playlistSections, playlists = playlists, activeId = playlist?.id,
         )
         BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
@@ -152,13 +157,8 @@ private fun PhoneGuideBody(modifier: Modifier, embedded: Boolean) {
             }
 
             Column(Modifier.fillMaxSize()) {
-                Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(dayLabel(viewStart, now), modifier = Modifier.weight(1f), style = TextStyle(color = Tokens.Cyan, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold))
-                    if (viewStart != state.floorToSlot(now)) {
-                        ActionButton(t("Now"), { state.backToNow(System.currentTimeMillis(), emptyList()); viewStart = state.viewStartMs })
-                    }
-                }
-                GuideHeader(viewStart, windowMs, state.slotMs, stripWidth, "", channelWidth = LOGO_COLUMN, slide = slide)
+                // The day in the header's corner, above the logos: its own row took a row of channels from a phone.
+                GuideHeader(viewStart, windowMs, state.slotMs, stripWidth, dayLabel(viewStart, now), channelWidth = LOGO_COLUMN, slide = slide, nowMs = now)
                 Box(
                     Modifier.fillMaxSize()
                         // Dragging sideways moves through time; up and down is the list's own scrolling.
@@ -172,10 +172,14 @@ private fun PhoneGuideBody(modifier: Modifier, embedded: Boolean) {
                             }
                         },
                 ) {
-                    LazyColumn(state = listState, modifier = Modifier.fillMaxSize().testTag("phone_guide_rows")) {
+                    // Now has gone off the screen: the button back to it shows, and the list keeps room under it so no row
+                    // stays hidden beneath (it covered the last rows, and showed after the smallest drag).
+                    val nowGone = now < viewStart || now >= viewStart + windowMs
+                    LazyColumn(state = listState, modifier = Modifier.fillMaxSize().testTag("phone_guide_rows"), contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = if (nowGone) 76.dp else 0.dp)) {
                         items(count = items.itemCount, key = items.itemKey { it.id }, contentType = { "row" }) { i ->
                             val channel = items[i]
                             val rowList = channel?.epgRef?.let { vm.programmes[it] }.orEmpty()
+                            val guideLoaded = channel?.epgRef?.let { vm.programmes.containsKey(it) } ?: true
                             val empty = remember(rowList, viewStart, windowMs) { state.emptyBlocks(rowList, viewStart - app.tiviate.ui.guide.SLIDE_STEP_MS, viewStart + windowMs + app.tiviate.ui.guide.SLIDE_STEP_MS) }
                             Box(
                                 Modifier.fillMaxWidth().testTag("phone_guide_row_$i").pointerInput(channel?.id, viewStart, rowList) {
@@ -202,16 +206,33 @@ private fun PhoneGuideBody(modifier: Modifier, embedded: Boolean) {
                                     highlight = settings.guideHighlight,
                                     channelWidth = LOGO_COLUMN,
                                     reminders = reminders,
-                                    showTimes = true,
                                     rowHeight = app.tiviate.ui.guide.guideRowHeight(app.tiviate.ui.guide.guideScale(settings)),
                                     slide = slide,
+                                    genreColours = settings.genreColours,
+                                    guideLoaded = guideLoaded,
+                                    compact = true,
                                 )
                             }
                         }
                     }
+                    // The time now: one line over the rows, straight and unbroken from the bubble down (owner, 15 Dec). Behind them
+                    // it showed only in the gaps between tiles, in pieces.
                     NowLine(viewStart, windowMs, now, stripWidth, channelWidth = LOGO_COLUMN, slide = slide)
                     if (items.itemCount == 0) {
                         Text(t("No channels here yet"), modifier = Modifier.align(Alignment.Center), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize))
+                    }
+                    // Moved away from now: a small button back to it, over the grid's corner.
+                    if (nowGone) {
+                        app.tiviate.ui.components.FocusSurface(
+                            onClick = { state.backToNow(System.currentTimeMillis(), emptyList()); viewStart = state.viewStartMs },
+                            modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp).height(44.dp).testTag("phone_guide_now"),
+                            container = Tokens.Cyan, shape = Tokens.PillShape, scale = 1f,
+                        ) {
+                            Row(Modifier.align(Alignment.Center).padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                androidx.tv.material3.Icon(androidx.compose.material.icons.Icons.Rounded.Schedule, contentDescription = null, tint = Tokens.Background, modifier = Modifier.size(18.dp))
+                                Text(t("Now"), style = TextStyle(color = Tokens.Background, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.Bold))
+                            }
+                        }
                     }
                 }
             }

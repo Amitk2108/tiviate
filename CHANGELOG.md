@@ -2,6 +2,61 @@
 
 All notable changes to Tiviate. Versions follow `versionName` in `app/build.gradle.kts`.
 
+## 0.9.2 — 2026-12-15
+
+### A new look on TV
+- **TV guide**: each show says how long is left (or "Starts in 7 min") and when it ends, with the episode and a "New"
+  mark; the time now in a bubble over its line; moving bars on the channel playing; a channel without a guide is one
+  quiet row ("No guide · OK plays the channel"). Shows can be coloured by genre (Settings → Appearance, off by default).
+  Shows too short for a name are joined into one tile ("+3"), and a time label is shown whole or not at all.
+- **OK on a show still to come** offers Remind me, Record and Watch now. The long-press options are grouped in panels.
+- **Search**, **Sports** (the day, "Live events only" and the leagues on the left, the big game beside the preview on
+  top, the games by state below, placeholders while loading) and **Radar** (the kinds with how many shows each has, a
+  timeline with a Now line that opens on what just started, the show's details on the right).
+- **Movies & Series**: film and series pages with the poster, the facts, the story and the credits; Play goes on where
+  you stopped ("Resume from 12:40 · S1 E3"); seasons as tabs and episodes as cards; "More like this" from the same group.
+- **The player's channel list**: the groups with icons and counts as in the guide, on solid panels; the programme on
+  now marked in a channel's list.
+- **Add playlist**, **Settings** and the **welcome screen** redesigned.
+
+### Phones
+- **Live**: the playlist first in the row under the video, and a channel search right there (the video keeps playing).
+- **TV guide**: one straight line for the time now; short shows joined; one short line under each title; an hour on
+  screen by default (Settings → TV guide changes it); the Now button only once now is out of view.
+- **Movies & Series**: a carousel that no longer shakes the page and shows the whole poster; "Show all ›" beside each
+  row; new film and series pages with Play across the width.
+- **The tabs stay on Search and Settings.** Settings pages scroll under a small title bar, and a long value no longer
+  squeezes the setting's name.
+- **Add playlist**: the button stays at the bottom within reach; rarely used fields fold under "Advanced".
+
+### Fixed
+- **The phone guide's first tiles shook while dragging** (GitHub #89).
+- **The guide's top area**: a programme's picture ran over its title and description on some screens; the picture now only
+  shows where the text keeps its room (GitHub #113).
+- **On phones, Back, Save or Cancel on a playlist's edit page went to the top of Settings**; it now returns to Playlists (GitHub #116).
+- **Channels from iptv-org playlists found no guide**: their ids carry the feed ("arte.de@SD") and guides write "ARTE.de"; they now match (GitHub #114).
+- **Catch-up showed the programme on air now** in the info bar and under the phone's video; it shows the one being watched (reports #229).
+- **Device sync emptied the guide** on the other TV when the playlists differed: it now loads the guide again after the
+  channels, and a TV waking from sleep checks for an old guide as Tiviate does at start (Reddit, n8th8n).
+- **Films could play stretched** with no way to fix it: the film player has a Display button (Fit, Stretch, Fill screen…),
+  kept apart from live TV's (Reddit, n8th8n).
+- **Back from a search result** puts the focus on that result again, not in the search box (Reddit, n8th8n).
+- **"Two-line channel names"** now also works in the TV guide (Reddit, Habsforthewin).
+- **Reorder on phones**: a picked group or channel goes to the top or the bottom in one tap (Reddit, opolanin26).
+- **Radar**: after choosing a kind, Right goes to its newest show that started.
+- **A car screen's system bar covered the video and the menu** (a bar that can't be hidden, at the top): Tiviate now
+  keeps clear of it on such screens (GitHub #120).
+- **New setting**: Settings → Appearance → "Show video and sound details" hides the resolution and sound badges in the
+  info bar (Reddit, Fickle_Orange_1787).
+- **After switching playlists** the guide's top showed the last playlist's programme.
+- **Left onto the show on air** now brings the guide back to now.
+- **Back** with "Download season" or a text box open left the page; Back now also closes "Who's watching?".
+- **Focus rings cut off** at the edges of lists and dialogs.
+- **Search or Sports → full screen → Back** opens the guide on the playing channel's group.
+- **"The episodes couldn't be loaded"** after a series page loaded twice.
+- **A playlist named "… guide"** no longer gets "guide" twice in its guide's name.
+- **Another player** (Settings → Playback): the one you pick is remembered.
+
 ## 0.9.1 — 2026-12-14
 
 ### Fixed

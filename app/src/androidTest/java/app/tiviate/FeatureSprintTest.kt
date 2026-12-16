@@ -1,6 +1,7 @@
 package app.tiviate
 
 import android.view.KeyEvent
+import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasText
@@ -281,6 +282,8 @@ class FeatureSprintTest {
         // Reddit (n8th8n): Back from the film comes back to the results, not to an empty search.
         Remote.back()
         rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("search_title_0") }
+        // ...with the focus on the film opened, ready for the next one (Reddit, n8th8n), not in the search box.
+        rule.waitUntil(5_000) { runCatching { rule.onNodeWithTag("search_title_0").assertIsFocused() }.isSuccess }
     }
 
     /** A backup of this TV opened as a file manager would open it: the restore question comes up. */

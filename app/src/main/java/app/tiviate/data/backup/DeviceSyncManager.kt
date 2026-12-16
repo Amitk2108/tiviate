@@ -34,7 +34,13 @@ class DeviceSyncManager(private val graph: AppGraph, private val context: Contex
     val side = object : SyncSide {
         private fun backup() = Backup(graph.db, graph.settings, BuildConfig.VERSION_NAME)
         override suspend fun snapshot() = backup().snapshot()
-        override suspend fun apply(json: String) = backup().applySync(json) { id -> graph.playlists.syncChannels(id) }
+        override suspend fun apply(json: String) {
+            var reloaded = false
+            backup().applySync(json) { id -> graph.playlists.syncChannels(id); reloaded = true }
+            // The other device's playlists replaced these, guide included: it loads again too, as after a restore
+            // (Reddit, n8th8n: after a sync the channels had no programmes until "Update guide now").
+            if (reloaded) graph.playlists.loadGuidesAndLibraries()
+        }
         override suspend fun isEmpty() = graph.db.playlists().all().isEmpty()
     }
 

@@ -392,6 +392,12 @@ class ChannelRepositoryTest {
         assertEquals(listOf("The Heist") to emptyList<String>(), titles(sports.radar(pid, app.tiviate.core.match.ProgrammeKind.MOVIES)))
         assertEquals(emptyList<String>() to listOf("Evening News"), titles(sports.radar(pid, app.tiviate.core.match.ProgrammeKind.NEWS)))
         assertEquals("Film One", sports.radar(pid, null).started.single().channel.name)
+        // Every kind at once, picked on the screen without asking again; the counts are what each kind shows.
+        val all = sports.radar(pid)
+        assertEquals(titles(sports.radar(pid, app.tiviate.core.match.ProgrammeKind.MOVIES)), titles(all.of(app.tiviate.core.match.ProgrammeKind.MOVIES)))
+        assertEquals(2, all.count(null))
+        assertEquals(1, all.count(app.tiviate.core.match.ProgrammeKind.NEWS))
+        assertEquals(0, all.count(app.tiviate.core.match.ProgrammeKind.SPORTS))
     }
 
     /** Reddit (flchamp89): the provider's event channels, carrying a game in their name and no guide, are in Sports too. */

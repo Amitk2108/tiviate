@@ -319,6 +319,25 @@ class EpgSyncerTest {
         assertEquals("by name", listOf("Late News"), titles("Sky Two"))
     }
 
+    /** GitHub #114: the playlist says tvg-id "arte.de@SD" (a feed), the guide "ARTE.de" (iptv-org list + iptv-epg.org guide). */
+    @Test
+    fun aTvgIdFindsItsGuideWhateverItsCapitals() = runBlocking {
+        val hour = 3_600_000L
+        fun fmt(ms: Long) = java.text.SimpleDateFormat("yyyyMMddHHmmss Z", java.util.Locale.US).apply { timeZone = java.util.TimeZone.getTimeZone("UTC") }.format(java.util.Date(ms))
+        h.routes["/epg.xml"] = {
+            text(
+                "<tv><channel id=\"ARTE.de\"><display-name>DE - ARTE</display-name></channel>" +
+                    "<programme start=\"${fmt(h.now)}\" stop=\"${fmt(h.now + hour)}\" channel=\"ARTE.de\"><title>Tracks</title></programme></tv>",
+            )
+        }
+        h.routes["/list.m3u"] = { text("#EXTM3U url-tvg=\"${h.url("/epg.xml")}\"\n#EXTINF:-1 tvg-id=\"arte.de@SD\",Kulturkanal\nhttp://h/1.m3u8\n") }
+        val id = h.db.playlists().insert(PlaylistEntity(name = "P", type = PlaylistType.M3U_URL, url = h.url("/list.m3u")))
+        h.playlistSyncer().sync(id)
+        h.epgSyncer().syncForPlaylist(id)
+        val ref = h.db.channels().allInPlaylist(id).single().epgRef
+        assertEquals(listOf("Tracks"), ref?.let { h.db.epg().programmesFor(listOf(it), 0, Long.MAX_VALUE).map { p -> p.title } })
+    }
+
     /** GitHub #51: a TV whose clock said March 2007 "updated" the guide; it would keep no programmes. It waits for the clock. */
     @Test
     fun aGuideUpdateWaitsForTheTvsClock() = runBlocking {

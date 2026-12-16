@@ -29,6 +29,9 @@ fun ProfilePicker(onDone: () -> Unit) {
     val settings by graph.settings.settings.collectAsState(initial = AppSettings())
     var leaving by remember { mutableStateOf<ProfileEntity?>(null) }
     val active = profiles.firstOrNull { it.id == settings.activeProfileId }
+    // On TV the choice dialog leaves Back to its owner: without this, Back went to the guide behind and the picker stayed
+    // (the owner, 15 Dec 2026). Back keeps the profile in use; the PIN dialog has its own Back.
+    androidx.activity.compose.BackHandler(enabled = leaving == null) { onDone() }
     fun go(p: ProfileEntity) {
         onDone()
         graph.appScope.launch { switchProfile(graph, p) }

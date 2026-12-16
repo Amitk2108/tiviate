@@ -19,13 +19,17 @@ class EpgMatcher(private val loose: Boolean = false, private val idOnly: Boolean
     private class Candidate(val priority: Int, val ref: EpgRef)
 
     private val byId = HashMap<String, Candidate>()
+    /** GitHub #114: ids without a feed ("arte.de" for iptv-org's "arte.de@SD"), when the exact id isn't there. */
+    private val byBase = HashMap<String, Candidate>()
     private val byName = HashMap<String, Candidate>()
     /** Loose: each long name with one letter left out, to the names it came from. */
     private val byDeletion = HashMap<String, MutableSet<String>>()
 
     fun add(sourceId: Long, priority: Int, channel: XmltvChannel) {
         val candidate = Candidate(priority, EpgRef(sourceId, channel.id))
-        offer(byId, channel.id.lowercase(), candidate)
+        val id = channel.id.lowercase()
+        offer(byId, id, candidate)
+        feedless(id)?.let { offer(byBase, it, candidate) }
         for (name in channel.displayNames) {
             for (key in keys(name)) {
                 offer(byName, key, candidate)
@@ -35,7 +39,11 @@ class EpgMatcher(private val loose: Boolean = false, private val idOnly: Boolean
     }
 
     fun match(tvgId: String?, names: List<String>): EpgRef? {
-        if (!tvgId.isNullOrBlank()) byId[tvgId.trim().lowercase()]?.let { return it.ref }
+        if (!tvgId.isNullOrBlank()) {
+            val id = tvgId.trim().lowercase()
+            val base = feedless(id) ?: id
+            (byId[id] ?: byId[base] ?: byBase[base])?.let { return it.ref }
+        }
         if (idOnly) return null
         for (name in names) for (key in keys(name)) byName[key]?.let { return it.ref }
         if (loose) for (name in names) close(NameNormalizer.guideKey(name))?.let { return it }
@@ -70,9 +78,12 @@ class EpgMatcher(private val loose: Boolean = false, private val idOnly: Boolean
         }
     }
 
-    private companion object {
+    companion object {
         /** Shorter names are too alike ("Kino", "Kina"). */
-        const val MIN_CLOSE = 8
+        private const val MIN_CLOSE = 8
+
+        /** [id] without iptv-org's feed ("arte.de@SD" → "arte.de"), or null when it has none. */
+        fun feedless(id: String): String? = id.substringBefore('@').takeIf { it.isNotEmpty() && it.length < id.length }
     }
 
     private fun offer(map: HashMap<String, Candidate>, key: String, candidate: Candidate) {

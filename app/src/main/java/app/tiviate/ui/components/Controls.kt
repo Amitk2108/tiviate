@@ -14,9 +14,11 @@ import androidx.compose.foundation.clickable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ContentPaste
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.offset
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.semantics
@@ -53,6 +55,8 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.layout.layoutId
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -82,8 +86,15 @@ fun TvTextField(
     onSearch: (() -> Unit)? = null,
     /** Touch devices only: a clear button while the field has text. */
     clearable: Boolean = false,
+    /** Search's bar: a taller pill with bigger text and [leadingIcon] at its start. */
+    pill: Boolean = false,
+    leadingIcon: ImageVector? = null,
+    /** Room kept free at the end, for a button laid over the field (Search's microphone). */
+    endRoom: androidx.compose.ui.unit.Dp = 0.dp,
 ) {
     val focusManager = LocalFocusManager.current
+    val shape = if (pill) Tokens.PillShape else Tokens.SmallShape
+    val textSize = if (pill) 17.sp else Tokens.BodySize
     val keyboard = androidx.compose.ui.platform.LocalSoftwareKeyboardController.current
     // Phones and tablets: a tap goes straight into the field (the TV "OK to edit" step swallowed taps).
     val touch = app.tiviate.ui.LocalFormFactor.current != app.tiviate.ui.FormFactor.TV
@@ -104,7 +115,7 @@ fun TvTextField(
                 value = value,
                 onValueChange = onValueChange,
                 singleLine = true,
-                textStyle = TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize),
+                textStyle = TextStyle(color = Tokens.Text, fontSize = textSize),
                 cursorBrush = SolidColor(Tokens.Cyan),
                 visualTransformation = if (password) PasswordVisualTransformation() else VisualTransformation.None,
                 keyboardOptions = KeyboardOptions(
@@ -131,9 +142,9 @@ fun TvTextField(
                             else -> false
                         }
                     }
-                    .padding(horizontal = 14.dp, vertical = 12.dp),
+                    .padding(horizontal = 14.dp, vertical = if (pill) 16.dp else 12.dp),
                 decorationBox = { inner ->
-                    if (value.isEmpty() && hint.isNotEmpty()) Text(hint, style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize))
+                    if (value.isEmpty() && hint.isNotEmpty()) Text(hint, maxLines = 1, style = TextStyle(color = Tokens.TextSecondary, fontSize = textSize))
                     inner()
                 },
             )
@@ -149,8 +160,8 @@ fun TvTextField(
             val edge = if (rowFocused) Tokens.Cyan else Tokens.TextSecondary.copy(alpha = 0.45f)
             Row(
                 Modifier.fillMaxWidth()
-                    .background(Tokens.Raised, Tokens.SmallShape)
-                    .border(1.dp, edge, Tokens.SmallShape)
+                    .background(if (pill) Tokens.Surface else Tokens.Raised, shape)
+                    .border(1.dp, edge, shape)
                     .then(if (tag != null) Modifier.testTag(tag) else Modifier),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -158,9 +169,11 @@ fun TvTextField(
                 // would be honored by this Column on the wrong axis and stretch the row over half the
                 // screen (measured on a phone), pushing the text under whatever comes next.
                 // At least 52 dp: a large system font still fits (review of PR #64).
+                leadingIcon?.let { Icon(it, contentDescription = null, tint = Tokens.TextSecondary, modifier = Modifier.padding(start = 18.dp).size(22.dp)) }
                 Box(Modifier.weight(1f).heightIn(min = 52.dp), contentAlignment = Alignment.CenterStart) {
                     field(Modifier.fillMaxWidth().then(modifier))
                 }
+                if (endRoom > 0.dp) Spacer(Modifier.width(endRoom))
                 // Clear: wipes the field at once (typing and deleting work, but a hidden caret made it look stuck).
                 if (clearable && value.isNotEmpty()) Box(
                     Modifier.size(48.dp)
@@ -193,21 +206,28 @@ fun TvTextField(
             FocusSurface(
                 onClick = { editing = true },
                 modifier = Modifier.fillMaxWidth().then(if (tag != null) Modifier.testTag(tag) else Modifier),
-                shape = Tokens.SmallShape,
+                shape = shape,
                 scale = 1f,
-                // Raised, as on phones: in a dialog (Surface on Surface) an empty field didn't show at all.
-                container = Tokens.Raised,
+                // Raised, as on phones: in a dialog (Surface on Surface) an empty field didn't show at all. Search's pill
+                // stands on the screen's own background, so the Surface colour shows there.
+                container = if (pill) Tokens.Surface else Tokens.Raised,
             ) {
-                // An air mouse clicks the text itself, which takes no focus until editing: the click went nowhere (TOX3
-                // report #70). Seen first and left for the field, it starts editing as OK does.
-                field(
-                    Modifier.fillMaxWidth().pointerInput(Unit) {
-                        awaitEachGesture {
-                            awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
-                            if (waitForUpOrCancellation(PointerEventPass.Initial) != null) editing = true
-                        }
-                    },
-                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    leadingIcon?.let { Icon(it, contentDescription = null, tint = Tokens.TextSecondary, modifier = Modifier.padding(start = 20.dp).size(22.dp)) }
+                    // An air mouse clicks the text itself, which takes no focus until editing: the click went nowhere (TOX3
+                    // report #70). Seen first and left for the field, it starts editing as OK does.
+                    Box(Modifier.weight(1f)) {
+                        field(
+                            Modifier.fillMaxWidth().pointerInput(Unit) {
+                                awaitEachGesture {
+                                    awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                                    if (waitForUpOrCancellation(PointerEventPass.Initial) != null) editing = true
+                                }
+                            },
+                        )
+                    }
+                    if (endRoom > 0.dp) Spacer(Modifier.width(endRoom))
+                }
             }
         }
     }
@@ -240,7 +260,8 @@ fun ActionButton(
         },
     ) {
         Row(
-            Modifier.padding(horizontal = if (icon != null) 16.dp else 20.dp, vertical = 9.dp),
+            // Centred: a button stretched to the full width (a phone's Play) keeps its words in the middle.
+            Modifier.align(Alignment.Center).padding(horizontal = if (icon != null) 16.dp else 20.dp, vertical = 9.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
@@ -264,29 +285,64 @@ fun InfoChip(icon: ImageVector, text: String, tint: Color = Tokens.TextSecondary
 }
 
 @Composable
-fun ToggleRow(label: String, checked: Boolean, onToggle: () -> Unit, modifier: Modifier = Modifier, tag: String? = null) {
-    FocusSurface(onClick = onToggle, modifier = modifier.fillMaxWidth().then(if (tag != null) Modifier.testTag(tag) else Modifier), shape = Tokens.SmallShape, scale = 1.01f) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(label, modifier = Modifier.weight(1f), style = TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize))
+fun ToggleRow(label: String, checked: Boolean, onToggle: () -> Unit, modifier: Modifier = Modifier, tag: String? = null, caption: String? = null, icon: ImageVector? = null) {
+    val badge = icon ?: LocalRowIcon.current(tag)
+    FocusSurface(onClick = onToggle, modifier = modifier.fillMaxWidth().heightIn(min = 56.dp).layoutId(GroupedRow).then(if (tag != null) Modifier.testTag(tag) else Modifier), shape = Tokens.RowShape, scale = 1.01f) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            badge?.let { RowIcon(it) }
+            RowText(label, caption, Modifier.weight(1f))
             Switch(checked, Modifier.semantics { stateDescription = if (checked) t("On") else t("Off") })
         }
     }
 }
 
-/** A pill switch: accent track with the knob on the right when on. */
+/**
+ * Marks a list row (a setting): Settings draws consecutive rows in one rounded panel with thin lines between them
+ * (design A). Elsewhere it changes nothing.
+ */
+object GroupedRow
+
+/** The icon a row shows for its test tag (Settings gives each setting one); none elsewhere. */
+val LocalRowIcon = androidx.compose.runtime.staticCompositionLocalOf<(String?) -> ImageVector?> { { null } }
+
+/** A row's icon in a small tonal badge (design A); red for a row that deletes or turns something off. */
+@Composable
+fun RowIcon(icon: ImageVector, danger: Boolean = false) {
+    val tint = if (danger) Tokens.Danger else Tokens.Cyan
+    Box(Modifier.size(36.dp).background(tint.copy(alpha = 0.16f).compositeOver(Tokens.Surface), androidx.compose.foundation.shape.RoundedCornerShape(12.dp)), contentAlignment = Alignment.Center) {
+        Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(19.dp))
+    }
+}
+
+/** A setting's name, with its help line under it in the same row. */
+@Composable
+fun RowText(label: String, caption: String?, modifier: Modifier = Modifier, color: Color = Tokens.Text) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(3.dp)) {
+        Text(label, style = TextStyle(color = color, fontSize = Tokens.BodySize, fontWeight = FontWeight.Medium))
+        caption?.let { Text(it, style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize, lineHeight = 17.sp)) }
+    }
+}
+
+/** A switch in the Material 3 shape: an outlined track and small knob when off; accent track and a knob with a tick when on. */
 @Composable
 fun Switch(checked: Boolean, modifier: Modifier = Modifier) {
-    val knobX by androidx.compose.animation.core.animateDpAsState(if (checked) 20.dp else 2.dp, Tokens.motion(), label = "switch")
+    val knobX by androidx.compose.animation.core.animateDpAsState(if (checked) 24.dp else 6.dp, Tokens.motion(), label = "switch")
+    val knob by androidx.compose.animation.core.animateDpAsState(if (checked) 24.dp else 16.dp, Tokens.motion(), label = "switchKnob")
     Box(
         modifier
-            .size(width = 44.dp, height = 24.dp)
-            .background(if (checked) Tokens.Cyan else Tokens.Outline, Tokens.PillShape),
+            .size(width = 52.dp, height = 32.dp)
+            .background(if (checked) Tokens.Cyan else Tokens.Raised, Tokens.PillShape)
+            .then(if (checked) Modifier else Modifier.border(2.dp, Tokens.Outline, Tokens.PillShape)),
+        contentAlignment = Alignment.CenterStart,
     ) {
         Box(
             Modifier
-                .offset(x = knobX, y = 2.dp)
-                .size(20.dp)
+                .offset(x = knobX)
+                .size(knob)
                 .background(if (checked) Tokens.Background else Tokens.TextSecondary, androidx.compose.foundation.shape.CircleShape),
-        )
+            contentAlignment = Alignment.Center,
+        ) {
+            if (checked) Icon(Icons.Rounded.Check, contentDescription = null, tint = Tokens.Cyan, modifier = Modifier.size(14.dp))
+        }
     }
 }

@@ -1,5 +1,6 @@
 package app.tiviate.ui.organise
 
+import app.tiviate.ui.components.ListFocusRoom
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -44,6 +45,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.paging.compose.itemKey
+import androidx.compose.material.icons.rounded.VerticalAlignBottom
+import androidx.compose.material.icons.rounded.VerticalAlignTop
 import androidx.tv.material3.Text
 import app.tiviate.data.Category
 import app.tiviate.data.ChannelSort
@@ -104,7 +107,7 @@ private fun ChannelVisibility(playlistId: Long, category: Category) {
             }, tag = "visibility_invert")
         },
     ) {
-        LazyColumn(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        LazyColumn(verticalArrangement = Arrangement.spacedBy(4.dp), contentPadding = ListFocusRoom) {
             items(count = items.itemCount, key = items.itemKey { it.id }) { i ->
                 val ch = items[i]
                 FocusSurface(
@@ -175,7 +178,7 @@ private fun FavoriteRemoval(playlistId: Long, rows: List<Pair<String, String>>) 
     val removed = remember { mutableStateListOf<String>() }
     val first = remember { FocusRequester() }
     LaunchedEffect(rows.isNotEmpty()) { if (rows.isNotEmpty()) focusSoon(first) }
-    LazyColumn(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    LazyColumn(verticalArrangement = Arrangement.spacedBy(4.dp), contentPadding = ListFocusRoom) {
         itemsIndexed(rows, key = { _, r -> r.first }) { i, (key, label) ->
             val gone = key in removed
             FocusSurface(
@@ -258,7 +261,7 @@ fun ManageGroupsScreen(playlistId: Long) {
             ReorderList(list, onDrop = { ordered -> scope.launch { graph.channels.reorderGroups(playlistId, ordered.map { it.first }) } })
         } else {
             GroupFilter(filter, { filter = it }, "groups_filter")
-            LazyColumn(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            LazyColumn(verticalArrangement = Arrangement.spacedBy(4.dp), contentPadding = ListFocusRoom) {
                 itemsIndexed(shown, key = { _, g -> g.name }) { i, g ->
                     FocusSurface(
                         onClick = {
@@ -343,7 +346,7 @@ fun ManageLibraryGroupsScreen(playlistId: Long, series: Boolean) {
             return@ManagerFrame
         }
         GroupFilter(filter, { filter = it }, "library_groups_filter")
-        LazyColumn(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        LazyColumn(verticalArrangement = Arrangement.spacedBy(4.dp), contentPadding = ListFocusRoom) {
             itemsIndexed(shown, key = { _, g -> g.name?.let { "g:$it" } ?: "other" }) { i, g ->
                 val locked = app.tiviate.data.Parental.libraryGroupKey(playlistId, series, g.name) in settings.lockedGroups
                 FocusSurface(
@@ -382,7 +385,7 @@ fun ReorderList(items: SnapshotStateList<Pair<String, String>>, onDrop: (List<Pa
         items.add(to.coerceIn(0, items.size), item)
         scope.launch { listState.scrollToItem((to - 3).coerceAtLeast(0)) }
     }
-    LazyColumn(state = listState, modifier = Modifier.testTag(tag), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    LazyColumn(state = listState, modifier = Modifier.testTag(tag), verticalArrangement = Arrangement.spacedBy(4.dp), contentPadding = ListFocusRoom) {
         itemsIndexed(items, key = { _, it -> it.first }) { i, (key, label) ->
             val isPicked = picked == key
             FocusSurface(
@@ -409,14 +412,27 @@ fun ReorderList(items: SnapshotStateList<Pair<String, String>>, onDrop: (List<Pa
                 Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(label, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize))
                     if (isPicked && touch) {
-                        listOf(Triple("▲", t("Move up"), -1), Triple("▼", t("Move down"), 1)).forEach { (arrow, description, step) ->
+                        // Reddit (opolanin26): to the top or the bottom in one tap, as Left/Right do on a TV.
+                        listOf(
+                            Triple("", t("Move to the top"), Int.MIN_VALUE), Triple("▲", t("Move up"), -1),
+                            Triple("▼", t("Move down"), 1), Triple("", t("Move to the bottom"), Int.MAX_VALUE),
+                        ).forEach { (arrow, description, step) ->
                             Box(
                                 Modifier.size(44.dp).clip(CircleShape)
-                                    .clickable { val at = items.indexOfFirst { it.first == key }; move(at, at + step) }
+                                    .clickable {
+                                        val at = items.indexOfFirst { it.first == key }
+                                        move(at, when (step) { Int.MIN_VALUE -> 0; Int.MAX_VALUE -> items.lastIndex; else -> at + step })
+                                    }
                                     .semantics { contentDescription = description }
-                                    .testTag(if (step < 0) "reorder_up" else "reorder_down"),
+                                    .testTag(when (step) { Int.MIN_VALUE -> "reorder_top"; Int.MAX_VALUE -> "reorder_bottom"; -1 -> "reorder_up"; else -> "reorder_down" }),
                                 contentAlignment = Alignment.Center,
-                            ) { Text(arrow, style = TextStyle(color = Tokens.Cyan, fontSize = Tokens.HeadingSize)) }
+                            ) {
+                                when (step) {
+                                    Int.MIN_VALUE -> androidx.tv.material3.Icon(androidx.compose.material.icons.Icons.Rounded.VerticalAlignTop, contentDescription = null, tint = Tokens.Cyan)
+                                    Int.MAX_VALUE -> androidx.tv.material3.Icon(androidx.compose.material.icons.Icons.Rounded.VerticalAlignBottom, contentDescription = null, tint = Tokens.Cyan)
+                                    else -> Text(arrow, style = TextStyle(color = Tokens.Cyan, fontSize = Tokens.HeadingSize))
+                                }
+                            }
                         }
                     } else if (isPicked) {
                         Text(t("Moving ↕"), style = TextStyle(color = Tokens.Cyan, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold))
@@ -456,7 +472,7 @@ fun OptionCardsScreen() {
         if (reorder) {
             ReorderList(list, onDrop = { ordered -> scope.launch { graph.settings.update { it.copy(optionCards = ordered.map { p -> p.first }) } } })
         } else {
-            LazyColumn(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            LazyColumn(verticalArrangement = Arrangement.spacedBy(4.dp), contentPadding = ListFocusRoom) {
                 itemsIndexed(settings.optionCards, key = { _, t -> t }) { i, tag ->
                     val hidden = tag in settings.hiddenOptionCards
                     FocusSurface(
@@ -529,7 +545,7 @@ fun RemoteButtonsScreen() {
                 }, tag = "buttons_reset")
             },
         ) {
-            LazyColumn(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            LazyColumn(verticalArrangement = Arrangement.spacedBy(4.dp), contentPadding = ListFocusRoom) {
                 item(key = "advanced") {
                     app.tiviate.ui.components.ToggleRow(
                         t("Advanced: OK, the arrows and CH± too"), settings.remoteAdvanced,

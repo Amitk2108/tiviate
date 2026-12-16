@@ -71,6 +71,11 @@ class ArchiveTest {
         // The server answers the archive- and index- links with a page, as the reporter's does.
         rule.waitUntil(20_000) { graph.player.engine.state.value.isPlaying && graph.player.engine.currentUrl.orEmpty().contains("/channel/n595c8c2e/timeshift_abs-") }
         assertTrue("the token stays on the link", graph.player.engine.currentUrl.orEmpty().endsWith("?q=a"))
+        // GitHub reports #229: the info bar names the programme watched from the archive, not the one on air.
+        Remote.press(android.view.KeyEvent.KEYCODE_INFO)
+        rule.waitUntil(3_000) { rule.onAllNodesWithTagExists("zap_banner") }
+        rule.waitUntil(3_000) { rule.onAllNodes(hasTestTag("zap_banner") and hasAnyDescendant(hasText("НТВ Show 2")), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
+        assertFalse("not the show on air", rule.onAllNodes(hasTestTag("zap_banner") and hasAnyDescendant(hasText("НТВ Show 3")), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty())
     }
 
     @Test

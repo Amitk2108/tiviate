@@ -195,6 +195,9 @@
         </activity-alias>
 
         <receiver
+            android:name=".player.PlayerChosenReceiver"
+            android:exported="false" />
+        <receiver
             android:name=".BootReceiver"
             android:exported="true">
             <intent-filter>

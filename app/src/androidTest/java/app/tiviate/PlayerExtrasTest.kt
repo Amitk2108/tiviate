@@ -109,6 +109,17 @@ class PlayerExtrasTest {
         rule.waitUntil(5_000) { current() == "Beacon Sports" }
     }
 
+    /** Reddit (Fickle_Orange_1787): Settings → "Show video and sound details" off hides the resolution and sound badges. */
+    @Test
+    fun theInfoBarsStreamDetailsCanBeHidden() {
+        launch()
+        Remote.press(KeyEvent.KEYCODE_INFO)
+        rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("zap_banner") && rule.onAllNodesWithTagExists("stream_badges") }
+        runBlocking { graph.settings.update { it.copy(showStreamBadges = false) } }
+        rule.waitUntil(3_000) { !rule.onAllNodesWithTagExists("stream_badges") }
+        assertTrue("the info bar stays", rule.onAllNodesWithTagExists("zap_banner"))
+    }
+
     @Test
     fun peekFromTheInfoBarOnlySwitchesOnOk() {
         launch()

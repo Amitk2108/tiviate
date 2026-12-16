@@ -147,7 +147,7 @@ class SportsTest {
     fun withScoresTheLiveGameShowsItsChannelsAndOkPlaysIt() {
         runBlocking { graph.settings.update { it.copy(sportsScores = true, sportsLeagues = setOf("soccer/eng.1")) } }
         openSports()
-        rule.waitUntil(10_000) { rule.onAllNodesWithTagExists("sports_game_9001") && rule.textExists("SHOWING IT") }
+        rule.waitUntil(10_000) { rule.onAllNodesWithTagExists("sports_game_9001") && rule.textExists("Showing it") } // the card: logo, name, ✓ Showing it
         rule.waitForIdle()
         rule.onNodeWithTag("sports_game_9001").assertIsFocused()
         Remote.ok()
@@ -164,6 +164,9 @@ class SportsTest {
         rule.waitForIdle()
         rule.onNodeWithTag("choice_Follow Arsenal").assertIsFocused()
         Remote.ok()
+        // "My teams" joins the leagues on the left; it lists the followed side's game.
+        rule.waitUntil(10_000) { rule.onAllNodesWithTagExists("sports_league_mine") }
+        rule.onNodeWithTag("sports_league_mine").activate()
         rule.waitUntil(10_000) { rule.onAllNodesWithTagExists("sports_mine_9001") }
         assertTrue(runBlocking { graph.settings.settings.first().sportsTeams }.any { it.startsWith("soccer/eng.1\u001F359\u001F") })
     }
@@ -173,9 +176,12 @@ class SportsTest {
     fun hiddenScoresShowOnlyWhenAsked() {
         runBlocking { graph.settings.update { it.copy(sportsScores = true, sportsLeagues = setOf("soccer/eng.1"), sportsHideScores = app.tiviate.data.ScoreSpoilers.ALL) } }
         openSports()
-        rule.waitUntil(10_000) { rule.onAllNodesWithTagExists("sports_game_9001") && rule.textExists("SHOWING IT") }
+        rule.waitUntil(10_000) { rule.onAllNodesWithTagExists("sports_game_9001") && rule.textExists("Showing it") } // the card: logo, name, ✓ Showing it
         rule.waitForIdle()
-        assertTrue("live, but not the clock or the score", rule.textExists("Premier League · Live") && !rule.textExists("12'"))
+        // The card: the league, then a "Live" pill (not the clock, nor the score).
+        val card = androidx.compose.ui.test.hasTestTag("sports_game_9001")
+        fun onCard(text: String) = rule.onAllNodes(card and androidx.compose.ui.test.hasAnyDescendant(androidx.compose.ui.test.hasText(text)), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
+        assertTrue("live, but not the clock or the score", onCard("Premier League") && onCard("Live") && !rule.textExists("12'"))
         rule.onNodeWithTag("sports_game_9001").assertIsFocused()
         Remote.longOk()
         rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("sports_game_menu") }

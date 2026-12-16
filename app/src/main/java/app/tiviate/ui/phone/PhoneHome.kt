@@ -1,5 +1,6 @@
 package app.tiviate.ui.phone
 
+import androidx.compose.foundation.layout.isImeVisible
 import android.app.Activity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -173,14 +174,48 @@ fun PhoneHome() {
 
         // ---- Below the video: the channels, this channel's programmes or the guide (the video keeps playing) ----
         val view = PhoneHomeView.current
-        ViewChips(view, guide = settings.guideScreen)
-        if (view == PhoneView.GUIDE) {
+        // The playlist above the three views, for all of them (it was a chip among the groups, on Channels only).
+        var pickingPlaylist by remember { mutableStateOf(false) }
+        if (pickingPlaylist) PlaylistPicker(playlists, playlist?.id, { vm.switchPlaylist(it.id) }) { pickingPlaylist = false }
+
+        // Channel search in place (the search icon at the end of the row): results replace the list, the video plays on.
+        var searching by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+        var query by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf("") }
+        fun closeSearch() { searching = false; query = "" }
+        androidx.activity.compose.BackHandler(enabled = searching) { closeSearch() }
+        val switcher: (@Composable () -> Unit)? = if (playlists.count { it.enabled } > 1) ({ PlaylistSwitcher(playlist?.name ?: t("Playlists")) { pickingPlaylist = true } }) else null
+        if (searching) ChannelSearchBar(query, { query = it }, ::closeSearch) else ViewChips(view, guide = settings.guideScreen, leading = switcher) { searching = true }
+        if (searching) {
+            val q = query.trim()
+            val found by androidx.compose.runtime.produceState(emptyList<app.tiviate.data.db.ChannelEntity>(), q, playlist?.id) {
+                kotlinx.coroutines.delay(200) // not a query per key
+                value = playlist?.id?.takeIf { q.isNotEmpty() }?.let { graph.channels.searchChannels(it, q, settings.searchFavoritesFirst) }.orEmpty()
+            }
+            LaunchedEffect(found) { vm.loadNowNext(found.mapNotNull { it.epgRef }) }
+            Box(Modifier.weight(1f).fillMaxWidth().background(Tokens.Background)) {
+                if (q.isNotEmpty() && found.isEmpty()) Text(
+                    tf("Nothing found for “%s”", q), modifier = Modifier.align(Alignment.TopCenter).padding(24.dp).testTag("phone_channel_search_none"),
+                    style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize),
+                )
+                LazyColumn(Modifier.fillMaxSize().testTag("phone_channel_search_results"), contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)) {
+                    items(found.size, key = { found[it].id }) { i ->
+                        val ch = found[i]
+                        ChannelRow(
+                            channel = ch, isPlaying = ch.stableKey == current?.stableKey, isFavorite = ch.stableKey in favorites,
+                            info = ch.epgRef?.let { vm.nowNext[it] }, now = now, showNumber = settings.showChannelNumbers,
+                            modifier = Modifier.testTag("phone_channel_found_$i"),
+                            onClick = { if (ch.stableKey == current?.stableKey && playback.channelKey != null) fullscreen() else vm.tune(ch) },
+                            onLongClick = { sheet = SheetTarget(ch.playlistId, ch, category) },
+                            onLogoClick = { closeSearch(); PhoneHomeView.showProgrammes(ch) },
+                        )
+                    }
+                }
+            }
+        } else if (view == PhoneView.GUIDE) {
             PhoneGuide(Modifier.weight(1f).fillMaxWidth(), embedded = true)
         } else if (view == PhoneView.PROGRAMMES) {
             ThisChannel(vm, PhoneHomeView.programmesOf ?: current, current, playlist, settings, now, Modifier.weight(1f).fillMaxWidth())
         } else {
-        var pickingPlaylist by remember { mutableStateOf(false) }
-        if (pickingPlaylist) PlaylistPicker(playlists, playlist?.id, { vm.switchPlaylist(it.id) }) { pickingPlaylist = false }
         GroupChips(
             all = remember(groups, playlists, playlist?.id, customGroups, settings.showAllChannels, settings.showFavoritesGroup, settings.showRecentGroup, settings.favoritesOnly, showCatchup) {
                 groupEntries(groups, playlists, playlist?.id, customGroups, settings.showAllChannels, settings.showFavoritesGroup, settings.showRecentGroup, settings.favoritesOnly, showCatchup)
@@ -188,9 +223,8 @@ fun PhoneHome() {
             selected = category,
             onPick = { vm.selectCategory(it) },
             onSwitch = { vm.switchPlaylist(it.id) },
-            playlistName = playlist?.name,
-            onPlaylists = if (playlists.count { it.enabled } > 1) ({ pickingPlaylist = true }) else null,
             sections = settings.playlistSections, playlists = playlists, activeId = playlist?.id,
+            playlistsElsewhere = true,
         )
         val listState = rememberLazyListState()
         LaunchedEffect(listState, channels) {
@@ -258,7 +292,10 @@ fun PhoneHome() {
             }
         }
         }
-        PhoneBottomBar(if (view == PhoneView.GUIDE) PhoneTab.GUIDE else PhoneTab.LIVE, onHome = true)
+        // Typing a channel's name: the keyboard's room goes to the results, not to the tabs riding up on it.
+        @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+        val typing = searching && androidx.compose.foundation.layout.WindowInsets.isImeVisible
+        if (!typing) PhoneBottomBar(if (view == PhoneView.GUIDE) PhoneTab.GUIDE else PhoneTab.LIVE, onHome = true)
     }
     sheet?.let { s -> ChannelSheet(s, onClose = { sheet = null }, onMessage = vm::showToast, onProgrammes = s.channel?.let { c -> { PhoneHomeView.showProgrammes(c) } }) }
     toast?.let { Toast(it) }
@@ -323,9 +360,16 @@ private fun NowStrip(vm: PlayerViewModel, now: Long, source: String? = null) {
             return@Column
         }
         val p = ch.epgRef?.let { vm.nowNext[it] }?.now
+        // GitHub #229: from the archive, the programme being watched, not the one on air now.
+        val archived by LocalGraph.current.player.catchup.collectAsStateWithLifecycle()
         Text(ch.name, maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Cyan, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold))
         source?.let { listOfNotNull(it, ch.groupName).joinToString("  ·  ") }?.let {
             Text(it, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.testTag("phone_now_source"), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
+        }
+        archived?.let { a ->
+            Text(a.title ?: t("Catch-up"), maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Text, fontSize = Tokens.HeadingSize, fontWeight = FontWeight.SemiBold))
+            Text(t("Catch-up") + "  ·  ${formatTime(a.startMs)} – ${formatTime(a.stopMs)}", style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
+            return@Column
         }
         Text(p?.title ?: t("No programme information"), maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Text, fontSize = Tokens.HeadingSize, fontWeight = FontWeight.SemiBold))
         if (p != null) {

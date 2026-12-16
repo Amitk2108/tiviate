@@ -298,7 +298,7 @@ class PhoneFeaturesTest {
         start(xtream = false) { it.copy(sportsScores = true, sportsLeagues = setOf("soccer/eng.1")) }
         playFirstChannel()
         rule.onNodeWithTag("tab_search").performClick()
-        rule.waitUntil(10_000) { rule.onAllNodesWithTagExists("sports_game_9001") && rule.textExists("SHOWING IT") }
+        rule.waitUntil(10_000) { rule.onAllNodesWithTagExists("sports_game_9001") && rule.textExists("Showing it") }
         rule.onNodeWithTag("sports_game_9001").performScrollTo().performClick()
         rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("sports_channels") }
         rule.onNodeWithTag("choice_SHOWING IT · Beacon Sports").performClick()

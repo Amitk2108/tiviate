@@ -111,13 +111,17 @@ class Release086Test {
         openSideMenu()
         rule.downToRail("rail_radar")
         Remote.ok()
-        rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("radar_screen") && focused("radar_kind_0") }
-        rule.waitUntil(10_000) { rule.onAllNodesWithTagExists("radar_started_0") && rule.onAllNodesWithTagExists("radar_soon_0") }
-        Remote.right() // Sports: only Beacon Sports' shows are sport in the fixture guide
+        // It opens on the newest show that started, just above the Now line.
+        rule.waitUntil(10_000) { rule.onAllNodesWithTagExists("radar_screen") && rule.onAllNodesWithTagExists("radar_soon_0") && focused("radar_started_0") }
+        Remote.left()
+        // Up only until "All": past it, Up goes on into the timeline above.
+        repeat(7) { if (!focused("radar_kind_0")) { Remote.up(); rule.waitForIdle() } }
+        rule.waitUntil(3_000) { focused("radar_kind_0") }
+        Remote.down() // Sports: only Beacon Sports' shows are sport in the fixture guide
         rule.waitUntil(3_000) { focused("radar_kind_1") }
         Remote.ok()
         rule.waitUntil(10_000) { shows("radar_started_0", "Beacon Sports") && !rule.onAllNodesWithTagExists("radar_started_1") }
-        Remote.down()
+        Remote.right()
         rule.waitUntil(3_000) { focused("radar_started_0") }
         Remote.ok()
         rule.waitUntil(15_000) { graph.player.current.value?.name == "Beacon Sports" }

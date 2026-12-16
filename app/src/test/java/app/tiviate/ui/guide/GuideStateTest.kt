@@ -148,6 +148,31 @@ class GuideStateTest {
     }
 
     @Test
+    fun leftBackOntoTheShowOnAirBringsTheViewBackToNow() {
+        val s = state(now = t10 + 27 * min)
+        val row = listOf(p(t10 - 30 * min, t10 + 2 * hour, "On air"), p(t10 + 2 * hour, t10 + 4 * hour, "Next"))
+        s.focusRow(0, row)
+        s.moveTime(+1, row)
+        assertEquals(t10 + 90 * min, s.viewStartMs) // scrolled ahead, the show on air still partly in view
+        s.moveTime(-1, row)
+        assertEquals("On air", s.focused?.programme?.title)
+        assertEquals("back at now's half hour", t10, s.viewStartMs)
+        assertEquals("Up/Down then land on what is on now", t10 + 27 * min, s.focusTimeMs)
+    }
+
+    @Test
+    fun leftBackOntoAnEarlierShowPartlyInViewShowsItsStart() {
+        val s = state(now = t10 + 10 * min)
+        val row = listOf(p(t10, t10 + 3 * hour, "Long"), p(t10 + 3 * hour, t10 + 4 * hour, "A"), p(t10 + 4 * hour, t10 + 5 * hour, "B"))
+        s.focusRow(0, row)
+        s.moveTime(+1, row) // A
+        s.moveTime(+1, row) // B: the view moves to 3:30 after t10
+        s.moveTime(-1, row) // A began at 3:00, before the view
+        assertEquals("A", s.focused?.programme?.title)
+        assertEquals(t10 + 3 * hour, s.viewStartMs)
+    }
+
+    @Test
     fun gapUsesEmptySlot() {
         val s = state(now = t10 + 5 * min)
         val row = listOf(p(t10, t10 + 30 * min, "A"), p(t10 + 90 * min, t10 + 2 * hour, "B"))

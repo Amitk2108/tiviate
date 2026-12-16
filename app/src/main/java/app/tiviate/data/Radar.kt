@@ -12,7 +12,18 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 
 /** Radar: programmes that started in the last half hour (newest first) and those starting in the next two hours. */
-data class RadarNow(val started: List<ProgrammeHit>, val soon: List<ProgrammeHit>)
+data class RadarNow(val started: List<ProgrammeHit>, val soon: List<ProgrammeHit>, private val kinds: Map<Long, Set<ProgrammeKind>> = emptyMap()) {
+    /** Only [kind]'s programmes (null: all), at most [SHOWN] of each list: a kind changes at once, without asking the database again. */
+    fun of(kind: ProgrammeKind?): RadarNow {
+        fun keep(list: List<ProgrammeHit>) = list.filter { kind == null || kind in kinds[it.programme.id].orEmpty() }.take(SHOWN)
+        return RadarNow(keep(started), keep(soon), kinds)
+    }
+
+    /** How many programmes [of] shows for [kind]. */
+    fun count(kind: ProgrammeKind?): Int = of(kind).let { it.started.size + it.soon.size }
+
+    private companion object { const val SHOWN = 60 }
+}
 
 /**
  * GitHub #77 (selivanoff2009, an OTT Navigator idea): across the playlist's visible channels, from the viewer's own guide.
@@ -20,7 +31,10 @@ data class RadarNow(val started: List<ProgrammeHit>, val soon: List<ProgrammeHit
  */
 internal class RadarFinder(private val db: TiviateDatabase, private val clock: () -> Long) {
 
-    suspend fun find(playlistId: Long, kind: ProgrammeKind?): RadarNow = withContext(Dispatchers.Default) {
+    suspend fun find(playlistId: Long, kind: ProgrammeKind?): RadarNow = find(playlistId).of(kind)
+
+    /** Every kind, each programme's kinds kept for [RadarNow.of]. */
+    suspend fun find(playlistId: Long): RadarNow = withContext(Dispatchers.Default) {
         val now = clock()
         val rows = db.epg().programmesRaw(
             SimpleSQLiteQuery(
@@ -30,15 +44,17 @@ internal class RadarFinder(private val db: TiviateDatabase, private val clock: (
                    ORDER BY p.startMs LIMIT $ROWS""",
                 arrayOf<Any>(now - STARTED_MS, now + SOON_MS, now, playlistId),
             ),
-        ).filter { kind == null || kind in ProgrammeKinds.of(it.category?.split(XmltvProgramme.CATEGORY_SEPARATOR).orEmpty(), it.episode != null) }
+        )
+        val kinds = rows.associate { it.id to ProgrammeKinds.of(it.category?.split(XmltvProgramme.CATEGORY_SEPARATOR).orEmpty(), it.episode != null) }
         val favorites = db.favorites().observeKeys(playlistId).first().toSet()
         val order = compareBy<ChannelEntity>({ it.stableKey !in favorites }, { it.sortIndex })
         val byRef = chunkedIn(rows.map { it.epgRef }.distinct()) { db.channels().byEpgRefs(playlistId, it) }.groupBy { it.epgRef }
         val hits = rows.mapNotNull { p -> byRef[p.epgRef]?.minWithOrNull(order)?.let { ProgrammeHit(p, it) } }
             .distinctBy { it.programme.epgRef to it.programme.startMs } // one guide listed twice
         RadarNow(
-            started = hits.filter { it.programme.startMs <= now }.sortedByDescending { it.programme.startMs }.take(SHOWN),
-            soon = hits.filter { it.programme.startMs > now }.take(SHOWN),
+            started = hits.filter { it.programme.startMs <= now }.sortedByDescending { it.programme.startMs },
+            soon = hits.filter { it.programme.startMs > now },
+            kinds = kinds,
         )
     }
 
@@ -46,6 +62,5 @@ internal class RadarFinder(private val db: TiviateDatabase, private val clock: (
         const val STARTED_MS = 30 * 60_000L
         const val SOON_MS = 2 * 3_600_000L
         const val ROWS = 4000
-        const val SHOWN = 60
     }
 }

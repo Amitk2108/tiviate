@@ -204,7 +204,7 @@ class SettingsTest {
                 about.positionInRoot.y + about.size.height <= screen,
             )
         } finally {
-            automation.setRotation(android.app.UiAutomation.ROTATION_UNFREEZE)
+            automation.setRotation(android.app.UiAutomation.ROTATION_FREEZE_0) // unfreezing left a TV emulator turned 90° for the tests after it
         }
     }
 

@@ -82,6 +82,21 @@ class EpgMatcherTest {
         assertEquals(EpgRef(1, "CNN.us"), m.match("cnn.US", listOf("CNN")))
     }
 
+    /** GitHub #114: iptv-org's playlists add the feed to the id ("arte.de@SD"); guides write "ARTE.de". */
+    @Test
+    fun aTvgIdWithAFeedFindsTheGuideWithout() {
+        val m = EpgMatcher()
+        m.add(1, 0, ch("ARTE.de", "DE - ARTE"))
+        m.add(2, 0, ch("zdf.de@HD", "ZDF"))
+        m.add(2, 0, ch("zdf.de", "ZDF"))
+        assertEquals(EpgRef(1, "ARTE.de"), m.match("arte.de@SD", listOf("arte (Germany) (720p) [Geo-blocked]")))
+        assertEquals("the exact id first", EpgRef(2, "zdf.de"), m.match("zdf.de", emptyList()))
+        assertEquals(EpgRef(2, "zdf.de@HD"), m.match("ZDF.de@HD", emptyList()))
+        m.add(3, 0, ch("kika.de@SD", "KiKA"))
+        assertEquals(EpgRef(3, "kika.de@SD"), m.match("kika.de", emptyList()))
+        assertEquals(null, m.match("@SD", emptyList()))
+    }
+
     @Test
     fun matchFallsBackToNormalizedDisplayName() {
         val m = EpgMatcher()

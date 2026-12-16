@@ -4,6 +4,38 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.EventNote
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.automirrored.rounded.Sort
+import androidx.compose.material.icons.automirrored.rounded.ViewList
+import androidx.compose.material.icons.rounded.CreateNewFolder
+import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.DeleteSweep
+import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.FiberManualRecord
+import androidx.compose.material.icons.rounded.FolderOff
+import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material.icons.rounded.Notifications
+import androidx.compose.material.icons.rounded.Repeat
+import androidx.compose.material.icons.rounded.Restore
+import androidx.compose.material.icons.rounded.Schedule
+import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.Star
+import androidx.compose.material.icons.rounded.SwapVert
+import androidx.compose.material.icons.rounded.Tag
+import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.material.icons.rounded.Visibility
+import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -22,12 +54,19 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.zIndex
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.tv.material3.Icon
 import androidx.tv.material3.Text
 import app.tiviate.data.AppSettings
 import app.tiviate.data.Category
@@ -36,7 +75,11 @@ import app.tiviate.data.db.ChannelEntity
 import app.tiviate.ui.LocalGraph
 import app.tiviate.ui.LocalNavigator
 import app.tiviate.ui.Screen
+import app.tiviate.ui.components.ChannelLogo
 import app.tiviate.ui.components.FocusSurface
+import app.tiviate.ui.components.RowIcon
+import app.tiviate.ui.components.formatTime
+import app.tiviate.ui.components.minutesLeft
 import app.tiviate.ui.player.categoryLabel
 import app.tiviate.ui.player.focusSoon
 import app.tiviate.ui.theme.Tokens
@@ -212,16 +255,23 @@ fun ChannelSheet(
     }
 
     val bottomSheet = app.tiviate.ui.components.usesBottomSheets()
+    // The programme's section title: when it is on, and on air how long is left.
+    val programmeTimes = target.programmeStartMs?.let { start -> target.programmeStopMs?.let { stop ->
+        val now = System.currentTimeMillis()
+        formatTime(start) + " – " + formatTime(stop) + if (now in start until stop) " · " + app.tiviate.ui.guide.timeLeft(minutesLeft(stop, now)) else ""
+    } }
     // A kids profile: nothing that changes the list for everyone (Settings asks for the PIN).
     val kids by graph.profiles.kidsOn.collectAsState(initial = false)
     val rows = buildList<SheetItem> {
         // Phones have Search and Settings in the bottom bar: the sheet starts with the channel.
         if (!bottomSheet) {
-            add(SheetItem.Row("sheet_search", t("Search")) { onClose(); nav.push(Screen.Search) })
-            add(SheetItem.Row("sheet_settings", t("Settings")) { onClose(); nav.push(Screen.Settings) })
+            add(SheetItem.Top(
+                SheetItem.Row("sheet_search", t("Search")) { onClose(); nav.push(Screen.Search) },
+                SheetItem.Row("sheet_settings", t("Settings")) { onClose(); nav.push(Screen.Settings) },
+            ))
         }
         if (target.programmeTitle != null && onDescription != null) {
-            add(SheetItem.Header(target.programmeTitle))
+            add(SheetItem.Header(target.programmeTitle, sub = programmeTimes))
             add(SheetItem.Row("sheet_description", t("Programme description")) { onClose(); onDescription() })
             val start = target.programmeStartMs
             val stop = target.programmeStopMs
@@ -267,7 +317,7 @@ fun ChannelSheet(
             }
         }
         if (ch != null) {
-            add(SheetItem.Header(ch.name + (watchedSec?.takeIf { it >= 60 }?.let { "  ·  " + tf("watched %s", watchTimeLabel(it)) } ?: "")))
+            add(SheetItem.Header(ch.name, sub = watchedSec?.takeIf { it >= 60 }?.let { tf("watched %s", watchTimeLabel(it)) }, channel = ch))
             if (onProgrammes != null) add(SheetItem.Row("sheet_programmes", t("Programmes")) { onClose(); onProgrammes() })
             val fav = ch.stableKey in favorites
             add(SheetItem.Row("sheet_favorite", if (fav) t("Remove from Favorites") else t("Add to Favorites")) {
@@ -281,7 +331,7 @@ fun ChannelSheet(
                 s.copy(lockedChannels = if (lock) s.lockedChannels + channelKey else s.lockedChannels - channelKey)
             })
             add(SheetItem.Row("sheet_rename", t("Rename channel")) { dialog = SheetDialog.RenameChannel })
-            add(SheetItem.Row("sheet_number", tf("Change number (%d)", ch.number)) { dialog = SheetDialog.ChannelNumber })
+            add(SheetItem.Row("sheet_number", t("Change number"), value = ch.number.toString()) { dialog = SheetDialog.ChannelNumber })
             if (ch.renamed) add(SheetItem.Row("sheet_restore_name", t("Restore channel name")) { scope.launch { graph.channels.restoreChannelName(ch); onClose() } })
             add(SheetItem.Row("sheet_assign_guide", t("Assign guide")) { dialog = SheetDialog.AssignGuide })
             if (ch.epgRef != null) add(SheetItem.Row("sheet_guide_time", t("Guide time")) { dialog = SheetDialog.GuideTime })
@@ -309,7 +359,7 @@ fun ChannelSheet(
             add(SheetItem.Row("sheet_reorder", t("Reorder channels")) { onClose(); nav.push(Screen.ManageChannels(target.playlistId, cat, reorder = true)) })
         }
         if (cat == Category.All || cat is Category.Group) {
-            add(SheetItem.Row("sheet_sort", tf("Sort channels: %s", settings.channelSort.label)) {
+            add(SheetItem.Row("sheet_sort", t("Sort channels"), value = settings.channelSort.label) {
                 scope.launch { graph.settings.update { it.copy(channelSort = ChannelSort.entries[(it.channelSort.ordinal + 1) % ChannelSort.entries.size]) } }
             })
         }
@@ -335,25 +385,18 @@ fun ChannelSheet(
     }.filter { !kids || it !is SheetItem.Row || it.tag in KIDS_ROWS }
 
     val list: @Composable (Modifier) -> Unit = { listModifier ->
-        LazyColumn(listModifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        // The padding is inside the list, so a focused row's ring and scale are never cut at its edges.
+        LazyColumn(listModifier, contentPadding = PaddingValues(horizontal = 16.dp, vertical = 20.dp)) {
             val firstRow = rows.indexOfFirst { it is SheetItem.Row && (ch == null || it.tag == "sheet_favorite") }.coerceAtLeast(0)
             items(rows.size) { i ->
                 when (val item = rows[i]) {
-                    is SheetItem.Header -> Text(
-                        item.title,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.padding(start = 12.dp, top = 14.dp, bottom = 4.dp),
-                        style = TextStyle(color = Tokens.Cyan, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold),
+                    is SheetItem.Top -> SheetTop(item)
+                    is SheetItem.Header -> SheetHeader(item, spaced = i > 0)
+                    // Rows between two titles share one rounded panel, as in Settings.
+                    is SheetItem.Row -> SheetRow(
+                        item, first = rows.getOrNull(i - 1) !is SheetItem.Row, last = rows.getOrNull(i + 1) !is SheetItem.Row,
+                        modifier = if (i == firstRow) Modifier.focusRequester(first) else Modifier,
                     )
-                    is SheetItem.Row -> FocusSurface(
-                        onClick = item.onClick,
-                        modifier = (if (i == firstRow) Modifier.focusRequester(first) else Modifier).fillMaxWidth().testTag(item.tag),
-                        container = Color.Transparent,
-                        scale = 1.02f,
-                    ) {
-                        Text(item.label, modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp), style = TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize))
-                    }
                 }
             }
         }
@@ -362,7 +405,7 @@ fun ChannelSheet(
         app.tiviate.ui.components.BottomSheet(onClose, "channel_sheet") { list(Modifier.fillMaxWidth().weight(1f, fill = false)) }
     } else {
         Box(Modifier.fillMaxSize().background(Tokens.ScrimSoft).testTag("channel_sheet"), contentAlignment = Alignment.CenterEnd) {
-            list(Modifier.width(520.dp).fillMaxHeight().background(Tokens.Surface).padding(horizontal = 16.dp, vertical = 24.dp))
+            list(Modifier.width(440.dp).fillMaxHeight().background(Tokens.Surface))
         }
     }
 }
@@ -371,9 +414,106 @@ fun ChannelSheet(
 private val KIDS_ROWS = setOf("sheet_search", "sheet_settings", "sheet_description", "sheet_remind", "sheet_programmes", "sheet_favorite", "sheet_remove_recent")
 
 private sealed interface SheetItem {
-    data class Header(val title: String) : SheetItem
-    data class Row(val tag: String, val label: String, val onClick: () -> Unit) : SheetItem
+    /** A section's title: the programme (with its times), the channel (its logo and watch time) or the group. */
+    data class Header(val title: String, val sub: String? = null, val channel: ChannelEntity? = null) : SheetItem
+    /** [value]: a short current value at the row's end ("1" for the channel's number). */
+    data class Row(val tag: String, val label: String, val value: String? = null, val onClick: () -> Unit) : SheetItem
+    /** TVs: "Options" with Search and Settings as round buttons (phones have them in the bottom bar). */
+    data class Top(val search: Row, val settings: Row) : SheetItem
 }
+
+@Composable
+private fun SheetTop(top: SheetItem.Top) {
+    Row(Modifier.fillMaxWidth().padding(start = 6.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Text(t("Options"), Modifier.weight(1f), style = TextStyle(color = Tokens.Text, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold))
+        RoundButton(Icons.Rounded.Search, top.search)
+        RoundButton(Icons.Rounded.Settings, top.settings)
+    }
+}
+
+@Composable
+private fun RoundButton(icon: ImageVector, row: SheetItem.Row) {
+    FocusSurface(
+        onClick = row.onClick,
+        modifier = Modifier.size(44.dp).testTag(row.tag).semantics { contentDescription = row.label },
+        shape = CircleShape, container = Tokens.Raised, scale = 1.08f,
+    ) {
+        Icon(icon, contentDescription = null, tint = Tokens.TextSecondary, modifier = Modifier.align(Alignment.Center).size(20.dp))
+    }
+}
+
+@Composable
+private fun SheetHeader(header: SheetItem.Header, spaced: Boolean) {
+    Row(
+        Modifier.fillMaxWidth().padding(start = 6.dp, end = 6.dp, top = if (spaced) 18.dp else 0.dp, bottom = 8.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        header.channel?.let { ChannelLogo(it, 30.dp) }
+        Text(header.title, Modifier.weight(1f, fill = false), maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize, fontWeight = FontWeight.Bold))
+        header.sub?.let { Text(it, maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize)) }
+    }
+}
+
+@Composable
+private fun SheetRow(item: SheetItem.Row, first: Boolean, last: Boolean, modifier: Modifier) {
+    val r = 20.dp
+    val panel = RoundedCornerShape(topStart = if (first) r else 0.dp, topEnd = if (first) r else 0.dp, bottomStart = if (last) r else 0.dp, bottomEnd = if (last) r else 0.dp)
+    val danger = item.tag in DANGER_ROWS
+    // The list draws each row over the one before: the focused row comes to the front, or the next row would cover the
+    // bottom of its ring and its slightly larger size.
+    var focused by remember { mutableStateOf(false) }
+    Column(Modifier.zIndex(if (focused) 1f else 0f).fillMaxWidth().background(Tokens.Raised, panel).padding(start = 5.dp, end = 5.dp, top = if (first) 5.dp else 0.dp, bottom = if (last) 5.dp else 0.dp)) {
+        if (!first) Box(Modifier.padding(horizontal = 14.dp).fillMaxWidth().height(1.dp).background(Tokens.Background))
+        FocusSurface(
+            onClick = item.onClick,
+            modifier = modifier.onFocusChanged { focused = it.isFocused }.fillMaxWidth().heightIn(min = 50.dp).testTag(item.tag),
+            shape = RoundedCornerShape(16.dp), container = Color.Transparent, scale = 1.02f,
+        ) {
+            Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                SHEET_ICONS[item.tag]?.let { RowIcon(it, danger) }
+                Text(item.label, Modifier.weight(1f), maxLines = 2, overflow = TextOverflow.Ellipsis, style = TextStyle(color = if (danger) Tokens.Danger else Tokens.Text, fontSize = Tokens.BodySize, fontWeight = FontWeight.Medium))
+                item.value?.let {
+                    Text(it, maxLines = 1, modifier = Modifier.background(Tokens.Outline, Tokens.PillShape).padding(horizontal = 10.dp, vertical = 2.dp), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold))
+                }
+                // Rows that open a screen of their own.
+                if (item.tag in OPENS_SCREEN) Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null, tint = Tokens.TextSecondary, modifier = Modifier.size(22.dp))
+            }
+        }
+    }
+}
+
+private val DANGER_ROWS = setOf("sheet_delete_group")
+private val OPENS_SCREEN = setOf("sheet_programmes", "sheet_manage_favorites", "sheet_visibility", "sheet_reorder", "sheet_manage_groups")
+
+private val SHEET_ICONS: Map<String, ImageVector> = mapOf(
+    "sheet_description" to Icons.Rounded.Info,
+    "sheet_record" to Icons.Rounded.FiberManualRecord,
+    "sheet_record_series" to Icons.Rounded.Repeat,
+    "sheet_remind" to Icons.Rounded.Notifications,
+    "sheet_programmes" to Icons.AutoMirrored.Rounded.ViewList,
+    "sheet_favorite" to Icons.Rounded.Star,
+    "sheet_hide" to Icons.Rounded.VisibilityOff,
+    "sheet_lock" to Icons.Rounded.Lock,
+    "sheet_rename" to Icons.Rounded.Edit,
+    "sheet_number" to Icons.Rounded.Tag,
+    "sheet_restore_name" to Icons.Rounded.Restore,
+    "sheet_assign_guide" to Icons.AutoMirrored.Rounded.EventNote,
+    "sheet_guide_time" to Icons.Rounded.Schedule,
+    "sheet_add_to_group" to Icons.Rounded.CreateNewFolder,
+    "sheet_remove_from_group" to Icons.Rounded.FolderOff,
+    "sheet_remove_recent" to Icons.Rounded.DeleteSweep,
+    "sheet_manage_favorites" to Icons.Rounded.Star,
+    "sheet_visibility" to Icons.Rounded.Visibility,
+    "sheet_reorder" to Icons.Rounded.SwapVert,
+    "sheet_sort" to Icons.AutoMirrored.Rounded.Sort,
+    "sheet_rename_group" to Icons.Rounded.Edit,
+    "sheet_clear_recent" to Icons.Rounded.DeleteSweep,
+    "sheet_lock_group" to Icons.Rounded.Lock,
+    "sheet_hide_group" to Icons.Rounded.VisibilityOff,
+    "sheet_delete_group" to Icons.Rounded.Delete,
+    "sheet_create_group" to Icons.Rounded.CreateNewFolder,
+    "sheet_manage_groups" to Icons.Rounded.Tune,
+)
 
 /** "45 min", "3 h 12 min": a channel's total watch time. */
 internal fun watchTimeLabel(seconds: Int): String {

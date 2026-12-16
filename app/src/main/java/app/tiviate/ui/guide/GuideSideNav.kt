@@ -28,6 +28,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.ui.Alignment
 
 import androidx.compose.foundation.background
+import androidx.compose.material.icons.rounded.Replay
+import androidx.compose.foundation.layout.height
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -183,6 +187,8 @@ private fun Modifier.leftRight(onLeft: () -> Unit, onRight: () -> Unit) = onPrev
 @Composable
 fun GroupsColumn(
     playlistName: String?,
+    /** What kind of playlist it is (M3U link, Xtream Codes…), under its name. */
+    playlistKind: String? = null,
     entries: List<GroupEntry>,
     selected: Category,
     onPick: (Category) -> Unit,
@@ -222,11 +228,11 @@ fun GroupsColumn(
     val browse = app.tiviate.ui.player.rememberSettledBrowse(onBrowse)
     Column(
         Modifier
-            .width(280.dp)
+            .width(268.dp)
             .fillMaxHeight()
-            // Full height, with the right-hand corners rounded at the top and bottom.
-            .background(Tokens.Surface, RoundedCornerShape(topEnd = 24.dp, bottomEnd = 24.dp))
-            .padding(top = 22.dp, start = 12.dp, end = 12.dp)
+            // Full height, with the right-hand corners rounded; a shade lighter than the side menu beside it.
+            .background(Tokens.Raised, RoundedCornerShape(topEnd = 28.dp, bottomEnd = 28.dp))
+            .padding(top = 20.dp, start = 12.dp, end = 12.dp)
             .onPreviewKeyEvent { e ->
                 if (e.key != Key.DirectionLeft || playlistsAt < 0) return@onPreviewKeyEvent false
                 when (leftPress.onKey(e.nativeKeyEvent)) {
@@ -238,18 +244,22 @@ fun GroupsColumn(
             }
             .leftRight(onLeft) { browse.flush(); onRight() }
             .testTag("guide_groups"),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        // Heading: the playlist these groups belong to (the sections name their own).
+        // Heading: the playlist these groups belong to (the sections name their own), and what kind it is.
         playlistName?.takeIf { !tree }?.let {
-            Row(Modifier.padding(horizontal = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Box(Modifier.size(30.dp).background(Tokens.BrandGradient, CircleShape), contentAlignment = Alignment.Center) {
-                    Icon(Icons.Rounded.PlaylistPlay, contentDescription = null, tint = Tokens.Text, modifier = Modifier.size(18.dp))
+            Row(Modifier.padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Box(Modifier.size(38.dp).background(Tokens.BrandGradient, CircleShape), contentAlignment = Alignment.Center) {
+                    Icon(Icons.Rounded.PlaylistPlay, contentDescription = null, tint = Tokens.Text, modifier = Modifier.size(20.dp))
                 }
-                Text(it, maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Text, fontSize = Tokens.HeadingSize, fontWeight = FontWeight.Bold))
+                Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
+                    Text(it, maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Text, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold))
+                    playlistKind?.let { kind -> Text(kind, maxLines = 1, style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize)) }
+                }
             }
         }
-        LazyColumn(state = listState, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        // Room inside the list for the focused row's zoom and ring, which the list's clip would cut flat.
+        LazyColumn(state = listState, contentPadding = androidx.compose.foundation.layout.PaddingValues(top = 6.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
             items(shown.size) { i ->
                 val e = shown[i]
                 if (e is GroupEntry.Header && e.playlist == null) {
@@ -266,15 +276,13 @@ fun GroupsColumn(
                 }
                 val icon = when (e) {
                     is GroupEntry.SwitchPlaylist, is GroupEntry.Header -> Icons.Rounded.PlaylistPlay
-                    is GroupEntry.Pick -> when (e.category) {
-                        Category.Favorites, Category.AllFavorites -> Icons.Rounded.Star
-                        Category.All -> Icons.Rounded.LiveTv
-                        Category.Recent, Category.AllRecent, Category.CatchUp -> Icons.Rounded.History
-                        is Category.Custom -> Icons.Rounded.Bookmark
-                        is Category.Group -> Icons.Rounded.Folder
-                    }
+                    is GroupEntry.Pick -> groupIcon(e.category)
                 }
                 val count = (e as? GroupEntry.Pick)?.count?.takeIf { counts }
+                // A thin line between your lists (Favorites, All channels, Recent…) and the provider's groups.
+                val firstProviderGroup = e is GroupEntry.Pick && e.category is Category.Group &&
+                    (shown.getOrNull(i - 1) as? GroupEntry.Pick)?.category?.let { it !is Category.Group } == true
+                if (firstProviderGroup) Box(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp).height(1.dp).background(Tokens.Outline.copy(alpha = 0.6f)))
                 FocusSurface(
                     onClick = {
                         browse.flush()
@@ -298,43 +306,60 @@ fun GroupsColumn(
                                 is GroupEntry.Header -> "header_${e.playlist?.id}"
                             },
                         ),
-                    container = if (isSelected) Tokens.Selected else Color.Transparent,
-                    shape = Tokens.SmallShape,
+                    container = groupRowColor(isSelected),
+                    shape = Tokens.PillShape,
                     scale = 1.02f,
                 ) {
-                    Row(
-                        Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    ) {
-                        Icon(icon, contentDescription = null, tint = if (isSelected) Tokens.Cyan else Tokens.TextSecondary, modifier = Modifier.size(20.dp))
-                        Text(
-                            label,
-                            modifier = Modifier.weight(1f),
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            style = TextStyle(
-                                color = if (isSelected) Tokens.Cyan else Tokens.Text,
-                                fontSize = Tokens.BodySize,
-                                fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
-                            ),
-                        )
-                        // A section: ^ open, v closed (the others open by switching to them).
-                        if (tree && e !is GroupEntry.Pick) Icon(
-                            if (e is GroupEntry.Header && open) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
-                            contentDescription = null, tint = Tokens.TextSecondary, modifier = Modifier.size(20.dp),
-                        )
-                        // Channel count as a quiet badge on the right.
-                        count?.let {
-                            Text(
-                                "$it",
-                                style = TextStyle(color = if (isSelected) Tokens.Cyan else Tokens.TextSecondary, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold),
-                                modifier = Modifier.background(Tokens.Raised, Tokens.PillShape).padding(horizontal = 9.dp, vertical = 2.dp).testTag("group_count"),
-                            )
-                        }
-                    }
+                    GroupRowContent(icon, label, isSelected, count, if (tree && e !is GroupEntry.Pick) e is GroupEntry.Header && open else null)
                 }
             }
+        }
+    }
+}
+
+/** A group's icon (the guide's groups, the player's list). */
+internal fun groupIcon(c: Category): ImageVector = when (c) {
+    Category.Favorites, Category.AllFavorites -> Icons.Rounded.Star
+    Category.All -> Icons.Rounded.LiveTv
+    Category.Recent, Category.AllRecent -> Icons.Rounded.History
+    Category.CatchUp -> Icons.Rounded.Replay
+    is Category.Custom -> Icons.Rounded.Bookmark
+    is Category.Group -> Icons.Rounded.Folder
+}
+
+/** The container of a group row: the group on screen is tinted. */
+internal fun groupRowColor(selected: Boolean): Color = if (selected) Tokens.Cyan.copy(alpha = 0.14f).compositeOver(Tokens.Raised) else Color.Transparent
+
+/**
+ * A group row's look, in the guide's groups and the player's list: an icon badge (a filled circle for the group on
+ * screen), the name, an arrow for a playlist section ([expand]: open or closed; null: none), and the channel count.
+ */
+@Composable
+internal fun GroupRowContent(icon: ImageVector, label: String, selected: Boolean, count: Int?, expand: Boolean? = null) {
+    Row(
+        Modifier.fillMaxWidth().padding(start = 6.dp, end = 12.dp, top = 5.dp, bottom = 5.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Box(
+            Modifier.size(30.dp).background(
+                if (selected) Tokens.Cyan else Tokens.Cyan.copy(alpha = 0.16f).compositeOver(Tokens.Raised),
+                if (selected) CircleShape else RoundedCornerShape(10.dp),
+            ),
+            contentAlignment = Alignment.Center,
+        ) { Icon(icon, contentDescription = null, tint = if (selected) Tokens.Background else Tokens.Cyan, modifier = Modifier.size(16.dp)) }
+        Text(
+            label, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis,
+            style = TextStyle(color = if (selected) Tokens.Cyan else Tokens.Text, fontSize = Tokens.BodySize, fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium),
+        )
+        if (expand != null) Icon(if (expand) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore, contentDescription = null, tint = Tokens.TextSecondary, modifier = Modifier.size(20.dp))
+        // Channel count as a quiet badge on the right.
+        count?.let {
+            Text(
+                "$it",
+                style = TextStyle(color = if (selected) Tokens.Cyan else Tokens.TextSecondary, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.Bold),
+                modifier = Modifier.background(Tokens.Background.copy(alpha = 0.45f), Tokens.PillShape).padding(horizontal = 9.dp, vertical = 2.dp).testTag("group_count"),
+            )
         }
     }
 }
@@ -394,31 +419,56 @@ fun NavRail(
                 down = all.getOrNull(i + 1)?.let { focus.getValue(it.tag) } ?: FocusRequester.Cancel
             },
             selected = e.selected,
+            // Profiles on: the person's first letter in a round badge, like an account picture.
+            avatar = if (e.tag == "rail_profile") e.label.firstOrNull()?.uppercase() else null,
         )
     }
+    // Design 1 ("Expressive rail"): a raised panel, the logo and name on top, every entry with an icon badge.
     Column(
         Modifier
-            .width(200.dp)
+            // With the groups beside it, 212 + 268 dp as the menu and groups took before: the guide keeps its room.
+            .width(212.dp)
             .fillMaxHeight()
-            .background(Tokens.Background, RoundedCornerShape(topEnd = 24.dp, bottomEnd = 24.dp))
-            .padding(vertical = 20.dp, horizontal = 10.dp)
+            .background(Tokens.Surface, RoundedCornerShape(topEnd = 28.dp, bottomEnd = 28.dp))
+            .padding(top = 20.dp, bottom = 16.dp, start = 12.dp, end = 12.dp)
             .leftRight(onLeft = {}, onRight = onRight)
             .testTag("guide_rail"),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        Text(t("Tiviate"), modifier = Modifier.padding(start = 14.dp, bottom = 20.dp), style = TextStyle(brush = Tokens.BrandGradient, fontSize = Tokens.TitleSize, fontWeight = FontWeight.Bold))
+        Row(Modifier.padding(start = 6.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            // The logo layer of the adaptive icon (as on the welcome screen); the Play build's resources give TVphile's.
+            androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(app.tiviate.R.mipmap.ic_launcher_foreground), contentDescription = null, modifier = Modifier.size(40.dp))
+            Text(t("Tiviate"), maxLines = 1, style = TextStyle(color = Tokens.Text, fontSize = 23.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = (-0.4).sp))
+        }
         top.forEach { Entry(it) }
         Spacer(Modifier.weight(1f))
+        Box(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 4.dp).height(1.dp).background(Tokens.Raised))
         bottom.forEach { Entry(it) }
     }
 }
 
 @Composable
-private fun RailRow(icon: ImageVector, label: String, tag: String, onClick: () -> Unit, modifier: Modifier = Modifier, selected: Boolean = false) {
-    FocusSurface(onClick = onClick, modifier = modifier.fillMaxWidth().testTag(tag), container = if (selected) Tokens.Selected else Color.Transparent, shape = Tokens.SmallShape, scale = 1.02f) {
-        Row(Modifier.padding(horizontal = 14.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-            Icon(icon, contentDescription = null, tint = if (selected) Tokens.Cyan else Tokens.Text, modifier = Modifier.size(22.dp))
-            Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize, fontWeight = FontWeight.Medium))
+private fun RailRow(icon: ImageVector, label: String, tag: String, onClick: () -> Unit, modifier: Modifier = Modifier, selected: Boolean = false, avatar: String? = null) {
+    FocusSurface(onClick = onClick, modifier = modifier.fillMaxWidth().testTag(tag), container = if (selected) Tokens.Selected else Color.Transparent, shape = Tokens.PillShape, scale = 1.03f) {
+        Row(Modifier.padding(start = 6.dp, end = 12.dp, top = 5.dp, bottom = 5.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            if (avatar != null) {
+                Box(Modifier.size(32.dp).background(Tokens.BrandGradient, CircleShape), contentAlignment = Alignment.Center) {
+                    Text(avatar, style = TextStyle(color = Tokens.Text, fontSize = 13.sp, fontWeight = FontWeight.ExtraBold))
+                }
+            } else {
+                // The screen it is on: a filled circle; the others: a tonal square badge.
+                Box(
+                    Modifier.size(32.dp).background(
+                        if (selected) Tokens.Cyan else Tokens.Cyan.copy(alpha = 0.16f).compositeOver(Tokens.Surface),
+                        if (selected) CircleShape else RoundedCornerShape(10.dp),
+                    ),
+                    contentAlignment = Alignment.Center,
+                ) { Icon(icon, contentDescription = null, tint = if (selected) Tokens.Background else Tokens.Cyan, modifier = Modifier.size(17.dp)) }
+            }
+            Text(
+                label, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                style = TextStyle(color = if (selected) Tokens.Cyan else Tokens.Text, fontSize = Tokens.BodySize, fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium),
+            )
         }
     }
 }
