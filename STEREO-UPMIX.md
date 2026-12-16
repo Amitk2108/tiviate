@@ -6,7 +6,7 @@ The switch defaults to off. Switching it rebuilds the player and may briefly int
 
 Use an output that accepts 5.1 linear PCM, typically HDMI to a receiver or a compatible eARC chain. The feature does not encode Dolby Digital. Direct Dolby/DTS passthrough skips processing. For a Dolby stereo stream, try disabling audio passthrough so the player decodes it first. Tunneling resumes according to your saved preference when you turn upmix off.
 
-The processor handles decoded two-channel PCM16. It derives centre and low-pass bass from the common signal and delayed surround channels from the difference. Identical left and right signals produce silent rear channels. This cannot recover an original discrete surround mix. Mono and multichannel PCM skip processing. The stream badge describes the source.
+The processor handles decoded two-channel PCM16. It derives centre and low-pass bass from the common signal. Rear left and rear right play copies of the left and right inputs respectively, both delayed by 15 ms at half gain. This cannot recover an original discrete surround mix. Mono and multichannel PCM skip processing. The stream badge describes the source.
 
 Android 13 and later report the media route. Earlier releases use connected HDMI devices as a heuristic. Device reports can be incomplete. The player checks at audio configuration time. After changing outputs, retune or toggle the setting to recheck. If you hear silence or distortion, turn upmix off.
 

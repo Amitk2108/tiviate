@@ -8,13 +8,20 @@ import java.nio.ByteOrder;
 import java.util.Arrays;
 import java.util.function.IntPredicate;
 
-/** Matrix upmix of interleaved stereo PCM16 to Android 5.1. One output frame per input frame. */
+/**
+ * Upmixes interleaved stereo PCM16 to Android 5.1, one output frame per input frame.
+ * BL and BR are delayed, half-gain copies of the left and right inputs respectively.
+ */
 @UnstableApi
 final class StereoUpmix extends BaseAudioProcessor {
+    // The delay keeps centred sounds such as commentary anchored at the front (precedence effect).
+    private static final int REAR_DELAY_MS = 15;
+    private static final float REAR_GAIN = 0.5f;
+
     private final IntPredicate supports51;
     private final ByteBuffer partial = ByteBuffer.allocate(4).order(ByteOrder.nativeOrder());
     private float[] delay = new float[0];
-    private int cursor, leftDelay;
+    private int cursor;
     private float alpha, bass1, bass2;
 
     StereoUpmix(IntPredicate supports51) {
@@ -36,9 +43,8 @@ final class StereoUpmix extends BaseAudioProcessor {
         bass1 = bass2 = 0;
         if (outputAudioFormat == AudioFormat.NOT_SET) return;
         int rate = outputAudioFormat.sampleRate;
-        leftDelay = rate * 12 / 1000;
-        int rightDelay = rate * 17 / 1000;
-        if (delay.length != rightDelay) delay = new float[rightDelay];
+        int delayFrames = rate * REAR_DELAY_MS / 1000;
+        if (delay.length != 2 * delayFrames) delay = new float[2 * delayFrames];
         else Arrays.fill(delay, 0f);
         alpha = (float) (1 - Math.exp(-2 * Math.PI * 120 / rate));
     }
@@ -68,21 +74,19 @@ final class StereoUpmix extends BaseAudioProcessor {
 
     private void writeFrame(int left, int right, ByteBuffer out) {
         float mid = (left + right) * 0.5f;
-        float side = (left - right) * 0.5f;
         // Two low-pass stages. Keep the synthetic LFE low to allow for playback gain.
         bass1 += alpha * (mid - bass1);
         bass2 += alpha * (bass1 - bass2);
-        // Unequal delays spread ambience without sending centred dialogue to the rear.
-        int tap = cursor - leftDelay;
-        if (tap < 0) tap += delay.length;
         // FL, FR, FC, LFE, BL, BR. Each gain is below unity and both filters are bounded.
         out.putShort((short) (left * 0.68f));
         out.putShort((short) (right * 0.68f));
         out.putShort((short) (mid * 0.60f));
         out.putShort((short) (bass2 * 0.18f));
-        out.putShort((short) (delay[tap] * 0.45f));
-        out.putShort((short) (-delay[cursor] * 0.45f));
-        delay[cursor] = side;
-        if (++cursor == delay.length) cursor = 0;
+        out.putShort((short) (delay[cursor] * REAR_GAIN));
+        out.putShort((short) (delay[cursor + 1] * REAR_GAIN));
+        delay[cursor] = left;
+        delay[cursor + 1] = right;
+        cursor += 2;
+        if (cursor == delay.length) cursor = 0;
     }
 }

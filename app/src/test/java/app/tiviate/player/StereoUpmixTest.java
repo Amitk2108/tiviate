@@ -16,6 +16,7 @@ import org.junit.runner.RunWith;
 @RunWith(AndroidJUnit4.class)
 public class StereoUpmixTest {
     private static final AudioFormat STEREO = new AudioFormat(48000, 2, C.ENCODING_PCM_16BIT);
+    private static final int DELAY_FRAMES = 720; // 15 ms at 48 kHz
     private final StereoUpmix processor = new StereoUpmix(rate -> rate == 48000);
 
     private void start() throws Exception {
@@ -45,7 +46,7 @@ public class StereoUpmixTest {
         assertFalse(processor.isActive());
     }
 
-    @Test public void commonSignalHasCentreAndBassWithoutRearLeakage() throws Exception {
+    @Test public void commonSignalReachesBothRearsAfterTheDelay() throws Exception {
         start();
         ByteBuffer out = mix(signal(2000, 16000, 16000));
         assertEquals(24000, out.remaining());
@@ -54,22 +55,28 @@ public class StereoUpmixTest {
             assertTrue(out.getShort() > 0);
             short lfe = out.getShort();
             if (i > 1000) assertTrue(lfe > 1000 && lfe < 6000);
-            assertEquals(0, out.getShort());
-            assertEquals(0, out.getShort());
+            int expectedRear = i < DELAY_FRAMES ? 0 : 8000;
+            assertEquals(expectedRear, out.getShort());
+            assertEquals(expectedRear, out.getShort());
         }
     }
 
     @Test public void leftAndRightStayOnTheirOwnSide() throws Exception {
         start();
-        ByteBuffer left = mix(signal(1, 32767, 0));
+        ByteBuffer left = mix(signal(DELAY_FRAMES + 1, 32767, 0));
         assertTrue(left.getShort() > 0);
         assertEquals(0, left.getShort());
-        ByteBuffer right = mix(signal(1, 0, -32768));
+        assertEquals(16383, left.getShort(DELAY_FRAMES * 12 + 8));
+        assertEquals(0, left.getShort(DELAY_FRAMES * 12 + 10));
+
+        ByteBuffer right = mix(signal(DELAY_FRAMES + 1, 0, -32768));
         assertEquals(0, right.getShort());
         assertTrue(right.getShort() < 0);
+        assertEquals(0, right.getShort(DELAY_FRAMES * 12 + 8));
+        assertEquals(-16384, right.getShort(DELAY_FRAMES * 12 + 10));
     }
 
-    @Test public void differenceSurvivesBufferBoundaryAndLeavesCentreSilent() throws Exception {
+    @Test public void oppositeChannelsSurviveBufferBoundaryAndLeaveCentreSilent() throws Exception {
         start();
         ByteBuffer first = mix(signal(500, 30000, -30000));
         assertEquals(0, first.getShort(8));
@@ -82,6 +89,22 @@ public class StereoUpmixTest {
         assertEquals(0, out.getShort());
         assertTrue(out.getShort() > 0);
         assertTrue(out.getShort() < 0);
+    }
+
+    @Test public void rearsFollowTheirOwnInputAtHalfGainAcrossRingWraps() throws Exception {
+        start();
+        int frames = 3 * DELAY_FRAMES + 1;
+        ByteBuffer input = signal(frames, 0, 0);
+        for (int n = 0; n < frames; n++) {
+            input.putShort(n * 4, (short) (13 * n - 7001));
+            input.putShort(n * 4 + 2, (short) (12001 - 17 * n));
+        }
+        ByteBuffer out = mix(input);
+        for (int n = 0; n < frames - DELAY_FRAMES; n++) {
+            int rear = (n + DELAY_FRAMES) * 12 + 8;
+            assertEquals((short) (input.getShort(n * 4) * 0.5f), out.getShort(rear));
+            assertEquals((short) (input.getShort(n * 4 + 2) * 0.5f), out.getShort(rear + 2));
+        }
     }
 
     @Test public void flushClearsHistoryAndResetDisablesProcessing() throws Exception {
