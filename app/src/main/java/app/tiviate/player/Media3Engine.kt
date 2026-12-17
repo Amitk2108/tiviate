@@ -23,6 +23,9 @@ import androidx.media3.datasource.okhttp.OkHttpDataSource
 import androidx.media3.exoplayer.DefaultLoadControl
 import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.Renderer
+import androidx.media3.exoplayer.text.TextOutput
+import androidx.media3.exoplayer.text.TextRenderer
 import androidx.media3.exoplayer.mediacodec.MediaCodecSelector
 import androidx.media3.exoplayer.mediacodec.MediaCodecUtil
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
@@ -31,6 +34,7 @@ import androidx.media3.extractor.DefaultExtractorsFactory
 import androidx.media3.extractor.ts.DefaultTsPayloadReaderFactory
 import androidx.media3.ui.PlayerView
 import app.tiviate.data.AppSettings
+import app.tiviate.player.subtitle.DvbSubtitleDecoderFactory
 import java.util.Locale
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
@@ -331,6 +335,20 @@ class Media3Engine(
                         return shiftAudioClock(super.getCurrentPositionUs(sourceEnded), audioOffsetUs)
                     }
                 }
+            }
+
+            // DVB subtitles (bitmap pages in MPEG-TS) have no Media3 decoder: add ours.
+            override fun buildTextRenderers(
+                context: Context,
+                output: TextOutput,
+                outputLooper: Looper,
+                extensionRendererMode: Int,
+                out: ArrayList<Renderer>,
+            ) {
+                val textRenderer = TextRenderer(output, outputLooper, DvbSubtitleDecoderFactory())
+                @Suppress("DEPRECATION")
+                textRenderer.experimentalSetLegacyDecodingEnabled(true)
+                out.add(textRenderer)
             }
         }
             .setEnableDecoderFallback(true)
