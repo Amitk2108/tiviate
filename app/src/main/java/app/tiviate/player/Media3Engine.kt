@@ -34,7 +34,6 @@ import androidx.media3.extractor.DefaultExtractorsFactory
 import androidx.media3.extractor.ts.DefaultTsPayloadReaderFactory
 import androidx.media3.ui.PlayerView
 import app.tiviate.data.AppSettings
-import app.tiviate.player.subtitle.DvbSubtitleDecoderFactory
 import java.util.Locale
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
@@ -345,10 +344,14 @@ class Media3Engine(
                 extensionRendererMode: Int,
                 out: ArrayList<Renderer>,
             ) {
-                val textRenderer = TextRenderer(output, outputLooper, DvbSubtitleDecoderFactory())
-                @Suppress("DEPRECATION")
-                textRenderer.experimentalSetLegacyDecodingEnabled(true)
-                out.add(textRenderer)
+                // DVB subtitles reach the renderer undecoded: Media3's own DvbParser
+                // (SubtitleDecoderFactory.DEFAULT) decodes them.
+                out.add(
+                    TextRenderer(output, outputLooper).apply {
+                        @Suppress("DEPRECATION")
+                        experimentalSetLegacyDecodingEnabled(true)
+                    },
+                )
             }
         }
             .setEnableDecoderFallback(true)
