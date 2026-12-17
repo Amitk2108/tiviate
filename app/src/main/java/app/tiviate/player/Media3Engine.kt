@@ -515,10 +515,15 @@ class Media3Engine(
         val factory = DefaultMediaSourceFactory(if (live) androidx.media3.datasource.DataSource.Factory { LengthUnknown(dataSource.createDataSource()) } else dataSource, EXTRACTORS)
         r.drm?.let { spec -> val manager = DrmSupport.sessionManager(spec, network); factory.setDrmSessionManagerProvider { manager } }
         // A kind of link this build has no player part for (rtsp://, Smooth Streaming): the error card, not a crash (report #132).
+        val isHls = item.localConfiguration?.mimeType == androidx.media3.common.MimeTypes.APPLICATION_M3U8
         val source = try {
-            if (hlsReadStream == r.url && r.drm == null && item.localConfiguration?.mimeType == androidx.media3.common.MimeTypes.APPLICATION_M3U8) {
+            if (hlsReadStream == r.url && r.drm == null && isHls) {
                 androidx.media3.exoplayer.hls.HlsMediaSource.Factory(dataSource).setAllowChunklessPreparation(false)
                     .setExtractorFactory(HlsIgnoringPlaylistCodecs).createMediaSource(item)
+            } else if (isHls && r.drm == null) {
+                // HLS segments get the subtitle clock guard (see SubtitleClock.kt); DRM keeps the default path.
+                androidx.media3.exoplayer.hls.HlsMediaSource.Factory(dataSource)
+                    .setExtractorFactory(SubtitleClockHlsExtractorFactory()).createMediaSource(item)
             } else factory.createMediaSource(item)
         } catch (e: IllegalStateException) {
             val kind = android.net.Uri.parse(r.url).scheme ?: "?"
