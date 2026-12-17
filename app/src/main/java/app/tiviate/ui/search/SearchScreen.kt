@@ -634,9 +634,14 @@ fun SearchScreen(sports: Boolean = false, radar: Boolean = false) {
                                     Row(Modifier.padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                                         ChannelLogo(c, 40.dp)
                                         Column {
-                                            Text(c.name, maxLines = 2, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold))
+                                            // GitHub #124 (trmdi): the channel playing gets the guide's green bars, and what's on now its progress.
+                                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                                Text(c.name, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false), style = TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold))
+                                                if (c.stableKey == current?.stableKey && c.playlistId == current?.playlistId) app.tiviate.ui.guide.PlayingBars("search_channel_playing")
+                                            }
                                             c.epgRef?.let { channelsNow[it]?.now }?.let { p ->
                                                 Text(p.title, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.testTag("search_channel_now"), style = TextStyle(color = Tokens.Cyan, fontSize = Tokens.CaptionSize))
+                                                app.tiviate.ui.components.ProgressLine(app.tiviate.ui.components.progressOf(p.startMs, p.stopMs, System.currentTimeMillis()), Modifier.padding(top = 3.dp), height = 2.dp)
                                             }
                                             // Another playlist's channel says whose it is.
                                             if (c.playlistId != activePid) playlistsById[c.playlistId]?.let {

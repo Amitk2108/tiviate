@@ -1,0 +1,1 @@
+Fixed: rare closes while loading streams and on some series; picking subtitles reset the sound track; refresh rate matching with tunneling on. Easier-to-read guide and info bar; recordings marked in the guide and in the player options.

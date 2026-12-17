@@ -112,6 +112,8 @@ fun Spinner(size: Dp = 44.dp, modifier: Modifier = Modifier) {
 fun NewBadge(modifier: androidx.compose.ui.Modifier = androidx.compose.ui.Modifier) {
     androidx.tv.material3.Text(
         app.tiviate.ui.t("New"),
+        // In a tight row it wrapped one letter per line (GitHub #97, Skates1616).
+        maxLines = 1, softWrap = false,
         modifier = modifier.border(1.dp, app.tiviate.ui.theme.Tokens.Cyan, app.tiviate.ui.theme.Tokens.PillShape)
             .padding(horizontal = 8.dp, vertical = 1.dp).testTag("programme_new"),
         style = androidx.compose.ui.text.TextStyle(color = app.tiviate.ui.theme.Tokens.Cyan, fontSize = app.tiviate.ui.theme.Tokens.CaptionSize, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold),

@@ -89,8 +89,10 @@ class LibraryRepository(
 
     /** Throws when the provider can't be reached (the page then offers to try again). */
     suspend fun seriesInfo(p: PlaylistEntity, seriesId: Long, client: OkHttpClient = http): XtreamSeriesInfo = withContext(Dispatchers.IO) {
-        if (p.type == PlaylistType.STALKER) return@withContext portalSeriesInfo(p, seriesId)
-        client.getOrThrow(XtreamUrls.api(creds(p), "get_series_info") + "&series_id=$seriesId", p.userAgent, "Series").use { XtreamVodJson.seriesInfo(it.body.source()) }
+        val info = if (p.type == PlaylistType.STALKER) portalSeriesInfo(p, seriesId)
+        else client.getOrThrow(XtreamUrls.api(creds(p), "get_series_info") + "&series_id=$seriesId", p.userAgent, "Series").use { XtreamVodJson.seriesInfo(it.body.source()) }
+        // Some providers list an episode twice in a season: the season's list closed Tiviate (report #251) and "next" replayed it.
+        info.copy(episodes = info.episodes.distinctBy { it.season to it.id })
     }
 
     fun moviePlay(p: PlaylistEntity, m: MovieEntity, startAtMs: Long) =

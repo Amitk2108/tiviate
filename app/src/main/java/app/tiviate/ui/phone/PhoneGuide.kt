@@ -93,6 +93,7 @@ private fun PhoneGuideBody(modifier: Modifier, embedded: Boolean) {
     val settings by graph.settings.screenSettings.collectAsStateWithLifecycle(AppSettings())
     val showCatchup = app.tiviate.ui.guide.rememberShowCatchup(playlist?.id, settings.showCatchupGroup)
     val reminders = remember(settings.reminders) { app.tiviate.data.Reminders.keys(settings) }
+    val recordings by remember { graph.db.recordings().observeActive() }.collectAsStateWithLifecycle(emptyList())
     val context = androidx.compose.ui.platform.LocalContext.current
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     val playing by graph.player.current.collectAsStateWithLifecycle()
@@ -236,6 +237,7 @@ private fun PhoneGuideBody(modifier: Modifier, embedded: Boolean) {
                                     highlight = settings.guideHighlight,
                                     channelWidth = LOGO_COLUMN,
                                     reminders = reminders,
+                                    recordings = recordings,
                                     rowHeight = app.tiviate.ui.guide.guideRowHeight(app.tiviate.ui.guide.guideScale(settings)),
                                     slide = slide,
                                     genreColours = settings.genreColours,

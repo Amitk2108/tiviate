@@ -77,6 +77,22 @@ class SubtitleMemoryTest {
         rule.waitUntil(5_000) { onMain { graph.player.engine.audioTracks().firstOrNull { it.selected }?.language?.startsWith("de") == true } }
     }
 
+    /** GitHub #137 (zlxyc): subtitles picked with "Turn on for all channels" left the sound track picked before alone. */
+    @Test
+    fun pickingSubtitlesKeepsThePickedSoundTrack() {
+        zapAndBack(forAll = true) {}
+        runBlocking { graph.settings.update { it.copy(preferredTextLanguage = "zz") } }
+        Thread.sleep(500)
+        onMain { graph.player.engine.selectAudio(graph.player.engine.audioTracks().first { it.language?.startsWith("de") == true }) }
+        rule.waitUntil(5_000) { onMain { graph.player.engine.audioTracks().firstOrNull { it.selected }?.language?.startsWith("de") == true } }
+        // As the subtitle picker does with "for all channels" on: the track, then its language saved for every channel.
+        val text = onMain { graph.player.engine.textTracks().first() }
+        onMain { graph.player.engine.selectText(text) }
+        runBlocking { graph.settings.update { it.copy(preferredTextLanguage = text.language ?: "und") } }
+        Thread.sleep(2_000)
+        assertTrue("the sound track stayed", onMain { graph.player.engine.audioTracks().firstOrNull { it.selected }?.language?.startsWith("de") == true })
+    }
+
     @Test
     fun subtitlesTurnedOffStayOffWithTheChannel() {
         val shown = zapAndBack(forAll = true) { graph.player.engine.selectText(null) }

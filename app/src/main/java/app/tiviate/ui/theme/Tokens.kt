@@ -83,7 +83,8 @@ object Tokens {
         BackgroundTheme.BLUE_GREY -> Color(0xFF2E3F50)
     }
     val Text = Color(0xFFEAF2FF)
-    val TextSecondary = Color(0xFF8DA2C0)
+    // Brighter than the first 0xFF8DA2C0: times, descriptions and past shows were hard to read from the sofa (Reddit, 17 Dec).
+    val TextSecondary = Color(0xFFA9BBD6)
     val Blue = Color(0xFF2D6BFF)
 
     /** The accent colour (named Cyan for its default). */

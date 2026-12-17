@@ -107,6 +107,7 @@ private fun GuideScreenBody() {
     val current by graph.player.current.collectAsStateWithLifecycle()
     val settings by graph.settings.screenSettings.collectAsStateWithLifecycle(AppSettings())
     val reminders = remember(settings.reminders) { app.tiviate.data.Reminders.keys(settings) }
+    val recordings by remember { graph.db.recordings().observeActive() }.collectAsStateWithLifecycle(emptyList())
     val items = vm.channels.collectAsLazyPagingItems()
 
     val now = rememberNow(30_000)
@@ -665,6 +666,7 @@ private fun GuideScreenBody() {
                                 focused = if (isFocusedRow) focusedBlock else null,
                                 highlight = settings.guideHighlight,
                                 reminders = reminders,
+                                recordings = recordings,
                                 guessCatchup = settings.catchupGuess,
                                 number = if (app.tiviate.data.numbersFromOne(category, settings.numberEachGroup, settings.numberFavorites)) i + 1 else null,
                                 rowHeight = rowHeight,

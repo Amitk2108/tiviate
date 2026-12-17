@@ -256,6 +256,8 @@ class FixtureServer {
         21L -> """{"info":{"plot":"A secret agent on missions across Europe."},"episodes":{""" +
             """"1":[${episode(2101, 1, 1, "The Barbershop", "A hidden lab under a barbershop.", "2017-05-15")},""" +
             """${episode(2102, 1, 2, "Operation Lisbon", "A chase through Lisbon's old town.", "2017-06-01")},""" +
+            """${episode(2103, 1, 3, "Double Agent", "Nobody is who they seem.", "2017-06-15")},""" +
+            // Listed twice, as some providers do (report #251): shown once.
             """${episode(2103, 1, 3, "Double Agent", "Nobody is who they seem.", "2017-06-15")}],""" +
             """"2":[${episode(2201, 2, 1, "Return of Boris", "An old enemy comes back.", "2018-05-01")},""" +
             """${episode(2202, 2, 2, "Final Mission", "Everything ends in Venice.", "2018-05-15")}]}}"""

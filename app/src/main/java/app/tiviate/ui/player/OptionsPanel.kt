@@ -6,6 +6,8 @@ import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.material.icons.rounded.MoreHoriz
+import androidx.compose.material.icons.rounded.Movie
+import androidx.compose.material.icons.rounded.VideoLibrary
 import androidx.compose.material.icons.rounded.FullscreenExit
 import androidx.compose.material.icons.automirrored.rounded.ExitToApp
 import androidx.compose.material.icons.rounded.Settings
@@ -192,7 +194,8 @@ fun OptionsPanel(
 }
 
 /** The first card in view when the options open: the row's start while the focused card is still on screen there (GitHub #48). */
-internal fun firstCardShown(focused: Int): Int = if (focused < 6) 0 else focused - 2
+// Ten cards fit the row: up to the eighth, the start stays in view with a card to spare after the focused one.
+internal fun firstCardShown(focused: Int): Int = if (focused < 8) 0 else focused - 2
 
 /** The icon for an options tile, by its tag. */
 fun optionIcon(tag: String): ImageVector = when (tag) {
@@ -200,6 +203,8 @@ fun optionIcon(tag: String): ImageVector = when (tag) {
     "option_guide" -> Icons.Rounded.CalendarMonth
     "option_exit_fullscreen" -> Icons.Rounded.FullscreenExit
     "option_exit" -> Icons.AutoMirrored.Rounded.ExitToApp
+    "option_library" -> Icons.Rounded.Movie
+    "option_recordings" -> Icons.Rounded.VideoLibrary
     "option_archive" -> Icons.Rounded.History // the guide's ↺ (GitHub #16)
     "option_playpause" -> Icons.Rounded.Pause
     "option_live" -> Icons.Rounded.LiveTv

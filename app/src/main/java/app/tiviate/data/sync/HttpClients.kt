@@ -52,8 +52,10 @@ class Ipv4FirstDns(private val delegate: Dns = Dns.SYSTEM) : Dns {
  * a session cookie on one request (a playlist, an "activate" channel) and refuse the streams without it. Memory only.
  */
 class SessionCookies : okhttp3.CookieJar {
-    private val jar = java.util.concurrent.CopyOnWriteArrayList<okhttp3.Cookie>()
+    // Many connections at once: a CopyOnWriteArrayList's removeAll {} from two of them closed Tiviate (report #249).
+    private val jar = ArrayList<okhttp3.Cookie>()
 
+    @Synchronized
     override fun saveFromResponse(url: okhttp3.HttpUrl, cookies: List<okhttp3.Cookie>) {
         for (c in cookies) {
             jar.removeAll { it.name == c.name && it.domain == c.domain && it.path == c.path }
@@ -61,6 +63,7 @@ class SessionCookies : okhttp3.CookieJar {
         }
     }
 
+    @Synchronized
     override fun loadForRequest(url: okhttp3.HttpUrl): List<okhttp3.Cookie> {
         val now = System.currentTimeMillis()
         jar.removeAll { it.expiresAt <= now }

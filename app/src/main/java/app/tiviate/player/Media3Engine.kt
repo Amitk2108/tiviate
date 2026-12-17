@@ -104,6 +104,7 @@ class Media3Engine(
 
     /** Reddit (Mi Box S): MPEG-TS streams don't state their frame rate, so "Match refresh rate" measures it. */
     private val frameRateMeter = FrameRateMeter()
+    private val tunnelledRate = FrameCountRate()
 
     /** "Select surround audio track by default": once per channel, switch to a 5.1/7.1 track if there is one. */
     private fun preferSurround(tracks: Tracks) {
@@ -194,7 +195,7 @@ class Media3Engine(
                 if (reconnector.onSample(SystemClock.elapsedRealtime(), p.isPlaying, buffering, p.currentPosition)) {
                     app.tiviate.data.EventLog.note("Player", if (buffering) "Stuck loading for 20 s (retry ${reconnector.attempt})" else "Picture stuck for 10 s (retry ${reconnector.attempt})")
                 }
-                // Tunnelled video keeps no frame counts; a software decoder already in use has nothing to fall back to.
+                // Tunnelled video shows frames the app can't check for a frozen picture; a software decoder in use has nothing to fall back to.
                 val video = p.videoFormat
                 if (video != null && !softwareVideo && !settings.preferSoftwareDecoder && !settings.useTunneling) {
                     val shown = p.videoDecoderCounters?.let { it.ensureUpdated(); it.renderedOutputBufferCount.toLong() }
@@ -203,6 +204,11 @@ class Media3Engine(
                         app.tiviate.data.EventLog.note("Player", "The picture stopped while the sound played (${video.sampleMimeType} ${video.width}×${video.height}): software video decoder from now on")
                         rebuildAndResume()
                     }
+                }
+                // Tunnelled frames never reach frameRateMeter: count them instead, for "Match refresh rate".
+                if (video != null && settings.useTunneling && settings.matchRefreshRate && video.frameRate <= 0 && _state.value.frameRate == null) {
+                    val shown = p.videoDecoderCounters?.let { it.ensureUpdated(); it.renderedOutputBufferCount.toLong() }
+                    if (shown != null) tunnelledRate.onSample(SystemClock.elapsedRealtime(), p.isPlaying, shown)?.let { fps -> _state.update { it.copy(frameRate = fps) } }
                 }
             }
             main.postDelayed(this, 1_000)
@@ -292,9 +298,9 @@ class Media3Engine(
      * "For all channels" choices: the preferred audio language, and subtitles on (with a language)
      * or off. Per-channel picks are overrides that a channel change clears again.
      */
-    private fun applyPreferences(s: AppSettings) {
+    private fun applyPreferences(s: AppSettings, keepOverrides: Boolean = false) {
         player.trackSelectionParameters = player.trackSelectionParameters.buildUpon()
-            .clearOverrides()
+            .apply { if (!keepOverrides) clearOverrides() }
             .setPreferredAudioLanguages(*listOfNotNull(s.preferredAudioLanguage).toTypedArray())
             .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, !s.subtitlesForAll)
             .setPreferredTextLanguages(*listOfNotNull(s.preferredTextLanguage.takeIf { s.subtitlesForAll }).toTypedArray())
@@ -390,7 +396,8 @@ class Media3Engine(
         settings = newSettings
         player.videoChangeFrameRateStrategy = frameRateStrategy(newSettings)
         if (!needsRebuild) {
-            if (prefsChanged) applyPreferences(newSettings)
+            // Keeps this channel's own picks: a subtitle chosen "for all channels" reset its sound track to the first (GitHub #137).
+            if (prefsChanged) applyPreferences(newSettings, keepOverrides = true)
             return
         }
         player.removeListener(listener)
@@ -420,6 +427,7 @@ class Media3Engine(
         subtitlesChecked = false
         tracksNoted = null
         frameRateMeter.reset()
+        tunnelledRate.reset()
         if (player.playbackParameters.speed != 1f) player.setPlaybackSpeed(1f) // a film's speed never carries over
         _state.value = PlaybackState(channelKey = channelKey, isBuffering = true)
         startCurrent()

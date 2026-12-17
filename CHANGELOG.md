@@ -2,6 +2,25 @@
 
 All notable changes to Tiviate. Versions follow `versionName` in `app/build.gradle.kts`.
 
+## 0.9.7 — 2026-12-17
+
+### Fixed
+- **Tiviate could close while streams loaded** when two connections stored a server's cookies at the same moment (report #249).
+- **A series' season closed Tiviate** when the provider listed an episode twice; it is shown once now, and "next episode" no
+  longer plays it again (report #251).
+- **Picking subtitles reset the sound track to the first one** with subtitles on "for all channels" (GitHub #137).
+- **"Match TV refresh rate" never switched with tunneling on** for streams that don't state their frame rate (most MPEG-TS
+  channels): Tiviate now counts the frames shown to find it (discussion #121).
+- **The "New" mark broke into one letter per line** in a tight row (GitHub #97).
+
+### Improved
+- **Easier to read**: times, descriptions and past programmes in a brighter colour, past programmes no longer faded, and the info
+  banner dark behind all its text instead of fading out under the channel name (Reddit).
+- **Programmes booked to record have a red dot in the TV guide**, so they aren't booked twice (Reddit).
+- **Recordings in the player's options** (once there are any), next to Movies & Series, which now has its own icon (Reddit).
+- **Record after the end: 45 and 90 minutes** too, for sports that run long (Reddit).
+- **Search**: the channel playing has the green bars, and what's on now has its progress bar (GitHub #124).
+
 ## 0.9.6 — 2026-12-16
 
 ### Fixed

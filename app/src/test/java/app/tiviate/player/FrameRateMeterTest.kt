@@ -64,3 +64,26 @@ class FrameRateMeterTest {
         assertEquals(25f, last!!, 0.001f)
     }
 }
+
+/** Discussion #121: tunnelled video gives only a count of frames shown, sampled once a second. */
+class FrameCountRateTest {
+    private fun rate(fps: Double, seconds: Int = 8, playing: Boolean = true): Float? {
+        val meter = FrameCountRate()
+        var found: Float? = null
+        for (s in 0..seconds) meter.onSample(s * 1_000L, playing, (s * fps).toLong())?.let { found = it }
+        return found
+    }
+
+    @Test
+    fun countsTheRateAfterSixSecondsOfPlaying() {
+        assertEquals(25f, rate(25.0)!!, 0.001f)
+        assertEquals(50f, rate(50.0)!!, 0.001f)
+        assertEquals(59.94f, rate(59.94)!!, 0.001f)
+        assertNull(rate(25.0, seconds = 5))
+    }
+
+    @Test
+    fun nothingWhilePausedOrBuffering() {
+        assertNull(rate(25.0, playing = false))
+    }
+}

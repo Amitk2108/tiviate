@@ -37,6 +37,7 @@ import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.ui.platform.testTag
+import androidx.compose.material.icons.rounded.FiberManualRecord
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
@@ -162,6 +163,8 @@ fun GuideRow(
     channelWidth: Dp = GUIDE_CHANNEL_WIDTH,
     /** Programmes with a reminder ([app.tiviate.data.Reminders.key]): a bell before the title. */
     reminders: Set<String> = emptySet(),
+    /** Recordings booked or under way: their programmes get a red dot before the title (Reddit: avoid booking twice). */
+    recordings: List<app.tiviate.data.db.RecordingEntity> = emptyList(),
     /** Settings → Playback → Try catch-up even when the playlist says nothing about it (PR #39). */
     guessCatchup: Boolean = false,
     /** The row's place in a group that counts from 1 (discussion #56); null shows the channel's own number. */
@@ -222,9 +225,11 @@ fun GuideRow(
                 }
                 val isFocused = focused?.programme?.id == p.id && focused.programme != null
                 val reminded = channel != null && reminders.isNotEmpty() && app.tiviate.data.Reminders.key(channel.playlistId, channel.stableKey, p.startMs) in reminders
+                // One on air is recorded from the moment it was booked, so the times overlap rather than match.
+                val recorded = channel != null && recordings.any { it.playlistId == channel.playlistId && it.stableKey == channel.stableKey && it.title == p.title && it.startMs < p.stopMs && it.stopMs > p.startMs }
                 val genre = if (genreColours) remember(p.id) { genreColor(p.category, p.episode) } else null
                 ProgrammeBlock(
-                    p.title, p.startMs, p.stopMs, viewStartMs, windowMs, stripWidth, nowMs, isFocused, highlight = highlight, replay = replay(p.startMs, p.stopMs), reminded = reminded,
+                    p.title, p.startMs, p.stopMs, viewStartMs, windowMs, stripWidth, nowMs, isFocused, highlight = highlight, replay = replay(p.startMs, p.stopMs), reminded = reminded, recorded = recorded,
                     episode = p.episode, isNew = p.isNew, genre = genre, compact = compact, slide = slide,
                 )
                 i++
@@ -422,6 +427,7 @@ private fun ProgrammeBlock(
     /** Already aired and in the channel's archive: OK plays it (catch-up). */
     replay: Boolean = false,
     reminded: Boolean = false,
+    recorded: Boolean = false,
     episode: String? = null,
     isNew: Boolean = false,
     /** Settings → Colour shows by genre: the edge colour, or null. */
@@ -480,6 +486,12 @@ private fun ProgrammeBlock(
         // As wide as the part in view: a title too long ends in "…" there, not cut mid-letter at the strip's edge.
         if (showsTitle((stripWidth * place.visible).value, compact)) Column(Modifier.offset { androidx.compose.ui.unit.IntOffset(edgePx().toInt(), 0) }.widthIn(max = (shown - 23.dp).coerceAtLeast(0.dp))) {
         Row(verticalAlignment = Alignment.CenterVertically) {
+        if (recorded && !empty) {
+            androidx.tv.material3.Icon(
+                androidx.compose.material.icons.Icons.Rounded.FiberManualRecord, contentDescription = t("Recording scheduled"),
+                tint = Tokens.Danger, modifier = Modifier.padding(end = 6.dp).size(12.dp).testTag("programme_recording"),
+            )
+        }
         if (replay || reminded) {
             androidx.tv.material3.Icon(
                 if (replay) androidx.compose.material.icons.Icons.Rounded.History else androidx.compose.material.icons.Icons.Rounded.Notifications,
@@ -501,7 +513,7 @@ private fun ProgrammeBlock(
             style = TextStyle(
                 color = when {
                     empty -> Tokens.TextSecondary
-                    past && !focused -> Tokens.TextSecondary.copy(alpha = 0.7f)
+                    past && !focused -> Tokens.TextSecondary
                     else -> Tokens.Text
                 },
                 fontSize = if (empty) Tokens.CaptionSize else TITLE_SIZE,

@@ -120,6 +120,8 @@ class RecordingTest {
 
         Remote.back()
         rule.waitUntil(3_000) { !rule.onAllNodesWithTagExists("channel_sheet") }
+        // Reddit: a programme booked to record has a red dot in the guide, so it isn't booked twice.
+        rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("programme_recording") }
         rule.waitForIdle()
         Remote.left() // back from the later programme to the one on air
         rule.waitForIdle()
