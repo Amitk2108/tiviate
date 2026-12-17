@@ -699,7 +699,7 @@ fun PlayerScreen() {
             }
             Overlay.Options -> {
                 val ch = current
-                val subtitle = remember(playback.channelKey, overlay) { engine.textTracks().firstOrNull { it.selected }?.label ?: t("Off") }
+                val subtitle = remember(playback.channelKey, overlay, playback.tracksVersion) { engine.textTracks().firstOrNull { it.selected }?.label ?: t("Off") }
                 OptionsPanel(
                     channel = ch,
                     info = ch?.epgRef?.let(vm.nowNext::get),
@@ -753,14 +753,14 @@ fun PlayerScreen() {
                         )
                     }
                     PickerKind.SUBTITLES -> {
-                        val tracks = remember(o, playback.channelKey) { engine.textTracks() }
+                        val tracks = remember(o, playback.channelKey, playback.tracksVersion) { engine.textTracks() }
                         ChoiceDialog(
                             title = t("Subtitles"),
                             // No tracks: say so, rather than a lone "Off" that can't be changed (Reddit, 5 Dec 2026).
                             choices = if (tracks.isEmpty()) emptyList() else listOf(
                                 Choice(t("Off"), tracks.none { it.selected }) {
+                                    // This channel only: its choice is remembered, the "for all channels" setting is not touched.
                                     engine.selectText(null)
-                                    if (settings.subtitlesForAll) save { it.copy(subtitlesForAll = false) }
                                     done()
                                 },
                             ) + tracks.map { t ->

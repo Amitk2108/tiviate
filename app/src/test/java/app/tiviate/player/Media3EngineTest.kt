@@ -7,6 +7,7 @@ import app.tiviate.data.BufferPreset
 import app.tiviate.data.sync.HttpClients
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -122,6 +123,36 @@ class Media3EngineTest {
         engine.reconfigure(AppSettings(subtitlesForAll = false))
         assertTrue(androidx.media3.common.C.TRACK_TYPE_TEXT in engine.player.trackSelectionParameters.disabledTrackTypes)
         engine.release()
+    }
+
+    /**
+     * A channel's own subtitle pick stays on when an unrelated preference changes (audio language, quality):
+     * only a change of the "for all channels" choice itself may overrule it.
+     */
+    @Test
+    fun aChannelSubtitlePickSurvivesAnUnrelatedPreferenceChange() {
+        val engine = Media3Engine(ApplicationProvider.getApplicationContext(), HttpClients.create(), AppSettings())
+        engine.play("rtsp://camera.example/live", emptyMap(), "Tiviate", "cam")
+        // What a successful pick leaves behind: text on for this channel.
+        engine.player.trackSelectionParameters = engine.player.trackSelectionParameters.buildUpon()
+            .setTrackTypeDisabled(androidx.media3.common.C.TRACK_TYPE_TEXT, false).build()
+        engine.selectText(TrackOption(0, 0, "English", selected = true, language = "en"))
+        engine.reconfigure(AppSettings(preferredAudioLanguage = "hi"))
+        assertFalse("the pick stays on", androidx.media3.common.C.TRACK_TYPE_TEXT in engine.player.trackSelectionParameters.disabledTrackTypes)
+        engine.reconfigure(AppSettings(preferredAudioLanguage = "hi", subtitlesForAll = true))
+        engine.reconfigure(AppSettings(preferredAudioLanguage = "hi", subtitlesForAll = false))
+        assertTrue("the \"for all channels\" choice still decides", androidx.media3.common.C.TRACK_TYPE_TEXT in engine.player.trackSelectionParameters.disabledTrackTypes)
+        engine.release()
+    }
+
+    /** Two DVB tracks of the same language (normal + hearing-impaired) must not share a key: a pick couldn't tell them apart. */
+    @Test
+    fun sameLanguageTracksAreToldApart() {
+        fun dvb(id: String, roleFlags: Int = 0) = androidx.media3.common.Format.Builder()
+            .setSampleMimeType(androidx.media3.common.MimeTypes.APPLICATION_DVBSUBS).setLanguage("en").setId(id).setRoleFlags(roleFlags).build()
+        assertNotEquals(trackKey(dvb("101")), trackKey(dvb("102")))
+        assertNotEquals(trackKey(dvb("101")), trackKey(dvb("101", androidx.media3.common.C.ROLE_FLAG_CAPTION)))
+        assertEquals(trackKey(dvb("101")), trackKey(dvb("101")))
     }
 
     @Test
