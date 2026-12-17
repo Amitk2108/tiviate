@@ -133,6 +133,23 @@ class PlayerExtrasTest {
         Thread.sleep(800)
     }
 
+    /** Reddit (Tokyotree, 17 Dec): the default info bar is dark behind all its text; the guide's times and past shows readable. Screenshots to look at. */
+    @Test
+    fun theDefaultInfoBarAndGuideAreReadable() {
+        launch()
+        Remote.press(KeyEvent.KEYCODE_INFO)
+        rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("zap_banner") }
+        rule.waitForIdle()
+        InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand("screencap -p /sdcard/tiviate-infobar.png").close()
+        Thread.sleep(800)
+        Remote.back()
+        Remote.right()
+        rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("guide_screen") }
+        Thread.sleep(1_500)
+        InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand("screencap -p /sdcard/tiviate-guide-colours.png").close()
+        Thread.sleep(800)
+    }
+
     @Test
     fun peekFromTheInfoBarOnlySwitchesOnOk() {
         launch()
