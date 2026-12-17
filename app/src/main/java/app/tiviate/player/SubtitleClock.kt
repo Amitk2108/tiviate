@@ -107,9 +107,10 @@ internal class SubtitleClockPayloadReaderFactory(
 /**
  * The stream's clock: the newest sample time of the ordinary tracks. Kept per extractor.
  * A subtitle PID hours off it is on another epoch; [fix] puts each sample on the ordinary clock,
- * as ffmpeg clamps it to the PCR, because the raw spacing on the wrong clock drifts from the
- * stream by hundreds of milliseconds over a few segments. A healthy PID (within [MAX_SKEW_US]
- * of the clock when first seen) is left untouched.
+ * as ffmpeg clamps it to the PCR: the raw offset between the two clocks varies by a few hundred
+ * milliseconds over a few segments, so one constant correction would not stay in step with the
+ * stream. A healthy PID (within [MAX_SKEW_US] of the clock when first seen) is left untouched;
+ * once a PID is latched as skewed, every sample stays on the stream clock until [reset].
  */
 internal class SubtitleStreamClock {
     private var latestUs = C.TIME_UNSET
@@ -121,14 +122,17 @@ internal class SubtitleStreamClock {
 
     fun fix(timeUs: Long): Long {
         val streamUs = latestUs
+        // No ordinary sample yet: nothing to compare against, so the raw time is all there is.
         if (timeUs == C.TIME_UNSET || streamUs == C.TIME_UNSET) return timeUs
         if (!skewed) {
             if (kotlin.math.abs(timeUs - streamUs) <= MAX_SKEW_US) return timeUs
+            // Latched: a PID this far off is on another epoch, and stays there until reset().
             skewed = true
         }
         return streamUs
     }
 
+    /** A seek or discontinuity put the stream on a new timeline. */
     fun reset() {
         latestUs = C.TIME_UNSET
         skewed = false
@@ -191,6 +195,8 @@ internal class SubtitleClockExtractorsFactory(
                 replaced = true
                 val extractorFlags = if (textTrackTranscodingEnabled) 0 else TsExtractor.FLAG_EMIT_RAW_SUBTITLE_DATA
                 val parserFactory = if (textTrackTranscodingEnabled) subtitleParserFactory else SubtitleParser.Factory.UNSUPPORTED
+                // The delegate's TS settings are not readable, so its defaults are repeated here:
+                // single PMT and the default timestamp search, as EXTRACTORS in Media3Engine uses.
                 TsExtractor(
                     TsExtractor.MODE_SINGLE_PMT, extractorFlags, parserFactory, TimestampAdjuster(0),
                     SubtitleClockPayloadReaderFactory(tsPayloadReaderFlags, tsSubtitleFormats),
@@ -239,6 +245,7 @@ internal class SubtitleClockHlsExtractorFactory(
             sniffingExtractorInput.resetPeekPosition()
         }
         if (isTs) return ReusableTsChunkExtractor(extractor)
+        // Not MPEG-TS (or too short to sniff): only TS carries the DVB subtitle clock, so Media3 decides.
         return fallback.createExtractor(uri, effectiveFormat, muxedCaptionFormats, timestampAdjuster, responseHeaders, sniffingExtractorInput, playerId)
     }
 

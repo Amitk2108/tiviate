@@ -52,7 +52,8 @@ import org.robolectric.annotation.LooperMode
  * Repro for the subtitle timeline skew seen on live IPTV: a local HLS playlist of real MPEG-TS
  * segments with DVB subtitles is played through the same extractor configuration the app uses.
  * The DVB pages are expected where ffmpeg's PCR clamp puts them (the arrival PCR of each page),
- * not at their own PTS (which runs on another epoch and drifts from the stream).
+ * not at their own PTS (which runs on another epoch and wanders relative to the stream by a few
+ * hundred milliseconds per page).
  *
  * The fixture path comes from the [FIXTURE_PROPERTY] Java property or the `HLS_FIXTURE` environment variable;
  * without the broadcaster fixture the test is skipped.
