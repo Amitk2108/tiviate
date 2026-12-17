@@ -405,10 +405,11 @@ class PhoneFeaturesTest {
         rule.onNodeWithTag("sheet_reorder").performScrollTo().performClick()
         rule.waitUntil(5_000) { rule.onAllNodes(hasTestTag("reorder_0") and hasText("Aurora News", substring = true)).fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithTag("reorder_0").performClick() // pick it
+        rule.waitUntil(3_000) { rule.onAllNodesWithTagExists("reorder_down") }
         rule.onNodeWithTag("reorder_down").performClick()
-        rule.onNodeWithTag("reorder_1").performClick() // put it down
-        rule.waitForIdle()
-        InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand("screencap -p /sdcard/tiviate-phone-reorder.png").close()
+        rule.waitUntil(3_000) { rule.onAllNodes(hasTestTag("reorder_1") and hasText("Aurora News", substring = true)).fetchSemanticsNodes().isNotEmpty() }
+        // Put it down with a tap on its name: the row's centre is the picked row's "Move to the top" button on a phone.
+        rule.onNode(hasText("Aurora News", substring = true) and hasAnyAncestor(hasTestTag("reorder_1")), useUnmergedTree = true).performClick()
         rule.waitUntil(5_000) {
             runBlocking { graph.channels.list(a, app.tiviate.data.Category.AllFavorites).map { it.name } } == listOf("Beacon Sports", "Aurora News")
         }
