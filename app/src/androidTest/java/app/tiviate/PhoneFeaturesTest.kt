@@ -159,7 +159,8 @@ class PhoneFeaturesTest {
     /** GitHub #89 (trmdi): showing less time in the phone guide makes each programme's tile wider. */
     @Test
     fun lessTimeInThePhoneGuideMakesTheTilesWider() {
-        start(xtream = false)
+        // From 2 hours down to 1 (1 hour became the default, so starting there changed nothing).
+        start(xtream = false) { it.copy(phoneGuideMinutes = 120) }
         playFirstChannel()
         rule.onNodeWithTag("tab_guide").performClick()
         val titles = hasText("Aurora News Show", substring = true) and hasAnyAncestor(hasTestTag("phone_guide_row_0"))
@@ -406,6 +407,8 @@ class PhoneFeaturesTest {
         rule.onNodeWithTag("reorder_0").performClick() // pick it
         rule.onNodeWithTag("reorder_down").performClick()
         rule.onNodeWithTag("reorder_1").performClick() // put it down
+        rule.waitForIdle()
+        InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand("screencap -p /sdcard/tiviate-phone-reorder.png").close()
         rule.waitUntil(5_000) {
             runBlocking { graph.channels.list(a, app.tiviate.data.Category.AllFavorites).map { it.name } } == listOf("Beacon Sports", "Aurora News")
         }
