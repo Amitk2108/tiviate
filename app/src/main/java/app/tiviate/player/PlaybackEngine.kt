@@ -41,6 +41,8 @@ data class PlaybackState(
     val videoHeight: Int = 0,
     val frameRate: Float? = null,
     val audioLabel: String? = null,
+    /** Counts track list changes: the pickers re-read the tracks instead of a snapshot from when they opened. */
+    val tracksVersion: Int = 0,
     val retrying: Int = 0,
     /** Short status shown under the spinner while recovering (e.g. provider busy). */
     val notice: String? = null,
