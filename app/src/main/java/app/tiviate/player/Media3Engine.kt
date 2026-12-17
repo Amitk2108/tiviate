@@ -712,7 +712,9 @@ class Media3Engine(
     override fun seekTo(positionMs: Long) {
         val info = seekInfo() ?: return
         val target = positionMs.coerceIn(0, info.durationMs)
-        if (archiveSpan != null) app.tiviate.data.EventLog.note("Player", "Archive seek ${info.positionMs / 1000}s → ${target / 1000}s of ${info.durationMs / 1000}s")
+        // GitHub #105 (RWKomov): something sends an archive back to its start seconds after a jump; the report names the caller.
+        val caller = if (target < 1_000 && info.positionMs > 10_000) " from " + Throwable().stackTrace.drop(1).take(4).joinToString(" < ") { "${it.className}.${it.methodName}:${it.lineNumber}" } else ""
+        if (archiveSpan != null) app.tiviate.data.EventLog.note("Player", "Archive seek ${info.positionMs / 1000}s → ${target / 1000}s of ${info.durationMs / 1000}s$caller")
         // Forward into the live end of a rewind window: back to the live edge (going back always goes back, even in a short window).
         val toEdge = info.live && target >= info.durationMs - LIVE_EDGE_MS && target > info.positionMs
         if (info.live) rewound = !toEdge

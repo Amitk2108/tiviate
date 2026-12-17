@@ -20,6 +20,9 @@ All notable changes to Tiviate. Versions follow `versionName` in `app/build.grad
 - **Recordings in the player's options** (once there are any), next to Movies & Series, which now has its own icon (Reddit).
 - **Record after the end: 45 and 90 minutes** too, for sports that run long (Reddit).
 - **Search**: the channel playing has the green bars, and what's on now has its progress bar (GitHub #124).
+- **Home screen rows on Fire TV** with launchers that show them, such as Projectivy (discussion #133).
+- **Audio, subtitle and quality picks find their track by what it is**, not its place in a list that may have changed while the
+  picker was open. Contributed by @rodvieirasilva (#135).
 
 ## 0.9.6 — 2026-12-16
 

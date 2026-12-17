@@ -72,7 +72,7 @@ object HomeChannels {
     @OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
     fun start(context: Context, graph: AppGraph) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O || !isTvDevice(context)) return
-        if (context.packageManager.hasSystemFeature("amazon.hardware.fire_tv")) return // Fire TV shows no app rows
+        // Fire TV too: Amazon's own home screen shows no app rows, but launchers such as Projectivy do (discussion #133).
         if (!started.compareAndSet(false, true)) return
         val app = context.applicationContext
         graph.appScope.launch(Dispatchers.IO) {
