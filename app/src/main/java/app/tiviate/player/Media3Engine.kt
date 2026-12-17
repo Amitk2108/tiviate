@@ -757,8 +757,8 @@ class Media3Engine(
         if (option == null) {
             builder.clearOverridesOfType(C.TRACK_TYPE_VIDEO)
         } else {
-            val group = player.currentTracks.groups.getOrNull(option.groupIndex) ?: return
-            builder.setOverrideForType(TrackSelectionOverride(group.mediaTrackGroup, option.trackIndex.takeIf { it < group.length } ?: return))
+            val (group, index) = findTrack(option, C.TRACK_TYPE_VIDEO) ?: return
+            builder.setOverrideForType(TrackSelectionOverride(group.mediaTrackGroup, index))
         }
         player.trackSelectionParameters = builder.build()
         restartIfTunneled()
@@ -810,10 +810,10 @@ class Media3Engine(
     }
 
     private fun applyAudio(option: TrackOption) {
-        val group = player.currentTracks.groups.getOrNull(option.groupIndex) ?: return
+        val (group, index) = findTrack(option, C.TRACK_TYPE_AUDIO) ?: return
         player.trackSelectionParameters = player.trackSelectionParameters.buildUpon()
             .setTrackTypeDisabled(C.TRACK_TYPE_AUDIO, false)
-            .setOverrideForType(TrackSelectionOverride(group.mediaTrackGroup, option.trackIndex.takeIf { it < group.length } ?: return))
+            .setOverrideForType(TrackSelectionOverride(group.mediaTrackGroup, index))
             .build()
         restartIfTunneled()
     }
@@ -854,9 +854,9 @@ class Media3Engine(
         if (option == null) {
             builder.setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true)
         } else {
-            val group = player.currentTracks.groups.getOrNull(option.groupIndex) ?: return
+            val (group, index) = findTrack(option, C.TRACK_TYPE_TEXT) ?: return
             builder.setTrackTypeDisabled(C.TRACK_TYPE_TEXT, false)
-                .setOverrideForType(TrackSelectionOverride(group.mediaTrackGroup, option.trackIndex.takeIf { it < group.length } ?: return))
+                .setOverrideForType(TrackSelectionOverride(group.mediaTrackGroup, index))
         }
         player.trackSelectionParameters = builder.build()
     }
@@ -882,10 +882,37 @@ class Media3Engine(
                     ).joinToString(" · ").ifBlank { "Track ${out.size + 1}" }
                     else -> name
                 }
-                out += TrackOption(gi, ti, label, group.isTrackSelected(ti), f.language)
+                out += TrackOption(gi, ti, label, group.isTrackSelected(ti), f.language, trackKey(f))
             }
         }
         return out
+    }
+
+    /** Identity of a track format, used to re-find it after the track list changed. */
+    private fun trackKey(f: Format): String =
+        listOf(f.sampleMimeType, f.codecs, f.language, f.label).joinToString("|") { it ?: "" }
+
+    /**
+     * Resolve a picker entry against the *current* tracks. The entry may be old
+     * (the list was read when the dialog opened, and tracks come and go as a
+     * live stream is parsed), so the positional index is only trusted when it
+     * still points at the same format; otherwise the format is searched for.
+     */
+    private fun findTrack(option: TrackOption, type: Int): Pair<Tracks.Group, Int>? {
+        val groups = player.currentTracks.groups
+        val direct = groups.getOrNull(option.groupIndex)
+        if (direct != null && direct.type == type && option.trackIndex < direct.length &&
+            trackKey(direct.getTrackFormat(option.trackIndex)) == option.formatKey
+        ) {
+            return direct to option.trackIndex
+        }
+        for (group in groups) {
+            if (group.type != type) continue
+            for (index in 0 until group.length) {
+                if (trackKey(group.getTrackFormat(index)) == option.formatKey) return group to index
+            }
+        }
+        return null
     }
 
     private fun Tracks.selectedFormat(type: Int): Format? {
