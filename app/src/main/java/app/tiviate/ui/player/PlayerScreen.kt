@@ -771,8 +771,14 @@ fun PlayerScreen() {
                                 }
                             },
                             toggle = ToggleChoice(t("Turn on for all channels"), settings.subtitlesForAll) { on ->
-                                val lang = tracks.firstOrNull { it.selected }?.language
-                                save { it.copy(subtitlesForAll = on, preferredTextLanguage = if (on) lang ?: it.preferredTextLanguage else it.preferredTextLanguage) }
+                                // No track chosen yet and no language saved: use the first track with a language (or the
+                                // first undetermined track, which selectUndeterminedTextLanguage picks), so switching on
+                                // actually selects a subtitle track instead of only enabling the track type.
+                                val selected = tracks.firstOrNull { it.selected }
+                                val lang = if (selected != null) selected.language
+                                    else settings.preferredTextLanguage
+                                        ?: tracks.firstOrNull { it.language != null }?.language
+                                save { it.copy(subtitlesForAll = on, preferredTextLanguage = if (on) lang else it.preferredTextLanguage) }
                             },
                             empty = t("This channel sends no subtitles."),
                             tag = "track_dialog", onDismiss = { done() },

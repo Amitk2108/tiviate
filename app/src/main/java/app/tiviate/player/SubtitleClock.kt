@@ -16,6 +16,7 @@ import androidx.media3.exoplayer.hls.HlsMediaChunkExtractor
 import androidx.media3.extractor.Extractor
 import androidx.media3.extractor.ExtractorInput
 import androidx.media3.extractor.ExtractorOutput
+import androidx.media3.extractor.ExtractorsFactory
 import androidx.media3.extractor.PositionHolder
 import androidx.media3.extractor.SeekMap
 import androidx.media3.extractor.TrackOutput
@@ -28,10 +29,11 @@ import java.io.EOFException
 
 /**
  * Some providers mux DVB subtitles with PTS from a clock hours away from the rest of the stream
- * (a Brazilian movie channel runs its subtitle PID ~1 h behind). Media3 trusts them, so the text
- * renderer sees every page as long past and shows it the moment it is read: subtitles early, in
- * bursts. ffmpeg clamps DVB subtitle PTS to the PCR for exactly this reason (mpegts.c,
- * fix_teletext_pts); this does the same against the stream's own clock.
+ * (a Brazilian movie channel runs its subtitle PID ~4776 s behind). Media3 trusts them, so the
+ * text renderer sees every page as long past and shows it the moment it is read: subtitles early,
+ * in bursts. ffmpeg clamps every DVB subtitle PES whose PTS is behind the PCR to the current PCR
+ * for exactly this reason (mpegts.c, fix_teletext_pts); this does the same against the stream's
+ * own clock (the newest ordinary sample seen by the TS readers).
  */
 @UnstableApi
 internal class SubtitleClockPayloadReaderFactory(
@@ -42,24 +44,23 @@ internal class SubtitleClockPayloadReaderFactory(
     private val delegate = DefaultTsPayloadReaderFactory(flags, subtitleFormats)
 
     /** One clock for every track of this extractor. */
-    private val clock = StreamClock()
+    private val clock = SubtitleStreamClock()
 
     override fun createInitialPayloadReaders(): SparseArray<TsPayloadReader> = delegate.createInitialPayloadReaders()
 
     override fun createPayloadReader(streamType: Int, esInfo: TsPayloadReader.EsInfo): TsPayloadReader? {
         val reader = delegate.createPayloadReader(streamType, esInfo) ?: return null
-        val isSubtitle = streamType == TsStreamType.DVB_SUBTITLES || streamType == TsStreamType.DVB_TELETEXT
+        val isSubtitle = streamType == TsExtractor.TS_STREAM_TYPE_DVBSUBS
         return ClockFixingReader(reader, clock, isSubtitle)
     }
 
     /**
-     * Forwards one reader. Samples of ordinary tracks feed [clock]; subtitle samples are moved onto
-     * it when their PID runs on another clock: the error is measured once (a constant, as it is
-     * another epoch, not a drift) and the whole subtitle timeline keeps its own spacing after it.
+     * Forwards one reader. Samples of ordinary tracks feed [clock]; DVB subtitle samples are put
+     * on it when their PID runs on another clock.
      */
     private class ClockFixingReader(
         private val reader: TsPayloadReader,
-        private val clock: StreamClock,
+        private val clock: SubtitleStreamClock,
         private val isSubtitle: Boolean,
     ) : TsPayloadReader {
 
@@ -80,7 +81,11 @@ internal class SubtitleClockPayloadReaderFactory(
             )
         }
 
-        override fun seek() = reader.seek()
+        override fun seek() {
+            // A seek or continuity discontinuity restarts the timeline: forget the old high-watermark.
+            clock.reset()
+            reader.seek()
+        }
 
         override fun consume(data: ParsableByteArray, flags: Int) = reader.consume(data, flags)
 
@@ -97,39 +102,106 @@ internal class SubtitleClockPayloadReaderFactory(
         }
     }
 
-    /**
-     * The stream's clock: the newest sample time of the ordinary tracks. Kept per extractor.
-     * A subtitle PID hours off it is on another epoch; [fix] re-anchors it by the measured error.
-     */
-    private class StreamClock {
-        private var latestUs = C.TIME_UNSET
-        private var correctionUs = C.TIME_UNSET
+}
 
-        fun observe(timeUs: Long) {
-            if (timeUs != C.TIME_UNSET && (latestUs == C.TIME_UNSET || timeUs > latestUs)) latestUs = timeUs
-        }
+/**
+ * The stream's clock: the newest sample time of the ordinary tracks. Kept per extractor.
+ * A subtitle PID hours off it is on another epoch; [fix] puts each sample on the ordinary clock,
+ * as ffmpeg clamps it to the PCR, because the raw spacing on the wrong clock drifts from the
+ * stream by hundreds of milliseconds over a few segments. A healthy PID (within [MAX_SKEW_US]
+ * of the clock when first seen) is left untouched.
+ */
+internal class SubtitleStreamClock {
+    private var latestUs = C.TIME_UNSET
+    private var skewed = false
 
-        fun fix(timeUs: Long): Long {
-            if (timeUs == C.TIME_UNSET || latestUs == C.TIME_UNSET) return timeUs
-            if (correctionUs == C.TIME_UNSET) {
-                correctionUs = if (kotlin.math.abs(timeUs - latestUs) > MAX_SKEW_US) latestUs - timeUs else 0L
-            }
-            return timeUs + correctionUs
-        }
+    fun observe(timeUs: Long) {
+        if (timeUs != C.TIME_UNSET && (latestUs == C.TIME_UNSET || timeUs > latestUs)) latestUs = timeUs
     }
 
-    private companion object {
+    fun fix(timeUs: Long): Long {
+        val streamUs = latestUs
+        if (timeUs == C.TIME_UNSET || streamUs == C.TIME_UNSET) return timeUs
+        if (!skewed) {
+            if (kotlin.math.abs(timeUs - streamUs) <= MAX_SKEW_US) return timeUs
+            skewed = true
+        }
+        return streamUs
+    }
+
+    fun reset() {
+        latestUs = C.TIME_UNSET
+        skewed = false
+    }
+
+    internal companion object {
         /** A subtitle a moment before its picture is normal; hours before it is a broken clock. */
         const val MAX_SKEW_US = 10_000_000L
     }
 }
 
-/** Stream type numbers the payload readers switch on (TsExtractor exposes only the DVB subtitle one). */
-private object TsStreamType {
-    const val DVB_SUBTITLES = TsExtractor.TS_STREAM_TYPE_DVBSUBS
+/**
+ * [ExtractorsFactory] that replaces the delegate's plain MPEG-TS extractor with one whose subtitles
+ * get the clock guard (see [SubtitleClockPayloadReaderFactory]). Other containers and extractors
+ * are passed through. Used for raw `.ts` live links and TS archives, which do not go through HLS.
+ */
+@Suppress("DEPRECATION", "OVERRIDE_DEPRECATION")
+@UnstableApi
+internal class SubtitleClockExtractorsFactory(
+    private val delegate: ExtractorsFactory,
+    private val tsPayloadReaderFlags: Int,
+    private val tsSubtitleFormats: List<Format>,
+) : ExtractorsFactory {
 
-    /** DVB teletext, subtitles included; no Media3 constant exists for it. */
-    const val DVB_TELETEXT = 0x56
+    private var subtitleParserFactory: SubtitleParser.Factory = DefaultSubtitleParserFactory()
+    private var textTrackTranscodingEnabled = true
+
+    override fun createExtractors(): Array<Extractor> = guard(delegate.createExtractors())
+
+    override fun createExtractors(uri: Uri, responseHeaders: Map<String, List<String>>): Array<Extractor> =
+        guard(delegate.createExtractors(uri, responseHeaders))
+
+    override fun setSubtitleParserFactory(subtitleParserFactory: SubtitleParser.Factory): ExtractorsFactory {
+        this.subtitleParserFactory = subtitleParserFactory
+        delegate.setSubtitleParserFactory(subtitleParserFactory)
+        return this
+    }
+
+    override fun experimentalSetTextTrackTranscodingEnabled(textTrackTranscodingEnabled: Boolean): ExtractorsFactory {
+        this.textTrackTranscodingEnabled = textTrackTranscodingEnabled
+        delegate.experimentalSetTextTrackTranscodingEnabled(textTrackTranscodingEnabled)
+        return this
+    }
+
+    override fun experimentalSetCodecsToParseWithinGopSampleDependencies(codecsToParseWithinGopSampleDependencies: Int): ExtractorsFactory {
+        delegate.experimentalSetCodecsToParseWithinGopSampleDependencies(codecsToParseWithinGopSampleDependencies)
+        return this
+    }
+
+    override fun setParseHagcMetadata(parseHagcMetadata: Boolean): ExtractorsFactory {
+        delegate.setParseHagcMetadata(parseHagcMetadata)
+        return this
+    }
+
+    private fun guard(extractors: Array<Extractor>): Array<Extractor> {
+        var replaced = false
+        val guarded = Array(extractors.size) { i ->
+            val extractor = extractors[i]
+            if (extractor is TsExtractor) {
+                replaced = true
+                val extractorFlags = if (textTrackTranscodingEnabled) 0 else TsExtractor.FLAG_EMIT_RAW_SUBTITLE_DATA
+                val parserFactory = if (textTrackTranscodingEnabled) subtitleParserFactory else SubtitleParser.Factory.UNSUPPORTED
+                TsExtractor(
+                    TsExtractor.MODE_SINGLE_PMT, extractorFlags, parserFactory, TimestampAdjuster(0),
+                    SubtitleClockPayloadReaderFactory(tsPayloadReaderFlags, tsSubtitleFormats),
+                    TsExtractor.DEFAULT_TIMESTAMP_SEARCH_BYTES,
+                )
+            } else {
+                extractor
+            }
+        }
+        return if (replaced) guarded else extractors
+    }
 }
 
 /**
@@ -138,11 +210,14 @@ private object TsStreamType {
  * channels behave as before; every other segment kind goes to it unchanged.
  */
 @UnstableApi
-internal class SubtitleClockHlsExtractorFactory : HlsExtractorFactory {
+internal class SubtitleClockHlsExtractorFactory(
+    /** Second try for playlists that name only the video codec; see Media3Engine's HLS retry. */
+    private val ignorePlaylistCodecs: Boolean = false,
+) : HlsExtractorFactory {
 
     private val fallback = DefaultHlsExtractorFactory()
     private var subtitleParserFactory: SubtitleParser.Factory = DefaultSubtitleParserFactory()
-    private var parseSubtitlesDuringExtraction = true
+    private var parseSubtitlesDuringExtraction = false
 
     override fun createExtractor(
         uri: Uri,
@@ -153,8 +228,10 @@ internal class SubtitleClockHlsExtractorFactory : HlsExtractorFactory {
         sniffingExtractorInput: ExtractorInput,
         playerId: PlayerId,
     ): HlsMediaChunkExtractor {
-        val extractor = createTsExtractor(format, muxedCaptionFormats, timestampAdjuster)
+        val effectiveFormat = if (ignorePlaylistCodecs) format.buildUpon().setCodecs(null).build() else format
+        val extractor = createTsExtractor(effectiveFormat, muxedCaptionFormats, timestampAdjuster)
         val isTs = try {
+            sniffingExtractorInput.resetPeekPosition()
             extractor.sniff(sniffingExtractorInput)
         } catch (_: EOFException) {
             false
@@ -162,7 +239,7 @@ internal class SubtitleClockHlsExtractorFactory : HlsExtractorFactory {
             sniffingExtractorInput.resetPeekPosition()
         }
         if (isTs) return ReusableTsChunkExtractor(extractor)
-        return fallback.createExtractor(uri, format, muxedCaptionFormats, timestampAdjuster, responseHeaders, sniffingExtractorInput, playerId)
+        return fallback.createExtractor(uri, effectiveFormat, muxedCaptionFormats, timestampAdjuster, responseHeaders, sniffingExtractorInput, playerId)
     }
 
     override fun setSubtitleParserFactory(subtitleParserFactory: SubtitleParser.Factory): HlsExtractorFactory {
@@ -192,7 +269,8 @@ internal class SubtitleClockHlsExtractorFactory : HlsExtractorFactory {
             flags = flags or DefaultTsPayloadReaderFactory.FLAG_OVERRIDE_CAPTION_DESCRIPTORS
             declaredCaptionFormats
         } else {
-            emptyList()
+            // No declarations: expose a CEA-608 track pre-emptively, as DefaultHlsExtractorFactory does.
+            listOf(Format.Builder().setSampleMimeType(MimeTypes.APPLICATION_CEA608).build())
         }
         val codecs = format.codecs
         if (!TextUtils.isEmpty(codecs)) {
