@@ -6,7 +6,12 @@ import kotlinx.coroutines.flow.StateFlow
 /** A subtitle file (.srt or .vtt) to show with a film; [label] names it in the subtitles list. */
 data class ExternalSubtitle(val path: String, val language: String?, val label: String)
 
-data class TrackOption(val groupIndex: Int, val trackIndex: Int, val label: String, val selected: Boolean, val language: String? = null)
+/**
+ * One selectable track. [groupIndex]/[trackIndex] are a snapshot of the player's
+ * current tracks; [formatKey] identifies the format itself so a pick made after
+ * the track list changed still resolves to the same track (or none).
+ */
+data class TrackOption(val groupIndex: Int, val trackIndex: Int, val label: String, val selected: Boolean, val language: String? = null, val formatKey: String = "")
 
 /** What the Stats overlay shows; null/0 where the stream doesn't say. */
 data class PlaybackStats(
