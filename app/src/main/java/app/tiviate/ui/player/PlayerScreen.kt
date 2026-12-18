@@ -555,7 +555,8 @@ fun PlayerScreen() {
         val holdingLastFrame = settings.videoTextureView && !settings.blackOnSwitch &&
             playback.retrying == 0 && playback.notice == null && ChannelSwitch.holdingRecent()
         if (playback.isBuffering && !playback.isPaused && playback.error == null && !holdingLastFrame) BufferingIndicator(playback.retrying, playback.notice)
-        if (playback.isPaused) PausedBadge()
+        // Not under the channel list: its see-through panel let the badge show behind the group's name.
+        if (playback.isPaused && overlay !is Overlay.Panel) PausedBadge()
         if (recordingNow != null && inFullscreen) {
             androidx.tv.material3.Text(
                 "● REC", modifier = Modifier.align(Alignment.TopStart).padding(if (Tokens.minimal) Tokens.SafeMargin else 28.dp).testTag("rec_badge"),
