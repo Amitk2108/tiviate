@@ -474,8 +474,10 @@ fun NavRail(
     ) {
         Row(Modifier.padding(start = 6.dp, bottom = if (Tokens.minimal) 8.dp else 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             // The logo layer of the adaptive icon (as on the welcome screen); the Play build's resources give TVphile's.
-            androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(app.tiviate.R.mipmap.ic_launcher_foreground), contentDescription = null, modifier = Modifier.size(40.dp))
-            Text(t("Tiviate"), maxLines = 1, style = TextStyle(color = Tokens.Text, fontSize = 23.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = (-0.4).sp))
+            androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(app.tiviate.R.mipmap.ic_launcher_foreground), contentDescription = null, modifier = Modifier.size(if (Tokens.minimal) 30.dp else 40.dp))
+            // Minimalist: a smaller brand for the narrower rail, ellipsised rather than clipped at large fonts.
+            if (Tokens.minimal) Text(t("Tiviate"), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Text, fontSize = 19.sp, fontWeight = FontWeight.Bold))
+            else Text(t("Tiviate"), maxLines = 1, style = TextStyle(color = Tokens.Text, fontSize = 23.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = (-0.4).sp))
         }
         top.forEach { Entry(it) }
         Spacer(Modifier.weight(1f))

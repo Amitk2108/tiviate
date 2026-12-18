@@ -59,7 +59,7 @@ fun ZapBanner(
             // Minimalist: one flat bar with square-ish corners, no fade; compact padding.
             modifier
                 .fillMaxWidth()
-                .padding(start = Tokens.SafeMargin, end = Tokens.SafeMargin, top = 16.dp, bottom = 16.dp)
+                .padding(start = Tokens.SafeMargin, end = Tokens.SafeMargin, top = 16.dp, bottom = Tokens.SafeMargin)
                 .background(if (app.tiviate.ui.theme.ThemeState.solidInfoBar) Color.Black else Tokens.Scrim, Tokens.Shape)
                 .padding(horizontal = 16.dp, vertical = 12.dp)
                 .testTag("zap_banner")
