@@ -627,7 +627,8 @@ internal fun ChannelRow(
                 val p = info?.now
                 if (p != null) {
                     Text(p.title, maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
-                    ProgressLine(progressOf(p.startMs, p.stopMs, now), height = 2.dp)
+                    // Minimalist: 4 dp clear of the title (right under it, it read as an underline).
+                    ProgressLine(progressOf(p.startMs, p.stopMs, now), if (minimal) Modifier.padding(top = MINIMAL_PROGRESS_GAP) else Modifier, height = 2.dp)
                 }
             }
         }
@@ -635,6 +636,8 @@ internal fun ChannelRow(
 }
 
 private val MINIMAL_CHANNEL_ROW_PAD_V = 4.dp
+/** Minimalist: room above a channel row's progress line, on top of the 1 dp gap. */
+private val MINIMAL_PROGRESS_GAP = 3.dp
 
 /**
  * Minimalist: one height for every channel row, whether its now/next has arrived or not (rows that grew when it came
@@ -647,7 +650,7 @@ private fun minimalChannelRowHeight(): androidx.compose.ui.unit.Dp {
     val nameLines = if (app.tiviate.ui.theme.ThemeState.twoLineNames) 2 else 1
     // A line of text takes about 1.3 times its font size (kept generous so nothing clips).
     val text = (Tokens.BodySize.value * nameLines + Tokens.CaptionSize.value) * 1.3f * fontScale
-    val rest = 1f + 1f + 2f + MINIMAL_CHANNEL_ROW_PAD_V.value * 2 // two 1 dp gaps, the progress line, padding
+    val rest = 1f + 1f + MINIMAL_PROGRESS_GAP.value + 2f + MINIMAL_CHANNEL_ROW_PAD_V.value * 2 // two 1 dp gaps, the room above the progress line, the line, padding
     return maxOf(48.dp, (text + rest).dp)
 }
 

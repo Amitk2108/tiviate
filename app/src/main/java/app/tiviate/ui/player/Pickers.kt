@@ -29,6 +29,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Text
 import app.tiviate.player.PlaybackEngine
@@ -76,8 +77,11 @@ fun ChoiceDialog(
                 var checked by remember(t.checked) { mutableStateOf(t.checked) }
                 FocusSurface(
                     onClick = { checked = !checked; t.onToggle(checked) },
-                    modifier = Modifier.fillMaxWidth().padding(top = 6.dp).then(if (choices.isEmpty()) Modifier.focusRequester(first) else Modifier).testTag("picker_toggle"),
-                    container = Tokens.Raised,
+                    // Minimalist: a plain row like the choices, under a thin line (no filled panel).
+                    modifier = Modifier.fillMaxWidth()
+                        .then(if (Tokens.minimal) Modifier.drawBehind { drawLine(Tokens.Outline, androidx.compose.ui.geometry.Offset(0f, 0f), androidx.compose.ui.geometry.Offset(size.width, 0f), 1.dp.toPx()) } else Modifier)
+                        .padding(top = 6.dp).then(if (choices.isEmpty()) Modifier.focusRequester(first) else Modifier).testTag("picker_toggle"),
+                    container = if (Tokens.minimal) androidx.compose.ui.graphics.Color.Transparent else Tokens.Raised,
                     scale = 1.02f,
                     shape = if (Tokens.minimal) Tokens.RowShape else Tokens.Shape,
                 ) {

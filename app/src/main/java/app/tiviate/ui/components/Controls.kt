@@ -280,6 +280,13 @@ fun touchRowHeight(): androidx.compose.ui.unit.Dp {
     return if (touch && Tokens.RowMinHeight < 48.dp) 48.dp else Tokens.RowMinHeight
 }
 
+/**
+ * Minimalist: a row's content in the middle of its [FocusSurface]'s least height (40 dp on a TV, 48 dp on touch), so a
+ * one-line label is not left at the top with the spare room under it. Classic: nothing (unchanged).
+ */
+fun androidx.compose.foundation.layout.BoxScope.rowCentre(): Modifier =
+    if (Tokens.minimal) Modifier.align(Alignment.CenterStart) else Modifier
+
 /** A small rounded info chip: an icon and a short text (channels, last update, account state). */
 @Composable
 fun InfoChip(icon: ImageVector, text: String, tint: Color = Tokens.TextSecondary) {
@@ -308,7 +315,7 @@ fun ToggleRow(
         container = LocalRowContainer.current ?: Tokens.Surface,
         scale = 1.01f,
     ) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = Tokens.RowPadH, vertical = Tokens.RowPadV), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+        Row(rowCentre().fillMaxWidth().padding(horizontal = Tokens.RowPadH, vertical = Tokens.RowPadV), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             badge?.let { RowIcon(it) }
             RowText(label, caption, Modifier.weight(1f), inlineCaption = inlineCaption)
             Switch(checked, Modifier.semantics { stateDescription = if (checked) t("On") else t("Off") })

@@ -78,6 +78,7 @@ import app.tiviate.ui.Screen
 import app.tiviate.ui.components.ChannelLogo
 import app.tiviate.ui.components.FocusSurface
 import app.tiviate.ui.components.RowIcon
+import app.tiviate.ui.components.rowCentre
 import app.tiviate.ui.components.formatTime
 import app.tiviate.ui.components.minutesLeft
 import app.tiviate.ui.player.categoryLabel
@@ -465,14 +466,15 @@ private fun SheetRow(item: SheetItem.Row, first: Boolean, last: Boolean, modifie
     // The list draws each row over the one before: the focused row comes to the front, or the next row would cover the
     // bottom of its ring and its slightly larger size.
     var focused by remember { mutableStateOf(false) }
-    Column(Modifier.zIndex(if (focused) 1f else 0f).fillMaxWidth().background(Tokens.Raised, panel).padding(start = 5.dp, end = 5.dp, top = if (first) 5.dp else 0.dp, bottom = if (last) 5.dp else 0.dp)) {
-        if (!first) Box(Modifier.padding(horizontal = 14.dp).fillMaxWidth().height(1.dp).background(Tokens.Background))
+    Column(Modifier.zIndex(if (focused) 1f else 0f).fillMaxWidth().then(if (minimal) Modifier else Modifier.background(Tokens.Raised, panel)).padding(start = 5.dp, end = 5.dp, top = if (first) 5.dp else 0.dp, bottom = if (last) 5.dp else 0.dp)) {
+        // Minimalist: no panel under the rows (a card in the sheet's card); the line starts where the text does.
+        if (!first) Box(Modifier.padding(horizontal = if (minimal) 10.dp else 14.dp).fillMaxWidth().height(1.dp).background(if (minimal) Tokens.Outline else Tokens.Background))
         FocusSurface(
             onClick = item.onClick,
             modifier = modifier.onFocusChanged { focused = it.isFocused }.fillMaxWidth().heightIn(min = if (!minimal) 50.dp else if (touch) 48.dp else Tokens.RowMinHeight).testTag(item.tag),
             shape = if (minimal) Tokens.SmallShape else RoundedCornerShape(16.dp), container = Color.Transparent, scale = 1.02f,
         ) {
-            Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = if (minimal) 4.dp else 7.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(rowCentre().fillMaxWidth().padding(horizontal = 10.dp, vertical = if (minimal) 4.dp else 7.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 if (Tokens.RowIcons) SHEET_ICONS[item.tag]?.let { RowIcon(it, danger) }
                 Text(item.label, Modifier.weight(1f), maxLines = 2, overflow = TextOverflow.Ellipsis, style = TextStyle(color = if (danger) Tokens.Danger else Tokens.Text, fontSize = Tokens.BodySize, fontWeight = if (minimal) FontWeight.Normal else FontWeight.Medium))
                 item.value?.let {
