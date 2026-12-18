@@ -9,6 +9,7 @@ import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import app.tiviate.data.StereoUpmixMode
 import app.tiviate.data.SyncProgress
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -30,7 +31,7 @@ class UpmixPlaybackTest {
             runBlocking {
                 val id = graph.playlists.addM3uUrl("Fixture", fixtures.url("/list.m3u"), null, null)
                 graph.playlists.sync(id).first { it is SyncProgress.Done || it is SyncProgress.Failed }
-                graph.settings.update { it.copy(activePlaylistId = id, startFullscreen = !phone, stereoUpmix = false) }
+                graph.settings.update { it.copy(activePlaylistId = id, startFullscreen = !phone, stereoUpmixMode = StereoUpmixMode.OFF) }
             }
             ActivityScenario.launch(MainActivity::class.java).use {
                 if (phone) {
@@ -51,22 +52,31 @@ class UpmixPlaybackTest {
                     Remote.right()
                     rule.downUntilFocused("Upmix stereo")
                 }
-                val toggle = rule.onNodeWithTag("setting_stereo_upmix")
-                if (phone) toggle.performScrollTo()
-                toggle.assertIsDisplayed()
-                fun change(expected: Boolean) {
-                    if (phone) toggle.performClick() else Remote.ok()
-                    rule.waitUntil(10_000) { runBlocking { graph.settings.settings.first().stereoUpmix } == expected }
+                val modeRow = rule.onNodeWithTag("setting_stereo_upmix")
+                if (phone) modeRow.performScrollTo()
+                modeRow.assertIsDisplayed()
+                fun change(expected: StereoUpmixMode) {
+                    if (phone) modeRow.performClick() else Remote.ok()
+                    rule.waitUntil(10_000) { runBlocking { graph.settings.settings.first().stereoUpmixMode } == expected }
                     rule.waitForIdle()
                 }
-                change(true)
+                change(StereoUpmixMode.SURROUND)
+                rule.onNodeWithTag("setting_rear_level").assertDoesNotExist()
+                change(StereoUpmixMode.FULL_STEREO)
+                rule.onNodeWithTag("setting_rear_level").assertExists()
+                if (phone) {
+                    rule.onNodeWithTag("setting_rear_plus").performScrollTo().performClick()
+                    rule.waitUntil(10_000) { runBlocking { graph.settings.settings.first().rearSpeakerPercent } == 86 }
+                }
                 if (args.getString("screenshots") == "true") {
                     Thread.sleep(800)
                     val ui = InstrumentationRegistry.getInstrumentation().uiAutomation
                     ui.executeShellCommand("screencap -p /sdcard/upmix.png").close()
                     Thread.sleep(900)
                 }
-                change(false)
+                if (phone) modeRow.performScrollTo()
+                change(StereoUpmixMode.OFF)
+                rule.onNodeWithTag("setting_rear_level").assertDoesNotExist()
                 Remote.back()
                 rule.waitForIdle()
             }
