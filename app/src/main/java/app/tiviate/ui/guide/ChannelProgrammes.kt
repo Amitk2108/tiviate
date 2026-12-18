@@ -117,7 +117,7 @@ private fun ProgrammeLine(channel: ChannelEntity, p: ProgrammeEntity, now: Long,
                         .then(if (live) Modifier.drawBehind { drawRect(Tokens.Cyan, size = size.copy(width = 2.dp.toPx())) } else Modifier)
                 } else Modifier.background(if (selected) Tokens.Raised else if (live) ON_AIR else Color.Transparent, Tokens.SmallShape),
             )
-            .then(if (selected) Modifier.border(if (Tokens.minimal) Tokens.FocusBorder else 1.dp, if (Tokens.minimal) Tokens.Cyan else Tokens.Selector.copy(alpha = 0.45f), Tokens.SmallShape).testTag("guide_programme_selected") else Modifier)
+            .then(if (selected) Modifier.border(if (Tokens.minimal) Tokens.FocusBorder else 1.dp, if (Tokens.minimal) Tokens.Selector else Tokens.Selector.copy(alpha = 0.45f), Tokens.SmallShape).testTag("guide_programme_selected") else Modifier)
             // Minimalist: compact rows (the corners already follow Tokens.SmallShape).
             .padding(horizontal = if (Tokens.minimal) 10.dp else 12.dp, vertical = if (Tokens.minimal) 6.dp else 10.dp),
         verticalAlignment = Alignment.CenterVertically,
