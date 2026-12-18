@@ -85,6 +85,7 @@ import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.foundation.focusable
 import androidx.compose.ui.layout.layoutId
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -93,6 +94,7 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import app.tiviate.ui.components.GroupedRow
 import app.tiviate.ui.components.rowHelp
+import app.tiviate.ui.components.rowCentre
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
@@ -660,17 +662,19 @@ private fun ApiKeysSection() {
                 TvTextField(t("Paste or type the key"), field.first, field.second, tag = "apikeys_${service.name.lowercase()}", hint = name, password = true)
             }
         }
-        ActionButton(if (checking) t("Checking…") else t("Save and check"), {
-            if (checking) return@ActionButton
-            checking = true
-            scope.launch {
-                graph.settings.update {
-                    it.copy(tmdbKey = tmdb.trim().ifEmpty { null }, omdbKey = omdb.trim().ifEmpty { null }, openSubtitlesKey = openSubtitles.trim().ifEmpty { null })
+        RowInset {
+            ActionButton(if (checking) t("Checking…") else t("Save and check"), {
+                if (checking) return@ActionButton
+                checking = true
+                scope.launch {
+                    graph.settings.update {
+                        it.copy(tmdbKey = tmdb.trim().ifEmpty { null }, omdbKey = omdb.trim().ifEmpty { null }, openSubtitlesKey = openSubtitles.trim().ifEmpty { null })
+                    }
+                    results = services.associateWith { graph.meta.check(it) }
+                    checking = false
                 }
-                results = services.associateWith { graph.meta.check(it) }
-                checking = false
-            }
-        }, primary = true, tag = "apikeys_check")
+            }, primary = true, tag = "apikeys_check")
+        }
         Caption(t("This product uses the TMDB API but is not endorsed or certified by TMDB."))
     }
 }
@@ -680,7 +684,7 @@ private fun ApiKeysSection() {
 private fun ApiKeysGuide() {
     val step = TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize)
     Column(Modifier.fillMaxWidth().infoPanel(RoundedCornerShape(24.dp)).padding(if (Tokens.minimal) Tokens.RowPadH else 20.dp).testTag("apikeys_guide_text"), verticalArrangement = Arrangement.spacedBy(if (Tokens.minimal) 6.dp else 8.dp)) {
-        Caption(t("Use a phone or a computer for the websites; then type each key here once, or paste it on a phone."))
+        GuideNote(t("Use a phone or a computer for the websites; then type each key here once, or paste it on a phone."), first = true)
         Text("TMDB", style = TextStyle(color = Tokens.Cyan, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold))
         Text(t("1. Create a free account on themoviedb.org."), style = step)
         Text(t("2. In your account settings, open API and ask for an API key (personal use)."), style = step)
@@ -692,8 +696,18 @@ private fun ApiKeysGuide() {
         Text(t("1. Create a free account on opensubtitles.com."), style = step)
         Text(t("2. Open opensubtitles.com/consumers, add a consumer (any name) and copy its API key into OpenSubtitles here."), style = step)
         Text(t("3. A free key allows a few subtitle downloads a day."), style = step)
-        Caption(t("To look titles up, Tiviate sends their names to these services. Your playlist, logins and viewing history stay on this device."))
+        GuideNote(t("To look titles up, Tiviate sends their names to these services. Your playlist, logins and viewing history stay on this device."), first = false)
     }
+}
+
+/**
+ * The guide's intro and closing note. Minimalist: the same inset as the steps (the guide is already inset; a [Caption]
+ * added its own on top) and some room before the closing note. Classic: a [Caption], as before.
+ */
+@Composable
+private fun GuideNote(text: String, first: Boolean) {
+    if (!Tokens.minimal) { Caption(text); return }
+    Text(text, Modifier.padding(top = if (first) 0.dp else 6.dp), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize, lineHeight = 17.sp))
 }
 
 /** Where the grouped panels and the lines between rows go; set while laying out, read while drawing. */
@@ -774,8 +788,39 @@ internal fun SectionColumn(content: @Composable () -> Unit) {
     } }
 }
 
+/**
+ * Minimalist: a field, button or other item that is not a row, inset like the rows' text (there is no panel edge to
+ * line up with any more). Classic: as before.
+ */
+@Composable
+internal fun RowInset(content: @Composable () -> Unit) {
+    if (Tokens.minimal) Box(Modifier.fillMaxWidth().padding(horizontal = Tokens.RowPadH)) { content() } else content()
+}
+
+/** [RowInset] for a Row or Column that holds fields or buttons. */
+internal fun Modifier.rowInset(): Modifier = if (Tokens.minimal) padding(horizontal = Tokens.RowPadH) else this
+
 @Composable
 internal fun Caption(text: String) = Text(text, Modifier.padding(horizontal = Tokens.RowPadH), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize, lineHeight = 17.sp))
+
+/**
+ * Help that follows a row (or a few) and belongs to it. Minimalist: right under the row (2 dp, not the list's 6 dp gap)
+ * and a little more room after it, so it doesn't float between two rows now that there is no panel. Classic: a [Caption].
+ */
+@Composable
+private fun Footnote(text: String) {
+    if (!Tokens.minimal) { Caption(text); return }
+    Text(
+        text,
+        Modifier.padding(horizontal = Tokens.RowPadH).layout { m, c ->
+            val p = m.measure(c)
+            val up = 4.dp.roundToPx()
+            val after = 6.dp.roundToPx()
+            layout(p.width, (p.height - up + after).coerceAtLeast(0)) { p.place(0, -up) }
+        },
+        style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize, lineHeight = 17.sp),
+    )
+}
 
 /** A setting showing its current value in a pill; OK moves to the next choice. Its help line, if any, sits under the name. */
 @Composable
@@ -793,7 +838,7 @@ internal fun ValueRow(label: String, value: String, tag: String, caption: String
         container = app.tiviate.ui.components.LocalRowContainer.current ?: Tokens.Surface,
         scale = 1.01f,
     ) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = Tokens.RowPadH, vertical = Tokens.RowPadV), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+        Row(rowCentre().fillMaxWidth().padding(horizontal = Tokens.RowPadH, vertical = Tokens.RowPadV), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             badge?.let { app.tiviate.ui.components.RowIcon(it) }
             SideOrUnder(Modifier.weight(1f), { app.tiviate.ui.components.RowText(label, caption) }) {
                 Row(
@@ -849,7 +894,7 @@ internal fun NavRow(
         container = app.tiviate.ui.components.LocalRowContainer.current ?: Tokens.Surface,
         scale = 1.01f,
     ) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = Tokens.RowPadH, vertical = Tokens.RowPadV), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+        Row(rowCentre().fillMaxWidth().padding(horizontal = Tokens.RowPadH, vertical = Tokens.RowPadV), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             if (Tokens.RowIcons) (icon ?: app.tiviate.ui.components.LocalRowIcon.current(tag))?.let { app.tiviate.ui.components.RowIcon(it, danger) }
             app.tiviate.ui.components.RowText(label, caption, Modifier.weight(1f), color = if (danger) Tokens.Danger else Tokens.Text, inlineCaption = inlineCaption)
             Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null, tint = Tokens.TextSecondary, modifier = Modifier.size(22.dp))
@@ -949,12 +994,12 @@ private fun GeneralSection() {
         ToggleRow(t("Confirm exit with a second Back"), settings.confirmExit, { update { it.copy(confirmExit = !it.confirmExit) } }, tag = "setting_confirm_exit")
         ToggleRow(t("Keep the channel playing in Settings"), settings.playInSettings, { update { it.copy(playInSettings = !it.playInSettings) } }, tag = "setting_play_in_settings", caption = t("To lock Settings with a PIN: Parental control → Lock Settings too."))
         Heading(t("Connection"))
-        TvTextField(t("Default User-Agent (optional)"), ua, { ua = it }, tag = "setting_ua", hint = t("Leave empty to use Tiviate's"))
-        ActionButton(t("Save User-Agent"), { update { it.copy(defaultUserAgent = ua.trim().ifEmpty { null }) } })
+        RowInset { TvTextField(t("Default User-Agent (optional)"), ua, { ua = it }, tag = "setting_ua", hint = t("Leave empty to use Tiviate's")) }
+        RowInset { ActionButton(t("Save User-Agent"), { update { it.copy(defaultUserAgent = ua.trim().ifEmpty { null }) } }) }
         var udpProxy by remember(settings.udpProxy) { mutableStateOf(settings.udpProxy.orEmpty()) }
-        TvTextField(t("UDP proxy (optional)"), udpProxy, { udpProxy = it }, tag = "setting_udp_proxy", hint = "192.168.1.1:4022")
+        RowInset { TvTextField(t("UDP proxy (optional)"), udpProxy, { udpProxy = it }, tag = "setting_udp_proxy", hint = "192.168.1.1:4022") }
         Caption(t("For udp:// and rtp:// multicast channels: the address of a udpxy proxy on your network."))
-        ActionButton(t("Save proxy"), { update { it.copy(udpProxy = udpProxy.trim().ifEmpty { null }) } }, tag = "setting_udp_proxy_save")
+        RowInset { ActionButton(t("Save proxy"), { update { it.copy(udpProxy = udpProxy.trim().ifEmpty { null }) } }, tag = "setting_udp_proxy_save") }
     }
 }
 
@@ -1036,14 +1081,14 @@ private fun RecordingSection() {
                 scope.launch { graph.settings.update { it.copy(recordingFolder = next.path) } }
             }
         }
-        if (folders.size == 1) Caption(t("Plug in a USB drive to record onto it."))
+        if (folders.size == 1) Footnote(t("Plug in a USB drive to record onto it."))
         ValueRow(t("Start recordings early"), tf("%d min", settings.recordEarlyMin), "setting_record_early") {
             scope.launch { graph.settings.update { it.copy(recordEarlyMin = listOf(0, 1, 2, 5, 10, 15).after(it.recordEarlyMin)) } }
         }
         ValueRow(t("End recordings late"), tf("%d min", settings.recordLateMin), "setting_record_late") {
             scope.launch { graph.settings.update { it.copy(recordLateMin = listOf(0, 2, 5, 10, 15, 30, 45, 60, 90).after(it.recordLateMin)) } }
         }
-        Caption(t("Guides are often a few minutes off: a programme recorded from the TV guide starts this much earlier and ends this much later."))
+        Footnote(t("Guides are often a few minutes off: a programme recorded from the TV guide starts this much earlier and ends this much later."))
         ToggleRow(t("Download films and episodes"), settings.downloads, { scope.launch { graph.settings.update { it.copy(downloads = !it.downloads) } } }, tag = "setting_downloads", caption = t("A Download button on films, and hold OK on an episode. Downloads are kept, played and deleted with the recordings; while one downloads it uses one of your provider's connections."))
         NavRow(t("Open recordings"), { nav.push(Screen.Recordings) }, tag = "setting_open_recordings")
     }
@@ -1376,12 +1421,14 @@ private fun PlaylistCard(index: Int, p: PlaylistEntity, active: Boolean, movable
     NavRow(t("Names editor"), { namesEditor = !namesEditor }, tag = "playlist_names_$index", icon = Icons.Rounded.TextFields)
     if (namesEditor) {
         Caption(t("Remove these from the start and end of channel names, separated by commas — for example \"UK:, IN |\" and \"| FHD, HEVC\"."))
-        TvTextField(t("Prefixes to remove"), prefixes, { prefixes = it }, tag = "names_prefixes_$index")
-        TvTextField(t("Suffixes to remove"), suffixes, { suffixes = it }, tag = "names_suffixes_$index")
-        ActionButton(t("Apply"), {
-            namesEditor = false
-            scope.launch { graph.playlists.setNameEditor(p.id, prefixes, suffixes) }
-        }, primary = true, tag = "names_apply_$index")
+        RowInset { TvTextField(t("Prefixes to remove"), prefixes, { prefixes = it }, tag = "names_prefixes_$index") }
+        RowInset { TvTextField(t("Suffixes to remove"), suffixes, { suffixes = it }, tag = "names_suffixes_$index") }
+        RowInset {
+            ActionButton(t("Apply"), {
+                namesEditor = false
+                scope.launch { graph.playlists.setNameEditor(p.id, prefixes, suffixes) }
+            }, primary = true, tag = "names_apply_$index")
+        }
     }
     if (hasLibrary) {
         NavRow(
@@ -1463,8 +1510,8 @@ private fun GuideSection() {
             var renaming by remember(s.id) { mutableStateOf(false) }
             var newName by remember(s.id, s.name) { mutableStateOf(s.name) }
             if (renaming) {
-                TvTextField(t("Source name"), newName, { newName = it }, tag = "epg_name_${s.id}")
-                ActionButton(t("Save name"), { renaming = false; scope.launch { graph.playlists.renameEpgSource(s.id, newName) } }, tag = "epg_name_save_${s.id}")
+                RowInset { TvTextField(t("Source name"), newName, { newName = it }, tag = "epg_name_${s.id}") }
+                RowInset { ActionButton(t("Save name"), { renaming = false; scope.launch { graph.playlists.renameEpgSource(s.id, newName) } }, tag = "epg_name_save_${s.id}") }
             } else {
                 NavRow(t("Rename"), { renaming = true }, tag = "epg_rename_${s.id}")
             }
@@ -1476,7 +1523,7 @@ private fun GuideSection() {
             Box(Modifier) // ends this guide's panel: the next guide gets its own
         }
         if (manualSources > 1) Caption(t("When two guide links have the same channel, the higher one wins (from the next guide update)."))
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(Modifier.fillMaxWidth().rowInset(), verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             TvTextField(t("Add a guide link"), url, { url = it }, Modifier.weight(1f), tag = "epg_url", hint = "http://…/guide.xml.gz")
             ActionButton(t("Add"), {
                 val link = url.trim()
@@ -1503,7 +1550,7 @@ private fun GuideSection() {
             unguided?.let { list ->
                 Caption(if (list.isEmpty()) t("Every channel has a guide.") else tf("%d channels have no guide. OK picks one by hand.", list.size))
                 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
-                androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                androidx.compose.foundation.layout.FlowRow(Modifier.rowInset(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     // shortcut: the first 300 only, so a huge unmatched playlist can't freeze Settings; a paged list if anyone needs more.
                     list.take(300).forEach { ch -> ActionButton(ch.name, { assigning = ch }, tag = "unguided_${ch.id}") }
                 }
@@ -1534,9 +1581,11 @@ private fun GuideSection() {
             val dateFormat = android.text.format.DateFormat.getMediumDateFormat(context)
             upcoming.forEach { r ->
                 val day = java.util.Date(r.startMs)
-                ActionButton("${dateFormat.format(day)} ${timeFormat.format(day)}  ·  ${r.channelName}  ·  ${r.title}", {
-                    scope.launch { app.tiviate.data.Reminders.cancel(context, graph.settings, r) }
-                }, tag = "reminder_row_${r.startMs}")
+                RowInset {
+                    ActionButton("${dateFormat.format(day)} ${timeFormat.format(day)}  ·  ${r.channelName}  ·  ${r.title}", {
+                        scope.launch { app.tiviate.data.Reminders.cancel(context, graph.settings, r) }
+                    }, tag = "reminder_row_${r.startMs}")
+                }
             }
         }
         ToggleRow(t("Update the guide when Tiviate starts"), settings.updateOnStart, { scope.launch { graph.settings.update { it.copy(updateOnStart = !it.updateOnStart) } } }, tag = "setting_update_on_start")
@@ -1626,7 +1675,7 @@ private fun PlayerSection() {
                 update { it.copy(liveRewindMinutes = listOf(15, 30, 60, 120).after(it.liveRewindMinutes)) }
             }
         }
-        Caption(t("Pause and go back on any live channel: Tiviate keeps the last minutes on the device while you watch (about 1 GB an hour in HD). Channels take a moment longer to start."))
+        Footnote(t("Pause and go back on any live channel: Tiviate keeps the last minutes on the device while you watch (about 1 GB an hour in HD). Channels take a moment longer to start."))
         // GitHub #53: how far Left/Right skip in the archive (to jump past adverts).
         ValueRow(t("Skip with Left/Right in the archive"), settings.archiveSkipSec.let { if (it < 60) tf("%d s", it) else tf("%d min", it / 60) }, "setting_archive_skip") {
             update { it.copy(archiveSkipSec = listOf(5, 10, 15, 30, 60, 120, 300).after(it.archiveSkipSec)) }
@@ -1681,7 +1730,7 @@ private fun PlayerSection() {
             settings.preferredAudioLanguage?.let { java.util.Locale.forLanguageTag(it).displayLanguage.ifBlank { it } } ?: t("Not set"),
             "setting_audio_lang",
         ) { if (settings.preferredAudioLanguage != null) update { it.copy(preferredAudioLanguage = null) } }
-        Caption(t("Choose it while watching: Down → Audio → \"Use this language for all channels\". OK here clears it."))
+        Footnote(t("Choose it while watching: Down → Audio → \"Use this language for all channels\". OK here clears it."))
         ToggleRow(t("Subtitles on"), settings.subtitlesForAll, { update { it.copy(subtitlesForAll = !it.subtitlesForAll) } }, tag = "setting_subs_all")
         ToggleRow(t("Subtitles on for English channels"), settings.englishSubtitles, { update { it.copy(englishSubtitles = !it.englishSubtitles) } }, tag = "setting_subs_english")
         ValueRow(t("Display mode"), settings.displayMode.label, "setting_display_mode") { update { it.copy(displayMode = DisplayMode.entries.after(it.displayMode)) } }
@@ -1704,7 +1753,7 @@ private fun Folded(title: String, tag: String, content: @Composable () -> Unit) 
     // Minimalist: a compact row with the title at body size.
     val minimal = Tokens.minimal
     FocusSurface(onClick = { open = !open }, modifier = Modifier.fillMaxWidth().padding(top = if (minimal) 4.dp else 8.dp).heightIn(min = rowMinHeight()).testTag(tag), container = Color.Transparent, shape = Tokens.RowShape) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = Tokens.RowPadH, vertical = if (minimal) Tokens.RowPadV else 14.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(rowCentre().fillMaxWidth().padding(horizontal = Tokens.RowPadH, vertical = if (minimal) Tokens.RowPadV else 14.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(title, modifier = Modifier.weight(1f), style = TextStyle(color = Tokens.Text, fontSize = if (minimal) Tokens.BodySize else 17.sp, fontWeight = if (minimal) FontWeight.SemiBold else FontWeight.Bold))
             Icon(if (open) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore, contentDescription = null, tint = Tokens.TextSecondary)
         }

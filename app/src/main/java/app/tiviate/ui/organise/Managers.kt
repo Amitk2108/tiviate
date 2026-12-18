@@ -58,6 +58,7 @@ import app.tiviate.ui.LocalGraph
 import app.tiviate.ui.LocalNavigator
 import app.tiviate.ui.components.ActionButton
 import app.tiviate.ui.components.FocusSurface
+import app.tiviate.ui.components.rowCentre
 import app.tiviate.ui.player.categoryLabel
 import app.tiviate.ui.player.focusSoon
 import app.tiviate.ui.theme.Tokens
@@ -131,7 +132,7 @@ private fun ChannelVisibility(playlistId: Long, category: Category) {
                     shape = managerShape,
                     scale = 1.01f,
                 ) {
-                    Row(Modifier.fillMaxWidth().padding(horizontal = managerPadH, vertical = managerPadV), verticalAlignment = Alignment.CenterVertically) {
+                    Row(rowCentre().fillMaxWidth().padding(horizontal = managerPadH, vertical = managerPadV), verticalAlignment = Alignment.CenterVertically) {
                         Text("${ch?.number ?: ""}", modifier = Modifier.padding(end = 16.dp), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize))
                         Text(ch?.name.orEmpty(), modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = if (ch?.hidden == true) Tokens.TextSecondary else Tokens.Text, fontSize = Tokens.BodySize))
                         Text(if (ch?.hidden == true) t("Hidden") else t("Shown"), style = TextStyle(color = if (ch?.hidden == true) Tokens.TextSecondary else Tokens.Cyan, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold))
@@ -203,7 +204,7 @@ private fun FavoriteRemoval(playlistId: Long, rows: List<Pair<String, String>>) 
                 shape = managerShape,
                 scale = 1.01f,
             ) {
-                Row(Modifier.fillMaxWidth().padding(horizontal = managerPadH, vertical = managerPadV), verticalAlignment = Alignment.CenterVertically) {
+                Row(rowCentre().fillMaxWidth().padding(horizontal = managerPadH, vertical = managerPadV), verticalAlignment = Alignment.CenterVertically) {
                     Text(label, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = if (gone) Tokens.TextSecondary else Tokens.Text, fontSize = Tokens.BodySize))
                     Text(if (gone) t("Removed") else t("Favorite"), style = TextStyle(color = if (gone) Tokens.TextSecondary else Tokens.Cyan, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold))
                 }
@@ -292,7 +293,7 @@ fun ManageGroupsScreen(playlistId: Long) {
                         shape = managerShape,
                         scale = 1.01f,
                     ) {
-                        Row(Modifier.fillMaxWidth().padding(horizontal = managerPadH, vertical = managerPadV), verticalAlignment = Alignment.CenterVertically) {
+                        Row(rowCentre().fillMaxWidth().padding(horizontal = managerPadH, vertical = managerPadV), verticalAlignment = Alignment.CenterVertically) {
                             Text((g.label ?: g.name) + "  ·  ${g.count}", modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = if (g.hidden) Tokens.TextSecondary else Tokens.Text, fontSize = Tokens.BodySize))
                             Text(if (g.hidden) t("Hidden") else t("Shown"), style = TextStyle(color = if (g.hidden) Tokens.TextSecondary else Tokens.Cyan, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold))
                         }
@@ -373,7 +374,7 @@ fun ManageLibraryGroupsScreen(playlistId: Long, series: Boolean) {
                     shape = managerShape,
                     scale = 1.01f,
                 ) {
-                    Row(Modifier.fillMaxWidth().padding(horizontal = managerPadH, vertical = managerPadV), verticalAlignment = Alignment.CenterVertically) {
+                    Row(rowCentre().fillMaxWidth().padding(horizontal = managerPadH, vertical = managerPadV), verticalAlignment = Alignment.CenterVertically) {
                         Text((g.name ?: t("Other")) + "  ·  ${g.count}", modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = if (g.hidden) Tokens.TextSecondary else Tokens.Text, fontSize = Tokens.BodySize))
                         if (locking) Text(if (locked) t("Locked") else t("Not locked"), modifier = Modifier.testTag("library_group_lock_$i"), style = TextStyle(color = if (locked) Tokens.Cyan else Tokens.TextSecondary, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold))
                         else Text(if (g.hidden) t("Hidden") else t("Shown"), style = TextStyle(color = if (g.hidden) Tokens.TextSecondary else Tokens.Cyan, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold))
@@ -431,7 +432,7 @@ fun ReorderList(items: SnapshotStateList<Pair<String, String>>, onDrop: (List<Pa
                 shape = managerShape,
                 scale = 1.01f,
             ) {
-                Row(Modifier.fillMaxWidth().padding(horizontal = managerPadH, vertical = managerPadV), verticalAlignment = Alignment.CenterVertically) {
+                Row(rowCentre().fillMaxWidth().padding(horizontal = managerPadH, vertical = managerPadV), verticalAlignment = Alignment.CenterVertically) {
                     Text(label, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize))
                     if (isPicked && touch) {
                         // Reddit (opolanin26): to the top or the bottom in one tap, as Left/Right do on a TV.
@@ -504,7 +505,7 @@ fun OptionCardsScreen() {
                         shape = managerShape,
                         scale = 1.01f,
                     ) {
-                        Row(Modifier.fillMaxWidth().padding(horizontal = managerPadH, vertical = managerPadV), verticalAlignment = Alignment.CenterVertically) {
+                        Row(rowCentre().fillMaxWidth().padding(horizontal = managerPadH, vertical = managerPadV), verticalAlignment = Alignment.CenterVertically) {
                             Text(t(OPTION_CARD_TITLES[tag] ?: tag), modifier = Modifier.weight(1f), style = TextStyle(color = if (hidden) Tokens.TextSecondary else Tokens.Text, fontSize = Tokens.BodySize))
                             Text(if (hidden) t("Hidden") else t("Shown"), style = TextStyle(color = if (hidden) Tokens.TextSecondary else Tokens.Cyan, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold))
                         }
@@ -570,6 +571,8 @@ fun RemoteButtonsScreen() {
         ) {
             LazyColumn(verticalArrangement = Arrangement.spacedBy(4.dp), contentPadding = ListFocusRoom) {
                 item(key = "advanced") {
+                    // Minimalist: flat like the button rows under it, not a filled panel.
+                    androidx.compose.runtime.CompositionLocalProvider(app.tiviate.ui.components.LocalRowContainer provides (if (Tokens.minimal) Color.Transparent else null)) {
                     app.tiviate.ui.components.ToggleRow(
                         t("Advanced: OK, the arrows and CH± too"), settings.remoteAdvanced,
                         {
@@ -578,6 +581,7 @@ fun RemoteButtonsScreen() {
                         },
                         modifier = Modifier.focusRequester(advancedRow), tag = "remote_advanced",
                     )
+                    }
                 }
                 itemsIndexed(keys, key = { _, k -> k.first }) { _, (code, label) ->
                     val set = kinds.mapNotNull { (k, name) -> actionsOf(settings, k)[code]?.let { "${t(name)}: ${t(buttons.label(it))}" } }
@@ -588,11 +592,12 @@ fun RemoteButtonsScreen() {
                         shape = managerShape,
                         scale = 1.01f,
                     ) {
-                        Row(Modifier.fillMaxWidth().padding(horizontal = managerPadH, vertical = managerPadV), verticalAlignment = Alignment.CenterVertically) {
+                        Row(rowCentre().fillMaxWidth().padding(horizontal = managerPadH, vertical = managerPadV), verticalAlignment = Alignment.CenterVertically) {
                             Text(t(label), modifier = Modifier.weight(1f), style = TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize))
                             Text(
                                 set.joinToString("  ·  ").ifEmpty { t("Default") },
-                                style = TextStyle(color = if (set.isEmpty()) Tokens.TextSecondary else Tokens.Cyan, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold),
+                                // Minimalist: the value in plain accent text, as on the other screens.
+                                style = TextStyle(color = if (Tokens.minimal || set.isNotEmpty()) Tokens.Cyan else Tokens.TextSecondary, fontSize = Tokens.BodySize, fontWeight = if (Tokens.minimal) FontWeight.Normal else FontWeight.SemiBold),
                             )
                         }
                     }

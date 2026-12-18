@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -105,7 +106,10 @@ private fun ProgrammeLine(channel: ChannelEntity, p: ProgrammeEntity, now: Long,
     val live = p.startMs <= now && now < p.stopMs
     val replay = Catchup.available(Catchup.effectiveType(channel.catchupType, channel.catchupSource, guessCatchup), channel.catchupSource, channel.catchupDays, p.startMs, p.stopMs, now)
     Row(
-        modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = if (Tokens.minimal) 1.dp else 2.dp)
+        modifier.fillMaxWidth()
+            // Minimalist on a touch screen: at least 48 dp to tap (the compact rows were 32 dp), the text in the middle.
+            .then(if (Tokens.minimal && app.tiviate.ui.LocalFormFactor.current != app.tiviate.ui.FormFactor.TV) Modifier.heightIn(min = 48.dp) else Modifier)
+            .padding(horizontal = 4.dp, vertical = if (Tokens.minimal) 1.dp else 2.dp)
             .background(if (selected) Tokens.Raised else if (live) ON_AIR else Color.Transparent, Tokens.SmallShape)
             .then(if (selected) Modifier.border(1.dp, Tokens.Selector.copy(alpha = 0.45f), Tokens.SmallShape).testTag("guide_programme_selected") else Modifier)
             // Minimalist: compact rows (the corners already follow Tokens.SmallShape).
