@@ -4,6 +4,7 @@ import app.tiviate.ui.player.tryFocus
 import androidx.compose.foundation.layout.isImeVisible
 import app.tiviate.ui.components.roomForFocus
 import app.tiviate.ui.components.FocusRoom
+import androidx.compose.ui.layout.layout
 import app.tiviate.ui.components.verticalEdgeFade
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -540,13 +541,14 @@ fun SearchScreen(sports: Boolean = false, radar: Boolean = false) {
         val watched = if (!sports && !radar && text.isBlank() && searchSettings.programmeHistoryOn) searchSettings.programmeHistory.mapNotNull(app.tiviate.data.WatchedProgramme::decode).take(10) else emptyList()
         if (watched.isNotEmpty()) {
             Section(t("Programmes you watched"), watched.size) {
-                LazyRow(Modifier.roomForFocus(), contentPadding = FocusRoom, horizontalArrangement = Arrangement.spacedBy(if (Tokens.minimal) 8.dp else 14.dp)) {
+                val tallest = rememberRowHeight(watched)
+                LazyRow(Modifier.resultRow(), contentPadding = resultRowPadding(), horizontalArrangement = Arrangement.spacedBy(if (Tokens.minimal) 8.dp else 14.dp)) {
                     val nowMs = System.currentTimeMillis()
                     itemsIndexed(watched) { i, w ->
                         // The channel for its logo (the list keeps only its key).
                         val channel by androidx.compose.runtime.produceState<app.tiviate.data.db.ChannelEntity?>(null, w) { value = graph.channels.byKey(w.playlistId, w.key) }
                         ProgrammeCard(
-                            channel, w.channel, w.title, app.tiviate.ui.guide.dayLabel(w.startMs, nowMs) + " · " + formatTime(w.startMs), "watched_programme_$i",
+                            channel, w.channel, w.title, app.tiviate.ui.guide.dayLabel(w.startMs, nowMs) + " · " + formatTime(w.startMs), "watched_programme_$i", tallest = tallest,
                         ) {
                             graph.appScope.launch {
                                 val c = graph.channels.byKey(w.playlistId, w.key) ?: return@launch
@@ -588,7 +590,7 @@ fun SearchScreen(sports: Boolean = false, radar: Boolean = false) {
                         }
                         // The provider's event channels: the game is in the channel's name, mostly without a guide.
                         if (found.events.isNotEmpty()) Section(t("Events")) {
-                            androidx.compose.foundation.lazy.LazyRow(Modifier.roomForFocus(), contentPadding = FocusRoom, horizontalArrangement = Arrangement.spacedBy(if (Tokens.minimal) 8.dp else 14.dp)) {
+                            androidx.compose.foundation.lazy.LazyRow(Modifier.resultRow(), contentPadding = resultRowPadding(), horizontalArrangement = Arrangement.spacedBy(if (Tokens.minimal) 8.dp else 14.dp)) {
                                 itemsIndexed(found.events, key = { _, c -> c.id }) { i, c ->
                                     FocusSurface(
                                         onClick = { play(c) },
@@ -629,7 +631,7 @@ fun SearchScreen(sports: Boolean = false, radar: Boolean = false) {
             Section(t("Channels"), result.channels.size) {
                 // Columns of three, not one long row (GitHub #46); at most 50 are found, so no lazy list is needed.
                 Row(
-                    Modifier.roomForFocus().horizontalScroll(androidx.compose.foundation.rememberScrollState()).padding(FocusRoom),
+                    Modifier.resultRow().horizontalScroll(androidx.compose.foundation.rememberScrollState()).padding(resultRowPadding()),
                     horizontalArrangement = Arrangement.spacedBy(if (Tokens.minimal) 8.dp else 14.dp),
                 ) {
                     // GitHub #52: Down from a column's last channel goes on to the next column's first, so Down reaches them all.
@@ -677,14 +679,15 @@ fun SearchScreen(sports: Boolean = false, radar: Boolean = false) {
         ProgrammeSection(t("Catch-up"), result.archive, "search_archive", withDay = true, reopen = reopen, onClick = ::playArchive)
         if (titles.isNotEmpty()) {
             Section(t("Movies & Series"), titles.size) {
-                LazyRow(Modifier.roomForFocus(), state = rowAtOpened("search_title_"), contentPadding = FocusRoom, horizontalArrangement = Arrangement.spacedBy(if (Tokens.minimal) 8.dp else 14.dp)) {
+                val tallest = rememberRowHeight(titles)
+                LazyRow(Modifier.resultRow(), state = rowAtOpened("search_title_"), contentPadding = resultRowPadding(), horizontalArrangement = Arrangement.spacedBy(if (Tokens.minimal) 8.dp else 14.dp)) {
                     itemsIndexed(titles, key = { i, _ -> i }) { i, (name, kind, screen) ->
                         FocusSurface(onClick = {
                             lastOpened = "search_title_$i"
                             if (searchSettings.searchHistoryOn) { val q = text; graph.appScope.launch { graph.settings.update { it.copy(recentSearches = app.tiviate.data.rememberSearch(it.recentSearches, q)) } } }
                             nav.push(screen)
                         }, modifier = Modifier.width(220.dp).reopenAt("search_title_$i", reopen).testTag("search_title_$i"), shape = if (Tokens.minimal) Tokens.Shape else androidx.compose.foundation.shape.RoundedCornerShape(18.dp)) {
-                            Column(Modifier.padding(if (Tokens.minimal) 8.dp else 12.dp), verticalArrangement = Arrangement.spacedBy(if (Tokens.minimal) 2.dp else 4.dp)) {
+                            Column(Modifier.shareHeight(tallest).padding(if (Tokens.minimal) 8.dp else 12.dp), verticalArrangement = Arrangement.spacedBy(if (Tokens.minimal) 2.dp else 4.dp)) {
                                 Text(name, maxLines = 2, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize, fontWeight = FontWeight.Medium))
                                 Text(kind, style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
                             }
@@ -808,7 +811,8 @@ private fun ProgrammeSection(
     if (hits.isEmpty()) return
     val now = System.currentTimeMillis()
     Section(title, hits.size) {
-        LazyRow(Modifier.roomForFocus(), state = rowAtOpened("${tag}_"), contentPadding = FocusRoom, horizontalArrangement = Arrangement.spacedBy(if (Tokens.minimal) 8.dp else 14.dp)) {
+        val tallest = rememberRowHeight(hits)
+        LazyRow(Modifier.resultRow(), state = rowAtOpened("${tag}_"), contentPadding = resultRowPadding(), horizontalArrangement = Arrangement.spacedBy(if (Tokens.minimal) 8.dp else 14.dp)) {
             itemsIndexed(hits, key = { _, h -> h.programme.id }) { i, hit ->
                 val p = hit.programme
                 val live = p.startMs <= now && now < p.stopMs
@@ -823,12 +827,53 @@ private fun ProgrammeSection(
                     hit.channel, hit.channel.name, p.title, whenText, "${tag}_$i",
                     modifier = (if (i == 0 && first != null) Modifier.focusRequester(first) else Modifier).reopenAt("${tag}_$i", reopen).onFocusChanged { if (it.isFocused) onFocus(hit) },
                     played = if (live) ((now - p.startMs).toFloat() / (p.stopMs - p.startMs).coerceAtLeast(1)).coerceIn(0f, 1f) else null,
-                    bell = reminds && p.startMs > now,
+                    bell = reminds && p.startMs > now, tallest = tallest,
                 ) { lastOpened = "${tag}_$i"; onClick(hit) }
             }
         }
     }
 }
+
+/**
+ * Minimalist on phones: a row of results runs to the screen's edges, its side margin scrolling with it, instead of
+ * being cut off short of the edge. Elsewhere (and in Classic) the usual room for the focus ring. Pair with [resultRowPadding].
+ */
+@Composable
+private fun Modifier.resultRow(): Modifier =
+    if (!edgeToEdgeRows()) roomForFocus()
+    else layout { measurable, constraints ->
+        val extra = Tokens.SafeMargin.roundToPx()
+        val wide = if (constraints.hasBoundedWidth) constraints.copy(minWidth = constraints.minWidth + 2 * extra, maxWidth = constraints.maxWidth + 2 * extra) else constraints
+        val p = measurable.measure(wide)
+        layout((p.width - 2 * extra).coerceAtLeast(0), p.height) { p.place(-extra, 0) }
+    }
+
+/** A row of results' padding inside its scrolling: the screen's margin with [resultRow] on phones, else [FocusRoom]. */
+@Composable
+private fun resultRowPadding(): androidx.compose.foundation.layout.PaddingValues =
+    if (edgeToEdgeRows()) androidx.compose.foundation.layout.PaddingValues(horizontal = Tokens.SafeMargin) else FocusRoom
+
+@Composable
+private fun edgeToEdgeRows(): Boolean = Tokens.minimal && app.tiviate.ui.components.usesBottomSheets()
+
+/**
+ * Minimalist on phones and tablets: the height of a row's tallest card, shared by all its cards (a one-line title
+ * left its card shorter than its neighbours). Null on a TV and in Classic: each card keeps its own height.
+ */
+@Composable
+private fun rememberRowHeight(key: Any?): androidx.compose.runtime.MutableIntState? {
+    val tallest = remember(key) { mutableIntStateOf(0) }
+    return tallest.takeIf { Tokens.minimal && app.tiviate.ui.LocalFormFactor.current != app.tiviate.ui.FormFactor.TV }
+}
+
+/** A card's content at least as tall as the row's [tallest] card (it notes its own height there); nothing when null. */
+private fun Modifier.shareHeight(tallest: androidx.compose.runtime.MutableIntState?): Modifier =
+    if (tallest == null) this
+    else layout { measurable, constraints ->
+        val p = measurable.measure(constraints)
+        if (p.height > tallest.intValue) tallest.intValue = p.height
+        layout(p.width, maxOf(p.height, tallest.intValue).coerceAtMost(constraints.maxHeight)) { p.place(0, 0) }
+    }
 
 /** [reopen] on the result [tag] when it is the one opened last. */
 private fun Modifier.reopenAt(tag: String, reopen: FocusRequester?): Modifier =
@@ -844,10 +889,13 @@ private fun rowAtOpened(prefix: String) = androidx.compose.foundation.lazy.remem
 @Composable
 private fun ProgrammeCard(
     channel: app.tiviate.data.db.ChannelEntity?, channelName: String, title: String, whenText: String, tag: String,
-    modifier: Modifier = Modifier, played: Float? = null, bell: Boolean = false, onClick: () -> Unit,
+    modifier: Modifier = Modifier, played: Float? = null, bell: Boolean = false,
+    /** The row's tallest card ([rememberRowHeight]): every card in it takes that height. */
+    tallest: androidx.compose.runtime.MutableIntState? = null,
+    onClick: () -> Unit,
 ) {
     FocusSurface(onClick = onClick, modifier = modifier.width(290.dp).testTag(tag), shape = if (Tokens.minimal) Tokens.Shape else androidx.compose.foundation.shape.RoundedCornerShape(18.dp)) {
-        Column(Modifier.padding(horizontal = if (Tokens.minimal) 10.dp else 15.dp, vertical = if (Tokens.minimal) 8.dp else 13.dp), verticalArrangement = Arrangement.spacedBy(if (Tokens.minimal) 3.dp else 6.dp)) {
+        Column(Modifier.shareHeight(tallest).padding(horizontal = if (Tokens.minimal) 10.dp else 15.dp, vertical = if (Tokens.minimal) 8.dp else 13.dp), verticalArrangement = Arrangement.spacedBy(if (Tokens.minimal) 3.dp else 6.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
                 channel?.let { ChannelLogo(it, 30.dp) }
                 Text(channelName, maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))

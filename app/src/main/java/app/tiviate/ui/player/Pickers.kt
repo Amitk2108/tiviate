@@ -76,7 +76,7 @@ fun ChoiceDialog(
                     val divider = Tokens.minimal && i > 0 && i == dividerBefore
                     ChoiceRow(
                         c.label, c.selected,
-                        (if (divider) Modifier.drawBehind { drawLine(Tokens.Outline, androidx.compose.ui.geometry.Offset(0f, 0f), androidx.compose.ui.geometry.Offset(size.width, 0f), 1.dp.toPx()) }.padding(top = 6.dp) else Modifier)
+                        (if (divider) Modifier.drawBehind { drawLine(Tokens.Outline, androidx.compose.ui.geometry.Offset(Tokens.RowPadH.toPx(), 0f), androidx.compose.ui.geometry.Offset(size.width, 0f), 1.dp.toPx()) }.padding(top = 6.dp) else Modifier)
                             .then(if (i == start) Modifier.focusRequester(first) else Modifier).testTag("choice_${c.label}"),
                         c.onClick,
                     )
@@ -86,9 +86,9 @@ fun ChoiceDialog(
                 var checked by remember(t.checked) { mutableStateOf(t.checked) }
                 FocusSurface(
                     onClick = { checked = !checked; t.onToggle(checked) },
-                    // Minimalist: a plain row like the choices, under a thin line (no filled panel).
+                    // Minimalist: a plain row like the choices, under a thin line (no filled panel) that starts at the text.
                     modifier = Modifier.fillMaxWidth()
-                        .then(if (Tokens.minimal) Modifier.drawBehind { drawLine(Tokens.Outline, androidx.compose.ui.geometry.Offset(0f, 0f), androidx.compose.ui.geometry.Offset(size.width, 0f), 1.dp.toPx()) } else Modifier)
+                        .then(if (Tokens.minimal) Modifier.drawBehind { drawLine(Tokens.Outline, androidx.compose.ui.geometry.Offset(Tokens.RowPadH.toPx(), 0f), androidx.compose.ui.geometry.Offset(size.width, 0f), 1.dp.toPx()) } else Modifier)
                         .padding(top = 6.dp).then(if (choices.isEmpty()) Modifier.focusRequester(first) else Modifier).testTag("picker_toggle"),
                     container = if (Tokens.minimal) androidx.compose.ui.graphics.Color.Transparent else Tokens.Raised,
                     scale = 1.02f,

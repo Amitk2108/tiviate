@@ -9,6 +9,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.rounded.PlaylistPlay
 import androidx.compose.foundation.background
@@ -331,8 +332,10 @@ private fun GroupsSheet(
     // Its own window over the whole screen: drawn in the list below the video, it covered only half the screen.
     androidx.compose.ui.window.Dialog(onDismiss, androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
     app.tiviate.ui.components.BottomSheet(onDismiss, "phone_groups_dialog") {
+        // Minimalist: the title, the search field and the "All playlists" title start where the rows' text does.
+        val textStart = if (Tokens.minimal) Tokens.RowPadH else 0.dp
         Column(Modifier.fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.fillMaxWidth().padding(start = textStart), verticalAlignment = Alignment.CenterVertically) {
                 Text(t("Groups"), modifier = Modifier.weight(1f), style = TextStyle(color = Tokens.Text, fontSize = Tokens.HeadingSize, fontWeight = FontWeight.SemiBold))
                 onManage?.let { manage ->
                     FocusSurface(onClick = manage, container = Color.Transparent, shape = Tokens.SmallShape, scale = 1f, modifier = Modifier.then(if (Tokens.minimal) Modifier.heightIn(min = 48.dp) else Modifier).testTag("phone_groups_manage")) {
@@ -343,19 +346,23 @@ private fun GroupsSheet(
             app.tiviate.ui.components.TvTextField(
                 t("Search"), query, { query = it }, tag = "phone_groups_search",
                 keyboardType = androidx.compose.ui.text.input.KeyboardType.Text, imeAction = androidx.compose.ui.text.input.ImeAction.Search, clearable = true,
+                modifier = if (Tokens.minimal) Modifier.padding(horizontal = textStart) else Modifier,
             )
             if (shown.isEmpty()) Text(tf("Nothing found for “%s”", query.trim()), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize))
             androidx.compose.foundation.lazy.LazyColumn(Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(if (Tokens.minimal) 2.dp else 4.dp)) {
                 items(shown.size) { i ->
                     val e = shown[i]
                     if (e is GroupEntry.Header && e.playlist == null) {
-                        Text(label(e), modifier = Modifier.padding(start = 16.dp, top = 6.dp).testTag("phone_groups_header_all"),
+                        Text(label(e), modifier = Modifier.padding(start = if (Tokens.minimal) Tokens.RowPadH else 16.dp, top = 6.dp).testTag("phone_groups_header_all"),
                             style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold))
                         return@items
                     }
                     val isSelected = e is GroupEntry.Pick && e.category == selected
                     val count = (e as? GroupEntry.Pick)?.count?.takeIf { counts }
                     val section = tree && query.isBlank() && e !is GroupEntry.Pick
+                    // Minimalist: a thin line between rows, from the text to the row's end (as in the long-press menu).
+                    val prev = shown.getOrNull(i - 1)
+                    val divider = Tokens.minimal && prev != null && !(prev is GroupEntry.Header && prev.playlist == null)
                     FocusSurface(
                         onClick = {
                             when (e) {
@@ -368,6 +375,7 @@ private fun GroupsSheet(
                         modifier = Modifier.padding(start = if (tree && query.isBlank() && e is GroupEntry.Pick) 16.dp else 0.dp).fillMaxWidth()
                             // Minimalist: compact square-ish rows, still 48 dp tall for a finger.
                             .then(if (Tokens.minimal) Modifier.heightIn(min = 48.dp) else Modifier)
+                            .then(if (divider) Modifier.drawBehind { val y = -1.dp.toPx(); drawLine(Tokens.Outline, androidx.compose.ui.geometry.Offset(Tokens.RowPadH.toPx(), y), androidx.compose.ui.geometry.Offset(size.width - Tokens.RowPadH.toPx(), y), 1.dp.toPx()) } else Modifier)
                             .testTag(if (e is GroupEntry.Header) "phone_groups_header_${e.playlist?.id}" else "choice_${label(e)}"),
                         shape = if (Tokens.minimal) Tokens.RowShape else Tokens.Shape,
                         scale = 1f,
