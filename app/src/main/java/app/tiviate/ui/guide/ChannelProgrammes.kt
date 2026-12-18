@@ -146,7 +146,7 @@ internal fun GuideTabs(listView: Boolean, focused: Boolean, onPick: (list: Boole
         Modifier.padding(start = if (Tokens.minimal) 8.dp else 4.dp, bottom = if (Tokens.minimal) 4.dp else 6.dp).then(if (focused) Modifier.testTag("guide_tabs_focused") else Modifier),
         horizontalArrangement = Arrangement.spacedBy(if (Tokens.minimal) 16.dp else 8.dp),
     ) {
-        for ((label, list) in listOf(t("TV guide") to false, t("This channel") to true)) {
+        for ((label, list) in listOf(t("TV guide") to false, t("Channel schedule") to true)) {
             val on = list == listView
             if (Tokens.minimal) {
                 // Minimalist: plain text tabs; the selected one in the accent with a line under it (yellow while the tabs have the remote).

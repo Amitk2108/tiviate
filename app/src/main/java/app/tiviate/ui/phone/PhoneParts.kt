@@ -268,7 +268,7 @@ fun ViewChips(selected: PhoneView, guide: Boolean = true, leading: (@Composable 
         Row(Modifier.weight(1f).horizontalScroll(androidx.compose.foundation.rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             for ((view, label, tag) in listOf(
                 Triple(PhoneView.CHANNELS, t("Channels"), "phone_view_channels"),
-                Triple(PhoneView.PROGRAMMES, t("This channel"), "phone_view_programmes"),
+                Triple(PhoneView.PROGRAMMES, t("Channel schedule"), "phone_view_programmes"),
                 Triple(PhoneView.GUIDE, t("TV guide"), "phone_view_guide").takeIf { guide || selected == PhoneView.GUIDE },
             ).filterNotNull()) {
                 // The view on screen slides into sight: TV guide, picked, sat past the edge where nobody saw it.
