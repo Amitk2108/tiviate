@@ -248,9 +248,11 @@ fun ActionButton(
         danger -> Tokens.Danger
         else -> Tokens.Text
     }
+    // Minimalist buttons are shorter; on a touch screen they keep a 48 dp target.
+    val touchMin = Tokens.minimal && app.tiviate.ui.LocalFormFactor.current != app.tiviate.ui.FormFactor.TV
     FocusSurface(
         onClick = onClick,
-        modifier = modifier.then(if (tag != null) Modifier.testTag(tag) else Modifier),
+        modifier = modifier.then(if (touchMin) Modifier.heightIn(min = 48.dp) else Modifier).then(if (tag != null) Modifier.testTag(tag) else Modifier),
         shape = Tokens.PillShape,
         container = if (primary) Tokens.Cyan else Tokens.Raised,
         focusedContainer = when {
@@ -271,6 +273,13 @@ fun ActionButton(
     }
 }
 
+/** A list row's least height: [Tokens.RowMinHeight], but never under 48 dp on a touch screen (Minimalist rows are 40 dp on a TV). */
+@Composable
+fun touchRowHeight(): androidx.compose.ui.unit.Dp {
+    val touch = app.tiviate.ui.LocalFormFactor.current != app.tiviate.ui.FormFactor.TV
+    return if (touch && Tokens.RowMinHeight < 48.dp) 48.dp else Tokens.RowMinHeight
+}
+
 /** A small rounded info chip: an icon and a short text (channels, last update, account state). */
 @Composable
 fun InfoChip(icon: ImageVector, text: String, tint: Color = Tokens.TextSecondary) {
@@ -287,7 +296,7 @@ fun InfoChip(icon: ImageVector, text: String, tint: Color = Tokens.TextSecondary
 @Composable
 fun ToggleRow(label: String, checked: Boolean, onToggle: () -> Unit, modifier: Modifier = Modifier, tag: String? = null, caption: String? = null, icon: ImageVector? = null) {
     val badge = if (Tokens.RowIcons) icon ?: LocalRowIcon.current(tag) else null
-    FocusSurface(onClick = onToggle, modifier = modifier.fillMaxWidth().heightIn(min = Tokens.RowMinHeight).layoutId(GroupedRow).rowHelp(caption).then(if (tag != null) Modifier.testTag(tag) else Modifier), shape = Tokens.RowShape, scale = 1.01f) {
+    FocusSurface(onClick = onToggle, modifier = modifier.fillMaxWidth().heightIn(min = touchRowHeight()).layoutId(GroupedRow).rowHelp(caption).then(if (tag != null) Modifier.testTag(tag) else Modifier), shape = Tokens.RowShape, scale = 1.01f) {
         Row(Modifier.fillMaxWidth().padding(horizontal = Tokens.RowPadH, vertical = Tokens.RowPadV), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             badge?.let { RowIcon(it) }
             RowText(label, caption, Modifier.weight(1f))
@@ -324,7 +333,8 @@ val LocalRowHelp = androidx.compose.runtime.compositionLocalOf<androidx.compose.
 @Composable
 fun Modifier.rowHelp(caption: String?): Modifier {
     val help = LocalRowHelp.current ?: return this
-    return onFocusChanged { if (it.hasFocus) help.value = caption }
+    // Cleared on the way out, so a row without a help line (a field, a button) never shows the last row's.
+    return onFocusChanged { if (it.hasFocus) help.value = caption else if (help.value == caption) help.value = null }
 }
 
 /** A setting's name, with its help line under it in the same row (Minimalist on a TV: the help line is in [LocalRowHelp]'s bar). */
