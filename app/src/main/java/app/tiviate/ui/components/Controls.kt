@@ -284,7 +284,8 @@ fun touchRowHeight(): androidx.compose.ui.unit.Dp {
 @Composable
 fun InfoChip(icon: ImageVector, text: String, tint: Color = Tokens.TextSecondary) {
     Row(
-        Modifier.background(Tokens.Raised, Tokens.PillShape).padding(horizontal = 12.dp, vertical = 6.dp),
+        // Minimalist: plain icon and text, no filled chip.
+        if (Tokens.minimal) Modifier else Modifier.background(Tokens.Raised, Tokens.PillShape).padding(horizontal = 12.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
@@ -294,12 +295,22 @@ fun InfoChip(icon: ImageVector, text: String, tint: Color = Tokens.TextSecondary
 }
 
 @Composable
-fun ToggleRow(label: String, checked: Boolean, onToggle: () -> Unit, modifier: Modifier = Modifier, tag: String? = null, caption: String? = null, icon: ImageVector? = null) {
+fun ToggleRow(
+    label: String, checked: Boolean, onToggle: () -> Unit, modifier: Modifier = Modifier, tag: String? = null, caption: String? = null, icon: ImageVector? = null,
+    /** The caption is information (a link, a time), not help: always drawn under the name, never sent to [LocalRowHelp]'s bar. */
+    inlineCaption: Boolean = false,
+) {
     val badge = if (Tokens.RowIcons) icon ?: LocalRowIcon.current(tag) else null
-    FocusSurface(onClick = onToggle, modifier = modifier.fillMaxWidth().heightIn(min = touchRowHeight()).layoutId(GroupedRow).rowHelp(caption).then(if (tag != null) Modifier.testTag(tag) else Modifier), shape = Tokens.RowShape, scale = 1.01f) {
+    FocusSurface(
+        onClick = onToggle,
+        modifier = modifier.fillMaxWidth().heightIn(min = touchRowHeight()).layoutId(GroupedRow).rowHelp(if (inlineCaption) null else caption).then(if (tag != null) Modifier.testTag(tag) else Modifier),
+        shape = Tokens.RowShape,
+        container = LocalRowContainer.current ?: Tokens.Surface,
+        scale = 1.01f,
+    ) {
         Row(Modifier.fillMaxWidth().padding(horizontal = Tokens.RowPadH, vertical = Tokens.RowPadV), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             badge?.let { RowIcon(it) }
-            RowText(label, caption, Modifier.weight(1f))
+            RowText(label, caption, Modifier.weight(1f), inlineCaption = inlineCaption)
             Switch(checked, Modifier.semantics { stateDescription = if (checked) t("On") else t("Off") })
         }
     }
@@ -310,6 +321,12 @@ fun ToggleRow(label: String, checked: Boolean, onToggle: () -> Unit, modifier: M
  * (design A). Elsewhere it changes nothing.
  */
 object GroupedRow
+
+/**
+ * A list row's unfocused fill where the list sets one (Minimalist Settings: transparent, so the rows stand flat on the
+ * screen instead of each being its own tile). Null: the row keeps its own default.
+ */
+val LocalRowContainer = androidx.compose.runtime.compositionLocalOf<Color?> { null }
 
 /** The icon a row shows for its test tag (Settings gives each setting one); none elsewhere. */
 val LocalRowIcon = androidx.compose.runtime.staticCompositionLocalOf<(String?) -> ImageVector?> { { null } }
@@ -329,18 +346,29 @@ fun RowIcon(icon: ImageVector, danger: Boolean = false) {
  */
 val LocalRowHelp = androidx.compose.runtime.compositionLocalOf<androidx.compose.runtime.MutableState<String?>?> { null }
 
-/** Reports this row's help line to [LocalRowHelp] while the row (or something in it) has the focus. */
+/**
+ * Reports this row's help line to [LocalRowHelp] while the row (or something in it) has the focus, also when the line
+ * changes under the focus (a result such as "You have the latest version"), and takes it away when the focus leaves the
+ * row or the row leaves the screen while its line is shown.
+ */
 @Composable
 fun Modifier.rowHelp(caption: String?): Modifier {
     val help = LocalRowHelp.current ?: return this
+    var focused by remember { mutableStateOf(false) }
+    val latest by androidx.compose.runtime.rememberUpdatedState(caption)
+    if (focused) LaunchedEffect(caption) { help.value = caption }
+    androidx.compose.runtime.DisposableEffect(help) { onDispose { if (focused && help.value == latest) help.value = null } }
     // Cleared on the way out, so a row without a help line (a field, a button) never shows the last row's.
-    return onFocusChanged { if (it.hasFocus) help.value = caption else if (help.value == caption) help.value = null }
+    return onFocusChanged {
+        if (it.hasFocus) help.value = caption else if (focused && help.value == caption) help.value = null
+        focused = it.hasFocus
+    }
 }
 
 /** A setting's name, with its help line under it in the same row (Minimalist on a TV: the help line is in [LocalRowHelp]'s bar). */
 @Composable
-fun RowText(label: String, caption: String?, modifier: Modifier = Modifier, color: Color = Tokens.Text) {
-    val inline = LocalRowHelp.current == null
+fun RowText(label: String, caption: String?, modifier: Modifier = Modifier, color: Color = Tokens.Text, inlineCaption: Boolean = false) {
+    val inline = inlineCaption || LocalRowHelp.current == null
     Column(modifier, verticalArrangement = Arrangement.spacedBy(3.dp)) {
         Text(label, style = TextStyle(color = color, fontSize = Tokens.BodySize, fontWeight = if (Tokens.minimal) FontWeight.Normal else FontWeight.Medium))
         if (inline) caption?.let { Text(it, style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize, lineHeight = 17.sp)) }
