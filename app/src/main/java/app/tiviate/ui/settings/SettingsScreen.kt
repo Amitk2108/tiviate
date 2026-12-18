@@ -135,6 +135,7 @@ import app.tiviate.data.db.PlaylistEntity
 import app.tiviate.data.db.PlaylistType
 import app.tiviate.ui.LocalGraph
 import app.tiviate.ui.LocalFormFactor
+import app.tiviate.ui.minimalTouchTarget
 import app.tiviate.ui.FormFactor
 import app.tiviate.ui.LocalNavigator
 import app.tiviate.ui.Screen
@@ -853,6 +854,9 @@ internal fun ValueRow(label: String, value: String, tag: String, caption: String
     val minimal = Tokens.minimal
     // Minimalist: the value turns to the text colour while the row is focused (accent on the accent-tinted fill read poorly).
     var focused by remember { mutableStateOf(false) }
+    // On a touch screen a tapped row keeps the focus without any fill: its value stays in the accent colour there.
+    val touched = minimal && LocalFormFactor.current != FormFactor.TV &&
+        androidx.compose.ui.platform.LocalInputModeManager.current.inputMode == androidx.compose.ui.input.InputMode.Touch
     FocusSurface(
         onClick = onClick,
         modifier = modifier.fillMaxWidth().heightIn(min = rowMinHeight()).layoutId(GroupedRow).settingHelp(caption).testTag(tag)
@@ -871,7 +875,7 @@ internal fun ValueRow(label: String, value: String, tag: String, caption: String
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     swatch?.let { Box(Modifier.size(if (minimal) 12.dp else 14.dp).background(it, CircleShape)) }
-                    Text(value, maxLines = 2, overflow = TextOverflow.Ellipsis, style = TextStyle(color = if (minimal && focused) Tokens.Text else Tokens.Cyan, fontSize = 14.sp, fontWeight = if (minimal) FontWeight.Medium else FontWeight.Bold))
+                    Text(value, maxLines = 2, overflow = TextOverflow.Ellipsis, style = TextStyle(color = if (minimal && focused && !touched) Tokens.Text else Tokens.Cyan, fontSize = 14.sp, fontWeight = if (minimal) FontWeight.Medium else FontWeight.Bold))
                 }
             }
         }
@@ -948,10 +952,28 @@ private fun StepperRow(label: String, labelTag: String, minus: String, minusTag:
     ) {
         SideOrUnder(Modifier.weight(1f), { Text(label, Modifier.testTag(labelTag), style = TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize, fontWeight = if (Tokens.minimal) FontWeight.Normal else FontWeight.Medium)) }) {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                ActionButton(minus, onMinus, tag = minusTag)
-                ActionButton(plus, onPlus, tag = plusTag)
+                StepButton(minus, onMinus, minusTag)
+                StepButton(plus, onPlus, plusTag)
             }
         }
+    }
+}
+
+/** One of [StepperRow]'s buttons. Minimalist: outlined, no fill (48 dp tall on a touch screen). Classic: an [ActionButton]. */
+@Composable
+private fun StepButton(text: String, onClick: () -> Unit, tag: String) {
+    if (!Tokens.minimal) { ActionButton(text, onClick, tag = tag); return }
+    // The outline turns to the accent with the focus ring (which a touch screen doesn't show).
+    var focused by remember { mutableStateOf(false) }
+    val ring = focused && androidx.compose.ui.platform.LocalInputModeManager.current.inputMode != androidx.compose.ui.input.InputMode.Touch
+    FocusSurface(
+        onClick = onClick,
+        modifier = Modifier.minimalTouchTarget().onFocusChanged { focused = it.isFocused }
+            .border(1.dp, if (ring) Tokens.Cyan else Tokens.Outline, Tokens.PillShape).testTag(tag),
+        shape = Tokens.PillShape,
+        container = Color.Transparent,
+    ) {
+        Text(text, Modifier.align(Alignment.Center).padding(horizontal = 20.dp, vertical = 7.dp), maxLines = 1, style = TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold))
     }
 }
 

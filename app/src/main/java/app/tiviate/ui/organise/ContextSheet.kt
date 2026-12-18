@@ -448,8 +448,10 @@ private fun RoundButton(icon: ImageVector, row: SheetItem.Row) {
 
 @Composable
 private fun SheetHeader(header: SheetItem.Header, spaced: Boolean) {
+    // Minimalist on touch screens: the title (and logo) start where the rows' text does (5 + 10 dp in [SheetRow]).
+    val side = if (Tokens.minimal && app.tiviate.ui.LocalFormFactor.current != app.tiviate.ui.FormFactor.TV) 15.dp else 6.dp
     Row(
-        Modifier.fillMaxWidth().padding(start = 6.dp, end = 6.dp, top = if (spaced) (if (Tokens.minimal) 12.dp else 18.dp) else 0.dp, bottom = if (Tokens.minimal) 6.dp else 8.dp),
+        Modifier.fillMaxWidth().padding(start = side, end = side, top = if (spaced) (if (Tokens.minimal) 12.dp else 18.dp) else 0.dp, bottom = if (Tokens.minimal) 6.dp else 8.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         header.channel?.let { ChannelLogo(it, 30.dp) }
@@ -469,6 +471,8 @@ private fun SheetRow(item: SheetItem.Row, first: Boolean, last: Boolean, modifie
     // The list draws each row over the one before: the focused row comes to the front, or the next row would cover the
     // bottom of its ring and its slightly larger size.
     var focused by remember { mutableStateOf(false) }
+    // A tapped row keeps the focus without any fill on a touch screen: its value stays in the accent colour there.
+    val touched = touch && androidx.compose.ui.platform.LocalInputModeManager.current.inputMode == androidx.compose.ui.input.InputMode.Touch
     Column(Modifier.zIndex(if (focused) 1f else 0f).fillMaxWidth().then(if (minimal) Modifier else Modifier.background(Tokens.Raised, panel)).padding(start = 5.dp, end = 5.dp, top = if (first) 5.dp else 0.dp, bottom = if (last) 5.dp else 0.dp)) {
         // Minimalist: no panel under the rows (a card in the sheet's card); the line starts where the text does.
         if (!first) Box(Modifier.padding(horizontal = if (minimal) 10.dp else 14.dp).fillMaxWidth().height(1.dp).background(if (minimal) Tokens.Outline else Tokens.Background))
@@ -481,7 +485,7 @@ private fun SheetRow(item: SheetItem.Row, first: Boolean, last: Boolean, modifie
                 if (Tokens.RowIcons) SHEET_ICONS[item.tag]?.let { RowIcon(it, danger) }
                 Text(item.label, Modifier.weight(1f), maxLines = 2, overflow = TextOverflow.Ellipsis, style = TextStyle(color = if (danger) Tokens.Danger else Tokens.Text, fontSize = Tokens.BodySize, fontWeight = if (minimal) FontWeight.Normal else FontWeight.Medium))
                 item.value?.let {
-                    if (minimal) Text(it, maxLines = 1, style = TextStyle(color = if (focused) Tokens.Text else Tokens.Cyan, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold))
+                    if (minimal) Text(it, maxLines = 1, style = TextStyle(color = if (focused && !touched) Tokens.Text else Tokens.Cyan, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold))
                     else Text(it, maxLines = 1, modifier = Modifier.background(Tokens.Outline, Tokens.PillShape).padding(horizontal = 10.dp, vertical = 2.dp), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold))
                 }
                 // Rows that open a screen of their own.

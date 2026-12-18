@@ -108,7 +108,9 @@ internal fun RadarSide(kind: ProgrammeKind?, found: RadarNow?, first: FocusReque
 @Composable
 internal fun RadarKindChips(kind: ProgrammeKind?, found: RadarNow?, first: FocusRequester, onKind: (ProgrammeKind?) -> Unit) {
     val kinds = radarKinds()
-    LazyRow(Modifier.roomForFocus(), contentPadding = FocusRoom, horizontalArrangement = Arrangement.spacedBy(if (Tokens.minimal) 6.dp else 10.dp)) {
+    // Minimalist: the chips are drawn (and hit) over the list under them. A row of the list scrolled half out of view
+    // reached up over the chips' lower part, and Movies and Series were left 30 dp to tap instead of 48.
+    LazyRow(Modifier.roomForFocus().then(if (Tokens.minimal) Modifier.zIndex(1f) else Modifier), contentPadding = FocusRoom, horizontalArrangement = Arrangement.spacedBy(if (Tokens.minimal) 6.dp else 10.dp)) {
         itemsIndexed(kinds) { i, (k, label, _) ->
             val count = found?.count(k)?.let { "  $it" }.orEmpty()
             app.tiviate.ui.library.Chip(label + count, k == kind, "radar_kind_$i", if (i == 0) Modifier.focusRequester(first) else Modifier) { onKind(k) }

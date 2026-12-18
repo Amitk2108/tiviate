@@ -87,14 +87,19 @@ private fun Modifier.managerRow(): Modifier =
     if (!Tokens.minimal) this
     else heightIn(min = if (app.tiviate.ui.LocalFormFactor.current != app.tiviate.ui.FormFactor.TV) 48.dp else Tokens.RowMinHeight)
 
+/** A phone or tablet being touched: a tapped row keeps the focus without any fill, so its value stays in the accent colour. */
+@Composable
+private fun touchScreen(): Boolean = app.tiviate.ui.LocalFormFactor.current != app.tiviate.ui.FormFactor.TV &&
+    androidx.compose.ui.platform.LocalInputModeManager.current.inputMode == androidx.compose.ui.input.InputMode.Touch
+
 private val managerPadH get() = if (Tokens.minimal) Tokens.RowPadH else 16.dp
 private val managerPadV get() = if (Tokens.minimal) Tokens.RowPadV else 10.dp
 private val managerShape get() = if (Tokens.minimal) Tokens.SmallShape else Tokens.Shape
 
-/** Minimalist: a thin line in the gap above a list row, as between Settings rows. Classic: nothing. */
+/** Minimalist: a thin line in the gap above a list row, as between Settings rows, starting where the row's text does. Classic: nothing. */
 private fun Modifier.managerDivider(show: Boolean): Modifier =
     if (!show || !Tokens.minimal) this
-    else drawBehind { val y = -2.dp.toPx(); drawLine(Tokens.Outline, androidx.compose.ui.geometry.Offset(0f, y), androidx.compose.ui.geometry.Offset(size.width, y), 1.dp.toPx()) }
+    else drawBehind { val y = -2.dp.toPx(); drawLine(Tokens.Outline, androidx.compose.ui.geometry.Offset(managerPadH.toPx(), y), androidx.compose.ui.geometry.Offset(size.width, y), 1.dp.toPx()) }
 
 /** Show or hide channels of a group ("Manage visibility"), or put them in your own order ("Reorder channels"). */
 @Composable
@@ -510,6 +515,7 @@ fun OptionCardsScreen() {
                     val hidden = tag in settings.hiddenOptionCards
                     // Minimalist: the value turns to the text colour while the row is focused, as in Settings.
                     var focused by remember { mutableStateOf(false) }
+                    val touched = touchScreen()
                     FocusSurface(
                         onClick = { scope.launch { graph.settings.update { it.copy(hiddenOptionCards = if (hidden) it.hiddenOptionCards - tag else it.hiddenOptionCards + tag) } } },
                         modifier = (if (i == 0) Modifier.focusRequester(first) else Modifier).managerDivider(i > 0).fillMaxWidth().managerRow().testTag("card_row_$tag")
@@ -520,7 +526,7 @@ fun OptionCardsScreen() {
                     ) {
                         Row(rowCentre().fillMaxWidth().padding(horizontal = managerPadH, vertical = managerPadV), verticalAlignment = Alignment.CenterVertically) {
                             Text(t(OPTION_CARD_TITLES[tag] ?: tag), modifier = Modifier.weight(1f), style = TextStyle(color = if (hidden) Tokens.TextSecondary else Tokens.Text, fontSize = Tokens.BodySize))
-                            Text(if (hidden) t("Hidden") else t("Shown"), style = TextStyle(color = if (Tokens.minimal && focused) Tokens.Text else if (hidden) Tokens.TextSecondary else Tokens.Cyan, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold))
+                            Text(if (hidden) t("Hidden") else t("Shown"), style = TextStyle(color = if (Tokens.minimal && focused && !touched) Tokens.Text else if (hidden) Tokens.TextSecondary else Tokens.Cyan, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold))
                         }
                     }
                 }
@@ -599,6 +605,7 @@ fun RemoteButtonsScreen() {
                 itemsIndexed(keys, key = { _, k -> k.first }) { _, (code, label) ->
                     val set = kinds.mapNotNull { (k, name) -> actionsOf(settings, k)[code]?.let { "${t(name)}: ${t(buttons.label(it))}" } }
                     var focused by remember { mutableStateOf(false) }
+                    val touched = touchScreen()
                     FocusSurface(
                         onClick = { picking = code },
                         // Every button row follows the Advanced row, so each has a line above it in Minimalist.
@@ -613,7 +620,7 @@ fun RemoteButtonsScreen() {
                             Text(
                                 set.joinToString("  ·  ").ifEmpty { t("Default") },
                                 // Minimalist: the value in plain accent text, as on the other screens.
-                                style = TextStyle(color = if (Tokens.minimal && focused) Tokens.Text else if (Tokens.minimal || set.isNotEmpty()) Tokens.Cyan else Tokens.TextSecondary, fontSize = Tokens.BodySize, fontWeight = if (Tokens.minimal) FontWeight.Normal else FontWeight.SemiBold),
+                                style = TextStyle(color = if (Tokens.minimal && focused && !touched) Tokens.Text else if (Tokens.minimal || set.isNotEmpty()) Tokens.Cyan else Tokens.TextSecondary, fontSize = Tokens.BodySize, fontWeight = if (Tokens.minimal) FontWeight.Normal else FontWeight.SemiBold),
                             )
                         }
                     }
