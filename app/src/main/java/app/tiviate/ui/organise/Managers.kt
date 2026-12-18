@@ -61,6 +61,7 @@ import app.tiviate.ui.components.FocusSurface
 import app.tiviate.ui.player.categoryLabel
 import app.tiviate.ui.player.focusSoon
 import app.tiviate.ui.theme.Tokens
+import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
 import app.tiviate.ui.t
 import app.tiviate.ui.tf
@@ -70,7 +71,7 @@ private fun ManagerFrame(title: String, hint: String, tag: String, actions: @Com
     val nav = LocalNavigator.current
     BackHandler { nav.back() }
     Column(Modifier.fillMaxSize().background(Tokens.Background).padding(Tokens.SafeMargin).testTag(tag), verticalArrangement = Arrangement.spacedBy(if (Tokens.minimal) 8.dp else 12.dp)) {
-        Text(title, style = TextStyle(color = Tokens.Text, fontSize = Tokens.TitleSize, fontWeight = FontWeight.SemiBold))
+        Text(title, style = TextStyle(color = Tokens.Text, fontSize = if (Tokens.minimal) 22.sp else Tokens.TitleSize, fontWeight = if (Tokens.minimal) FontWeight.Bold else FontWeight.SemiBold))
         Text(hint, style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
         Row(horizontalArrangement = Arrangement.spacedBy(if (Tokens.minimal) 8.dp else 12.dp)) { actions() }
         content()

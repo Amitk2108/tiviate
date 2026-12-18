@@ -82,7 +82,8 @@ fun progressOf(startMs: Long, stopMs: Long, nowMs: Long): Float =
 
 @Composable
 fun ProgressLine(progress: Float, modifier: Modifier = Modifier, height: Dp = 3.dp) {
-    Box(modifier.fillMaxWidth().height(height).clip(Tokens.SmallShape).background(Tokens.Outline)) {
+    // Minimalist: every progress line is 2 dp (the seek bar draws its own).
+    Box(modifier.fillMaxWidth().height(if (Tokens.minimal) 2.dp else height).clip(Tokens.SmallShape).background(Tokens.Outline)) {
         Box(Modifier.fillMaxHeight().fillMaxWidth(progress).background(Tokens.Cyan))
     }
 }

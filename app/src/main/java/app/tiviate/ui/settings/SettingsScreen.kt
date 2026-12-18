@@ -1135,7 +1135,7 @@ private fun ParentalSection() {
 @Composable
 internal fun Heading(text: String) =
     // Minimalist: a small secondary label over its rows, in line with their names.
-    if (Tokens.minimal) Text(text, Modifier.padding(start = Tokens.RowPadH, top = 10.dp), style = TextStyle(color = Tokens.TextSecondary, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.2.sp))
+    if (Tokens.minimal) Text(text, Modifier.padding(start = Tokens.RowPadH, top = 10.dp), style = TextStyle(color = Tokens.TextSecondary, fontSize = 14.sp, fontWeight = FontWeight.SemiBold))
     else Text(text, Modifier.padding(start = 4.dp, top = 14.dp, bottom = 2.dp), style = TextStyle(color = Tokens.Text, fontSize = 17.sp, fontWeight = FontWeight.Bold))
 
 @Composable
@@ -1151,10 +1151,10 @@ private fun PlaylistsSection() {
     if (pending != null) {
         val first = remember { FocusRequester() }
         LaunchedEffect(Unit) { focusSoon(first) }
-        Column(Modifier.fillMaxWidth().background(Tokens.Surface, Tokens.Shape).padding(if (Tokens.minimal) 16.dp else 24.dp), verticalArrangement = Arrangement.spacedBy(if (Tokens.minimal) 10.dp else 12.dp)) {
+        Column(Modifier.fillMaxWidth().background(Tokens.Surface, Tokens.Shape).padding(if (Tokens.minimal) 16.dp else 24.dp), verticalArrangement = Arrangement.spacedBy(if (Tokens.minimal) Tokens.Gap else 12.dp)) {
             Text(tf("Delete “%s”?", pending.name), style = TextStyle(color = Tokens.Text, fontSize = Tokens.HeadingSize, fontWeight = FontWeight.SemiBold))
             Caption(t("Its channels, favorites and history on this device are removed."))
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(if (Tokens.minimal) 8.dp else 12.dp)) {
                 ActionButton(t("Delete"), {
                     confirm = null
                     // On the app's scope: leaving Settings right away must not stop a delete halfway.
@@ -1720,17 +1720,17 @@ private fun AppIconPicker() {
     val context = androidx.compose.ui.platform.LocalContext.current
     val shown = remember { app.tiviate.AppIcons.current(context) }
     var picked by remember { mutableStateOf(app.tiviate.AppIcons.pending(context) ?: shown) }
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(Tokens.Gap), verticalArrangement = Arrangement.spacedBy(Tokens.Gap)) {
         app.tiviate.AppIcons.all.forEach { c ->
             val selected = c == picked
             FocusSurface(
                 onClick = { app.tiviate.AppIcons.choose(context, c); picked = c },
                 modifier = Modifier.testTag("app_icon_${c.key}")
-                    .then(if (selected) Modifier.border(1.5.dp, Tokens.Cyan, Tokens.SmallShape) else Modifier),
+                    .then(if (selected) Modifier.border(if (Tokens.minimal) 1.dp else 1.5.dp, Tokens.Cyan, Tokens.SmallShape) else Modifier),
                 container = if (selected) Tokens.Selected else Tokens.Surface,
                 shape = Tokens.SmallShape,
             ) {
-                Column(Modifier.width(96.dp).padding(10.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Column(Modifier.width(96.dp).padding(if (Tokens.minimal) 6.dp else 10.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(c.preview), contentDescription = null, modifier = Modifier.size(64.dp))
                     Text(
                         t(c.label), maxLines = 1, overflow = TextOverflow.Ellipsis,
@@ -2078,7 +2078,9 @@ private fun UpdateRows() {
                     else -> t("You have the latest version")
                 }
             }
-        }, tag = "about_check_updates", caption = result)
+        }, tag = "about_check_updates", caption = result,
+        // The result ("You have the latest version") is information: it stays under the name in Minimalist too, as logNote does.
+        inlineCaption = result != null)
     ToggleRow(t("Check for updates automatically"), settings.checkUpdates, { scope.launch { graph.settings.update { it.copy(checkUpdates = !it.checkUpdates) } } }, tag = "setting_check_updates")
     ToggleRow(t("Test builds"), settings.testBuilds, { scope.launch { graph.settings.update { it.copy(testBuilds = !it.testBuilds) } } }, tag = "setting_test_builds", caption = t("Early versions with the newest fixes, before the release. They can have new bugs; the next release replaces them."))
 }
@@ -2129,7 +2131,7 @@ internal fun RestoreBackupDialog(uri: android.net.Uri, onClose: () -> Unit) {
             },
         )
         if (!busy) {
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(if (Tokens.minimal) 8.dp else 10.dp)) {
                 ActionButton(t("Restore"), {
                     val a = activity ?: return@ActionButton
                     busy = true
@@ -2161,7 +2163,7 @@ private fun ReportDialog(onClose: () -> Unit) {
             TvTextField(t("How can I reach you? (optional: an email, or a Reddit or GitHub name)"), contact, { contact = it }, Modifier.fillMaxWidth(), tag = "report_contact", keyboardType = androidx.compose.ui.text.input.KeyboardType.Email)
         }
         Caption(status ?: t("Sends what Tiviate did lately (what played, errors), the Tiviate version and the device model to the developer. Logins and links are taken out."))
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(if (Tokens.minimal) 8.dp else 10.dp)) {
             if (!sent) ActionButton(if (busy) t("Sending…") else t("Send"), {
                 if (busy) return@ActionButton
                 busy = true
@@ -2243,10 +2245,10 @@ private fun BackupRows() {
     }
     status?.let { Caption(it) }
     confirm?.let { uri ->
-        Column(Modifier.fillMaxWidth().background(Tokens.Surface, if (Tokens.minimal) Tokens.Shape else RoundedCornerShape(24.dp)).padding(if (Tokens.minimal) 16.dp else 20.dp), verticalArrangement = Arrangement.spacedBy(if (Tokens.minimal) 10.dp else 12.dp)) {
-            Text(t("Restore this backup?"), style = TextStyle(color = Tokens.Text, fontSize = if (Tokens.minimal) 17.sp else 18.sp, fontWeight = if (Tokens.minimal) FontWeight.SemiBold else FontWeight.Bold))
+        Column(Modifier.fillMaxWidth().background(Tokens.Surface, if (Tokens.minimal) Tokens.Shape else RoundedCornerShape(24.dp)).padding(if (Tokens.minimal) 16.dp else 20.dp), verticalArrangement = Arrangement.spacedBy(if (Tokens.minimal) Tokens.Gap else 12.dp)) {
+            Text(t("Restore this backup?"), style = TextStyle(color = Tokens.Text, fontSize = if (Tokens.minimal) Tokens.HeadingSize else 18.sp, fontWeight = if (Tokens.minimal) FontWeight.SemiBold else FontWeight.Bold))
             Caption(t("It replaces the playlists, favourites and settings on this TV."))
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(if (Tokens.minimal) 8.dp else 10.dp)) {
                 ActionButton(t("Restore"), { confirm = null; restore(uri) }, primary = true, tag = "backup_confirm")
                 // One of the backups listed here (not a file picked elsewhere): it can be deleted too (Reddit).
                 if (backups.any { it.uri == uri }) ActionButton(t("Delete"), {

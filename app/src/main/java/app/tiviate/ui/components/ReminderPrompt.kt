@@ -53,13 +53,13 @@ fun ReminderPrompt(reminder: Reminder, onWatch: () -> Unit, onDismiss: () -> Uni
             .focusProperties { onExit = { cancelFocusChange() } }.focusGroup(),
         contentAlignment = Alignment.BottomEnd,
     ) {
-        Column(Modifier.widthIn(max = 460.dp).background(Tokens.Surface, Tokens.Shape).padding(if (Tokens.minimal) 14.dp else 20.dp)) { ReminderBody(reminder, watch, onWatch, onDismiss, autoSwitch) }
+        Column(Modifier.widthIn(max = 460.dp).background(Tokens.Surface, Tokens.Shape).padding(if (Tokens.minimal) 16.dp else 20.dp)) { ReminderBody(reminder, watch, onWatch, onDismiss, autoSwitch) }
     }
 }
 
 @Composable
 private fun ReminderBody(reminder: Reminder, watch: FocusRequester, onWatch: () -> Unit, onDismiss: () -> Unit, autoSwitch: Boolean) {
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(if (Tokens.minimal) Tokens.Gap else 8.dp)) {
             Text(t("Reminder"), style = TextStyle(color = Tokens.Cyan, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold))
             Text(reminder.title, maxLines = 2, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Text, fontSize = Tokens.HeadingSize, fontWeight = FontWeight.SemiBold))
             Text(tf("Starts at %1\$s on %2\$s", formatTime(reminder.startMs), reminder.channelName), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))

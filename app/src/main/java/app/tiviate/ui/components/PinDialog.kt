@@ -123,7 +123,7 @@ fun PinDialog(title: String, onPin: (String) -> Boolean, onCancel: () -> Unit) {
             },
         contentAlignment = Alignment.Center,
     ) {
-        Column(Modifier.background(Tokens.Surface, Tokens.Shape).padding(if (Tokens.minimal) 18.dp else 24.dp), horizontalAlignment = Alignment.CenterHorizontally) { pad() }
+        Column(Modifier.background(Tokens.Surface, Tokens.Shape).padding(if (Tokens.minimal) 16.dp else 24.dp), horizontalAlignment = Alignment.CenterHorizontally) { pad() }
     }
 }
 
@@ -135,7 +135,7 @@ private fun PinPad(title: String, entered: Int, message: String, first: FocusReq
     val touch = app.tiviate.ui.LocalFormFactor.current != app.tiviate.ui.FormFactor.TV
     val keyWidth = if (minimal) 76.dp else 84.dp
     val keyHeight = if (!minimal) 52.dp else if (touch) 48.dp else 44.dp
-    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(if (minimal) 10.dp else 14.dp)) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(if (minimal) Tokens.Gap else 14.dp)) {
         Text(title, style = TextStyle(color = Tokens.Text, fontSize = Tokens.HeadingSize, fontWeight = FontWeight.SemiBold))
         Row(horizontalArrangement = Arrangement.spacedBy(14.dp), modifier = Modifier.testTag("pin_dots")) {
             repeat(Parental.PIN_LENGTH) { i ->

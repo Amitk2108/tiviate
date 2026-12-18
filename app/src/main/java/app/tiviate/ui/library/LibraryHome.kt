@@ -100,6 +100,7 @@ import app.tiviate.ui.t
 import app.tiviate.ui.tf
 import app.tiviate.ui.theme.ThemeState
 import app.tiviate.ui.theme.Tokens
+import app.tiviate.ui.minimalTouchTarget
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
@@ -235,8 +236,8 @@ private fun LibraryDrawer(pid: Long, series: Boolean, onClose: () -> Unit) {
     fun go(screen: Screen) { onClose(); nav.push(screen) }
     @Composable
     fun Entry(label: String, count: Int?, tag: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
-        FocusSurface(onClick = onClick, modifier = modifier.fillMaxWidth().testTag(tag), container = Color.Transparent, shape = Tokens.SmallShape, scale = 1.02f) {
-            Row(Modifier.padding(horizontal = 14.dp, vertical = if (Tokens.minimal) Tokens.RowPadV else 10.dp), verticalAlignment = Alignment.CenterVertically) {
+        FocusSurface(onClick = onClick, modifier = modifier.fillMaxWidth().testTag(tag).minimalTouchTarget(), container = Color.Transparent, shape = Tokens.SmallShape, scale = 1.02f) {
+            Row(Modifier.then(if (Tokens.minimal) Modifier.align(Alignment.CenterStart) else Modifier).padding(horizontal = 14.dp, vertical = if (Tokens.minimal) Tokens.RowPadV else 10.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(label, Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize))
                 count?.takeIf { settings.groupCounts }?.let { Text("$it", style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize)) }
             }
@@ -397,8 +398,8 @@ private fun HomeRows(
         // A row: its name, the poster and its title, plus the focused poster's growth and ring. With less, the list
         // scrolled a little to fit the focused poster and cut the row's name under the hero (GitHub #49).
         val rowHeight = card * 1.5f + 88.dp
-        val heroHeight = if (phone) 0.dp else (maxHeight - rowHeight - 12.dp).coerceIn(0.dp, 300.dp)
-        Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        val heroHeight = if (phone) 0.dp else (maxHeight - rowHeight - (if (Tokens.minimal) Tokens.Gap else 12.dp)).coerceIn(0.dp, 300.dp)
+        Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(if (Tokens.minimal) Tokens.Gap else 12.dp)) {
             if (!phone && shown != null && heroHeight >= 110.dp) Hero(pid, shown, filmDetails, Modifier.height(heroHeight), full = heroHeight >= 190.dp)
             // Two focus groups: this outer one handles leaving the rows (its exit rules would be replaced by the
             // focusRestorer's if both sat on the list); the list inside remembers the poster for coming back.
@@ -555,8 +556,8 @@ private fun Hero(pid: Long, shown: Any, filmDetails: Map<Long, XtreamDetails>, m
                     RemoteImage(wide ?: poster, Modifier.fillMaxSize())
                     Box(Modifier.fillMaxSize().background(Tokens.Background.copy(alpha = 0.72f)))
                     Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0.4f to Color.Transparent, 1f to Tokens.Background.copy(alpha = 0.9f))))
-                    Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                        Row(Modifier.weight(1f).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                    Column(Modifier.fillMaxSize().padding(if (Tokens.minimal) 12.dp else 16.dp), verticalArrangement = Arrangement.spacedBy(if (Tokens.minimal) 10.dp else 14.dp)) {
+                        Row(Modifier.weight(1f).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(if (Tokens.minimal) 10.dp else 16.dp)) {
                             val posterShape = if (Tokens.minimal) Tokens.SmallShape else androidx.compose.foundation.shape.RoundedCornerShape(16.dp)
                             Box(
                                 Modifier.fillMaxHeight().aspectRatio(2f / 3f).clip(posterShape).background(Tokens.Raised)
@@ -609,7 +610,7 @@ private fun TitleRow(
     val phone = LocalFormFactor.current == FormFactor.PHONE
     Column(verticalArrangement = Arrangement.spacedBy(if (Tokens.minimal) 4.dp else 8.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text(name, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Text, fontSize = 17.sp, fontWeight = FontWeight.Bold))
+            Text(name, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis, style = if (Tokens.minimal) TextStyle(color = Tokens.TextSecondary, fontSize = 14.sp, fontWeight = FontWeight.SemiBold) else TextStyle(color = Tokens.Text, fontSize = 17.sp, fontWeight = FontWeight.Bold))
             if (phone && showAll != null) FocusSurface(onClick = showAll, modifier = Modifier.testTag("library_all_$key"), container = Color.Transparent, shape = Tokens.PillShape, scale = 1f) {
                 Text(t("Show all") + "  ›", Modifier.padding(horizontal = 10.dp, vertical = 8.dp), style = TextStyle(color = Tokens.Cyan, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold))
             }

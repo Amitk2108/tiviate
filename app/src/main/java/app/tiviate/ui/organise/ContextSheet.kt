@@ -425,7 +425,7 @@ private sealed interface SheetItem {
 @Composable
 private fun SheetTop(top: SheetItem.Top) {
     Row(Modifier.fillMaxWidth().padding(start = 6.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text(t("Options"), Modifier.weight(1f), style = TextStyle(color = Tokens.Text, fontSize = if (Tokens.minimal) 20.sp else 22.sp, fontWeight = if (Tokens.minimal) FontWeight.Bold else FontWeight.ExtraBold))
+        Text(t("Options"), Modifier.weight(1f), style = TextStyle(color = Tokens.Text, fontSize = 22.sp, fontWeight = if (Tokens.minimal) FontWeight.Bold else FontWeight.ExtraBold))
         RoundButton(Icons.Rounded.Search, top.search)
         RoundButton(Icons.Rounded.Settings, top.settings)
     }

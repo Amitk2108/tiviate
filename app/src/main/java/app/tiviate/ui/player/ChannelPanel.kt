@@ -584,20 +584,21 @@ internal fun ChannelRow(
     /** Touch screens: a tap on the logo (instead of the row) shows the channel's programmes. */
     onLogoClick: (() -> Unit)? = null,
 ) {
-    // Minimalist: a compact row (at least Tokens.RowMinHeight plus room for the programme line; 48 dp, also the phones' touch
-    // target), square-ish corners, no zoom (FocusSurface), the tinted focus fill with the accent border.
+    // Minimalist: a compact row of one fixed height (at least 48 dp, also the phones' touch target; see
+    // [minimalChannelRowHeight]), square-ish corners, no zoom (FocusSurface), the tinted focus fill with the accent border.
     val minimal = Tokens.minimal
+    val minimalHeight = if (minimal) minimalChannelRowHeight() else 0.dp
     val rowShape = if (minimal) Tokens.RowShape else RoundedCornerShape(14.dp)
     val logo = if (minimal) 36.dp else 48.dp
     FocusSurface(
         onClick = onClick, onLongClick = onLongClick,
-        modifier = modifier.fillMaxWidth().then(if (minimal) Modifier.heightIn(min = maxOf(Tokens.RowMinHeight, 48.dp)) else Modifier.height(64.dp)).then(if (isPlaying) Modifier.border(1.5.dp, Tokens.LiveSoft, rowShape) else Modifier),
+        modifier = modifier.fillMaxWidth().then(if (minimal) Modifier.height(minimalHeight) else Modifier.height(64.dp)).then(if (isPlaying) Modifier.border(1.5.dp, Tokens.LiveSoft, rowShape) else Modifier),
         container = androidx.compose.ui.graphics.Color.Transparent, shape = rowShape, scale = 1.02f,
     ) {
         if (channel == null) return@FocusSurface
         Row(
-            // Minimalist: at least 48 dp, growing for two-line names and large fonts so the programme line never clips.
-            if (minimal) Modifier.fillMaxWidth().heightIn(min = maxOf(Tokens.RowMinHeight, 48.dp)).padding(horizontal = 8.dp, vertical = 4.dp)
+            // Minimalist: the row's fixed height, already sized for two-line names and large fonts.
+            if (minimal) Modifier.fillMaxSize().padding(horizontal = 8.dp, vertical = MINIMAL_CHANNEL_ROW_PAD_V)
             else Modifier.fillMaxSize().padding(horizontal = 10.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(if (minimal) 10.dp else 12.dp)) {
             if (showNumber) {
@@ -626,11 +627,28 @@ internal fun ChannelRow(
                 val p = info?.now
                 if (p != null) {
                     Text(p.title, maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
-                    ProgressLine(progressOf(p.startMs, p.stopMs, now), height = if (minimal) 1.5.dp else 2.dp)
+                    ProgressLine(progressOf(p.startMs, p.stopMs, now), height = 2.dp)
                 }
             }
         }
     }
+}
+
+private val MINIMAL_CHANNEL_ROW_PAD_V = 4.dp
+
+/**
+ * Minimalist: one height for every channel row, whether its now/next has arrived or not (rows that grew when it came
+ * made the list jump). Room for the name (one or two lines, Settings → two-line names), the programme line, the 2 dp
+ * progress line, the gaps and the padding, at the current text size; never under 48 dp.
+ */
+@Composable
+private fun minimalChannelRowHeight(): androidx.compose.ui.unit.Dp {
+    val fontScale = androidx.compose.ui.platform.LocalDensity.current.fontScale
+    val nameLines = if (app.tiviate.ui.theme.ThemeState.twoLineNames) 2 else 1
+    // A line of text takes about 1.3 times its font size (kept generous so nothing clips).
+    val text = (Tokens.BodySize.value * nameLines + Tokens.CaptionSize.value) * 1.3f * fontScale
+    val rest = 1f + 1f + 2f + MINIMAL_CHANNEL_ROW_PAD_V.value * 2 // two 1 dp gaps, the progress line, padding
+    return maxOf(48.dp, (text + rest).dp)
 }
 
 @Composable

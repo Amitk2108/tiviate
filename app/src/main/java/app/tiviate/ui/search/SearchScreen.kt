@@ -850,7 +850,7 @@ private fun ProgrammeCard(
             }
             played?.let { f ->
                 // A progress bar stays round in both styles.
-                Box(Modifier.padding(top = 4.dp).fillMaxWidth().height(4.dp).background(Tokens.Outline, Tokens.RoundShape)) {
+                Box(Modifier.padding(top = 4.dp).fillMaxWidth().height(if (Tokens.minimal) 2.dp else 4.dp).background(Tokens.Outline, Tokens.RoundShape)) {
                     Box(Modifier.fillMaxWidth(f).fillMaxHeight().background(Tokens.Cyan, Tokens.RoundShape))
                 }
             }
@@ -863,7 +863,7 @@ private fun ProgrammeCard(
 internal fun Section(title: String, count: Int? = null, content: @Composable () -> Unit) {
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(if (Tokens.minimal) 6.dp else 10.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(title, style = TextStyle(color = Tokens.Text, fontSize = 17.sp, fontWeight = FontWeight.Bold))
+            Text(title, style = if (Tokens.minimal) TextStyle(color = Tokens.TextSecondary, fontSize = 14.sp, fontWeight = FontWeight.SemiBold) else TextStyle(color = Tokens.Text, fontSize = 17.sp, fontWeight = FontWeight.Bold))
             count?.let {
                 // Minimalist: the count as plain secondary text, not a badge.
                 Text("$it", modifier = if (Tokens.minimal) Modifier else Modifier.background(Tokens.Outline, Tokens.PillShape).padding(horizontal = 9.dp, vertical = 1.dp), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.Bold))

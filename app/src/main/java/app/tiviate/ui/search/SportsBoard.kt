@@ -199,7 +199,7 @@ internal fun StatusPill(state: GameState, text: String) {
 @Composable
 private fun SideBadge(side: Side, size: androidx.compose.ui.unit.Dp) {
     Box(Modifier.size(size).background(Tokens.Raised, CircleShape), contentAlignment = Alignment.Center) {
-        Text(side.short.filter { it.isLetterOrDigit() }.take(3).uppercase(), maxLines = 1, style = TextStyle(color = Tokens.Text, fontSize = (size.value * 0.3f).sp, fontWeight = FontWeight.ExtraBold))
+        Text(side.short.filter { it.isLetterOrDigit() }.take(3).uppercase(), maxLines = 1, style = TextStyle(color = Tokens.Text, fontSize = (size.value * 0.3f).sp, fontWeight = if (Tokens.minimal) FontWeight.SemiBold else FontWeight.ExtraBold))
     }
 }
 
@@ -250,9 +250,9 @@ private fun SideLine(side: Side, withScore: Boolean) {
         SideBadge(side, if (Tokens.minimal) 22.dp else 26.dp)
         Text(
             side.name, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis,
-            style = TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize, fontWeight = if (side.winner && withScore) FontWeight.ExtraBold else FontWeight.Medium),
+            style = TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize, fontWeight = if (side.winner && withScore) (if (Tokens.minimal) FontWeight.SemiBold else FontWeight.ExtraBold) else FontWeight.Medium),
         )
-        if (withScore) side.score?.let { Text(it, maxLines = 1, style = TextStyle(color = if (side.winner) Tokens.Text else Tokens.TextSecondary, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)) }
+        if (withScore) side.score?.let { Text(it, maxLines = 1, style = TextStyle(color = if (side.winner) Tokens.Text else Tokens.TextSecondary, fontSize = 17.sp, fontWeight = if (Tokens.minimal) FontWeight.Bold else FontWeight.ExtraBold)) }
     }
 }
 
@@ -305,10 +305,10 @@ internal fun LeagueRow(
     modifier: Modifier = Modifier, onClick: () -> Unit,
 ) {
     FocusSurface(
-        onClick = onClick, modifier = modifier.fillMaxWidth().testTag(tag), shape = Tokens.PillShape,
+        onClick = onClick, modifier = modifier.fillMaxWidth().testTag(tag).minimalTouchTarget(), shape = Tokens.PillShape,
         container = if (selected) Tokens.Selected else androidx.compose.ui.graphics.Color.Transparent, scale = 1.02f,
     ) {
-        Row(Modifier.padding(start = if (Tokens.minimal) 10.dp else 6.dp, end = if (Tokens.minimal) 10.dp else 14.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(11.dp)) {
+        Row(Modifier.then(if (Tokens.minimal) Modifier.align(Alignment.CenterStart) else Modifier).padding(start = if (Tokens.minimal) 10.dp else 6.dp, end = if (Tokens.minimal) 10.dp else 14.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(11.dp)) {
             // Minimalist: no tonal badge in front of the name.
             if (Tokens.RowIcons) Box(Modifier.size(28.dp).background(if (selected) Tokens.Cyan else Tokens.Cyan.copy(alpha = 0.14f), CircleShape), contentAlignment = Alignment.Center) {
                 if (badge != null) Icon(badge, contentDescription = null, tint = if (selected) Tokens.Background else Tokens.Cyan, modifier = Modifier.size(16.dp))
@@ -347,11 +347,11 @@ internal fun BigGame(g: BoardGame, hideScore: Boolean, modifier: Modifier) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(20.dp)) {
                     BigSide(sides[0])
                     val score = if (game.state == GameState.PRE || hideScore || sides.any { it.score == null }) "vs" else "${sides[0].score} – ${sides[1].score}"
-                    Text(score, maxLines = 1, style = TextStyle(color = if (score == "vs") Tokens.Cyan else Tokens.Text, fontSize = if (score == "vs") 22.sp else 38.sp, fontWeight = FontWeight.Black))
+                    Text(score, maxLines = 1, style = TextStyle(color = if (score == "vs") Tokens.Cyan else Tokens.Text, fontSize = if (score == "vs") 22.sp else if (Tokens.minimal) 30.sp else 38.sp, fontWeight = if (Tokens.minimal) FontWeight.Bold else FontWeight.Black))
                     BigSide(sides[1])
                 }
             } else {
-                Text(eventName(game), maxLines = 2, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Text, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold))
+                Text(eventName(game), maxLines = 2, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Text, fontSize = 22.sp, fontWeight = if (Tokens.minimal) FontWeight.Bold else FontWeight.ExtraBold))
             }
         }
         Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { WhereLine(g) }
@@ -362,7 +362,7 @@ internal fun BigGame(g: BoardGame, hideScore: Boolean, modifier: Modifier) {
 private fun BigSide(side: Side) {
     Column(Modifier.width(130.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
         SideBadge(side, 46.dp)
-        Text(side.name, maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize, fontWeight = FontWeight.ExtraBold))
+        Text(side.name, maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize, fontWeight = if (Tokens.minimal) FontWeight.SemiBold else FontWeight.ExtraBold))
     }
 }
 

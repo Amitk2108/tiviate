@@ -40,6 +40,7 @@ import app.tiviate.ui.player.focusSoon
 import app.tiviate.ui.t
 import app.tiviate.ui.tf
 import app.tiviate.ui.theme.Tokens
+import androidx.compose.ui.unit.sp
 import java.io.File
 import kotlinx.coroutines.launch
 
@@ -59,7 +60,7 @@ fun RecordingsScreen() {
     }
 
     Column(Modifier.fillMaxSize().padding(Tokens.SafeMargin).testTag("recordings_screen"), verticalArrangement = Arrangement.spacedBy(if (Tokens.minimal) Tokens.Gap * 1.5f else 14.dp)) {
-        Text(t("Recordings"), style = TextStyle(color = Tokens.Text, fontSize = Tokens.TitleSize, fontWeight = FontWeight.SemiBold))
+        Text(t("Recordings"), style = TextStyle(color = Tokens.Text, fontSize = if (Tokens.minimal) 22.sp else Tokens.TitleSize, fontWeight = if (Tokens.minimal) FontWeight.Bold else FontWeight.SemiBold))
         if (recordings.isEmpty()) {
             // Minimalist: the message block sits in the middle of the screen.
             val min = Tokens.minimal
