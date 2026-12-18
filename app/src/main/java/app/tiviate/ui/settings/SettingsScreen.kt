@@ -97,6 +97,7 @@ import app.tiviate.ui.components.rowHelp
 import app.tiviate.ui.components.rowCentre
 import app.tiviate.ui.components.verticalEdgeFade
 import androidx.compose.ui.zIndex
+import app.tiviate.ui.player.tryFocus
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
@@ -497,6 +498,10 @@ private fun ProfilesSection() {
     var acting by remember { mutableStateOf<app.tiviate.data.db.ProfileEntity?>(null) }
     var renaming by remember { mutableStateOf<app.tiviate.data.db.ProfileEntity?>(null) }
     var choosing by remember { mutableStateOf<app.tiviate.data.db.ProfileEntity?>(null) }
+    // Back from the profile's menu (or its groups): the focus returns to that profile's row.
+    val profileRows = remember { mutableMapOf<Long, FocusRequester>() }
+    var backToProfile by remember { mutableStateOf<Long?>(null) }
+    LaunchedEffect(backToProfile) { backToProfile?.let { id -> profileRows[id]?.let { refocusRow(it) }; backToProfile = null } }
     // The PIN first (switching to a profile that asks for it, or no longer asking): then [pinThen].
     var pinThen by remember { mutableStateOf<(() -> Unit)?>(null) }
     pinThen?.let { then ->
@@ -511,7 +516,7 @@ private fun ProfilesSection() {
             profiles.forEach { p ->
                 val pinned = settings.pinHash != null && p.id.toString() in settings.lockedProfiles
                 val note = listOfNotNull(t("Kids").takeIf { p.kids }, t("PIN").takeIf { pinned }, t("Watching").takeIf { p.id == settings.activeProfileId }).joinToString(" · ")
-                ValueRow(p.name, note, "setting_profile_${p.id}") { acting = p }
+                ValueRow(p.name, note, "setting_profile_${p.id}", modifier = Modifier.focusRequester(profileRows.getOrPut(p.id) { FocusRequester() })) { acting = p }
             }
             NavRow(t("Add profile"), { naming = false }, tag = "setting_add_profile")
             NavRow(t("Add kids profile"), {
@@ -563,11 +568,16 @@ private fun ProfilesSection() {
                 if (p.kids) add(app.tiviate.ui.player.Choice(t("Choose groups"), false) { acting = null; choosing = p })
                 if (!watching) add(app.tiviate.ui.player.Choice(t("Delete"), false) { acting = null; scope.launch { graph.profiles.delete(p.id) } })
             },
-            tag = "profile_menu", onDismiss = { acting = null },
+            tag = "profile_menu", onDismiss = { acting = null; backToProfile = p.id },
         )
-        androidx.activity.compose.BackHandler { acting = null }
+        androidx.activity.compose.BackHandler { acting = null; backToProfile = p.id }
     }
-    choosing?.let { p -> KidsGroupsDialog(p, onDone = { choosing = null }) }
+    choosing?.let { p -> KidsGroupsDialog(p, onDone = { choosing = null; backToProfile = p.id }) }
+}
+
+/** Focus back on the row that opened a picker once it is on screen again (the closed picker left it to the section list). */
+private suspend fun refocusRow(row: FocusRequester) {
+    repeat(30) { if (row.tryFocus()) return; kotlinx.coroutines.delay(16) }
 }
 
 /** Choose countries: the groups of the countries left out are hidden (and shown again when picked); groups with no country stay. */
@@ -979,6 +989,9 @@ private fun GeneralSection() {
     val settings by graph.settings.settings.collectAsStateWithLifecycle(graph.settings.latest)
     var ua by remember(settings.defaultUserAgent) { mutableStateOf(settings.defaultUserAgent.orEmpty()) }
     var pickLanguage by remember { mutableStateOf(false) }
+    val languageRow = remember { FocusRequester() }
+    var backToLanguage by remember { mutableStateOf(false) }
+    LaunchedEffect(backToLanguage) { if (backToLanguage) { refocusRow(languageRow); backToLanguage = false } }
     fun update(transform: (AppSettings) -> AppSettings) = scope.launch { graph.settings.update(transform) }
     if (pickLanguage) {
         app.tiviate.ui.player.ChoiceDialog(
@@ -988,14 +1001,14 @@ private fun GeneralSection() {
                     app.tiviate.ui.player.Choice(name, settings.language == tag) { pickLanguage = false; update { it.copy(language = tag) } }
                 },
             tag = "language_dialog",
-            onDismiss = { pickLanguage = false },
+            onDismiss = { pickLanguage = false; backToLanguage = true },
         )
-        // Back closes the list only (it also left Settings).
-        androidx.activity.compose.BackHandler { pickLanguage = false }
+        // Back closes the list only (it also left Settings), and the focus goes back to the Language row.
+        androidx.activity.compose.BackHandler { pickLanguage = false; backToLanguage = true }
         return
     }
     SectionColumn {
-        ValueRow(t("Language"), settings.language?.let { tag -> app.tiviate.ui.I18n.LANGUAGES.firstOrNull { it.first == tag }?.second } ?: t("TV's language"), "setting_language") { pickLanguage = true }
+        ValueRow(t("Language"), settings.language?.let { tag -> app.tiviate.ui.I18n.LANGUAGES.firstOrNull { it.first == tag }?.second } ?: t("TV's language"), "setting_language", modifier = Modifier.focusRequester(languageRow)) { pickLanguage = true }
         Heading(t("When Tiviate starts"))
         ToggleRow(t("Open last channel fullscreen on start"), settings.startFullscreen, { update { it.copy(startFullscreen = !it.startFullscreen) } }, tag = "setting_start_fullscreen", caption = t("When off, Tiviate starts on the TV guide; OK on a channel plays it."))
         // Phones upright (GitHub discussion #42): the last channel plays below the list; a TV always resumes it.
@@ -1378,11 +1391,15 @@ private fun PlaylistCard(index: Int, p: PlaylistEntity, active: Boolean, movable
     var namesEditor by remember(p.id) { mutableStateOf(false) }
     // Choose countries (an imd-tv idea, 0.7.4): offered when the groups name two countries or more.
     var choosingCountries by remember { mutableStateOf(false) }
+    // Closing the countries list: the focus returns to its row.
+    val countriesRow = remember { FocusRequester() }
+    var backToCountries by remember { mutableStateOf(false) }
+    LaunchedEffect(backToCountries) { if (backToCountries) { refocusRow(countriesRow); backToCountries = false } }
     val countries by produceState(emptyMap<String, List<String>>(), p.id, p.lastSyncAt) {
         value = graph.channels.allGroups(p.id).first().mapNotNull { g -> app.tiviate.core.match.GroupCountry.of(g.name)?.let { it to g.name } }
             .groupBy({ it.first }, { it.second })
     }
-    if (choosingCountries) CountriesDialog(p.id, countries) { choosingCountries = false }
+    if (choosingCountries) CountriesDialog(p.id, countries) { choosingCountries = false; backToCountries = true }
     // What to load (an imd-tv idea, 0.7.4): only accounts with films and series offer it.
     var loadChoices by remember { mutableStateOf(false) }
     val hasLibrary = remember(p) { p.type == app.tiviate.data.db.PlaylistType.STALKER || runCatching { app.tiviate.data.LibraryRepository.libraryCreds(p) }.getOrNull() != null }
@@ -1488,7 +1505,7 @@ private fun PlaylistCard(index: Int, p: PlaylistEntity, active: Boolean, movable
             ToggleRow(t("Series"), p.loadSeries, { setLoad(series = !p.loadSeries) }, tag = "playlist_load_series_$index")
         }
     }
-    if (countries.size > 1) NavRow(t("Choose countries"), { choosingCountries = true }, tag = "playlist_countries_$index", icon = Icons.Rounded.Public)
+    if (countries.size > 1) NavRow(t("Choose countries"), { choosingCountries = true }, tag = "playlist_countries_$index", icon = Icons.Rounded.Public, modifier = Modifier.focusRequester(countriesRow))
     if (!active) NavRow(if (p.enabled) t("Turn off") else t("Turn on"), { scope.launch { graph.playlists.setEnabled(p.id, !p.enabled) } }, tag = "playlist_enabled_$index", icon = Icons.Rounded.PowerSettingsNew)
     if (movable) {
         // Always shown (a no-op at the ends) so the focused row never vanishes on TV.

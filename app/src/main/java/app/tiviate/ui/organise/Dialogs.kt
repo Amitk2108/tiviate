@@ -40,6 +40,7 @@ import app.tiviate.ui.components.ActionButton
 import app.tiviate.ui.components.FocusSurface
 import app.tiviate.ui.components.TvTextField
 import app.tiviate.ui.player.focusSoon
+import app.tiviate.ui.player.tryFocus
 import app.tiviate.ui.theme.Tokens
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -130,6 +131,13 @@ fun AddToGroupDialog(playlistId: Long, keys: List<String>, onDismiss: (() -> Uni
     var creating by remember { mutableStateOf(false) }
     val first = remember { FocusRequester() }
     LaunchedEffect(Unit) { focusSoon(first) }
+    // Back from "New group": the list is shown again with nothing focused; New group… takes the focus back.
+    var backFromNew by remember { mutableStateOf(false) }
+    LaunchedEffect(backFromNew) {
+        if (!backFromNew) return@LaunchedEffect
+        repeat(60) { if (first.tryFocus()) { backFromNew = false; return@LaunchedEffect }; kotlinx.coroutines.delay(16) }
+        backFromNew = false
+    }
     if (creating) {
         TextInputDialog(t("New group"), t("Group name"), "", onSave = { name ->
             scope.launch {
@@ -137,7 +145,7 @@ fun AddToGroupDialog(playlistId: Long, keys: List<String>, onDismiss: (() -> Uni
                 if (id != null) graph.channels.addToCustomGroup(id, keys)
                 onDone(name.trim().takeIf { id != null })
             }
-        }, onCancel = { creating = false }, tag = "new_group_dialog")
+        }, onCancel = { creating = false; backFromNew = true }, tag = "new_group_dialog")
         return
     }
     DialogFrame(t("Add to group"), "add_to_group_dialog", onDismiss = onDismiss) {

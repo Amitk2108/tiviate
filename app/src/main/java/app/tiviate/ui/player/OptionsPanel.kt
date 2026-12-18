@@ -159,6 +159,19 @@ fun OptionsPanel(
             // 30 dp: padding, icon, gaps; two text lines about 31 sp).
             val minimalTile = if (minimal) maxOf(60.dp, 30.dp + 31.dp * androidx.compose.ui.platform.LocalDensity.current.fontScale) else 60.dp
             val tileWidth = (maxWidth - gap * (perRow - 1) - 12.dp) / perRow
+            // Minimalist: the label area is always two lines tall (title over value, or a title on up to two lines),
+            // so icons sit on one line across tiles; same 31 sp as the tile height above.
+            val labelArea = with(androidx.compose.ui.platform.LocalDensity.current) { 31.sp.toDp() }
+            // Minimalist: after a scroll settles, line the row up on a whole tile so no sliver of a cut tile shows at an edge.
+            if (minimal) LaunchedEffect(rowState) {
+                androidx.compose.runtime.snapshotFlow { rowState.isScrollInProgress }.collect { moving ->
+                    val first = rowState.firstVisibleItemIndex
+                    if (moving || rowState.firstVisibleItemScrollOffset < 4) return@collect
+                    val next = focusedCard > first
+                    if (next && !rowState.canScrollForward) return@collect
+                    rowState.animateScrollToItem(if (next) first + 1 else first)
+                }
+            }
             LazyRow(
                 state = rowState,
                 horizontalArrangement = Arrangement.spacedBy(gap),
@@ -192,10 +205,17 @@ fun OptionsPanel(
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.spacedBy(if (minimal) 2.dp else 3.dp, Alignment.CenterVertically),
                         ) {
-                            Icon(optionIcon(o.tag), contentDescription = null, tint = Tokens.Text, modifier = Modifier.size(if (minimal) 18.dp else 22.dp))
+                            // Paused: the tile reads "Play", so it shows the play glyph (was always the pause glyph).
+                            Icon(if (o.tag == "option_playpause" && playback.isPaused) Icons.Rounded.PlayArrow else optionIcon(o.tag), contentDescription = null, tint = Tokens.Text, modifier = Modifier.size(if (minimal) 18.dp else 22.dp))
+                            if (minimal) Column(Modifier.fillMaxWidth().height(labelArea), horizontalAlignment = Alignment.CenterHorizontally) {
+                                Text(o.title, maxLines = if (o.value == null) 2 else 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center, style = TextStyle(color = Tokens.Text, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold))
+                                // Minimalist: the current value as plain accent text.
+                                o.value?.let { Text(it, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center, style = TextStyle(color = Tokens.Cyan, fontSize = 11.sp)) }
+                            } else {
                             Text(o.title, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center, style = TextStyle(color = Tokens.Text, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold))
                             // Minimalist: the current value as plain accent text.
                             o.value?.let { Text(it, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center, style = TextStyle(color = if (minimal) Tokens.Cyan else Tokens.TextSecondary, fontSize = 11.sp)) }
+                            }
                         }
                     }
                 }

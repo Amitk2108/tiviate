@@ -74,7 +74,8 @@ fun RecordingsScreen() {
                     style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize, textAlign = if (min) TextAlign.Center else TextAlign.Unspecified),
                     modifier = if (min) Modifier.widthIn(max = 520.dp) else Modifier,
                 )
-                ActionButton(t("Back"), { nav.back() }, Modifier.focusRequester(first))
+                // Minimalist: 12 dp between the message and the button (the column's own gap is 6 dp).
+                ActionButton(t("Back"), { nav.back() }, (if (min) Modifier.padding(top = 12.dp - Tokens.Gap) else Modifier).focusRequester(first))
             }
         }
         LazyColumn(verticalArrangement = Arrangement.spacedBy(if (Tokens.minimal) Tokens.Gap else 10.dp), contentPadding = ListFocusRoom) {
@@ -86,7 +87,8 @@ fun RecordingsScreen() {
                     val size = if (r.bytes > 0) "  ·  " + android.text.format.Formatter.formatShortFileSize(context, r.bytes) else ""
                     Text("${r.channelName}  ·  $time${if (r.url == null) "  ·  " + clock(r.stopMs - r.startMs) else ""}$size", style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
                     Text(statusLabel(r), style = TextStyle(color = if (r.status == RecordingStatus.FAILED) Tokens.Danger else Tokens.Cyan, fontSize = Tokens.CaptionSize))
-                    Row(horizontalArrangement = Arrangement.spacedBy(if (Tokens.minimal) Tokens.Gap else 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                    // Minimalist: the status line keeps Tokens.Gap * 2 from the buttons (the column's own gap is 3 dp).
+                    Row(if (Tokens.minimal) Modifier.padding(top = Tokens.Gap * 2 - 3.dp) else Modifier, horizontalArrangement = Arrangement.spacedBy(if (Tokens.minimal) Tokens.Gap else 10.dp), verticalAlignment = Alignment.CenterVertically) {
                         val firstModifier = if (i == 0) Modifier.focusRequester(first) else Modifier
                         when (r.status) {
                             RecordingStatus.DONE -> ActionButton(t("Play"), { play(r) }, firstModifier, primary = true, tag = "recording_play_$i")

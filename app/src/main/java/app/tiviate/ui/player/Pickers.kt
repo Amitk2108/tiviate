@@ -53,6 +53,8 @@ fun ChoiceDialog(
     message: String? = null,
     /** Phones: a tap above the sheet or dragging it down closes it (Back is the owner's, as on TV). */
     onDismiss: (() -> Unit)? = null,
+    /** Minimalist: a thin line above this choice, between two kinds of choices (multi-view: actions, then channels). */
+    dividerBefore: Int = -1,
 ) {
     val first = remember { FocusRequester() }
     val start = choices.indexOfFirst { it.selected }.coerceAtLeast(0)
@@ -71,7 +73,13 @@ fun ChoiceDialog(
             if (choices.isEmpty() && empty != null) Text(empty, style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize))
             LazyColumn(listModifier, state = listState, verticalArrangement = Arrangement.spacedBy(if (Tokens.minimal) 2.dp else 6.dp), contentPadding = ListFocusRoom) {
                 itemsIndexed(choices, key = { i, c -> "$i-${c.label}" }) { i, c ->
-                    ChoiceRow(c.label, c.selected, (if (i == start) Modifier.focusRequester(first) else Modifier).testTag("choice_${c.label}"), c.onClick)
+                    val divider = Tokens.minimal && i > 0 && i == dividerBefore
+                    ChoiceRow(
+                        c.label, c.selected,
+                        (if (divider) Modifier.drawBehind { drawLine(Tokens.Outline, androidx.compose.ui.geometry.Offset(0f, 0f), androidx.compose.ui.geometry.Offset(size.width, 0f), 1.dp.toPx()) }.padding(top = 6.dp) else Modifier)
+                            .then(if (i == start) Modifier.focusRequester(first) else Modifier).testTag("choice_${c.label}"),
+                        c.onClick,
+                    )
                 }
             }
             toggle?.let { t ->
