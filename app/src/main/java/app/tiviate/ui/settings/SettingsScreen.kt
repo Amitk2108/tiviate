@@ -217,11 +217,19 @@ private object SettingsMemory {
  * instead of the section list (TV), as Edit playlist's row does. Its onClick sets [SettingsMemory.openedFrom] to [key].
  */
 @Composable
-private fun pageRow(key: String): FocusRequester {
+private fun pageRow(key: String): Modifier {
     val row = remember { FocusRequester() }
+    val inView = remember { androidx.compose.foundation.relocation.BringIntoViewRequester() }
     val tv = LocalFormFactor.current == FormFactor.TV
-    LaunchedEffect(key) { if (tv && SettingsMemory.openedFrom == key) { SettingsMemory.openedFrom = null; refocusRow(row) } }
-    return row
+    LaunchedEffect(key) {
+        if (tv && SettingsMemory.openedFrom == key) {
+            SettingsMemory.openedFrom = null
+            refocusRow(row)
+            // The list can settle at its top after the focus lands (a row low in a long section): show the row.
+            repeat(3) { kotlinx.coroutines.delay(120); runCatching { inView.bringIntoView() } }
+        }
+    }
+    return Modifier.focusRequester(row).bringIntoViewRequester(inView)
 }
 
 /** Settings opens on API keys: the films' "free TMDB key" hint (sofiane, 11 Dec: TMDB was there but hard to find). */
@@ -1121,8 +1129,8 @@ private fun RemoteSection() {
             scope.launch { graph.settings.update { it.copy(leftToArchive = !it.leftToArchive) } }
         }, tag = "setting_left_archive", caption = t("Channels with an archive, in the TV guide and the channel list: Left goes to the programmes you can watch again. Hold Left for the groups."))
         val nav = LocalNavigator.current
-        NavRow(t("Option cards (show, hide, order)"), { SettingsMemory.openedFrom = "option_cards"; nav.push(Screen.OptionCards) }, tag = "setting_option_cards", modifier = Modifier.focusRequester(pageRow("option_cards")))
-        NavRow(t("Remote buttons"), { SettingsMemory.openedFrom = "remote_buttons"; nav.push(Screen.RemoteButtonSettings) }, tag = "setting_remote_buttons", modifier = Modifier.focusRequester(pageRow("remote_buttons")))
+        NavRow(t("Option cards (show, hide, order)"), { SettingsMemory.openedFrom = "option_cards"; nav.push(Screen.OptionCards) }, tag = "setting_option_cards", modifier = pageRow("option_cards"))
+        NavRow(t("Remote buttons"), { SettingsMemory.openedFrom = "remote_buttons"; nav.push(Screen.RemoteButtonSettings) }, tag = "setting_remote_buttons", modifier = pageRow("remote_buttons"))
     }
 }
 
@@ -1343,10 +1351,10 @@ private fun PlaylistsSection() {
         }
         // Rows, not a line of buttons: Down walks through them like the settings (design A); same words as the welcome screen.
         Heading(t("Add another playlist"))
-        NavRow(t("M3U link"), { SettingsMemory.openedFrom = "add_m3u"; nav.push(Screen.AddPlaylist(PlaylistType.M3U_URL)) }, caption = t("Paste a playlist web address"), icon = Icons.Rounded.Link, modifier = Modifier.focusRequester(pageRow("add_m3u")))
-        NavRow(t("Xtream Codes"), { SettingsMemory.openedFrom = "add_xtream"; nav.push(Screen.AddPlaylist(PlaylistType.XTREAM)) }, caption = t("Server, username and password"), icon = Icons.Rounded.Key, modifier = Modifier.focusRequester(pageRow("add_xtream")))
-        NavRow(t("Stalker portal"), { SettingsMemory.openedFrom = "add_stalker"; nav.push(Screen.AddPlaylist(PlaylistType.STALKER)) }, tag = "add_stalker", caption = t("Portal address and MAC"), modifier = Modifier.focusRequester(pageRow("add_stalker")))
-        NavRow(t("Local file"), { SettingsMemory.openedFrom = "add_file"; nav.push(Screen.AddPlaylist(PlaylistType.M3U_FILE)) }, caption = t("An .m3u file on this device"), icon = Icons.Rounded.FolderOpen, modifier = Modifier.focusRequester(pageRow("add_file")))
+        NavRow(t("M3U link"), { SettingsMemory.openedFrom = "add_m3u"; nav.push(Screen.AddPlaylist(PlaylistType.M3U_URL)) }, caption = t("Paste a playlist web address"), icon = Icons.Rounded.Link, modifier = pageRow("add_m3u"))
+        NavRow(t("Xtream Codes"), { SettingsMemory.openedFrom = "add_xtream"; nav.push(Screen.AddPlaylist(PlaylistType.XTREAM)) }, caption = t("Server, username and password"), icon = Icons.Rounded.Key, modifier = pageRow("add_xtream"))
+        NavRow(t("Stalker portal"), { SettingsMemory.openedFrom = "add_stalker"; nav.push(Screen.AddPlaylist(PlaylistType.STALKER)) }, tag = "add_stalker", caption = t("Portal address and MAC"), modifier = pageRow("add_stalker"))
+        NavRow(t("Local file"), { SettingsMemory.openedFrom = "add_file"; nav.push(Screen.AddPlaylist(PlaylistType.M3U_FILE)) }, caption = t("An .m3u file on this device"), icon = Icons.Rounded.FolderOpen, modifier = pageRow("add_file"))
         // Organise from your phone (0.7.4): the page is served only while this panel is open.
         val active = settings.activePlaylistId
         if (active != null) {
