@@ -72,13 +72,15 @@ fun PhonePanel(
     val code by link.code.collectAsState()
     val address = remember(running) { if (running) link.address() else null }
     // A rounded panel as in Settings: a phone badge and title, the steps, the code beside the QR in a pill.
+    // Minimalist: a square-ish panel, no badge, the code as plain accent text.
+    val minimal = Tokens.minimal
     Column(
-        modifier.background(Tokens.Surface, androidx.compose.foundation.shape.RoundedCornerShape(24.dp)).padding(18.dp).testTag("phone_panel"),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+        modifier.background(Tokens.Surface, if (minimal) Tokens.Shape else androidx.compose.foundation.shape.RoundedCornerShape(24.dp)).padding(if (minimal) 14.dp else 18.dp).testTag("phone_panel"),
+        verticalArrangement = Arrangement.spacedBy(if (minimal) 8.dp else 10.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            RowIcon(androidx.compose.material.icons.Icons.Rounded.Smartphone)
-            Text(t("Easier with your phone"), style = TextStyle(color = Tokens.Text, fontSize = 17.sp, fontWeight = FontWeight.Bold))
+            if (Tokens.RowIcons) RowIcon(androidx.compose.material.icons.Icons.Rounded.Smartphone)
+            Text(t("Easier with your phone"), style = TextStyle(color = Tokens.Text, fontSize = if (minimal) Tokens.BodySize else 17.sp, fontWeight = if (minimal) FontWeight.SemiBold else FontWeight.Bold))
         }
         if (address == null) {
             Text(t("Connect this TV to your Wi-Fi or network to send the details from a phone."), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
@@ -87,13 +89,13 @@ fun PhonePanel(
         Step(1, t("Connect your phone to the same Wi-Fi as this TV."))
         Step(2, t("Scan the code with the phone's camera, or open this address in its browser:"))
         Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
-            QrImage("$address/?code=$code", 108.dp, Modifier.clip(androidx.compose.foundation.shape.RoundedCornerShape(14.dp)).testTag("phone_qr"))
+            QrImage("$address/?code=$code", 108.dp, Modifier.clip(if (minimal) Tokens.SmallShape else androidx.compose.foundation.shape.RoundedCornerShape(14.dp)).testTag("phone_qr"))
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(address, modifier = Modifier.testTag("phone_address"), style = TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold))
                 Text(t("Code"), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
                 Text(
                     code,
-                    modifier = Modifier.background(Tokens.Selected, Tokens.PillShape).padding(horizontal = 14.dp, vertical = 2.dp).testTag("phone_code"),
+                    modifier = (if (minimal) Modifier else Modifier.background(Tokens.Selected, Tokens.PillShape).padding(horizontal = 14.dp, vertical = 2.dp)).testTag("phone_code"),
                     style = TextStyle(color = Tokens.Cyan, fontSize = 28.sp, fontWeight = FontWeight.Bold, letterSpacing = 4.sp),
                 )
             }
@@ -111,7 +113,8 @@ fun PhonePanel(
 @Composable
 private fun Step(n: Int, text: String) {
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.Top) {
-        Box(Modifier.size(22.dp).background(Tokens.Selected, CircleShape), contentAlignment = Alignment.Center) {
+        // Minimalist: the step's number as plain accent text, no round badge.
+        Box(Modifier.size(22.dp).then(if (Tokens.minimal) Modifier else Modifier.background(Tokens.Selected, CircleShape)), contentAlignment = Alignment.Center) {
             Text("$n", style = TextStyle(color = Tokens.Cyan, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.Bold))
         }
         Text(text, modifier = Modifier.fillMaxWidth(), style = TextStyle(color = Tokens.Text, fontSize = Tokens.CaptionSize))

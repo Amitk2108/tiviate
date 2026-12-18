@@ -92,6 +92,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import app.tiviate.ui.components.GroupedRow
+import app.tiviate.ui.components.rowHelp
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
@@ -213,22 +214,89 @@ private fun TwoPaneSettings(video: (@Composable (Modifier) -> Unit)? = null) {
     val first = remember { FocusRequester() }
     LaunchedEffect(Unit) { focusSoon(first) }
 
+    val minimal = Tokens.minimal
+    // Minimalist on a TV: the focused row's help line sits in one bar under the list (rows show only their names).
+    // A fresh state per section, so a help line never outlives the section it came from.
+    val help = if (minimal && LocalFormFactor.current == FormFactor.TV) remember(section) { mutableStateOf<String?>(null) } else null
+
     // Scrolling lists reach the screen's bottom edge; a padding around them would slice rows off part-way up (see SectionColumn).
-    Row(Modifier.fillMaxSize().padding(horizontal = Tokens.SafeMargin).testTag("settings_screen"), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
-        Column(Modifier.width(232.dp).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(t("Settings"), style = BigTitle, modifier = Modifier.padding(start = 10.dp, top = 20.dp, bottom = 14.dp))
-            SectionList(section, first, Modifier.weight(1f), spacing = 4.dp) { section = it; SettingsMemory.section = it }
+    Row(Modifier.fillMaxSize().padding(horizontal = Tokens.SafeMargin).testTag("settings_screen"), horizontalArrangement = Arrangement.spacedBy(if (minimal) 20.dp else 24.dp)) {
+        Column(Modifier.width(if (minimal) 208.dp else 232.dp).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(t("Settings"), style = BigTitle, modifier = Modifier.padding(start = 10.dp, top = if (minimal) 16.dp else 20.dp, bottom = if (minimal) 8.dp else 14.dp))
+            SectionList(section, first, Modifier.weight(1f), spacing = if (minimal) 2.dp else 4.dp) { section = it; SettingsMemory.section = it }
             video?.invoke(Modifier.padding(bottom = 20.dp).fillMaxWidth().aspectRatio(16f / 9f))
         }
         Column(Modifier.weight(1f).fillMaxHeight()) {
-            Text(section.label, style = BigTitle, modifier = Modifier.padding(start = 4.dp, top = 20.dp, bottom = 12.dp))
-            Box(Modifier.weight(1f).fillMaxWidth()) { SectionContent(section) }
+            Text(section.label, style = BigTitle, modifier = Modifier.padding(start = 4.dp, top = if (minimal) 16.dp else 20.dp, bottom = if (minimal) 8.dp else 12.dp))
+            if (help == null) {
+                Box(Modifier.weight(1f).fillMaxWidth()) { SectionContent(section) }
+            } else {
+                Box(Modifier.weight(1f).fillMaxWidth()) {
+                    androidx.compose.runtime.CompositionLocalProvider(app.tiviate.ui.components.LocalRowHelp provides help) { SectionContent(section) }
+                }
+                HelpBar(help.value)
+            }
         }
     }
 }
 
+/** Minimalist on a TV: the focused row's help line, in a fixed bar of two lines under the section (empty when it has none). */
+@Composable
+private fun HelpBar(text: String?) {
+    val lineHeight = 17.sp
+    Box(
+        Modifier.fillMaxWidth()
+            .drawBehind { drawLine(Tokens.Outline, Offset(0f, 0f), Offset(size.width, 0f), 1.dp.toPx()) }
+            .padding(start = Tokens.RowPadH, end = Tokens.RowPadH, top = 8.dp, bottom = 14.dp)
+            .height(34.dp)
+            .testTag("settings_help"),
+    ) {
+        if (!text.isNullOrEmpty()) Text(text, maxLines = 2, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize, lineHeight = lineHeight))
+    }
+}
+
+/**
+ * Minimalist on a TV: reports this row's help line to the bar while the row has the focus, also when the line changes
+ * under the focus (a result such as "You have the latest version"), and takes it away when the focus leaves the row.
+ * Elsewhere it changes nothing (the help line stays under the row's name).
+ */
+@Composable
+internal fun Modifier.settingHelp(caption: String?): Modifier {
+    val help = app.tiviate.ui.components.LocalRowHelp.current ?: return this
+    var focused by remember { mutableStateOf(false) }
+    if (focused) LaunchedEffect(caption) { help.value = caption }
+    return onFocusChanged {
+        if (!it.hasFocus && focused && help.value == caption) help.value = null
+        focused = it.hasFocus
+    }.rowHelp(caption)
+}
+
+/** A setting's name and help line where nothing takes the focus: the help line always stays under the name. */
+@Composable
+private fun InlineRowText(label: String, caption: String?, modifier: Modifier = Modifier, color: Color = Tokens.Text) {
+    androidx.compose.runtime.CompositionLocalProvider(app.tiviate.ui.components.LocalRowHelp provides null) {
+        app.tiviate.ui.components.RowText(label, caption, modifier, color)
+    }
+}
+
+/**
+ * Least height of a settings row: [Tokens.RowMinHeight], but never under 48 dp on a touch screen in Minimalist
+ * (Classic's 56 dp is already more).
+ */
+@Composable
+private fun rowMinHeight(): androidx.compose.ui.unit.Dp =
+    if (Tokens.minimal && LocalFormFactor.current != FormFactor.TV) 48.dp else Tokens.RowMinHeight
+
+/** Classic: a rounded Surface panel. Minimalist: no panel, only a thin line above. */
+private fun Modifier.infoPanel(shape: androidx.compose.ui.graphics.Shape = AboutPanel): Modifier =
+    if (Tokens.minimal) drawBehind { drawLine(Tokens.Outline, Offset(0f, 0f), Offset(size.width, 0f), 1.dp.toPx()) }
+    else background(Tokens.Surface, shape)
+
 /** Page titles in Settings (design A): big and bold, like the welcome screen's. */
-private val BigTitle = TextStyle(color = Tokens.Text, fontSize = 30.sp, lineHeight = 34.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = (-0.6).sp)
+private val ClassicTitle = TextStyle(color = Tokens.Text, fontSize = 30.sp, lineHeight = 34.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = (-0.6).sp)
+/** Minimalist: a smaller, plainer title. */
+private val MinimalTitle = TextStyle(color = Tokens.Text, fontSize = 22.sp, lineHeight = 26.sp, fontWeight = FontWeight.Bold)
+private val BigTitle: TextStyle get() = if (Tokens.minimal) MinimalTitle else ClassicTitle
 
 /**
  * Phones: what a section's scroll starts with (its big title, so the title scrolls away with the rows instead of
@@ -253,7 +321,7 @@ private fun PhoneSettings() {
     var titleGone by remember(s) { mutableStateOf(false) }
     val bigTitle = @Composable { text: String ->
         Text(
-            text, style = BigTitle.copy(fontSize = 34.sp, lineHeight = 38.sp),
+            text, style = if (Tokens.minimal) BigTitle.copy(fontSize = 26.sp, lineHeight = 30.sp) else BigTitle.copy(fontSize = 34.sp, lineHeight = 38.sp),
             modifier = Modifier.padding(start = 4.dp, top = if (s == null) 12.dp else 4.dp, bottom = 10.dp)
                 .onGloballyPositioned { titleGone = it.positionInRoot().y + it.size.height < barBottom },
         )
@@ -317,9 +385,16 @@ private fun SectionList(selectedSection: Section?, first: FocusRequester, modifi
                     shape = Tokens.PillShape,
                     scale = 1.02f,
                 ) {
+                    if (Tokens.minimal) {
+                        // Minimalist: a compact line of text, no badge; the open section is accent text on the tinted fill.
+                        Row(Modifier.heightIn(min = 36.dp).padding(horizontal = 12.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Text(s.label, maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = if (selected) Tokens.Cyan else Tokens.Text, fontSize = Tokens.BodySize, fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal))
+                        }
+                    } else {
                     Row(Modifier.padding(start = 6.dp, end = 12.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         SectionBadge(s, selected, 28.dp)
                         Text(s.label, maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = if (selected) Tokens.Cyan else Tokens.Text, fontSize = Tokens.BodySize, fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium))
+                    }
                     }
                 }
             }
@@ -343,16 +418,19 @@ private fun SectionBadge(s: Section, lit: Boolean, size: androidx.compose.ui.uni
 private fun SectionTiles(modifier: Modifier, header: @Composable () -> Unit = {}, onPick: (Section) -> Unit) {
     val graph = LocalGraph.current
     val settings by graph.settings.settings.collectAsStateWithLifecycle(graph.settings.latest)
-    Column(modifier.verticalScroll(rememberScrollState()).padding(top = 4.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    val minimal = Tokens.minimal
+    val gap = if (minimal) 6.dp else 10.dp
+    Column(modifier.verticalScroll(rememberScrollState()).padding(top = 4.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(gap)) {
         header()
         Section.entries.chunked(2).forEach { pair ->
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(gap)) {
                 pair.forEach { s ->
-                    FocusSurface(onClick = { onPick(s) }, modifier = Modifier.weight(1f).height(104.dp).testTag(s.tag), shape = RoundedCornerShape(22.dp), scale = 1f) {
-                        Column(Modifier.fillMaxSize().padding(14.dp), verticalArrangement = Arrangement.SpaceBetween) {
-                            SectionBadge(s, lit = s == Section.GENERAL, size = 36.dp)
+                    // Minimalist: a lower, square-ish tile with only the name and its value (no badge).
+                    FocusSurface(onClick = { onPick(s) }, modifier = Modifier.weight(1f).height(if (minimal) 64.dp else 104.dp).testTag(s.tag), shape = if (minimal) Tokens.Shape else RoundedCornerShape(22.dp), scale = 1f) {
+                        Column(Modifier.fillMaxSize().padding(if (minimal) 12.dp else 14.dp), verticalArrangement = if (minimal) Arrangement.Center else Arrangement.SpaceBetween) {
+                            if (Tokens.RowIcons) SectionBadge(s, lit = s == Section.GENERAL, size = 36.dp)
                             Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
-                                Text(s.label, maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Text, fontSize = 15.5.sp, fontWeight = FontWeight.Bold))
+                                Text(s.label, maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Text, fontSize = 15.5.sp, fontWeight = if (minimal) FontWeight.SemiBold else FontWeight.Bold))
                                 sectionSummary(s, settings)?.let { Text(it, maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.TextSecondary, fontSize = 12.sp)) }
                             }
                         }
@@ -567,9 +645,10 @@ private fun ApiKeysSection() {
         ).forEachIndexed { i, (name, what, field) ->
             val service = services[i]
             // Design A: one panel per key: what it adds and its state on top, the field under them.
-            Column(Modifier.fillMaxWidth().background(Tokens.Surface, RoundedCornerShape(24.dp)).padding(horizontal = 16.dp, vertical = 14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            // Minimalist: no panel, a thin line above each key.
+            Column(Modifier.fillMaxWidth().infoPanel(RoundedCornerShape(24.dp)).padding(horizontal = Tokens.RowPadH, vertical = if (Tokens.minimal) 10.dp else 14.dp), verticalArrangement = Arrangement.spacedBy(if (Tokens.minimal) 8.dp else 10.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    app.tiviate.ui.components.RowText(name, what, Modifier.weight(1f))
+                    InlineRowText(name, what, Modifier.weight(1f))
                     results[service]?.let { r ->
                         val (text, color) = when (r) {
                             app.tiviate.data.MetaRepository.KeyCheck.Works -> t("Key works") to Tokens.Cyan
@@ -602,7 +681,7 @@ private fun ApiKeysSection() {
 @Composable
 private fun ApiKeysGuide() {
     val step = TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize)
-    Column(Modifier.fillMaxWidth().background(Tokens.Surface, RoundedCornerShape(24.dp)).padding(20.dp).testTag("apikeys_guide_text"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(Modifier.fillMaxWidth().infoPanel(RoundedCornerShape(24.dp)).padding(if (Tokens.minimal) Tokens.RowPadH else 20.dp).testTag("apikeys_guide_text"), verticalArrangement = Arrangement.spacedBy(if (Tokens.minimal) 6.dp else 8.dp)) {
         Caption(t("Use a phone or a computer for the websites; then type each key here once, or paste it on a phone."))
         Text("TMDB", style = TextStyle(color = Tokens.Cyan, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold))
         Text(t("1. Create a free account on themoviedb.org."), style = step)
@@ -634,19 +713,21 @@ private class PanelGeometry {
 @Composable
 internal fun SectionColumn(content: @Composable () -> Unit) {
     val geometry = remember { PanelGeometry() }
+    // Minimalist: no panels; the rows stand on the screen with thin outline lines between them, edge to edge.
+    val minimal = Tokens.minimal
     val panel = Tokens.Surface
-    val line = Tokens.Background
+    val line = if (minimal) Tokens.Outline else Tokens.Background
     val top = LocalSectionTop.current
     androidx.compose.runtime.CompositionLocalProvider(app.tiviate.ui.components.LocalRowIcon provides ::settingIcon) { Layout(
         { top?.invoke(); content() },
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(top = 6.dp, bottom = 48.dp).drawBehind {
             val corner = CornerRadius(24.dp.toPx())
-            geometry.panels.forEach { (top, bottom) -> drawRoundRect(panel, Offset(0f, top), Size(size.width, bottom - top), corner) }
-            val inset = 22.dp.toPx()
+            if (!minimal) geometry.panels.forEach { (top, bottom) -> drawRoundRect(panel, Offset(0f, top), Size(size.width, bottom - top), corner) }
+            val inset = if (minimal) 0f else 22.dp.toPx()
             geometry.lines.forEach { y -> drawLine(line, Offset(inset, y), Offset(size.width - inset, y), 1.dp.toPx()) }
         },
     ) { measurables, constraints ->
-        val pad = 6.dp.roundToPx()
+        val pad = if (minimal) 0 else 6.dp.roundToPx()
         val gap = 6.dp.roundToPx()
         val seam = 1.dp.roundToPx().coerceAtLeast(1)
         val width = constraints.maxWidth
@@ -692,23 +773,26 @@ internal fun SectionColumn(content: @Composable () -> Unit) {
 }
 
 @Composable
-internal fun Caption(text: String) = Text(text, Modifier.padding(horizontal = 16.dp), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize, lineHeight = 17.sp))
+internal fun Caption(text: String) = Text(text, Modifier.padding(horizontal = Tokens.RowPadH), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize, lineHeight = 17.sp))
 
 /** A setting showing its current value in a pill; OK moves to the next choice. Its help line, if any, sits under the name. */
 @Composable
 internal fun ValueRow(label: String, value: String, tag: String, caption: String? = null, swatch: androidx.compose.ui.graphics.Color? = null, onClick: () -> Unit) {
-    val badge = app.tiviate.ui.components.LocalRowIcon.current(tag)
-    FocusSurface(onClick = onClick, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).layoutId(GroupedRow).testTag(tag), shape = Tokens.RowShape, scale = 1.01f) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+    val badge = if (Tokens.RowIcons) app.tiviate.ui.components.LocalRowIcon.current(tag) else null
+    // Minimalist: the value is plain accent text, no pill.
+    val minimal = Tokens.minimal
+    FocusSurface(onClick = onClick, modifier = Modifier.fillMaxWidth().heightIn(min = rowMinHeight()).layoutId(GroupedRow).settingHelp(caption).testTag(tag), shape = Tokens.RowShape, scale = 1.01f) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = Tokens.RowPadH, vertical = Tokens.RowPadV), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             badge?.let { app.tiviate.ui.components.RowIcon(it) }
             SideOrUnder(Modifier.weight(1f), { app.tiviate.ui.components.RowText(label, caption) }) {
                 Row(
-                    Modifier.widthIn(max = 280.dp).background(Tokens.Cyan.copy(alpha = 0.16f).compositeOver(Tokens.Surface), Tokens.PillShape).padding(horizontal = 14.dp, vertical = 6.dp),
+                    if (minimal) Modifier.widthIn(max = 280.dp)
+                    else Modifier.widthIn(max = 280.dp).background(Tokens.Cyan.copy(alpha = 0.16f).compositeOver(Tokens.Surface), Tokens.PillShape).padding(horizontal = 14.dp, vertical = 6.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    swatch?.let { Box(Modifier.size(14.dp).background(it, CircleShape)) }
-                    Text(value, maxLines = 2, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Cyan, fontSize = 14.sp, fontWeight = FontWeight.Bold))
+                    swatch?.let { Box(Modifier.size(if (minimal) 12.dp else 14.dp).background(it, CircleShape)) }
+                    Text(value, maxLines = 2, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Cyan, fontSize = 14.sp, fontWeight = if (minimal) FontWeight.Medium else FontWeight.Bold))
                 }
             }
         }
@@ -745,12 +829,12 @@ private fun SideOrUnder(modifier: Modifier, text: @Composable () -> Unit, minTex
 internal fun NavRow(label: String, onClick: () -> Unit, tag: String? = null, caption: String? = null, danger: Boolean = false, icon: ImageVector? = null) {
     FocusSurface(
         onClick = onClick,
-        modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).layoutId(GroupedRow).then(if (tag != null) Modifier.testTag(tag) else Modifier),
+        modifier = Modifier.fillMaxWidth().heightIn(min = rowMinHeight()).layoutId(GroupedRow).settingHelp(caption).then(if (tag != null) Modifier.testTag(tag) else Modifier),
         shape = Tokens.RowShape,
         scale = 1.01f,
     ) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-            (icon ?: app.tiviate.ui.components.LocalRowIcon.current(tag))?.let { app.tiviate.ui.components.RowIcon(it, danger) }
+        Row(Modifier.fillMaxWidth().padding(horizontal = Tokens.RowPadH, vertical = Tokens.RowPadV), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            if (Tokens.RowIcons) (icon ?: app.tiviate.ui.components.LocalRowIcon.current(tag))?.let { app.tiviate.ui.components.RowIcon(it, danger) }
             app.tiviate.ui.components.RowText(label, caption, Modifier.weight(1f), color = if (danger) Tokens.Danger else Tokens.Text)
             Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null, tint = Tokens.TextSecondary, modifier = Modifier.size(22.dp))
         }
@@ -761,11 +845,11 @@ internal fun NavRow(label: String, onClick: () -> Unit, tag: String? = null, cap
 @Composable
 private fun StepperRow(label: String, labelTag: String, minus: String, minusTag: String, onMinus: () -> Unit, plus: String, plusTag: String, onPlus: () -> Unit) {
     Row(
-        Modifier.fillMaxWidth().heightIn(min = 56.dp).layoutId(GroupedRow).padding(horizontal = 16.dp, vertical = 8.dp),
+        Modifier.fillMaxWidth().heightIn(min = rowMinHeight()).layoutId(GroupedRow).padding(horizontal = Tokens.RowPadH, vertical = if (Tokens.minimal) 4.dp else 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        SideOrUnder(Modifier.weight(1f), { Text(label, Modifier.testTag(labelTag), style = TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize, fontWeight = FontWeight.Medium)) }) {
+        SideOrUnder(Modifier.weight(1f), { Text(label, Modifier.testTag(labelTag), style = TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize, fontWeight = if (Tokens.minimal) FontWeight.Normal else FontWeight.Medium)) }) {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 ActionButton(minus, onMinus, tag = minusTag)
                 ActionButton(plus, onPlus, tag = plusTag)
@@ -778,11 +862,12 @@ private fun StepperRow(label: String, labelTag: String, minus: String, minusTag:
 @Composable
 internal fun InfoRow(label: String, caption: String? = null, color: androidx.compose.ui.graphics.Color = Tokens.Text, trailing: (@Composable () -> Unit)? = null) {
     Row(
-        Modifier.fillMaxWidth().heightIn(min = 56.dp).layoutId(GroupedRow).padding(horizontal = 16.dp, vertical = 12.dp),
+        Modifier.fillMaxWidth().heightIn(min = Tokens.RowMinHeight).layoutId(GroupedRow).padding(horizontal = Tokens.RowPadH, vertical = Tokens.RowPadV),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        app.tiviate.ui.components.RowText(label, caption, Modifier.weight(1f), color = color)
+        // Nothing here takes the focus, so the help line stays under the name (also with the Minimalist help bar).
+        InlineRowText(label, caption, Modifier.weight(1f), color = color)
         trailing?.invoke()
     }
 }
@@ -792,8 +877,9 @@ internal fun InfoRow(label: String, caption: String? = null, color: androidx.com
 private fun StatePill(text: String, color: androidx.compose.ui.graphics.Color, tag: String) {
     Text(
         text,
-        Modifier.background(color.copy(alpha = 0.16f).compositeOver(Tokens.Surface), Tokens.PillShape).padding(horizontal = 12.dp, vertical = 5.dp).testTag(tag),
-        style = TextStyle(color = color, fontSize = 13.sp, fontWeight = FontWeight.Bold),
+        // Minimalist: plain coloured text, no pill.
+        (if (Tokens.minimal) Modifier else Modifier.background(color.copy(alpha = 0.16f).compositeOver(Tokens.Surface), Tokens.PillShape).padding(horizontal = 12.dp, vertical = 5.dp)).testTag(tag),
+        style = TextStyle(color = color, fontSize = 13.sp, fontWeight = if (Tokens.minimal) FontWeight.SemiBold else FontWeight.Bold),
     )
 }
 
@@ -1031,7 +1117,10 @@ private fun ParentalSection() {
 }
 
 @Composable
-internal fun Heading(text: String) = Text(text, Modifier.padding(start = 4.dp, top = 14.dp, bottom = 2.dp), style = TextStyle(color = Tokens.Text, fontSize = 17.sp, fontWeight = FontWeight.Bold))
+internal fun Heading(text: String) =
+    // Minimalist: a small secondary label over its rows, in line with their names.
+    if (Tokens.minimal) Text(text, Modifier.padding(start = Tokens.RowPadH, top = 10.dp), style = TextStyle(color = Tokens.TextSecondary, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.2.sp))
+    else Text(text, Modifier.padding(start = 4.dp, top = 14.dp, bottom = 2.dp), style = TextStyle(color = Tokens.Text, fontSize = 17.sp, fontWeight = FontWeight.Bold))
 
 @Composable
 private fun PlaylistsSection() {
@@ -1046,7 +1135,7 @@ private fun PlaylistsSection() {
     if (pending != null) {
         val first = remember { FocusRequester() }
         LaunchedEffect(Unit) { focusSoon(first) }
-        Column(Modifier.fillMaxWidth().background(Tokens.Surface, Tokens.Shape).padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.fillMaxWidth().background(Tokens.Surface, Tokens.Shape).padding(if (Tokens.minimal) 16.dp else 24.dp), verticalArrangement = Arrangement.spacedBy(if (Tokens.minimal) 10.dp else 12.dp)) {
             Text(tf("Delete “%s”?", pending.name), style = TextStyle(color = Tokens.Text, fontSize = Tokens.HeadingSize, fontWeight = FontWeight.SemiBold))
             Caption(t("Its channels, favorites and history on this device are removed."))
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -1212,16 +1301,23 @@ private fun PlaylistCard(index: Int, p: PlaylistEntity, active: Boolean, movable
     }
     // Design A: the playlist is one panel of rows in the Settings list (they group by themselves): what it is first,
     // then each action as a row with a › that Down reaches, instead of a block of small buttons.
-    Column(Modifier.fillMaxWidth().layoutId(GroupedRow).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    // Minimalist: no gradient badge, the name smaller, and Active / Off as plain coloured words instead of pills.
+    val minimal = Tokens.minimal
+    Column(Modifier.fillMaxWidth().layoutId(GroupedRow).padding(if (minimal) Tokens.RowPadH else 16.dp), verticalArrangement = Arrangement.spacedBy(if (minimal) 8.dp else 12.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-            Box(Modifier.size(48.dp).background(Tokens.BrandGradient, CircleShape), contentAlignment = Alignment.Center) {
+            if (!minimal) Box(Modifier.size(48.dp).background(Tokens.BrandGradient, CircleShape), contentAlignment = Alignment.Center) {
                 Icon(typeIcon, contentDescription = null, tint = Tokens.Text, modifier = Modifier.size(24.dp))
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text(p.name, Modifier.weight(1f, fill = false), maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Text, fontSize = 19.sp, fontWeight = FontWeight.Bold))
+                    Text(p.name, Modifier.weight(1f, fill = false), maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Text, fontSize = if (minimal) 17.sp else 19.sp, fontWeight = if (minimal) FontWeight.SemiBold else FontWeight.Bold))
+                    if (minimal) {
+                        if (active) Text(t("Active"), style = TextStyle(color = Tokens.Cyan, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold))
+                        if (!p.enabled) Text(t("Off"), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold), modifier = Modifier.testTag("playlist_off_$index"))
+                    } else {
                     if (active) Text(t("Active"), style = TextStyle(color = Tokens.Background, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.Bold), modifier = Modifier.background(Tokens.Cyan, Tokens.PillShape).padding(horizontal = 10.dp, vertical = 2.dp))
                     if (!p.enabled) Text(t("Off"), style = TextStyle(color = Tokens.Text, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.Bold), modifier = Modifier.background(Tokens.TextSecondary.copy(alpha = 0.35f), Tokens.PillShape).padding(horizontal = 10.dp, vertical = 2.dp).testTag("playlist_off_$index"))
+                    }
                 }
                 Text(
                     when (p.type) {
@@ -1234,16 +1330,18 @@ private fun PlaylistCard(index: Int, p: PlaylistEntity, active: Boolean, movable
                 )
             }
         }
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            channels?.let { InfoChip(Icons.Rounded.LiveTv, "$it") }
-            p.lastSyncAt?.let { InfoChip(Icons.Rounded.Sync, DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(it))) }
+        // Minimalist: the facts as plain icon-and-text items, no chips.
+        val chip: @Composable (ImageVector, String, Color) -> Unit = { icon, text, tint -> if (minimal) PlainFact(icon, text, tint) else InfoChip(icon, text, tint) }
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(if (minimal) 16.dp else 8.dp), verticalArrangement = Arrangement.spacedBy(if (minimal) 4.dp else 8.dp)) {
+            channels?.let { chip(Icons.Rounded.LiveTv, "$it", Tokens.TextSecondary) }
+            p.lastSyncAt?.let { chip(Icons.Rounded.Sync, DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(it)), Tokens.TextSecondary) }
             account?.let { a ->
-                a.status?.let { InfoChip(Icons.Rounded.VerifiedUser, it, if (it.equals("Active", ignoreCase = true)) Tokens.Cyan else Tokens.Danger) }
+                a.status?.let { chip(Icons.Rounded.VerifiedUser, it, if (it.equals("Active", ignoreCase = true)) Tokens.Cyan else Tokens.Danger) }
                 a.expiresAtMs?.let { exp ->
                     val days = ((exp - System.currentTimeMillis()) / 86_400_000L).coerceAtLeast(0)
-                    InfoChip(Icons.Rounded.Event, tf("Expires %s", DateFormat.getDateInstance(DateFormat.MEDIUM).format(Date(exp))) + "  ·  $days d", if (days < 7) Tokens.Danger else Tokens.TextSecondary)
+                    chip(Icons.Rounded.Event, tf("Expires %s", DateFormat.getDateInstance(DateFormat.MEDIUM).format(Date(exp))) + "  ·  $days d", if (days < 7) Tokens.Danger else Tokens.TextSecondary)
                 }
-                a.maxConnections?.let { InfoChip(Icons.Rounded.Devices, "${a.activeConnections ?: 0}/$it") }
+                a.maxConnections?.let { chip(Icons.Rounded.Devices, "${a.activeConnections ?: 0}/$it", Tokens.TextSecondary) }
             }
         }
         p.lastError?.let { Text(it, style = TextStyle(color = Tokens.Danger, fontSize = Tokens.CaptionSize)) }
@@ -1289,6 +1387,15 @@ private fun PlaylistCard(index: Int, p: PlaylistEntity, active: Boolean, movable
     }
     NavRow(t("Delete"), onDelete, tag = "playlist_delete_$index", icon = Icons.Rounded.Delete, danger = true)
     Box(Modifier) // ends this playlist's panel: the next playlist gets its own
+}
+
+/** Minimalist's form of an info chip: a small icon and the text, no background. */
+@Composable
+private fun PlainFact(icon: ImageVector, text: String, tint: Color) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+        Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(14.dp))
+        Text(text, maxLines = 1, style = TextStyle(color = if (tint == Tokens.TextSecondary) Tokens.Text else tint, fontSize = Tokens.CaptionSize))
+    }
 }
 
 @Composable
@@ -1576,9 +1683,11 @@ private fun PlayerSection() {
 @Composable
 private fun Folded(title: String, tag: String, content: @Composable () -> Unit) {
     var open by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
-    FocusSurface(onClick = { open = !open }, modifier = Modifier.fillMaxWidth().padding(top = 8.dp).heightIn(min = 56.dp).testTag(tag), container = Color.Transparent, shape = Tokens.RowShape) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(title, modifier = Modifier.weight(1f), style = TextStyle(color = Tokens.Text, fontSize = 17.sp, fontWeight = FontWeight.Bold))
+    // Minimalist: a compact row with the title at body size.
+    val minimal = Tokens.minimal
+    FocusSurface(onClick = { open = !open }, modifier = Modifier.fillMaxWidth().padding(top = if (minimal) 4.dp else 8.dp).heightIn(min = rowMinHeight()).testTag(tag), container = Color.Transparent, shape = Tokens.RowShape) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = Tokens.RowPadH, vertical = if (minimal) Tokens.RowPadV else 14.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(title, modifier = Modifier.weight(1f), style = TextStyle(color = Tokens.Text, fontSize = if (minimal) Tokens.BodySize else 17.sp, fontWeight = if (minimal) FontWeight.SemiBold else FontWeight.Bold))
             Icon(if (open) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore, contentDescription = null, tint = Tokens.TextSecondary)
         }
     }
@@ -1789,7 +1898,7 @@ private fun AboutSection() {
         // Google Play builds: no donation links in the app (Play's payments policy), and the privacy policy linked.
         if (!BuildConfig.PLAY) SupportRows() else PrivacyRow()
         Heading(t("Legal"))
-        Column(Modifier.fillMaxWidth().reachableByRemote().background(Tokens.Surface, AboutPanel).padding(horizontal = 20.dp, vertical = 18.dp).testTag("about_legal"), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(Modifier.fillMaxWidth().reachableByRemote().infoPanel().padding(horizontal = if (Tokens.minimal) Tokens.RowPadH else 20.dp, vertical = if (Tokens.minimal) 12.dp else 18.dp).testTag("about_legal"), verticalArrangement = Arrangement.spacedBy(if (Tokens.minimal) 8.dp else 10.dp)) {
             LegalText(t("Tiviate is a player only. It does not provide, host or store any channels, playlists or streams."))
             LegalText(t("You add your own subscription from your own provider, and you are responsible for having the right to watch it."))
             // Not in the Play build: naming another app there invites a trademark flag, and the lines above already say it.
@@ -1818,7 +1927,7 @@ private fun Modifier.reachableByRemote(): Modifier {
     var focused by remember { mutableStateOf(false) }
     return onFocusChanged { focused = it.isFocused }
         .focusable()
-        .then(if (focused) Modifier.border(Tokens.FocusBorder, Tokens.Cyan, AboutPanel) else Modifier)
+        .then(if (focused) Modifier.border(Tokens.FocusBorder, Tokens.Cyan, if (Tokens.minimal) Tokens.Shape else AboutPanel) else Modifier)
 }
 
 @Composable
@@ -1827,26 +1936,28 @@ private fun LegalText(text: String) = Text(text, style = TextStyle(color = Token
 /** About's header (design A): the app with its version and what it is, then who made it. */
 @Composable
 private fun AboutHero() {
-    Column(Modifier.fillMaxWidth().background(Tokens.Surface, AboutPanel).padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+    // Minimalist: no panel, a smaller logo and name, the version as plain accent text and a plain round avatar.
+    val minimal = Tokens.minimal
+    Column(Modifier.fillMaxWidth().then(if (minimal) Modifier.padding(horizontal = Tokens.RowPadH, vertical = 8.dp) else Modifier.background(Tokens.Surface, AboutPanel).padding(20.dp)), verticalArrangement = Arrangement.spacedBy(if (minimal) 12.dp else 16.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             // The logo layer of the adaptive icon (as on the welcome screen); the Play build's resources give TVphile's.
-            androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(app.tiviate.R.mipmap.ic_launcher_foreground), contentDescription = null, modifier = Modifier.size(84.dp))
+            androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(app.tiviate.R.mipmap.ic_launcher_foreground), contentDescription = null, modifier = Modifier.size(if (minimal) 60.dp else 84.dp))
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text(app.tiviate.APP_NAME, style = TextStyle(color = Tokens.Text, fontSize = 28.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = (-0.5).sp))
+                    Text(app.tiviate.APP_NAME, style = if (minimal) TextStyle(color = Tokens.Text, fontSize = 22.sp, fontWeight = FontWeight.Bold) else TextStyle(color = Tokens.Text, fontSize = 28.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = (-0.5).sp))
                     Text(
                         BuildConfig.VERSION_NAME,
-                        Modifier.background(Tokens.Cyan.copy(alpha = 0.16f).compositeOver(Tokens.Surface), Tokens.PillShape).padding(horizontal = 12.dp, vertical = 4.dp),
-                        style = TextStyle(color = Tokens.Cyan, fontSize = 14.sp, fontWeight = FontWeight.Bold),
+                        if (minimal) Modifier else Modifier.background(Tokens.Cyan.copy(alpha = 0.16f).compositeOver(Tokens.Surface), Tokens.PillShape).padding(horizontal = 12.dp, vertical = 4.dp),
+                        style = TextStyle(color = Tokens.Cyan, fontSize = 14.sp, fontWeight = if (minimal) FontWeight.SemiBold else FontWeight.Bold),
                     )
                 }
                 Text(t("A player for your own IPTV playlists. Tiviate doesn't provide any channels or content."), style = TextStyle(color = Tokens.TextSecondary, fontSize = 14.sp, lineHeight = 20.sp))
             }
         }
-        Box(Modifier.fillMaxWidth().height(1.dp).background(Tokens.Background))
+        Box(Modifier.fillMaxWidth().height(1.dp).background(if (minimal) Tokens.Outline else Tokens.Background))
         // Who made it.
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-            Box(Modifier.size(48.dp).background(Tokens.BrandGradient, CircleShape), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(if (minimal) 40.dp else 48.dp).then(if (minimal) Modifier.background(Tokens.Raised, CircleShape) else Modifier.background(Tokens.BrandGradient, CircleShape)), contentAlignment = Alignment.Center) {
                 Text("AK", style = TextStyle(color = Tokens.Text, fontSize = 16.sp, fontWeight = FontWeight.Bold))
             }
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -1875,7 +1986,7 @@ private fun SupportRows() {
     Heading(t("Support Tiviate"))
     Caption(t("Tiviate is free. If you like it, you can support it with PayPal or UPI."))
     if (LocalFormFactor.current == FormFactor.TV) {
-        Row(Modifier.fillMaxWidth().reachableByRemote().background(Tokens.Surface, AboutPanel).padding(20.dp), horizontalArrangement = Arrangement.spacedBy(40.dp)) {
+        Row(Modifier.fillMaxWidth().reachableByRemote().infoPanel().padding(if (Tokens.minimal) Tokens.RowPadH else 20.dp), horizontalArrangement = Arrangement.spacedBy(40.dp)) {
             for ((label, uri, shown, tag) in listOf(
                 listOf("PayPal", DONATE_URL, DONATE_URL.removePrefix("https://"), "support_paypal"),
                 listOf("UPI", UPI_URI, UPI_ID, "support_upi"),
@@ -1908,7 +2019,7 @@ const val PROJECT_URL = "github.com/Amitk2108/tiviate"
 private fun PrivacyRow() {
     val context = androidx.compose.ui.platform.LocalContext.current
     if (LocalFormFactor.current == FormFactor.TV) {
-        Row(Modifier.fillMaxWidth().reachableByRemote().background(Tokens.Surface, AboutPanel).padding(20.dp), horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().reachableByRemote().infoPanel().padding(if (Tokens.minimal) Tokens.RowPadH else 20.dp), horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
             app.tiviate.ui.components.QrImage(PRIVACY_URL, 96.dp, Modifier.testTag("about_privacy"))
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(t("Privacy policy"), style = TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold))
@@ -2112,8 +2223,8 @@ private fun BackupRows() {
     }
     status?.let { Caption(it) }
     confirm?.let { uri ->
-        Column(Modifier.fillMaxWidth().background(Tokens.Surface, RoundedCornerShape(24.dp)).padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(t("Restore this backup?"), style = TextStyle(color = Tokens.Text, fontSize = 18.sp, fontWeight = FontWeight.Bold))
+        Column(Modifier.fillMaxWidth().background(Tokens.Surface, if (Tokens.minimal) Tokens.Shape else RoundedCornerShape(24.dp)).padding(if (Tokens.minimal) 16.dp else 20.dp), verticalArrangement = Arrangement.spacedBy(if (Tokens.minimal) 10.dp else 12.dp)) {
+            Text(t("Restore this backup?"), style = TextStyle(color = Tokens.Text, fontSize = if (Tokens.minimal) 17.sp else 18.sp, fontWeight = if (Tokens.minimal) FontWeight.SemiBold else FontWeight.Bold))
             Caption(t("It replaces the playlists, favourites and settings on this TV."))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 ActionButton(t("Restore"), { confirm = null; restore(uri) }, primary = true, tag = "backup_confirm")
