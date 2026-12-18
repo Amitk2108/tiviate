@@ -234,20 +234,24 @@ fun PlaylistPicker(playlists: List<PlaylistEntity>, activeId: Long?, onPick: (Pl
     )
 }
 
-/** A chip; the selected one is filled. */
+/** A chip; the selected one is filled (Minimalist: outlined in the accent, its words in the accent). */
 @Composable
 private fun Pill(label: String, selected: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    val minimal = Tokens.minimal
     FocusSurface(
         onClick = onClick,
-        modifier = modifier.height(48.dp).then(if (selected) Modifier else Modifier.border(1.dp, Tokens.Raised, Tokens.PillShape)), // 48 dp: the touch-target minimum
-        container = if (selected) Tokens.Cyan else Color.Transparent,
+        modifier = modifier.height(48.dp).then(
+            if (selected && minimal) Modifier.border(Tokens.FocusBorder, Tokens.Cyan, Tokens.PillShape)
+            else if (selected) Modifier else Modifier.border(1.dp, Tokens.Raised, Tokens.PillShape),
+        ), // 48 dp: the touch-target minimum
+        container = if (selected && !minimal) Tokens.Cyan else Color.Transparent,
         shape = Tokens.PillShape,
         scale = 1f,
     ) {
         Text(
             label, maxLines = 1, overflow = TextOverflow.Ellipsis,
             modifier = Modifier.align(Alignment.Center).padding(horizontal = 16.dp),
-            style = TextStyle(color = if (selected) Tokens.Background else Tokens.Text, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold),
+            style = TextStyle(color = if (selected && minimal) Tokens.Cyan else if (selected) Tokens.Background else Tokens.Text, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold),
         )
     }
 }
@@ -330,8 +334,8 @@ private fun GroupsSheet(
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text(t("Groups"), modifier = Modifier.weight(1f), style = TextStyle(color = Tokens.Text, fontSize = Tokens.HeadingSize, fontWeight = FontWeight.SemiBold))
                 onManage?.let { manage ->
-                    FocusSurface(onClick = manage, container = Color.Transparent, shape = Tokens.SmallShape, scale = 1f, modifier = Modifier.testTag("phone_groups_manage")) {
-                        Text(t("Manage groups"), modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp), style = TextStyle(color = Tokens.Cyan, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold))
+                    FocusSurface(onClick = manage, container = Color.Transparent, shape = Tokens.SmallShape, scale = 1f, modifier = Modifier.then(if (Tokens.minimal) Modifier.heightIn(min = 48.dp) else Modifier).testTag("phone_groups_manage")) {
+                        Text(t("Manage groups"), modifier = Modifier.then(if (Tokens.minimal) Modifier.align(Alignment.Center) else Modifier).padding(horizontal = 10.dp, vertical = 8.dp), style = TextStyle(color = Tokens.Cyan, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold))
                     }
                 }
             }
@@ -340,7 +344,7 @@ private fun GroupsSheet(
                 keyboardType = androidx.compose.ui.text.input.KeyboardType.Text, imeAction = androidx.compose.ui.text.input.ImeAction.Search, clearable = true,
             )
             if (shown.isEmpty()) Text(tf("Nothing found for “%s”", query.trim()), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize))
-            androidx.compose.foundation.lazy.LazyColumn(Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            androidx.compose.foundation.lazy.LazyColumn(Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(if (Tokens.minimal) 2.dp else 4.dp)) {
                 items(shown.size) { i ->
                     val e = shown[i]
                     if (e is GroupEntry.Header && e.playlist == null) {
@@ -361,10 +365,13 @@ private fun GroupsSheet(
                         },
                         // A section's groups sit a little in from its title.
                         modifier = Modifier.padding(start = if (tree && query.isBlank() && e is GroupEntry.Pick) 16.dp else 0.dp).fillMaxWidth()
+                            // Minimalist: compact square-ish rows, still 48 dp tall for a finger.
+                            .then(if (Tokens.minimal) Modifier.heightIn(min = 48.dp) else Modifier)
                             .testTag(if (e is GroupEntry.Header) "phone_groups_header_${e.playlist?.id}" else "choice_${label(e)}"),
+                        shape = if (Tokens.minimal) Tokens.SmallShape else Tokens.Shape,
                         scale = 1f,
                     ) {
-                        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Row(Modifier.fillMaxWidth().padding(horizontal = if (Tokens.minimal) Tokens.RowPadH else 16.dp, vertical = if (Tokens.minimal) Tokens.RowPadV else 12.dp), verticalAlignment = Alignment.CenterVertically) {
                             Text(label(e), modifier = Modifier.weight(1f), maxLines = 2, overflow = TextOverflow.Ellipsis,
                                 style = TextStyle(color = if (isSelected) Tokens.Cyan else Tokens.Text, fontSize = Tokens.BodySize, fontWeight = if (isSelected || section) FontWeight.SemiBold else FontWeight.Normal))
                             count?.let { Text("$it", style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize)) }

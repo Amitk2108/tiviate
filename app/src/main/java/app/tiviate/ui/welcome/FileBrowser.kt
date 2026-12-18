@@ -1,5 +1,6 @@
 package app.tiviate.ui.welcome
 
+import app.tiviate.ui.minimalTouchTarget
 import app.tiviate.ui.components.ListFocusRoom
 import android.Manifest
 import android.content.pm.PackageManager
@@ -8,6 +9,7 @@ import android.os.Environment
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -61,22 +63,23 @@ fun FileBrowser(onPicked: (String) -> Unit, onCancel: () -> Unit) {
             .sortedWith(compareBy<File>({ !it.isDirectory }, { it.name.lowercase() }))
     }
 
-    Column(Modifier.fillMaxSize().padding(Tokens.SafeMargin), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(Modifier.fillMaxSize().padding(Tokens.SafeMargin), verticalArrangement = Arrangement.spacedBy(if (Tokens.minimal) 8.dp else 12.dp)) {
         Text(t("Choose a playlist file"), style = TextStyle(color = Tokens.Text, fontSize = Tokens.TitleSize, fontWeight = FontWeight.SemiBold))
         Text(dir.absolutePath, style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
         if (!granted) Text(t("Allow storage access to browse files."), style = TextStyle(color = Tokens.Danger, fontSize = Tokens.BodySize))
-        LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp), contentPadding = ListFocusRoom) {
+        LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(if (Tokens.minimal) 2.dp else 6.dp), contentPadding = ListFocusRoom) {
             if (dir != root && dir.parentFile != null) {
                 item(key = "..") { Entry("⬆  Up one folder") { dir = dir.parentFile!! } }
             }
             items(drives.filter { it != dir }, key = { "drive:" + it.absolutePath }) { d -> Entry("💾  ${d.name}") { dir = d } }
             items(entries, key = { it.absolutePath }) { f ->
-                Entry(if (f.isDirectory) "📁  ${f.name}" else "📄  ${f.name}") {
+                // Minimalist: no folder and file glyphs (files keep their .m3u name); drives and Up keep theirs.
+                Entry(if (Tokens.minimal) f.name else if (f.isDirectory) "📁  ${f.name}" else "📄  ${f.name}") {
                     if (f.isDirectory) dir = f else onPicked(f.absolutePath)
                 }
             }
         }
-        ActionButton(t("Cancel"), onClick = onCancel)
+        ActionButton(t("Cancel"), onClick = onCancel, modifier = Modifier.minimalTouchTarget())
     }
 }
 
@@ -87,6 +90,14 @@ internal fun storageRoots(bases: List<File>): List<File> =
 
 @Composable
 private fun Entry(label: String, onClick: () -> Unit) {
+    if (Tokens.minimal) {
+        // Minimalist: a compact square-ish row, 48 dp tall at least on touch screens.
+        val touch = app.tiviate.ui.LocalFormFactor.current != app.tiviate.ui.FormFactor.TV
+        FocusSurface(onClick = onClick, modifier = Modifier.fillMaxWidth().heightIn(min = if (touch) 48.dp else Tokens.RowMinHeight), shape = Tokens.SmallShape, container = androidx.compose.ui.graphics.Color.Transparent, scale = 1.01f) {
+            Text(label, modifier = Modifier.align(androidx.compose.ui.Alignment.CenterStart).padding(horizontal = Tokens.RowPadH, vertical = Tokens.RowPadV), style = TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize))
+        }
+        return
+    }
     FocusSurface(onClick = onClick, modifier = Modifier.fillMaxWidth(), scale = 1.01f) {
         Text(label, modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp), style = TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize))
     }
