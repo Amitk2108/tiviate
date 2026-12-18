@@ -79,6 +79,7 @@ import app.tiviate.ui.components.ChannelLogo
 import app.tiviate.ui.components.FocusSurface
 import app.tiviate.ui.components.RowIcon
 import app.tiviate.ui.components.rowCentre
+import app.tiviate.ui.components.verticalEdgeFade
 import app.tiviate.ui.components.formatTime
 import app.tiviate.ui.components.minutesLeft
 import app.tiviate.ui.player.categoryLabel
@@ -387,7 +388,9 @@ fun ChannelSheet(
 
     val list: @Composable (Modifier) -> Unit = { listModifier ->
         // The padding is inside the list, so a focused row's ring and scale are never cut at its edges.
-        LazyColumn(listModifier, contentPadding = PaddingValues(horizontal = 16.dp, vertical = 20.dp)) {
+        val sheetList = androidx.compose.foundation.lazy.rememberLazyListState()
+        // Minimalist: a soft fade where the list can still scroll, so a row is never cut mid-letter.
+        LazyColumn(if (Tokens.minimal) listModifier.verticalEdgeFade({ sheetList.canScrollBackward }, { sheetList.canScrollForward }, { Tokens.Surface }) else listModifier, state = sheetList, contentPadding = PaddingValues(horizontal = 16.dp, vertical = 20.dp)) {
             val firstRow = rows.indexOfFirst { it is SheetItem.Row && (ch == null || it.tag == "sheet_favorite") }.coerceAtLeast(0)
             items(rows.size) { i ->
                 when (val item = rows[i]) {
