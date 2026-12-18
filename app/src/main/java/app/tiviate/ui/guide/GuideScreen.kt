@@ -628,6 +628,8 @@ private fun GuideScreenBody() {
                     // Read once here: rows that are not focused get the same inputs as before and skip redrawing.
                     val focusedRow = withTick(tick) { state.row }
                     val focusedBlock = withTick(tick) { state.focused }
+                    // Minimalist: while the tabs above have the remote, the grid's selection is drawn quieter (only the selected row gets it).
+                    val gridQuiet = Tokens.minimal && tabsFocused
                     val windowMs = state.windowMs
                     NowLine(viewStart, state.windowMs, now, stripWidth) // under the rows: shows between tiles, behind no words
                     BoxWithConstraints(Modifier.fillMaxSize()) {
@@ -672,6 +674,7 @@ private fun GuideScreenBody() {
                                 rowHeight = rowHeight,
                                 genreColours = settings.genreColours,
                                 guideLoaded = guideLoaded,
+                                quiet = isFocusedRow && gridQuiet,
                             )
                             }
                         }
@@ -894,7 +897,8 @@ internal fun ProgrammeDetailsDialog(p: app.tiviate.data.db.ProgrammeEntity?, sta
                 if (p?.isNew == true) app.tiviate.ui.components.NewBadge()
             }
             p?.description?.let { Text(it, style = TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize)) }
-            FocusSurface(onClick = onClose, modifier = Modifier.focusRequester(first), container = Tokens.Raised, shape = if (Tokens.minimal) Tokens.PillShape else Tokens.Shape) {
+            // Minimalist: Close a little further from the text (12 dp in all).
+            FocusSurface(onClick = onClose, modifier = Modifier.then(if (Tokens.minimal) Modifier.padding(top = Tokens.Gap) else Modifier).focusRequester(first), container = Tokens.Raised, shape = if (Tokens.minimal) Tokens.PillShape else Tokens.Shape) {
                 Text(t("Close"), modifier = if (Tokens.minimal) Modifier.padding(horizontal = 16.dp, vertical = 7.dp) else Modifier.padding(horizontal = 22.dp, vertical = 12.dp), style = TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold))
             }
         }
