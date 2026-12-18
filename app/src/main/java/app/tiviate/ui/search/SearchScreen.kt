@@ -4,6 +4,8 @@ import app.tiviate.ui.player.tryFocus
 import androidx.compose.foundation.layout.isImeVisible
 import app.tiviate.ui.components.roomForFocus
 import app.tiviate.ui.components.FocusRoom
+import app.tiviate.ui.components.verticalEdgeFade
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.aspectRatio
@@ -486,8 +488,14 @@ fun SearchScreen(sports: Boolean = false, radar: Boolean = false) {
         if (!sports && !radar) {
             // One rounded bar, the microphone inside its end (a button of its own beside the field, so Right reaches it).
             Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
+                // Minimalist on TV: while typing, the focus is on the text inside the bar, not the bar, so the bar lost its
+                // accent border; it keeps it while anything in it has the focus.
+                var fieldFocus by remember { mutableStateOf(false) }
+                val ringField = Tokens.minimal && fieldFocus && app.tiviate.ui.LocalFormFactor.current == app.tiviate.ui.FormFactor.TV
                 TvTextField(
-                    "", text, { text = it }, Modifier.fillMaxWidth().focusRequester(field),
+                    "", text, { text = it }, Modifier.fillMaxWidth().focusRequester(field)
+                        .then(if (Tokens.minimal) Modifier.onFocusChanged { fieldFocus = it.hasFocus } else Modifier)
+                        .then(if (ringField) Modifier.border(Tokens.FocusBorder, Tokens.Cyan, Tokens.PillShape) else Modifier),
                     tag = "search_field", hint = t("Channel or programme"), keyboardType = KeyboardType.Text,
                     onSearch = { }, clearable = true, pill = true, leadingIcon = androidx.compose.material.icons.Icons.Rounded.Search,
                     endRoom = if (canSpeak) 56.dp else 0.dp,
@@ -506,9 +514,10 @@ fun SearchScreen(sports: Boolean = false, radar: Boolean = false) {
             }
         }
     }
-    val bodyColumn: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit = { Column(
+    val bodyColumn: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit = { val bodyScroll = androidx.compose.foundation.rememberScrollState(); Column(
         // Room on top: the scrolling page cut off the top of a focused chip in its first row (Radar's kinds).
-        Modifier.weight(1f).fillMaxWidth().verticalScroll(androidx.compose.foundation.rememberScrollState()).padding(horizontal = Tokens.SafeMargin).padding(top = 6.dp, bottom = Tokens.SafeMargin)
+        // Minimalist: rows cut by the page's edges fade out instead of ending mid-letter.
+        Modifier.weight(1f).fillMaxWidth().then(if (Tokens.minimal) Modifier.verticalEdgeFade(bodyScroll) else Modifier).verticalScroll(bodyScroll).padding(horizontal = Tokens.SafeMargin).padding(top = 6.dp, bottom = Tokens.SafeMargin)
             .focusRequester(body).focusRestorer().focusGroup(),
         verticalArrangement = Arrangement.spacedBy(if (Tokens.minimal) 14.dp else 24.dp),
     ) {

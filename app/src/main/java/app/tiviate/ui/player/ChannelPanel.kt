@@ -602,7 +602,9 @@ internal fun ChannelRow(
             else Modifier.fillMaxSize().padding(horizontal = 10.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(if (minimal) 10.dp else 12.dp)) {
             if (showNumber) {
-                Text("${number ?: channel.number}", modifier = Modifier.width(if (minimal) 36.dp else 40.dp), style = TextStyle(color = if (isPlaying) Tokens.Cyan else Tokens.TextSecondary, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold))
+                // Minimalist: the column grows with the font size (app setting and system scale) and the number never wraps.
+                if (minimal) Text("${number ?: channel.number}", modifier = Modifier.width(36.dp * androidx.compose.ui.platform.LocalDensity.current.fontScale.coerceAtLeast(1f)), maxLines = 1, softWrap = false, style = TextStyle(color = if (isPlaying) Tokens.Cyan else Tokens.TextSecondary, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold))
+                else Text("${number ?: channel.number}", modifier = Modifier.width(40.dp), style = TextStyle(color = if (isPlaying) Tokens.Cyan else Tokens.TextSecondary, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold))
             }
             if (onLogoClick == null) {
                 ChannelLogo(channel, logo)

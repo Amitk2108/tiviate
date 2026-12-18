@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import app.tiviate.ui.components.verticalEdgeFade
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -144,7 +145,8 @@ internal fun RadarTimeline(
         )
         else -> {
             val started = remember(found) { found.started.asReversed() }
-            LazyColumn(modifier, state = state, contentPadding = PaddingValues(top = 8.dp, bottom = Tokens.SafeMargin), verticalArrangement = Arrangement.spacedBy(if (Tokens.minimal) 4.dp else 8.dp)) {
+            // Minimalist: rows cut by the list's edges fade out instead of ending mid-letter.
+            LazyColumn(modifier.then(if (Tokens.minimal) Modifier.verticalEdgeFade(state) else Modifier), state = state, contentPadding = PaddingValues(top = 8.dp, bottom = Tokens.SafeMargin), verticalArrangement = Arrangement.spacedBy(if (Tokens.minimal) 4.dp else 8.dp)) {
                 itemsIndexed(started, key = { _, h -> h.programme.id }) { i, hit ->
                     val newest = started.size - 1 - i
                     RadarRow(
