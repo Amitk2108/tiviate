@@ -775,6 +775,8 @@ private fun FocusDetails(block: FocusBlock?, channel: app.tiviate.data.db.Channe
     // and a card at full size squeezed the title and times into one letter a line.
     androidx.compose.foundation.layout.BoxWithConstraints(modifier.fillMaxHeight()) {
     // Minimalist: no card at all; the details take the whole width and the time left is a line of accent text.
+    // Minimalist's narrower side menu leaves a sliver here while it is open: too narrow to read, so nothing is drawn.
+    if (Tokens.minimal && maxWidth < 180.dp) return@BoxWithConstraints
     val card = !Tokens.minimal && (block != null || channel != null) && maxWidth - maxHeight * 0.87f - 20.dp >= 240.dp
     // Minimalist: the programme's picture alone (no ring, no card), where the card would have fitted; none without one.
     val picture = p?.iconUrl?.takeIf { Tokens.minimal && maxWidth - maxHeight * 0.87f - 20.dp >= 240.dp }
