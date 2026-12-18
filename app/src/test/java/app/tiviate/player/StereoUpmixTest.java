@@ -17,7 +17,8 @@ import org.junit.runner.RunWith;
 public class StereoUpmixTest {
     private static final AudioFormat STEREO = new AudioFormat(48000, 2, C.ENCODING_PCM_16BIT);
     private static final int DELAY_FRAMES = 720; // 15 ms at 48 kHz
-    private final StereoUpmix processor = new StereoUpmix(rate -> rate == 48000);
+    private int rearPercent = 85;
+    private StereoUpmix processor = new StereoUpmix(false, () -> rearPercent, rate -> rate == 48000);
 
     private void start() throws Exception {
         assertEquals(new AudioFormat(48000, 6, C.ENCODING_PCM_16BIT), processor.configure(STEREO));
@@ -59,6 +60,35 @@ public class StereoUpmixTest {
             assertEquals(expectedRear, out.getShort());
             assertEquals(expectedRear, out.getShort());
         }
+    }
+
+    @Test public void fullStereoMirrorsCommentaryImmediatelyAndTracksLiveLevel() throws Exception {
+        processor = new StereoUpmix(true, () -> rearPercent, rate -> rate == 48000);
+        start();
+        ByteBuffer speech = mix(signal(1, 10000, 10000));
+        assertEquals(6800, speech.getShort(0));
+        assertEquals(6000, speech.getShort(4));
+        assertEquals(5780, speech.getShort(8));
+        assertEquals(5780, speech.getShort(10));
+        for (int level : new int[]{50, 84, 85, 100, 0, 115}) {
+            rearPercent = level;
+            int expected = Math.max(50, Math.min(100, level));
+            ByteBuffer stereo = mix(signal(1, 32767, -32768));
+            assertEquals(stereo.getShort(0) * expected / 100, stereo.getShort(8));
+            assertEquals(stereo.getShort(2) * expected / 100, stereo.getShort(10));
+        }
+    }
+
+    @Test public void fullStereoKeepsChannelsSeparateAcrossPartialFrames() throws Exception {
+        processor = new StereoUpmix(true, () -> rearPercent, rate -> rate == 48000);
+        start();
+        ByteBuffer input = signal(1, 0, -10000);
+        input.limit(3);
+        assertFalse(mix(input).hasRemaining());
+        input.limit(4);
+        ByteBuffer out = mix(input);
+        assertEquals(0, out.getShort(8));
+        assertEquals(-5780, out.getShort(10));
     }
 
     @Test public void leftAndRightStayOnTheirOwnSide() throws Exception {
