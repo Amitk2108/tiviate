@@ -90,7 +90,7 @@ internal fun RadarSide(kind: ProgrammeKind?, found: RadarNow?, first: FocusReque
             if (Tokens.RowIcons) Box(Modifier.size(44.dp).background(Tokens.Cyan.copy(alpha = 0.16f), RoundedCornerShape(14.dp)), contentAlignment = Alignment.Center) {
                 Icon(Icons.Rounded.Radar, contentDescription = null, tint = Tokens.Cyan, modifier = Modifier.size(24.dp))
             }
-            Text(t("Radar"), style = TextStyle(color = Tokens.Text, fontSize = 26.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = (-0.3).sp))
+            Text(t("Radar"), style = if (Tokens.minimal) TextStyle(color = Tokens.Text, fontSize = 22.sp, fontWeight = FontWeight.Bold) else TextStyle(color = Tokens.Text, fontSize = 26.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = (-0.3).sp))
         }
         Text(
             t("What started in the last half hour and what starts in the next two hours, from your TV guide."),

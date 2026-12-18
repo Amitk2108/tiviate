@@ -216,7 +216,7 @@ fun AddPlaylistScreen(type: PlaylistType, editId: Long? = null) {
                 }
                 Text(
                     if (editId != null) t("Edit playlist") else title(type),
-                    style = TextStyle(color = Tokens.Text, fontSize = if (compact) 26.sp else 30.sp, lineHeight = if (compact) 30.sp else 34.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = (-0.3).sp),
+                    style = if (Tokens.minimal) TextStyle(color = Tokens.Text, fontSize = 22.sp, lineHeight = 28.sp, fontWeight = FontWeight.Bold) else TextStyle(color = Tokens.Text, fontSize = if (compact) 26.sp else 30.sp, lineHeight = if (compact) 30.sp else 34.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = (-0.3).sp),
                 )
             }
             Text(help(type), style = TextStyle(color = Tokens.TextSecondary, fontSize = if (compact) Tokens.CaptionSize else Tokens.BodySize, lineHeight = if (compact) 18.sp else 21.sp))

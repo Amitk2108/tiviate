@@ -84,6 +84,7 @@ import app.tiviate.data.db.SeriesEntity
 import app.tiviate.data.db.WatchProgressEntity
 import app.tiviate.ui.FormFactor
 import app.tiviate.ui.LocalFormFactor
+import app.tiviate.ui.minimalTouchTarget
 import app.tiviate.ui.LocalGraph
 import app.tiviate.ui.LocalNavigator
 import app.tiviate.ui.Screen
@@ -487,11 +488,11 @@ private fun SeasonTab(n: Int, count: Int, selected: Boolean, modifier: Modifier,
     val min = Tokens.minimal
     FocusSurface(
         onClick = onClick,
-        modifier = modifier.testTag("series_season_$n").then(if (min) Modifier.border(1.dp, if (selected) Tokens.Cyan else Tokens.Outline, Tokens.SmallShape) else Modifier),
+        modifier = modifier.testTag("series_season_$n").then(if (min) Modifier.border(1.dp, if (selected) Tokens.Cyan else Tokens.Outline, Tokens.SmallShape) else Modifier).minimalTouchTarget(),
         shape = if (min) Tokens.SmallShape else Tokens.PillShape, scale = 1.04f,
         container = if (min) androidx.compose.ui.graphics.Color.Transparent else if (selected) Tokens.Selected else Tokens.Surface,
     ) {
-        Row(Modifier.padding(horizontal = if (min) 12.dp else 16.dp, vertical = if (min) 6.dp else 9.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row((if (min) Modifier.align(Alignment.Center) else Modifier).padding(horizontal = if (min) 12.dp else 16.dp, vertical = if (min) 6.dp else 9.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(tf("Season %d", n), maxLines = 1, style = TextStyle(color = if (selected) Tokens.Cyan else Tokens.Text, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold))
             Text("$count", maxLines = 1, style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.Bold))
         }
@@ -612,7 +613,7 @@ private fun DetailsLayout(
             kicker?.takeIf { k -> k.isNotBlank() && parts.none { it.equals(k, ignoreCase = true) } }?.let {
                 Text(it, maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Cyan, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.Bold))
             }
-            Text(title, maxLines = 2, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Text, fontSize = if (narrow) Tokens.TitleSize else 34.sp, fontWeight = FontWeight.ExtraBold, lineHeight = if (narrow) 30.sp else 40.sp, letterSpacing = (-0.3).sp))
+            Text(title, maxLines = 2, overflow = TextOverflow.Ellipsis, style = if (Tokens.minimal) TextStyle(color = Tokens.Text, fontSize = if (narrow) Tokens.TitleSize else 26.sp, fontWeight = FontWeight.Bold, lineHeight = if (narrow) 30.sp else 32.sp) else TextStyle(color = Tokens.Text, fontSize = if (narrow) Tokens.TitleSize else 34.sp, fontWeight = FontWeight.ExtraBold, lineHeight = if (narrow) 30.sp else 40.sp, letterSpacing = (-0.3).sp))
             MetaLine(parts, if (badges.any { it.first == "details_imdb" }) null else rating, badges)
         }
         val body = @Composable {

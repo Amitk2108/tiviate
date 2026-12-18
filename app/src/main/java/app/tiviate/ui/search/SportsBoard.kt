@@ -53,6 +53,7 @@ import app.tiviate.data.SportsDay
 import app.tiviate.ui.components.FocusSurface
 import app.tiviate.ui.components.formatTime
 import app.tiviate.ui.guide.dayLabel
+import app.tiviate.ui.minimalTouchTarget
 import app.tiviate.ui.t
 import app.tiviate.ui.tf
 import app.tiviate.ui.theme.Tokens
@@ -150,12 +151,12 @@ internal fun DayTab(day: SportsDay, selected: Boolean, modifier: Modifier, compa
     val min = Tokens.minimal
     FocusSurface(
         onClick = onClick,
-        modifier = modifier.testTag("sports_day_${day.name.lowercase()}").then(if (min) Modifier.border(1.dp, if (selected) Tokens.Cyan else Tokens.Outline, Tokens.SmallShape) else Modifier),
+        modifier = modifier.testTag("sports_day_${day.name.lowercase()}").then(if (min) Modifier.border(1.dp, if (selected) Tokens.Cyan else Tokens.Outline, Tokens.SmallShape) else Modifier).minimalTouchTarget(),
         shape = if (min) Tokens.SmallShape else Tokens.PillShape,
         container = if (min) androidx.compose.ui.graphics.Color.Transparent else if (selected) Tokens.Selected else Tokens.Surface, scale = 1.05f,
     ) {
         Text(
-            day.label, modifier = Modifier.padding(horizontal = if (compact) (if (min) 9.dp else 11.dp) else (if (min) 12.dp else 18.dp), vertical = if (min) 5.dp else 8.dp),
+            day.label, modifier = (if (min) Modifier.align(Alignment.Center) else Modifier).padding(horizontal = if (compact) (if (min) 9.dp else 11.dp) else (if (min) 12.dp else 18.dp), vertical = if (min) 5.dp else 8.dp),
             style = TextStyle(color = if (selected) Tokens.Cyan else Tokens.Text, fontSize = if (compact) 13.sp else Tokens.BodySize, fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium),
         )
     }
