@@ -331,7 +331,7 @@ internal fun groupIcon(c: Category): ImageVector = when (c) {
 }
 
 /** The container of a group row: the group on screen is tinted. */
-internal fun groupRowColor(selected: Boolean): Color = if (selected) Tokens.Cyan.copy(alpha = 0.14f).compositeOver(Tokens.Raised) else Color.Transparent
+internal fun groupRowColor(selected: Boolean): Color = if (!selected) Color.Transparent else if (Tokens.minimal) Tokens.Selected else Tokens.Cyan.copy(alpha = 0.14f).compositeOver(Tokens.Raised)
 
 /**
  * A group row's look, in the guide's groups and the player's list: an icon badge (a filled circle for the group on

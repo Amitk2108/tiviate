@@ -162,6 +162,12 @@ private fun Headline(fontSize: TextUnit, modifier: Modifier) {
         append(text)
         if (nameAt >= 0) addStyle(SpanStyle(color = Tokens.Cyan), nameAt, nameAt + APP_NAME.length)
     }
+    if (Tokens.minimal) {
+        // Minimalist: smaller (40/46 -> 32/36.8 sp, the two sizes in proportion), Bold, no tightened letters.
+        val size = fontSize * 0.8f
+        Text(styled, modifier, style = TextStyle(color = Tokens.Text, fontSize = size, lineHeight = size * 1.1f, fontWeight = FontWeight.Bold))
+        return
+    }
     Text(styled, modifier, style = TextStyle(color = Tokens.Text, fontSize = fontSize, lineHeight = fontSize * 1.04f, fontWeight = FontWeight.ExtraBold, letterSpacing = (-0.025).em))
 }
 

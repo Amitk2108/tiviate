@@ -39,6 +39,7 @@ import app.tiviate.ui.components.RemoteImage
 import app.tiviate.ui.player.focusSoon
 import app.tiviate.ui.t
 import app.tiviate.ui.theme.Tokens
+import androidx.compose.ui.unit.sp
 
 /** Someone from a title's cast (TMDB): photo, name, a short biography and their films and series in the playlist. */
 @Composable
@@ -61,7 +62,7 @@ fun PersonScreen(playlistId: Long, personId: Long) {
                 RemoteImage(graph.meta.image(p.photo, "w185"), Modifier.fillMaxSize())
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(if (Tokens.minimal) Tokens.Gap else 10.dp)) {
-                Text(p.name, style = TextStyle(color = Tokens.Text, fontSize = Tokens.TitleSize, fontWeight = FontWeight.SemiBold))
+                Text(p.name, style = TextStyle(color = Tokens.Text, fontSize = if (Tokens.minimal) 22.sp else Tokens.TitleSize, fontWeight = if (Tokens.minimal) FontWeight.Bold else FontWeight.SemiBold))
                 p.biography?.let { Text(it, maxLines = 6, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize)) }
             }
         }

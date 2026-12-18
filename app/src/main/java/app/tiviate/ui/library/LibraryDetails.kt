@@ -282,7 +282,7 @@ private fun ratingBadges(r: Ratings?) = listOfNotNull(r?.imdb?.let { "details_im
 /** A section's name over its row, as in Search and Settings. */
 @Composable
 private fun SectionTitle(text: String) {
-    Text(text, style = TextStyle(color = Tokens.Text, fontSize = 17.sp, fontWeight = FontWeight.Bold))
+    Text(text, style = if (Tokens.minimal) TextStyle(color = Tokens.TextSecondary, fontSize = 14.sp, fontWeight = FontWeight.SemiBold) else TextStyle(color = Tokens.Text, fontSize = 17.sp, fontWeight = FontWeight.Bold))
 }
 
 /** The cast: portrait photos with the name and the part; OK opens a person's page. */
@@ -659,12 +659,12 @@ private fun DetailsLayout(
                         modifier = Modifier.padding(12.dp).size(44.dp).testTag("details_back").semantics { contentDescription = back },
                         container = Tokens.Background.copy(alpha = 0.65f), shape = CircleShape, scale = 1f,
                     ) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = null, tint = Tokens.Text, modifier = Modifier.align(Alignment.Center).size(22.dp)) }
-                    Row(Modifier.align(Alignment.BottomStart).padding(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.Bottom) {
+                    Row(Modifier.align(Alignment.BottomStart).padding(horizontal = if (Tokens.minimal) 14.dp else 20.dp), horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.Bottom) {
                         PosterArt(poster, title, 112.dp)
                         Column(Modifier.weight(1f).padding(bottom = 2.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) { heading() }
                     }
                 }
-                Column(Modifier.padding(horizontal = 20.dp).padding(top = 18.dp, bottom = 28.dp), verticalArrangement = Arrangement.spacedBy(if (Tokens.minimal) 8.dp else 12.dp)) {
+                Column(Modifier.padding(horizontal = if (Tokens.minimal) 14.dp else 20.dp).padding(top = 18.dp, bottom = 28.dp), verticalArrangement = Arrangement.spacedBy(if (Tokens.minimal) 8.dp else 12.dp)) {
                     body()
                     Column(Modifier.padding(top = if (Tokens.minimal) 8.dp else 12.dp), verticalArrangement = Arrangement.spacedBy(if (Tokens.minimal) 16.dp else 24.dp)) { extras() }
                 }

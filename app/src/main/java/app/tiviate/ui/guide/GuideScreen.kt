@@ -542,7 +542,7 @@ private fun GuideScreenBody() {
             .onGloballyPositioned { guideOrigin = it.positionInRoot() }
             .then(
                 if (settings.guideOverlay) Modifier.background(Tokens.Background.copy(alpha = 0.82f))
-                else Modifier.backgroundWithHole(Tokens.Background, { previewRect?.translate(-guideOrigin) }, cornerRadius = 10.dp),
+                else Modifier.backgroundWithHole(Tokens.Background, { previewRect?.translate(-guideOrigin) }, cornerRadius = if (Tokens.minimal) Tokens.Radius else 10.dp),
             )
             .testTag("guide_screen"),
     ) {
@@ -581,7 +581,7 @@ private fun GuideScreenBody() {
         }
 
         BoxWithConstraints(
-            Modifier.fillMaxWidth().weight(1f - top).padding(horizontal = 12.dp)
+            Modifier.fillMaxWidth().weight(1f - top).padding(horizontal = if (Tokens.minimal) 8.dp else 12.dp)
                 // One holder takes the keys for the grid and "This channel" alike (the guide's own key handling).
                 .focusRequester(gridFocus).focusable().onKeyEvent { handleKey(it.nativeKeyEvent) },
         ) {
@@ -886,9 +886,9 @@ internal fun ProgrammeDetailsDialog(p: app.tiviate.data.db.ProgrammeEntity?, sta
     val first = remember { FocusRequester() }
     LaunchedEffect(Unit) { focusSoon(first) }
     Box(Modifier.fillMaxSize().background(Tokens.Scrim).testTag("programme_details"), contentAlignment = Alignment.Center) {
-        Column(Modifier.width(620.dp).background(Tokens.Surface, Tokens.Shape).padding(if (Tokens.minimal) 18.dp else 28.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(Modifier.width(620.dp).background(Tokens.Surface, Tokens.Shape).padding(if (Tokens.minimal) 16.dp else 28.dp), verticalArrangement = Arrangement.spacedBy(if (Tokens.minimal) Tokens.Gap else 10.dp)) {
             p?.iconUrl?.let { RemoteImage(it, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxWidth().height(240.dp).background(Tokens.Raised, Tokens.SmallShape)) }
-            Text(p?.title ?: t("No programme information"), style = TextStyle(color = Tokens.Text, fontSize = Tokens.TitleSize, fontWeight = FontWeight.SemiBold))
+            Text(p?.title ?: t("No programme information"), style = TextStyle(color = Tokens.Text, fontSize = if (Tokens.minimal) Tokens.HeadingSize else Tokens.TitleSize, fontWeight = FontWeight.SemiBold))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text("${formatTime(startMs)} – ${formatTime(stopMs)}", style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize))
                 if (p?.isNew == true) app.tiviate.ui.components.NewBadge()

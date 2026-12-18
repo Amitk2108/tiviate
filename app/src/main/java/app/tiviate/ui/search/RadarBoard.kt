@@ -217,7 +217,7 @@ private fun RadarRow(
 private fun Progress(startMs: Long, stopMs: Long, now: Long, modifier: Modifier) {
     val f = ((now - startMs).toFloat() / (stopMs - startMs).coerceAtLeast(1)).coerceIn(0f, 1f)
     // A progress bar stays round in both styles.
-    Box(modifier.fillMaxWidth().height(3.dp).background(Tokens.Outline, Tokens.RoundShape)) {
+    Box(modifier.fillMaxWidth().height(if (Tokens.minimal) 2.dp else 3.dp).background(Tokens.Outline, Tokens.RoundShape)) {
         Box(Modifier.fillMaxWidth(f).fillMaxHeight().background(Tokens.Cyan, Tokens.RoundShape))
     }
 }

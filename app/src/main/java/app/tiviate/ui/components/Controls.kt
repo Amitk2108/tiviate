@@ -355,15 +355,22 @@ val LocalRowHelp = androidx.compose.runtime.compositionLocalOf<androidx.compose.
 fun Modifier.rowHelp(caption: String?): Modifier {
     val help = LocalRowHelp.current ?: return this
     var focused by remember { mutableStateOf(false) }
-    val latest by androidx.compose.runtime.rememberUpdatedState(caption)
-    if (focused) LaunchedEffect(caption) { help.value = caption }
-    androidx.compose.runtime.DisposableEffect(help) { onDispose { if (focused && help.value == latest) help.value = null } }
+    // Who wrote the bar's text last: a row clears it only while it is still its own, so two rows with the same help
+    // line can't blank the bar for each other, whichever of them hears about the focus first.
+    val token = remember { Any() }
+    fun show(text: String?) { help.value = text; RowHelpOwner[help] = token }
+    fun clear() { if (RowHelpOwner[help] === token) { help.value = null; RowHelpOwner.remove(help) } }
+    if (focused) LaunchedEffect(caption) { show(caption) }
+    androidx.compose.runtime.DisposableEffect(help) { onDispose { clear() } }
     // Cleared on the way out, so a row without a help line (a field, a button) never shows the last row's.
     return onFocusChanged {
-        if (it.hasFocus) help.value = caption else if (focused && help.value == caption) help.value = null
+        if (it.hasFocus) show(caption) else if (focused) clear()
         focused = it.hasFocus
     }
 }
+
+/** The row whose line each [LocalRowHelp] bar shows (see [rowHelp]); weak, so a bar gone with its screen is dropped. */
+private val RowHelpOwner = java.util.WeakHashMap<androidx.compose.runtime.MutableState<String?>, Any>()
 
 /** A setting's name, with its help line under it in the same row (Minimalist on a TV: the help line is in [LocalRowHelp]'s bar). */
 @Composable

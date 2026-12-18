@@ -80,7 +80,7 @@ fun SkeletonCardRow(count: Int = 3, width: Dp = 290.dp, height: Dp = 132.dp) {
 /** A section still loading: a placeholder for its title, then a row of loading cards. */
 @Composable
 fun SkeletonSection(count: Int = 3, width: Dp = 290.dp, height: Dp = 132.dp) {
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(if (Tokens.minimal) Tokens.Gap else 12.dp)) {
         SkeletonBlock(Modifier.padding(top = 4.dp).width(130.dp).height(16.dp))
         SkeletonCardRow(count, width, height)
     }

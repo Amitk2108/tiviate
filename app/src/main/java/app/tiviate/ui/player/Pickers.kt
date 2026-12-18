@@ -90,7 +90,7 @@ fun ChoiceDialog(
     }
     if (app.tiviate.ui.components.usesBottomSheets()) {
         app.tiviate.ui.components.BottomSheet(onDismiss, tag) {
-            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(if (Tokens.minimal) 8.dp else 10.dp)) { body(Modifier.weight(1f, fill = false)) }
+            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(if (Tokens.minimal) Tokens.Gap else 10.dp)) { body(Modifier.weight(1f, fill = false)) }
         }
         return
     }
@@ -116,7 +116,7 @@ fun ChoiceDialog(
                     }
                 }
                 .focusGroup(),
-            verticalArrangement = Arrangement.spacedBy(if (Tokens.minimal) 8.dp else 10.dp),
+            verticalArrangement = Arrangement.spacedBy(if (Tokens.minimal) Tokens.Gap else 10.dp),
         ) {
             body(Modifier.heightIn(max = 420.dp))
         }
@@ -130,7 +130,7 @@ private fun ChoiceRow(label: String, selected: Boolean, modifier: Modifier, onCl
         Row(Modifier.fillMaxWidth().then(minimalRow()), verticalAlignment = Alignment.CenterVertically) {
             // Minimalist: the chosen one also reads in the accent colour, beside its tick.
             Text(label, modifier = Modifier.weight(1f), style = TextStyle(color = if (minimal && selected) Tokens.Cyan else Tokens.Text, fontSize = Tokens.BodySize))
-            if (selected) Text("✓", style = TextStyle(color = Tokens.Cyan, fontSize = Tokens.HeadingSize, fontWeight = FontWeight.Bold))
+            if (selected) Text("✓", style = TextStyle(color = Tokens.Cyan, fontSize = if (minimal) Tokens.BodySize else Tokens.HeadingSize, fontWeight = FontWeight.Bold))
         }
     }
 }

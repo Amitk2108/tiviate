@@ -514,7 +514,8 @@ private fun ProgrammeBlock(
                 t("New"), maxLines = 1,
                 // Minimalist: plain accent text, no tinted pill.
                 modifier = if (Tokens.minimal) Modifier.padding(end = 6.dp) else Modifier.padding(end = 6.dp).background(Tokens.Cyan.copy(alpha = 0.2f), Tokens.PillShape).padding(horizontal = 6.dp),
-                style = TextStyle(color = Tokens.Cyan, fontSize = Tokens.CaptionSize * 0.85f, fontWeight = FontWeight.Bold),
+                // Minimalist: the same mark as NewBadge (accent SemiBold at the caption size).
+                style = if (Tokens.minimal) TextStyle(color = Tokens.Cyan, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold) else TextStyle(color = Tokens.Cyan, fontSize = Tokens.CaptionSize * 0.85f, fontWeight = FontWeight.Bold),
             )
         }
         Text(

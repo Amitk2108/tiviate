@@ -50,7 +50,7 @@ import app.tiviate.ui.tf
 fun DialogFrame(title: String, tag: String, width: Int = 620, onDismiss: (() -> Unit)? = null, content: @Composable () -> Unit) {
     if (app.tiviate.ui.components.usesBottomSheets()) {
         app.tiviate.ui.components.BottomSheet(onDismiss, tag) {
-            Column(Modifier.fillMaxWidth().weight(1f, fill = false), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(Modifier.fillMaxWidth().weight(1f, fill = false), verticalArrangement = Arrangement.spacedBy(if (Tokens.minimal) Tokens.Gap else 12.dp)) {
                 Text(title, style = TextStyle(color = Tokens.Text, fontSize = Tokens.HeadingSize, fontWeight = FontWeight.SemiBold))
                 content()
             }
@@ -58,7 +58,7 @@ fun DialogFrame(title: String, tag: String, width: Int = 620, onDismiss: (() -> 
         return
     }
     Box(Modifier.fillMaxSize().background(Tokens.ScrimSoft).testTag(tag), contentAlignment = Alignment.Center) {
-        Column(Modifier.width(width.dp).background(Tokens.Surface, Tokens.Shape).padding(if (Tokens.minimal) 18.dp else 24.dp), verticalArrangement = Arrangement.spacedBy(if (Tokens.minimal) 10.dp else 12.dp)) {
+        Column(Modifier.width(width.dp).background(Tokens.Surface, Tokens.Shape).padding(if (Tokens.minimal) 16.dp else 24.dp), verticalArrangement = Arrangement.spacedBy(if (Tokens.minimal) Tokens.Gap else 12.dp)) {
             Text(title, style = TextStyle(color = Tokens.Text, fontSize = Tokens.HeadingSize, fontWeight = FontWeight.SemiBold))
             content()
         }
@@ -100,7 +100,7 @@ fun AssignGuideDialog(channel: ChannelEntity, onDismiss: (() -> Unit)? = null, o
     LaunchedEffect(Unit) { focusSoon(first) }
     DialogFrame(tf("Guide for %s", channel.name), "assign_guide_dialog", width = 760, onDismiss = onDismiss) {
         TvTextField(t("Search the guide"), query, { query = it }, Modifier.focusRequester(first), tag = "assign_guide_search")
-        LazyColumn(Modifier.heightIn(max = 420.dp), verticalArrangement = Arrangement.spacedBy(4.dp), contentPadding = ListFocusRoom) {
+        LazyColumn(Modifier.heightIn(max = 420.dp), verticalArrangement = Arrangement.spacedBy(if (Tokens.minimal) 2.dp else 4.dp), contentPadding = ListFocusRoom) {
             item(key = "auto") {
                 Row(t("Automatic (match by name)"), channel.epgOverride == null) {
                     scope.launch { graph.channels.assignGuide(channel, null); onDone() }
@@ -141,7 +141,7 @@ fun AddToGroupDialog(playlistId: Long, keys: List<String>, onDismiss: (() -> Uni
         return
     }
     DialogFrame(t("Add to group"), "add_to_group_dialog", onDismiss = onDismiss) {
-        LazyColumn(Modifier.heightIn(max = 420.dp), verticalArrangement = Arrangement.spacedBy(4.dp), contentPadding = ListFocusRoom) {
+        LazyColumn(Modifier.heightIn(max = 420.dp), verticalArrangement = Arrangement.spacedBy(if (Tokens.minimal) 2.dp else 4.dp), contentPadding = ListFocusRoom) {
             item(key = "new") { Row(t("New group…"), false, Modifier.focusRequester(first)) { creating = true } }
             items(groups, key = { it.id }) { g ->
                 Row(g.name, false) { scope.launch { graph.channels.addToCustomGroup(g.id, keys); onDone(g.name) } }
@@ -158,9 +158,9 @@ private fun Row(label: String, selected: Boolean, modifier: Modifier = Modifier,
     FocusSurface(
         onClick = onClick,
         modifier = modifier.fillMaxWidth().then(if (minimal) Modifier.heightIn(min = if (touch) 48.dp else Tokens.RowMinHeight) else Modifier).testTag("row_$label"),
-        shape = if (minimal) Tokens.SmallShape else Tokens.Shape, scale = 1.02f,
+        shape = if (minimal) Tokens.RowShape else Tokens.Shape, scale = 1.02f,
     ) {
-        androidx.compose.foundation.layout.Row(Modifier.fillMaxWidth().padding(horizontal = if (minimal) Tokens.RowPadH else 16.dp, vertical = if (minimal) Tokens.RowPadV else 12.dp), verticalAlignment = Alignment.CenterVertically) {
+        androidx.compose.foundation.layout.Row(Modifier.fillMaxWidth().then(if (minimal) Modifier.align(Alignment.CenterStart) else Modifier).padding(horizontal = if (minimal) Tokens.RowPadH else 16.dp, vertical = if (minimal) Tokens.RowPadV else 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(label, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = if (minimal && selected) Tokens.Cyan else Tokens.Text, fontSize = Tokens.BodySize))
             if (selected) Text("✓", style = TextStyle(color = Tokens.Cyan, fontSize = if (minimal) Tokens.BodySize else Tokens.HeadingSize, fontWeight = FontWeight.Bold))
         }

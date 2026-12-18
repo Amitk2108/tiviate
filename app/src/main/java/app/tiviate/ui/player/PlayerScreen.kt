@@ -876,7 +876,7 @@ fun PlayerScreen() {
                 app.tiviate.data.ClockCorner.BOTTOM_LEFT -> Alignment.BottomStart
                 else -> Alignment.BottomEnd
             }
-            Box(Modifier.fillMaxSize().padding(28.dp), contentAlignment = align) {
+            Box(Modifier.fillMaxSize().padding(if (Tokens.minimal) Tokens.SafeMargin else 28.dp), contentAlignment = align) {
                 app.tiviate.ui.components.Clock(
                     androidx.compose.ui.text.TextStyle(color = Tokens.Text, fontSize = Tokens.HeadingSize, fontWeight = androidx.compose.ui.text.font.FontWeight.Medium),
                     Modifier.background(Tokens.Scrim, Tokens.SmallShape).padding(horizontal = if (Tokens.minimal) 10.dp else 12.dp, vertical = if (Tokens.minimal) 4.dp else 6.dp),

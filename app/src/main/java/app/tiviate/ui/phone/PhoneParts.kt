@@ -213,8 +213,9 @@ fun PlaylistSwitcher(name: String, onClick: () -> Unit) {
     // First in the row of views (owner, 15 Dec): a chip like them, the name kept short.
     FocusSurface(
         onClick = onClick,
-        modifier = Modifier.height(48.dp).widthIn(max = 150.dp).testTag("phone_playlist_chip"),
-        container = Tokens.Surface, shape = Tokens.PillShape, scale = 1f,
+        // Minimalist: an outlined chip like the views beside it, no fill.
+        modifier = Modifier.height(48.dp).widthIn(max = 150.dp).then(if (Tokens.minimal) Modifier.border(1.dp, Tokens.Outline, Tokens.PillShape) else Modifier).testTag("phone_playlist_chip"),
+        container = if (Tokens.minimal) Color.Transparent else Tokens.Surface, shape = Tokens.PillShape, scale = 1f,
     ) {
         Row(Modifier.align(Alignment.Center).padding(start = 12.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             Icon(Icons.Rounded.PlaylistPlay, contentDescription = null, tint = Tokens.Cyan, modifier = Modifier.size(18.dp))
@@ -241,7 +242,7 @@ private fun Pill(label: String, selected: Boolean, modifier: Modifier = Modifier
     FocusSurface(
         onClick = onClick,
         modifier = modifier.height(48.dp).then(
-            if (selected && minimal) Modifier.border(Tokens.FocusBorder, Tokens.Cyan, Tokens.PillShape)
+            if (minimal) Modifier.border(1.dp, if (selected) Tokens.Cyan else Tokens.Outline, Tokens.PillShape)
             else if (selected) Modifier else Modifier.border(1.dp, Tokens.Raised, Tokens.PillShape),
         ), // 48 dp: the touch-target minimum
         container = if (selected && !minimal) Tokens.Cyan else Color.Transparent,
@@ -250,7 +251,7 @@ private fun Pill(label: String, selected: Boolean, modifier: Modifier = Modifier
     ) {
         Text(
             label, maxLines = 1, overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.align(Alignment.Center).padding(horizontal = 16.dp),
+            modifier = Modifier.align(Alignment.Center).padding(horizontal = if (minimal) 12.dp else 16.dp),
             style = TextStyle(color = if (selected && minimal) Tokens.Cyan else if (selected) Tokens.Background else Tokens.Text, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold),
         )
     }
@@ -368,10 +369,10 @@ private fun GroupsSheet(
                             // Minimalist: compact square-ish rows, still 48 dp tall for a finger.
                             .then(if (Tokens.minimal) Modifier.heightIn(min = 48.dp) else Modifier)
                             .testTag(if (e is GroupEntry.Header) "phone_groups_header_${e.playlist?.id}" else "choice_${label(e)}"),
-                        shape = if (Tokens.minimal) Tokens.SmallShape else Tokens.Shape,
+                        shape = if (Tokens.minimal) Tokens.RowShape else Tokens.Shape,
                         scale = 1f,
                     ) {
-                        Row(Modifier.fillMaxWidth().padding(horizontal = if (Tokens.minimal) Tokens.RowPadH else 16.dp, vertical = if (Tokens.minimal) Tokens.RowPadV else 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Row(Modifier.fillMaxWidth().then(if (Tokens.minimal) Modifier.align(Alignment.CenterStart) else Modifier).padding(horizontal = if (Tokens.minimal) Tokens.RowPadH else 16.dp, vertical = if (Tokens.minimal) Tokens.RowPadV else 12.dp), verticalAlignment = Alignment.CenterVertically) {
                             Text(label(e), modifier = Modifier.weight(1f), maxLines = 2, overflow = TextOverflow.Ellipsis,
                                 style = TextStyle(color = if (isSelected) Tokens.Cyan else Tokens.Text, fontSize = Tokens.BodySize, fontWeight = if (isSelected || section) FontWeight.SemiBold else FontWeight.Normal))
                             count?.let { Text("$it", style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize)) }

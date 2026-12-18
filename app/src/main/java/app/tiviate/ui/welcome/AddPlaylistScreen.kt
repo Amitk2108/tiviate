@@ -347,7 +347,7 @@ fun AddPlaylistScreen(type: PlaylistType, editId: Long? = null) {
     val buttons = @Composable {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             error?.let { Text(it, modifier = Modifier.padding(horizontal = 4.dp), style = TextStyle(color = Tokens.Danger, fontSize = Tokens.BodySize)) }
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(if (Tokens.minimal) 8.dp else 12.dp)) {
                 ActionButton(if (editId != null) t("Save changes") else t("Add playlist"), onClick = ::save, modifier = Modifier.focusRequester(saveButton).minimalTouchTarget(), primary = true, tag = "save_playlist")
                 ActionButton(t("Cancel"), onClick = { nav.back() }, modifier = Modifier.minimalTouchTarget())
             }
@@ -412,7 +412,7 @@ private fun FormPanel(title: String? = null, content: @Composable () -> Unit) {
     // Minimalist: a square-ish panel, tighter inside.
     val minimal = Tokens.minimal
     Column(Modifier.fillMaxWidth().background(Tokens.Surface, if (minimal) Tokens.Shape else RoundedCornerShape(24.dp)).padding(if (minimal) 12.dp else 16.dp), verticalArrangement = Arrangement.spacedBy(if (minimal) 10.dp else 12.dp)) {
-        title?.let { Text(it, modifier = Modifier.padding(start = 2.dp), style = TextStyle(color = Tokens.Text, fontSize = 17.sp, fontWeight = FontWeight.Bold)) }
+        title?.let { Text(it, modifier = Modifier.padding(start = 2.dp), style = if (minimal) TextStyle(color = Tokens.TextSecondary, fontSize = 14.sp, fontWeight = FontWeight.SemiBold) else TextStyle(color = Tokens.Text, fontSize = 17.sp, fontWeight = FontWeight.Bold)) }
         content()
     }
 }
@@ -431,7 +431,7 @@ private fun AdvancedPanel(fields: List<String>, open: Boolean, onToggle: () -> U
         ) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 2.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(t("Advanced"), style = TextStyle(color = Tokens.Text, fontSize = 17.sp, fontWeight = FontWeight.Bold))
+                    Text(t("Advanced"), style = if (minimal) TextStyle(color = Tokens.TextSecondary, fontSize = 14.sp, fontWeight = FontWeight.SemiBold) else TextStyle(color = Tokens.Text, fontSize = 17.sp, fontWeight = FontWeight.Bold))
                     if (!open) Text(fields.joinToString(" · "), maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
                 }
                 Icon(if (open) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore, contentDescription = null, tint = Tokens.TextSecondary, modifier = Modifier.size(24.dp))
