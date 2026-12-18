@@ -8,6 +8,8 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.shape.RoundedCornerShape
 import app.tiviate.ui.components.ListFocusRoom
 import kotlinx.coroutines.launch
@@ -336,6 +338,8 @@ fun ChannelPanel(
                 state = listState,
                 modifier = Modifier
                     .fillMaxSize()
+                    // Minimalist: a row cut by the list's edge (under the group's name) fades out instead of ending mid-letter.
+                    .then(if (Tokens.minimal) Modifier.minimalListFade(listState) else Modifier)
                     .onPreviewKeyEvent { e ->
                         val archived = focused?.takeIf { e.key == Key.DirectionLeft && hasArchive(it) }
                         if (archived != null) {
@@ -478,6 +482,9 @@ private fun ProgrammeColumn(
     }
     val nowIndex = list.indexOfFirst { it.stopMs > now }.coerceAtLeast(0)
     val state = rememberLazyListState()
+    // Minimalist: the times take one width (the widest time of the day in this font and size), so the titles line up.
+    val timeStyle = TextStyle(fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold)
+    val timeWidth = if (Tokens.minimal) minimalTimeWidth(timeStyle) else 0.dp
     // Brought to what's on now once per channel, not at every reload (the viewer may have scrolled).
     LaunchedEffect(channel.epgRef, list.isNotEmpty()) { if (list.isNotEmpty()) state.scrollToItem((nowIndex - 2).coerceAtLeast(0)) }
     var shown by remember(channel.id) { mutableStateOf<app.tiviate.data.db.ProgrammeEntity?>(null) }
@@ -507,7 +514,7 @@ private fun ProgrammeColumn(
         if (list.isEmpty()) Text(t("No programme information"), modifier = Modifier.padding(start = 8.dp), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
         LazyColumn(
             state = state,
-            modifier = Modifier.weight(1f).onPreviewKeyEvent { e ->
+            modifier = Modifier.weight(1f).then(if (Tokens.minimal) Modifier.minimalListFade(state) else Modifier).onPreviewKeyEvent { e ->
                 when {
                     e.key == Key.DirectionLeft -> { if (e.type == KeyEventType.KeyDown) onLeft(); true }
                     // GitHub #127 (selivanoff2009): Right shows the programme's whole description.
@@ -541,7 +548,7 @@ private fun ProgrammeColumn(
                         verticalArrangement = Arrangement.spacedBy(if (Tokens.minimal) 3.dp else 5.dp),
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            Text(formatTime(p.startMs), modifier = Modifier.widthIn(min = 58.dp), maxLines = 1, style = TextStyle(color = if (onNow) Tokens.Cyan else Tokens.TextSecondary, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold))
+                            Text(formatTime(p.startMs), modifier = if (Tokens.minimal) Modifier.width(timeWidth) else Modifier.widthIn(min = 58.dp), maxLines = 1, softWrap = !Tokens.minimal, style = TextStyle(color = if (onNow) Tokens.Cyan else Tokens.TextSecondary, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold))
                             Text(
                                 p.title, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis,
                                 style = TextStyle(color = when { onNow -> Tokens.Cyan; aired && !canPlay -> Tokens.TextSecondary; else -> Tokens.Text }, fontSize = Tokens.BodySize, fontWeight = if (onNow) FontWeight.SemiBold else FontWeight.Normal),
@@ -838,6 +845,42 @@ private fun CategoriesRail(
 
 /** The panels over the video: the app's background, nearly solid (Settings → transparency still applies), so busy pictures don't show through the text. */
 @Composable
+/**
+ * Minimalist: the list's rows melt away at an edge with more to scroll to. An alpha fade (not a band of colour as in
+ * [app.tiviate.ui.components.verticalEdgeFade]), so it also works on a see-through panel ("Transparency").
+ */
+private fun Modifier.minimalListFade(state: androidx.compose.foundation.lazy.LazyListState, height: androidx.compose.ui.unit.Dp = 12.dp): Modifier =
+    graphicsLayer(compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen).drawWithContent {
+        drawContent()
+        val h = height.toPx().coerceAtMost(size.height / 2)
+        val clear = androidx.compose.ui.graphics.Color.Transparent
+        val solid = androidx.compose.ui.graphics.Color.Black
+        val mask = androidx.compose.ui.graphics.BlendMode.DstIn
+        if (state.canScrollBackward) drawRect(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(clear, solid), startY = 0f, endY = h), size = androidx.compose.ui.geometry.Size(size.width, h), blendMode = mask)
+        if (state.canScrollForward) drawRect(
+            androidx.compose.ui.graphics.Brush.verticalGradient(listOf(solid, clear), startY = size.height - h, endY = size.height),
+            topLeft = androidx.compose.ui.geometry.Offset(0f, size.height - h), size = androidx.compose.ui.geometry.Size(size.width, h), blendMode = mask,
+        )
+    }
+
+/** Minimalist: the width of the widest start time of a day (12- or 24-hour, as the device shows them) in [style] at this font size. */
+@Composable
+private fun minimalTimeWidth(style: TextStyle): androidx.compose.ui.unit.Dp {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+    val merged = androidx.tv.material3.LocalTextStyle.current.merge(style)
+    return remember(context, density, merged) {
+        val format = android.text.format.DateFormat.getTimeFormat(context)
+        val day = java.util.Calendar.getInstance().apply { set(java.util.Calendar.MINUTE, 58); set(java.util.Calendar.SECOND, 0) }
+        val widest = (0..23).maxOf { hour ->
+            day.set(java.util.Calendar.HOUR_OF_DAY, hour)
+            measurer.measure(format.format(day.time), merged, maxLines = 1, softWrap = false).size.width
+        }
+        with(density) { widest.toDp() } + 1.dp
+    }
+}
+
 private fun panelBackground() = Tokens.Background.copy(alpha = 0.95f * (1f - app.tiviate.ui.theme.ThemeState.transparency / 100f))
 
 /** A clock after the name of a channel with an archive (catch-up), as on the guide's past programmes (report #149). */

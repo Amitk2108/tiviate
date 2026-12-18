@@ -208,6 +208,20 @@ private object SettingsMemory {
     var phoneOpen: Section? = null
     /** The playlist whose Edit row the focus goes back to when Settings returns from Edit playlist. */
     var editedPlaylist: Long? = null
+    /** The row (its key) that opened a page (Add playlist, Option cards, Remote buttons): the focus goes back to it. */
+    var openedFrom: String? = null
+}
+
+/**
+ * A row that opens a page from Settings: back from that page (Back, Save or Cancel), the focus returns to this row
+ * instead of the section list (TV), as Edit playlist's row does. Its onClick sets [SettingsMemory.openedFrom] to [key].
+ */
+@Composable
+private fun pageRow(key: String): FocusRequester {
+    val row = remember { FocusRequester() }
+    val tv = LocalFormFactor.current == FormFactor.TV
+    LaunchedEffect(key) { if (tv && SettingsMemory.openedFrom == key) { SettingsMemory.openedFrom = null; refocusRow(row) } }
+    return row
 }
 
 /** Settings opens on API keys: the films' "free TMDB key" hint (sofiane, 11 Dec: TMDB was there but hard to find). */
@@ -1107,8 +1121,8 @@ private fun RemoteSection() {
             scope.launch { graph.settings.update { it.copy(leftToArchive = !it.leftToArchive) } }
         }, tag = "setting_left_archive", caption = t("Channels with an archive, in the TV guide and the channel list: Left goes to the programmes you can watch again. Hold Left for the groups."))
         val nav = LocalNavigator.current
-        NavRow(t("Option cards (show, hide, order)"), { nav.push(Screen.OptionCards) }, tag = "setting_option_cards")
-        NavRow(t("Remote buttons"), { nav.push(Screen.RemoteButtonSettings) }, tag = "setting_remote_buttons")
+        NavRow(t("Option cards (show, hide, order)"), { SettingsMemory.openedFrom = "option_cards"; nav.push(Screen.OptionCards) }, tag = "setting_option_cards", modifier = Modifier.focusRequester(pageRow("option_cards")))
+        NavRow(t("Remote buttons"), { SettingsMemory.openedFrom = "remote_buttons"; nav.push(Screen.RemoteButtonSettings) }, tag = "setting_remote_buttons", modifier = Modifier.focusRequester(pageRow("remote_buttons")))
     }
 }
 
@@ -1168,6 +1182,15 @@ private fun ParentalSection() {
     var firstPin by remember { mutableStateOf("") }
     var note by remember { mutableStateOf<String?>(null) }
     var settingWord by remember { mutableStateOf(false) }
+    // The row that opened the PIN pad (Set, Change, Turn off): the focus goes back to it when the pad closes
+    // (it fell to the section list). Gone (a PIN just set or removed): the focus stays where it fell.
+    val pinSetRow = remember { FocusRequester() }
+    val pinChangeRow = remember { FocusRequester() }
+    val pinOffRow = remember { FocusRequester() }
+    var pinFrom by remember { mutableStateOf<FocusRequester?>(null) }
+    var backToPinRow by remember { mutableStateOf(false) }
+    LaunchedEffect(backToPinRow) { if (backToPinRow) { pinFrom?.let { refocusRow(it) }; backToPinRow = false } }
+    fun closePin() { step = null; backToPinRow = true }
     if (settingWord) {
         app.tiviate.ui.organise.TextInputDialog(t("Recovery word"), t("A word only grown-ups know (empty: none)"), "", onSave = { word ->
             settingWord = false
@@ -1180,7 +1203,7 @@ private fun ParentalSection() {
         Caption(t("A 4-digit PIN locks the channels and groups you choose. Long-press OK on a channel (or in a group) and pick Lock. Locked channels ask for the PIN before they play."))
         Caption(t("The same PIN can lock Settings too, so nobody changes them without it (Lock Settings too, once a PIN is set)."))
         if (settings.pinHash == null) {
-            NavRow(t("Set a PIN"), { note = null; step = PinStep.NEW }, tag = "setting_pin_set")
+            NavRow(t("Set a PIN"), { note = null; pinFrom = pinSetRow; step = PinStep.NEW }, tag = "setting_pin_set", modifier = Modifier.focusRequester(pinSetRow))
         } else {
             Caption(tf("Locked: %1\$d channels, %2\$d groups", settings.lockedChannels.size, settings.lockedGroups.size))
             ToggleRow(t("Lock Settings too"), settings.lockSettings, {
@@ -1205,14 +1228,14 @@ private fun ParentalSection() {
                 scope.launch { graph.settings.update { it.copy(pinTimeoutSec = listOf(0, 30, 60, 120).after(it.pinTimeoutSec)) } }
             }
             ToggleRow(t("Pause the PIN after 5 wrong tries"), settings.pinLockout, { scope.launch { graph.settings.update { it.copy(pinLockout = !it.pinLockout) } } }, tag = "setting_pin_lockout")
-            NavRow(t("Change PIN"), { note = null; step = PinStep.CHECK_THEN_NEW }, tag = "setting_pin_change")
+            NavRow(t("Change PIN"), { note = null; pinFrom = pinChangeRow; step = PinStep.CHECK_THEN_NEW }, tag = "setting_pin_change", modifier = Modifier.focusRequester(pinChangeRow))
             ValueRow(t("Recovery word"), if (settings.pinRecoveryHash != null) t("Set") else t("None"), "setting_pin_recovery", caption = t("If the PIN is forgotten, the PIN pad's Forgot PIN? takes this word instead: it opens the lock and removes the PIN, to choose a new one.")) { settingWord = true }
-            NavRow(t("Turn off parental control"), { note = null; step = PinStep.CHECK_THEN_OFF }, tag = "setting_pin_off", danger = true)
+            NavRow(t("Turn off parental control"), { note = null; pinFrom = pinOffRow; step = PinStep.CHECK_THEN_OFF }, tag = "setting_pin_off", danger = true, modifier = Modifier.focusRequester(pinOffRow))
         }
         note?.let { Caption(it) }
     }
     when (step) {
-        PinStep.NEW -> PinDialog(t("Choose a 4-digit PIN"), onPin = { pin -> firstPin = pin; step = PinStep.CONFIRM; true }, onCancel = { step = null })
+        PinStep.NEW -> PinDialog(t("Choose a 4-digit PIN"), onPin = { pin -> firstPin = pin; step = PinStep.CONFIRM; true }, onCancel = { closePin() })
         PinStep.CONFIRM -> PinDialog(t("Enter the same PIN again"), onPin = { pin ->
             if (pin == firstPin) {
                 scope.launch { graph.settings.update { it.copy(pinHash = Parental.hash(pin)) } }
@@ -1221,9 +1244,9 @@ private fun ParentalSection() {
             } else {
                 note = t("The PINs didn't match. Try again.")
             }
-            step = null
+            closePin()
             true
-        }, onCancel = { step = null })
+        }, onCancel = { closePin() })
         PinStep.CHECK_THEN_NEW, PinStep.CHECK_THEN_OFF -> PinDialog(t("Enter the current PIN"), onPin = { pin ->
             Parental.matches(settings, pin).also { ok ->
                 if (!ok) return@also
@@ -1232,10 +1255,10 @@ private fun ParentalSection() {
                 } else {
                     scope.launch { graph.settings.update { it.copy(pinHash = null, pinRecoveryHash = null, lockedChannels = emptySet(), lockedGroups = emptySet(), lockSettings = false) } }
                     note = t("Parental control is off")
-                    step = null
+                    closePin()
                 }
             }
-        }, onCancel = { step = null })
+        }, onCancel = { closePin() })
         null -> Unit
     }
 }
@@ -1320,10 +1343,10 @@ private fun PlaylistsSection() {
         }
         // Rows, not a line of buttons: Down walks through them like the settings (design A); same words as the welcome screen.
         Heading(t("Add another playlist"))
-        NavRow(t("M3U link"), { nav.push(Screen.AddPlaylist(PlaylistType.M3U_URL)) }, caption = t("Paste a playlist web address"), icon = Icons.Rounded.Link)
-        NavRow(t("Xtream Codes"), { nav.push(Screen.AddPlaylist(PlaylistType.XTREAM)) }, caption = t("Server, username and password"), icon = Icons.Rounded.Key)
-        NavRow(t("Stalker portal"), { nav.push(Screen.AddPlaylist(PlaylistType.STALKER)) }, tag = "add_stalker", caption = t("Portal address and MAC"))
-        NavRow(t("Local file"), { nav.push(Screen.AddPlaylist(PlaylistType.M3U_FILE)) }, caption = t("An .m3u file on this device"), icon = Icons.Rounded.FolderOpen)
+        NavRow(t("M3U link"), { SettingsMemory.openedFrom = "add_m3u"; nav.push(Screen.AddPlaylist(PlaylistType.M3U_URL)) }, caption = t("Paste a playlist web address"), icon = Icons.Rounded.Link, modifier = Modifier.focusRequester(pageRow("add_m3u")))
+        NavRow(t("Xtream Codes"), { SettingsMemory.openedFrom = "add_xtream"; nav.push(Screen.AddPlaylist(PlaylistType.XTREAM)) }, caption = t("Server, username and password"), icon = Icons.Rounded.Key, modifier = Modifier.focusRequester(pageRow("add_xtream")))
+        NavRow(t("Stalker portal"), { SettingsMemory.openedFrom = "add_stalker"; nav.push(Screen.AddPlaylist(PlaylistType.STALKER)) }, tag = "add_stalker", caption = t("Portal address and MAC"), modifier = Modifier.focusRequester(pageRow("add_stalker")))
+        NavRow(t("Local file"), { SettingsMemory.openedFrom = "add_file"; nav.push(Screen.AddPlaylist(PlaylistType.M3U_FILE)) }, caption = t("An .m3u file on this device"), icon = Icons.Rounded.FolderOpen, modifier = Modifier.focusRequester(pageRow("add_file")))
         // Organise from your phone (0.7.4): the page is served only while this panel is open.
         val active = settings.activePlaylistId
         if (active != null) {

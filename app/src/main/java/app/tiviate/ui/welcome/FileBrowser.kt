@@ -1,6 +1,7 @@
 package app.tiviate.ui.welcome
 
 import app.tiviate.ui.minimalTouchTarget
+import app.tiviate.ui.player.tryFocus
 import app.tiviate.ui.components.ListFocusRoom
 import android.Manifest
 import android.content.pm.PackageManager
@@ -72,9 +73,21 @@ fun FileBrowser(onPicked: (String) -> Unit, onCancel: () -> Unit) {
     val listState = androidx.compose.foundation.lazy.rememberLazyListState()
     val firstRow = remember { androidx.compose.ui.focus.FocusRequester() }
     var moved by remember { mutableStateOf(false) }
+    // On opening, the focus goes to the first row too (Cancel when the folder shows nothing): the form's Local file
+    // button that opened the browser is gone, and the focus was left on nothing visible.
+    val cancelFocus = remember { androidx.compose.ui.focus.FocusRequester() }
+    var opened by remember { mutableStateOf(false) }
+    val hasRows = (dir != root && dir.parentFile != null) || drives.any { it != dir } || entries.isNotEmpty()
     LaunchedEffect(dir) {
-        if (!moved) return@LaunchedEffect
+        if (opened && !moved) return@LaunchedEffect
+        val first = !opened
+        opened = true
         moved = false
+        if (first) {
+            val target = if (hasRows) firstRow else cancelFocus
+            repeat(60) { if (target.tryFocus()) return@LaunchedEffect; kotlinx.coroutines.delay(16) }
+            return@LaunchedEffect
+        }
         listState.scrollToItem(0)
         app.tiviate.ui.player.focusSoon(firstRow)
     }
@@ -97,7 +110,7 @@ fun FileBrowser(onPicked: (String) -> Unit, onCancel: () -> Unit) {
                 }
             }
         }
-        ActionButton(t("Cancel"), onClick = onCancel, modifier = Modifier.then(if (Tokens.minimal) Modifier.padding(top = 4.dp) else Modifier).minimalTouchTarget())
+        ActionButton(t("Cancel"), onClick = onCancel, modifier = Modifier.focusRequester(cancelFocus).then(if (Tokens.minimal) Modifier.padding(top = 4.dp) else Modifier).minimalTouchTarget())
     }
 }
 
