@@ -35,6 +35,7 @@ import androidx.tv.material3.Text
 import app.tiviate.player.PlaybackEngine
 import app.tiviate.player.PlaybackStats
 import app.tiviate.ui.components.FocusSurface
+import app.tiviate.ui.components.coverWindow
 import app.tiviate.ui.theme.Tokens
 import kotlinx.coroutines.delay
 import app.tiviate.ui.t
@@ -107,7 +108,9 @@ fun ChoiceDialog(
             if (!holdsFocus && (choices.isNotEmpty() || toggle != null)) runCatching { first.requestFocus() }
         }
     }
-    Box(Modifier.fillMaxSize().background(Tokens.ScrimSoft).testTag(tag), contentAlignment = Alignment.Center) {
+    // Minimalist: the scrim covers the whole screen also when the dialog opens from a pane (Settings), and the list is
+    // centred on the screen, inside its safe area.
+    Box(Modifier.fillMaxSize().then(if (Tokens.minimal) Modifier.coverWindow() else Modifier).background(Tokens.ScrimSoft).testTag(tag), contentAlignment = Alignment.Center) {
         Column(
             Modifier.width(560.dp).background(Tokens.Surface, Tokens.Shape).padding(if (Tokens.minimal) 16.dp else 24.dp)
                 .onFocusChanged { holdsFocus = it.hasFocus }

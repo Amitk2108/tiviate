@@ -11,6 +11,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.layout.Arrangement
@@ -88,6 +90,11 @@ private fun Modifier.managerRow(): Modifier =
 private val managerPadH get() = if (Tokens.minimal) Tokens.RowPadH else 16.dp
 private val managerPadV get() = if (Tokens.minimal) Tokens.RowPadV else 10.dp
 private val managerShape get() = if (Tokens.minimal) Tokens.SmallShape else Tokens.Shape
+
+/** Minimalist: a thin line in the gap above a list row, as between Settings rows. Classic: nothing. */
+private fun Modifier.managerDivider(show: Boolean): Modifier =
+    if (!show || !Tokens.minimal) this
+    else drawBehind { val y = -2.dp.toPx(); drawLine(Tokens.Outline, androidx.compose.ui.geometry.Offset(0f, y), androidx.compose.ui.geometry.Offset(size.width, y), 1.dp.toPx()) }
 
 /** Show or hide channels of a group ("Manage visibility"), or put them in your own order ("Reorder channels"). */
 @Composable
@@ -412,6 +419,7 @@ fun ReorderList(items: SnapshotStateList<Pair<String, String>>, onDrop: (List<Pa
                     if (isPicked) { picked = null; onDrop(items.toList()) } else picked = key
                 },
                 modifier = (if (i == 0) Modifier.focusRequester(first) else Modifier)
+                    .managerDivider(i > 0)
                     .fillMaxWidth()
                     .managerRow()
                     // Minimalist: the picked row is outlined in the accent instead of filled.
@@ -428,7 +436,9 @@ fun ReorderList(items: SnapshotStateList<Pair<String, String>>, onDrop: (List<Pa
                             else -> false
                         }
                     },
-                container = if (isPicked && !Tokens.minimal) Tokens.Raised else Color.Transparent,
+                container = if (isPicked) (if (Tokens.minimal) Tokens.Selected else Tokens.Raised) else Color.Transparent,
+                // Minimalist: the picked row keeps its accent tint while focused, so it reads as picked up, not just focused.
+                focusedContainer = if (isPicked && Tokens.minimal) Tokens.Selected else Tokens.Focused,
                 shape = managerShape,
                 scale = 1.01f,
             ) {
@@ -498,16 +508,19 @@ fun OptionCardsScreen() {
             LazyColumn(verticalArrangement = Arrangement.spacedBy(4.dp), contentPadding = ListFocusRoom) {
                 itemsIndexed(settings.optionCards, key = { _, t -> t }) { i, tag ->
                     val hidden = tag in settings.hiddenOptionCards
+                    // Minimalist: the value turns to the text colour while the row is focused, as in Settings.
+                    var focused by remember { mutableStateOf(false) }
                     FocusSurface(
                         onClick = { scope.launch { graph.settings.update { it.copy(hiddenOptionCards = if (hidden) it.hiddenOptionCards - tag else it.hiddenOptionCards + tag) } } },
-                        modifier = (if (i == 0) Modifier.focusRequester(first) else Modifier).fillMaxWidth().managerRow().testTag("card_row_$tag"),
+                        modifier = (if (i == 0) Modifier.focusRequester(first) else Modifier).managerDivider(i > 0).fillMaxWidth().managerRow().testTag("card_row_$tag")
+                            .then(if (Tokens.minimal) Modifier.onFocusChanged { focused = it.hasFocus } else Modifier),
                         container = Color.Transparent,
                         shape = managerShape,
                         scale = 1.01f,
                     ) {
                         Row(rowCentre().fillMaxWidth().padding(horizontal = managerPadH, vertical = managerPadV), verticalAlignment = Alignment.CenterVertically) {
                             Text(t(OPTION_CARD_TITLES[tag] ?: tag), modifier = Modifier.weight(1f), style = TextStyle(color = if (hidden) Tokens.TextSecondary else Tokens.Text, fontSize = Tokens.BodySize))
-                            Text(if (hidden) t("Hidden") else t("Shown"), style = TextStyle(color = if (hidden) Tokens.TextSecondary else Tokens.Cyan, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold))
+                            Text(if (hidden) t("Hidden") else t("Shown"), style = TextStyle(color = if (Tokens.minimal && focused) Tokens.Text else if (hidden) Tokens.TextSecondary else Tokens.Cyan, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold))
                         }
                     }
                 }
@@ -585,9 +598,12 @@ fun RemoteButtonsScreen() {
                 }
                 itemsIndexed(keys, key = { _, k -> k.first }) { _, (code, label) ->
                     val set = kinds.mapNotNull { (k, name) -> actionsOf(settings, k)[code]?.let { "${t(name)}: ${t(buttons.label(it))}" } }
+                    var focused by remember { mutableStateOf(false) }
                     FocusSurface(
                         onClick = { picking = code },
-                        modifier = Modifier.focusRequester(rows.getValue(code)).fillMaxWidth().managerRow().testTag("button_row_$code"),
+                        // Every button row follows the Advanced row, so each has a line above it in Minimalist.
+                        modifier = Modifier.focusRequester(rows.getValue(code)).managerDivider(true).fillMaxWidth().managerRow().testTag("button_row_$code")
+                            .then(if (Tokens.minimal) Modifier.onFocusChanged { focused = it.hasFocus } else Modifier),
                         container = Color.Transparent,
                         shape = managerShape,
                         scale = 1.01f,
@@ -597,7 +613,7 @@ fun RemoteButtonsScreen() {
                             Text(
                                 set.joinToString("  ·  ").ifEmpty { t("Default") },
                                 // Minimalist: the value in plain accent text, as on the other screens.
-                                style = TextStyle(color = if (Tokens.minimal || set.isNotEmpty()) Tokens.Cyan else Tokens.TextSecondary, fontSize = Tokens.BodySize, fontWeight = if (Tokens.minimal) FontWeight.Normal else FontWeight.SemiBold),
+                                style = TextStyle(color = if (Tokens.minimal && focused) Tokens.Text else if (Tokens.minimal || set.isNotEmpty()) Tokens.Cyan else Tokens.TextSecondary, fontSize = Tokens.BodySize, fontWeight = if (Tokens.minimal) FontWeight.Normal else FontWeight.SemiBold),
                             )
                         }
                     }

@@ -43,12 +43,15 @@ object ThemeState {
     var bigLogos by mutableStateOf(false)
     /** Settings → Appearance → Style: Minimalist. Read through [Tokens.minimal]. */
     var minimal by mutableStateOf(false)
+    /** Settings → Appearance → Font size (1 = Medium). Read by Minimalist's row heights only. */
+    var fontScale by mutableStateOf(1f)
 
     fun apply(s: AppSettings) {
         loadingSpinner = s.loadingSpinner
         guideLogosFirst = s.guideLogosFirst
         bigLogos = s.bigLogos
         minimal = s.uiStyle == app.tiviate.data.UiStyle.MINIMALIST
+        fontScale = s.fontSize.scale
         accent = Color(s.accent.argb)
         background = s.backgroundTheme
         transparency = s.panelTransparency.coerceIn(0, 60)
@@ -133,7 +136,8 @@ object Tokens {
     val RoundShape = RoundedCornerShape(50)
 
     /** A list row's least height and its padding above and below. */
-    val RowMinHeight get() = if (minimal) 40.dp else 56.dp
+    /** Minimalist: 40 dp at Medium, taller with a larger font size (text stays clear of the lines between rows). */
+    val RowMinHeight get() = if (minimal) 40.dp * ThemeState.fontScale.coerceAtLeast(1f) else 56.dp
     val RowPadV get() = if (minimal) 6.dp else 12.dp
     val RowPadH get() = if (minimal) 14.dp else 16.dp
     /** Space between stacked cards, rows and sections; Minimalist packs them closer. */

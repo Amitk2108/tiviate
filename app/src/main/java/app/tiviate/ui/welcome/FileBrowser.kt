@@ -15,7 +15,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.ui.focus.focusRequester
+import app.tiviate.ui.components.verticalEdgeFade
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -63,22 +65,39 @@ fun FileBrowser(onPicked: (String) -> Unit, onCancel: () -> Unit) {
             .sortedWith(compareBy<File>({ !it.isDirectory }, { it.name.lowercase() }))
     }
 
+    // Back closes the browser only (it also left the form behind it).
+    androidx.activity.compose.BackHandler(onBack = onCancel)
+    // A folder opened (or Up one folder): the focus goes to the new list's first row. The row pressed was gone, and the
+    // focus fell to Cancel.
+    val listState = androidx.compose.foundation.lazy.rememberLazyListState()
+    val firstRow = remember { androidx.compose.ui.focus.FocusRequester() }
+    var moved by remember { mutableStateOf(false) }
+    LaunchedEffect(dir) {
+        if (!moved) return@LaunchedEffect
+        moved = false
+        listState.scrollToItem(0)
+        app.tiviate.ui.player.focusSoon(firstRow)
+    }
+    val open = { d: File -> moved = true; dir = d }
     Column(Modifier.fillMaxSize().padding(Tokens.SafeMargin), verticalArrangement = Arrangement.spacedBy(if (Tokens.minimal) 8.dp else 12.dp)) {
         Text(t("Choose a playlist file"), style = TextStyle(color = Tokens.Text, fontSize = Tokens.TitleSize, fontWeight = FontWeight.SemiBold))
         Text(dir.absolutePath, style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
         if (!granted) Text(t("Allow storage access to browse files."), style = TextStyle(color = Tokens.Danger, fontSize = Tokens.BodySize))
-        LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(if (Tokens.minimal) 2.dp else 6.dp), contentPadding = ListFocusRoom) {
-            if (dir != root && dir.parentFile != null) {
-                item(key = "..") { Entry("⬆  Up one folder") { dir = dir.parentFile!! } }
+        // Minimalist: rows cut by the list's edges fade out, and Cancel keeps a gap from the last row.
+        LazyColumn(Modifier.weight(1f).then(if (Tokens.minimal) Modifier.verticalEdgeFade(listState) else Modifier), state = listState, verticalArrangement = Arrangement.spacedBy(if (Tokens.minimal) 2.dp else 6.dp), contentPadding = ListFocusRoom) {
+            val up = dir != root && dir.parentFile != null
+            if (up) {
+                item(key = "..") { Entry("⬆  Up one folder", Modifier.focusRequester(firstRow)) { open(dir.parentFile!!) } }
             }
-            items(drives.filter { it != dir }, key = { "drive:" + it.absolutePath }) { d -> Entry("💾  ${d.name}") { dir = d } }
-            items(entries, key = { it.absolutePath }) { f ->
-                Entry(if (f.isDirectory) "📁  ${f.name}" else "📄  ${f.name}") {
-                    if (f.isDirectory) dir = f else onPicked(f.absolutePath)
+            val shownDrives = drives.filter { it != dir }
+            itemsIndexed(shownDrives, key = { _, d -> "drive:" + d.absolutePath }) { i, d -> Entry("💾  ${d.name}", if (!up && i == 0) Modifier.focusRequester(firstRow) else Modifier) { open(d) } }
+            itemsIndexed(entries, key = { _, f -> f.absolutePath }) { i, f ->
+                Entry(if (f.isDirectory) "📁  ${f.name}" else "📄  ${f.name}", if (!up && shownDrives.isEmpty() && i == 0) Modifier.focusRequester(firstRow) else Modifier) {
+                    if (f.isDirectory) open(f) else onPicked(f.absolutePath)
                 }
             }
         }
-        ActionButton(t("Cancel"), onClick = onCancel, modifier = Modifier.minimalTouchTarget())
+        ActionButton(t("Cancel"), onClick = onCancel, modifier = Modifier.then(if (Tokens.minimal) Modifier.padding(top = 4.dp) else Modifier).minimalTouchTarget())
     }
 }
 
@@ -88,16 +107,16 @@ internal fun storageRoots(bases: List<File>): List<File> =
         .sortedBy { it.name.lowercase() }
 
 @Composable
-private fun Entry(label: String, onClick: () -> Unit) {
+private fun Entry(label: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
     if (Tokens.minimal) {
         // Minimalist: a compact square-ish row, 48 dp tall at least on touch screens.
         val touch = app.tiviate.ui.LocalFormFactor.current != app.tiviate.ui.FormFactor.TV
-        FocusSurface(onClick = onClick, modifier = Modifier.fillMaxWidth().heightIn(min = if (touch) 48.dp else Tokens.RowMinHeight), shape = Tokens.SmallShape, container = androidx.compose.ui.graphics.Color.Transparent, scale = 1.01f) {
+        FocusSurface(onClick = onClick, modifier = modifier.fillMaxWidth().heightIn(min = if (touch) 48.dp else Tokens.RowMinHeight), shape = Tokens.SmallShape, container = androidx.compose.ui.graphics.Color.Transparent, scale = 1.01f) {
             Text(label, modifier = Modifier.align(androidx.compose.ui.Alignment.CenterStart).padding(horizontal = Tokens.RowPadH, vertical = Tokens.RowPadV), style = TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize))
         }
         return
     }
-    FocusSurface(onClick = onClick, modifier = Modifier.fillMaxWidth(), scale = 1.01f) {
+    FocusSurface(onClick = onClick, modifier = modifier.fillMaxWidth(), scale = 1.01f) {
         Text(label, modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp), style = TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize))
     }
 }

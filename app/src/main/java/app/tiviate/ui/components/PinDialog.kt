@@ -108,7 +108,8 @@ fun PinDialog(title: String, onPin: (String) -> Boolean, onCancel: () -> Unit) {
         return
     }
     Box(
-        Modifier.fillMaxSize().background(Tokens.Scrim).testTag("pin_dialog")
+        // Minimalist: over the whole screen also when opened from a pane (Settings → Parental control).
+        Modifier.fillMaxSize().then(if (Tokens.minimal) Modifier.coverWindow() else Modifier).background(Tokens.Scrim).testTag("pin_dialog")
             .focusProperties { onExit = { cancelFocusChange() } }
             .focusGroup()
             .onPreviewKeyEvent { e ->
@@ -160,7 +161,14 @@ private fun PinPad(title: String, entered: Int, message: String, first: FocusReq
                         shape = Tokens.SmallShape,
                     ) {
                         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                            Text(label, style = TextStyle(color = Tokens.Text, fontSize = if (k.length == 1) Tokens.HeadingSize else Tokens.CaptionSize, fontWeight = FontWeight.SemiBold))
+                            // Minimalist: Cancel at the body size and ⌫ at the digits' size (both were tiny beside the digits).
+                            val size = when {
+                                k.length == 1 -> Tokens.HeadingSize
+                                !minimal -> Tokens.CaptionSize
+                                k == "delete" -> Tokens.HeadingSize
+                                else -> Tokens.BodySize
+                            }
+                            Text(label, style = TextStyle(color = Tokens.Text, fontSize = size, fontWeight = FontWeight.SemiBold))
                         }
                     }
                 }
