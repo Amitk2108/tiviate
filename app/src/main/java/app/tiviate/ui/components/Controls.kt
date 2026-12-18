@@ -261,7 +261,7 @@ fun ActionButton(
     ) {
         Row(
             // Centred: a button stretched to the full width (a phone's Play) keeps its words in the middle.
-            Modifier.align(Alignment.Center).padding(horizontal = if (icon != null) 16.dp else 20.dp, vertical = 9.dp),
+            Modifier.align(Alignment.Center).padding(horizontal = if (icon != null) 16.dp else 20.dp, vertical = if (Tokens.minimal) 7.dp else 9.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
@@ -286,9 +286,9 @@ fun InfoChip(icon: ImageVector, text: String, tint: Color = Tokens.TextSecondary
 
 @Composable
 fun ToggleRow(label: String, checked: Boolean, onToggle: () -> Unit, modifier: Modifier = Modifier, tag: String? = null, caption: String? = null, icon: ImageVector? = null) {
-    val badge = icon ?: LocalRowIcon.current(tag)
-    FocusSurface(onClick = onToggle, modifier = modifier.fillMaxWidth().heightIn(min = 56.dp).layoutId(GroupedRow).then(if (tag != null) Modifier.testTag(tag) else Modifier), shape = Tokens.RowShape, scale = 1.01f) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+    val badge = if (Tokens.RowIcons) icon ?: LocalRowIcon.current(tag) else null
+    FocusSurface(onClick = onToggle, modifier = modifier.fillMaxWidth().heightIn(min = Tokens.RowMinHeight).layoutId(GroupedRow).rowHelp(caption).then(if (tag != null) Modifier.testTag(tag) else Modifier), shape = Tokens.RowShape, scale = 1.01f) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = Tokens.RowPadH, vertical = Tokens.RowPadV), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             badge?.let { RowIcon(it) }
             RowText(label, caption, Modifier.weight(1f))
             Switch(checked, Modifier.semantics { stateDescription = if (checked) t("On") else t("Off") })
@@ -314,25 +314,47 @@ fun RowIcon(icon: ImageVector, danger: Boolean = false) {
     }
 }
 
-/** A setting's name, with its help line under it in the same row. */
+/**
+ * Minimalist style on a TV: where a list shows the focused row's help line (Settings draws it in one bar under the
+ * list). Null everywhere else, and then every row keeps its help line under its name, as in Classic.
+ */
+val LocalRowHelp = androidx.compose.runtime.compositionLocalOf<androidx.compose.runtime.MutableState<String?>?> { null }
+
+/** Reports this row's help line to [LocalRowHelp] while the row (or something in it) has the focus. */
+@Composable
+fun Modifier.rowHelp(caption: String?): Modifier {
+    val help = LocalRowHelp.current ?: return this
+    return onFocusChanged { if (it.hasFocus) help.value = caption }
+}
+
+/** A setting's name, with its help line under it in the same row (Minimalist on a TV: the help line is in [LocalRowHelp]'s bar). */
 @Composable
 fun RowText(label: String, caption: String?, modifier: Modifier = Modifier, color: Color = Tokens.Text) {
+    val inline = LocalRowHelp.current == null
     Column(modifier, verticalArrangement = Arrangement.spacedBy(3.dp)) {
-        Text(label, style = TextStyle(color = color, fontSize = Tokens.BodySize, fontWeight = FontWeight.Medium))
-        caption?.let { Text(it, style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize, lineHeight = 17.sp)) }
+        Text(label, style = TextStyle(color = color, fontSize = Tokens.BodySize, fontWeight = if (Tokens.minimal) FontWeight.Normal else FontWeight.Medium))
+        if (inline) caption?.let { Text(it, style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize, lineHeight = 17.sp)) }
     }
 }
 
 /** A switch in the Material 3 shape: an outlined track and small knob when off; accent track and a knob with a tick when on. */
 @Composable
 fun Switch(checked: Boolean, modifier: Modifier = Modifier) {
+    if (Tokens.minimal) {
+        // Minimalist: a small filled track and a plain knob, no outline and no tick.
+        val x by androidx.compose.animation.core.animateDpAsState(if (checked) 18.dp else 2.dp, Tokens.motion(), label = "switch")
+        Box(modifier.size(width = 36.dp, height = 20.dp).background(if (checked) Tokens.Cyan else Tokens.Outline, Tokens.RoundShape), contentAlignment = Alignment.CenterStart) {
+            Box(Modifier.offset(x = x).size(16.dp).background(if (checked) Tokens.Background else Tokens.TextSecondary, androidx.compose.foundation.shape.CircleShape))
+        }
+        return
+    }
     val knobX by androidx.compose.animation.core.animateDpAsState(if (checked) 24.dp else 6.dp, Tokens.motion(), label = "switch")
     val knob by androidx.compose.animation.core.animateDpAsState(if (checked) 24.dp else 16.dp, Tokens.motion(), label = "switchKnob")
     Box(
         modifier
             .size(width = 52.dp, height = 32.dp)
-            .background(if (checked) Tokens.Cyan else Tokens.Raised, Tokens.PillShape)
-            .then(if (checked) Modifier else Modifier.border(2.dp, Tokens.Outline, Tokens.PillShape)),
+            .background(if (checked) Tokens.Cyan else Tokens.Raised, Tokens.RoundShape)
+            .then(if (checked) Modifier else Modifier.border(2.dp, Tokens.Outline, Tokens.RoundShape)),
         contentAlignment = Alignment.CenterStart,
     ) {
         Box(
