@@ -549,7 +549,7 @@ private fun GuideScreenBody() {
         // Top: live preview of the playing channel and details of the focused programme.
         // "Smaller video preview in the TV guide" leaves more rows of the guide in view (Reddit, 5 Dec 2026).
         val top = if (settings.guideSmallPreview) 0.25f else 0.4f
-        Row(Modifier.fillMaxWidth().weight(top).padding(start = Tokens.SafeMargin, end = Tokens.SafeMargin, top = 24.dp, bottom = 12.dp), horizontalArrangement = Arrangement.spacedBy(28.dp)) {
+        Row(Modifier.fillMaxWidth().weight(top).padding(start = Tokens.SafeMargin, end = Tokens.SafeMargin, top = 24.dp, bottom = if (Tokens.minimal) 8.dp else 12.dp), horizontalArrangement = Arrangement.spacedBy(28.dp)) {
             if (!settings.guideOverlay) Box(Modifier.fillMaxHeight().aspectRatio(16f / 9f).testTag("guide_preview"), contentAlignment = Alignment.Center) {
                 val playback by graph.player.engine.state.collectAsStateWithLifecycle()
                 VideoSlot(DisplayMode.FIT, 100, Modifier.fillMaxSize(), onBounds = { previewRect = it })
@@ -631,7 +631,7 @@ private fun GuideScreenBody() {
                     val windowMs = state.windowMs
                     NowLine(viewStart, state.windowMs, now, stripWidth) // under the rows: shows between tiles, behind no words
                     BoxWithConstraints(Modifier.fillMaxSize()) {
-                    val rowHeight = wholeRowHeight(maxHeight, usual = guideRowHeight(guideScale(settings)), smallest = 48.dp * guideScale(settings).coerceAtLeast(1f))
+                    val rowHeight = wholeRowHeight(maxHeight, usual = guideRowHeight(guideScale(settings)), smallest = (if (Tokens.minimal) MINIMAL_SMALLEST_ROW else 48.dp) * guideScale(settings).coerceAtLeast(1f))
                     LazyColumn(
                         state = listState,
                         modifier = Modifier.fillMaxSize(),
@@ -774,7 +774,8 @@ private fun FocusDetails(block: FocusBlock?, channel: app.tiviate.data.db.Channe
     // The card only where the details keep room beside it: with the side menu and groups open the guide is narrow,
     // and a card at full size squeezed the title and times into one letter a line.
     androidx.compose.foundation.layout.BoxWithConstraints(modifier.fillMaxHeight()) {
-    val card = (block != null || channel != null) && maxWidth - maxHeight * 0.87f - 20.dp >= 240.dp
+    // Minimalist: no card at all; the details take the whole width and the time left is a line of accent text.
+    val card = !Tokens.minimal && (block != null || channel != null) && maxWidth - maxHeight * 0.87f - 20.dp >= 240.dp
     Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
         Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             channel?.name?.let { Text(it, maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Cyan, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold)) }
@@ -783,9 +784,12 @@ private fun FocusDetails(block: FocusBlock?, channel: app.tiviate.data.db.Channe
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text("${formatTime(block.startMs)} – ${formatTime(block.stopMs)}" + (p?.episode?.let { "  ·  $it" } ?: ""), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize))
                     if (p?.isNew == true) app.tiviate.ui.components.NewBadge()
+                    if (Tokens.minimal && live) Text(tf("%d min left", minutesLeft(block.stopMs, now)), maxLines = 1, style = TextStyle(color = Tokens.Cyan, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold))
                 }
                 // No room for the card: the time left as a line under the times, as before.
-                if (live && !card) {
+                if (live && !card && Tokens.minimal) {
+                    ProgressLine(progressOf(block.startMs, block.stopMs, now), Modifier.fillMaxWidth(), height = 2.dp)
+                } else if (live && !card) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                         ProgressLine(progressOf(block.startMs, block.stopMs, now), Modifier.weight(1f))
                         Text(tf("%d min left", minutesLeft(block.stopMs, now)), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))

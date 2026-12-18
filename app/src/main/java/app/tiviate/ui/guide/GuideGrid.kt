@@ -74,8 +74,12 @@ fun wholeRowHeight(available: Dp, usual: Dp = GUIDE_ROW_HEIGHT, smallest: Dp = 4
 }
 val GUIDE_CHANNEL_WIDTH = 250.dp
 
+/** Minimalist: denser rows (still 48 dp, a phone's touch target) and the least a row may shrink to on a TV. */
+val MINIMAL_ROW_HEIGHT = 48.dp
+val MINIMAL_SMALLEST_ROW = 40.dp
+
 /** A guide row's usual height for the chosen text size: taller rows for bigger text (discussion #20, Skmlog). */
-fun guideRowHeight(fontScale: Float): Dp = GUIDE_ROW_HEIGHT * fontScale.coerceAtLeast(1f)
+fun guideRowHeight(fontScale: Float): Dp = (if (Tokens.minimal) MINIMAL_ROW_HEIGHT else GUIDE_ROW_HEIGHT) * fontScale.coerceAtLeast(1f)
 
 /** The guide's text scale: its own size if set (Reddit, dberthia), else the app's. */
 fun guideScale(s: app.tiviate.data.AppSettings): Float = (s.guideFontSize ?: s.fontSize).scale
@@ -102,7 +106,7 @@ fun GuideHeader(viewStartMs: Long, windowMs: Long, slotMs: Long, stripWidth: Dp,
     // half hours; one partly scrolled away is left out.
     val first = viewStartMs + Math.floorMod(-(viewStartMs + java.util.TimeZone.getDefault().getOffset(viewStartMs)), slotMs)
     val slots = generateSequence(first) { it + slotMs }.takeWhile { it < viewStartMs + windowMs }.toList()
-    Row(Modifier.fillMaxWidth().height(36.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().height(if (Tokens.minimal) 30.dp else 36.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(dayLabel, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.width(channelWidth).padding(start = if (channelWidth < 120.dp) 6.dp else 16.dp), style = TextStyle(color = Tokens.Cyan, fontSize = if (channelWidth < 120.dp) Tokens.CaptionSize else Tokens.BodySize, fontWeight = FontWeight.SemiBold))
         Layout(
             content = {
@@ -181,7 +185,7 @@ fun GuideRow(
     compact: Boolean = false,
 ) {
     Row(
-        Modifier.fillMaxWidth().height(rowHeight).padding(vertical = 2.dp)
+        Modifier.fillMaxWidth().height(rowHeight).padding(vertical = if (Tokens.minimal) 1.dp else 2.dp)
             // The selected row: one big yellow frame around the channel and its programmes (drawn over them).
             .then(if (focused != null) Modifier.border(3.dp, Tokens.Selector, Tokens.SmallShape).testTag("guide_selected_row") else Modifier),
     ) {
@@ -256,13 +260,13 @@ private fun NoGuideRow(focused: Boolean, hint: Boolean) {
     Box(
         Modifier
             .fillMaxSize()
-            .padding(end = 3.dp)
+            .padding(end = if (Tokens.minimal) 2.dp else 3.dp)
             .clip(Tokens.SmallShape)
             .then(
                 if (focused) Modifier.background(FOCUSED.compositeOver(Tokens.Background)).border(1.5.dp, Tokens.Selector, Tokens.SmallShape).testTag("guide_focused")
                 else Modifier.background(Tokens.Background).drawBehind { dashedOutline(outline) },
             )
-            .padding(horizontal = 14.dp),
+            .padding(horizontal = if (Tokens.minimal) 8.dp else 14.dp),
         contentAlignment = Alignment.CenterStart,
     ) {
         Text(if (hint) t("No guide") + " · " + t("OK plays the channel") else t("No guide"), maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = if (focused) Tokens.Text else Tokens.TextSecondary, fontSize = Tokens.CaptionSize, fontWeight = if (focused) FontWeight.SemiBold else FontWeight.Normal))
@@ -338,8 +342,9 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.progressBar(progres
     val inset = 12.dp.toPx()
     val length = to - from - 2 * inset
     if (length < 24.dp.toPx()) return // a sliver: no room for a bar
-    val h = 3.dp.toPx()
-    val top = androidx.compose.ui.geometry.Offset(from + inset, size.height - 4.dp.toPx() - h)
+    // Minimalist: a 2 dp bar closer to the bottom, so the lower rows keep room for both lines.
+    val h = (if (Tokens.minimal) 2.dp else 3.dp).toPx()
+    val top = androidx.compose.ui.geometry.Offset(from + inset, size.height - (if (Tokens.minimal) 3.dp else 4.dp).toPx() - h)
     val r = androidx.compose.ui.geometry.CornerRadius(h / 2)
     drawRoundRect(track, topLeft = top, size = androidx.compose.ui.geometry.Size(length, h), cornerRadius = r)
     drawRoundRect(fill, topLeft = top, size = androidx.compose.ui.geometry.Size(length * progress, h), cornerRadius = r)
@@ -349,7 +354,7 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.dashedOutline(color
     val w = 1.dp.toPx()
     drawRoundRect(
         color, topLeft = androidx.compose.ui.geometry.Offset(w / 2, w / 2), size = size.copy(width = size.width - w, height = size.height - w),
-        cornerRadius = androidx.compose.ui.geometry.CornerRadius(10.dp.toPx() - w / 2),
+        cornerRadius = androidx.compose.ui.geometry.CornerRadius((if (Tokens.minimal) 4.dp else 10.dp).toPx() - w / 2),
         style = androidx.compose.ui.graphics.drawscope.Stroke(w, pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 3.dp.toPx()))),
     )
 }
@@ -361,14 +366,14 @@ private fun ChannelCell(channel: ChannelEntity?, isPlaying: Boolean, showNumber:
         Modifier
             .width(width)
             .fillMaxHeight()
-            .padding(end = 4.dp)
+            .padding(end = if (Tokens.minimal) 2.dp else 4.dp)
             .clip(Tokens.SmallShape)
             .background(if (rowFocused) Tokens.Raised else Tokens.Surface)
             // The playing channel: a green edge on the left.
             .then(if (isPlaying) Modifier.drawBehind { drawRect(Tokens.Live, size = size.copy(width = 3.dp.toPx())) } else Modifier)
-            .padding(horizontal = if (logoOnly) 6.dp else 10.dp),
+            .padding(horizontal = if (logoOnly) 6.dp else if (Tokens.minimal) 8.dp else 10.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = if (logoOnly) Arrangement.Center else Arrangement.spacedBy(10.dp),
+        horizontalArrangement = if (logoOnly) Arrangement.Center else Arrangement.spacedBy(if (Tokens.minimal) 8.dp else 10.dp),
     ) {
         if (channel == null) return@Row
         if (logoOnly) {
@@ -379,7 +384,8 @@ private fun ChannelCell(channel: ChannelEntity?, isPlaying: Boolean, showNumber:
             return@Row
         }
         if (showNumber) Text("${number ?: channel.number}", modifier = Modifier.width(34.dp), style = TextStyle(color = if (isPlaying) Tokens.Live else Tokens.TextSecondary, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold))
-        ChannelLogo(channel, 40.dp)
+        // Minimalist: a smaller logo for the lower rows.
+        ChannelLogo(channel, if (Tokens.minimal) 32.dp else 40.dp)
         Text(
             // "Two-line channel names" in the guide too, where long names were cut (Reddit, Habsforthewin).
             channel.name, modifier = Modifier.weight(1f), maxLines = if (app.tiviate.ui.theme.ThemeState.twoLineNames) 2 else 1, overflow = TextOverflow.Ellipsis,
@@ -467,7 +473,7 @@ private fun ProgrammeBlock(
             .wrapContentWidth(Alignment.Start, unbounded = true)
             .width(stripWidth * place.width)
             .fillMaxHeight()
-            .padding(end = 3.dp)
+            .padding(end = if (Tokens.minimal) 2.dp else 3.dp)
             .clip(Tokens.SmallShape)
             .background(bg)
             .drawBehind {
@@ -480,7 +486,10 @@ private fun ProgrammeBlock(
             }
             .then(if (focused) Modifier.border(1.5.dp, Tokens.Selector, Tokens.SmallShape).testTag("guide_focused") else Modifier)
             // With a progress bar, the words are centred in the part above it: on the lowest rows they never touch it.
-            .padding(start = 10.dp, end = 10.dp, bottom = if (progress > 0f) 7.dp else 0.dp),
+            .padding(
+                start = if (Tokens.minimal) 8.dp else 10.dp, end = if (Tokens.minimal) 8.dp else 10.dp,
+                bottom = if (progress > 0f) (if (Tokens.minimal) 5.dp else 7.dp) else 0.dp,
+            ),
         contentAlignment = Alignment.CenterStart,
     ) {
         // As wide as the part in view: a title too long ends in "…" there, not cut mid-letter at the strip's edge.

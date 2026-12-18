@@ -23,6 +23,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
@@ -89,7 +90,7 @@ fun ChannelProgrammes(
                 Column {
                     val day = dayLabel(p.startMs, now)
                     if (i == 0 || dayLabel(programmes[i - 1].startMs, now) != day) {
-                        Text(day, modifier = Modifier.padding(start = 12.dp, top = 8.dp, bottom = 4.dp), style = TextStyle(color = Tokens.Cyan, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold))
+                        Text(day, modifier = Modifier.padding(start = 12.dp, top = if (Tokens.minimal) 6.dp else 8.dp, bottom = if (Tokens.minimal) 2.dp else 4.dp), style = TextStyle(color = Tokens.Cyan, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold))
                     }
                     // Never focusable: on a TV the guide takes the remote's keys in one place.
                     ProgrammeLine(channel, p, now, i == selected, guessCatchup, if (onClick == null) Modifier else Modifier.focusProperties { canFocus = false }.clickable { onClick(p) })
@@ -104,12 +105,13 @@ private fun ProgrammeLine(channel: ChannelEntity, p: ProgrammeEntity, now: Long,
     val live = p.startMs <= now && now < p.stopMs
     val replay = Catchup.available(Catchup.effectiveType(channel.catchupType, channel.catchupSource, guessCatchup), channel.catchupSource, channel.catchupDays, p.startMs, p.stopMs, now)
     Row(
-        modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 2.dp)
+        modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = if (Tokens.minimal) 1.dp else 2.dp)
             .background(if (selected) Tokens.Raised else if (live) ON_AIR else Color.Transparent, Tokens.SmallShape)
             .then(if (selected) Modifier.border(1.dp, Tokens.Selector.copy(alpha = 0.45f), Tokens.SmallShape).testTag("guide_programme_selected") else Modifier)
-            .padding(horizontal = 12.dp, vertical = 10.dp),
+            // Minimalist: compact rows (the corners already follow Tokens.SmallShape).
+            .padding(horizontal = if (Tokens.minimal) 10.dp else 12.dp, vertical = if (Tokens.minimal) 6.dp else 10.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(if (Tokens.minimal) 10.dp else 12.dp),
     ) {
         Text(
             formatTime(p.startMs), modifier = Modifier.width(56.dp),
@@ -131,11 +133,28 @@ private fun ProgrammeLine(channel: ChannelEntity, p: ProgrammeEntity, now: Long,
 @Composable
 internal fun GuideTabs(listView: Boolean, focused: Boolean, onPick: (list: Boolean) -> Unit) {
     Row(
-        Modifier.padding(start = 4.dp, bottom = 6.dp).then(if (focused) Modifier.testTag("guide_tabs_focused") else Modifier),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        Modifier.padding(start = if (Tokens.minimal) 8.dp else 4.dp, bottom = if (Tokens.minimal) 4.dp else 6.dp).then(if (focused) Modifier.testTag("guide_tabs_focused") else Modifier),
+        horizontalArrangement = Arrangement.spacedBy(if (Tokens.minimal) 16.dp else 8.dp),
     ) {
         for ((label, list) in listOf(t("TV guide") to false, t("This channel") to true)) {
             val on = list == listView
+            if (Tokens.minimal) {
+                // Minimalist: plain text tabs; the selected one in the accent with a line under it (yellow while the tabs have the remote).
+                val mark = if (focused) Tokens.Selector else Tokens.Cyan
+                Text(
+                    label,
+                    modifier = Modifier
+                        .focusProperties { canFocus = false }
+                        .clickable { onPick(list) }
+                        .then(if (on) Modifier.drawBehind { val h = 2.dp.toPx(); drawRect(mark, topLeft = androidx.compose.ui.geometry.Offset(0f, size.height - h), size = size.copy(height = h)) } else Modifier)
+                        .padding(horizontal = 4.dp, vertical = 3.dp),
+                    style = TextStyle(
+                        color = if (on) mark else Tokens.TextSecondary,
+                        fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold,
+                    ),
+                )
+                continue
+            }
             Text(
                 label,
                 modifier = Modifier
