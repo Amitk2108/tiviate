@@ -445,7 +445,7 @@ private fun RoundButton(icon: ImageVector, row: SheetItem.Row) {
 @Composable
 private fun SheetHeader(header: SheetItem.Header, spaced: Boolean) {
     Row(
-        Modifier.fillMaxWidth().padding(start = 6.dp, end = 6.dp, top = if (spaced) 18.dp else 0.dp, bottom = 8.dp),
+        Modifier.fillMaxWidth().padding(start = 6.dp, end = 6.dp, top = if (spaced) (if (Tokens.minimal) 12.dp else 18.dp) else 0.dp, bottom = if (Tokens.minimal) 6.dp else 8.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         header.channel?.let { ChannelLogo(it, 30.dp) }
@@ -456,7 +456,10 @@ private fun SheetHeader(header: SheetItem.Header, spaced: Boolean) {
 
 @Composable
 private fun SheetRow(item: SheetItem.Row, first: Boolean, last: Boolean, modifier: Modifier) {
-    val r = 20.dp
+    val minimal = Tokens.minimal
+    // Minimalist: a square-ish panel, compact rows (48 dp on touch screens), no icon badges, the value as plain text.
+    val touch = app.tiviate.ui.LocalFormFactor.current != app.tiviate.ui.FormFactor.TV
+    val r = if (minimal) Tokens.Radius else 20.dp
     val panel = RoundedCornerShape(topStart = if (first) r else 0.dp, topEnd = if (first) r else 0.dp, bottomStart = if (last) r else 0.dp, bottomEnd = if (last) r else 0.dp)
     val danger = item.tag in DANGER_ROWS
     // The list draws each row over the one before: the focused row comes to the front, or the next row would cover the
@@ -466,14 +469,15 @@ private fun SheetRow(item: SheetItem.Row, first: Boolean, last: Boolean, modifie
         if (!first) Box(Modifier.padding(horizontal = 14.dp).fillMaxWidth().height(1.dp).background(Tokens.Background))
         FocusSurface(
             onClick = item.onClick,
-            modifier = modifier.onFocusChanged { focused = it.isFocused }.fillMaxWidth().heightIn(min = 50.dp).testTag(item.tag),
-            shape = RoundedCornerShape(16.dp), container = Color.Transparent, scale = 1.02f,
+            modifier = modifier.onFocusChanged { focused = it.isFocused }.fillMaxWidth().heightIn(min = if (!minimal) 50.dp else if (touch) 48.dp else Tokens.RowMinHeight).testTag(item.tag),
+            shape = if (minimal) Tokens.SmallShape else RoundedCornerShape(16.dp), container = Color.Transparent, scale = 1.02f,
         ) {
-            Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                SHEET_ICONS[item.tag]?.let { RowIcon(it, danger) }
-                Text(item.label, Modifier.weight(1f), maxLines = 2, overflow = TextOverflow.Ellipsis, style = TextStyle(color = if (danger) Tokens.Danger else Tokens.Text, fontSize = Tokens.BodySize, fontWeight = FontWeight.Medium))
+            Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = if (minimal) 4.dp else 7.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                if (Tokens.RowIcons) SHEET_ICONS[item.tag]?.let { RowIcon(it, danger) }
+                Text(item.label, Modifier.weight(1f), maxLines = 2, overflow = TextOverflow.Ellipsis, style = TextStyle(color = if (danger) Tokens.Danger else Tokens.Text, fontSize = Tokens.BodySize, fontWeight = if (minimal) FontWeight.Normal else FontWeight.Medium))
                 item.value?.let {
-                    Text(it, maxLines = 1, modifier = Modifier.background(Tokens.Outline, Tokens.PillShape).padding(horizontal = 10.dp, vertical = 2.dp), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold))
+                    if (minimal) Text(it, maxLines = 1, style = TextStyle(color = Tokens.Cyan, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold))
+                    else Text(it, maxLines = 1, modifier = Modifier.background(Tokens.Outline, Tokens.PillShape).padding(horizontal = 10.dp, vertical = 2.dp), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold))
                 }
                 // Rows that open a screen of their own.
                 if (item.tag in OPENS_SCREEN) Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null, tint = Tokens.TextSecondary, modifier = Modifier.size(22.dp))

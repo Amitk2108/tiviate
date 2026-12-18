@@ -1,5 +1,6 @@
 package app.tiviate.ui.organise
 
+import app.tiviate.ui.minimalTouchTarget
 import app.tiviate.ui.components.ListFocusRoom
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -57,7 +58,7 @@ fun DialogFrame(title: String, tag: String, width: Int = 620, onDismiss: (() -> 
         return
     }
     Box(Modifier.fillMaxSize().background(Tokens.ScrimSoft).testTag(tag), contentAlignment = Alignment.Center) {
-        Column(Modifier.width(width.dp).background(Tokens.Surface, Tokens.Shape).padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.width(width.dp).background(Tokens.Surface, Tokens.Shape).padding(if (Tokens.minimal) 18.dp else 24.dp), verticalArrangement = Arrangement.spacedBy(if (Tokens.minimal) 10.dp else 12.dp)) {
             Text(title, style = TextStyle(color = Tokens.Text, fontSize = Tokens.HeadingSize, fontWeight = FontWeight.SemiBold))
             content()
         }
@@ -74,9 +75,9 @@ fun TextInputDialog(title: String, label: String, initial: String, onSave: (Stri
     androidx.activity.compose.BackHandler(onBack = onCancel)
     DialogFrame(title, tag, onDismiss = onCancel) {
         TvTextField(label, value, { value = it }, Modifier.focusRequester(first), tag = "${tag}_field")
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            ActionButton(t("Save"), { onSave(value) }, primary = true, tag = "${tag}_save")
-            ActionButton(t("Cancel"), onCancel)
+        Row(horizontalArrangement = Arrangement.spacedBy(if (Tokens.minimal) 8.dp else 12.dp)) {
+            ActionButton(t("Save"), { onSave(value) }, primary = true, tag = "${tag}_save", modifier = Modifier.minimalTouchTarget())
+            ActionButton(t("Cancel"), onCancel, modifier = Modifier.minimalTouchTarget())
         }
     }
 }
@@ -151,10 +152,17 @@ fun AddToGroupDialog(playlistId: Long, keys: List<String>, onDismiss: (() -> Uni
 
 @Composable
 private fun Row(label: String, selected: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    FocusSurface(onClick = onClick, modifier = modifier.fillMaxWidth().testTag("row_$label"), scale = 1.02f) {
-        androidx.compose.foundation.layout.Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(label, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize))
-            if (selected) Text("✓", style = TextStyle(color = Tokens.Cyan, fontSize = Tokens.HeadingSize, fontWeight = FontWeight.Bold))
+    // Minimalist: a compact square-ish row (48 dp on touch screens); the current choice in accent text with its tick.
+    val minimal = Tokens.minimal
+    val touch = app.tiviate.ui.LocalFormFactor.current != app.tiviate.ui.FormFactor.TV
+    FocusSurface(
+        onClick = onClick,
+        modifier = modifier.fillMaxWidth().then(if (minimal) Modifier.heightIn(min = if (touch) 48.dp else Tokens.RowMinHeight) else Modifier).testTag("row_$label"),
+        shape = if (minimal) Tokens.SmallShape else Tokens.Shape, scale = 1.02f,
+    ) {
+        androidx.compose.foundation.layout.Row(Modifier.fillMaxWidth().padding(horizontal = if (minimal) Tokens.RowPadH else 16.dp, vertical = if (minimal) Tokens.RowPadV else 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(label, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = if (minimal && selected) Tokens.Cyan else Tokens.Text, fontSize = Tokens.BodySize))
+            if (selected) Text("✓", style = TextStyle(color = Tokens.Cyan, fontSize = if (minimal) Tokens.BodySize else Tokens.HeadingSize, fontWeight = FontWeight.Bold))
         }
     }
 }

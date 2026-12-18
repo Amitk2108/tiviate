@@ -1,5 +1,6 @@
 package app.tiviate.ui.organise
 
+import app.tiviate.ui.minimalTouchTarget
 import app.tiviate.ui.components.ListFocusRoom
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
@@ -7,6 +8,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -66,13 +69,23 @@ import app.tiviate.ui.tf
 private fun ManagerFrame(title: String, hint: String, tag: String, actions: @Composable () -> Unit = {}, content: @Composable () -> Unit) {
     val nav = LocalNavigator.current
     BackHandler { nav.back() }
-    Column(Modifier.fillMaxSize().background(Tokens.Background).padding(Tokens.SafeMargin).testTag(tag), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(Modifier.fillMaxSize().background(Tokens.Background).padding(Tokens.SafeMargin).testTag(tag), verticalArrangement = Arrangement.spacedBy(if (Tokens.minimal) 8.dp else 12.dp)) {
         Text(title, style = TextStyle(color = Tokens.Text, fontSize = Tokens.TitleSize, fontWeight = FontWeight.SemiBold))
         Text(hint, style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) { actions() }
+        Row(horizontalArrangement = Arrangement.spacedBy(if (Tokens.minimal) 8.dp else 12.dp)) { actions() }
         content()
     }
 }
+
+/** Minimalist: compact square-ish manager rows, 48 dp tall at least on touch screens. Classic: unchanged. */
+@Composable
+private fun Modifier.managerRow(): Modifier =
+    if (!Tokens.minimal) this
+    else heightIn(min = if (app.tiviate.ui.LocalFormFactor.current != app.tiviate.ui.FormFactor.TV) 48.dp else Tokens.RowMinHeight)
+
+private val managerPadH get() = if (Tokens.minimal) Tokens.RowPadH else 16.dp
+private val managerPadV get() = if (Tokens.minimal) Tokens.RowPadV else 10.dp
+private val managerShape get() = if (Tokens.minimal) Tokens.SmallShape else Tokens.Shape
 
 /** Show or hide channels of a group ("Manage visibility"), or put them in your own order ("Reorder channels"). */
 @Composable
@@ -94,17 +107,17 @@ private fun ChannelVisibility(playlistId: Long, category: Category) {
         actions = {
             ActionButton(t("Show all"), {
                 scope.launch { graph.channels.setHidden(playlistId, graph.channels.list(playlistId, category, includeHidden = true).map { it.stableKey }, false) }
-            }, tag = "visibility_show_all")
+            }, tag = "visibility_show_all", modifier = Modifier.minimalTouchTarget())
             ActionButton(t("Hide all"), {
                 scope.launch { graph.channels.setHidden(playlistId, graph.channels.list(playlistId, category, includeHidden = true).map { it.stableKey }, true) }
-            }, tag = "visibility_hide_all")
+            }, tag = "visibility_hide_all", modifier = Modifier.minimalTouchTarget())
             ActionButton(t("Invert"), {
                 scope.launch {
                     val (hidden, shown) = graph.channels.list(playlistId, category, includeHidden = true).partition { it.hidden }
                     graph.channels.setHidden(playlistId, hidden.map { it.stableKey }, false)
                     graph.channels.setHidden(playlistId, shown.map { it.stableKey }, true)
                 }
-            }, tag = "visibility_invert")
+            }, tag = "visibility_invert", modifier = Modifier.minimalTouchTarget())
         },
     ) {
         LazyColumn(verticalArrangement = Arrangement.spacedBy(4.dp), contentPadding = ListFocusRoom) {
@@ -112,11 +125,12 @@ private fun ChannelVisibility(playlistId: Long, category: Category) {
                 val ch = items[i]
                 FocusSurface(
                     onClick = { ch?.let { c -> scope.launch { graph.channels.setHidden(playlistId, listOf(c.stableKey), !c.hidden) } } },
-                    modifier = (if (i == 0) Modifier.focusRequester(first) else Modifier).fillMaxWidth().testTag("visibility_$i"),
+                    modifier = (if (i == 0) Modifier.focusRequester(first) else Modifier).fillMaxWidth().managerRow().testTag("visibility_$i"),
                     container = Color.Transparent,
+                    shape = managerShape,
                     scale = 1.01f,
                 ) {
-                    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Row(Modifier.fillMaxWidth().padding(horizontal = managerPadH, vertical = managerPadV), verticalAlignment = Alignment.CenterVertically) {
                         Text("${ch?.number ?: ""}", modifier = Modifier.padding(end = 16.dp), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize))
                         Text(ch?.name.orEmpty(), modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = if (ch?.hidden == true) Tokens.TextSecondary else Tokens.Text, fontSize = Tokens.BodySize))
                         Text(if (ch?.hidden == true) t("Hidden") else t("Shown"), style = TextStyle(color = if (ch?.hidden == true) Tokens.TextSecondary else Tokens.Cyan, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold))
@@ -145,11 +159,11 @@ private fun ReorderChannels(playlistId: Long, category: Category) {
         "reorder_channels",
         actions = {
             if (category == Category.Favorites) {
-                ActionButton(if (removing) t("Reorder") else t("Remove favorites"), { removing = !removing; loads++ }, tag = "favorites_remove_mode")
+                ActionButton(if (removing) t("Reorder") else t("Remove favorites"), { removing = !removing; loads++ }, tag = "favorites_remove_mode", modifier = Modifier.minimalTouchTarget())
             }
             // Back to the playlist's own order (provider groups and All channels).
             if (category == Category.All || category is Category.Group) {
-                ActionButton(t("Reset order"), { scope.launch { graph.channels.resetOrder(playlistId, category); loads++ } }, tag = "reorder_reset")
+                ActionButton(t("Reset order"), { scope.launch { graph.channels.resetOrder(playlistId, category); loads++ } }, tag = "reorder_reset", modifier = Modifier.minimalTouchTarget())
             }
         },
     ) {
@@ -183,11 +197,12 @@ private fun FavoriteRemoval(playlistId: Long, rows: List<Pair<String, String>>) 
             val gone = key in removed
             FocusSurface(
                 onClick = { scope.launch { graph.channels.toggleFavorite(playlistId, key); if (gone) removed.remove(key) else removed.add(key) } },
-                modifier = (if (i == 0) Modifier.focusRequester(first) else Modifier).fillMaxWidth().testTag("favorite_remove_$i"),
+                modifier = (if (i == 0) Modifier.focusRequester(first) else Modifier).fillMaxWidth().managerRow().testTag("favorite_remove_$i"),
                 container = Color.Transparent,
+                shape = managerShape,
                 scale = 1.01f,
             ) {
-                Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.fillMaxWidth().padding(horizontal = managerPadH, vertical = managerPadV), verticalAlignment = Alignment.CenterVertically) {
                     Text(label, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = if (gone) Tokens.TextSecondary else Tokens.Text, fontSize = Tokens.BodySize))
                     Text(if (gone) t("Removed") else t("Favorite"), style = TextStyle(color = if (gone) Tokens.TextSecondary else Tokens.Cyan, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold))
                 }
@@ -235,17 +250,17 @@ fun ManageGroupsScreen(playlistId: Long) {
         if (reorder) t("OK picks a group; Up/Down move it; Left/Right send it to the top or bottom; OK again puts it down.") else t("OK shows or hides a group."),
         "manage_groups",
         actions = {
-            ActionButton(if (reorder) t("Show or hide groups") else t("Reorder groups"), { reorder = !reorder }, tag = "groups_mode")
-            if (reorder) ActionButton(t("Reset order"), { scope.launch { graph.channels.resetGroupOrder(playlistId); reorder = false } }, tag = "groups_reset")
+            ActionButton(if (reorder) t("Show or hide groups") else t("Reorder groups"), { reorder = !reorder }, tag = "groups_mode", modifier = Modifier.minimalTouchTarget())
+            if (reorder) ActionButton(t("Reset order"), { scope.launch { graph.channels.resetGroupOrder(playlistId); reorder = false } }, tag = "groups_reset", modifier = Modifier.minimalTouchTarget())
             if (!reorder) {
-                ActionButton(t("Hide all"), { scope.launch { graph.channels.setGroupsHidden(playlistId, shown.map { it.name }, true) } }, tag = "groups_hide_all")
+                ActionButton(t("Hide all"), { scope.launch { graph.channels.setGroupsHidden(playlistId, shown.map { it.name }, true) } }, tag = "groups_hide_all", modifier = Modifier.minimalTouchTarget())
                 ActionButton(t("Show all"), {
                     scope.launch {
                         graph.channels.setGroupsHidden(playlistId, shown.map { it.name }, false)
                         // Groups that weren't loaded ("Don't load hidden groups") come with a reload.
                         if (shown.any { it.hidden && it.count == 0 }) graph.appScope.launch { graph.playlists.sync(playlistId).collect { } }
                     }
-                }, tag = "groups_show_all")
+                }, tag = "groups_show_all", modifier = Modifier.minimalTouchTarget())
                 ActionButton(t("Invert"), {
                     scope.launch {
                         val (hidden, visible) = shown.partition { it.hidden }
@@ -253,7 +268,7 @@ fun ManageGroupsScreen(playlistId: Long) {
                         graph.channels.setGroupsHidden(playlistId, visible.map { it.name }, true)
                         if (hidden.any { it.count == 0 }) graph.appScope.launch { graph.playlists.sync(playlistId).collect { } }
                     }
-                }, tag = "groups_invert")
+                }, tag = "groups_invert", modifier = Modifier.minimalTouchTarget())
             }
         },
     ) {
@@ -271,11 +286,12 @@ fun ManageGroupsScreen(playlistId: Long) {
                                 if (g.hidden && g.count == 0) graph.appScope.launch { graph.playlists.sync(playlistId).collect { } }
                             }
                         },
-                        modifier = (if (i == 0) Modifier.focusRequester(first) else Modifier).fillMaxWidth().testTag("group_row_$i"),
+                        modifier = (if (i == 0) Modifier.focusRequester(first) else Modifier).fillMaxWidth().managerRow().testTag("group_row_$i"),
                         container = Color.Transparent,
+                        shape = managerShape,
                         scale = 1.01f,
                     ) {
-                        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Row(Modifier.fillMaxWidth().padding(horizontal = managerPadH, vertical = managerPadV), verticalAlignment = Alignment.CenterVertically) {
                             Text((g.label ?: g.name) + "  ·  ${g.count}", modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = if (g.hidden) Tokens.TextSecondary else Tokens.Text, fontSize = Tokens.BodySize))
                             Text(if (g.hidden) t("Hidden") else t("Shown"), style = TextStyle(color = if (g.hidden) Tokens.TextSecondary else Tokens.Cyan, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold))
                         }
@@ -331,12 +347,12 @@ fun ManageLibraryGroupsScreen(playlistId: Long, series: Boolean) {
         },
         "manage_library_groups",
         actions = {
-            ActionButton(if (reorder) t("Show or hide groups") else t("Reorder groups"), { reorder = !reorder; locking = false }, tag = "library_groups_mode")
-            if (!reorder) ActionButton(if (locking) t("Show or hide groups") else t("Lock groups"), { locking = !locking; note = null }, tag = "library_groups_lock_mode")
-            if (reorder) ActionButton(t("Reset order"), { scope.launch { graph.library.resetGroupOrder(playlistId, series); reorder = false } }, tag = "library_groups_reset")
+            ActionButton(if (reorder) t("Show or hide groups") else t("Reorder groups"), { reorder = !reorder; locking = false }, tag = "library_groups_mode", modifier = Modifier.minimalTouchTarget())
+            if (!reorder) ActionButton(if (locking) t("Show or hide groups") else t("Lock groups"), { locking = !locking; note = null }, tag = "library_groups_lock_mode", modifier = Modifier.minimalTouchTarget())
+            if (reorder) ActionButton(t("Reset order"), { scope.launch { graph.library.resetGroupOrder(playlistId, series); reorder = false } }, tag = "library_groups_reset", modifier = Modifier.minimalTouchTarget())
             if (!reorder && !locking) {
-                ActionButton(t("Hide all"), { setHidden(shown.map { it.name }, true) }, tag = "library_groups_hide_all")
-                ActionButton(t("Show all"), { setHidden(shown.map { it.name }, false) }, tag = "library_groups_show_all")
+                ActionButton(t("Hide all"), { setHidden(shown.map { it.name }, true) }, tag = "library_groups_hide_all", modifier = Modifier.minimalTouchTarget())
+                ActionButton(t("Show all"), { setHidden(shown.map { it.name }, false) }, tag = "library_groups_show_all", modifier = Modifier.minimalTouchTarget())
             }
         },
     ) {
@@ -351,11 +367,12 @@ fun ManageLibraryGroupsScreen(playlistId: Long, series: Boolean) {
                 val locked = app.tiviate.data.Parental.libraryGroupKey(playlistId, series, g.name) in settings.lockedGroups
                 FocusSurface(
                     onClick = { if (locking) toggleLock(g.name) else setHidden(listOf(g.name), !g.hidden) },
-                    modifier = (if (i == 0) Modifier.focusRequester(first) else Modifier).fillMaxWidth().testTag("library_group_row_$i"),
+                    modifier = (if (i == 0) Modifier.focusRequester(first) else Modifier).fillMaxWidth().managerRow().testTag("library_group_row_$i"),
                     container = Color.Transparent,
+                    shape = managerShape,
                     scale = 1.01f,
                 ) {
-                    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Row(Modifier.fillMaxWidth().padding(horizontal = managerPadH, vertical = managerPadV), verticalAlignment = Alignment.CenterVertically) {
                         Text((g.name ?: t("Other")) + "  ·  ${g.count}", modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = if (g.hidden) Tokens.TextSecondary else Tokens.Text, fontSize = Tokens.BodySize))
                         if (locking) Text(if (locked) t("Locked") else t("Not locked"), modifier = Modifier.testTag("library_group_lock_$i"), style = TextStyle(color = if (locked) Tokens.Cyan else Tokens.TextSecondary, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold))
                         else Text(if (g.hidden) t("Hidden") else t("Shown"), style = TextStyle(color = if (g.hidden) Tokens.TextSecondary else Tokens.Cyan, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold))
@@ -394,6 +411,9 @@ fun ReorderList(items: SnapshotStateList<Pair<String, String>>, onDrop: (List<Pa
                 },
                 modifier = (if (i == 0) Modifier.focusRequester(first) else Modifier)
                     .fillMaxWidth()
+                    .managerRow()
+                    // Minimalist: the picked row is outlined in the accent instead of filled.
+                    .then(if (isPicked && Tokens.minimal) Modifier.border(Tokens.FocusBorder, Tokens.Cyan, managerShape) else Modifier)
                     .testTag("reorder_$i")
                     .onPreviewKeyEvent { e ->
                         if (!isPicked || e.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
@@ -406,10 +426,11 @@ fun ReorderList(items: SnapshotStateList<Pair<String, String>>, onDrop: (List<Pa
                             else -> false
                         }
                     },
-                container = if (isPicked) Tokens.Raised else Color.Transparent,
+                container = if (isPicked && !Tokens.minimal) Tokens.Raised else Color.Transparent,
+                shape = managerShape,
                 scale = 1.01f,
             ) {
-                Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.fillMaxWidth().padding(horizontal = managerPadH, vertical = managerPadV), verticalAlignment = Alignment.CenterVertically) {
                     Text(label, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize))
                     if (isPicked && touch) {
                         // Reddit (opolanin26): to the top or the bottom in one tap, as Left/Right do on a TV.
@@ -418,7 +439,7 @@ fun ReorderList(items: SnapshotStateList<Pair<String, String>>, onDrop: (List<Pa
                             Triple("▼", t("Move down"), 1), Triple("", t("Move to the bottom"), Int.MAX_VALUE),
                         ).forEach { (arrow, description, step) ->
                             Box(
-                                Modifier.size(44.dp).clip(CircleShape)
+                                Modifier.size(if (Tokens.minimal) 48.dp else 44.dp).clip(CircleShape)
                                     .clickable {
                                         val at = items.indexOfFirst { it.first == key }
                                         move(at, when (step) { Int.MIN_VALUE -> 0; Int.MAX_VALUE -> items.lastIndex; else -> at + step })
@@ -467,7 +488,7 @@ fun OptionCardsScreen() {
         t("Option cards"),
         if (reorder) t("OK picks a card; Up/Down move it; Left/Right send it to the start or end; OK again puts it down.") else t("OK shows or hides a card in the fullscreen options (Down / Menu)."),
         "option_cards",
-        actions = { ActionButton(if (reorder) t("Show or hide cards") else t("Change the order"), { reorder = !reorder }, tag = "cards_mode") },
+        actions = { ActionButton(if (reorder) t("Show or hide cards") else t("Change the order"), { reorder = !reorder }, tag = "cards_mode", modifier = Modifier.minimalTouchTarget()) },
     ) {
         if (reorder) {
             ReorderList(list, onDrop = { ordered -> scope.launch { graph.settings.update { it.copy(optionCards = ordered.map { p -> p.first }) } } })
@@ -477,11 +498,12 @@ fun OptionCardsScreen() {
                     val hidden = tag in settings.hiddenOptionCards
                     FocusSurface(
                         onClick = { scope.launch { graph.settings.update { it.copy(hiddenOptionCards = if (hidden) it.hiddenOptionCards - tag else it.hiddenOptionCards + tag) } } },
-                        modifier = (if (i == 0) Modifier.focusRequester(first) else Modifier).fillMaxWidth().testTag("card_row_$tag"),
+                        modifier = (if (i == 0) Modifier.focusRequester(first) else Modifier).fillMaxWidth().managerRow().testTag("card_row_$tag"),
                         container = Color.Transparent,
+                        shape = managerShape,
                         scale = 1.01f,
                     ) {
-                        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Row(Modifier.fillMaxWidth().padding(horizontal = managerPadH, vertical = managerPadV), verticalAlignment = Alignment.CenterVertically) {
                             Text(t(OPTION_CARD_TITLES[tag] ?: tag), modifier = Modifier.weight(1f), style = TextStyle(color = if (hidden) Tokens.TextSecondary else Tokens.Text, fontSize = Tokens.BodySize))
                             Text(if (hidden) t("Hidden") else t("Shown"), style = TextStyle(color = if (hidden) Tokens.TextSecondary else Tokens.Cyan, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold))
                         }
@@ -542,7 +564,7 @@ fun RemoteButtonsScreen() {
             actions = {
                 ActionButton(t("Restore defaults"), {
                     scope.launch { graph.settings.update { it.copy(buttonActions = emptyMap(), buttonDoubleActions = emptyMap(), buttonLongActions = emptyMap(), remoteAdvanced = false) } }
-                }, tag = "buttons_reset")
+                }, tag = "buttons_reset", modifier = Modifier.minimalTouchTarget())
             },
         ) {
             LazyColumn(verticalArrangement = Arrangement.spacedBy(4.dp), contentPadding = ListFocusRoom) {
@@ -560,11 +582,12 @@ fun RemoteButtonsScreen() {
                     val set = kinds.mapNotNull { (k, name) -> actionsOf(settings, k)[code]?.let { "${t(name)}: ${t(buttons.label(it))}" } }
                     FocusSurface(
                         onClick = { picking = code },
-                        modifier = Modifier.focusRequester(rows.getValue(code)).fillMaxWidth().testTag("button_row_$code"),
+                        modifier = Modifier.focusRequester(rows.getValue(code)).fillMaxWidth().managerRow().testTag("button_row_$code"),
                         container = Color.Transparent,
+                        shape = managerShape,
                         scale = 1.01f,
                     ) {
-                        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Row(Modifier.fillMaxWidth().padding(horizontal = managerPadH, vertical = managerPadV), verticalAlignment = Alignment.CenterVertically) {
                             Text(t(label), modifier = Modifier.weight(1f), style = TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize))
                             Text(
                                 set.joinToString("  ·  ").ifEmpty { t("Default") },
