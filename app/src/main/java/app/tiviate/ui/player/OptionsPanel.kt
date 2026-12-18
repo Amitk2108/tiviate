@@ -133,19 +133,27 @@ fun OptionsPanel(
     LaunchedEffect(Unit) { focusSoon(focus) }
     // GitHub #82: "Back to live" removes its own card; the focus would stay on nothing and the remote do nothing.
     LaunchedEffect(cardFocus) { if (focusedTag != null && focusedTag !in cardFocus) focusSoon(focus) }
+    val minimal = Tokens.minimal
     Box(
         Modifier
             .fillMaxSize()
-            .background(Brush.verticalGradient(0f to Color.Transparent, 0.35f to Color.Transparent, 1f to Tokens.Scrim))
+            .then(if (minimal) Modifier else Modifier.background(Brush.verticalGradient(0f to Color.Transparent, 0.35f to Color.Transparent, 1f to Tokens.Scrim)))
             .testTag("options_panel"),
         contentAlignment = Alignment.BottomStart,
     ) {
-        Column(Modifier.fillMaxWidth().padding(start = Tokens.SafeMargin, end = Tokens.SafeMargin, bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
+        Column(
+            if (minimal) {
+                // Minimalist: one flat, square-ish bar at the bottom (no fade), compact padding.
+                Modifier.fillMaxWidth().padding(start = Tokens.SafeMargin, end = Tokens.SafeMargin, bottom = 16.dp)
+                    .background(Tokens.Scrim, Tokens.Shape).padding(horizontal = 12.dp, vertical = 12.dp)
+            } else Modifier.fillMaxWidth().padding(start = Tokens.SafeMargin, end = Tokens.SafeMargin, bottom = 32.dp),
+            verticalArrangement = Arrangement.spacedBy(if (minimal) 10.dp else 20.dp),
+        ) {
             channel?.let { ChannelInfo(it, info, playback, showNumber, now, source = source, catchup = catchup, number = number) }
             top()
             // Tiles are sized so a whole number fits the width: no tile is cut at the screen edge.
             BoxWithConstraints(Modifier.fillMaxWidth()) {
-            val gap = 8.dp
+            val gap = if (minimal) 6.dp else 8.dp
             val perRow = 10
             val tileWidth = (maxWidth - gap * (perRow - 1) - 12.dp) / perRow
             LazyRow(
@@ -172,18 +180,19 @@ fun OptionsPanel(
                         onClick = { onUse(o.tag); o.onClick() },
                         modifier = (if (o.tag == options[start].tag) Modifier.focusRequester(focus) else Modifier).focusRequester(cardFocus.getValue(o.tag))
                             .onFocusChanged { if (it.isFocused) { focusedCard = i; focusedTag = o.tag } }
-                            .width(tileWidth).height(76.dp).testTag(o.tag),
+                            .width(tileWidth).height(if (minimal) 60.dp else 76.dp).testTag(o.tag),
                         container = Tokens.Raised.copy(alpha = 0.85f),
                         shape = Tokens.SmallShape,
                     ) {
                         Column(
-                            Modifier.fillMaxSize().padding(horizontal = 8.dp, vertical = 8.dp),
+                            Modifier.fillMaxSize().padding(horizontal = if (minimal) 6.dp else 8.dp, vertical = if (minimal) 4.dp else 8.dp),
                             horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(3.dp, Alignment.CenterVertically),
+                            verticalArrangement = Arrangement.spacedBy(if (minimal) 2.dp else 3.dp, Alignment.CenterVertically),
                         ) {
-                            Icon(optionIcon(o.tag), contentDescription = null, tint = Tokens.Text, modifier = Modifier.size(22.dp))
+                            Icon(optionIcon(o.tag), contentDescription = null, tint = Tokens.Text, modifier = Modifier.size(if (minimal) 18.dp else 22.dp))
                             Text(o.title, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center, style = TextStyle(color = Tokens.Text, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold))
-                            o.value?.let { Text(it, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center, style = TextStyle(color = Tokens.TextSecondary, fontSize = 11.sp)) }
+                            // Minimalist: the current value as plain accent text.
+                            o.value?.let { Text(it, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center, style = TextStyle(color = if (minimal) Tokens.Cyan else Tokens.TextSecondary, fontSize = 11.sp)) }
                         }
                     }
                 }
