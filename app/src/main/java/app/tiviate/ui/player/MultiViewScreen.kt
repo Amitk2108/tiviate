@@ -403,7 +403,7 @@ private fun Tile(choice: TileChoice?, index: Int, selected: Boolean, http: OkHtt
     LaunchedEffect(player, selected) { player?.volume = if (selected) 1f else 0f }
     Box(
         modifier.padding(2.dp)
-            .then(if (selected) Modifier.border(3.dp, Tokens.Selector) else Modifier)
+            .then(if (selected) Modifier.border(if (Tokens.minimal) Tokens.FocusBorder else 3.dp, Tokens.Selector) else Modifier)
             .testTag("multiview_tile_$index")
             .semantics { stateDescription = if (playing) "playing" else "" },
     ) {
@@ -422,8 +422,8 @@ private fun Tile(choice: TileChoice?, index: Int, selected: Boolean, http: OkHtt
                 else -> listOfNotNull(choice.picked.name, choice.note).joinToString(" · ")
             },
             maxLines = 1, overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.align(if (choice == null) Alignment.Center else Alignment.TopStart).padding(8.dp)
-                .background(Tokens.Scrim, Tokens.SmallShape).padding(horizontal = 8.dp, vertical = 4.dp),
+            modifier = Modifier.align(if (choice == null) Alignment.Center else Alignment.TopStart).padding(if (Tokens.minimal) 6.dp else 8.dp)
+                .background(Tokens.Scrim, Tokens.SmallShape).padding(horizontal = if (Tokens.minimal) 6.dp else 8.dp, vertical = if (Tokens.minimal) 3.dp else 4.dp),
             style = TextStyle(color = if (selected) Tokens.Selector else Tokens.Text, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.Medium),
         )
     }
