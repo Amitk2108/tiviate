@@ -776,13 +776,22 @@ private fun FocusDetails(block: FocusBlock?, channel: app.tiviate.data.db.Channe
     androidx.compose.foundation.layout.BoxWithConstraints(modifier.fillMaxHeight()) {
     // Minimalist: no card at all; the details take the whole width and the time left is a line of accent text.
     val card = !Tokens.minimal && (block != null || channel != null) && maxWidth - maxHeight * 0.87f - 20.dp >= 240.dp
+    // Minimalist: the programme's picture alone (no ring, no card), where the card would have fitted; none without one.
+    val picture = p?.iconUrl?.takeIf { Tokens.minimal && maxWidth - maxHeight * 0.87f - 20.dp >= 240.dp }
     Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
         Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             channel?.name?.let { Text(it, maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Cyan, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold)) }
             Text(p?.title ?: t("No programme information"), maxLines = 2, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Text, fontSize = Tokens.HeadingSize, fontWeight = FontWeight.SemiBold))
             if (block != null) {
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text("${formatTime(block.startMs)} – ${formatTime(block.stopMs)}" + (p?.episode?.let { "  ·  $it" } ?: ""), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize))
+                    Text(
+                        "${formatTime(block.startMs)} – ${formatTime(block.stopMs)}" + (p?.episode?.let { "  ·  $it" } ?: ""),
+                        // Minimalist: one line, ellipsised, so a long episode never squeezes out the time left after it.
+                        modifier = if (Tokens.minimal) Modifier.weight(1f, fill = false) else Modifier,
+                        maxLines = if (Tokens.minimal) 1 else Int.MAX_VALUE,
+                        overflow = if (Tokens.minimal) TextOverflow.Ellipsis else TextOverflow.Clip,
+                        style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize),
+                    )
                     if (p?.isNew == true) app.tiviate.ui.components.NewBadge()
                     if (Tokens.minimal && live) Text(tf("%d min left", minutesLeft(block.stopMs, now)), maxLines = 1, style = TextStyle(color = Tokens.Cyan, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold))
                 }
@@ -802,6 +811,10 @@ private fun FocusDetails(block: FocusBlock?, channel: app.tiviate.data.db.Channe
         // Design 4: the time left as a ring on a card, over the programme's picture or the channel's logo.
         if (card) {
             TimeCard(p?.iconUrl, channel, block?.takeIf { live }?.let { progressOf(it.startMs, it.stopMs, now) to minutesLeft(it.stopMs, now) })
+        } else if (picture != null) {
+            Box(Modifier.fillMaxHeight().aspectRatio(0.87f, matchHeightConstraintsFirst = true).clip(Tokens.Shape)) {
+                RemoteImage(picture, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize().testTag("guide_programme_icon"))
+            }
         }
     }
     }
@@ -871,7 +884,7 @@ internal fun ProgrammeDetailsDialog(p: app.tiviate.data.db.ProgrammeEntity?, sta
     val first = remember { FocusRequester() }
     LaunchedEffect(Unit) { focusSoon(first) }
     Box(Modifier.fillMaxSize().background(Tokens.Scrim).testTag("programme_details"), contentAlignment = Alignment.Center) {
-        Column(Modifier.width(620.dp).background(Tokens.Surface, Tokens.Shape).padding(28.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(Modifier.width(620.dp).background(Tokens.Surface, Tokens.Shape).padding(if (Tokens.minimal) 18.dp else 28.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             p?.iconUrl?.let { RemoteImage(it, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxWidth().height(240.dp).background(Tokens.Raised, Tokens.SmallShape)) }
             Text(p?.title ?: t("No programme information"), style = TextStyle(color = Tokens.Text, fontSize = Tokens.TitleSize, fontWeight = FontWeight.SemiBold))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -879,8 +892,8 @@ internal fun ProgrammeDetailsDialog(p: app.tiviate.data.db.ProgrammeEntity?, sta
                 if (p?.isNew == true) app.tiviate.ui.components.NewBadge()
             }
             p?.description?.let { Text(it, style = TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize)) }
-            FocusSurface(onClick = onClose, modifier = Modifier.focusRequester(first), container = Tokens.Raised) {
-                Text(t("Close"), modifier = Modifier.padding(horizontal = 22.dp, vertical = 12.dp), style = TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold))
+            FocusSurface(onClick = onClose, modifier = Modifier.focusRequester(first), container = Tokens.Raised, shape = if (Tokens.minimal) Tokens.PillShape else Tokens.Shape) {
+                Text(t("Close"), modifier = if (Tokens.minimal) Modifier.padding(horizontal = 16.dp, vertical = 7.dp) else Modifier.padding(horizontal = 22.dp, vertical = 12.dp), style = TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold))
             }
         }
     }

@@ -114,8 +114,9 @@ fun GuideHeader(viewStartMs: Long, windowMs: Long, slotMs: Long, stripWidth: Dp,
                 if (nowX != null && nowMs != null) {
                     Text(
                         formatTime(nowMs), maxLines = 1,
-                        modifier = Modifier.background(Tokens.Cyan, Tokens.PillShape).padding(horizontal = 9.dp, vertical = 2.dp).testTag("guide_now_time"),
-                        style = TextStyle(color = Tokens.Background, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.Bold),
+                        // Minimalist: plain accent text, no filled bubble.
+                        modifier = (if (Tokens.minimal) Modifier else Modifier.background(Tokens.Cyan, Tokens.PillShape).padding(horizontal = 9.dp, vertical = 2.dp)).testTag("guide_now_time"),
+                        style = TextStyle(color = if (Tokens.minimal) Tokens.Cyan else Tokens.Background, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.Bold),
                     )
                 }
             },
@@ -511,7 +512,8 @@ private fun ProgrammeBlock(
         if (isNew && !empty) {
             Text(
                 t("New"), maxLines = 1,
-                modifier = Modifier.padding(end = 6.dp).background(Tokens.Cyan.copy(alpha = 0.2f), Tokens.PillShape).padding(horizontal = 6.dp),
+                // Minimalist: plain accent text, no tinted pill.
+                modifier = if (Tokens.minimal) Modifier.padding(end = 6.dp) else Modifier.padding(end = 6.dp).background(Tokens.Cyan.copy(alpha = 0.2f), Tokens.PillShape).padding(horizontal = 6.dp),
                 style = TextStyle(color = Tokens.Cyan, fontSize = Tokens.CaptionSize * 0.85f, fontWeight = FontWeight.Bold),
             )
         }

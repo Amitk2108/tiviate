@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
@@ -299,7 +300,7 @@ fun ChannelPanel(
                 }
                 Text(
                     categoryLabel(category), modifier = Modifier.weight(1f, fill = false), maxLines = 1, overflow = TextOverflow.Ellipsis,
-                    style = TextStyle(color = Tokens.Text, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = (-0.2).sp),
+                    style = TextStyle(color = Tokens.Text, fontSize = 20.sp, fontWeight = if (Tokens.minimal) FontWeight.Bold else FontWeight.ExtraBold, letterSpacing = (-0.2).sp),
                 )
                 if (channels.itemCount > 0 && groupCountsShown()) Text(
                     // Minimalist: the count as plain secondary text, no pill.
@@ -501,7 +502,7 @@ private fun ProgrammeColumn(
     ) {
         Row(Modifier.padding(start = 4.dp, bottom = 2.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             app.tiviate.ui.components.ChannelLogo(channel, if (Tokens.minimal) 32.dp else 38.dp)
-            Text(channel.name, maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Text, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold))
+            Text(channel.name, maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Text, fontSize = 18.sp, fontWeight = if (Tokens.minimal) FontWeight.SemiBold else FontWeight.ExtraBold))
         }
         if (list.isEmpty()) Text(t("No programme information"), modifier = Modifier.padding(start = 8.dp), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
         LazyColumn(
@@ -583,18 +584,22 @@ internal fun ChannelRow(
     /** Touch screens: a tap on the logo (instead of the row) shows the channel's programmes. */
     onLogoClick: (() -> Unit)? = null,
 ) {
-    // Minimalist: a compact row (Tokens.RowMinHeight plus room for the programme line; 48 dp, also the phones' touch
+    // Minimalist: a compact row (at least Tokens.RowMinHeight plus room for the programme line; 48 dp, also the phones' touch
     // target), square-ish corners, no zoom (FocusSurface), the tinted focus fill with the accent border.
     val minimal = Tokens.minimal
     val rowShape = if (minimal) Tokens.RowShape else RoundedCornerShape(14.dp)
     val logo = if (minimal) 36.dp else 48.dp
     FocusSurface(
         onClick = onClick, onLongClick = onLongClick,
-        modifier = modifier.fillMaxWidth().height(if (minimal) maxOf(Tokens.RowMinHeight, 48.dp) else 64.dp).then(if (isPlaying) Modifier.border(1.5.dp, Tokens.LiveSoft, rowShape) else Modifier),
+        modifier = modifier.fillMaxWidth().then(if (minimal) Modifier.heightIn(min = maxOf(Tokens.RowMinHeight, 48.dp)) else Modifier.height(64.dp)).then(if (isPlaying) Modifier.border(1.5.dp, Tokens.LiveSoft, rowShape) else Modifier),
         container = androidx.compose.ui.graphics.Color.Transparent, shape = rowShape, scale = 1.02f,
     ) {
         if (channel == null) return@FocusSurface
-        Row(Modifier.fillMaxSize().padding(horizontal = if (minimal) 8.dp else 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(if (minimal) 10.dp else 12.dp)) {
+        Row(
+            // Minimalist: at least 48 dp, growing for two-line names and large fonts so the programme line never clips.
+            if (minimal) Modifier.fillMaxWidth().heightIn(min = maxOf(Tokens.RowMinHeight, 48.dp)).padding(horizontal = 8.dp, vertical = 4.dp)
+            else Modifier.fillMaxSize().padding(horizontal = 10.dp),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(if (minimal) 10.dp else 12.dp)) {
             if (showNumber) {
                 Text("${number ?: channel.number}", modifier = Modifier.width(if (minimal) 36.dp else 40.dp), style = TextStyle(color = if (isPlaying) Tokens.Cyan else Tokens.TextSecondary, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold))
             }

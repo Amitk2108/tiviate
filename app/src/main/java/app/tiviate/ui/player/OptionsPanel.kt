@@ -144,7 +144,7 @@ fun OptionsPanel(
         Column(
             if (minimal) {
                 // Minimalist: one flat, square-ish bar at the bottom (no fade), compact padding.
-                Modifier.fillMaxWidth().padding(start = Tokens.SafeMargin, end = Tokens.SafeMargin, bottom = 16.dp)
+                Modifier.fillMaxWidth().padding(start = Tokens.SafeMargin, end = Tokens.SafeMargin, bottom = Tokens.SafeMargin)
                     .background(Tokens.Scrim, Tokens.Shape).padding(horizontal = 12.dp, vertical = 12.dp)
             } else Modifier.fillMaxWidth().padding(start = Tokens.SafeMargin, end = Tokens.SafeMargin, bottom = 32.dp),
             verticalArrangement = Arrangement.spacedBy(if (minimal) 10.dp else 20.dp),
@@ -155,6 +155,9 @@ fun OptionsPanel(
             BoxWithConstraints(Modifier.fillMaxWidth()) {
             val gap = if (minimal) 6.dp else 8.dp
             val perRow = 10
+            // Minimalist: 60 dp tiles, taller at large font sizes so the value line is never clipped (fixed parts
+            // 30 dp: padding, icon, gaps; two text lines about 31 sp).
+            val minimalTile = if (minimal) maxOf(60.dp, 30.dp + 31.dp * androidx.compose.ui.platform.LocalDensity.current.fontScale) else 60.dp
             val tileWidth = (maxWidth - gap * (perRow - 1) - 12.dp) / perRow
             LazyRow(
                 state = rowState,
@@ -180,7 +183,7 @@ fun OptionsPanel(
                         onClick = { onUse(o.tag); o.onClick() },
                         modifier = (if (o.tag == options[start].tag) Modifier.focusRequester(focus) else Modifier).focusRequester(cardFocus.getValue(o.tag))
                             .onFocusChanged { if (it.isFocused) { focusedCard = i; focusedTag = o.tag } }
-                            .width(tileWidth).height(if (minimal) 60.dp else 76.dp).testTag(o.tag),
+                            .width(tileWidth).height(if (minimal) minimalTile else 76.dp).testTag(o.tag),
                         container = Tokens.Raised.copy(alpha = 0.85f),
                         shape = Tokens.SmallShape,
                     ) {
