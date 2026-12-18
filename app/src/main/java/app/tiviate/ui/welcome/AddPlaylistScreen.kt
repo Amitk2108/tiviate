@@ -17,6 +17,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import app.tiviate.ui.components.verticalEdgeFade
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -394,10 +398,16 @@ fun AddPlaylistScreen(type: PlaylistType, editId: Long? = null) {
                 }
                 // The fields scroll; Add playlist and Cancel stay in view below them.
                 Column(Modifier.weight(1f).fillMaxHeight().padding(bottom = Tokens.SafeMargin)) {
+                    val formScroll = rememberScrollState()
                     Column(
-                        Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(top = Tokens.SafeMargin, bottom = 12.dp),
+                        // Minimalist: fields cut by the area's edges fade out, more room after the last one, and a gap
+                        // above the buttons (the last label touched them).
+                        Modifier.weight(1f).fillMaxWidth()
+                            .then(if (Tokens.minimal) Modifier.verticalEdgeFade(formScroll) else Modifier)
+                            .verticalScroll(formScroll).padding(top = Tokens.SafeMargin, bottom = if (Tokens.minimal) 18.dp else 12.dp),
                         verticalArrangement = Arrangement.spacedBy(if (Tokens.minimal) 10.dp else 14.dp),
                     ) { form() }
+                    if (Tokens.minimal) Spacer(Modifier.height(8.dp))
                     buttons()
                 }
             }
@@ -409,9 +419,14 @@ fun AddPlaylistScreen(type: PlaylistType, editId: Long? = null) {
 /** A rounded panel of fields, as Settings groups its rows; [title] over the ones that can stay empty. */
 @Composable
 private fun FormPanel(title: String? = null, content: @Composable () -> Unit) {
-    // Minimalist: a square-ish panel, tighter inside.
+    // Minimalist: no panel (a card holding filled fields was a card inside a card): only the fields are filled; a titled
+    // group gets a thin line above its title.
     val minimal = Tokens.minimal
-    Column(Modifier.fillMaxWidth().background(Tokens.Surface, if (minimal) Tokens.Shape else RoundedCornerShape(24.dp)).padding(if (minimal) 12.dp else 16.dp), verticalArrangement = Arrangement.spacedBy(if (minimal) 10.dp else 12.dp)) {
+    Column(
+        if (minimal) Modifier.fillMaxWidth().then(if (title != null) Modifier.drawBehind { drawLine(Tokens.Outline, Offset(0f, 0f), Offset(size.width, 0f), 1.dp.toPx()) }.padding(top = 10.dp) else Modifier)
+        else Modifier.fillMaxWidth().background(Tokens.Surface, RoundedCornerShape(24.dp)).padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(if (minimal) 10.dp else 12.dp),
+    ) {
         title?.let { Text(it, modifier = Modifier.padding(start = 2.dp), style = if (minimal) TextStyle(color = Tokens.TextSecondary, fontSize = 14.sp, fontWeight = FontWeight.SemiBold) else TextStyle(color = Tokens.Text, fontSize = 17.sp, fontWeight = FontWeight.Bold)) }
         content()
     }
@@ -424,7 +439,11 @@ private fun FormPanel(title: String? = null, content: @Composable () -> Unit) {
 @Composable
 private fun AdvancedPanel(fields: List<String>, open: Boolean, onToggle: () -> Unit, content: @Composable () -> Unit) {
     val minimal = Tokens.minimal
-    Column(Modifier.fillMaxWidth().background(Tokens.Surface, if (minimal) Tokens.Shape else RoundedCornerShape(24.dp)).padding(horizontal = if (minimal) 12.dp else 16.dp, vertical = 6.dp)) {
+    // Minimalist: flat like [FormPanel], a thin line above it instead of a filled panel.
+    Column(
+        if (minimal) Modifier.fillMaxWidth().drawBehind { drawLine(Tokens.Outline, Offset(0f, 0f), Offset(size.width, 0f), 1.dp.toPx()) }.padding(vertical = 4.dp)
+        else Modifier.fillMaxWidth().background(Tokens.Surface, RoundedCornerShape(24.dp)).padding(horizontal = 16.dp, vertical = 6.dp),
+    ) {
         FocusSurface(
             onClick = onToggle, modifier = Modifier.fillMaxWidth().then(if (minimal) Modifier.heightIn(min = 48.dp) else Modifier).testTag("form_advanced"),
             container = androidx.compose.ui.graphics.Color.Transparent, shape = if (minimal) Tokens.SmallShape else RoundedCornerShape(16.dp), scale = 1f,
