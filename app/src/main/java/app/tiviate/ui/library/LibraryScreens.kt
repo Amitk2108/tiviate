@@ -57,6 +57,7 @@ import app.tiviate.data.db.SeriesEntity
 import app.tiviate.data.db.VodSort
 import app.tiviate.ui.FormFactor
 import app.tiviate.ui.LocalFormFactor
+import app.tiviate.ui.minimalTouchTarget
 import app.tiviate.ui.LocalGraph
 import app.tiviate.ui.LocalNavigator
 import app.tiviate.ui.Screen
@@ -113,7 +114,7 @@ fun LibraryAllScreen(series: Boolean, category: String?, all: Boolean, newestFir
                 Text(
                     if (everything) (if (series) t("Series") else t("Movies")) else chosen ?: t("Other"),
                     maxLines = 1, overflow = TextOverflow.Ellipsis,
-                    style = TextStyle(color = Tokens.Text, fontSize = if (phone) Tokens.TitleSize else 28.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = (-0.3).sp),
+                    style = if (Tokens.minimal) TextStyle(color = Tokens.Text, fontSize = 22.sp, fontWeight = FontWeight.Bold) else TextStyle(color = Tokens.Text, fontSize = if (phone) Tokens.TitleSize else 28.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = (-0.3).sp),
                 )
             }
             LazyRow(Modifier.roomForFocus(), contentPadding = FocusRoom, horizontalArrangement = Arrangement.spacedBy(if (Tokens.minimal) 6.dp else 8.dp)) {
@@ -221,7 +222,8 @@ private fun InfoPanel(item: Any?, film: XtreamDetails?) {
 internal fun TitleInfo(name: String, parts: List<String>, rating: String?, plot: String?, plotLines: Int, big: Boolean = false) {
     Text(
         name, maxLines = 2, overflow = TextOverflow.Ellipsis,
-        style = if (big) TextStyle(color = Tokens.Text, fontSize = 36.sp, fontWeight = FontWeight.ExtraBold, lineHeight = 42.sp, letterSpacing = (-0.3).sp)
+        style = if (big && Tokens.minimal) TextStyle(color = Tokens.Text, fontSize = 26.sp, fontWeight = FontWeight.Bold, lineHeight = 32.sp)
+        else if (big) TextStyle(color = Tokens.Text, fontSize = 36.sp, fontWeight = FontWeight.ExtraBold, lineHeight = 42.sp, letterSpacing = (-0.3).sp)
         else TextStyle(color = Tokens.Text, fontSize = Tokens.HeadingSize, fontWeight = FontWeight.SemiBold),
     )
     MetaLine(parts, rating)
@@ -267,11 +269,11 @@ internal fun Chip(label: String, selected: Boolean, tag: String, modifier: Modif
     val min = Tokens.minimal
     FocusSurface(
         onClick = onClick,
-        modifier = modifier.testTag(tag).then(if (min) Modifier.border(1.dp, if (selected) Tokens.Cyan else Tokens.Outline, Tokens.SmallShape) else Modifier),
+        modifier = modifier.testTag(tag).then(if (min) Modifier.border(1.dp, if (selected) Tokens.Cyan else Tokens.Outline, Tokens.SmallShape) else Modifier).minimalTouchTarget(),
         shape = if (min) Tokens.SmallShape else Tokens.PillShape, scale = 1.04f,
         container = if (min) androidx.compose.ui.graphics.Color.Transparent else if (selected) Tokens.Selected else Tokens.Surface,
     ) {
-        Text(label, modifier = Modifier.padding(horizontal = if (min) 12.dp else 16.dp, vertical = if (min) 6.dp else 9.dp), maxLines = 1, style = TextStyle(color = if (selected) Tokens.Cyan else Tokens.Text, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.Medium))
+        Text(label, modifier = (if (min) Modifier.align(Alignment.Center) else Modifier).padding(horizontal = if (min) 12.dp else 16.dp, vertical = if (min) 6.dp else 9.dp), maxLines = 1, style = TextStyle(color = if (selected) Tokens.Cyan else Tokens.Text, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.Medium))
     }
 }
 
@@ -300,7 +302,7 @@ internal fun PosterCard(
                 if (newTag != null) {
                     Text(
                         t("New episodes"),
-                        Modifier.align(Alignment.TopStart).padding(6.dp).background(Tokens.Cyan, Tokens.PillShape).padding(horizontal = 8.dp, vertical = 3.dp).testTag(newTag),
+                        Modifier.align(Alignment.TopStart).padding(6.dp).background(Tokens.Cyan, if (Tokens.minimal) Tokens.SmallShape else Tokens.PillShape).padding(horizontal = if (Tokens.minimal) 6.dp else 8.dp, vertical = if (Tokens.minimal) 2.dp else 3.dp).testTag(newTag),
                         style = TextStyle(color = Tokens.Background, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold),
                     )
                 }

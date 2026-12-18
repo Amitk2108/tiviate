@@ -425,7 +425,7 @@ private sealed interface SheetItem {
 @Composable
 private fun SheetTop(top: SheetItem.Top) {
     Row(Modifier.fillMaxWidth().padding(start = 6.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text(t("Options"), Modifier.weight(1f), style = TextStyle(color = Tokens.Text, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold))
+        Text(t("Options"), Modifier.weight(1f), style = TextStyle(color = Tokens.Text, fontSize = if (Tokens.minimal) 20.sp else 22.sp, fontWeight = if (Tokens.minimal) FontWeight.Bold else FontWeight.ExtraBold))
         RoundButton(Icons.Rounded.Search, top.search)
         RoundButton(Icons.Rounded.Settings, top.settings)
     }
@@ -476,7 +476,7 @@ private fun SheetRow(item: SheetItem.Row, first: Boolean, last: Boolean, modifie
                 if (Tokens.RowIcons) SHEET_ICONS[item.tag]?.let { RowIcon(it, danger) }
                 Text(item.label, Modifier.weight(1f), maxLines = 2, overflow = TextOverflow.Ellipsis, style = TextStyle(color = if (danger) Tokens.Danger else Tokens.Text, fontSize = Tokens.BodySize, fontWeight = if (minimal) FontWeight.Normal else FontWeight.Medium))
                 item.value?.let {
-                    if (minimal) Text(it, maxLines = 1, style = TextStyle(color = Tokens.Cyan, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold))
+                    if (minimal) Text(it, maxLines = 1, style = TextStyle(color = if (focused) Tokens.Text else Tokens.Cyan, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold))
                     else Text(it, maxLines = 1, modifier = Modifier.background(Tokens.Outline, Tokens.PillShape).padding(horizontal = 10.dp, vertical = 2.dp), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold))
                 }
                 // Rows that open a screen of their own.

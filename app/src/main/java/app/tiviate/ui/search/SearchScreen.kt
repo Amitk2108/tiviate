@@ -394,7 +394,7 @@ fun SearchScreen(sports: Boolean = false, radar: Boolean = false) {
                 if (Tokens.RowIcons) Box(Modifier.size(44.dp).background(Tokens.Cyan.copy(alpha = 0.16f), androidx.compose.foundation.shape.RoundedCornerShape(14.dp)), contentAlignment = Alignment.Center) {
                     androidx.tv.material3.Icon(androidx.compose.material.icons.Icons.Rounded.SportsSoccer, contentDescription = null, tint = Tokens.Cyan, modifier = Modifier.size(24.dp))
                 }
-                Text(t("Sports"), style = TextStyle(color = Tokens.Text, fontSize = 26.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = (-0.3).sp))
+                Text(t("Sports"), style = if (Tokens.minimal) TextStyle(color = Tokens.Text, fontSize = 22.sp, fontWeight = FontWeight.Bold) else TextStyle(color = Tokens.Text, fontSize = 26.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = (-0.3).sp))
             }
             if (withBoard) DayTabs(day, todayTab) { if (it != day) { day = it; board = null; leagueFilter = null } }
             // Reddit (flchamp89): "Live events only" leaves out what starts later; the choice is kept.
@@ -478,7 +478,7 @@ fun SearchScreen(sports: Boolean = false, radar: Boolean = false) {
                             contentDescription = null, tint = Tokens.Cyan, modifier = Modifier.size(24.dp),
                         )
                     }
-                    Text(if (sports) t("Sports") else if (radar) t("Radar") else t("Search"), style = TextStyle(color = Tokens.Text, fontSize = 28.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = (-0.3).sp))
+                    Text(if (sports) t("Sports") else if (radar) t("Radar") else t("Search"), style = if (Tokens.minimal) TextStyle(color = Tokens.Text, fontSize = 22.sp, fontWeight = FontWeight.Bold) else TextStyle(color = Tokens.Text, fontSize = 28.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = (-0.3).sp))
                 }
             }
             if (!phone && current != null) Preview(320.dp)

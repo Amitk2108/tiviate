@@ -73,8 +73,7 @@ fun FileBrowser(onPicked: (String) -> Unit, onCancel: () -> Unit) {
             }
             items(drives.filter { it != dir }, key = { "drive:" + it.absolutePath }) { d -> Entry("💾  ${d.name}") { dir = d } }
             items(entries, key = { it.absolutePath }) { f ->
-                // Minimalist: no folder and file glyphs (files keep their .m3u name); drives and Up keep theirs.
-                Entry(if (Tokens.minimal) f.name else if (f.isDirectory) "📁  ${f.name}" else "📄  ${f.name}") {
+                Entry(if (f.isDirectory) "📁  ${f.name}" else "📄  ${f.name}") {
                     if (f.isDirectory) dir = f else onPicked(f.absolutePath)
                 }
             }
