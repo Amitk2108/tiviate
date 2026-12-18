@@ -179,7 +179,7 @@ private fun DriveSync() {
             }
         }, tag = "sync_drive_sign_in", primary = true)
     } else {
-        NavRow(t("Sign out"), { graph.appScope.launch { graph.settings.update { it.copy(syncDriveRefresh = null) } } }, tag = "sync_drive_sign_out", caption = t("Signed in to Google Drive."))
+        NavRow(t("Sign out"), { graph.appScope.launch { graph.settings.update { it.copy(syncDriveRefresh = null) } } }, tag = "sync_drive_sign_out", caption = t("Signed in to Google Drive."), inlineCaption = true)
     }
     code?.let { c ->
         Text(tf("On your phone or computer, open %s and enter:", c.url), style = TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize))
@@ -238,5 +238,7 @@ private fun FolderSync() {
     NavRow(
         t("Choose a folder"), { runCatching { picker.launch(null) }.onFailure { note = t("This device can't pick a folder.") } }, tag = "sync_folder_pick",
         caption = note ?: settings.syncFolder?.let { android.net.Uri.parse(it).lastPathSegment.orEmpty() },
+        // The folder in use (or why none could be picked) is information: it stays under the name in Minimalist too.
+        inlineCaption = true,
     )
 }

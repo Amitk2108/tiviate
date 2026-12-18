@@ -240,18 +240,23 @@ private fun TwoPaneSettings(video: (@Composable (Modifier) -> Unit)? = null) {
     }
 }
 
-/** Minimalist on a TV: the focused row's help line, in a fixed bar of two lines under the section (empty when it has none). */
+/**
+ * Minimalist on a TV: the focused row's help line, in a fixed bar of three lines under the section (empty, and without
+ * its line, when it has none). Its height follows the font size, so a long help line never clips.
+ */
 @Composable
 private fun HelpBar(text: String?) {
     val lineHeight = 17.sp
+    val shown = !text.isNullOrEmpty()
+    val height = with(androidx.compose.ui.platform.LocalDensity.current) { (lineHeight * 3).toDp() }
     Box(
         Modifier.fillMaxWidth()
-            .drawBehind { drawLine(Tokens.Outline, Offset(0f, 0f), Offset(size.width, 0f), 1.dp.toPx()) }
+            .drawBehind { if (shown) drawLine(Tokens.Outline, Offset(0f, 0f), Offset(size.width, 0f), 1.dp.toPx()) }
             .padding(start = Tokens.RowPadH, end = Tokens.RowPadH, top = 8.dp, bottom = 14.dp)
-            .height(34.dp)
+            .height(height)
             .testTag("settings_help"),
     ) {
-        if (!text.isNullOrEmpty()) Text(text, maxLines = 2, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize, lineHeight = lineHeight))
+        if (!text.isNullOrEmpty()) Text(text, maxLines = 3, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize, lineHeight = lineHeight))
     }
 }
 
@@ -261,15 +266,7 @@ private fun HelpBar(text: String?) {
  * Elsewhere it changes nothing (the help line stays under the row's name).
  */
 @Composable
-internal fun Modifier.settingHelp(caption: String?): Modifier {
-    val help = app.tiviate.ui.components.LocalRowHelp.current ?: return this
-    var focused by remember { mutableStateOf(false) }
-    if (focused) LaunchedEffect(caption) { help.value = caption }
-    return onFocusChanged {
-        if (!it.hasFocus && focused && help.value == caption) help.value = null
-        focused = it.hasFocus
-    }.rowHelp(caption)
-}
+internal fun Modifier.settingHelp(caption: String?): Modifier = rowHelp(caption)
 
 /** A setting's name and help line where nothing takes the focus: the help line always stays under the name. */
 @Composable
@@ -387,7 +384,8 @@ private fun SectionList(selectedSection: Section?, first: FocusRequester, modifi
                 ) {
                     if (Tokens.minimal) {
                         // Minimalist: a compact line of text, no badge; the open section is accent text on the tinted fill.
-                        Row(Modifier.heightIn(min = 36.dp).padding(horizontal = 12.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                        // At least 48 dp on a touch screen (a tablet's two-pane Settings).
+                        Row(Modifier.heightIn(min = if (LocalFormFactor.current != FormFactor.TV) 48.dp else 36.dp).padding(horizontal = 12.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                             Text(s.label, maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = if (selected) Tokens.Cyan else Tokens.Text, fontSize = Tokens.BodySize, fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal))
                         }
                     } else {
@@ -718,7 +716,11 @@ internal fun SectionColumn(content: @Composable () -> Unit) {
     val panel = Tokens.Surface
     val line = if (minimal) Tokens.Outline else Tokens.Background
     val top = LocalSectionTop.current
-    androidx.compose.runtime.CompositionLocalProvider(app.tiviate.ui.components.LocalRowIcon provides ::settingIcon) { Layout(
+    androidx.compose.runtime.CompositionLocalProvider(
+        app.tiviate.ui.components.LocalRowIcon provides ::settingIcon,
+        // Minimalist: the rows have no fill of their own until focused, so the list is flat (no tile per row).
+        app.tiviate.ui.components.LocalRowContainer provides (if (minimal) Color.Transparent else null),
+    ) { Layout(
         { top?.invoke(); content() },
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(top = 6.dp, bottom = 48.dp).drawBehind {
             val corner = CornerRadius(24.dp.toPx())
@@ -781,7 +783,16 @@ internal fun ValueRow(label: String, value: String, tag: String, caption: String
     val badge = if (Tokens.RowIcons) app.tiviate.ui.components.LocalRowIcon.current(tag) else null
     // Minimalist: the value is plain accent text, no pill.
     val minimal = Tokens.minimal
-    FocusSurface(onClick = onClick, modifier = Modifier.fillMaxWidth().heightIn(min = rowMinHeight()).layoutId(GroupedRow).settingHelp(caption).testTag(tag), shape = Tokens.RowShape, scale = 1.01f) {
+    // Minimalist: the value turns to the text colour while the row is focused (accent on the accent-tinted fill read poorly).
+    var focused by remember { mutableStateOf(false) }
+    FocusSurface(
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth().heightIn(min = rowMinHeight()).layoutId(GroupedRow).settingHelp(caption).testTag(tag)
+            .then(if (minimal) Modifier.onFocusChanged { focused = it.hasFocus } else Modifier),
+        shape = Tokens.RowShape,
+        container = app.tiviate.ui.components.LocalRowContainer.current ?: Tokens.Surface,
+        scale = 1.01f,
+    ) {
         Row(Modifier.fillMaxWidth().padding(horizontal = Tokens.RowPadH, vertical = Tokens.RowPadV), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             badge?.let { app.tiviate.ui.components.RowIcon(it) }
             SideOrUnder(Modifier.weight(1f), { app.tiviate.ui.components.RowText(label, caption) }) {
@@ -792,7 +803,7 @@ internal fun ValueRow(label: String, value: String, tag: String, caption: String
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     swatch?.let { Box(Modifier.size(if (minimal) 12.dp else 14.dp).background(it, CircleShape)) }
-                    Text(value, maxLines = 2, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Cyan, fontSize = 14.sp, fontWeight = if (minimal) FontWeight.Medium else FontWeight.Bold))
+                    Text(value, maxLines = 2, overflow = TextOverflow.Ellipsis, style = TextStyle(color = if (minimal && focused) Tokens.Text else Tokens.Cyan, fontSize = 14.sp, fontWeight = if (minimal) FontWeight.Medium else FontWeight.Bold))
                 }
             }
         }
@@ -826,16 +837,21 @@ private fun SideOrUnder(modifier: Modifier, text: @Composable () -> Unit, minTex
  * any setting, instead of a small button found with Left/Right.
  */
 @Composable
-internal fun NavRow(label: String, onClick: () -> Unit, tag: String? = null, caption: String? = null, danger: Boolean = false, icon: ImageVector? = null) {
+internal fun NavRow(
+    label: String, onClick: () -> Unit, tag: String? = null, caption: String? = null, danger: Boolean = false, icon: ImageVector? = null,
+    /** The caption is information (a state, a result), not help: always under the name, never in the help bar. */
+    inlineCaption: Boolean = false,
+) {
     FocusSurface(
         onClick = onClick,
-        modifier = Modifier.fillMaxWidth().heightIn(min = rowMinHeight()).layoutId(GroupedRow).settingHelp(caption).then(if (tag != null) Modifier.testTag(tag) else Modifier),
+        modifier = Modifier.fillMaxWidth().heightIn(min = rowMinHeight()).layoutId(GroupedRow).settingHelp(if (inlineCaption) null else caption).then(if (tag != null) Modifier.testTag(tag) else Modifier),
         shape = Tokens.RowShape,
+        container = app.tiviate.ui.components.LocalRowContainer.current ?: Tokens.Surface,
         scale = 1.01f,
     ) {
         Row(Modifier.fillMaxWidth().padding(horizontal = Tokens.RowPadH, vertical = Tokens.RowPadV), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             if (Tokens.RowIcons) (icon ?: app.tiviate.ui.components.LocalRowIcon.current(tag))?.let { app.tiviate.ui.components.RowIcon(it, danger) }
-            app.tiviate.ui.components.RowText(label, caption, Modifier.weight(1f), color = if (danger) Tokens.Danger else Tokens.Text)
+            app.tiviate.ui.components.RowText(label, caption, Modifier.weight(1f), color = if (danger) Tokens.Danger else Tokens.Text, inlineCaption = inlineCaption)
             Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null, tint = Tokens.TextSecondary, modifier = Modifier.size(22.dp))
         }
     }
@@ -1434,6 +1450,8 @@ private fun GuideSection() {
                 caption = s.url.split(',').map { it.trim() }.filter { it.isNotEmpty() }.let { links ->
                     XtreamUrls.redact(links.firstOrNull() ?: s.url) + if (links.size > 1) "  +${links.size - 1}" else ""
                 } + "\n" + updated,
+                // The link and the update time are information: they stay under the name in Minimalist too.
+                inlineCaption = true,
             )
             s.lastError?.let { InfoRow(t(it), color = Tokens.Danger) } // known errors are translated
             // A guide in the wrong time zone: move all its programmes by an hour at a time.
@@ -1764,6 +1782,7 @@ private fun AppearanceSection() {
             { runCatching { folderPicker.launch(null) }.onFailure { folderNote = t("This device can't pick a folder.") } },
             tag = "setting_logo_folder",
             caption = folderNote ?: t("Pictures named like a channel (for example \"BBC One.png\") replace its logo."),
+            inlineCaption = folderNote != null,
         )
         if (settings.logoFolder != null) NavRow(t("Stop using the folder"), { update { it.copy(logoFolder = null) } }, tag = "setting_logo_folder_off")
         // Logos and posters load again from the provider: for pictures that changed or broke.
@@ -1881,6 +1900,7 @@ private fun AboutSection() {
         NavRow(
             t("Send logs"), { scope.launch { if (!app.tiviate.data.Logs.share(context)) logNote = t("No app on this device can receive the log.") } }, tag = "about_send_logs",
             caption = logNote ?: t("Shares Tiviate's recent log as a text file for a bug report. Links are cut down to their server name and logins are taken out."),
+            inlineCaption = logNote != null,
         )
         // Owner (4 Dec 2026): a report straight to the developer, also from a TV with no app to share to (GitHub #31).
         if (app.tiviate.data.Reports.available) {
