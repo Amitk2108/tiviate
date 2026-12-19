@@ -1383,7 +1383,9 @@ private fun PlaylistsSection() {
                 // it scrolls into view, again as it grows (the code shows once its server is up).
                 val inView = remember { androidx.compose.foundation.relocation.BringIntoViewRequester() }
                 var panelHeight by remember { mutableIntStateOf(0) }
-                LaunchedEffect(panelHeight) { if (panelHeight > 0) inView.bringIntoView() }
+                // Minimalist's help bar leaves the list shorter than the panel: a panel that can't fit is brought to the edge once,
+                // not chased for ever (the scroll went back and forth by a pixel and the screen never came to rest).
+                LaunchedEffect(panelHeight) { if (panelHeight > 0) kotlinx.coroutines.withTimeoutOrNull(600) { inView.bringIntoView() } }
                 app.tiviate.ui.components.PhonePanel(
                     app.tiviate.data.PhoneLink.Form.ORGANISE, onReceive = {},
                     Modifier.fillMaxWidth().bringIntoViewRequester(inView).onSizeChanged { panelHeight = it.height },
