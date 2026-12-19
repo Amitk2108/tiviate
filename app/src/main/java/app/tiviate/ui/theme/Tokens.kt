@@ -21,6 +21,9 @@ import app.tiviate.data.BackgroundTheme
 import app.tiviate.data.ClockSize
 import app.tiviate.data.LogoStyle
 
+/** Tests only (like forcedFormFactor): the whole test suite can run in one style, whatever is saved. */
+@Volatile var forcedUiStyle: app.tiviate.data.UiStyle? = null
+
 /**
  * Appearance chosen in Settings → Appearance. Compose state, so anything reading [Tokens] redraws
  * when the viewer changes a colour, transparency or style — no restart needed.
@@ -50,7 +53,7 @@ object ThemeState {
         loadingSpinner = s.loadingSpinner
         guideLogosFirst = s.guideLogosFirst
         bigLogos = s.bigLogos
-        minimal = s.uiStyle == app.tiviate.data.UiStyle.MINIMALIST
+        minimal = (forcedUiStyle ?: s.uiStyle) == app.tiviate.data.UiStyle.MINIMALIST
         fontScale = s.fontSize.scale
         accent = Color(s.accent.argb)
         background = s.backgroundTheme
