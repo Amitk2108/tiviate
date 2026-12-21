@@ -2,7 +2,7 @@
 
 All notable changes to Tiviate. Versions follow `versionName` in `app/build.gradle.kts`.
 
-## 0.9.9 — 2026-12-22
+## 0.9.9 — 2026-12-21
 
 ### New
 - **Ask Tiviate, an AI assistant with your own key** (Settings → AI assistant): Claude, ChatGPT, Gemini, Grok, DeepSeek,
