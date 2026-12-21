@@ -38,10 +38,9 @@ data class DisplayModeInfo(val id: Int, val width: Int, val height: Int, val ref
 object DisplayModeMatcher {
     fun pick(modes: List<DisplayModeInfo>, current: DisplayModeInfo, frameRate: Float): DisplayModeInfo? {
         if (frameRate <= 1f) return null
-        val sameSize = modes.filter { it.width == current.width && it.height == current.height }
-        return sameSize
-            .filter { isMultiple(it.refreshRate, frameRate) }
-            .minWithOrNull(compareBy({ (it.refreshRate / frameRate).roundToInt() }, { -it.refreshRate }))
+        val matches = modes.filter { it.width == current.width && it.height == current.height && isMultiple(it.refreshRate, frameRate) }
+        // The highest up to 60 Hz: 25 fps → 50 Hz, not the TV's 25 Hz (discussion #121); above 60 Hz only when nothing lower fits.
+        return matches.filter { it.refreshRate <= 60.5f }.maxByOrNull { it.refreshRate } ?: matches.minByOrNull { it.refreshRate }
     }
 
     private fun isMultiple(refresh: Float, fps: Float): Boolean {

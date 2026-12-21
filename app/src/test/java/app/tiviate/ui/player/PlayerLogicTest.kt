@@ -50,6 +50,15 @@ class DisplayModeMatcherTest {
     }
 
     @Test
+    fun aTvThatAlsoOffers25And30HzStillGets50And60() {
+        val tv = listOf(25f, 30f, 50f, 60f, 24f, 120f).mapIndexed { i, hz -> DisplayModeInfo(i, 1920, 1080, hz) }
+        assertEquals(50f, DisplayModeMatcher.pick(tv, tv[3], 25f)?.refreshRate)
+        assertEquals(60f, DisplayModeMatcher.pick(tv, tv[3], 30f)?.refreshRate)
+        assertEquals(24f, DisplayModeMatcher.pick(tv, tv[3], 24f)?.refreshRate)
+        assertEquals(120f, DisplayModeMatcher.pick(tv, tv[3], 40f)?.refreshRate) // nothing up to 60 Hz fits
+    }
+
+    @Test
     fun noSwitchWhenNothingMatches() {
         assertNull(DisplayModeMatcher.pick(listOf(DisplayModeInfo(1, 1920, 1080, 60f)), DisplayModeInfo(1, 1920, 1080, 60f), 25f))
         assertNull(DisplayModeMatcher.pick(modes, modes[0], 0f))
