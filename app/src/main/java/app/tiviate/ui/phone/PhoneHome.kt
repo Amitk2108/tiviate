@@ -170,7 +170,7 @@ fun PhoneHome() {
         }
 
         // ---- What's on ----
-        NowStrip(vm, now, source = if (settings.showPlaylistAndGroup) playlist?.name else null)
+        NowStrip(vm, now, source = if (settings.showPlaylistAndGroup) playlist?.name else null, descriptions = settings.guideDescriptions)
 
         // ---- Below the video: the channels, this channel's programmes or the guide (the video keeps playing) ----
         val view = PhoneHomeView.current
@@ -327,7 +327,7 @@ private fun ThisChannel(
                 if (other) app.tiviate.ui.components.ActionButton(t("Watch"), { vm.tune(channel) }, tag = "phone_programmes_watch")
             }
         }
-        app.tiviate.ui.guide.ChannelProgrammes(channel, programmes, now, selected = null, state = state, guessCatchup = settings.catchupGuess, modifier = Modifier.weight(1f).fillMaxWidth()) { p ->
+        app.tiviate.ui.guide.ChannelProgrammes(channel, programmes, now, selected = null, state = state, guessCatchup = settings.catchupGuess, descriptions = settings.guideDescriptions, modifier = Modifier.weight(1f).fillMaxWidth()) { p ->
             val nowMs = System.currentTimeMillis()
             // What's on now on another channel (or after catch-up) plays at once; everything else, the programme
             // already playing included, shows its card with the description (GitHub #72).
@@ -350,7 +350,7 @@ private fun ThisChannel(
  * on (Reddit: phones never showed that line); the group follows.
  */
 @Composable
-private fun NowStrip(vm: PlayerViewModel, now: Long, source: String? = null) {
+private fun NowStrip(vm: PlayerViewModel, now: Long, source: String? = null, descriptions: Boolean = false) {
     val current by vm.current.collectAsStateWithLifecycle()
     val ch = current
     LaunchedEffect(ch?.epgRef) { ch?.epgRef?.let { vm.loadNowNext(listOf(it)) } }
@@ -377,6 +377,10 @@ private fun NowStrip(vm: PlayerViewModel, now: Long, source: String? = null) {
                 Text("${formatTime(p.startMs)} – ${formatTime(p.stopMs)}", style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
                 ProgressLine(progressOf(p.startMs, p.stopMs, now), Modifier.weight(1f))
                 Text(tf("%d min left", minutesLeft(p.stopMs, now)), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
+            }
+            // GitHub #146 (trmdi): phones showed a description only in a programme's details; the TV shows it under the list.
+            if (descriptions) p.description?.takeIf { it.isNotBlank() }?.let {
+                Text(it, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.testTag("phone_now_description"), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
             }
         }
     }

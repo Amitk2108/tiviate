@@ -77,6 +77,8 @@ fun ChannelProgrammes(
     modifier: Modifier = Modifier,
     /** Settings → Playback → Try catch-up even when the playlist says nothing about it (PR #39). */
     guessCatchup: Boolean = false,
+    /** Phones (GitHub #146, trmdi): two lines of each programme's description under its title. */
+    descriptions: Boolean = false,
     onClick: ((ProgrammeEntity) -> Unit)? = null,
 ) {
     Box(modifier.testTag("guide_channel_programmes")) {
@@ -92,7 +94,7 @@ fun ChannelProgrammes(
                         Text(day, modifier = Modifier.padding(start = 12.dp, top = 8.dp, bottom = 4.dp), style = TextStyle(color = Tokens.Cyan, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold))
                     }
                     // Never focusable: on a TV the guide takes the remote's keys in one place.
-                    ProgrammeLine(channel, p, now, i == selected, guessCatchup, if (onClick == null) Modifier else Modifier.focusProperties { canFocus = false }.clickable { onClick(p) })
+                    ProgrammeLine(channel, p, now, i == selected, guessCatchup, descriptions, if (onClick == null) Modifier else Modifier.focusProperties { canFocus = false }.clickable { onClick(p) })
                 }
             }
         }
@@ -100,7 +102,7 @@ fun ChannelProgrammes(
 }
 
 @Composable
-private fun ProgrammeLine(channel: ChannelEntity, p: ProgrammeEntity, now: Long, selected: Boolean, guessCatchup: Boolean, modifier: Modifier) {
+private fun ProgrammeLine(channel: ChannelEntity, p: ProgrammeEntity, now: Long, selected: Boolean, guessCatchup: Boolean, descriptions: Boolean, modifier: Modifier) {
     val live = p.startMs <= now && now < p.stopMs
     val replay = Catchup.available(Catchup.effectiveType(channel.catchupType, channel.catchupSource, guessCatchup), channel.catchupSource, channel.catchupDays, p.startMs, p.stopMs, now)
     Row(
@@ -116,14 +118,19 @@ private fun ProgrammeLine(channel: ChannelEntity, p: ProgrammeEntity, now: Long,
             style = TextStyle(color = if (live) Tokens.Cyan else Tokens.TextSecondary, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold),
         )
         if (replay) Icon(Icons.Rounded.History, contentDescription = t("Catch-up"), tint = Tokens.Cyan, modifier = Modifier.size(14.dp))
-        Text(
-            // GitHub #33: a long title wraps (up to three lines) instead of being cut.
-            p.title, modifier = Modifier.weight(1f), maxLines = 3, overflow = TextOverflow.Ellipsis,
-            style = TextStyle(
-                color = if (p.stopMs <= now && !selected) Tokens.TextSecondary else Tokens.Text,
-                fontSize = Tokens.BodySize, fontWeight = if (live || selected) FontWeight.SemiBold else FontWeight.Normal,
-            ),
-        )
+        androidx.compose.foundation.layout.Column(Modifier.weight(1f)) {
+            Text(
+                // GitHub #33: a long title wraps (up to three lines) instead of being cut.
+                p.title, maxLines = 3, overflow = TextOverflow.Ellipsis,
+                style = TextStyle(
+                    color = if (p.stopMs <= now && !selected) Tokens.TextSecondary else Tokens.Text,
+                    fontSize = Tokens.BodySize, fontWeight = if (live || selected) FontWeight.SemiBold else FontWeight.Normal,
+                ),
+            )
+            if (descriptions) p.description?.takeIf { it.isNotBlank() }?.let {
+                Text(it, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.testTag("programme_description"), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
+            }
+        }
     }
 }
 

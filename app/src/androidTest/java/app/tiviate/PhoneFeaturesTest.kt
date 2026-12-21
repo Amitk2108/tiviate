@@ -546,6 +546,18 @@ class PhoneFeaturesTest {
         rule.waitUntil(15_000) { graph.player.current.value?.name == "Beacon Sports" }
     }
 
+    /** GitHub #146 (trmdi): phones showed a description only in a programme's details; now under what's on and in This channel. */
+    @Test
+    fun descriptionsShowUnderWhatIsOnAndInThisChannel() {
+        start(xtream = false) { it.copy(guideDescriptions = true) }
+        playFirstChannel()
+        rule.waitUntil(10_000) { rule.onAllNodesWithTagExists("phone_now_description") && rule.textExists("Episode 3 of Aurora News") }
+        rule.onNodeWithTag("phone_view_programmes").performClick()
+        rule.waitUntil(10_000) { rule.onAllNodesWithTagExists("programme_description") }
+        InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand("screencap -p /sdcard/tiviate-phone-descriptions.png").close()
+        Thread.sleep(800)
+    }
+
     /** GitHub #145 (trmdi): a › at the end of each row opens the channel's programmes too, easier to find than the logo. */
     @Test
     fun theArrowAtTheEndOfARowShowsItsProgrammes() {
