@@ -1,6 +1,7 @@
 package app.tiviate.data.record
 
 import java.io.ByteArrayOutputStream
+import java.io.File
 import kotlinx.coroutines.runBlocking
 import okhttp3.mockwebserver.Dispatcher
 import okhttp3.mockwebserver.MockResponse
@@ -11,9 +12,12 @@ import okhttp3.OkHttpClient
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TemporaryFolder
 
 class StreamRecorderTest {
+    @get:Rule val temp = TemporaryFolder()
     private val server = MockWebServer()
     private val routes = HashMap<String, (RecordedRequest) -> MockResponse>()
     private var now = 0L
@@ -35,8 +39,19 @@ class StreamRecorderTest {
     private fun record(path: String, untilMs: Long): Pair<String, String> {
         val out = ByteArrayOutputStream()
         var ext = ""
-        runBlocking { recorder.record(server.url(path).toString(), "Tiviate-test", emptyMap(), untilMs, { e -> ext = e; out }) }
+        runBlocking { recorder.record(server.url(path).toString(), "Tiviate-test", emptyMap(), untilMs, open = { e -> ext = e; out }, openMaster = ::newMaster) }
         return ext to out.toString(Charsets.UTF_8)
+    }
+
+    private fun newMaster() = File(temp.newFolder(), StreamRecorder.LIST)
+
+    /** A recording kept as a folder: its master list's file. */
+    private fun recordFolder(path: String, untilMs: Long): File {
+        var master: File? = null
+        runBlocking {
+            recorder.record(server.url(path).toString(), "Tiviate-test", emptyMap(), untilMs, open = { error("not a single file") }, openMaster = { newMaster().also { master = it } })
+        }
+        return master!!
     }
 
     @Test
@@ -84,14 +99,88 @@ class StreamRecorderTest {
 
     /** TOX3 reports (Go3 Sport HD): the sound in lists of its own; the video variant alone made a silent recording. */
     @Test
-    fun aStreamWhoseSoundComesSeparatelyIsRefusedNotRecordedSilent() {
+    fun aStreamWhoseSoundComesSeparatelyIsKeptAsAFolderWithAMasterList() {
+        // Shaped like ORF 1's list: two sound lists in the variant's group, subtitles, key frames.
         routes["/s/master.m3u8"] = {
-            body("#EXTM3U\n#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID=\"a\",LANGUAGE=\"lt\",NAME=\"LT\",URI=\"lt.m3u8\"\n#EXT-X-STREAM-INF:BANDWIDTH=900000,AUDIO=\"a\"\nvideo.m3u8\n")
+            body(
+                """
+                #EXTM3U
+                #EXT-X-VERSION:7
+                #EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="audio-aacl-206",LANGUAGE="de",NAME="Deutsch",DEFAULT=YES,AUTOSELECT=YES,CHANNELS="2",URI="orf1-audio_206101_de=206000.m3u8"
+                #EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="audio-aacl-206",LANGUAGE="mul",NAME="Multiple languages",AUTOSELECT=YES,CHANNELS="2",URI="orf1-audio_206104_mul=206000.m3u8"
+                #EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="other",LANGUAGE="en",NAME="English",URI="other.m3u8"
+                #EXT-X-MEDIA:TYPE=SUBTITLES,GROUP-ID="textstream",LANGUAGE="de",NAME="Deutsch",AUTOSELECT=YES,URI="orf1-textstream_1270351735_deu=8000.m3u8"
+                #EXT-X-STREAM-INF:BANDWIDTH=815000,CODECS="mp4a.40.2,avc1.4D401E",RESOLUTION=512x288,AUDIO="audio-aacl-206",SUBTITLES="textstream",CLOSED-CAPTIONS=NONE
+                orf1-video=496400.m3u8
+                #EXT-X-STREAM-INF:BANDWIDTH=6415000,CODECS="mp4a.40.2,avc1.640020",RESOLUTION=1280x720,FRAME-RATE=50,AUDIO="audio-aacl-206",SUBTITLES="textstream",CLOSED-CAPTIONS=NONE
+                orf1-video=5299600.m3u8
+                #EXT-X-I-FRAME-STREAM-INF:BANDWIDTH=773000,CODECS="avc1.640020",RESOLUTION=1280x720,URI="keyframes/orf1-video=5299600.m3u8"
+                """.trimIndent(),
+            )
         }
-        routes["/s/video.m3u8"] = { body("#EXTM3U\n#EXTINF:4,\nv.ts\n#EXT-X-ENDLIST\n") }
-        routes["/s/v.ts"] = { body("[v]") }
-        val error = runCatching { record("/s/master.m3u8", untilMs = 60_000) }.exceptionOrNull()
-        assertTrue("refused with a reason, was $error", error?.message.orEmpty().contains("sound"))
+        routes["/s/orf1-video=5299600.m3u8"] = { body("#EXTM3U\n#EXT-X-TARGETDURATION:4\n#EXT-X-MAP:URI=\"v-init.mp4\"\n#EXTINF:4,\nv1.m4s\n#EXTINF:4,\nv2.m4s\n#EXT-X-ENDLIST\n") }
+        routes["/s/v-init.mp4"] = { body("<vi>") }
+        routes["/s/v1.m4s"] = { body("<v1>") }
+        routes["/s/v2.m4s"] = { body("<v2>") }
+        routes["/s/orf1-audio_206101_de=206000.m3u8"] = { body("#EXTM3U\n#EXT-X-TARGETDURATION:4\n#EXTINF:4,\nde1.aac\n#EXTINF:4,\nde2.aac\n#EXT-X-ENDLIST\n") }
+        routes["/s/orf1-audio_206104_mul=206000.m3u8"] = { body("#EXTM3U\n#EXT-X-TARGETDURATION:4\n#EXTINF:8,\nmul.aac\n#EXT-X-ENDLIST\n") }
+        listOf("de1", "de2", "mul").forEach { n -> routes["/s/$n.aac"] = { body("<$n>") } }
+
+        val master = recordFolder("/s/master.m3u8", untilMs = 60_000)
+        val root = master.parentFile!!
+
+        assertEquals(
+            listOf(
+                "#EXTM3U",
+                "#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID=\"audio\",LANGUAGE=\"de\",NAME=\"Deutsch\",DEFAULT=YES,AUTOSELECT=YES,CHANNELS=\"2\",URI=\"audio0/index.m3u8\"",
+                "#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID=\"audio\",LANGUAGE=\"mul\",NAME=\"Multiple languages\",AUTOSELECT=YES,CHANNELS=\"2\",URI=\"audio1/index.m3u8\"",
+                "#EXT-X-STREAM-INF:BANDWIDTH=6415000,CODECS=\"mp4a.40.2,avc1.640020\",RESOLUTION=1280x720,FRAME-RATE=50,AUDIO=\"audio\",CLOSED-CAPTIONS=NONE",
+                "video/index.m3u8",
+            ),
+            master.readLines(),
+        )
+        val video = File(root, "video/index.m3u8").readText()
+        assertTrue(video, video.contains("#EXT-X-MAP:URI=\"init.mp4\"") && video.contains("0.m4s\n") && video.contains("1.m4s\n") && video.endsWith("#EXT-X-ENDLIST\n"))
+        assertEquals("<vi>", File(root, "video/init.mp4").readText())
+        assertEquals("<v2>", File(root, "video/1.m4s").readText())
+        assertEquals("<de2>", File(root, "audio0/1.aac").readText())
+        assertEquals("<mul>", File(root, "audio1/0.aac").readText())
+        assertTrue(File(root, "audio1/index.m3u8").readText().endsWith("#EXTINF:8.000,\n0.aac\n#EXT-X-ENDLIST\n"))
+    }
+
+    @Test
+    fun liveSoundAndPictureListsStartAsFarBackAsTheShortestReaches() {
+        routes["/a/master.m3u8"] = {
+            body("#EXTM3U\n#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID=\"a\",URI=\"sound.m3u8\"\n#EXT-X-STREAM-INF:BANDWIDTH=900000,AUDIO=\"a\"\nvideo.m3u8\n")
+        }
+        var videoCalls = 0
+        var soundCalls = 0
+        // 12 s of picture, but only 8 s of sound: the first picture segment is older than any sound.
+        routes["/a/video.m3u8"] = {
+            val end = if (++videoCalls == 1) "" else "#EXT-X-ENDLIST\n"
+            body("#EXTM3U\n#EXT-X-TARGETDURATION:4\n#EXT-X-MEDIA-SEQUENCE:1\n#EXTINF:4,\nv1.ts\n#EXTINF:4,\nv2.ts\n#EXTINF:4,\nv3.ts\n$end")
+        }
+        routes["/a/sound.m3u8"] = {
+            val end = if (++soundCalls == 1) "" else "#EXT-X-ENDLIST\n"
+            body("#EXTM3U\n#EXT-X-TARGETDURATION:2\n#EXT-X-MEDIA-SEQUENCE:7\n#EXTINF:2,\na7.ts\n#EXTINF:2,\na8.ts\n#EXTINF:2,\na9.ts\n#EXTINF:2,\na10.ts\n$end")
+        }
+        listOf("v1", "v2", "v3", "a7", "a8", "a9", "a10").forEach { n -> routes["/a/$n.ts"] = { body("<$n>") } }
+
+        val root = recordFolder("/a/master.m3u8", untilMs = 60_000).parentFile!!
+
+        assertEquals(listOf("<v2>", "<v3>"), listOf("0", "1").map { File(root, "video/$it.ts").readText() })
+        assertTrue("no older picture", !File(root, "video/2.ts").exists())
+        assertEquals(listOf("<a7>", "<a8>", "<a9>", "<a10>"), (0..3).map { File(root, "audio0/$it.ts").readText() })
+    }
+
+    @Test
+    fun aVariantWithoutASoundGroupIsRecordedAsOneFile() {
+        routes["/n/master.m3u8"] = {
+            body("#EXTM3U\n#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID=\"a\",URI=\"lt.m3u8\"\n#EXT-X-STREAM-INF:BANDWIDTH=900000\nvideo.m3u8\n")
+        }
+        routes["/n/video.m3u8"] = { body("#EXTM3U\n#EXTINF:4,\nv.ts\n#EXT-X-ENDLIST\n") }
+        routes["/n/v.ts"] = { body("[v]") }
+        assertEquals("ts" to "[v]", record("/n/master.m3u8", untilMs = 60_000))
     }
 
     @Test
@@ -114,7 +203,7 @@ class StreamRecorderTest {
     private fun download(path: String): Pair<String, String> {
         val out = ByteArrayOutputStream()
         var ext = ""
-        runBlocking { recorder.download(server.url(path).toString(), "Tiviate-test", emptyMap(), { e -> ext = e; out.reset(); out }) }
+        runBlocking { recorder.download(server.url(path).toString(), "Tiviate-test", emptyMap(), open = { e -> ext = e; out.reset(); out }, openMaster = ::newMaster) }
         return ext to out.toString(Charsets.UTF_8)
     }
 

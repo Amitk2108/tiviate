@@ -172,7 +172,11 @@ object Recordings {
         val r = graph.db.recordings().get(id) ?: return
         stopping += id
         WorkManager.getInstance(context).cancelUniqueWork(workName(id))
-        r.path?.let { runCatching { File(it).delete() } }
+        r.path?.let { path ->
+            // A recording kept as a folder is listed by its master list: the folder goes with it.
+            val file = File(path)
+            runCatching { if (file.name == StreamRecorder.LIST) file.parentFile?.deleteRecursively() else file.delete() }
+        }
         graph.db.recordings().delete(id)
     }
 
@@ -277,6 +281,15 @@ class RecordingWorker(context: Context, params: WorkerParameters) : CoroutineWor
                     File(dir, "${Recordings.fileName(r)}.$ext").also { file = it }.outputStream().buffered(256 * 1024)
                 }
             }
+            // A new folder (never one already there: it is deleted whole with the recording).
+            val openMaster = {
+                // Going on in a .ts file cut short: picture and sound in a folder can't be added to it, so what was saved stays.
+                if (earlier != null) throw java.io.IOException(t("Recording failed"))
+                val name = Recordings.fileName(r)
+                val folder = generateSequence(1) { it + 1 }.map { File(dir, if (it == 1) name else "$name ($it)") }.first { !it.exists() }
+                if (!folder.mkdirs()) throw java.io.IOException("Can't create ${folder.path}")
+                File(folder, StreamRecorder.LIST).also { file = it }
+            }
             val onProgress = { total: Long ->
                 bytes = before + total // first: what was just written counts when the viewer stops it
                 if (id in Recordings.stopping) throw StoppedByViewer()
@@ -284,7 +297,7 @@ class RecordingWorker(context: Context, params: WorkerParameters) : CoroutineWor
                 if (now - lastSaved > 5_000) { lastSaved = now; kotlinx.coroutines.runBlocking { dao.setFile(id, file?.path, bytes) } }
             }
             bytes = before + if (download != null) {
-                StreamRecorder(graph.http).download(download, playlist?.userAgent ?: settings.defaultUserAgent ?: HttpClients.defaultUserAgent, emptyMap(), open, onProgress)
+                StreamRecorder(graph.http).download(download, playlist?.userAgent ?: settings.defaultUserAgent ?: HttpClients.defaultUserAgent, emptyMap(), open, openMaster, onProgress)
             } else {
                 StreamRecorder(graph.http).record(
                     url = channel!!.streamUrl,
@@ -292,6 +305,7 @@ class RecordingWorker(context: Context, params: WorkerParameters) : CoroutineWor
                     headers = channel.requestHeaders(),
                     untilMs = r.stopMs,
                     open = open,
+                    openMaster = openMaster,
                     onProgress = onProgress,
                 )
             }
