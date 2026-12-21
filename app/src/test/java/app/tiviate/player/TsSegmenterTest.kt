@@ -59,6 +59,29 @@ class TsSegmenterTest {
         assertTrue("each segment opens with the good PAT and PMT", segments.all { pid(it.first, 0) == 0 && pid(it.first, 188) == pmtPid && it.first[188 + 4].toInt() != 250.toByte().toInt() })
     }
 
+    /**
+     * Crash reports (0.9.7, Fire TV AFTKRT, again and again): a channel that marks only its first keyframe grew one segment
+     * until the box ran out of memory. Past the size limit a segment ends at the next picture all the same.
+     */
+    @Test
+    fun aChannelThatStopsMarkingKeyframesStillGetsSegmentsOfALimitedSize() {
+        val video = 256
+        var marked = false
+        val unmarked = stream.copyOf()
+        for (at in unmarked.indices step 188) {
+            val adaptation = unmarked[at + 3].toInt() and 0x20 != 0
+            if (pid(unmarked, at) != video || !adaptation || unmarked[at + 4].toInt() == 0 || unmarked[at + 5].toInt() and 0x40 == 0) continue
+            if (marked) unmarked[at + 5] = (unmarked[at + 5].toInt() and 0x40.inv()).toByte() else marked = true
+        }
+        val limit = 60_000
+        val out = ArrayList<Pair<ByteArray, Long>>()
+        val segmenter = TsSegmenter(targetUs = 2_000_000, maxBytes = limit) { bytes, durationUs -> out += bytes to durationUs }
+        segmenter.write(unmarked, 0, unmarked.size)
+        assertTrue("segments still come: ${out.size}", out.size >= 3)
+        assertTrue("none grows past the limit by more than a picture's packets", out.all { it.first.size < limit + 64 * 1024 })
+        assertTrue("each still opens with the tables", out.all { pid(it.first, 0) == 0 && it.second in 1..60_000_000L })
+    }
+
     @Test
     fun aStreamJoinedMidPacketFindsItsFeet() {
         val joined = ByteArray(77) { 0x11 } + stream.copyOfRange(188 * 3 + 50, stream.size)

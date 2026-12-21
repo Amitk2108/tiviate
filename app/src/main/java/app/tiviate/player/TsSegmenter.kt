@@ -7,7 +7,12 @@ import java.io.ByteArrayOutputStream
  * when there is no video) once [targetUs] have passed, with the time its PTS say. Each segment starts with the
  * stream's PAT and PMT, so it plays on its own after a seek. Packets before the first keyframe are dropped.
  */
-class TsSegmenter(private val targetUs: Long = 2_000_000, private val onSegment: (bytes: ByteArray, durationUs: Long) -> Unit) {
+class TsSegmenter(
+    private val targetUs: Long = 2_000_000,
+    /** Past this a segment ends at the next picture, keyframe or not; at twice this with nowhere to cut, it is dropped. */
+    private val maxBytes: Int = 16 * 1024 * 1024,
+    private val onSegment: (bytes: ByteArray, durationUs: Long) -> Unit,
+) {
     private val packet = ByteArray(PACKET)
     private var filled = 0
     private var pat: ByteArray? = null
@@ -51,21 +56,26 @@ class TsSegmenter(private val targetUs: Long = 2_000_000, private val onSegment:
             pid == mainPid && start && payload + 14 <= PACKET -> pts(p, payload)?.let { pts ->
                 val keyframe = adaptation and 2 != 0 && (p[4].toInt() and 0xFF) > 0 && p[5].toInt() and 0x40 != 0
                 if (keyframe) keyframes = true
-                if (keyframe || !keyframes) cutAt(pts)
+                // A channel that stops marking keyframes (or whose clock stalls) grew one segment until the box ran out
+                // of memory (crash reports, 0.9.7, Fire TV): past maxBytes any picture start ends it.
+                val tooBig = (current?.size() ?: 0) >= maxBytes
+                if (keyframe || !keyframes || tooBig) cutAt(pts, force = tooBig)
             }
         }
-        current?.write(p, 0, PACKET)
+        val segment = current ?: return
+        if (segment.size() >= 2 * maxBytes) current = null else segment.write(p, 0, PACKET) // no picture start to cut at
     }
 
     /** A segment may start here: the one being filled ends when it is long enough. */
-    private fun cutAt(pts: Long) {
+    private fun cutAt(pts: Long, force: Boolean = false) {
         val tables = listOfNotNull(pat, pmt)
         if (tables.size < 2) return
         val segment = current
         if (segment != null) {
             val elapsedUs = ((pts - startPts) and PTS_MASK) * 100 / 9
-            if (elapsedUs < targetUs) return
-            onSegment(segment.toByteArray(), elapsedUs)
+            if (elapsedUs < targetUs && !force) return
+            // A stalled or jumping clock says nothing useful about a forced cut's length.
+            onSegment(segment.toByteArray(), if (force && elapsedUs !in 1..MAX_SEGMENT_US) targetUs else elapsedUs)
         }
         current = ByteArrayOutputStream().also { out -> tables.forEach { out.write(it, 0, PACKET) } }
         startPts = pts
@@ -114,6 +124,7 @@ class TsSegmenter(private val targetUs: Long = 2_000_000, private val onSegment:
         const val PACKET = 188
         const val SYNC = 0x47.toByte()
         const val PTS_MASK = (1L shl 33) - 1
+        const val MAX_SEGMENT_US = 60_000_000L
         /** MPEG-1/2, MPEG-4 part 2, H.264, H.265, AVS2/3. */
         val VIDEO_TYPES = setOf(0x01, 0x02, 0x10, 0x1B, 0x24, 0x42, 0xD2)
     }

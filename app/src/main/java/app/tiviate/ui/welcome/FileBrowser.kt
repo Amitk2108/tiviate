@@ -67,7 +67,7 @@ fun FileBrowser(onPicked: (String) -> Unit, onCancel: () -> Unit) {
         if (!granted) Text(t("Allow storage access to browse files."), style = TextStyle(color = Tokens.Danger, fontSize = Tokens.BodySize))
         LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp), contentPadding = ListFocusRoom) {
             if (dir != root && dir.parentFile != null) {
-                item(key = "..") { Entry("⬆  Up one folder") { dir = dir.parentFile!! } }
+                item(key = "..") { Entry("⬆  Up one folder") { dir.parentFile?.let { dir = it } } } // two quick presses reached the top (crash report #261)
             }
             items(drives.filter { it != dir }, key = { "drive:" + it.absolutePath }) { d -> Entry("💾  ${d.name}") { dir = d } }
             items(entries, key = { it.absolutePath }) { f ->
