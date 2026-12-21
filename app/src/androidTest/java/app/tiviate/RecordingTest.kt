@@ -84,7 +84,11 @@ class RecordingTest {
         val made = recordings().single()
         assertEquals("Aurora News", made.channelName)
         val file = File(made.path!!)
-        assertTrue("the file is there and not empty", file.length() > 10_000)
+        // The test stream sends its sound in lists of its own (EXT-X-MEDIA), so it's kept as a folder with a list of its
+        // own (PR #154); before that it couldn't be recorded at all, and this test failed.
+        val saved = if (file.name == "index.m3u8") file.parentFile!! else file
+        assertTrue("the picture and sound are there", saved.walkTopDown().filter { it.isFile }.sumOf { it.length() } > 10_000)
+        if (saved.isDirectory) assertTrue("both sound lists are kept", File(saved, "audio0").isDirectory && File(saved, "audio1").isDirectory)
 
         Remote.back()
         rule.waitUntil(3_000) { !rule.onAllNodesWithTagExists("options_panel") }
@@ -97,7 +101,7 @@ class RecordingTest {
         rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("recordings_screen") }
         rule.onNodeWithTag("recording_delete_0").activate()
         rule.waitUntil(5_000) { recordings().isEmpty() }
-        assertTrue("the file goes too", !file.exists())
+        assertTrue("the file goes too", !saved.exists())
     }
 
     @Test
