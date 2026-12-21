@@ -230,6 +230,10 @@ interface ChannelDao {
     )
     suspend fun search(playlistId: Long, ftsQuery: String, limit: Int = 50): List<ChannelEntity>
 
+    /** Names matching the LIKE [pattern] anywhere: Chinese, Japanese and Korean names have no spaces for [search]'s word starts (discussion #141). */
+    @Query("SELECT c.* FROM channel c WHERE c.playlistId = :playlistId AND ${ChannelQuery.VISIBLE} AND c.name LIKE :pattern ORDER BY c.sortIndex LIMIT :limit")
+    suspend fun searchContaining(playlistId: Long, pattern: String, limit: Int = 50): List<ChannelEntity>
+
     /** The names of a playlist's visible channels: search checks its index against them (GitHub #52). */
     @Query("SELECT c.name FROM channel c WHERE c.playlistId = :playlistId AND ${ChannelQuery.VISIBLE}")
     suspend fun visibleNames(playlistId: Long): List<String>

@@ -221,6 +221,24 @@ class ChannelRepositoryTest {
         assertEquals(listOf("Markíza"), repo.search(pid, "markiza").channels.map { it.name })
     }
 
+    /** Discussion #141 (AlexYangYH): Chinese names run words together, so "新闻" must be found inside "综合新闻" and "ABC新闻" too. */
+    @Test
+    fun chineseWordsAreFoundInsideANameNotOnlyAtItsStart() = runBlocking {
+        val pid = db.playlists().insert(PlaylistEntity(name = "P", type = PlaylistType.M3U_URL, url = "u"))
+        db.channels().insertAll(
+            listOf("新闻综合", "ABC 新闻", "综合新闻", "ABC新闻", "体育").mapIndexed { i, n ->
+                ChannelEntity(
+                    playlistId = pid, stableKey = n, number = i + 1, name = n, groupName = "G", logoUrl = null, streamUrl = "s$i",
+                    tvgId = null, tvgName = null, userAgent = null, referrer = null, epgRef = null, logoFallback = null,
+                    catchupDays = null, sortIndex = i + 1, syncStamp = 1,
+                )
+            },
+        )
+        assertEquals(listOf("新闻综合", "ABC 新闻", "综合新闻", "ABC新闻"), repo.search(pid, "新闻").channels.map { it.name })
+        assertEquals(listOf("ABC 新闻", "ABC新闻"), repo.search(pid, "abc 新闻").channels.map { it.name })
+        assertEquals("other scripts still match word starts", null, ChannelRepository.containsPattern("sky news"))
+    }
+
     /** GitHub #52 (after #46): a TV found nothing for "ТНТ" although the channel was there. A search index out of step mends itself. */
     @Test
     fun aSearchIndexOutOfStepIsRebuilt() = runBlocking {

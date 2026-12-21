@@ -340,6 +340,12 @@ class ChannelRepository(
 
         private val NON_WORD = Regex("""[^\p{L}\p{N}]+""")
         private val MARKS = Regex("""\p{Mn}+""")
+        private val NO_SPACES = setOf(Character.UnicodeScript.HAN, Character.UnicodeScript.HIRAGANA, Character.UnicodeScript.KATAKANA, Character.UnicodeScript.HANGUL)
+
+        /** "ABC 新闻" → "%abc%新闻%" when it has Chinese, Japanese or Korean letters: their names run words together (discussion #141). */
+        internal fun containsPattern(text: String): String? =
+            text.takeIf { t -> t.codePoints().anyMatch { Character.UnicodeScript.of(it) in NO_SPACES } }
+                ?.lowercase()?.split(NON_WORD)?.filter { it.isNotEmpty() }?.joinToString("%", "%", "%")
 
         /** As the search index matches: every word typed starts a word of [name], whatever its case or accents. */
         internal fun nameMatches(name: String, text: String): Boolean {
@@ -439,12 +445,13 @@ class ChannelRepository(
     /** The channel part of [search]: an index lookup, quick on any list; the search screen shows it before the guide's part (GitHub #52). */
     suspend fun searchChannels(playlistId: Long, text: String, favoritesFirst: Boolean = false): List<ChannelEntity> {
         val fts = ftsQuery(text) ?: return emptyList()
-        var found = db.channels().search(playlistId, fts)
+        val containing = containsPattern(text)
+        var found = if (containing != null) db.channels().searchContaining(playlistId, containing) else db.channels().search(playlistId, fts)
         // "Play a channel's repeats as its sources": search folds the repeats like the browsing lists do —
         // one row per channel, the repeats staying out (they remain extra sources of the row kept here).
         if (repeatsAsSources.first()) found = found.distinctBy { it.stableKey }
         // shortcut: only an index that finds nothing is checked; one missing some channels isn't noticed.
-        if (found.isEmpty() && db.channels().visibleNames(playlistId).any { nameMatches(it, text) }) {
+        if (found.isEmpty() && containing == null && db.channels().visibleNames(playlistId).any { nameMatches(it, text) }) {
             // The index missed channels that are there (GitHub #52: a TV found nothing for "ТНТ"): it is built again.
             EventLog.problem("Search", "the index missed channels, rebuilding it")
             kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { db.openHelper.writableDatabase.execSQL("INSERT INTO channel_fts(channel_fts) VALUES('rebuild')") }
