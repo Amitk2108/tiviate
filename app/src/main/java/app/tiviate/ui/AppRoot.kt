@@ -57,13 +57,21 @@ fun AppRoot() {
     // Fullscreen video on a phone or tablet (the Live screen held sideways): no system bars.
     val immersive = formFactor != FormFactor.TV &&
         ((nav.current == Screen.Player && !(phoneLayout && portrait)) || nav.current is Screen.VodPlayer || nav.current == Screen.MultiView)
-    LaunchedEffect(immersive, formFactor) {
+    // "Show the status bar when the phone is upright" off (GitHub #73, Sofiane by email): hidden on every screen, kept hidden
+    // after fullscreen video too (showing all bars on the way back brought it back).
+    val statusBar by remember { graph.settings.settings.map { it.statusBarUpright } }.collectAsState(true)
+    LaunchedEffect(immersive, formFactor, statusBar) {
         if (formFactor == FormFactor.TV) return@LaunchedEffect
         val window = (context as? android.app.Activity)?.window ?: return@LaunchedEffect
         androidx.core.view.WindowCompat.getInsetsController(window, window.decorView).apply {
             systemBarsBehavior = androidx.core.view.WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
             val bars = androidx.core.view.WindowInsetsCompat.Type.systemBars()
-            if (immersive) hide(bars) else show(bars)
+            val status = androidx.core.view.WindowInsetsCompat.Type.statusBars()
+            when {
+                immersive -> hide(bars)
+                statusBar -> show(bars)
+                else -> { show(bars and status.inv()); hide(status) }
+            }
         }
     }
 
@@ -242,8 +250,16 @@ fun AppRoot() {
                     // video: of system bars that can't hide (GitHub #120: a car screen's bar at the top covered the video
                     // and the menu); where bars hide, as on TVs and phones in fullscreen, this is no room at all.
                     .then(
-                        if (formFactor != FormFactor.TV && !immersive) Modifier.safeDrawingPadding()
-                        else Modifier.windowInsetsPadding(androidx.compose.foundation.layout.WindowInsets.systemBars),
+                        when {
+                            // Status bar hidden upright: the Live screen's video goes right to the top (Sofiane by email).
+                            formFactor != FormFactor.TV && !immersive && !statusBar && nav.current == Screen.Player -> Modifier.windowInsetsPadding(
+                                androidx.compose.foundation.layout.WindowInsets.safeDrawing.only(
+                                    androidx.compose.foundation.layout.WindowInsetsSides.Horizontal + androidx.compose.foundation.layout.WindowInsetsSides.Bottom,
+                                ),
+                            )
+                            formFactor != FormFactor.TV && !immersive -> Modifier.safeDrawingPadding()
+                            else -> Modifier.windowInsetsPadding(androidx.compose.foundation.layout.WindowInsets.systemBars)
+                        },
                     ),
             ) {
             // The restore question takes Back over the screens behind it (GitHub #45): theirs give way while it is up.

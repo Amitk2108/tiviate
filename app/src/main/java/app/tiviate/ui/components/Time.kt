@@ -81,9 +81,9 @@ fun progressOf(startMs: Long, stopMs: Long, nowMs: Long): Float =
     if (stopMs <= startMs) 0f else ((nowMs - startMs).toFloat() / (stopMs - startMs)).coerceIn(0f, 1f)
 
 @Composable
-fun ProgressLine(progress: Float, modifier: Modifier = Modifier, height: Dp = 3.dp) {
+fun ProgressLine(progress: Float, modifier: Modifier = Modifier, height: Dp = 3.dp, color: androidx.compose.ui.graphics.Color = Tokens.Cyan) {
     Box(modifier.fillMaxWidth().height(height).clip(Tokens.SmallShape).background(Tokens.Outline)) {
-        Box(Modifier.fillMaxHeight().fillMaxWidth(progress).background(Tokens.Cyan))
+        Box(Modifier.fillMaxHeight().fillMaxWidth(progress).background(color))
     }
 }
 

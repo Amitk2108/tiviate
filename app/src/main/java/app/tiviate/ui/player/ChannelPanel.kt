@@ -1,6 +1,7 @@
 package app.tiviate.ui.player
 
 import androidx.compose.material.icons.rounded.PlaylistPlay
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.SportsSoccer
 import androidx.compose.material.icons.rounded.Search
@@ -582,10 +583,13 @@ internal fun ChannelRow(
     /** Touch screens: a tap on the logo (instead of the row) shows the channel's programmes. */
     onLogoClick: (() -> Unit)? = null,
 ) {
+    // Phones and tablets (GitHub #145, trmdi): the playing row is tinted instead of outlined, other rows' progress is grey,
+    // and a › at the end opens the programmes as the logo does.
+    val touch = onLogoClick != null
     FocusSurface(
         onClick = onClick, onLongClick = onLongClick,
-        modifier = modifier.fillMaxWidth().height(64.dp).then(if (isPlaying) Modifier.border(1.5.dp, Tokens.LiveSoft, RoundedCornerShape(14.dp)) else Modifier),
-        container = androidx.compose.ui.graphics.Color.Transparent, shape = RoundedCornerShape(14.dp), scale = 1.02f,
+        modifier = modifier.fillMaxWidth().height(64.dp).then(if (isPlaying && !touch) Modifier.border(1.5.dp, Tokens.LiveSoft, RoundedCornerShape(14.dp)) else Modifier),
+        container = if (isPlaying && touch) Tokens.Selected else androidx.compose.ui.graphics.Color.Transparent, shape = RoundedCornerShape(14.dp), scale = 1.02f,
     ) {
         if (channel == null) return@FocusSurface
         Row(Modifier.fillMaxSize().padding(horizontal = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -615,7 +619,19 @@ internal fun ChannelRow(
                 val p = info?.now
                 if (p != null) {
                     Text(p.title, maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
-                    ProgressLine(progressOf(p.startMs, p.stopMs, now), height = 2.dp)
+                    ProgressLine(progressOf(p.startMs, p.stopMs, now), height = 2.dp, color = if (touch && !isPlaying) Tokens.TextSecondary.copy(alpha = 0.55f) else Tokens.Cyan)
+                }
+            }
+            if (onLogoClick != null) {
+                androidx.compose.foundation.layout.Box(
+                    Modifier.size(48.dp).clickable(onClickLabel = t("Programmes"), role = androidx.compose.ui.semantics.Role.Button, onClick = onLogoClick)
+                        .testTag("phone_channel_programmes"),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    androidx.tv.material3.Icon(
+                        androidx.compose.material.icons.Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = t("Programmes"),
+                        tint = Tokens.TextSecondary, modifier = Modifier.size(24.dp),
+                    )
                 }
             }
         }
