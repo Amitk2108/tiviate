@@ -12,6 +12,7 @@ import app.tiviate.data.SyncProgress
 import androidx.compose.material.icons.rounded.Restore
 import androidx.compose.material.icons.rounded.Router
 import androidx.compose.material.icons.rounded.Key
+import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Backup
 import androidx.compose.material.icons.rounded.SystemUpdate
 import androidx.compose.foundation.shape.CircleShape
@@ -150,6 +151,7 @@ import app.tiviate.ui.components.PinDialog
 
 private enum class Section(val tag: String, val english: String, val icon: ImageVector) {
     GENERAL("section_general", "General", Icons.Rounded.Tune),
+    AI("section_ai", "AI assistant", Icons.Rounded.AutoAwesome),
     PLAYLISTS("section_playlists", "Playlists", Icons.Rounded.PlaylistPlay),
     GUIDE("section_guide", "TV guide", Icons.Rounded.CalendarMonth),
     SPORTS("section_sports", "Sports", Icons.Rounded.SportsSoccer),
@@ -201,6 +203,14 @@ private object SettingsMemory {
      * playlist came back to the Settings list, not to Playlists). Back from the section clears it.
      */
     var phoneOpen: Section? = null
+}
+
+/** Settings opens on the section named [english] (as the section list says it): the assistant's "Open it". */
+fun settingsOpenSection(english: String) {
+    Section.entries.firstOrNull { it.english == english }?.let {
+        SettingsMemory.section = it
+        SettingsMemory.jump = true
+    }
 }
 
 /** Settings opens on API keys: the films' "free TMDB key" hint (sofiane, 11 Dec: TMDB was there but hard to find). */
@@ -375,6 +385,7 @@ private fun sectionSummary(s: Section, settings: AppSettings): String? = when (s
     Section.PLAYER -> settings.bufferPreset.label
     Section.PROFILES -> if (settings.profiles) t("On") else t("Off")
     Section.SYNC -> t("Sync between devices")
+    Section.AI -> if (settings.aiService == app.tiviate.data.ai.AiService.OFF) t("Off") else settings.aiService.label
     Section.OTHER -> t("Recent channels")
     Section.ABOUT -> BuildConfig.VERSION_NAME
     else -> null
@@ -384,6 +395,7 @@ private fun sectionSummary(s: Section, settings: AppSettings): String? = when (s
 private fun SectionContent(section: Section) {
             when (section) {
                 Section.GENERAL -> GeneralSection()
+                Section.AI -> AiSection()
                 Section.PLAYLISTS -> PlaylistsSection()
                 Section.GUIDE -> GuideSection()
                 Section.SPORTS -> SportsSection()
@@ -576,6 +588,164 @@ private fun KidsGroupsDialog(profile: app.tiviate.data.db.ProfileEntity, onDone:
  * The viewer's own free keys for Movies & Series extras: TMDB, OMDb, OpenSubtitles. Saved as typed, shown as dots,
  * checked with a request that costs nothing; a guide says how to get each one.
  */
+/**
+ * The AI assistant (owner, 21 Dec 2026): which service, the viewer's own key, the model, and whether it may change
+ * settings. The key stays on this device (not in backups or sync); it costs the viewer money if it leaks.
+ */
+@Composable
+private fun AiSection() {
+    val graph = LocalGraph.current
+    val scope = rememberCoroutineScope()
+    val nav = LocalNavigator.current
+    val settings by graph.settings.settings.collectAsStateWithLifecycle(graph.settings.latest)
+    val service = settings.aiService
+    var key by remember(settings.aiKey) { mutableStateOf(settings.aiKey.orEmpty()) }
+    var address by remember(service, settings.aiAddress) { mutableStateOf(settings.aiAddress ?: service.address.orEmpty()) }
+    var pickingService by remember { mutableStateOf(false) }
+    var models by remember(service) { mutableStateOf<List<String>?>(null) }
+    var pickingModel by remember { mutableStateOf(false) }
+    var pickingLanguage by remember { mutableStateOf(false) }
+    var status by remember(service) { mutableStateOf<Pair<String, Boolean>?>(null) }
+    var checking by remember { mutableStateOf(false) }
+    androidx.activity.compose.BackHandler(enabled = pickingService || pickingModel || pickingLanguage) { pickingService = false; pickingModel = false; pickingLanguage = false }
+
+    suspend fun save() = graph.settings.update { s ->
+        s.copy(aiKey = key.trim().ifEmpty { null }, aiAddress = address.trim().takeIf { it.isNotEmpty() && it != service.address })
+    }
+    // The key and address saved, then the service's model list: it proves the key works and gives the choices.
+    suspend fun check(): List<String>? {
+        checking = true
+        save()
+        val s = graph.settings.settings.first()
+        val where = s.aiAddress ?: service.address.orEmpty()
+        val found = try {
+            if (service.isClaude) app.tiviate.data.ai.ClaudeChat.models(graph.http, s.aiKey.orEmpty(), where)
+            else app.tiviate.data.ai.OpenAiChat.models(graph.http, s.aiKey, where)
+        } catch (e: app.tiviate.data.ai.AiException) {
+            status = aiProblem(e) to false
+            null
+        }
+        if (found != null) status = tf("The key works: %d models.", found.size) to true
+        checking = false
+        return found
+    }
+
+    SectionColumn {
+        Caption(t("Ask Tiviate in your own words: play a channel, find what's on, record, change a setting, or ask how something works and why a channel won't play. It uses your own AI key, so each question costs a little on that AI account."))
+        ValueRow(t("AI service"), service.label, "setting_ai_service") { pickingService = true }
+        if (service != app.tiviate.data.ai.AiService.OFF) {
+            TvTextField(
+                t("Key"), key, { key = it },
+                Modifier.fillMaxWidth(), tag = "ai_key", password = true, keyboardType = androidx.compose.ui.text.input.KeyboardType.Password,
+            )
+            service.keyPage?.let { Caption(tf("Get a key at %s", it)) }
+            // Long keys are easier to paste on a phone.
+            if (LocalFormFactor.current == FormFactor.TV) {
+                app.tiviate.ui.components.PhonePanel(app.tiviate.data.PhoneLink.Form.KEYS, { f ->
+                    f["ai"]?.trim()?.ifEmpty { null }?.let { v -> key = v; graph.settings.update { it.copy(aiKey = v) }; check() }
+                }, Modifier.fillMaxWidth())
+            }
+            if (!service.isClaude || settings.aiAddress != null) {
+                TvTextField(t("Service address"), address, { address = it }, Modifier.fillMaxWidth(), tag = "ai_address", hint = service.address ?: "http://…/v1")
+            }
+            ValueRow(t("Model"), settings.aiModel ?: service.defaultModel ?: t("Choose one"), "setting_ai_model") {
+                scope.launch {
+                    val list = models ?: if (service.isClaude && settings.aiKey.isNullOrBlank()) app.tiviate.data.ai.AiService.CLAUDE_MODELS else check()
+                    models = list
+                    if (list != null) pickingModel = true
+                }
+            }
+            ActionButton(if (checking) t("Checking…") else t("Save and check"), { if (!checking) scope.launch { models = check() } }, primary = true, tag = "ai_check")
+            status?.let { (text, ok) -> InfoRow(text, color = if (ok) Tokens.Cyan else Tokens.Danger) }
+            ToggleRow(
+                t("Let the assistant change settings"), settings.aiChangesSettings,
+                { scope.launch { graph.settings.update { it.copy(aiChangesSettings = !it.aiChangesSettings) } } },
+                tag = "setting_ai_changes", caption = t("Each change shows Undo. Off: it only says where a setting is."),
+            )
+            NavRow(t("Talk to Tiviate now"), { scope.launch { save(); nav.push(Screen.Assistant) } }, tag = "setting_ai_open")
+            // AI subtitles: their own switch, off until turned on (owner: "give option to on off ai subtitle").
+            ToggleRow(
+                t("Translate subtitles with AI"), settings.aiSubtitles,
+                { scope.launch { graph.settings.update { it.copy(aiSubtitles = !it.aiSubtitles) } } },
+                tag = "setting_ai_subtitles",
+                caption = t("Subtitles that are on are translated as they appear. Each new line is one short question to the AI service, so a quick, cheap model is best. Subtitles sent as pictures stay as they are."),
+            )
+            ToggleRow(
+                t("Live subtitles from the sound (test)"), settings.aiLiveSubtitles,
+                { scope.launch { graph.settings.update { it.copy(aiLiveSubtitles = !it.aiLiveSubtitles) } } },
+                tag = "setting_ai_live_subtitles",
+                caption = t("Turns what's said into subtitles, a few seconds behind the speech. While it's on, the channel's sound goes to the AI service's speech-to-text (OpenAI, Groq, or another that offers it; Claude has none)."),
+            )
+            if (settings.aiLiveSubtitles) {
+                if (service.isClaude) InfoRow(t("Claude has no speech-to-text: choose OpenAI, Groq or another service for live subtitles."), color = Tokens.Danger)
+                else {
+                    var speech by remember(settings.aiSpeechModel) { mutableStateOf(settings.aiSpeechModel.orEmpty()) }
+                    TvTextField(
+                        t("Speech model"), speech, { v -> speech = v; scope.launch { graph.settings.update { it.copy(aiSpeechModel = v.trim().ifEmpty { null }) } } },
+                        Modifier.fillMaxWidth(), tag = "ai_speech_model", hint = app.tiviate.data.ai.speechModelFor(settings.copy(aiSpeechModel = null)) ?: "whisper-1",
+                    )
+                }
+            }
+            if (settings.aiSubtitles) {
+                ValueRow(
+                    t("Translate into"),
+                    app.tiviate.ui.I18n.LANGUAGES.firstOrNull { it.first == (settings.aiSubtitleLanguage ?: app.tiviate.ui.I18n.current) }?.second ?: (settings.aiSubtitleLanguage ?: app.tiviate.ui.I18n.current),
+                    "setting_ai_subtitle_language",
+                ) { pickingLanguage = true }
+            }
+            Caption(t("What goes to the AI service: your questions, and the names of the channels, programmes, films and settings Tiviate looks up to answer them. Never your logins, playlist links or PIN. The key stays on this device and isn't in backups."))
+        }
+    }
+    if (pickingService) {
+        app.tiviate.ui.player.ChoiceDialog(
+            t("AI service"),
+            app.tiviate.data.ai.AiService.entries.map { s ->
+                app.tiviate.ui.player.Choice(s.label, s == service) {
+                    pickingService = false
+                    // A new service starts with its own address and default model.
+                    scope.launch { graph.settings.update { it.copy(aiService = s, aiModel = null, aiAddress = null) } }
+                }
+            },
+            tag = "ai_service_dialog", onDismiss = { pickingService = false },
+        )
+    }
+    if (pickingLanguage) {
+        app.tiviate.ui.player.ChoiceDialog(
+            t("Translate into"),
+            app.tiviate.ui.I18n.LANGUAGES.map { (tag, name) ->
+                app.tiviate.ui.player.Choice(name, tag == (settings.aiSubtitleLanguage ?: app.tiviate.ui.I18n.current)) {
+                    pickingLanguage = false
+                    scope.launch { graph.settings.update { it.copy(aiSubtitleLanguage = tag) } }
+                }
+            },
+            tag = "ai_language_dialog", onDismiss = { pickingLanguage = false },
+        )
+    }
+    if (pickingModel) {
+        app.tiviate.ui.player.ChoiceDialog(
+            t("Model"),
+            models.orEmpty().map { m ->
+                app.tiviate.ui.player.Choice(m, m == (settings.aiModel ?: service.defaultModel)) {
+                    pickingModel = false
+                    scope.launch { graph.settings.update { it.copy(aiModel = m) } }
+                }
+            },
+            empty = t("No models found"), tag = "ai_model_dialog", onDismiss = { pickingModel = false },
+        )
+    }
+}
+
+/** An assistant problem in plain words (also on its screen). */
+internal fun aiProblem(e: app.tiviate.data.ai.AiException): String = when (e.kind) {
+    app.tiviate.data.ai.AiException.Kind.KEY -> t("The AI service didn't accept the key. Check it in Settings → AI assistant.")
+    app.tiviate.data.ai.AiException.Kind.CREDIT -> t("The AI service says there's no credit left or too many questions at once. Try again later, or check your account there.")
+    app.tiviate.data.ai.AiException.Kind.BUSY -> t("The AI service is busy. Try again in a moment.")
+    app.tiviate.data.ai.AiException.Kind.MODEL -> t("That model isn't available. Choose another in Settings → AI assistant.")
+    app.tiviate.data.ai.AiException.Kind.NETWORK -> t("Couldn't reach the AI service. Check the internet connection and the service address.")
+    app.tiviate.data.ai.AiException.Kind.REFUSED -> t("The AI declined to answer that one.")
+    app.tiviate.data.ai.AiException.Kind.OTHER -> tf("Something went wrong: %s", e.detail.take(160))
+}
+
 @Composable
 private fun ApiKeysSection() {
     val graph = LocalGraph.current
@@ -595,7 +765,7 @@ private fun ApiKeysSection() {
         if (LocalFormFactor.current == FormFactor.TV) {
             app.tiviate.ui.components.PhonePanel(app.tiviate.data.PhoneLink.Form.KEYS, { f ->
                 fun given(name: String) = f[name]?.trim()?.ifEmpty { null }
-                graph.settings.update { it.copy(tmdbKey = given("tmdb") ?: it.tmdbKey, omdbKey = given("omdb") ?: it.omdbKey, openSubtitlesKey = given("opensubtitles") ?: it.openSubtitlesKey) }
+                graph.settings.update { it.copy(tmdbKey = given("tmdb") ?: it.tmdbKey, omdbKey = given("omdb") ?: it.omdbKey, openSubtitlesKey = given("opensubtitles") ?: it.openSubtitlesKey, aiKey = given("ai") ?: it.aiKey) }
                 checking = true
                 results = app.tiviate.data.MetaRepository.Service.entries.associateWith { graph.meta.check(it) }
                 checking = false
@@ -1571,6 +1741,8 @@ private fun PlayerSection() {
         ValueRow(t("Skip with Left/Right in the archive"), settings.archiveSkipSec.let { if (it < 60) tf("%d s", it) else tf("%d min", it / 60) }, "setting_archive_skip") {
             update { it.copy(archiveSkipSec = listOf(5, 10, 15, 30, 60, 120, 300).after(it.archiveSkipSec)) }
         }
+        // GitHub #105 (Denio-7): the corner badge while the archive plays can go.
+        ToggleRow(t("Show \"Catch-up\" in the corner while the archive plays"), settings.catchupBadge, { update { it.copy(catchupBadge = !it.catchupBadge) } }, tag = "setting_catchup_badge")
         ToggleRow(t("Play from another playlist when a channel can't play"), settings.failoverToOtherPlaylists, { update { it.copy(failoverToOtherPlaylists = !it.failoverToOtherPlaylists) } }, tag = "setting_failover")
         ToggleRow(t("Play a channel's repeats as its sources"), settings.repeatsAsSources, { update { it.copy(repeatsAsSources = !it.repeatsAsSources) } }, tag = "setting_repeats_as_sources", caption = t("Multi-source lists (one channel listed with several links) show one row; the player's Sources option picks a link."))
         // Only with repeats as sources: the player looks up a channel's other links then.
@@ -1615,6 +1787,16 @@ private fun PlayerSection() {
         NavRow(t("Subtitle style (TV settings)"), {
             runCatching { captionContext.startActivity(android.content.Intent(android.provider.Settings.ACTION_CAPTIONING_SETTINGS).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) }
         }, tag = "setting_caption_style", caption = t("Subtitles use the size, colour and background chosen in the TV's caption settings."))
+        // GitHub #165: Tiviate's own subtitle look, each over the TV's caption setting (the default) and the channel's own style.
+        ValueRow(t("Subtitle size"), settings.subtitleSize.label, "setting_subtitle_size") {
+            update { it.copy(subtitleSize = app.tiviate.data.SubtitleSize.entries.after(it.subtitleSize)) }
+        }
+        ValueRow(t("Subtitle position"), settings.subtitlePosition.label, "setting_subtitle_position") {
+            update { it.copy(subtitlePosition = app.tiviate.data.SubtitlePosition.entries.after(it.subtitlePosition)) }
+        }
+        ValueRow(t("Subtitle background"), settings.subtitleBackground.label, "setting_subtitle_background", caption = t("Subtitles sent as pictures keep their own look.")) {
+            update { it.copy(subtitleBackground = app.tiviate.data.SubtitleBackground.entries.after(it.subtitleBackground)) }
+        }
         Heading(t("For all channels"))
         ValueRow(
             t("Audio language"),
@@ -1729,6 +1911,8 @@ private fun AppearanceSection() {
         }, tag = "setting_clear_images")
         Heading(t("Groups list"))
         ToggleRow(t("Show \"All channels\""), settings.showAllChannels, { update { it.copy(showAllChannels = !it.showAllChannels) } }, tag = "setting_show_all")
+        // GitHub #139: every enabled playlist's channels in one group (with two playlists or more).
+        ToggleRow(t("Show \"All channels in all playlists\""), settings.allPlaylistsChannels, { update { it.copy(allPlaylistsChannels = !it.allPlaylistsChannels) } }, tag = "setting_all_playlists_channels")
         ToggleRow(t("Show \"Favorites\""), settings.showFavoritesGroup, { update { it.copy(showFavoritesGroup = !it.showFavoritesGroup) } }, tag = "setting_show_favorites")
         ToggleRow(t("Show \"Recent\""), settings.showRecentGroup, { update { it.copy(showRecentGroup = !it.showRecentGroup) } }, tag = "setting_show_recent")
         ToggleRow(t("Show \"Catch-up\": every channel with an archive"), settings.showCatchupGroup, { update { it.copy(showCatchupGroup = !it.showCatchupGroup) } }, tag = "setting_show_catchup")
@@ -1762,6 +1946,8 @@ private fun AppearanceSection() {
         ToggleRow(t("Show programme descriptions"), settings.listShowDescription, { update { it.copy(listShowDescription = !it.listShowDescription) } }, tag = "setting_list_description")
         if (LocalFormFactor.current == FormFactor.TV) {
             ToggleRow(t("The channel's programmes beside the list"), settings.programmesBesideList, { update { it.copy(programmesBesideList = !it.programmesBesideList) } }, tag = "setting_programmes_beside_list", caption = t("Right goes to them: OK plays an aired one from the archive, the one on now, or sets a reminder for a later one."))
+            // Discussion #131 (baloo2): with both off, the Channels action shows the list alone.
+            ToggleRow(t("The channel's details beside the list"), settings.detailsBesideList, { update { it.copy(detailsBesideList = !it.detailsBesideList) } }, tag = "setting_details_beside_list", caption = t("What's on and next beside the list when its programmes aren't shown. With both off, only the channel list opens."))
         }
         ValueRow(
             t("Close the channel list and options after"),

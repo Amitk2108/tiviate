@@ -148,6 +148,12 @@ fun OptionsPanel(
             val gap = 8.dp
             val perRow = 10
             val tileWidth = (maxWidth - gap * (perRow - 1) - 12.dp) / perRow
+            // GitHub #155 (car screen): a tap that moved a little scrolled the row instead of opening the tile, as the
+            // tile then left the finger. While touched, the row needs three times the usual movement to count as a swipe.
+            val config = androidx.compose.ui.platform.LocalViewConfiguration.current
+            val touch = androidx.compose.ui.platform.LocalInputModeManager.current.inputMode == androidx.compose.ui.input.InputMode.Touch
+            val steadyTaps = remember(config, touch) { if (touch) SteadyTapConfiguration(config) else config }
+            androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalViewConfiguration provides steadyTaps) {
             LazyRow(
                 state = rowState,
                 horizontalArrangement = Arrangement.spacedBy(gap),
@@ -189,8 +195,14 @@ fun OptionsPanel(
                 }
             }
             }
+            }
         }
     }
+}
+
+/** [base] with three times its touch slop: a shaky tap stays a tap (GitHub #155). */
+internal class SteadyTapConfiguration(private val base: androidx.compose.ui.platform.ViewConfiguration) : androidx.compose.ui.platform.ViewConfiguration by base {
+    override val touchSlop: Float get() = base.touchSlop * 3
 }
 
 /** The first card in view when the options open: the row's start while the focused card is still on screen there (GitHub #48). */

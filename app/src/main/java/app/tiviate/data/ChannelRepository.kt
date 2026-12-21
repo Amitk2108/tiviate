@@ -1,5 +1,6 @@
 package app.tiviate.data
 
+import kotlinx.coroutines.asCoroutineDispatcher
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.PagingData
@@ -41,6 +42,8 @@ sealed interface Category {
     data object Favorites : Category
     /** The favourites of every enabled playlist, playlist by playlist (Reddit: a Mi Box user's idea). */
     data object AllFavorites : Category
+    /** Every channel of every enabled playlist, playlist by playlist (GitHub #139; off by default, it gets long). */
+    data object AllChannels : Category
     /** What was watched last in every enabled playlist ("All playlists" in the groups, owner 11 Dec). */
     data object AllRecent : Category
     /** Every channel with an archive (an imd-tv idea, 0.7.4). */
@@ -58,6 +61,7 @@ sealed interface Category {
             All -> null
             Favorites -> "${TAG}favorites"
             AllFavorites -> "${TAG}allfavorites"
+            AllChannels -> "${TAG}allchannels"
             AllRecent -> "${TAG}allrecent"
             CatchUp -> "${TAG}catchup"
             Recent -> "${TAG}recent"
@@ -69,6 +73,7 @@ sealed interface Category {
             saved == null -> All
             saved == "${TAG}favorites" -> Favorites
             saved == "${TAG}allfavorites" -> AllFavorites
+            saved == "${TAG}allchannels" -> AllChannels
             saved == "${TAG}allrecent" -> AllRecent
             saved == "${TAG}catchup" -> CatchUp
             saved == "${TAG}recent" -> Recent
@@ -275,7 +280,7 @@ class ChannelRepository(
         when (category) {
             Category.Favorites -> orderedKeys.forEachIndexed { i, k -> db.favorites().setPosition(playlistId, k, i) }
             is Category.Custom -> orderedKeys.forEachIndexed { i, k -> db.organise().setMemberPosition(category.id, k, i) }
-            Category.Recent, Category.AllFavorites, Category.AllRecent, Category.CatchUp -> Unit
+            Category.Recent, Category.AllFavorites, Category.AllChannels, Category.AllRecent, Category.CatchUp -> Unit
             Category.All, is Category.Group -> {
                 // Reuse the list's current sort keys so channels outside this list keep their places.
                 val current = db.channels().listRaw(ChannelQuery.select(playlistId, category, ChannelSort.MANUAL, includeHidden = true))
@@ -412,7 +417,35 @@ class ChannelRepository(
     /** Sport on now and in the next 12 hours on the playlist's visible channels, from its guide. */
     suspend fun sports(playlistId: Long): SportsNow = sportsFinder.find(playlistId)
 
-    private val radarFinder = RadarFinder(db, clock)
+    /** Sports and Radar as last found, at once (null: not loaded yet); their screens then bring them up to date. */
+    fun sportsPeek(playlistId: Long): SportsNow? = sportsFinder.peek(playlistId)
+    fun radarPeek(playlistId: Long): RadarNow? = radarFinder.peek(playlistId)
+
+    /**
+     * Sports and Radar loaded in the background, from the guide on the device (no network), so their screens open at
+     * once (a user: "they always load when I open them"). Each keeps what it found for a few minutes.
+     */
+    suspend fun warmSportsAndRadar(playlistId: Long, sports: Boolean, radar: Boolean) {
+        // The owner: this must never make Tiviate lag. One at a time (a second ask while one runs is dropped), on one
+        // thread of background priority (the picture, the remote and scrolling come first), and a no-op while the last
+        // result is fresh.
+        if (!warming.tryLock()) return
+        try {
+            runCatching { if (sports) sportsFinder.find(playlistId, warmThread) }
+            runCatching { if (radar) radarFinder.find(playlistId, warmThread) }
+        } finally {
+            warming.unlock()
+        }
+    }
+
+    private val warming = kotlinx.coroutines.sync.Mutex()
+    private val warmThread by lazy {
+        java.util.concurrent.Executors.newSingleThreadExecutor { r ->
+            Thread({ runCatching { android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND) }; r.run() }, "sports-radar-warm").apply { isDaemon = true }
+        }.asCoroutineDispatcher()
+    }
+
+    private val radarFinder = RadarFinder(db, clock) { guideVersion().first() }
 
     /** Radar (GitHub #77): what just started and what starts soon on the playlist's visible channels, of one [kind] or all. */
     suspend fun radar(playlistId: Long, kind: app.tiviate.core.match.ProgrammeKind?): RadarNow = radarFinder.find(playlistId, kind)

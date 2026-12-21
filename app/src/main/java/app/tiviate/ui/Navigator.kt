@@ -39,6 +39,8 @@ sealed interface Screen {
     data object Recordings : Screen
     /** Up to four channels at once. */
     data object MultiView : Screen
+    /** "Ask Tiviate": the AI assistant. */
+    data object Assistant : Screen
 }
 
 /** A tiny back stack; screens are cheap to recreate and state that must survive lives in view models/DB. */

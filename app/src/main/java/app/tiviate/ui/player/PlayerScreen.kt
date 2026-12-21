@@ -83,8 +83,9 @@ fun PlayerScreen() {
     // On a phone this screen is the sideways fullscreen view; Back and "Exit fullscreen" turn it upright.
     // (Tablets held sideways work like a TV, unless Tiviate's fullscreen button turned the screen.)
     val formFactor = app.tiviate.ui.LocalFormFactor.current
-    val phoneFullscreen = formFactor == app.tiviate.ui.FormFactor.PHONE ||
-        (formFactor == app.tiviate.ui.FormFactor.TABLET && app.tiviate.ui.phone.Rotation.buttonFullscreen)
+    val phoneFullscreen = (formFactor == app.tiviate.ui.FormFactor.PHONE ||
+        (formFactor == app.tiviate.ui.FormFactor.TABLET && app.tiviate.ui.phone.Rotation.buttonFullscreen)) &&
+        app.tiviate.ui.phone.Rotation.canTurnUpright(context) // a car screen (GitHub #155) gets the TV's fullscreen
     fun leaveFullscreen() { (context as? Activity)?.let { app.tiviate.ui.phone.Rotation.fullscreen(it, on = false) } }
     val haptics = androidx.compose.ui.platform.LocalHapticFeedback.current
     // "Screen off" (Reddit, for music channels): black over everything, the sound goes on; the next key or tap undoes it,
@@ -96,6 +97,8 @@ fun PlayerScreen() {
     LaunchedEffect(sideLevel) { if (sideLevel != null) { kotlinx.coroutines.delay(900); sideLevel = null } }
 
     val playback by engine.state.collectAsStateWithLifecycle()
+    // Discussion #167: the size each source played at, for the Sources list (keyed as the player names it).
+    LaunchedEffect(playback.channelKey, playback.videoHeight) { playback.channelKey?.takeIf { playback.videoHeight > 0 }?.let { vm.seenHeights[it] = playback.videoHeight } }
     val overlay by vm.overlay.collectAsStateWithLifecycle()
     val current by vm.current.collectAsStateWithLifecycle()
     val pending by vm.pending.collectAsStateWithLifecycle()
@@ -222,8 +225,13 @@ fun PlayerScreen() {
             // On every layout: a car box with a small screen counts as a phone and has no Back key (discussion #43).
             OptionItem("option_exit", t("Exit Tiviate"), null) { (context as? Activity)?.finish() },
             // The channel's archive in one step (GitHub #16): the guide's "This channel" list, on what aired last.
-            ch?.takeIf { settings.guideScreen && !phoneFullscreen && app.tiviate.core.catchup.Catchup.supported(app.tiviate.core.catchup.Catchup.effectiveType(it.catchupType, it.catchupSource, settings.catchupGuess), it.catchupSource) }?.let { c ->
-                OptionItem("option_archive", t("Archive"), null) { vm.close(); app.tiviate.ui.guide.GuideLaunch.archiveOf = c.stableKey; app.tiviate.ui.guide.GuideLaunch.fromVideo = true; nav.push(Screen.Guide) }
+            // Phones (GitHub #105, Denio-7: the card never showed though it was on): upright, the channel's own programme list.
+            ch?.takeIf { settings.guideScreen && app.tiviate.core.catchup.Catchup.supported(app.tiviate.core.catchup.Catchup.effectiveType(it.catchupType, it.catchupSource, settings.catchupGuess), it.catchupSource) }?.let { c ->
+                OptionItem("option_archive", t("Archive"), null) {
+                    vm.close()
+                    if (phoneFullscreen) { app.tiviate.ui.phone.PhoneHomeView.showProgrammes(c); leaveFullscreen() }
+                    else { app.tiviate.ui.guide.GuideLaunch.archiveOf = c.stableKey; app.tiviate.ui.guide.GuideLaunch.fromVideo = true; nav.push(Screen.Guide) }
+                }
             },
             OptionItem("option_playpause", if (playback.isPaused) t("Play") else t("Pause"), if (playback.isPaused) t("Paused") else if (catchup != null) t("Catch-up") else t("Live")) {
                 vm.lastOptionTag = "option_playpause"
@@ -296,6 +304,8 @@ fun PlayerScreen() {
             ch?.let { OptionItem("option_channel", t("Channel options"), null) { vm.lastOptionTag = "option_channel"; vm.close(); sheet = SheetTarget(it.playlistId, it, category, vm.nowNext[it.epgRef]?.now?.title) } },
             OptionItem("option_search", t("Search"), null) { vm.close(); nav.push(Screen.Search) },
             OptionItem("option_settings", t("Settings"), null) { vm.close(); nav.push(Screen.Settings) },
+            // Ask Tiviate as an option card, so a remote button can open it too (Settings → Remote control → Remote buttons).
+            if (!kidsOn) OptionItem("option_assistant", t("Ask Tiviate"), null) { vm.close(); nav.push(Screen.Assistant) } else null,
         )
     }
 
@@ -564,7 +574,7 @@ fun PlayerScreen() {
         }
         // Watching a catch-up: with no overlay up, a catch-up looks exactly like live. A badge in the
         // corner opposite the REC one says which one it is.
-        if (catchup != null && inFullscreen) {
+        if (catchup != null && inFullscreen && settings.catchupBadge) { // GitHub #105 (Denio-7): it can be turned off
             androidx.tv.material3.Text(
                 // On a dark backing: grey text alone vanished on bright pictures (checked on screen).
                 t("Catch-up"), modifier = Modifier.align(Alignment.TopEnd).padding(28.dp)
@@ -604,10 +614,11 @@ fun PlayerScreen() {
                     category = category,
                     current = current,
                     categoriesFocused = o.categoriesFocused,
-                    railEntries = remember(groups, playlists, playlist?.id, customGroups, settings.showAllChannels, settings.showFavoritesGroup, settings.showRecentGroup, hasGuide, settings.sportsScores, settings.showSports, settings.favoritesOnly, showCatchup, settings.playlistSections) {
+                    railEntries = remember(groups, playlists, playlist?.id, customGroups, settings.showAllChannels, settings.showFavoritesGroup, settings.showRecentGroup, hasGuide, settings.sportsScores, settings.showSports, settings.favoritesOnly, showCatchup, settings.playlistSections, settings.allPlaylistsChannels) {
                         railEntries(
                             groups, playlists, playlist?.id, customGroups,
                             settings.showAllChannels, settings.showFavoritesGroup, settings.showRecentGroup, sports = settings.showSports && (hasGuide || settings.sportsScores), favoritesOnly = settings.favoritesOnly, showCatchup = showCatchup,
+                            allPlaylistsChannels = settings.allPlaylistsChannels,
                         ).let { if (settings.playlistSections) railTree(it, playlists, playlist?.id) else it }
                     },
                     onRowMenu = { ch -> sheet = SheetTarget(ch.playlistId, ch, category) },
@@ -673,6 +684,7 @@ fun PlayerScreen() {
                     onArchive = { c -> vm.close(); app.tiviate.ui.guide.GuideLaunch.archiveOf = c.stableKey; app.tiviate.ui.guide.GuideLaunch.fromVideo = true; nav.push(Screen.Guide) },
                     // Every box with this list, not just those that say they're a TV (#84: an Amlogic box counted as a tablet).
                     programmes = settings.programmesBesideList && app.tiviate.ui.LocalFormFactor.current != app.tiviate.ui.FormFactor.PHONE,
+                    details = settings.detailsBesideList,
                     descriptionUnderVideo = settings.listPreview,
                     playable = { c, p ->
                         app.tiviate.core.catchup.Catchup.available(
@@ -831,10 +843,14 @@ fun PlayerScreen() {
                         sources.value?.let { list ->
                             ChoiceDialog(
                                 title = t("Sources"),
+                                // Discussion #167 (puxxi2003): "Link 1…4" alone said nothing; each source shows its name, playlist and the
+                                // size it played at (once played this session), as "Other versions" does.
                                 choices = list.mapIndexed { i, src ->
+                                    val height = vm.seenHeights[src.channel.stableKey] ?: vm.seenHeights["${src.channel.playlistId}:${src.channel.stableKey}"]
                                     Choice(
-                                        tf("Link %d", i + 1),
+                                        src.channel.name.ifBlank { tf("Link %d", i + 1) },
                                         playback.channelKey == src.channel.stableKey || playback.channelKey == "${src.channel.playlistId}:${src.channel.stableKey}",
+                                        detail = listOfNotNull(tf("Link %d", i + 1), src.playlist.name, height?.let(::resolutionLabel)).joinToString("  ·  "),
                                     ) { vm.playSource(src); done() }
                                 },
                                 empty = t("This channel has only one link."),

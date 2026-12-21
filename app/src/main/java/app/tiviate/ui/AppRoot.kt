@@ -54,6 +54,8 @@ fun AppRoot() {
     val formFactor = forcedFormFactor ?: remember(config.smallestScreenWidthDp) { formFactorOf(isTvDevice(context), config.smallestScreenWidthDp) }
     val portrait = config.orientation == android.content.res.Configuration.ORIENTATION_PORTRAIT
     val phoneLayout = usesPhoneLayout(formFactor, portrait)
+    // Seen upright once: this device can leave fullscreen by turning (a car's screen never does, GitHub #155).
+    LaunchedEffect(portrait) { if (portrait) app.tiviate.ui.phone.Rotation.markUpright(context) }
     // Fullscreen video on a phone or tablet (the Live screen held sideways): no system bars.
     val immersive = formFactor != FormFactor.TV &&
         ((nav.current == Screen.Player && !(phoneLayout && portrait)) || nav.current is Screen.VodPlayer || nav.current == Screen.MultiView)
@@ -144,6 +146,12 @@ fun AppRoot() {
     }
 
     BackHandler(enabled = nav.canGoBack) { nav.back() }
+    // Sports and Radar loaded in the background once the channel has started, so they open at once (a user's request).
+    LaunchedEffect(Unit) {
+        kotlinx.coroutines.delay(20_000)
+        val s = graph.settings.settings.first()
+        s.activePlaylistId?.let { graph.channels.warmSportsAndRadar(it, s.showSports, s.showRadar) }
+    }
     LaunchedEffect(Unit) {
         graph.longBack.collect { if (nav.current != Screen.Player && nav.current !is Screen.Welcome && nav.current !is Screen.AddPlaylist) nav.replaceAll(Screen.Player) }
     }
@@ -300,6 +308,7 @@ fun AppRoot() {
                 is Screen.VodPlayer -> app.tiviate.ui.library.VodPlayerScreen(screen.item)
                 Screen.Recordings -> app.tiviate.ui.library.RecordingsScreen()
                 Screen.MultiView -> app.tiviate.ui.player.MultiViewScreen()
+                Screen.Assistant -> app.tiviate.ui.assistant.AssistantScreen()
             }
             }
             }

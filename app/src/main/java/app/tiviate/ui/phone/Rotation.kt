@@ -58,4 +58,21 @@ object Rotation {
         listener?.disable()
         listener = null
     }
+
+    /**
+     * GitHub #155: a car's screen never turns upright, so "leave fullscreen" (turn upright) did nothing and Back led
+     * nowhere. Until a device has been seen upright, its fullscreen works as on a TV: Back opens the TV guide.
+     */
+    fun canTurnUpright(context: android.content.Context): Boolean =
+        seenUpright || prefs(context).getBoolean(SEEN_UPRIGHT, false).also { seenUpright = it }
+
+    fun markUpright(context: android.content.Context) {
+        if (seenUpright) return
+        seenUpright = true
+        prefs(context).edit().putBoolean(SEEN_UPRIGHT, true).apply()
+    }
+
+    @Volatile private var seenUpright = false
+    private const val SEEN_UPRIGHT = "seen_upright"
+    private fun prefs(context: android.content.Context) = context.getSharedPreferences("rotation", android.content.Context.MODE_PRIVATE)
 }

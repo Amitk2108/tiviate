@@ -95,6 +95,12 @@ class Media3Engine(
     private var subtitlesChecked = false
     /** The channel's tracks as last written to the log: each change once (a report shows what played). */
     private var tracksNoted: String? = null
+    /** kaczi99's FHD RAW channels started, then stopped, and the reports couldn't say why: the decoders and sound path a channel
+     *  used, and its first wait for data after it started, are written once per channel. */
+    private val decodersNoted = mutableSetOf<String>()
+    private var stallNoted = false
+    private var droppedFrames = 0
+    private var playingSinceMs = 0L
     /** Rewind live TV (Settings → Playback): the buffer on the device, and which link it holds (or couldn't). */
     private var liveBuffer: LiveBuffer? = null
     private var bufferedLink: String? = null
@@ -198,7 +204,20 @@ class Media3Engine(
                 val buffering = p.playbackState == Player.STATE_BUFFERING
                 // Logged: these restarts were silent, and a loop of them (report #234) left nothing to go on.
                 if (reconnector.onSample(SystemClock.elapsedRealtime(), p.isPlaying, buffering, p.currentPosition)) {
-                    app.tiviate.data.EventLog.note("Player", if (buffering) "Stuck loading for 20 s (retry ${reconnector.attempt})" else "Picture stuck for 10 s (retry ${reconnector.attempt})")
+                    val r = request
+                    if (r != null && archiveSpan != null && !r.played && r.alternatives.isNotEmpty()) {
+                        // GitHub #105 (iLook): archive-…m3u8 answered with a list that then never loaded, and only that link was
+                        // tried again; timeshift_rel-… worked. An archive link that never started gives way to the next form.
+                        main.removeCallbacks(retryRunnable)
+                        reconnector.reset()
+                        val next = r.alternatives.first()
+                        app.tiviate.data.EventLog.note("Player", "${app.tiviate.data.Logs.archiveForm(r.url)} never started; next: ${app.tiviate.data.Logs.archiveForm(next)}")
+                        _state.update { it.copy(retrying = 0, notice = null) }
+                        request = r.copy(url = next, originalUrl = next, forcedMime = null, alternatives = r.alternatives.drop(1))
+                        startCurrent()
+                    } else {
+                        app.tiviate.data.EventLog.note("Player", if (buffering) "Stuck loading for ${settings.stuckRestartSec} s (retry ${reconnector.attempt}, ${p.totalBufferedDuration} ms buffered)" else "Picture stuck for 10 s (retry ${reconnector.attempt})")
+                    }
                 }
                 // Tunnelled video shows frames the app can't check for a frozen picture; a software decoder in use has nothing to fall back to.
                 val video = p.videoFormat
@@ -220,11 +239,30 @@ class Media3Engine(
         }
     }
 
+    /** The text subtitle lines as they change (null: none), for AI subtitles; set only while those are on. */
+    @Volatile var onCueText: ((String?) -> Unit)? = null
+
     private val listener = object : Player.Listener {
+        override fun onCues(cueGroup: androidx.media3.common.text.CueGroup) {
+            val send = onCueText ?: return
+            // Text only: subtitles sent as pictures (DVB) have no words to translate.
+            send(cueGroup.cues.mapNotNull { it.text?.toString()?.trim()?.ifEmpty { null } }.joinToString("\n").ifEmpty { null })
+        }
+
         override fun onTimelineChanged(timeline: androidx.media3.common.Timeline, reason: Int) = checkArchiveWindow(timeline)
 
         override fun onPlaybackStateChanged(playbackState: Int) {
             _state.update { it.copy(isBuffering = playbackState == Player.STATE_BUFFERING || handingOver) }
+            if (playbackState == Player.STATE_BUFFERING && request?.played == true && pausedAtMs == null && !stallNoted) {
+                stallNoted = true
+                // Little buffered: the data came too slowly. Seconds buffered: the decoders or the sound clock held playback up.
+                val shown = player.videoDecoderCounters?.let { it.ensureUpdated(); it.renderedOutputBufferCount }
+                app.tiviate.data.EventLog.note(
+                    "Player",
+                    "Waiting for data ${(SystemClock.elapsedRealtime() - playingSinceMs) / 1000} s after it started: " +
+                        "${player.totalBufferedDuration} ms buffered, ${shown ?: "?"} frames shown, $droppedFrames dropped",
+                )
+            }
             // Live TV never "ends": the provider closed the connection (or the HLS list ended), so reconnect
             // instead of leaving a frozen picture with no spinner.
             if (playbackState == Player.STATE_ENDED && request != null && pausedAtMs == null && onEnded?.invoke() != true) {
@@ -245,6 +283,7 @@ class Media3Engine(
                             if (settings.matchRefreshRate) "refresh rate match" else null,
                         ).joinToString(", ")
                         app.tiviate.data.EventLog.note("Player", "Playing ${app.tiviate.data.Logs.archiveForm(it.url)}" + if (how.isEmpty()) "" else " ($how)")
+                        playingSinceMs = SystemClock.elapsedRealtime()
                         val film = player.isCurrentMediaItemSeekable && !player.isCurrentMediaItemLive && player.duration != C.TIME_UNSET
                         request = it.copy(played = true, film = film)
                     }
@@ -291,6 +330,31 @@ class Media3Engine(
     }
 
     // Declared after the listener/runnables above: Kotlin initialises properties in order.
+    // Before the player: buildPlayer() attaches it.
+    private val analytics = object : androidx.media3.exoplayer.analytics.AnalyticsListener {
+        override fun onVideoDecoderInitialized(
+            eventTime: androidx.media3.exoplayer.analytics.AnalyticsListener.EventTime, decoderName: String, initializedTimestampMs: Long, initializationDurationMs: Long,
+        ) = noteDecoder("video $decoderName")
+
+        override fun onAudioDecoderInitialized(
+            eventTime: androidx.media3.exoplayer.analytics.AnalyticsListener.EventTime, decoderName: String, initializedTimestampMs: Long, initializationDurationMs: Long,
+        ) = noteDecoder("audio $decoderName")
+
+        override fun onAudioTrackInitialized(eventTime: androidx.media3.exoplayer.analytics.AnalyticsListener.EventTime, audioTrackConfig: AudioSink.AudioTrackConfig) {
+            if (!androidx.media3.common.util.Util.isEncodingLinearPcm(audioTrackConfig.encoding)) {
+                noteDecoder("sound sent undecoded (${undecodedName(audioTrackConfig.encoding)})" + if (audioTrackConfig.offload) ", offload" else "")
+            }
+        }
+
+        override fun onDroppedVideoFrames(eventTime: androidx.media3.exoplayer.analytics.AnalyticsListener.EventTime, droppedFrames: Int, elapsedMs: Long) {
+            this@Media3Engine.droppedFrames += droppedFrames
+        }
+    }
+
+    private fun noteDecoder(what: String) {
+        if (decodersNoted.add(what)) app.tiviate.data.EventLog.note("Player", "Decoder: $what")
+    }
+
     var player: ExoPlayer = buildPlayer(settings)
         private set
 
@@ -326,11 +390,14 @@ class Media3Engine(
                 // Without a Context the sink defaults to PCM only, forcing Dolby/DTS decoding.
                 @Suppress("DEPRECATION")
                 val builder = if (s.audioPassthrough) DefaultAudioSink.Builder(context) else DefaultAudioSink.Builder()
+                val processors = mutableListOf<androidx.media3.common.audio.AudioProcessor>()
                 if (s.stereoUpmix) {
                     val fullStereo = s.stereoUpmixMode == StereoUpmixMode.FULL_STEREO
-                    val upmix = StereoUpmix(fullStereo, { rearSpeakerPercent }) { rate -> supportsPcm51(context, rate) }
-                    builder.setAudioProcessors(arrayOf(upmix))
+                    processors += StereoUpmix(fullStereo, { rearSpeakerPercent }) { rate -> supportsPcm51(context, rate) }
                 }
+                // Live subtitles (a test, off by default): a copy of the sound for the speech-to-text; nothing changes otherwise.
+                if (s.aiLiveSubtitles) processors += androidx.media3.exoplayer.audio.TeeAudioProcessor(app.tiviate.data.ai.LiveCaptions)
+                if (processors.isNotEmpty()) builder.setAudioProcessors(processors.toTypedArray())
                 val sink = builder.setEnableFloatOutput(enableFloatOutput)
                     .setEnableAudioOutputPlaybackParameters(enableAudioOutputPlaybackParams)
                     .build()
@@ -380,6 +447,7 @@ class Media3Engine(
                 }
                 playWhenReady = true
                 addListener(listener)
+                addAnalyticsListener(analytics)
             }
     }
 
@@ -399,7 +467,8 @@ class Media3Engine(
             newSettings.audioPassthrough != settings.audioPassthrough ||
             newSettings.stereoUpmixMode != settings.stereoUpmixMode ||
             newSettings.tunneling != settings.tunneling ||
-            newSettings.videoTextureView != settings.videoTextureView
+            newSettings.videoTextureView != settings.videoTextureView ||
+            newSettings.aiLiveSubtitles != settings.aiLiveSubtitles
         val prefsChanged = newSettings.preferredAudioLanguage != settings.preferredAudioLanguage ||
             newSettings.subtitlesForAll != settings.subtitlesForAll ||
             newSettings.preferredTextLanguage != settings.preferredTextLanguage ||
@@ -440,6 +509,9 @@ class Media3Engine(
         audioChecked = false
         subtitlesChecked = false
         tracksNoted = null
+        decodersNoted.clear()
+        stallNoted = false
+        droppedFrames = 0
         frameRateMeter.reset()
         tunnelledRate.reset()
         if (player.playbackParameters.speed != 1f) player.setPlaybackSpeed(1f) // a film's speed never carries over
@@ -981,6 +1053,15 @@ class Media3Engine(
             MimeTypes.AUDIO_MPEG_L2 -> "MP2"
             MimeTypes.AUDIO_OPUS -> "Opus"
             else -> null
+        }
+
+        fun undecodedName(encoding: Int): String = when (encoding) {
+            C.ENCODING_AC3 -> "Dolby Digital"
+            C.ENCODING_E_AC3, C.ENCODING_E_AC3_JOC -> "Dolby Digital+"
+            C.ENCODING_AC4 -> "AC-4"
+            C.ENCODING_DTS, C.ENCODING_DTS_HD, C.ENCODING_DTS_UHD_P2 -> "DTS"
+            C.ENCODING_DOLBY_TRUEHD -> "TrueHD"
+            else -> "encoding $encoding"
         }
 
         fun audioChannels(f: Format): String? = when (f.channelCount) {

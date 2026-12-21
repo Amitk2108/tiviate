@@ -485,6 +485,9 @@ private fun GuideScreenBody() {
         }
     }
     // The side menu and groups sit beside the guide and push it right, so the channels stay in view.
+    LaunchedEffect(side == SideNav.RAIL || side == SideNav.GROUPS) {
+        if (side != SideNav.GRID) playlist?.id?.let { pid -> graph.channels.warmSportsAndRadar(pid, settings.showSports && hasGuide, settings.showRadar && hasGuide && !kids) }
+    }
     Row(Modifier.fillMaxSize()) {
     if (side != SideNav.GRID) {
         Row(Modifier.fillMaxHeight().background(Tokens.Background)) {
@@ -497,6 +500,7 @@ private fun GuideScreenBody() {
                     onRecordings = { side = SideNav.GRID; nav.push(Screen.Recordings) },
                     onSports = if (settings.showSports && (hasGuide || settings.sportsScores)) ({ side = SideNav.GRID; nav.push(Screen.Sports) }) else null,
                     onRadar = if (settings.showRadar && hasGuide && !kids) ({ side = SideNav.GRID; nav.push(Screen.Radar) }) else null,
+                    onAssistant = if (!kids) ({ side = SideNav.GRID; nav.push(Screen.Assistant) }) else null,
                     playlistName = playlist?.name,
                     onPlaylists = if (playlists.count { it.enabled } > 1) ({ pickingPlaylist = true }) else null,
                     profileName = if (settings.profiles) activeProfile?.name ?: t("Profiles") else null,
@@ -513,8 +517,8 @@ private fun GuideScreenBody() {
                     app.tiviate.data.db.PlaylistType.STALKER -> t("Stalker portal")
                     null -> null
                 },
-                entries = remember(groups, playlists, playlist?.id, customGroups, settings.showAllChannels, settings.showFavoritesGroup, settings.showRecentGroup, settings.favoritesOnly, showCatchup, settings.playlistSections) {
-                    groupEntries(groups, playlists, playlist?.id, customGroups, settings.showAllChannels, settings.showFavoritesGroup, settings.showRecentGroup, settings.favoritesOnly, showCatchup)
+                entries = remember(groups, playlists, playlist?.id, customGroups, settings.showAllChannels, settings.showFavoritesGroup, settings.showRecentGroup, settings.favoritesOnly, showCatchup, settings.allPlaylistsChannels, settings.playlistSections) {
+                    groupEntries(groups, playlists, playlist?.id, customGroups, settings.showAllChannels, settings.showFavoritesGroup, settings.showRecentGroup, settings.favoritesOnly, showCatchup, allPlaylistsChannels = settings.allPlaylistsChannels)
                         .let { if (settings.playlistSections) groupTree(it, playlists, playlist?.id) else it }
                 },
                 selected = category,
@@ -747,7 +751,7 @@ internal fun UpcomingChoices(
                 }
             }
         })
-        add(app.tiviate.ui.player.Choice(t("Watch now"), false, onWatch))
+        add(app.tiviate.ui.player.Choice(t("Watch now"), false, onClick = onWatch))
     }
     app.tiviate.ui.player.ChoiceDialog(
         p.title, choices, tag = "upcoming_choices", onDismiss = onClose,

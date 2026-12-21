@@ -48,11 +48,22 @@ class AppGraph(context: Context) {
     val askProfile = kotlinx.coroutines.flow.MutableStateFlow(false)
     /** Sports → Watch in multi-view: the game's channel for the tile beside the one on screen (taken once). */
     val multiViewExtra = kotlinx.coroutines.flow.MutableStateFlow<app.tiviate.data.db.ChannelEntity?>(null)
+    /** Ask Tiviate → "show these together": the channels for multi-view's tiles, in order (taken once). */
+    val multiViewChannels = kotlinx.coroutines.flow.MutableStateFlow<List<app.tiviate.data.db.ChannelEntity>>(emptyList())
     val longBack = kotlinx.coroutines.flow.MutableSharedFlow<Unit>(extraBufferCapacity = 1)
 
     /** Movies & Series (Xtream). */
     val library: app.tiviate.data.LibraryRepository by lazy { app.tiviate.data.LibraryRepository(db, http, stalker) }
     val profiles: app.tiviate.data.Profiles by lazy { app.tiviate.data.Profiles(db, settings) }
+    /** "Ask Tiviate": the AI assistant with the viewer's own key (Settings → AI assistant). */
+    val assistant: app.tiviate.data.ai.Assistant by lazy { app.tiviate.data.ai.Assistant(this, appContext) }
+    /** AI subtitles: text subtitles translated by the viewer's AI service (Settings → AI assistant, off by default). */
+    val subtitleTranslator: app.tiviate.data.ai.SubtitleTranslator by lazy { app.tiviate.data.ai.SubtitleTranslator(this) }
+
+    init { hookLiveCaptions() }
+
+    @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
+    private fun hookLiveCaptions() { app.tiviate.data.ai.LiveCaptions.graph = this }
     val meta: app.tiviate.data.MetaRepository by lazy {
         val version = runCatching { appContext.packageManager.getPackageInfo(appContext.packageName, 0).versionName }.getOrNull() ?: "1"
         app.tiviate.data.MetaRepository(db, http, settings, "$APP_NAME v$version")

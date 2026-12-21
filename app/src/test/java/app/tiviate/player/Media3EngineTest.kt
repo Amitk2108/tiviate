@@ -252,6 +252,12 @@ class Media3EngineTest {
         assertFalse("nothing is downloaded behind the error card", engine.rewindBufferAlive)
         // "Try again" takes the channel in afresh.
         engine.retryNow()
+        // The buffer starts in the background, as it did the first time: waited for the same way.
+        val until = System.currentTimeMillis() + 15_000
+        while (!engine.rewindBufferAlive && System.currentTimeMillis() < until) {
+            Thread.sleep(50)
+            org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle()
+        }
         assertTrue(engine.rewindBufferAlive)
         engine.release()
         server.shutdown()

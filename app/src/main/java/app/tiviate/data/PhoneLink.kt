@@ -31,7 +31,7 @@ class PhoneLink(
     private val onReceive: (Map<String, String>) -> Unit,
 ) {
     /** SYNC: another device on the Wi-Fi syncs with this one (Settings → Sync); it has no page of its own. */
-    enum class Form { PLAYLIST, KEYS, ORGANISE, SYNC }
+    enum class Form { PLAYLIST, KEYS, ORGANISE, SYNC, ASK }
 
     private val random = SecureRandom()
     private val _code = MutableStateFlow(newCode())
@@ -91,7 +91,7 @@ class PhoneLink(
             if (colon > 0 && line.substring(0, colon).trim().equals("Content-Length", ignoreCase = true)) length = line.substring(colon + 1).trim().toIntOrNull() ?: 0
         }
         when {
-            method == "GET" && path == "/" -> respond(out, 200, "text/html; charset=utf-8", if (form == Form.ORGANISE) organiserPage() else page())
+            method == "GET" && path == "/" -> respond(out, 200, "text/html; charset=utf-8", when (form) { Form.ORGANISE -> organiserPage(); Form.ASK -> askPage(); else -> page() })
             method == "POST" && (path == "/send" || (path == "/api" && onAsk != null)) -> {
                 // Locked: every code is refused anyway, so answer before reading (up to 40 MB of) a body to compare one.
                 lockLeft().takeIf { it > 0 }?.let { return tooMany(socket, input, out, it, length) }
@@ -197,8 +197,8 @@ class PhoneLink(
                 <div id="stalker" class="hide">${field(t("Portal address"), "portal", "url", "http://portal.example/c/")}${field(t("MAC address"), "mac", "text", "00:1A:79:12:34:56")}${field(t("Serial number (optional)"), "sn")}${field(t("Device ID (optional)"), "device_id")}</div>
                 ${field(t("Name (optional)"), "name")}
             """
-            Form.KEYS -> field("TMDB", "tmdb") + field("OMDb", "omdb") + field("OpenSubtitles", "opensubtitles")
-            Form.ORGANISE, Form.SYNC -> ""
+            Form.KEYS -> field("TMDB", "tmdb") + field("OMDb", "omdb") + field("OpenSubtitles", "opensubtitles") + field(t("AI key"), "ai")
+            Form.ORGANISE, Form.SYNC, Form.ASK -> ""
         }
         val intro = if (form == Form.PLAYLIST) t("Send a playlist to your TV: your provider's login, a playlist link or an M3U file.")
             else t("Send your API keys to your TV. Fields you leave empty stay as they are.")
@@ -242,6 +242,55 @@ $('f').addEventListener('submit', async e => {
 </script></body></html>"""
     }
 
+
+    /**
+     * Ask Tiviate from your phone (owner, 21 Dec; Fire TV keeps its microphone for Alexa): type, or speak with the phone
+     * keyboard's microphone or the browser's own, and the TV's assistant answers here and on the TV.
+     */
+    private fun askPage(): String {
+        fun h(s: String) = s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;")
+        fun js(s: String) = "\"" + s.replace("\\", "\\\\").replace("\"", "\\\"").replace("<", "\\u003c").replace(">", "\\u003e") + "\""
+        return """<!doctype html><html lang="${h(I18n.current)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${app.tiviate.APP_NAME}</title><style>
+:root{color-scheme:dark}body{margin:0;font-family:system-ui,-apple-system,Roboto,sans-serif;background:#0b1220;color:#e8eef7}
+main{max-width:640px;margin:0 auto;padding:24px 14px 48px}h1{font-size:24px;margin:0 0 6px}p{color:#9fb0c6;margin:0 0 14px;line-height:1.5}
+input,textarea{box-sizing:border-box;padding:12px;border-radius:10px;border:1px solid #2a3a52;background:#121c2e;color:#e8eef7;font-size:16px;width:100%}
+button{padding:10px 14px;border:1px solid #2a3a52;border-radius:9px;background:#121c2e;color:#e8eef7;font-size:15px}
+button.main{background:#3fd0e0;color:#08131f;border:0;font-weight:600}
+.q{background:#1c2940;border-radius:14px;padding:10px 14px;margin:14px 0 6px auto;max-width:85%;width:fit-content}.a{margin:0 0 6px;line-height:1.5}
+.hide{display:none}#status{min-height:22px;color:#3fd0e0}.bar{display:flex;gap:8px;margin-top:10px}
+</style></head><body><main><h1>${h(t("Ask Tiviate"))}</h1><p>${h(t("Type, or speak with your phone's microphone: the TV answers here and on screen."))}</p>
+<div id="login"><input id="code" inputmode="numeric" maxlength="4" placeholder="${h(t("Code shown on the TV"))}"> <div class="bar"><button class="main" id="open">${h(t("Open"))}</button></div></div>
+<div id="status" role="status"></div>
+<div id="app" class="hide"><div id="talk"></div>
+<textarea id="q" rows="2" placeholder="${h(t("Play the news, what films are on tonight, make the subtitles bigger…"))}"></textarea>
+<div class="bar"><button class="main" id="send">${h(t("Ask"))}</button><button id="mic" class="hide">🎤</button></div></div>
+</main><script>
+const $ = id => document.getElementById(id);
+let code = new URLSearchParams(location.search).get('code') || '';
+const say = s => $('status').textContent = s;
+async function api(action, extra) {
+  const r = await fetch('/api', { method: 'POST', body: new URLSearchParams(Object.assign({ code, action }, extra || {})) });
+  if (r.status === 403 || r.status === 429) {
+    const text = r.status === 429 ? ${js(t("Too many wrong codes. Wait %d s, then type the new code shown on the TV."))}.replace('%d', (await r.json()).wait) : ${js(t("Wrong code. Check the code on the TV."))};
+    $('app').classList.add('hide'); $('login').classList.remove('hide'); say(text); throw 0;
+  }
+  return r.json();
+}
+function line(cls, text) { const d = document.createElement('div'); d.className = cls; d.textContent = text; $('talk').append(d); d.scrollIntoView(); }
+async function ask() {
+  const q = $('q').value.trim(); if (!q) return;
+  $('q').value = ''; line('q', q); say(${js(t("Thinking…"))});
+  try { const r = await api('ask', { q }); say(''); line('a', r.answer || r.error || ''); } catch (e) { if (e !== 0) say(${js(t("Couldn't reach the TV."))}); }
+}
+async function open() { code = $('code').value.trim() || code; try { await api('hello'); $('login').classList.add('hide'); $('app').classList.remove('hide'); say(''); $('q').focus(); } catch (e) {} }
+$('open').onclick = open; $('send').onclick = ask;
+$('q').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); ask(); } });
+const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
+if (Rec) { $('mic').classList.remove('hide'); $('mic').onclick = () => { const r = new Rec(); r.lang = document.documentElement.lang; r.onresult = e => { $('q').value = e.results[0][0].transcript; ask(); }; r.start(); }; }
+if (code) { $('code').value = code; open(); }
+</script></body></html>"""
+    }
 
     /**
      * Organise from your phone: groups (show or hide, rename, move) with their channels (show or hide, rename,

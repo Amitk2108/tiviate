@@ -2,6 +2,49 @@
 
 All notable changes to Tiviate. Versions follow `versionName` in `app/build.gradle.kts`.
 
+## 0.9.9 — 2026-12-22
+
+### New
+- **Ask Tiviate, an AI assistant with your own key** (Settings → AI assistant): Claude, ChatGPT, Gemini, Grok, DeepSeek,
+  Qwen, Kimi, GLM, MiniMax, Mistral, Groq, OpenRouter, Ollama on your computer, or any OpenAI-compatible service. Ask in
+  your own words, typed or spoken:
+  - live TV: play a channel by name or number, the previous channel, a group's channels, favourites, what's on now and
+    later, Radar, a programme from the archive or from its start;
+  - the player: pause, skip forward and back, speed, reload, picture-in-picture, another link, another player (VLC),
+    sound and subtitle tracks, the sleep timer;
+  - Movies & Series: find titles and play them (a film from where you stopped, a series' next episode), Continue
+    watching, My list, recently added, categories; play a recording;
+  - multi-view with the channels you name; hide, show and rename channels and groups (with Undo); find the channels
+    without a guide and link the right one (with Undo);
+  - Sports: today's, yesterday's and tomorrow's games with scores and the channels showing them, following teams;
+  - reminders and recordings (also every episode of a show), and cancelling the ones still to come;
+  - playlists: switch, update, when an Xtream account expires; Tiviate's version and updates;
+  - settings: changes 110+ of them (each with Undo) and says where the others are, with a button that opens them;
+  - "how do I…" questions about the whole app, and "why isn't this channel playing?" from Tiviate's own log, with a
+    button that sends the developer a report.
+  In the side menu, in Search (the sparkle next to the microphone, or "Ask Tiviate about…" when nothing is found), as a
+  player option card (so a remote button can open it), on phones, and from a phone on the same Wi-Fi ("Type on your
+  phone": type or speak there, for Fire TV whose microphone is Alexa's). It remembers the conversation after a restart.
+  Off until you choose a service; your logins and links never go to the AI, and the key stays on the device (see
+  PRIVACY.md).
+- **AI subtitles** (Settings → AI assistant, each off until you turn it on): **translate subtitles** into your language
+  as they appear, and, as a test, **live subtitles from the sound** with a service that offers speech-to-text (OpenAI,
+  Groq).
+- **Sports and Radar open at once**: they load in the background from the TV guide on the device (Reddit).
+- **Subtitle size, position and background** (Settings → Playback), over the TV's caption style (#165).
+- **"All channels in all playlists"** in the groups (Settings → Appearance → Groups list) (#139).
+- **The channel list alone**: Settings → Appearance → Screens → "The channel's details beside the list" (discussion #131).
+- **The Sources tile names each link** with its playlist and, once played, its resolution (discussion #167).
+- **"Catch-up" in the corner while the archive plays** can be turned off (Settings → Playback) (#105).
+
+### Fixed
+- **Car screens (Android Automotive)**: a shaky tap on the channel tile scrolled the row instead of opening the list, and
+  Back did nothing; Back now opens the TV guide on screens that never turn upright (#155).
+- **An archive link that loads its list and then never plays** gives way to the next kind of link by itself (iLook, #105).
+- **The Archive tile** shows in fullscreen on phones too, and opens the channel's programmes (#105).
+- **Reports now say which video and sound decoders a channel used** and how much was loaded when it stopped, to find why
+  some Full HD channels stop after a second (Reddit).
+
 ## 0.9.8 — 2026-12-21
 
 ### Fixed

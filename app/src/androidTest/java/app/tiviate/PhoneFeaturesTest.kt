@@ -2,6 +2,7 @@ package app.tiviate
 
 import android.app.UiAutomation
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
@@ -288,6 +289,27 @@ class PhoneFeaturesTest {
         rule.waitUntil(4_000) { !rule.onAllNodesWithTagExists("side_level") } // it hides by itself
     }
 
+    /** Ask Tiviate on a phone: the sparkle in Search hands over what's typed, and the made-up AI's change shows with Undo. */
+    @Test
+    fun theAssistantOpensFromSearchAndAnswers() {
+        start(xtream = false) { it.copy(aiService = app.tiviate.data.ai.AiService.OTHER, aiAddress = fixtures.url("/ai/v1"), aiModel = "fixture-small") }
+        graph.assistant.newConversation()
+        try {
+            rule.onNodeWithTag("tab_search").performClick()
+            rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("search_assistant") }
+            rule.onNodeWithTag("search_field_input").performTextInput("make the subtitles bigger")
+            rule.onNodeWithTag("search_assistant").performClick()
+            rule.waitUntil(10_000) { rule.onAllNodesWithTagExists("assistant_undo") }
+            assertTrue(rule.textExists("Subtitles are Large now."))
+            rule.waitForIdle()
+            androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand("screencap -p /sdcard/tiviate-phone/assistant_phone.png").close()
+            Thread.sleep(800)
+        } finally {
+            runBlocking { graph.settings.update { it.copy(aiService = app.tiviate.data.ai.AiService.OFF, aiAddress = null, aiModel = null, subtitleSize = app.tiviate.data.SubtitleSize.TV) } }
+            graph.assistant.newConversation()
+        }
+    }
+
     /** GitHub issue #5: watching while searching; a result plays in the video and the search stays. */
     @Test
     fun searchKeepsTheVideoAndPlaysAResultThere() {
@@ -375,6 +397,53 @@ class PhoneFeaturesTest {
         } finally {
             runBlocking { graph.settings.update { it.copy(statusBarUpright = true) } }
         }
+    }
+
+    /** GitHub #105 (Denio-7): the Archive card never showed on phones; it opens the channel's programmes, upright. */
+    @Test
+    fun theArchiveCardOnAPhoneOpensTheChannelsProgrammes() {
+        start(xtream = false, awaitHome = false) { it.copy(startFullscreen = true) }
+        rule.waitUntil(15_000) { graph.player.current.value?.name == "Aurora News" && graph.player.engine.state.value.isPlaying }
+        InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand("input tap 1200 400").close()
+        rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("options_panel") && rule.onAllNodesWithTagExists("option_archive") }
+        rule.onNodeWithTag("option_archive").performClick()
+        rule.waitUntil(10_000) { rule.onAllNodesWithTagExists("phone_home") && rule.onAllNodesWithTagExists("guide_channel_programmes") }
+    }
+
+    /** GitHub #155 (a car's screen, always sideways): Back from fullscreen opens the TV guide and its menu, as on a TV box. */
+    @Test
+    fun aScreenThatNeverTurnsUprightGetsTheGuideOnBack() {
+        val ui = InstrumentationRegistry.getInstrumentation().uiAutomation
+        ui.setRotation(UiAutomation.ROTATION_FREEZE_90)
+        try {
+            start(xtream = false, awaitHome = false) { it.copy(startFullscreen = true, guideScreen = true) }
+            rule.waitUntil(15_000) { graph.player.current.value != null && graph.player.engine.state.value.isPlaying }
+            rule.waitForIdle()
+            Remote.back()
+            // The guide in the layout the screen gets (the phone one on a phone-sized screen), not a turn upright that never comes.
+            rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("guide_screen") || rule.onAllNodesWithTagExists("phone_guide") }
+        } finally {
+            ui.setRotation(UiAutomation.ROTATION_FREEZE_0) // the next tests start upright
+            ui.setRotation(UiAutomation.ROTATION_UNFREEZE)
+        }
+    }
+
+    /** GitHub #155 (a car's touch screen): a tap on the Channels tile that slid a little scrolled the row instead of opening the list. */
+    @Test
+    fun aShakyTapOnTheChannelsTileStillOpensTheList() {
+        start(xtream = false, awaitHome = false) { it.copy(startFullscreen = true) }
+        rule.waitUntil(15_000) { graph.player.current.value != null && graph.player.engine.state.value.isPlaying }
+        // Fullscreen: a tap on the picture opens the options.
+        InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand("input tap 1200 400").close()
+        rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("options_panel") && rule.onAllNodesWithTagExists("option_channels") }
+        rule.waitForIdle()
+        // A finger that slides 12 dp while tapping, as in a moving car (the usual swipe threshold is 8 dp).
+        rule.onNodeWithTag("option_channels").performTouchInput {
+            down(center)
+            moveBy(Offset(12.dp.toPx(), 0f))
+            up()
+        }
+        rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("channel_panel") }
     }
 
     /** GitHub #150 (Galaxy J5, 720×1280 at 320 dpi): held sideways, the info bar spread over the whole screen and the tiles came out empty. */

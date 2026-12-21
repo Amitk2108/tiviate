@@ -59,6 +59,27 @@ class SubtitlesTest {
         assertTrue("captions stay off until chosen", onMain { engine.textTracks() }.none { it.selected })
     }
 
+    /** GitHub #165: Tiviate's own subtitle look over the TV's: bigger, higher and without a box (a screenshot to look at). */
+    @Test
+    fun subtitlesTakeTiviatesOwnSizePositionAndBackground() {
+        runBlocking {
+            graph.settings.update {
+                it.copy(subtitleSize = app.tiviate.data.SubtitleSize.EXTRA_LARGE, subtitlePosition = app.tiviate.data.SubtitlePosition.HIGHER, subtitleBackground = app.tiviate.data.SubtitleBackground.NONE)
+            }
+        }
+        try {
+            play("/list.m3u")
+            rule.waitUntil(8_000) { onMain { graph.player.engine.textTracks() }.any { it.selected } }
+            Thread.sleep(2_500)
+            InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand("screencap -p /sdcard/tiviate-subtitle-look.png").close()
+            Thread.sleep(800)
+            val settings = runBlocking { graph.settings.settings.first() }
+            assertTrue(settings.subtitleSize == app.tiviate.data.SubtitleSize.EXTRA_LARGE && settings.subtitleBackground == app.tiviate.data.SubtitleBackground.NONE)
+        } finally {
+            runBlocking { graph.settings.update { it.copy(subtitleSize = app.tiviate.data.SubtitleSize.TV, subtitlePosition = app.tiviate.data.SubtitlePosition.BOTTOM, subtitleBackground = app.tiviate.data.SubtitleBackground.TV) } }
+        }
+    }
+
     /** A channel without subtitles says so, instead of a lone "Off" that can't be changed. */
     @Test
     fun aChannelWithoutSubtitlesSaysSo() {

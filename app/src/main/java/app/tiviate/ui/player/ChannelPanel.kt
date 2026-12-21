@@ -110,10 +110,12 @@ fun railEntries(
     sports: Boolean = false,
     favoritesOnly: Boolean = false,
     showCatchup: Boolean = false,
+    allPlaylistsChannels: Boolean = false,
 ): List<RailEntry> = buildList {
     add(RailEntry.Search)
     if (sports) add(RailEntry.Sports)
     if (showAll && !favoritesOnly) add(RailEntry.Pick(Category.All, t("All channels"), groups.sumOf { it.count }.takeIf { it > 0 }))
+    if (allPlaylistsChannels && !favoritesOnly && playlists.count { it.enabled } > 1) add(RailEntry.Pick(Category.AllChannels, t("All channels in all playlists"), null))
     if (showFavorites || favoritesOnly) add(RailEntry.Pick(Category.Favorites, t("Favorites"), null))
     if ((showFavorites || favoritesOnly) && playlists.count { it.enabled } > 1) add(RailEntry.Pick(Category.AllFavorites, t("Global favorites"), null))
     if (!favoritesOnly) {
@@ -147,6 +149,7 @@ fun categoryLabel(c: Category) = when (c) {
     Category.All -> t("All channels")
     Category.Favorites -> t("Favorites")
     Category.AllFavorites -> t("Global favorites")
+    Category.AllChannels -> t("All channels in all playlists")
     Category.AllRecent -> t("Recent from all playlists")
     Category.Recent -> t("Recent")
     Category.CatchUp -> t("Catch-up")
@@ -194,6 +197,8 @@ fun ChannelPanel(
     onArchive: (ChannelEntity) -> Unit = {},
     /** GitHub #83, #84 (TV): the focused channel's programmes beside the list; Right goes into them, OK [onProgramme]. */
     programmes: Boolean = false,
+    /** Discussion #131: the focused channel's details card beside the list; off with [programmes] off = the list alone. */
+    details: Boolean = true,
     /** An aired programme the channel's archive still has. */
     playable: (ChannelEntity, app.tiviate.data.db.ProgrammeEntity) -> Boolean = { _, _ -> false },
     onProgramme: (ChannelEntity, app.tiviate.data.db.ProgrammeEntity) -> Unit = { _, _ -> },
@@ -401,7 +406,7 @@ fun ChannelPanel(
                     width = if (descriptionUnderVideo) screenWidth * PreviewLayout.PROGRAMMES else 360.dp,
                 )
                 if (descriptionUnderVideo && showDescription) DescriptionUnderVideo(about)
-            } else DetailsCard(ch, ch.epgRef?.let(nowNext::get), now, showDescription, Modifier.weight(1f))
+            } else if (details) DetailsCard(ch, ch.epgRef?.let(nowNext::get), now, showDescription, Modifier.weight(1f))
         }
     }
 }
@@ -640,7 +645,7 @@ internal fun ChannelRow(
 
 @Composable
 private fun DetailsCard(channel: ChannelEntity, info: NowNext?, now: Long, showDescription: Boolean, modifier: Modifier) {
-    Box(modifier.fillMaxHeight().padding(Tokens.SafeMargin), contentAlignment = Alignment.BottomEnd) {
+    Box(modifier.fillMaxHeight().padding(Tokens.SafeMargin).testTag("channel_details"), contentAlignment = Alignment.BottomEnd) {
         Column(
             Modifier.width(440.dp).background(panelBackground(), RoundedCornerShape(22.dp)).padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),

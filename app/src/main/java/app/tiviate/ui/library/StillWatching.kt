@@ -21,7 +21,7 @@ internal fun StillWatchingDialog(onNext: () -> Unit, onClose: () -> Unit) {
     val close by rememberUpdatedState(onClose)
     LaunchedEffect(Unit) { delay(60_000); close() }
     ChoiceDialog(
-        t("Still watching?"), listOf(Choice(t("Next episode"), false, onNext), Choice(t("Close"), false, onClose)),
+        t("Still watching?"), listOf(Choice(t("Next episode"), false, onClick = onNext), Choice(t("Close"), false, onClick = onClose)),
         tag = "vod_still_watching", onDismiss = onClose,
     )
 }

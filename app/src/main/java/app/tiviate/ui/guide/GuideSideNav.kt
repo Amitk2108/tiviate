@@ -3,6 +3,7 @@ package app.tiviate.ui.guide
 import kotlinx.coroutines.launch
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.rounded.Folder
+import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.Bookmark
 import androidx.compose.material.icons.rounded.History
@@ -113,11 +114,13 @@ fun groupEntries(
     showRecent: Boolean = true,
     favoritesOnly: Boolean = false,
     showCatchup: Boolean = false,
+    allPlaylistsChannels: Boolean = false,
 ): List<GroupEntry> = buildList {
     if (showFavorites || favoritesOnly) add(GroupEntry.Pick(Category.Favorites, t("Favorites"), null))
     if ((showFavorites || favoritesOnly) && playlists.count { it.enabled } > 1) add(GroupEntry.Pick(Category.AllFavorites, t("Global favorites"), null))
     if (!favoritesOnly) {
         if (showAll) add(GroupEntry.Pick(Category.All, t("All channels"), groups.sumOf { it.count }.takeIf { it > 0 }))
+        if (allPlaylistsChannels && playlists.count { it.enabled } > 1) add(GroupEntry.Pick(Category.AllChannels, t("All channels in all playlists"), null))
         if (showRecent) add(GroupEntry.Pick(Category.Recent, t("Recent"), null))
         if (showRecent && playlists.count { it.enabled } > 1) add(GroupEntry.Pick(Category.AllRecent, t("Recent from all playlists"), null))
         if (showCatchup) add(GroupEntry.Pick(Category.CatchUp, t("Catch-up"), null))
@@ -128,7 +131,7 @@ fun groupEntries(
 }
 
 /** The lists every enabled playlist shares, at the top of [groupTree] under "All playlists". */
-internal fun isAllPlaylists(c: Category) = c == Category.AllFavorites || c == Category.AllRecent
+internal fun isAllPlaylists(c: Category) = c == Category.AllFavorites || c == Category.AllRecent || c == Category.AllChannels
 
 /**
  * Several playlists (Reddit, LAUNCHdano; owner 11 Dec): "All playlists" with their favourites and recents, then each
@@ -320,7 +323,7 @@ fun GroupsColumn(
 /** A group's icon (the guide's groups, the player's list). */
 internal fun groupIcon(c: Category): ImageVector = when (c) {
     Category.Favorites, Category.AllFavorites -> Icons.Rounded.Star
-    Category.All -> Icons.Rounded.LiveTv
+    Category.All, Category.AllChannels -> Icons.Rounded.LiveTv
     Category.Recent, Category.AllRecent -> Icons.Rounded.History
     Category.CatchUp -> Icons.Rounded.Replay
     is Category.Custom -> Icons.Rounded.Bookmark
@@ -379,6 +382,8 @@ fun NavRail(
     onSearch: () -> Unit, onTv: () -> Unit, onSettings: () -> Unit, onLibrary: (() -> Unit)? = null, onRecordings: () -> Unit = {},
     onSports: (() -> Unit)? = null,
     onRadar: (() -> Unit)? = null,
+    /** "Ask Tiviate", the AI assistant (not in a kids profile). */
+    onAssistant: (() -> Unit)? = null,
     /** Several playlists: the active one's name, and OK to choose another. */
     playlistName: String? = null, onPlaylists: (() -> Unit)? = null,
     /** Profiles on: who is watching, to switch. */
@@ -391,6 +396,7 @@ fun NavRail(
     val top = buildList {
         onPlaylists?.let { add(RailEntryRow(Icons.Rounded.PlaylistPlay, playlistName ?: t("Playlists"), "rail_playlists", it)) }
         add(RailEntryRow(Icons.Rounded.Search, t("Search"), "rail_search", onSearch))
+        onAssistant?.let { add(RailEntryRow(Icons.Rounded.AutoAwesome, t("Ask Tiviate"), "rail_assistant", it)) }
         add(RailEntryRow(Icons.Rounded.LiveTv, "TV", "rail_tv", onTv, selected = here == RailItem.TV))
         onSports?.let { add(RailEntryRow(Icons.Rounded.SportsSoccer, t("Sports"), "rail_sports", it)) }
         onRadar?.let { add(RailEntryRow(Icons.Rounded.Radar, t("Radar"), "rail_radar", it)) }

@@ -13,12 +13,23 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.platform.testTag
 import app.tiviate.data.DisplayMode
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.ui.AspectRatioFrameLayout
+import androidx.media3.ui.CaptionStyleCompat
 import androidx.media3.ui.PlayerView
+import androidx.media3.ui.SubtitleView
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.tiviate.data.SubtitleBackground
+import app.tiviate.data.SubtitlePosition
+import app.tiviate.data.SubtitleSize
 import app.tiviate.player.PlaybackEngine
 
 /**
@@ -39,10 +50,28 @@ fun VideoSurface(engine: PlaybackEngine, mode: DisplayMode, zoomPercent: Int, vi
 @OptIn(UnstableApi::class)
 @Composable
 private fun PlayerSurface(engine: PlaybackEngine, modifier: Modifier, blackOnSwitch: Boolean, videoWidth: Int = 0, videoHeight: Int = 0, textureView: Boolean = false) {
+    val graph = app.tiviate.ui.LocalGraph.current
+    val settings by graph.settings.screenSettings.collectAsStateWithLifecycle(graph.settings.latest)
+    // AI subtitles (Settings → AI assistant, off by default): the player's own lines hide and the translated ones show.
+    val ai = settings.aiService != app.tiviate.data.ai.AiService.OFF && engine is app.tiviate.player.Media3Engine
+    val live = ai && settings.aiLiveSubtitles
+    val translating = ai && settings.aiSubtitles
+    // With live subtitles on, the words come from the sound (and are translated there when that's on too), not the channel's lines.
+    if (translating && !live) {
+        androidx.compose.runtime.DisposableEffect(engine) {
+            val media3 = engine as app.tiviate.player.Media3Engine
+            val hook: (String?) -> Unit = graph.subtitleTranslator::onCues
+            media3.onCueText = hook
+            onDispose { if (media3.onCueText === hook) { media3.onCueText = null; graph.subtitleTranslator.clear() } }
+        }
+    }
+    val translated by graph.subtitleTranslator.text.collectAsStateWithLifecycle()
+    val heard by app.tiviate.data.ai.LiveCaptions.text.collectAsStateWithLifecycle()
+    androidx.compose.foundation.layout.Box(modifier) {
     // The view type is part of the factory: toggling the setting rebuilds the one surface (a rare, deliberate change).
     androidx.compose.runtime.key(textureView) {
     AndroidView(
-        modifier = modifier,
+        modifier = Modifier.matchParentSize(),
         factory = { context ->
             (if (textureView) android.view.LayoutInflater.from(context)
                 .inflate(app.tiviate.R.layout.player_view_texture, null) as PlayerView
@@ -67,14 +96,78 @@ private fun PlayerSurface(engine: PlaybackEngine, modifier: Modifier, blackOnSwi
             }
             // Keep the last picture while the next channel loads, unless "black screen while switching" is on.
             it.setKeepContentOnPlayerReset(!blackOnSwitch)
-            // Subtitles follow the TV's caption style (Settings → Accessibility → Captions).
-            it.subtitleView?.setUserDefaultStyle()
-            it.subtitleView?.setUserDefaultTextSize()
+            // Subtitles follow the TV's caption style (Settings → Accessibility → Captions) unless Tiviate's own is chosen (#165).
+            it.subtitleView?.applyLook(settings.subtitleSize, settings.subtitlePosition, settings.subtitleBackground)
+            it.subtitleView?.visibility = if (translating || live) android.view.View.INVISIBLE else android.view.View.VISIBLE
         },
         // Detach from the shared player when this view goes away (guide ⇄ fullscreen hand-over).
         onRelease = { it.player = null },
     )
     }
+    val line = when {
+        live && translating -> translated
+        live -> heard
+        translating -> translated
+        else -> null
+    }
+    line?.let { TranslatedSubtitle(it, settings.subtitleSize, settings.subtitlePosition, settings.subtitleBackground) }
+    }
+}
+
+/** An AI-translated subtitle line, drawn where the player's own would be, in Tiviate's subtitle look. */
+@Composable
+private fun androidx.compose.foundation.layout.BoxScope.TranslatedSubtitle(line: String, size: SubtitleSize, position: SubtitlePosition, background: SubtitleBackground) {
+    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.matchParentSize()) {
+        val heightPx = constraints.maxHeight
+        val density = LocalDensity.current
+        val textSp = with(density) { (heightPx * (size.fraction ?: 0.0533f)).toSp() }
+        val bottom = with(density) { (heightPx * position.bottomFraction).toDp() }
+        val box = when (background) {
+            SubtitleBackground.NONE -> androidx.compose.ui.graphics.Color.Transparent
+            SubtitleBackground.SEE_THROUGH -> androidx.compose.ui.graphics.Color(0x99000000)
+            else -> androidx.compose.ui.graphics.Color.Black
+        }
+        androidx.tv.material3.Text(
+            line,
+            modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = bottom, start = 24.dp, end = 24.dp).background(box).padding(horizontal = 8.dp, vertical = 2.dp)
+                .testTag("ai_subtitle"),
+            style = androidx.compose.ui.text.TextStyle(
+                color = androidx.compose.ui.graphics.Color.White, fontSize = textSp, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                shadow = androidx.compose.ui.graphics.Shadow(androidx.compose.ui.graphics.Color.Black, blurRadius = 4f),
+            ),
+        )
+    }
+}
+
+/**
+ * GitHub #165: Tiviate's subtitle size, height and box, each over the TV's caption setting. A chosen size or box also
+ * overrides the channel's own (its fixed box, its sizes); left on "TV setting", subtitles look as the channel sends them.
+ */
+@OptIn(UnstableApi::class)
+internal fun SubtitleView.applyLook(size: SubtitleSize, position: SubtitlePosition, background: SubtitleBackground) {
+    captionStyle(background)?.let { setStyle(it) } ?: setUserDefaultStyle()
+    size.fraction?.let { setFractionalTextSize(it) } ?: setUserDefaultTextSize()
+    // Lifted as a whole: subtitles that place their own lines (WebVTT, closed captions, the #165 channels) ignore the
+    // bottom padding, so "Higher" moved nothing on them. The lift follows the view's size (guide preview ⇄ fullscreen).
+    setBottomPaddingFraction(SubtitlePosition.BOTTOM.bottomFraction)
+    val lift = position.bottomFraction - SubtitlePosition.BOTTOM.bottomFraction
+    setTag(app.tiviate.R.id.subtitle_lift, lift)
+    if (getTag(app.tiviate.R.id.subtitle_lift_listener) == null) {
+        setTag(app.tiviate.R.id.subtitle_lift_listener, true)
+        addOnLayoutChangeListener { v, _, top, _, bottom, _, _, _, _ -> v.translationY = -((v.getTag(app.tiviate.R.id.subtitle_lift) as? Float) ?: 0f) * (bottom - top) }
+    }
+    translationY = -lift * height
+    setApplyEmbeddedStyles(background == SubtitleBackground.TV)
+    setApplyEmbeddedFontSizes(size == SubtitleSize.TV)
+}
+
+/** The caption style for a chosen box; null = the TV's own caption setting. */
+@OptIn(UnstableApi::class)
+internal fun captionStyle(background: SubtitleBackground): CaptionStyleCompat? = when (background) {
+    SubtitleBackground.TV -> null
+    SubtitleBackground.NONE -> CaptionStyleCompat(Color.WHITE, Color.TRANSPARENT, Color.TRANSPARENT, CaptionStyleCompat.EDGE_TYPE_OUTLINE, Color.BLACK, null)
+    SubtitleBackground.BLACK -> CaptionStyleCompat(Color.WHITE, Color.BLACK, Color.TRANSPARENT, CaptionStyleCompat.EDGE_TYPE_NONE, Color.TRANSPARENT, null)
+    SubtitleBackground.SEE_THROUGH -> CaptionStyleCompat(Color.WHITE, 0x99000000.toInt(), Color.TRANSPARENT, CaptionStyleCompat.EDGE_TYPE_NONE, Color.TRANSPARENT, null)
 }
 
 /**

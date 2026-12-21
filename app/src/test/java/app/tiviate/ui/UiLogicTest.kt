@@ -184,6 +184,23 @@ class UiLogicTest {
         assertEquals(listOf("Two"), rail.filterIsInstance<app.tiviate.ui.player.RailEntry.SwitchPlaylist>().map { it.playlist.name })
     }
 
+    /** GitHub #139: "All channels in all playlists" is offered when turned on and two playlists or more are on. */
+    @Test
+    fun allChannelsInAllPlaylistsIsOfferedWhenTurnedOn() {
+        val groups = listOf(app.tiviate.data.db.CategoryRow("News", 3))
+        val one = app.tiviate.data.db.PlaylistEntity(id = 1, name = "One", type = app.tiviate.data.db.PlaylistType.M3U_URL)
+        val two = app.tiviate.data.db.PlaylistEntity(id = 2, name = "Two", type = app.tiviate.data.db.PlaylistType.M3U_URL)
+        fun offered(entries: List<Any>) = entries.any {
+            (it is app.tiviate.ui.guide.GroupEntry.Pick && it.category == app.tiviate.data.Category.AllChannels) ||
+                (it is app.tiviate.ui.player.RailEntry.Pick && it.category == app.tiviate.data.Category.AllChannels)
+        }
+        assertFalse("off by default", offered(app.tiviate.ui.guide.groupEntries(groups, listOf(one, two), activeId = 1)))
+        assertTrue(offered(app.tiviate.ui.guide.groupEntries(groups, listOf(one, two), activeId = 1, allPlaylistsChannels = true)))
+        assertTrue(offered(app.tiviate.ui.player.railEntries(groups, listOf(one, two), activeId = 1, allPlaylistsChannels = true)))
+        assertFalse("one playlist: nothing to join", offered(app.tiviate.ui.guide.groupEntries(groups, listOf(one), activeId = 1, allPlaylistsChannels = true)))
+        assertTrue("under All playlists in sections", app.tiviate.ui.guide.isAllPlaylists(app.tiviate.data.Category.AllChannels))
+    }
+
     /** Owner 11 Dec (LAUNCHdano, Reddit): "All playlists" first, then each playlist as a section, only the one in use open. */
     @Test
     fun severalPlaylistsShowAsSectionsWithOnlyTheActiveOneOpen() {

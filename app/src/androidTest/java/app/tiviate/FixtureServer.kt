@@ -18,6 +18,8 @@ class FixtureServer {
     /** When true every stream answers 404, so tests can bring up the error card. */
     /** A WebDAV folder for sync (Settings → Sync → WebDAV): the synced setup, or null before the first sync. */
     @Volatile var davFile: String? = null
+    /** What the made-up AI service was sent (the assistant's requests), newest last. */
+    val aiRequests = java.util.concurrent.CopyOnWriteArrayList<org.json.JSONObject>()
     @Volatile var failStreams = false
 
     /** When true the Xtream live links answer 404 too. */
@@ -65,6 +67,7 @@ class FixtureServer {
                     path == "/player_api.php" && query == "get_series_info" -> MockResponse().setBody(seriesInfo(seriesId ?: 0))
                     path.startsWith("/tmdb/3/") || path.startsWith("/omdb/") || path.startsWith("/os/api/v1/") -> online(request, path)
                     path.startsWith("/espn/") -> espn(path)
+                    path.startsWith("/ai/v1/") -> ai(request, path)
                     path.startsWith("/img/") -> MockResponse().setHeader("Content-Type", "image/png").setBody(Buffer().write(image(path)))
                     path == "/player_api.php" -> MockResponse().setBody(
                         """{"user_info":{"auth":1,"status":"Active","exp_date":"1924992000","max_connections":"2","active_cons":"0","allowed_output_formats":["m3u8"]}}""",
@@ -158,6 +161,22 @@ class FixtureServer {
                     path.matches(Regex("""/sep/(video|audio_en|audio_de)\.m3u8""")) -> MockResponse().setBody(liveWindow(path.substringAfterLast('/').substringBefore('.') + "/"))
                     path.matches(Regex("""/sep/(video|audio_en|audio_de)/seg0[0-2]\.ts""")) -> asset("fixture/hls/" + path.removePrefix("/sep/"))
                     path == "/ru-epg.xml" -> MockResponse().setBody(guide(listOf("perviy" to "Первый канал HD", "ntv" to "НТВ")))
+                    // GitHub #105 (iLook): archive-…m3u8 answers with a list of the programme's length whose pieces never come;
+                    // index-… is unknown; timeshift_abs-… plays. Tiviate must move on from the list that never starts.
+                    path == "/stallarch.m3u" -> MockResponse().setBody(
+                        "#EXTM3U url-tvg=\"${url("/ru-epg.xml")}\"\n" +
+                            "#EXTINF:0 catchup=\"flussonic\" catchup-days=\"3\" tvg-name=\"НТВ HD\" group-title=\"Россия\",НТВ HD\n" +
+                            "${url("/channel/stall1/index.m3u8")}\n",
+                    )
+                    path.matches(Regex("""/channel/stall1/(index|timeshift_abs-\d+)\.m3u8""")) -> asset("fixture/hls/master.m3u8")
+                    path.matches(Regex("""/channel/stall1/archive-\d+-\d+\.m3u8""")) -> MockResponse().setBody(
+                        "#EXTM3U\n#EXT-X-VERSION:3\n#EXT-X-TARGETDURATION:4\n#EXT-X-MEDIA-SEQUENCE:0\n#EXT-X-PLAYLIST-TYPE:VOD\n" +
+                            (0 until (path.substringAfterLast('-').substringBefore('.').toIntOrNull() ?: 1800) / 4).joinToString("") { "#EXTINF:4.000000,\nhang/seg$it.ts\n" } +
+                            "#EXT-X-ENDLIST\n",
+                    )
+                    path.startsWith("/channel/stall1/hang/") -> MockResponse().setSocketPolicy(okhttp3.mockwebserver.SocketPolicy.NO_RESPONSE)
+                    path.matches(Regex("""/channel/stall1/index-\d+-\d+\.m3u8""")) -> MockResponse().setResponseCode(404)
+                    path.startsWith("/channel/stall1/") -> asset("fixture/hls/" + path.removePrefix("/channel/stall1/"))
                     path.matches(Regex("""/channel/n595c8c2e/(index|timeshift_abs-\d+)\.m3u8""")) -> asset("fixture/hls/master.m3u8")
                     path.matches(Regex("""/channel/n595c8c2e/(archive|index)-\d+-\d+\.m3u8""")) ->
                         MockResponse().setHeader("Content-Type", "text/html; charset=utf-8").setBody("<h1>Forbidden</h1>")
@@ -555,6 +574,46 @@ class FixtureServer {
                 }
             }
             appendLine("</tv>")
+        }
+    }
+
+    /**
+     * A made-up AI service in OpenAI's chat format, for the assistant's tests: "subtitles" changes the subtitle size,
+     * "radar" explains the Radar setting, anything else gets a plain answer; after a tool it says what happened.
+     */
+    private fun ai(request: RecordedRequest, path: String): MockResponse {
+        if (path.endsWith("/models")) return MockResponse().setBody("""{"data":[{"id":"fixture-small"},{"id":"fixture-large"}]}""")
+        val body = org.json.JSONObject(request.body.readUtf8())
+        aiRequests += body
+        val messages = body.getJSONArray("messages")
+        val last = messages.getJSONObject(messages.length() - 1)
+        fun reply(message: org.json.JSONObject, finish: String) = MockResponse().setBody(
+            org.json.JSONObject().put("choices", org.json.JSONArray().put(org.json.JSONObject().put("finish_reason", finish).put("message", message.put("role", "assistant")))).toString(),
+        )
+        fun answer(text: String) = reply(org.json.JSONObject().put("content", text), "stop")
+        fun call(name: String, args: org.json.JSONObject) = reply(
+            org.json.JSONObject().put("content", org.json.JSONObject.NULL).put(
+                "tool_calls",
+                org.json.JSONArray().put(org.json.JSONObject().put("id", "call_${messages.length()}").put("type", "function").put("function", org.json.JSONObject().put("name", name).put("arguments", args.toString()))),
+            ),
+            "tool_calls",
+        )
+        if (last.getString("role") == "tool") {
+            val result = last.getString("content")
+            return answer(
+                when {
+                    result.startsWith("Changed") -> "Subtitles are Large now."
+                    result.contains("recent_log") -> "The server stopped sending the picture. If it keeps happening, send a report."
+                    else -> "Radar is in Settings, under TV guide."
+                },
+            )
+        }
+        val q = last.getString("content").lowercase()
+        return when {
+            "subtitle" in q -> call("change_setting", org.json.JSONObject().put("id", "setting_subtitle_size").put("value", "LARGE"))
+            "radar" in q -> call("setting_details", org.json.JSONObject().put("id", "setting_show_radar"))
+            "stopping" in q -> call("playback_check", org.json.JSONObject())
+            else -> answer("Hello from the test AI.")
         }
     }
 

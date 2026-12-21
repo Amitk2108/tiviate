@@ -1,5 +1,6 @@
 package app.tiviate.ui.search
 
+import androidx.compose.material.icons.rounded.AutoAwesome
 import app.tiviate.ui.player.tryFocus
 import androidx.compose.foundation.layout.isImeVisible
 import app.tiviate.ui.components.roomForFocus
@@ -119,10 +120,11 @@ fun SearchScreen(sports: Boolean = false, radar: Boolean = false) {
     val context = androidx.compose.ui.platform.LocalContext.current
     var toast by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(toast) { if (toast != null) { delay(2_500); toast = null } }
-    var games by remember { mutableStateOf<SportsNow?>(null) }
+    // Loaded in the background already (ChannelRepository.warmSportsAndRadar): shown at once, brought up to date below.
+    var games by remember { mutableStateOf(graph.settings.latest.activePlaylistId?.let { graph.channels.sportsPeek(it) }) }
     // Radar (GitHub #77): what just started and what starts soon, every kind; the screen shows one (null: all).
     var radarKind by remember { mutableStateOf<app.tiviate.core.match.ProgrammeKind?>(null) }
-    var radarNow by remember { mutableStateOf<app.tiviate.data.RadarNow?>(null) }
+    var radarNow by remember { mutableStateOf(if (radar) graph.settings.latest.activePlaylistId?.let { graph.channels.radarPeek(it) } else null) }
     val radarShown = remember(radarNow, radarKind) { radarNow?.of(radarKind) }
     val radarFirst = remember { FocusRequester() }
     val radarRow = remember { FocusRequester() } // the newest show that started: the list opens there
@@ -488,17 +490,30 @@ fun SearchScreen(sports: Boolean = false, radar: Boolean = false) {
                     "", text, { text = it }, Modifier.fillMaxWidth().focusRequester(field),
                     tag = "search_field", hint = t("Channel or programme"), keyboardType = KeyboardType.Text,
                     onSearch = { }, clearable = true, pill = true, leadingIcon = androidx.compose.material.icons.Icons.Rounded.Search,
-                    endRoom = if (canSpeak) 56.dp else 0.dp,
+                    endRoom = (if (canSpeak) 56.dp else 0.dp) + (if (!kids) 52.dp else 0.dp),
                 )
-                // Voice search, where the device has a speech recognizer (many Fire TVs don't: the button stays away there).
-                if (canSpeak) {
-                    val voice = t("Voice search")
-                    FocusSurface(
-                        onClick = { runCatching { listen.launch(speech) } },
-                        modifier = Modifier.padding(end = 7.dp).size(44.dp).testTag("search_voice").semantics { contentDescription = voice },
-                        shape = androidx.compose.foundation.shape.CircleShape, container = Tokens.Raised, scale = 1.08f,
-                    ) {
-                        androidx.tv.material3.Icon(androidx.compose.material.icons.Icons.Rounded.Mic, contentDescription = null, tint = Tokens.Cyan, modifier = Modifier.align(Alignment.Center).size(22.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    // "Ask Tiviate": what's typed goes to the AI assistant (not in a kids profile).
+                    if (!kids) {
+                        val ask = t("Ask Tiviate")
+                        FocusSurface(
+                            onClick = { app.tiviate.ui.assistant.AssistantDraft.set(text); nav.push(Screen.Assistant) },
+                            modifier = Modifier.padding(end = if (canSpeak) 8.dp else 7.dp).size(44.dp).testTag("search_assistant").semantics { contentDescription = ask },
+                            shape = androidx.compose.foundation.shape.CircleShape, container = Tokens.Raised, scale = 1.08f,
+                        ) {
+                            androidx.tv.material3.Icon(androidx.compose.material.icons.Icons.Rounded.AutoAwesome, contentDescription = null, tint = Tokens.Cyan, modifier = Modifier.align(Alignment.Center).size(22.dp))
+                        }
+                    }
+                    // Voice search, where the device has a speech recognizer (many Fire TVs don't: the button stays away there).
+                    if (canSpeak) {
+                        val voice = t("Voice search")
+                        FocusSurface(
+                            onClick = { runCatching { listen.launch(speech) } },
+                            modifier = Modifier.padding(end = 7.dp).size(44.dp).testTag("search_voice").semantics { contentDescription = voice },
+                            shape = androidx.compose.foundation.shape.CircleShape, container = Tokens.Raised, scale = 1.08f,
+                        ) {
+                            androidx.tv.material3.Icon(androidx.compose.material.icons.Icons.Rounded.Mic, contentDescription = null, tint = Tokens.Cyan, modifier = Modifier.align(Alignment.Center).size(22.dp))
+                        }
                     }
                 }
             }
@@ -609,6 +624,12 @@ fun SearchScreen(sports: Boolean = false, radar: Boolean = false) {
 
         if (text.isNotBlank() && result.channels.isEmpty() && result.programmes.isEmpty() && result.later.isEmpty() && result.archive.isEmpty() && titles.isEmpty()) {
             Text(if (searching) t("Searching…") else tf("Nothing found for “%s”", text), modifier = Modifier.testTag("search_status"), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize))
+            // Nothing by name: the assistant can still understand it ("the football tonight", "something like Friends").
+            if (!searching && !kids) app.tiviate.ui.components.ActionButton(
+                tf("Ask Tiviate about “%s”", text.trim()),
+                { app.tiviate.ui.assistant.AssistantDraft.set(text); nav.push(Screen.Assistant) },
+                icon = androidx.compose.material.icons.Icons.Rounded.AutoAwesome, tag = "search_ask_assistant",
+            )
         }
         // GitHub #124 (trmdi): what is on now on each channel found.
         val channelsNow by androidx.compose.runtime.produceState(emptyMap<String, app.tiviate.data.NowNext>(), result.channels) {

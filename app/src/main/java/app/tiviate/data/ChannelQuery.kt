@@ -37,6 +37,10 @@ object ChannelQuery {
                 (if (sort == ChannelSort.NAME || sort == ChannelSort.NUMBER) "" else "f.globalPosition IS NULL, f.globalPosition, ") + "p.sortIndex, p.id, " + favoritesOrder(sort),
                 emptyList(),
             )
+            // GitHub #139: every enabled playlist's channels ([playlistId] isn't used), playlist by playlist in their order.
+            Category.AllChannels -> Parts(
+                fromFor(sort) + " JOIN playlist p ON p.id = c.playlistId", "p.enabled = 1 AND $visible", "p.sortIndex, p.id, " + orderFor(sort), emptyList(),
+            )
             // imd-tv idea (0.7.4): every channel with an archive (a type, a link or days of catch-up).
             Category.CatchUp -> Parts(
                 fromFor(sort), "c.playlistId = ? AND $visible AND (c.catchupType IS NOT NULL OR c.catchupSource IS NOT NULL OR COALESCE(c.catchupDays, 0) > 0)",

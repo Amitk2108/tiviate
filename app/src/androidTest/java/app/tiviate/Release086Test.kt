@@ -78,6 +78,7 @@ class Release086Test {
         })
         openSideMenu()
         org.junit.Assert.assertTrue(shows("rail_playlists", "Fixture"))
+        Remote.up() // Ask Tiviate
         Remote.up() // Search
         Remote.up() // the playlist
         rule.waitUntil(3_000) { focused("rail_playlists") }

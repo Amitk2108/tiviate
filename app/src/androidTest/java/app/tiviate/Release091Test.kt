@@ -53,6 +53,30 @@ class Release091Test {
         Thread.sleep(600)
     }
 
+    /** Discussion #131 (baloo2): with the programmes and the details beside the list both off, OK opens the channel list alone. */
+    @Test
+    fun theChannelListCanOpenAlone() {
+        start()
+        // OK opens the list with "OK opens the channel list" (the options by default).
+        runBlocking { graph.settings.update { it.copy(programmesBesideList = false, okOpensChannelList = true, okShowsInfo = false) } }
+        try {
+            Remote.ok()
+            rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("channel_panel") }
+            rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("channel_details") } // as before: what's on beside the list
+            Remote.back()
+            rule.waitUntil(5_000) { !rule.onAllNodesWithTagExists("channel_panel") }
+            runBlocking { graph.settings.update { it.copy(detailsBesideList = false) } }
+            rule.waitForIdle()
+            Remote.ok()
+            rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("channel_panel") }
+            Thread.sleep(1_000)
+            org.junit.Assert.assertFalse("the list alone", rule.onAllNodesWithTagExists("channel_details"))
+            shot("channel_list_alone")
+        } finally {
+            runBlocking { graph.settings.update { it.copy(programmesBesideList = true, detailsBesideList = true, okOpensChannelList = false) } }
+        }
+    }
+
     /** Reddit (WillingObscurity): "Show Radar" off takes Radar out of the guide's side menu; Settings stays. */
     @Test
     fun radarLeavesTheSideMenuWhenTurnedOff() {

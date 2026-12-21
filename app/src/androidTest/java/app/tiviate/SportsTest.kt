@@ -78,6 +78,20 @@ class SportsTest {
         rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("sports_screen") }
     }
 
+    /**
+     * A user: Sports and Radar "always load" when opened. Loaded in the background (the side menu opening starts it, and a
+     * while after start), the games are there as Sports opens: no wait for the guide to be read.
+     */
+    @Test
+    fun sportsShowsItsGamesAtOnceAfterTheBackgroundLoad() {
+        val pid = runBlocking { graph.settings.settings.first().activePlaylistId!! }
+        runBlocking { graph.channels.warmSportsAndRadar(pid, sports = true, radar = true) }
+        assertTrue("loaded", graph.channels.sportsPeek(pid) != null && graph.channels.radarPeek(pid) != null)
+        openSports()
+        // On the first frames, not after a load: a short wait only for the screen to be laid out.
+        rule.waitUntil(1_500) { rule.onAllNodesWithTagExists("sports_now_0") && rule.textExists("Beacon Sports Show") }
+    }
+
     @Test
     fun theSideMenuOpensSportsWhereOkPlaysTheGameOnNow() {
         openSports()

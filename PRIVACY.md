@@ -3,7 +3,29 @@
 Tiviate has no accounts, no ads and no tracking. Your playlists, logins and settings stay on your device.
 
 Tiviate only connects to the servers you add (your playlists and TV guides), to GitHub to check for updates, and to the
-services you turn on yourself (film details, subtitles, sports scores).
+services you turn on yourself (film details, subtitles, sports scores, an AI assistant).
+
+## AI assistant ("Ask Tiviate")
+
+The assistant is off until you choose an AI service in **Settings → AI assistant** and add your own key for it (Claude,
+ChatGPT, Gemini, Grok, DeepSeek, Qwen, Kimi, GLM, MiniMax, Mistral, Groq, OpenRouter, Ollama on your own computer, or
+another service you name). Tiviate has no AI service of its own and never sees your questions.
+
+When you ask something, Tiviate sends it straight from your device to the service you chose, with:
+
+- your question, the time, the screen you're on and the name of the channel playing;
+- the names of the channels, groups, programmes, films, series, games, playlists and settings Tiviate looks up to answer
+  it, and for "when does my subscription end?" the account's expiry date and connections in use;
+- for "why isn't this playing?", what the player is doing and its recent log lines, with servers and addresses taken out.
+
+With **Translate subtitles with AI** on (off until you turn it on), the subtitle lines on screen go to that service to be
+translated. With **Live subtitles from the sound** on (a test, off until you turn it on), the sound of the channel you're
+watching goes to the service's speech-to-text in short pieces while it plays. The conversation is kept on this device so it
+can carry on after a restart; **New conversation** deletes it.
+
+It never sends your logins, passwords, playlist or guide links, or the PIN. That service's own privacy policy applies to
+what it receives, and its charges go to your account with it. Your key stays on this device: it isn't in backups or in
+sync between devices. **Report this answer** sends the question and the answer to the developer as a report (see below).
 
 ## Reports to the developer
 

@@ -119,6 +119,9 @@ class PlayerViewModel(private val graph: AppGraph) : ViewModel() {
     /** Plays the source the viewer picked by hand; it stays until the next tune. */
     fun playSource(source: PlaylistChannel) = controller.playSource(source)
 
+    /** The picture height each source played at this session (Sources shows SD/HD/FHD, discussion #167). */
+    val seenHeights = mutableStateMapOf<String, Int>()
+
     /** Now/next per guide reference; filled lazily for the rows that are on screen. */
     val nowNext = mutableStateMapOf<String, NowNext>()
 

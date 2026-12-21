@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Subtitle position (GitHub #165): how far the subtitle layer is lifted, and that its layout listener is set. -->
+    <item name="subtitle_lift" type="id" />
+    <item name="subtitle_lift_listener" type="id" />
+</resources>
