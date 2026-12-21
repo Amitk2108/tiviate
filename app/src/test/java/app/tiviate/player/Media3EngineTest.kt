@@ -33,6 +33,33 @@ class Media3EngineTest {
             describeTracks(androidx.media3.common.Tracks(listOf(video, lithuanian, english))),
         )
         assertEquals("a silent channel says so", "video HEVC 1920×1080 *; audio none", describeTracks(androidx.media3.common.Tracks(listOf(video))))
+        // Reports 255–295: past the decoder's declared limits, played anyway; not "can't play".
+        val beyond = androidx.media3.common.Tracks.Group(
+            androidx.media3.common.TrackGroup(format(androidx.media3.common.MimeTypes.VIDEO_H265).setWidth(1920).setHeight(1080).build()), false,
+            intArrayOf(androidx.media3.common.C.FORMAT_EXCEEDS_CAPABILITIES), booleanArrayOf(true),
+        )
+        assertEquals("video HEVC 1920×1080 * (beyond specs); audio none", describeTracks(androidx.media3.common.Tracks(listOf(beyond))))
+    }
+
+    /** Fire TV reports 280, 291 (384 MB heap, out of memory while a film played): the buffer stays within a quarter of it. */
+    @Test
+    fun theBufferFitsTheHeap() {
+        val mb = 1L shl 20
+        assertEquals(96 * mb, bufferLimitBytes(384 * mb).toLong())
+        assertEquals("a big heap keeps Media3's own size", 144 * mb, bufferLimitBytes(1024 * mb).toLong())
+        assertEquals("a tiny heap still buffers", 16 * mb, bufferLimitBytes(32 * mb).toLong())
+    }
+
+    /** 11 reports: a panel's 407 reached Tiviate as an error with no response and read as "Can't reach the stream". */
+    @Test
+    fun a407WithoutAResponseMeansTheAccountIsBusy() {
+        val error = java.io.IOException(java.net.ProtocolException("Received HTTP_PROXY_AUTH (407) code while not using proxy"))
+        assertEquals(407, httpStatus(error))
+        assertEquals(
+            PlaybackIssue.ACCOUNT_BUSY,
+            PlaybackIssue.classify(httpStatus(error), androidx.media3.common.PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED),
+        )
+        assertEquals(null, httpStatus(java.io.IOException("Connection reset")))
     }
 
     @Test

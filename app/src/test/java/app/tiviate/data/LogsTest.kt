@@ -45,6 +45,7 @@ class LogsTest {
             Logs.keepCrash(dir, crash, version = "0.7.4", atMs = 0)
             val kept = Logs.lastCrash(dir)!!
             org.junit.Assert.assertTrue(kept, "IllegalStateException" in kept && "0.7.4" in kept && "at app.tiviate" in kept)
+            org.junit.Assert.assertTrue("how full the heap was (Fire TV reports 280, 289): $kept", Regex("""heap \d+ of \d+ MB""").containsMatchIn(kept))
             org.junit.Assert.assertTrue("no login in it: $kept", "secret" !in kept && "u:p@" !in kept && "/live/user/pass" !in kept)
             org.junit.Assert.assertNull("only the next Send logs gets it", Logs.lastCrash(dir).also { Logs.forgetCrash(dir) }.let { Logs.lastCrash(dir) })
         } finally {

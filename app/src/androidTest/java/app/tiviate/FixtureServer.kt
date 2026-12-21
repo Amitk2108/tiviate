@@ -108,7 +108,7 @@ class FixtureServer {
                         okio.Buffer().apply { write(assets.open("fixture/live/two-audio.ts").use { s -> s.readBytes() }) }, 64 * 1024,
                     )
                     // Chunked, with no length, as a live channel arrives (a known length would make it a seekable file).
-                    path == "/live/plain/1.ts" -> MockResponse().setHeader("Content-Type", "video/mp2t").setChunkedBody(
+                    path.startsWith("/live/plain/") && path.endsWith(".ts") -> MockResponse().setHeader("Content-Type", "video/mp2t").setChunkedBody(
                         okio.Buffer().apply { (0..2).forEach { write(assets.open("fixture/hls/video/seg0$it.ts").use { s -> s.readBytes() }) } }, 64 * 1024,
                     )
                     path == "/repeats.m3u" -> MockResponse().setBody(
@@ -207,6 +207,10 @@ class FixtureServer {
                     path == "/drm/manifest" -> asset("fixture/drm/manifest.mpd")
                     path.startsWith("/drm/") -> asset("fixture" + path)
                     path == "/big.m3u" -> MockResponse().setBody(bigPlaylist())
+                    path == "/bigguide.m3u" -> MockResponse().setBody(bigPlaylist(guide = true))
+                    // As the Fire TV reports' channels: live MPEG-TS links (2923.ts), not HLS.
+                    path == "/bigts.m3u" -> MockResponse().setBody(bigPlaylist(guide = true, ts = true))
+                    path == "/bigguide.xml" -> MockResponse().setBody(guide((1..BIG_COUNT).map { "b$it" to "Big $it" }, programmes = BIG_GUIDE_PROGRAMMES))
                     path == "/epg.xml" -> if (failGuide) MockResponse().setResponseCode(404) else MockResponse().setBody(guide())
                     path.startsWith("/hls/") -> if (failStreams) MockResponse().setResponseCode(404) else asset("fixture" + path)
                     // A Stalker stream server that only serves MAG boxes (Reddit, r/Tiviate: "channels load but won't play").
@@ -513,11 +517,12 @@ class FixtureServer {
         appendLine(url("/drm/manifest") + "?wrong=1")
     }
 
-    private fun bigPlaylist() = buildString {
-        appendLine("#EXTM3U")
+    /** [guide]: with tvg-ids and a guide of [BIG_GUIDE_PROGRAMMES] programmes a channel, the size of the Fire TV reports' (100,000). */
+    private fun bigPlaylist(guide: Boolean = false, ts: Boolean = false) = buildString {
+        appendLine(if (guide) """#EXTM3U url-tvg="${url("/bigguide.xml")}"""" else "#EXTM3U")
         for (i in 1..BIG_COUNT) {
-            appendLine("""#EXTINF:-1 tvg-chno="$i",Big $i""")
-            appendLine(url("/hls/master.m3u8") + "?big=$i")
+            appendLine(if (guide) """#EXTINF:-1 tvg-id="b$i" tvg-chno="$i",Big $i""" else """#EXTINF:-1 tvg-chno="$i",Big $i""")
+            appendLine(if (ts) url("/live/plain/$i.ts") else url("/hls/master.m3u8") + "?big=$i")
         }
     }
 
@@ -526,7 +531,7 @@ class FixtureServer {
         """{"num":${i + 1},"name":"$name","stream_id":${i + 1},"stream_icon":"","epg_channel_id":"ch$i","category_id":"${if (i < 2) 1 else 2}"$groups,"tv_archive":0}"""
     }.joinToString(",", "[", "]")
 
-    private fun guide(channels: List<Pair<String, String>> = channelNames.mapIndexed { i, name -> "ch$i" to name }): String {
+    private fun guide(channels: List<Pair<String, String>> = channelNames.mapIndexed { i, name -> "ch$i" to name }, programmes: Int = 16): String {
         val now = System.currentTimeMillis()
         val slot = 30 * 60_000L
         val start = now - now % slot - 2 * slot
@@ -538,7 +543,7 @@ class FixtureServer {
             channels.forEach { (id, name) ->
                 // Beacon Sports' shows are sport (Sports on now lists them); the titles stay the same for the other tests.
                 val category = if (name == "Beacon Sports") "<category>Sports</category>" else ""
-                for (k in 0 until 16) {
+                for (k in 0 until programmes) {
                     val s = start + k * slot
                     // The scores tests' live game: on Beacon Sports now and for at least the next hour.
                     val sub = if (name == "Beacon Sports" && k in 1..4) "<sub-title>Arsenal v Chelsea</sub-title>" else ""
@@ -570,6 +575,7 @@ class FixtureServer {
 
     companion object {
         const val BIG_COUNT = 400
+        const val BIG_GUIDE_PROGRAMMES = 250
         /** Films and series in the fixture's Movies & Series (5 + 3). */
         const val LIBRARY_COUNT = 8
         /** When "Agent 327" last got episodes (seconds, as Xtream sends it). */

@@ -106,6 +106,33 @@ class PlaylistRepositoryTest {
         assertFalse("updated just now: nothing to do at start", repo.needsStartSync(PlaylistUpdate.ON_START, guideOnStart = true))
     }
 
+    /**
+     * Fire TV reports 280–295: a playlist whose server is gone and a guide link that always fails (HTTP 512) made every start,
+     * and every return from the home screen, download all the guides again, 170,000 programmes each time.
+     */
+    @Test
+    fun aDeadPlaylistOrAFailingGuideDoesNotReloadTheGoodGuideAtEachStart() = runBlocking {
+        val goodGuide = AtomicInteger()
+        h.routes["/list.m3u"] = { text("#EXTM3U\n#EXTINF:-1 tvg-id=\"a\",A\nhttp://h/a.m3u8\n") }
+        h.routes["/good.xml"] = { goodGuide.incrementAndGet(); text("<tv><channel id=\"a\"><display-name>A</display-name></channel></tv>") }
+        h.routes["/bad.xml"] = { text("", code = 512) }
+        h.routes["/gone.m3u"] = { text("", code = 500) }
+        val repo = repo()
+        val good = h.db.playlists().insert(PlaylistEntity(name = "Good", type = PlaylistType.M3U_URL, url = h.url("/list.m3u"), epgUrl = h.url("/good.xml")))
+        repo.sync(good).collect {}
+        repo.addEpgSource(h.url("/bad.xml"))
+        repo.refreshGuide(good)
+        h.db.playlists().insert(PlaylistEntity(name = "Gone", type = PlaylistType.M3U_URL, url = h.url("/gone.m3u")))
+        val before = goodGuide.get()
+
+        h.now += 2 * 3_600_000L // the app starts again two hours later
+        repo.scheduledUpdate(PlaylistUpdate.DAILY, atStart = true, guideOnStart = false)
+        assertEquals("no guide download at start with \"Update the guide when Tiviate starts\" off", before, goodGuide.get())
+
+        repo.scheduledUpdate(PlaylistUpdate.DAILY, atStart = true, guideOnStart = true)
+        assertEquals("with it on, a guide over an hour old still updates", before + 1, goodGuide.get())
+    }
+
     @Test
     fun guideThatIsAboutToRunOutIsFetchedAgain() = runBlocking {
         val guideHits = AtomicInteger()

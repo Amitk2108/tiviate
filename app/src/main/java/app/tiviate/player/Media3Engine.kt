@@ -295,6 +295,7 @@ class Media3Engine(
         private set
 
     init {
+        watchdog.bufferingLimitMs = settings.stuckRestartSec * 1_000L
         applyPreferences(settings)
         main.post(tick)
     }
@@ -348,7 +349,11 @@ class Media3Engine(
         val preset = s.bufferPreset
         val loadControl = DefaultLoadControl.Builder()
             .setBufferDurationsMs(preset.minMs, preset.maxMs, preset.startMs, preset.restartMs)
-            .setPrioritizeTimeOverSizeThresholds(true)
+            // At most a quarter of the heap, and that limit wins over time: a film downloads faster than it plays, and the
+            // time-first buffer (~144 MB) filled a Fire TV's 384 MB heap while a film played (reports 280, 291). Playback
+            // starts once the limit is reached, so nothing waits for time that no longer fits.
+            .setTargetBufferBytes(bufferLimitBytes(Runtime.getRuntime().maxMemory()))
+            .setPrioritizeTimeOverSizeThresholds(false)
             .build()
         val trackSelector = DefaultTrackSelector(context).apply {
             setParameters(buildUponParameters().setTunnelingEnabled(s.useTunneling)) // tunnelling needs a SurfaceView
@@ -400,6 +405,7 @@ class Media3Engine(
             newSettings.preferredTextLanguage != settings.preferredTextLanguage ||
             newSettings.highestQuality != settings.highestQuality
         audioOffsetUs = newSettings.audioOffsetMs * 1_000L
+        watchdog.bufferingLimitMs = newSettings.stuckRestartSec * 1_000L
         rearSpeakerPercent = newSettings.rearSpeakerPercent
         settings = newSettings
         player.videoChangeFrameRateStrategy = frameRateStrategy(newSettings)
@@ -616,7 +622,9 @@ class Media3Engine(
             request = r.copy(url = r.originalUrl, forcedMime = null)
         }
         // The deepest cause says where it failed ("Failed to connect to host:port"): a report alone showed no more than the code.
-        val cause = generateSequence(error.cause) { it.cause }.lastOrNull()?.let { " — " + app.tiviate.data.Logs.clean(it.message ?: it.javaClass.simpleName) }.orEmpty()
+        // No message: the full class name and where it was thrown, which a shrunk build's mapping can look up ("l" alone, in
+        // reports 239–289, and a bare IllegalArgumentException starting films, report 280, couldn't be).
+        val cause = generateSequence(error.cause) { it.cause }.lastOrNull()?.let { " — " + app.tiviate.data.Logs.clean(it.message ?: "${it.javaClass.name} at ${it.stackTrace.firstOrNull()}") }.orEmpty()
         val what = "${app.tiviate.data.Logs.archiveForm(r.url)}: ${status?.let { "HTTP $it" } ?: error.errorCodeName} (${issue.name}), played=${r.played}$cause"
         // A stream Tiviate can't decode is Tiviate's to fix; dead channels and busy accounts are the provider's.
         if (issue == PlaybackIssue.UNSUPPORTED_FORMAT) app.tiviate.data.EventLog.problem("Player", what) else app.tiviate.data.EventLog.note("Player", what)
@@ -943,14 +951,6 @@ class Media3Engine(
         return null
     }
 
-    private fun httpStatus(error: PlaybackException): Int? {
-        var t: Throwable? = error
-        while (t != null) {
-            if (t is androidx.media3.datasource.HttpDataSource.InvalidResponseCodeException) return t.responseCode
-            t = t.cause
-        }
-        return null
-    }
 
     companion object {
         private const val LIVE_REJOIN_MS = 30_000L
@@ -1027,6 +1027,22 @@ internal fun archiveIgnored(
     return sealed && windowMs < (programmeEndMs - programmeStartMs) / 4
 }
 
+/** The player's buffer limit for a heap of [heapMax] bytes: a quarter of it, between 16 MB and Media3's own ~144 MB. */
+internal fun bufferLimitBytes(heapMax: Long): Int = (heapMax / 4).coerceIn(16L shl 20, 144L shl 20).toInt()
+
+/** The HTTP status behind a playback error, if the server gave one. */
+internal fun httpStatus(error: Throwable): Int? {
+    var t: Throwable? = error
+    while (t != null) {
+        if (t is androidx.media3.datasource.HttpDataSource.InvalidResponseCodeException) return t.responseCode
+        // OkHttp turns a panel's 407 (its connection limit) into an error before there's a response: it read as "Can't
+        // reach the stream" in 11 reports. As the code it is, it's "account in use elsewhere", with its longer retries.
+        if (t is java.net.ProtocolException && t.message?.contains("HTTP_PROXY_AUTH (407)") == true) return 407
+        t = t.cause
+    }
+    return null
+}
+
 /**
  * One log line on a channel's tracks: "*" on the ones playing, "(can't play)" on those this device can't decode. A report
  * then shows why a channel is silent or keeps one language (TOX3 reports, 5-6 Dec 2026).
@@ -1041,7 +1057,10 @@ internal fun describeTracks(tracks: Tracks): String {
                 C.TRACK_TYPE_AUDIO -> listOfNotNull(Media3Engine.audioCodec(f) ?: mime, Media3Engine.audioChannels(f), f.language)
                 else -> listOf(f.language ?: mime)
             }
-            (about + listOfNotNull("*".takeIf { g.isTrackSelected(i) }, "(can't play)".takeIf { !g.isTrackSupported(i) })).joinToString(" ")
+            // "Beyond specs": past what the decoder declares (level, size), yet it usually plays; Fire TV's HEVC said "can't play"
+            // in every report while it played (reports 255–295).
+            val support = when { g.isTrackSupported(i) -> null; g.isTrackSupported(i, true) -> "(beyond specs)"; else -> "(can't play)" }
+            (about + listOfNotNull("*".takeIf { g.isTrackSelected(i) }, support)).joinToString(" ")
         }
     }
     val subtitles = of(C.TRACK_TYPE_TEXT)

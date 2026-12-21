@@ -82,7 +82,7 @@ enum class PlaybackIssue(val title: String, val body: String, val retry: RetryPo
  * Detects streams that are stuck: buffering for longer than [bufferingLimitMs], or "playing" while the
  * position hasn't moved for [frozenLimitMs] (a frozen picture). Fed once per second by the engine.
  */
-class StallWatchdog(private val bufferingLimitMs: Long = 20_000, private val frozenLimitMs: Long = 10_000) {
+class StallWatchdog(var bufferingLimitMs: Long = 20_000, private val frozenLimitMs: Long = 10_000) {
     private var bufferingSince: Long? = null
     private var lastPosition: Long = Long.MIN_VALUE
     private var lastAdvanceAt: Long? = null

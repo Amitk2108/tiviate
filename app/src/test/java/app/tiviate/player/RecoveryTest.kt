@@ -89,6 +89,15 @@ class StallWatchdogTest {
         assertTrue(w.onSample(20_000, isPlaying = false, isBuffering = true, positionMs = 0))
     }
 
+    /** Reddit (azione1992): "Restart a channel stuck loading after" 5 s restarts it after 5 s. */
+    @Test
+    fun theStuckTimeFollowsTheSetting() {
+        val w = StallWatchdog().apply { bufferingLimitMs = 5_000 }
+        assertFalse(w.onSample(0, isPlaying = false, isBuffering = true, positionMs = 0))
+        assertFalse(w.onSample(4_999, isPlaying = false, isBuffering = true, positionMs = 0))
+        assertTrue(w.onSample(5_000, isPlaying = false, isBuffering = true, positionMs = 0))
+    }
+
     @Test
     fun frozenPositionOver10sWhilePlayingTriggers() {
         val w = StallWatchdog()

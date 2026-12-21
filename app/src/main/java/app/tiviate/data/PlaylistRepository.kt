@@ -322,11 +322,13 @@ class PlaylistRepository(
         val enabled = db.playlists().all().filter { it.enabled }
         val now = clock()
         val due = enabled.filter { SyncScheduler.playlistDue(mode, it.lastSyncAt, now, atStart, appUpdatedAt()) }
-        syncLock.withLock { for (p in due) runCatching { playlistSyncer.sync(p.id) } }
-        if (!atStart || due.isNotEmpty() || SyncScheduler.shouldSyncOnStart(guideOnStart, oldestGuideUpdate(enabled), now)) {
+        // Only playlists that did reload bring the guide along: one whose server is gone stays due, and its failed reload
+        // made every start and every return from the home screen download all the guides again (Fire TV reports 280–295).
+        val reloaded = syncLock.withLock { due.filter { p -> runCatching { playlistSyncer.sync(p.id) }.isSuccess } }
+        if (!atStart || reloaded.isNotEmpty() || SyncScheduler.shouldSyncOnStart(guideOnStart, oldestGuideUpdate(enabled), now)) {
             guideLock.withLock { runCatching { epgSyncer.syncPlaylists(enabled.map { it.id }) } } // shared guide links download once
         }
-        libraryLock.withLock { for (p in due) runCatching { librarySyncer?.sync(p.id) } }
+        libraryLock.withLock { for (p in reloaded) runCatching { librarySyncer?.sync(p.id) } }
     }
 
     /** Is there anything for the start-up update to do? */
@@ -341,7 +343,9 @@ class PlaylistRepository(
     private suspend fun oldestGuideUpdate(playlists: List<PlaylistEntity>): Long? {
         val sources = playlists.flatMap { db.epg().sourcesFor(it.id) }.filter { it.enabled }
         if (sources.isEmpty()) return playlists.minOfOrNull { it.lastSyncAt ?: return null }
-        return sources.minOf { it.lastSyncAt ?: return null }
+        // A source that keeps failing (HTTP 512 on a Fire TV, reports 283–295) never gets a newer time: it isn't counted while
+        // others work, or every start and wake downloaded all the other guides again. The scheduled update still tries it.
+        return sources.filter { it.lastError == null }.ifEmpty { sources }.minOf { it.lastSyncAt ?: return null }
     }
 
     /**
