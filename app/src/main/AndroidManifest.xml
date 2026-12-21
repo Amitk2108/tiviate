@@ -40,6 +40,11 @@
         <intent>
             <action android:name="android.speech.action.RECOGNIZE_SPEECH" />
         </intent>
+        <!-- Updates: which app installs an APK, so the system installer is asked by name (discussion #148). -->
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:mimeType="application/vnd.android.package-archive" />
+        </intent>
     </queries>
 
     <!-- enableOnBackInvokedCallback=false: with targetSdk 36 (the Play build) Back would no longer reach

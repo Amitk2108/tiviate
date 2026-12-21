@@ -135,10 +135,18 @@ object UpdateChecker {
             return false
         }
         val uri = FileProvider.getUriForFile(context, "${context.packageName}.files", apk)
-        context.startActivity(
-            Intent(Intent.ACTION_VIEW).setDataAndType(uri, "application/vnd.android.package-archive")
-                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK),
-        )
+        val view = Intent(Intent.ACTION_VIEW).setDataAndType(uri, "application/vnd.android.package-archive")
+            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+        // Haier TVs (Android 14, discussion #148, report 270): a file manager answered and only showed folders.
+        // The system installer is asked by name; without one, Android chooses as before.
+        val named = systemInstaller(context, view)?.let { Intent(view).setComponent(it) }
+        if (named == null || runCatching { context.startActivity(named) }.isFailure) context.startActivity(view)
         return true
     }
+
+    /** The system's package installer among the apps that open [view], if any. */
+    internal fun systemInstaller(context: Context, view: Intent): android.content.ComponentName? =
+        context.packageManager.queryIntentActivities(view, 0).map { it.activityInfo }
+            .firstOrNull { it.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_SYSTEM != 0 && "packageinstaller" in it.packageName }
+            ?.let { android.content.ComponentName(it.packageName, it.name) }
 }
