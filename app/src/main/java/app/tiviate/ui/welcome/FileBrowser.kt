@@ -45,6 +45,7 @@ fun FileBrowser(
     title: String? = null,
     extensions: Set<String> = setOf("m3u", "m3u8"),
     systemPicker: (() -> Unit)? = null,
+    start: File? = null,
 ) {
     val context = LocalContext.current
     var granted by remember {
@@ -58,7 +59,7 @@ fun FileBrowser(
     // Up to /storage, where USB drives and SD cards are (report #154), when the device lets Tiviate list it. Looked
     // at again once storage access is allowed: before that /storage looks empty (report #162, Android 9).
     val root = remember(granted) { File("/storage").takeIf { it.listFiles()?.isNotEmpty() == true } ?: Environment.getExternalStorageDirectory() }
-    var dir by remember { mutableStateOf(File(Environment.getExternalStorageDirectory(), Environment.DIRECTORY_DOWNLOADS).takeIf { it.isDirectory } ?: Environment.getExternalStorageDirectory()) }
+    var dir by remember { mutableStateOf(start?.takeIf { it.isDirectory } ?: File(Environment.getExternalStorageDirectory(), Environment.DIRECTORY_DOWNLOADS).takeIf { it.isDirectory } ?: Environment.getExternalStorageDirectory()) }
     // USB drives and cards, wherever the box mounts them, one press away from any folder.
     val drives = remember(granted) { storageRoots(listOf(File("/storage"), File("/mnt/usb"), File("/mnt/media_rw"))) }
 
@@ -98,7 +99,9 @@ fun FileBrowser(
 fun BackupBrowserDialog(onPicked: (android.net.Uri) -> Unit, onCancel: () -> Unit, systemPicker: () -> Unit) {
     androidx.compose.ui.window.Dialog(onCancel, androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         androidx.compose.foundation.layout.Box(Modifier.fillMaxSize().background(Tokens.Background)) {
-            FileBrowser({ onPicked(android.net.Uri.fromFile(File(it))) }, onCancel, t("Restore a backup"), setOf("json"), systemPicker)
+            // Opens where "Back up now" saves: Download/Tiviate, or Documents/Tiviate where Download isn't allowed.
+            val saved = remember { listOf(Environment.DIRECTORY_DOWNLOADS, Environment.DIRECTORY_DOCUMENTS).map { File(Environment.getExternalStoragePublicDirectory(it), app.tiviate.APP_NAME) }.firstOrNull { it.isDirectory } }
+            FileBrowser({ onPicked(android.net.Uri.fromFile(File(it))) }, onCancel, t("Restore a backup"), setOf("json"), systemPicker, saved)
         }
     }
 }

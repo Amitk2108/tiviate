@@ -110,9 +110,14 @@ class SettingsTest {
             rule.waitUntil(10_000) { rule.textExists("Saved to") }
             rule.onNodeWithTag("backup_pick").activate()
             rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("browser_system_picker") }
-            rule.waitUntil(5_000) { rule.textExists("tiviate-backup-") }
+            // It opens in the folder the backup was saved to, listing only backups.
+            rule.waitUntil(5_000) { rule.textExists("📄  tiviate-backup-") }
             org.junit.Assert.assertFalse("only backups are listed", rule.textExists(".m3u"))
-            rule.onAllNodes(androidx.compose.ui.test.hasText("tiviate-backup-", substring = true))[0].activate()
+            Thread.sleep(500)
+            androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand("screencap -p /sdcard/tiviate-restore-browser.png").close()
+            Thread.sleep(800)
+            val file = androidx.compose.ui.test.hasText("📄  tiviate-backup-", substring = true)
+            rule.onAllNodes(androidx.compose.ui.test.hasClickAction() and (file or androidx.compose.ui.test.hasAnyDescendant(file)))[0].activate()
             rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("backup_confirm") && !rule.onAllNodesWithTagExists("browser_system_picker") }
         } finally {
             runBlocking { app.tiviate.data.backup.BackupFiles.list(context).filter { it.uri !in before }.forEach { app.tiviate.data.backup.BackupFiles.delete(context, it.uri) } }
