@@ -83,14 +83,19 @@ fun WelcomeScreen() {
     val pick = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) graph.restoreRequest.value = uri // the restore dialog asks before anything is replaced
     }
+    val openPicker: () -> Unit = {
+        runCatching { pick.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) }.onFailure { note = t("This device can't pick a file.") }
+    }
+    var browsing by remember { mutableStateOf(false) }
+    val onTv = app.tiviate.ui.LocalFormFactor.current == app.tiviate.ui.FormFactor.TV
     val restore: @Composable () -> Unit = {
         latest?.let { f ->
             ActionButton(t("Restore") + ": " + f.name.removePrefix("tiviate-backup-").removeSuffix(".json"), { graph.restoreRequest.value = f.uri }, tag = "welcome_restore_latest", icon = Icons.Rounded.Restore)
         }
-        ActionButton(t("Restore a backup"), {
-            runCatching { pick.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) }.onFailure { note = t("This device can't pick a file.") }
-        }, tag = "welcome_restore", icon = Icons.Rounded.Restore)
+        // TVs: Tiviate's own folders, which the remote can use (Reddit, Sir-3842: Fire TV's picker showed the file but couldn't select it).
+        ActionButton(t("Restore a backup"), { if (onTv) browsing = true else openPicker() }, tag = "welcome_restore", icon = Icons.Rounded.Restore)
     }
+    if (browsing) BackupBrowserDialog({ browsing = false; graph.restoreRequest.value = it }, { browsing = false }) { browsing = false; openPicker() }
     val caption = note ?: t("New device or a reinstall? Your playlists and settings come back.")
     val sources: @Composable (Dp, Boolean) -> Unit = { height, phone ->
         val gap = if (phone) 12.dp else 16.dp

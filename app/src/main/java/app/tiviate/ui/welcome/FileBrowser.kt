@@ -7,6 +7,7 @@ import android.os.Build
 import android.os.Environment
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -38,7 +39,13 @@ import app.tiviate.ui.t
  * Lists folders and .m3u/.m3u8 files on shared storage.
  */
 @Composable
-fun FileBrowser(onPicked: (String) -> Unit, onCancel: () -> Unit) {
+fun FileBrowser(
+    onPicked: (String) -> Unit,
+    onCancel: () -> Unit,
+    title: String? = null,
+    extensions: Set<String> = setOf("m3u", "m3u8"),
+    systemPicker: (() -> Unit)? = null,
+) {
     val context = LocalContext.current
     var granted by remember {
         mutableStateOf(
@@ -57,12 +64,12 @@ fun FileBrowser(onPicked: (String) -> Unit, onCancel: () -> Unit) {
 
     val entries = remember(dir, granted) {
         dir.listFiles().orEmpty()
-            .filter { it.isDirectory || it.extension.lowercase() in setOf("m3u", "m3u8") }
+            .filter { it.isDirectory || it.extension.lowercase() in extensions }
             .sortedWith(compareBy<File>({ !it.isDirectory }, { it.name.lowercase() }))
     }
 
     Column(Modifier.fillMaxSize().padding(Tokens.SafeMargin), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text(t("Choose a playlist file"), style = TextStyle(color = Tokens.Text, fontSize = Tokens.TitleSize, fontWeight = FontWeight.SemiBold))
+        Text(title ?: t("Choose a playlist file"), style = TextStyle(color = Tokens.Text, fontSize = Tokens.TitleSize, fontWeight = FontWeight.SemiBold))
         Text(dir.absolutePath, style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
         if (!granted) Text(t("Allow storage access to browse files."), style = TextStyle(color = Tokens.Danger, fontSize = Tokens.BodySize))
         LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp), contentPadding = ListFocusRoom) {
@@ -76,7 +83,23 @@ fun FileBrowser(onPicked: (String) -> Unit, onCancel: () -> Unit) {
                 }
             }
         }
-        ActionButton(t("Cancel"), onClick = onCancel)
+        androidx.compose.foundation.layout.Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            ActionButton(t("Cancel"), onClick = onCancel)
+            systemPicker?.let { ActionButton(t("Choose a file…"), onClick = it, tag = "browser_system_picker") }
+        }
+    }
+}
+
+/**
+ * A backup to restore, picked with the remote: Fire TV's own file picker shows the file but can't select it (Reddit,
+ * Sir-3842). [systemPicker] stays one press away for TVs that don't let apps list Download (Android 13+).
+ */
+@Composable
+fun BackupBrowserDialog(onPicked: (android.net.Uri) -> Unit, onCancel: () -> Unit, systemPicker: () -> Unit) {
+    androidx.compose.ui.window.Dialog(onCancel, androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+        androidx.compose.foundation.layout.Box(Modifier.fillMaxSize().background(Tokens.Background)) {
+            FileBrowser({ onPicked(android.net.Uri.fromFile(File(it))) }, onCancel, t("Restore a backup"), setOf("json"), systemPicker)
+        }
     }
 }
 

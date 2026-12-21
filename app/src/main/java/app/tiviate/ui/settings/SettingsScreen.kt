@@ -2149,10 +2149,15 @@ private fun BackupRows() {
                 backups = app.tiviate.data.backup.BackupFiles.list(context)
             }
         }, tag = "backup_now")
-    NavRow(t("Restore a backup"), {
+    val openPicker: () -> Unit = {
         // Report #158: Fire TV has no file picker.
         runCatching { pick.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) }.onFailure { status = t("This device can't pick a file.") }
-    }, tag = "backup_pick", caption = t("Choose a file…"))
+    }
+    var browsing by remember { mutableStateOf(false) }
+    val onTv = LocalFormFactor.current == FormFactor.TV
+    // TVs: Tiviate's own folders, which the remote can use (Reddit, Sir-3842: Fire TV's picker showed the file but couldn't select it).
+    NavRow(t("Restore a backup"), { if (onTv) browsing = true else openPicker() }, tag = "backup_pick", caption = t("Choose a file…"))
+    if (browsing) app.tiviate.ui.welcome.BackupBrowserDialog({ browsing = false; confirm = it }, { browsing = false }) { browsing = false; openPicker() }
     backups.take(5).forEach { f ->
         NavRow(t("Restore") + ": " + f.name.substringAfter("-backup-").removeSuffix(".json"), { confirm = f.uri }, tag = "backup_restore_${f.name}")
     }

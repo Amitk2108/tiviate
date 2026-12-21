@@ -97,6 +97,28 @@ class SettingsTest {
         rule.waitUntil(10_000) { runBlocking { graph.settings.settings.first() }.tmdbKey == "good-key" && rule.textExists("Key works") }
     }
 
+    /** Reddit (Sir-3842): Fire TV's file picker showed the backup but the remote couldn't select it; TVs now get Tiviate's own folders. */
+    @Test
+    fun restoreABackupOnATvOpensFoldersTheRemoteCanUse() {
+        launchWith(xtream = false)
+        val context = ApplicationProvider.getApplicationContext<TiviateApp>()
+        val before = runBlocking { app.tiviate.data.backup.BackupFiles.list(context) }.map { it.uri }.toSet()
+        try {
+            rule.onNodeWithTag("section_other").activate()
+            rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("backup_now") }
+            rule.onNodeWithTag("backup_now").activate()
+            rule.waitUntil(10_000) { rule.textExists("Saved to") }
+            rule.onNodeWithTag("backup_pick").activate()
+            rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("browser_system_picker") }
+            rule.waitUntil(5_000) { rule.textExists("tiviate-backup-") }
+            org.junit.Assert.assertFalse("only backups are listed", rule.textExists(".m3u"))
+            rule.onAllNodes(androidx.compose.ui.test.hasText("tiviate-backup-", substring = true))[0].activate()
+            rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("backup_confirm") && !rule.onAllNodesWithTagExists("browser_system_picker") }
+        } finally {
+            runBlocking { app.tiviate.data.backup.BackupFiles.list(context).filter { it.uri !in before }.forEach { app.tiviate.data.backup.BackupFiles.delete(context, it.uri) } }
+        }
+    }
+
     /** On a short screen (a TV, a phone turned sideways) the list scrolls to the last section, "About", instead of hiding its name. */
     /** Settings → About: on the TV, QR codes for the maker's PayPal page and UPI ID (Fire TV has no browser); phones get buttons. */
     @Test
