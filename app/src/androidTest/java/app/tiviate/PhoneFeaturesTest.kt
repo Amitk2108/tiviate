@@ -377,6 +377,31 @@ class PhoneFeaturesTest {
         }
     }
 
+    /** GitHub #150 (Galaxy J5, 720×1280 at 320 dpi): held sideways, the info bar spread over the whole screen and the tiles came out empty. */
+    @Test
+    fun onASmallPhoneHeldSidewaysTheInfoBarStaysLow() {
+        val shell = InstrumentationRegistry.getInstrumentation().uiAutomation
+        shell.executeShellCommand("wm size 720x1280").close()
+        shell.executeShellCommand("wm density 320").close()
+        Thread.sleep(2_000)
+        try {
+            start(xtream = false, awaitHome = false) { it.copy(startFullscreen = true) }
+            rule.waitUntil(15_000) { graph.player.current.value != null && graph.player.engine.state.value.isPlaying }
+            rule.waitUntil(8_000) { rule.onAllNodesWithTagExists("zap_banner") }
+            rule.waitForIdle()
+            val banner = rule.onNodeWithTag("zap_banner", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+            var height = 0
+            scenario!!.onActivity { height = it.window.decorView.height }
+            shell.executeShellCommand("screencap -p /sdcard/tiviate-phone-small-banner.png").close()
+            Thread.sleep(800)
+            assertTrue("the bar keeps to the lower part: $banner on a screen $height px high", banner.height < height * 0.6f)
+        } finally {
+            shell.executeShellCommand("wm size reset").close()
+            shell.executeShellCommand("wm density reset").close()
+            Thread.sleep(2_000)
+        }
+    }
+
     /** Reddit report: with "Show the TV guide" off, the Live screen starts on the channels, not on the guide it showed last time. */
     @Test
     fun withTheGuideOffTheLiveScreenStartsOnTheChannels() {
