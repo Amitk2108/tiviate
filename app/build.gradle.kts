@@ -19,8 +19,8 @@ android {
         applicationId = if (play) "com.amitdevstudio.couchwave" else "app.tiviate"
         minSdk = 24
         targetSdk = if (play) 36 else 35
-        versionCode = 58
-        versionName = if (play) "1.3.0" else "0.9.7"
+        versionCode = 59
+        versionName = if (play) "1.3.0" else "0.9.8"
         resValue("string", "app_name", if (play) "TVphile" else "Tiviate")
         testInstrumentationRunner = "app.tiviate.TiviateTestRunner"
         // Each instrumented test runs in a fresh process with cleared app data.

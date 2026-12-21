@@ -2,6 +2,52 @@
 
 All notable changes to Tiviate. Versions follow `versionName` in `app/build.gradle.kts`.
 
+## 0.9.8 — 2026-12-21
+
+### Fixed
+- **Out of memory on Fire TV sticks**: the player's buffer now stays within a quarter of the app's memory (a film could fill
+  it), and a playlist whose server is gone or a guide link that always fails no longer makes every start, and every return
+  from the home screen, download all the guides again (reports 280–295).
+- **Live TV rewind ran out of memory** on channels that stop marking keyframes (report #289), and lets go of the channel's
+  connection when it's left or gives up (#159).
+- **Pressing "Up one folder" quickly in the file browser closed Tiviate** (report #261).
+- **On TVs, "Restore a backup" works with the remote**: Tiviate's own folder list opens in the folder backups are saved to,
+  where Fire TV's picker showed the file but couldn't select it (Reddit).
+- **Updates opened a file manager on Haier TVs**: Tiviate now asks Android's installer by name (discussion #148).
+- **"Match TV refresh rate" picked 25 or 30 Hz** on TVs that offer them: 25 fps now gets 50 Hz and 30 fps 60 Hz
+  (discussion #121).
+- **Search found Chinese, Japanese and Korean words only at the start of a name**: now anywhere in it (discussion #141).
+- **A new group added by an Xtream provider didn't appear**: a channel now shows in every group the provider lists it in
+  (Reddit, #161).
+- **The channel list described the live programme while an archived one played** (#153).
+- **Guide downloads stalled at about 76 % over HTTP/2** (#163).
+- **Big M3U panels**: a `get.php` link that times out or answers HTTP 884 loads through the panel's API; Choose countries
+  works on phones and keeps Norway; a deleted playlist leaves the list at once (#164).
+- **A recording cut short by Android stayed "Recording"** for ever: it goes on in the same file or ends with what it saved
+  (#157, #162); every recording gets a file of its own (#158); series recordings are booked by the background update too (#144).
+- **Back from another player** (VLC, MX) with "Always open channels in another player", Tiviate's own player no longer starts
+  the channel again (Reddit).
+- **"Show the status bar when the phone is upright" off** now stays off after fullscreen video, and the video reaches the top
+  (#73, email).
+- **Phones held sideways at small sizes**: the info bar stays at the bottom and the option tiles keep their labels (#150).
+- **A provider's 407** now says the account is in use elsewhere, instead of "Can't reach the stream".
+
+### New
+- **Recording channels whose sound comes separately** (a folder with the picture and every sound track). Contributed by
+  @dav-hofmann (#154).
+- **Full stereo upmix** with an adjustable rear speaker level. Contributed by @TychoKamphuis (#147).
+- **Settings → Playback → "Restart a channel stuck loading after"**, 5 to 30 seconds (Reddit).
+- **Settings → TV guide → "Show Radar"** to take Radar out of the side menus (Reddit).
+- **Phones: the channel list** has a tinted row for the playing channel, a › that opens a channel's programmes and grey
+  progress bars on the others (#145).
+- **Phones: programme descriptions** under what's on and under each programme in This channel, with "Programme descriptions"
+  on; before, only a programme's details showed them (#146).
+
+### Security
+- **Wrong phone-link codes lock it for a while**, twice as long each time. Contributed by @rburns51 (#160).
+
+Thanks to @rburns51 for #144, #158, #159, #160, #161 and #162, and to @djjuniord-boop for the patches in #164.
+
 ## 0.9.7 — 2026-12-17
 
 ### Fixed
