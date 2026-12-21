@@ -22,6 +22,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.getAndUpdate
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -50,7 +52,15 @@ class PlaylistRepository(
     /** How long Delete waits for a playlist update to finish before it deletes anyway (GitHub #90). */
     private val deleteWaitMs: Long = 10_000,
 ) {
-    val playlists: Flow<List<PlaylistEntity>> = db.playlists().observeAll()
+    /**
+     * Playlists being deleted leave the list at once: a 174,000-channel playlist took long enough to delete that Delete
+     * seemed to do nothing, and tapping it again started a second delete (GitHub #164).
+     */
+    private val deleting = kotlinx.coroutines.flow.MutableStateFlow<Set<Long>>(emptySet())
+
+    val playlists: Flow<List<PlaylistEntity>> = kotlinx.coroutines.flow.combine(db.playlists().observeAll(), deleting) { all, gone ->
+        if (gone.isEmpty()) all else all.filter { it.id !in gone }
+    }
 
     /**
      * One writer at a time per kind: overlapping playlist loads would delete each other's freshly written channels
@@ -340,6 +350,12 @@ class PlaylistRepository(
      * A load that ends after the delete leaves nothing behind (the syncers check that their playlist still exists).
      */
     suspend fun delete(playlistId: Long) {
+        // A second tap while it runs starts no second delete.
+        if (playlistId in deleting.getAndUpdate { it + playlistId }) return
+        try { deleteOnce(playlistId) } finally { deleting.update { it - playlistId } }
+    }
+
+    private suspend fun deleteOnce(playlistId: Long) {
         // tryLock, not lock() inside a timeout: a timeout landing just after lock() succeeded would keep the lock.
         val started = System.nanoTime()
         var locked = syncLock.tryLock()

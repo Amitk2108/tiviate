@@ -319,4 +319,26 @@ class PlaylistRepositoryTest {
         repo.moveEpgSource(one, up = true) // already first
         assertEquals(listOf(one, three, one + 1), order())
     }
+
+    /** GitHub #164: Delete hides the playlist at once, even while it waits for a load; a second tap starts no second delete. */
+    @Test
+    fun aDeletedPlaylistLeavesTheListAtOnce() = runBlocking {
+        val gate = java.util.concurrent.CountDownLatch(1)
+        h.routes["/stuck.m3u"] = held(gate) { text(oneChannel) }
+        val repo = repo(deleteWaitMs = 1_500)
+        val id = repo.addM3uUrl("Big", h.url("/stuck.m3u"), null, null)
+        val sync = launch(Dispatchers.IO) { runCatching { repo.syncChannels(id) } }
+        kotlinx.coroutines.delay(200)
+        val deleting = launch(Dispatchers.IO) { repo.delete(id) }
+        kotlinx.coroutines.delay(200) // waiting for the load now
+        try {
+            assertTrue("hidden while its delete runs", repo.playlists.first().none { it.id == id })
+            kotlinx.coroutines.withTimeout(1_000) { repo.delete(id) } // the second tap returns at once
+            deleting.join()
+            assertEquals(null, h.db.playlists().get(id))
+        } finally {
+            gate.countDown()
+            sync.join()
+        }
+    }
 }

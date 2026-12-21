@@ -150,6 +150,57 @@ class PlaylistSyncerTest {
         assertNotNull(h.db.playlists().get(id)!!.lastError)
     }
 
+    private fun panelApi() {
+        h.routes["/player_api.php?username=u&password=p&action=get_live_categories"] = { text("""[{"category_id":"1","category_name":"News"}]""") }
+        h.routes["/player_api.php?username=u&password=p&action=get_live_streams"] = {
+            text("""[{"num":1,"name":"News One HD","stream_id":5,"stream_icon":"","epg_channel_id":"news.one","category_id":"1","tv_archive":0}]""")
+        }
+        h.routes["/player_api.php?username=u&password=p"] = { text("""{"user_info":{"auth":1,"status":"Active","allowed_output_formats":["ts"]}}""") }
+    }
+
+    /** A panel refuses its get.php link (HTTP 884, as real panels do): the channels come through player_api.php. */
+    @Test
+    fun refusedPanelM3uLinkLoadsThroughTheApi() = runBlocking {
+        h.routes["/get.php"] = { text("", code = 884) }
+        panelApi()
+        val id = h.db.playlists().insert(
+            PlaylistEntity(name = "P", type = PlaylistType.M3U_URL, url = h.url("/get.php?username=u&password=p&type=m3u_plus&output=ts")),
+        )
+        assertEquals(1, h.playlistSyncer().sync(id).channels)
+        val ch = h.db.channels().allInPlaylist(id).single()
+        val server = h.url("/").trimEnd('/')
+        assertEquals("$server/live/u/p/5.ts", ch.streamUrl)
+        assertEquals("News", ch.groupName)
+        assertTrue("keys as the M3U would give them: ${ch.stableKey}", ch.stableKey.startsWith("t:news.one|"))
+        assertEquals(null, h.db.playlists().get(id)!!.lastError)
+    }
+
+    /** A get.php link answering with an HTML page loads through the API as well. */
+    @Test
+    fun panelM3uLinkWithAnErrorPageLoadsThroughTheApi() = runBlocking {
+        h.routes["/get.php"] = { text("<html>blocked</html>") }
+        panelApi()
+        val id = h.db.playlists().insert(
+            PlaylistEntity(name = "P", type = PlaylistType.M3U_URL, url = h.url("/get.php?username=u&password=p")),
+        )
+        assertEquals(1, h.playlistSyncer().sync(id).channels)
+    }
+
+    /** Both refuse: the error names both, and the stored channels stay. */
+    @Test
+    fun panelM3uLinkAndApiBothFailingReportBoth() = runBlocking {
+        h.routes["/get.php"] = { text("", code = 884) }
+        val id = h.db.playlists().insert(
+            PlaylistEntity(name = "P", type = PlaylistType.M3U_URL, url = h.url("/get.php?username=u&password=p")),
+        )
+        try {
+            h.playlistSyncer().sync(id)
+            fail("expected failure")
+        } catch (e: SyncException) {
+            assertTrue(e.message!!, e.message!!.contains("884") && e.message!!.contains("API"))
+        }
+    }
+
     @Test
     fun xtreamSyncBuildsHlsUrlsWhenOnlyM3u8AllowedAndUsesCategories() = runBlocking {
         h.routes["/player_api.php?username=u&password=p&action=get_live_categories"] = {

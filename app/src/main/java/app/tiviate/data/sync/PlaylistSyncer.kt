@@ -42,6 +42,15 @@ class PlaylistSyncer(
     private val stalker: app.tiviate.data.stalker.StalkerPortal = app.tiviate.data.stalker.StalkerPortal(http),
 ) {
 
+    /**
+     * Playlists and Xtream channel lists are one big download, and panels often build them before sending a byte:
+     * the shared client's 20 s read timeout cut them off ("Playlist download failed: timeout"). Same pool, longer waits.
+     */
+    private val slowHttp: OkHttpClient = http.newBuilder()
+        .connectTimeout(15, java.util.concurrent.TimeUnit.SECONDS)
+        .readTimeout(90, java.util.concurrent.TimeUnit.SECONDS)
+        .build()
+
     suspend fun sync(playlistId: Long, onProgress: (Int) -> Unit = {}): PlaylistSyncResult = withContext(Dispatchers.IO) {
         val playlist = db.playlists().get(playlistId) ?: throw SyncException("Playlist not found")
         val stamp = clock()
@@ -61,9 +70,7 @@ class PlaylistSyncer(
             writer.hideSeparators = plain
             if (skipHiddenGroups()) writer.skipGroups = db.organise().hiddenGroupNames(playlist.id).toHashSet()
             val result = when (playlist.type) {
-                PlaylistType.M3U_URL -> http.getOrThrow(requireNotNull(playlist.url), playlist.userAgent, "Playlist").use {
-                    syncM3u(it.body.byteStream(), writer, keepOneNumber)
-                }
+                PlaylistType.M3U_URL -> syncM3uUrl(playlist, writer, keepOneNumber)
                 PlaylistType.M3U_FILE -> openLocal(requireNotNull(playlist.url)).use { syncM3u(it, writer, keepOneNumber) }
                 PlaylistType.XTREAM -> syncXtream(playlist, writer)
                 PlaylistType.STALKER -> syncStalker(playlist, writer)
@@ -88,6 +95,34 @@ class PlaylistSyncer(
             val error = e as? SyncException ?: SyncException(e.message ?: e.javaClass.simpleName, e)
             db.playlists().setError(playlist.id, error.message)
             throw error
+        }
+    }
+
+    /**
+     * An M3U link. A panel's get.php link that times out or is refused (many panels answer get.php with a made-up status
+     * such as HTTP 884, or take longer than any read timeout to build a big list) loads the same channels through the
+     * panel's JSON API (player_api.php) with the login in the link: TiviMate and other players do the same.
+     */
+    private fun syncM3uUrl(p: PlaylistEntity, writer: ChannelWriter, keepOneNumber: Boolean): PlaylistSyncResult {
+        val url = requireNotNull(p.url)
+        val panel = app.tiviate.core.xtream.xtreamCredentialsFromM3uUrl(url)
+        return try {
+            slowHttp.getOrThrow(url, p.userAgent, "Playlist").use { syncM3u(it.body.byteStream(), writer, keepOneNumber) }
+                // An error page instead of a list (blocked get.php): the API may still answer.
+                .also { if (writer.count == 0 && panel != null) throw SyncException("Playlist download failed: no channels in the answer") }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            if (panel == null) throw e
+            app.tiviate.data.EventLog.problem("Sync", "${p.name}: the M3U link failed (${e.message}); loading through the panel's API")
+            try {
+                // Keys as the M3U gives them, so favourites, numbers and hidden channels stay on their channels.
+                syncXtream(p, writer.restart(), panel, m3uKeys = true)
+            } catch (api: CancellationException) {
+                throw api
+            } catch (api: Exception) {
+                throw SyncException("${e.message}. The panel's API failed too: ${api.message}", e)
+            }
         }
     }
 
@@ -134,13 +169,20 @@ class PlaylistSyncer(
         return PlaylistSyncResult(stats.entries, stats.skipped, epgUrl)
     }
 
-    private fun syncXtream(p: PlaylistEntity, writer: ChannelWriter): PlaylistSyncResult {
-        val main = XtreamUrls.normalizeServer(requireNotNull(p.xtreamServer))
-        var creds = XtreamCredentials(main, requireNotNull(p.xtreamUser), requireNotNull(p.xtreamPass))
+    private fun syncXtream(
+        p: PlaylistEntity,
+        writer: ChannelWriter,
+        login: XtreamCredentials? = null,
+        m3uKeys: Boolean = false,
+    ): PlaylistSyncResult {
+        val main = login?.server?.let(XtreamUrls::normalizeServer) ?: XtreamUrls.normalizeServer(requireNotNull(p.xtreamServer))
+        var creds = login?.copy(server = main) ?: XtreamCredentials(main, requireNotNull(p.xtreamUser), requireNotNull(p.xtreamPass))
         fun account(c: XtreamCredentials) = http.getOrThrow(XtreamUrls.api(c), p.userAgent, "Account").use { XtreamJson.account(it.body.source()) }
         val account = try {
             account(creds)
         } catch (e: SyncException) {
+            // Backup addresses belong to Xtream accounts; an M3U link has none to move to.
+            if (login != null) throw e
             // The server doesn't answer: the provider's other addresses. The one that answers becomes the
             // server, so live TV, films and the guide all use it; the old one waits as a backup for next time.
             val backups = app.tiviate.core.xtream.XtreamServers.parse(p.xtreamBackupServers).filter { it != main }
@@ -177,7 +219,8 @@ class PlaylistSyncer(
         val placed = HashSet<Long>()
         val placedByIds = HashSet<Long>()
         var loaded = 0
-        val count = http.getOrThrow(XtreamUrls.api(creds, "get_live_streams"), p.userAgent, "Channels").use { response ->
+        // The whole channel list in one answer: big accounts take a while to send it.
+        val count = slowHttp.getOrThrow(XtreamUrls.api(creds, "get_live_streams"), p.userAgent, "Channels").use { response ->
             XtreamJson.liveStreams(response.body.source()) { s ->
                 // provider "num" values often repeat; list order keeps number entry unambiguous. A channel listed in
                 // several groups has one number: its rows are one channel, and later channels keep their numbers.
@@ -213,7 +256,7 @@ class PlaylistSyncer(
                 // gave it is not added again, but a plain repeat in the same group still is (it gets "#k" as before).
                 val primarySlot = group?.let { place(s.streamId, it) }
                 if (primarySlot == null || primarySlot !in placedByIds) {
-                    writer.add(row(keys.keyFor(s.streamId, s.epgChannelId, s.name, group), primary, group))
+                    writer.add(row(keys.keyFor(if (m3uKeys) null else s.streamId, s.epgChannelId, s.name, group), primary, group))
                     primarySlot?.let(placed::add)
                 }
                 for (id in ids) {
@@ -285,6 +328,13 @@ class PlaylistSyncer(
             buffer += row.copy(originalName = row.name, name = cleanName(row.name), addedAt = stamp, hidden = row.hidden || (hideSeparators && NameEditor.isSeparator(row.name)))
             count++
             if (buffer.size >= BATCH) flush()
+        }
+
+        /** Starts over for a second source after the first failed part way: rows already written are overwritten by key. */
+        fun restart(): ChannelWriter {
+            buffer.clear()
+            count = 0
+            return this
         }
 
         fun flush() {

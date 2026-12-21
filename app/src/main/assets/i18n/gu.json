@@ -1068,5 +1068,8 @@
 "The resolution, frame rate and sound format beside the channel's name.": "ચેનલના નામ પાસે રિઝોલ્યુશન, ફ્રેમ રેટ અને અવાજનો ફોર્મેટ.",
 "Episode %d": "એપિસોડ %d",
 "Solid black info bar": "સંપૂર્ણ કાળી માહિતી પટ્ટી",
-"Too many wrong codes. Wait %d s, then type the new code shown on the TV.": "ઘણા ખોટા કોડ. %d સેકન્ડ રાહ જુઓ, પછી ટીવી પર દેખાતો નવો કોડ લખો."
+"Too many wrong codes. Wait %d s, then type the new code shown on the TV.": "ઘણા ખોટા કોડ. %d સેકન્ડ રાહ જુઓ, પછી ટીવી પર દેખાતો નવો કોડ લખો.",
+"Surround": "સરાઉન્ડ",
+"Full stereo": "પૂર્ણ સ્ટીરિયો",
+"Rear speakers (%d%% of front level)": "પાછળના સ્પીકર (આગળના સ્તરના %d%%)"
 }

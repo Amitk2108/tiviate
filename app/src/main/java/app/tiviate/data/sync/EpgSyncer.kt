@@ -148,6 +148,12 @@ class EpgSyncer(
         }
     }
 
+    /**
+     * Guides over HTTP/1.1: a big .xml.gz behind a CDN had its HTTP/2 stream reset part way ("stream was reset:
+     * PROTOCOL_ERROR", GitHub #163) while plain http:// (always HTTP/1.1) loaded it whole. One file gains nothing from HTTP/2.
+     */
+    private val guideHttp: OkHttpClient by lazy { http.newBuilder().protocols(listOf(okhttp3.Protocol.HTTP_1_1)).build() }
+
     private suspend fun syncSource(source: EpgSourceEntity, userAgent: String?, wanted: WantedChannels, pastMs: Long, archiveMs: Long, onProgress: (Int) -> Unit): Int {
         val generation = source.activeGeneration + 1
         db.epg().deleteGeneration(source.id, generation)
@@ -165,7 +171,7 @@ class EpgSyncer(
         android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND)
         try { for (link in links) {
             try {
-                http.getOrThrow(link, userAgent, "Guide").use { response ->
+                guideHttp.getOrThrow(link, userAgent, "Guide").use { response ->
                     XmltvParser(newPullParser, windowStartMs = now - archiveMs, windowEndMs = now + futureMs)
                         .parse(Decompress.wrap(counted(response.body.byteStream(), response.body.contentLength())), handler)
                 }

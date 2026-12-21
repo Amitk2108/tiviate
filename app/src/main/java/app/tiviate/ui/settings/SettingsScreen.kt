@@ -487,25 +487,65 @@ private fun ProfilesSection() {
     choosing?.let { p -> KidsGroupsDialog(p, onDone = { choosing = null }) }
 }
 
-/** Choose countries: the groups of the countries left out are hidden (and shown again when picked); groups with no country stay. */
+/** One country's groups: live TV's, and those of Movies and Series (films came back from every country). */
+private data class CountryGroups(
+    val live: List<String> = emptyList(), val liveShown: Boolean = false,
+    val movies: List<String?> = emptyList(), val moviesShown: Boolean = false,
+    val series: List<String?> = emptyList(), val seriesShown: Boolean = false,
+) {
+    val size get() = live.size + movies.size + series.size
+    val shown get() = liveShown || moviesShown || seriesShown
+}
+
+private suspend fun countryGroups(graph: app.tiviate.AppGraph, playlistId: Long): Map<String, CountryGroups> {
+    val out = HashMap<String, CountryGroups>()
+    fun country(name: String?) = name?.let(app.tiviate.core.match.GroupCountry::of)
+    for (g in graph.channels.allGroups(playlistId).first()) {
+        val c = country(g.name) ?: continue
+        val e = out[c] ?: CountryGroups()
+        out[c] = e.copy(live = e.live + g.name, liveShown = e.liveShown || !g.hidden)
+    }
+    for (g in graph.library.groups(playlistId, series = false).first()) {
+        val c = country(g.name) ?: continue
+        val e = out[c] ?: CountryGroups()
+        out[c] = e.copy(movies = e.movies + g.name, moviesShown = e.moviesShown || !g.hidden)
+    }
+    for (g in graph.library.groups(playlistId, series = true).first()) {
+        val c = country(g.name) ?: continue
+        val e = out[c] ?: CountryGroups()
+        out[c] = e.copy(series = e.series + g.name, seriesShown = e.seriesShown || !g.hidden)
+    }
+    return out
+}
+
+/**
+ * Choose countries: the groups of the countries left out are hidden (and shown again when picked), in live TV, Movies
+ * and Series; groups with no country stay. Closing the list (Back, a tap above it) keeps the choice as Done does.
+ */
 @Composable
-private fun CountriesDialog(playlistId: Long, countries: Map<String, List<String>>, onDone: () -> Unit) {
+private fun CountriesDialog(playlistId: Long, countries: Map<String, CountryGroups>, onDone: () -> Unit) {
     val graph = LocalGraph.current
-    val scope = rememberCoroutineScope()
-    val groups by produceState(emptyList<app.tiviate.data.db.GroupRow>(), playlistId) { value = graph.channels.allGroups(playlistId).first() }
-    var picked by remember(groups) { mutableStateOf(countries.filterValues { names -> groups.any { it.name in names && !it.hidden } }.keys) }
+    val initial = remember(countries) { countries.filterValues { it.shown }.keys }
+    var picked by remember(countries) { mutableStateOf(initial) }
+    fun finish() {
+        val choice = picked
+        if (choice != initial) graph.appScope.launch {
+            countries.forEach { (country, g) ->
+                val hidden = country !in choice
+                graph.channels.setGroupsHidden(playlistId, g.live, hidden)
+                if (g.movies.isNotEmpty()) graph.library.setGroupsHidden(playlistId, false, g.movies, hidden)
+                if (g.series.isNotEmpty()) graph.library.setGroupsHidden(playlistId, true, g.series, hidden)
+            }
+        }
+        onDone()
+    }
     app.tiviate.ui.player.ChoiceDialog(
         t("Choose countries"),
-        listOf(app.tiviate.ui.player.Choice(tf("Done (%d chosen)", picked.size), false) {
-            scope.launch {
-                countries.forEach { (country, names) -> graph.channels.setGroupsHidden(playlistId, names, hidden = country !in picked) }
-                onDone()
-            }
-        }) + countries.keys.sorted().map { c ->
+        listOf(app.tiviate.ui.player.Choice(tf("Done (%d chosen)", picked.size), false) { finish() }) + countries.keys.sorted().map { c ->
             app.tiviate.ui.player.Choice(tf("%s · %d groups", c, countries.getValue(c).size), c in picked) { picked = if (c in picked) picked - c else picked + c }
         },
         message = t("The groups of the countries you leave out are hidden. Groups without a country stay as they are."),
-        tag = "countries_dialog", onDismiss = onDone,
+        tag = "countries_dialog", onDismiss = ::finish,
     )
 }
 
@@ -1188,11 +1228,16 @@ private fun PlaylistCard(index: Int, p: PlaylistEntity, active: Boolean, movable
     var namesEditor by remember(p.id) { mutableStateOf(false) }
     // Choose countries (an imd-tv idea, 0.7.4): offered when the groups name two countries or more.
     var choosingCountries by remember { mutableStateOf(false) }
-    val countries by produceState(emptyMap<String, List<String>>(), p.id, p.lastSyncAt) {
-        value = graph.channels.allGroups(p.id).first().mapNotNull { g -> app.tiviate.core.match.GroupCountry.of(g.name)?.let { it to g.name } }
-            .groupBy({ it.first }, { it.second })
+    // Read again each time the list opens: films and series load after the channels, and the choice changes what is hidden.
+    val countries by produceState(emptyMap<String, CountryGroups>(), p.id, p.lastSyncAt, choosingCountries) {
+        value = countryGroups(graph, p.id)
     }
-    if (choosingCountries) CountriesDialog(p.id, countries) { choosingCountries = false }
+    // Its own window over the whole screen: drawn here, inside the scrolling list of settings, the sheet showed only its
+    // title and none of the countries.
+    if (choosingCountries) androidx.compose.ui.window.Dialog(
+        { choosingCountries = false },
+        androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
+    ) { CountriesDialog(p.id, countries) { choosingCountries = false } }
     // What to load (an imd-tv idea, 0.7.4): only accounts with films and series offer it.
     var loadChoices by remember { mutableStateOf(false) }
     val hasLibrary = remember(p) { p.type == app.tiviate.data.db.PlaylistType.STALKER || runCatching { app.tiviate.data.LibraryRepository.libraryCreds(p) }.getOrNull() != null }

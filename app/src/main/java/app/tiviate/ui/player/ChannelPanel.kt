@@ -473,7 +473,11 @@ private fun ProgrammeColumn(
         val back = if (archive) (channel.catchupDays?.takeIf { it > 0 } ?: app.tiviate.core.catchup.Catchup.DEFAULT_DAYS).coerceAtMost(7) * 86_400_000L else 0L
         list = graph.db.epg().programmesFor(listOf(ref), now - back, now + 24 * 3_600_000L)
     }
-    val nowIndex = list.indexOfFirst { it.stopMs > now }.coerceAtLeast(0)
+    // GitHub #153: while an archived programme of this channel plays, the list starts on it, not on what's live.
+    val playing by graph.player.current.collectAsState()
+    val catchup by graph.player.catchup.collectAsState()
+    val from = catchup?.startMs?.takeIf { playing?.playlistId == channel.playlistId && playing?.stableKey == channel.stableKey } ?: now
+    val nowIndex = list.indexOfFirst { it.stopMs > from }.coerceAtLeast(0)
     val state = rememberLazyListState()
     // Brought to what's on now once per channel, not at every reload (the viewer may have scrolled).
     LaunchedEffect(channel.epgRef, list.isNotEmpty()) { if (list.isNotEmpty()) state.scrollToItem((nowIndex - 2).coerceAtLeast(0)) }

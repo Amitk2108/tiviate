@@ -1063,5 +1063,8 @@
 "The resolution, frame rate and sound format beside the channel's name.": "Oppløsning, bildefrekvens og lydformat ved siden av kanalnavnet.",
 "Episode %d": "Episode %d",
 "Solid black info bar": "Helt svart infolinje",
-"Too many wrong codes. Wait %d s, then type the new code shown on the TV.": "For mange feil koder. Vent %d s, og skriv så inn den nye koden som vises på TV-en."
+"Too many wrong codes. Wait %d s, then type the new code shown on the TV.": "For mange feil koder. Vent %d s, og skriv så inn den nye koden som vises på TV-en.",
+"Surround": "Surround",
+"Full stereo": "Full stereo",
+"Rear speakers (%d%% of front level)": "Bakre høyttalere (%d %% av nivået foran)"
 }

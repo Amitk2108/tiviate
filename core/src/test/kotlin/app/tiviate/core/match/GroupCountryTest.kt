@@ -17,6 +17,16 @@ class GroupCountryTest {
         assertEquals("PL", GroupCountry.of("(PL) Sport"))
     }
 
+    /** Norway's groups and styled letters were left out, so they stayed whatever countries were chosen. */
+    @Test
+    fun norwayAndStyledLetters() {
+        assertEquals("NO", GroupCountry.of("NO| NORWAY ᵛᴵᴾ"))
+        assertEquals("NO", GroupCountry.of("NO: NRK1"))
+        assertEquals("NO", GroupCountry.of("ᴺᴼ| ULTRA RAW DOLBY AUDIO"))
+        assertEquals("UK", GroupCountry.of("ＵＫ | News"))
+        assertEquals("EN", GroupCountry.of("EN - NEW RELEASE"))
+    }
+
     @Test
     fun groupsWithoutOneStayOut() {
         assertNull(GroupCountry.of("Sports"))
