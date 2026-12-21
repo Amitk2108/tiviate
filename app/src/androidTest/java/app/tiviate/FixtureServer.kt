@@ -35,6 +35,9 @@ class FixtureServer {
      */
     @Volatile var extraLiveGroup = false
 
+    /** How often a series' episodes were asked for (get_series_info). */
+    val seriesInfoAsked = java.util.concurrent.atomic.AtomicInteger()
+
     /** Reports posted to the stand-in relay (/report), as sent. */
     val reports = java.util.concurrent.CopyOnWriteArrayList<String>()
 
@@ -62,7 +65,7 @@ class FixtureServer {
                     path == "/player_api.php" && query == "get_series_categories" ->
                         MockResponse().setBody("""[{"category_id":"20","category_name":"Shows"},{"category_id":"21","category_name":"Animation"}]""")
                     path == "/player_api.php" && query == "get_series" -> MockResponse().setBody(seriesList())
-                    path == "/player_api.php" && query == "get_series_info" -> MockResponse().setBody(seriesInfo(seriesId ?: 0))
+                    path == "/player_api.php" && query == "get_series_info" -> { seriesInfoAsked.incrementAndGet(); MockResponse().setBody(seriesInfo(seriesId ?: 0)) }
                     path.startsWith("/tmdb/3/") || path.startsWith("/omdb/") || path.startsWith("/os/api/v1/") -> online(request, path)
                     path.startsWith("/espn/") -> espn(path)
                     path.startsWith("/img/") -> MockResponse().setHeader("Content-Type", "image/png").setBody(Buffer().write(image(path)))

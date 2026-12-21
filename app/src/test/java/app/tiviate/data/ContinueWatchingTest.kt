@@ -35,7 +35,7 @@ class ContinueWatchingTest {
     }
 
     /** A series whose provider lists [episodes] episodes in season 1, with ids seriesId * 100 + n. */
-    private fun series(pid: Long, seriesId: Long, episodes: Int, lastModified: Long = 5) {
+    private fun series(pid: Long, seriesId: Long, episodes: Int, lastModified: Long? = 5) {
         h.db.vod().upsertSeriesBlocking(listOf(SeriesEntity(pid, seriesId, "Show $seriesId", "Drama", "cover$seriesId", null, null, null, null, 1, 1, lastModified = lastModified)))
         h.routes[seriesInfo + seriesId] = {
             text((1..episodes).joinToString(",", """{"info":{},"episodes":{"1":[""", "]}}") { n ->
@@ -144,6 +144,73 @@ class ContinueWatchingTest {
         watched(pid, "episode:801", 8, at = now - 2 * day, finished = true)
         repeat(3) { assertEquals(listOf("episode:902", "episode:802"), cards(pid).map { it.next?.itemKey }) }
         assertEquals(2, h.server.requestCount)
+    }
+
+    @Test
+    fun theNextEpisodeIsRememberedOverARestart() = runBlocking {
+        val pid = account()
+        series(pid, 9, 3)
+        watched(pid, "episode:901", 9, at = now - day, finished = true)
+        assertEquals("episode:902", cards(pid).single().next?.itemKey)
+        val restarted = LibraryRepository(h.db, h.http)
+        val card = restarted.continueWatching(pid, now).first().single()
+        assertEquals("episode:902", card.next?.itemKey)
+        assertEquals("still902", card.next?.poster)
+        assertEquals(1, h.server.requestCount)
+    }
+
+    @Test
+    fun theFiveSeriesWatchedLastAreRememberedOverARestart() = runBlocking {
+        val pid = account()
+        for (s in 1L..7L) {
+            series(pid, s, 2)
+            watched(pid, "episode:${s * 100 + 1}", s, at = now - s * 60_000, finished = true)
+        }
+        assertEquals(7, cards(pid).size)
+        assertEquals(7, h.server.requestCount)
+        assertEquals(7, cards(pid).size)
+        assertEquals("this run remembers all seven", 7, h.server.requestCount)
+        val restarted = LibraryRepository(h.db, h.http)
+        assertEquals(7, restarted.continueWatching(pid, now, early = false).first().size)
+        assertEquals("only the two watched longest ago asked again", 9, h.server.requestCount)
+    }
+
+    @Test
+    fun aSeriesOnMyListKeepsItsEpisodes() = runBlocking {
+        val pid = account()
+        series(pid, 9, 3)
+        val p = h.db.playlists().get(pid)!!
+        repo.toggleMark(pid, "series:9", LibraryRepository.MY_LIST)
+        assertEquals(1, h.server.requestCount)
+        assertEquals(3, LibraryRepository(h.db, h.http).seriesInfo(p, 9).episodes.size)
+        assertEquals("kept, not asked again", 1, h.server.requestCount)
+        series(pid, 9, 4, lastModified = 6) // the provider added an episode
+        assertEquals(4, repo.seriesInfo(p, 9).episodes.size)
+        assertEquals(2, h.server.requestCount)
+        repo.toggleMark(pid, "series:9", LibraryRepository.MY_LIST)
+        repo.seriesInfo(p, 9)
+        assertEquals("off My list: asked each time", 3, h.server.requestCount)
+    }
+
+    @Test
+    fun withoutADateTheLastEpisodeIsAskedAgainAfterARestart() = runBlocking {
+        val pid = account()
+        series(pid, 9, 1, lastModified = null)
+        watched(pid, "episode:901", 9, at = now - day, finished = true)
+        assertEquals(emptyList<Resume>(), cards(pid))
+        series(pid, 9, 2, lastModified = null) // a new episode, and nothing says so
+        assertEquals("episode:902", LibraryRepository(h.db, h.http).continueWatching(pid, now, early = false).first().single().next?.itemKey)
+    }
+
+    @Test
+    fun aProviderThatDoesNotAnswerStillLeavesTheCard() = runBlocking {
+        val pid = account()
+        series(pid, 9, 3)
+        series(pid, 8, 3)
+        h.routes.remove(seriesInfo + 8)
+        watched(pid, "episode:901", 9, at = now - day, finished = true)
+        watched(pid, "episode:801", 8, at = now - 2 * day, finished = true)
+        assertEquals(listOf("episode:902", null), cards(pid).map { it.next?.itemKey })
     }
 
     @Test

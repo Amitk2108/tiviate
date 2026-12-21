@@ -257,4 +257,13 @@ interface VodDao {
     @Query("DELETE FROM title_pref WHERE playlistId = :playlistId") suspend fun clearPrefs(playlistId: Long)
     @Query("SELECT * FROM meta_cache WHERE kind = :kind AND query = :query") suspend fun cached(kind: String, query: String): MetaCacheEntity?
     @Upsert suspend fun cache(e: MetaCacheEntity)
+    @Query("DELETE FROM meta_cache WHERE kind = :kind AND query LIKE :prefix || '%'") suspend fun uncache(kind: String, prefix: String)
+    @Query("DELETE FROM meta_cache WHERE kind = :kind AND query NOT IN (SELECT query FROM meta_cache WHERE kind = :kind ORDER BY fetchedAt DESC LIMIT :keep)")
+    suspend fun keepNewest(kind: String, keep: Int)
+    /** Film details kept before [before], but not those of films on My list (vod_mark kind 0), which stay. */
+    @Query(
+        """DELETE FROM meta_cache WHERE kind = 'xtream_vod_info' AND fetchedAt < :before AND NOT EXISTS
+           (SELECT 1 FROM vod_mark k WHERE k.kind = 0 AND k.playlistId || '|' || substr(k.itemKey, 7) = meta_cache.query AND k.itemKey LIKE 'movie:%')""",
+    )
+    suspend fun dropOldFilmDetails(before: Long)
 }

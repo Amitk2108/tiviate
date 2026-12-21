@@ -91,7 +91,15 @@ fun TvTextField(
     leadingIcon: ImageVector? = null,
     /** Room kept free at the end, for a button laid over the field (Search's microphone). */
     endRoom: androidx.compose.ui.unit.Dp = 0.dp,
+    /** Work running for what was typed (a search): a spinner in place of [leadingIcon]. */
+    busy: Boolean = false,
 ) {
+    @Composable
+    fun Lead(start: androidx.compose.ui.unit.Dp) {
+        val m = Modifier.padding(start = start).size(22.dp)
+        if (busy && app.tiviate.ui.theme.ThemeState.loadingSpinner) Spinner(22.dp, m.then(if (tag != null) Modifier.testTag("${tag}_busy") else Modifier))
+        else leadingIcon?.let { Icon(it, contentDescription = null, tint = Tokens.TextSecondary, modifier = m) }
+    }
     val focusManager = LocalFocusManager.current
     val shape = if (pill) Tokens.PillShape else Tokens.SmallShape
     val textSize = if (pill) 17.sp else Tokens.BodySize
@@ -169,7 +177,7 @@ fun TvTextField(
                 // would be honored by this Column on the wrong axis and stretch the row over half the
                 // screen (measured on a phone), pushing the text under whatever comes next.
                 // At least 52 dp: a large system font still fits (review of PR #64).
-                leadingIcon?.let { Icon(it, contentDescription = null, tint = Tokens.TextSecondary, modifier = Modifier.padding(start = 18.dp).size(22.dp)) }
+                Lead(18.dp)
                 Box(Modifier.weight(1f).heightIn(min = 52.dp), contentAlignment = Alignment.CenterStart) {
                     field(Modifier.fillMaxWidth().then(modifier))
                 }
@@ -213,7 +221,7 @@ fun TvTextField(
                 container = if (pill) Tokens.Surface else Tokens.Raised,
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    leadingIcon?.let { Icon(it, contentDescription = null, tint = Tokens.TextSecondary, modifier = Modifier.padding(start = 20.dp).size(22.dp)) }
+                    Lead(20.dp)
                     // An air mouse clicks the text itself, which takes no focus until editing: the click went nowhere (TOX3
                     // report #70). Seen first and left for the field, it starts editing as OK does.
                     Box(Modifier.weight(1f)) {

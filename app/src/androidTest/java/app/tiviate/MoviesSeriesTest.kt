@@ -393,10 +393,30 @@ class MoviesSeriesTest {
             graph.library.toggleMark(playlistId, "movie:511", LibraryRepository.FAVORITE)
         }
         openLibrary()
+        // With titles on My list it opens on that tab, first in line and focused; Movies has every row.
+        rule.waitUntil(5_000) { focused("library_tab_mylist") }
+        scrollToRow("mylist_movies")
+        rule.waitUntil(5_000) { shows("library_row_mylist_movies", "Sintel") }
+        org.junit.Assert.assertTrue("My list's tab has only its titles", !shows("library_rows", "Big Buck Bunny"))
+        rule.onNodeWithTag("library_tab_movies").activate()
         scrollToRow("mylist")
         rule.waitUntil(5_000) { shows("library_row_mylist", "Sintel") }
         scrollToRow("favorites")
         rule.waitUntil(5_000) { shows("library_row_favorites", "Big Buck Bunny") }
+    }
+
+    /** A series on My list keeps its episodes: its page opens without asking the provider again. */
+    @Test
+    fun aSeriesOnMyListOpensWithoutTheProvider() {
+        runBlocking { graph.library.toggleMark(playlistId, "series:21", LibraryRepository.MY_LIST) }
+        val before = fixtures.seriesInfoAsked.get()
+        openLibrary()
+        rule.waitUntil(5_000) { focused("library_tab_mylist") }
+        scrollToRow("mylist_series")
+        rule.onNodeWithTag("library_row_mylist_series_item_0").activate()
+        rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("library_details") }
+        rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("series_play") && shows("library_details", "Operation Lisbon") }
+        org.junit.Assert.assertEquals("episodes from the database", before, fixtures.seriesInfoAsked.get())
     }
 
     private fun focused(tag: String) = rule.onAllNodes(hasTestTag(tag) and isFocused(), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()

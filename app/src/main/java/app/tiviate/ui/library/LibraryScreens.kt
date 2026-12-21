@@ -143,6 +143,7 @@ fun LibraryAllScreen(series: Boolean, category: String?, all: Boolean, newestFir
 @Composable
 internal fun LibraryGrid(
     pid: Long, series: Boolean, all: Boolean, category: String?, search: String, sort: Int, genre: String? = null, modifier: Modifier = Modifier,
+    onSearching: (Boolean) -> Unit = {},
 ) {
     val graph = LocalGraph.current
     val nav = LocalNavigator.current
@@ -164,7 +165,13 @@ internal fun LibraryGrid(
     }
     fun focusOn(item: Any?) = { focused: Boolean -> if (focused) highlighted = item else if (highlighted == item) highlighted = null }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        if ((if (series) shows.itemCount else movies.itemCount) == 0) {
+        val count = if (series) shows.itemCount else movies.itemCount
+        // A new search, nothing found yet: still looking, not yet "no titles" (the field shows its spinner). Only with
+        // nothing shown: the database's writes (a sync) reload the list too, and the results stay meanwhile.
+        val searching = search.isNotEmpty() && count == 0 &&
+            (if (series) shows.loadState.refresh else movies.loadState.refresh) is androidx.paging.LoadState.Loading
+        LaunchedEffect(searching) { onSearching(searching) }
+        if (count == 0 && !searching) {
             val empty = if (search.isNotEmpty()) t("No titles match this search.") else t("Nothing here yet. Movies and series load after the channels; check again in a minute.")
             Text(empty, style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize))
         }
@@ -197,10 +204,10 @@ internal fun LibraryGrid(
 }
 
 @Composable
-internal fun SearchField(query: String, onChange: (String) -> Unit) =
+internal fun SearchField(query: String, busy: Boolean = false, onChange: (String) -> Unit) =
     TvTextField(
         "", query, onChange, tag = "library_search", hint = t("Film or series name…"), keyboardType = KeyboardType.Text,
-        clearable = true, pill = true, leadingIcon = androidx.compose.material.icons.Icons.Rounded.Search,
+        clearable = true, pill = true, leadingIcon = androidx.compose.material.icons.Icons.Rounded.Search, busy = busy,
     )
 
 /** What the highlighted film or series is about (TV): name, year, genre, rating and the description. */

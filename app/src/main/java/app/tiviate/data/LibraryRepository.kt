@@ -79,18 +79,58 @@ class LibraryRepository(
     @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
     fun shownSeriesCount(activeId: Long?): Flow<Int> = libraryPlaylist(activeId).flatMapLatest { it?.let(::seriesCount) ?: flowOf(0) }
 
-    suspend fun movieDetails(p: PlaylistEntity, streamId: Long): XtreamDetails = withContext(Dispatchers.IO) {
+    /** With [offline], only what was kept before (nothing: empty details), the provider isn't asked. */
+    suspend fun movieDetails(p: PlaylistEntity, streamId: Long, offline: Boolean = false): XtreamDetails = withContext(Dispatchers.IO) {
         // shortcut: a portal's film list has no separate details call here; the page shows what the list gave.
         if (p.type == PlaylistType.STALKER) return@withContext XtreamDetails()
+        // Kept a week (a film on My list: for good): the home's large picture and the film's page show at once.
+        val key = "${p.id}|$streamId"
+        val now = System.currentTimeMillis()
+        val saved = db.vod().isMarked(p.id, movieKey(streamId), MY_LIST).first()
+        db.vod().cached(VOD_INFO, key)?.takeIf { saved || offline || now - it.fetchedAt < VOD_INFO_MS }
+            ?.let { runCatching { XtreamVodJson.movieDetails(okio.Buffer().writeUtf8(it.json)) }.getOrNull() }
+            ?.let { return@withContext it }
+        if (offline) return@withContext XtreamDetails()
         runCatching {
-            http.getOrThrow(XtreamUrls.api(creds(p), "get_vod_info") + "&vod_id=$streamId", p.userAgent, "Film").use { XtreamVodJson.movieDetails(it.body.source()) }
+            val body = http.getOrThrow(XtreamUrls.api(creds(p), "get_vod_info") + "&vod_id=$streamId", p.userAgent, "Film").use { it.body.string() }
+            XtreamVodJson.movieDetails(okio.Buffer().writeUtf8(body)).also {
+                db.withTransaction {
+                    db.vod().cache(app.tiviate.data.db.MetaCacheEntity(VOD_INFO, key, body, now))
+                    db.vod().dropOldFilmDetails(now - VOD_INFO_MS) // every film looked at leaves one: those of a week ago go
+                }
+            }
         }.getOrDefault(XtreamDetails())
     }
 
-    /** Throws when the provider can't be reached (the page then offers to try again). */
+    /**
+     * Throws when the provider can't be reached (the page then offers to try again). A series on My list keeps its
+     * episodes in the database until the provider adds new ones, so it is asked once per change.
+     */
     suspend fun seriesInfo(p: PlaylistEntity, seriesId: Long, client: OkHttpClient = http): XtreamSeriesInfo = withContext(Dispatchers.IO) {
-        val info = if (p.type == PlaylistType.STALKER) portalSeriesInfo(p, seriesId)
-        else client.getOrThrow(XtreamUrls.api(creds(p), "get_series_info") + "&series_id=$seriesId", p.userAgent, "Series").use { XtreamVodJson.seriesInfo(it.body.source()) }
+        val saved = p.type != PlaylistType.STALKER && db.vod().isMarked(p.id, seriesKey(seriesId), MY_LIST).first()
+        val prefix = "${p.id}|$seriesId|"
+        val lastModified = db.vod().seriesItem(p.id, seriesId)?.lastModified
+        val key = prefix + lastModified
+        val now = System.currentTimeMillis()
+        // A provider that doesn't say when it adds episodes: the kept list is asked again after a day.
+        val stored = if (!saved) null else runCatching { db.vod().cached(SERIES_INFO, key) }.onFailure { db.vod().uncache(SERIES_INFO, prefix) }.getOrNull()
+            ?.takeIf { lastModified != null || now - it.fetchedAt < SERIES_INFO_UNDATED_MS }
+            ?.let { runCatching { XtreamVodJson.seriesInfo(okio.Buffer().writeUtf8(it.json)) }.getOrNull() }
+        val info = stored ?: if (p.type == PlaylistType.STALKER) portalSeriesInfo(p, seriesId)
+        else client.getOrThrow(XtreamUrls.api(creds(p), "get_series_info") + "&series_id=$seriesId", p.userAgent, "Series").use { r ->
+            // Too big to keep: read as it comes, as for any series (not held in memory whole, as a kept one is).
+            if (!saved || r.body.contentLength() >= SERIES_INFO_MAX) return@use XtreamVodJson.seriesInfo(r.body.source())
+            val body = okio.Buffer().also { it.writeAll(r.body.source()) }
+            val bytes = body.size
+            val json = body.readUtf8()
+            XtreamVodJson.seriesInfo(okio.Buffer().writeUtf8(json)).also {
+                // shortcut: lists over 1 MB are not kept (a database row is read in one 2 MB window); split them if a series needs it.
+                if (it.episodes.isNotEmpty() && bytes < SERIES_INFO_MAX) db.withTransaction {
+                    db.vod().uncache(SERIES_INFO, prefix)
+                    db.vod().cache(app.tiviate.data.db.MetaCacheEntity(SERIES_INFO, key, json, now))
+                }
+            }
+        }
         // Some providers list an episode twice in a season: the season's list closed Tiviate (report #251) and "next" replayed it.
         info.copy(episodes = info.episodes.distinctBy { it.season to it.id })
     }
@@ -140,16 +180,19 @@ class LibraryRepository(
         val seriesId = item.seriesId ?: return null
         val p = db.playlists().get(item.playlistId) ?: return null
         val series = db.vod().seriesItem(p.id, seriesId) ?: return null
-        return nextEpisode(p, series, item.itemKey, http)
+        return episodeAfter(p, seriesId, item.itemKey, http)?.let { playFrom(p, series, it) }
     }
 
-    private suspend fun nextEpisode(p: PlaylistEntity, series: SeriesEntity, itemKey: String, client: OkHttpClient): VodPlay? {
-        val episodes = seriesInfo(p, series.seriesId, client).episodes.sortedWith(compareBy({ it.season }, { it.episode }))
+    private suspend fun episodeAfter(p: PlaylistEntity, seriesId: Long, itemKey: String, client: OkHttpClient): XtreamEpisode? {
+        val episodes = seriesInfo(p, seriesId, client).episodes.sortedWith(compareBy({ it.season }, { it.episode }))
         val i = episodes.indexOfFirst { episodeKey(it.id) == itemKey }
-        if (i < 0) return null
-        val next = episodes.getOrNull(i + 1) ?: return null
-        val at = db.vod().progress(p.id, episodeKey(next.id))?.takeIf { !it.finished }?.positionMs ?: 0
-        return episodePlay(p, series.seriesId, series.name, next, series.cover, at)
+        return if (i < 0) null else episodes.getOrNull(i + 1)
+    }
+
+    /** [e], from where the viewer stopped in it. */
+    private suspend fun playFrom(p: PlaylistEntity, series: SeriesEntity, e: XtreamEpisode): VodPlay {
+        val at = db.vod().progress(p.id, episodeKey(e.id))?.takeIf { !it.finished }?.positionMs ?: 0
+        return episodePlay(p, series.seriesId, series.name, e, series.cover, at)
     }
 
     /** Every episode of [item]'s series (by season, then number), each from where the viewer stopped: the player's Episodes list. */
@@ -185,28 +228,43 @@ class LibraryRepository(
     }
 
     /**
-     * Continue watching; a series whose latest episode was finished offers the next one (none: no card). With [early],
-     * what is known at once (titles in progress, next episodes found before) shows first, the rest once looked up.
+     * Continue watching; a series whose latest episode was finished offers the next one (none: no card; the provider
+     * not answering: a card that opens the series). With [early], what is known at once (titles in progress, next
+     * episodes found before, also before a restart) shows first, the rest once looked up.
      */
     @OptIn(ExperimentalCoroutinesApi::class)
     fun continueWatching(playlistId: Long, now: Long = System.currentTimeMillis(), early: Boolean = true): Flow<List<Resume>> =
         db.vod().continueWatching(playlistId, now - NEXT_UP_MS).transformLatest { rows ->
             val next = HashMap<String, VodPlay?>() // itemKey → the episode after it, once known
-            fun cards() = rows.mapNotNull { p -> if (!p.finished) Resume(p) else next[p.itemKey]?.let { Resume(p, it) } }.take(RESUME_CARDS)
+            val unknown = HashSet<String>() // the provider didn't answer: the card opens the series
+            fun cards() = rows.mapNotNull { p ->
+                when {
+                    !p.finished || p.itemKey in unknown -> Resume(p)
+                    else -> next[p.itemKey]?.let { Resume(p, it) }
+                }
+            }.take(RESUME_CARDS)
             val asks = rows.filter { it.finished }.take(NEXT_UP_LOOKUPS).mapNotNull { nextUpAsk(it) }
-            nextUpLock.withLock { for (a in asks) if (a.key in nextUpFound) next[a.itemKey] = nextUpFound[a.key] }
+            for (a in asks) savedNextUp(a)?.let { next[a.itemKey] = it.episode?.let { e -> playFrom(a.playlist, a.series, e) } }
             val left = asks.filter { it.itemKey !in next }
             if (early && left.isNotEmpty()) emit(cards())
-            for (a in left) next[a.itemKey] = nextUp(a)
+            for (a in left) {
+                val found = nextUp(a)
+                if (found == null) unknown += a.itemKey else next[a.itemKey] = found.episode?.let { playFrom(a.playlist, a.series, it) }
+            }
             emit(cards())
         }
 
     // Xtream panels ban addresses that flood them: one series at a time, cut short, asked again only once the series changes.
     private val nextUpLock = Mutex()
-    private val nextUpFound = HashMap<String, VodPlay?>() // used under nextUpLock only
     private val quick = http.newBuilder().callTimeout(5, TimeUnit.SECONDS).build()
 
-    private class NextUpAsk(val playlist: PlaylistEntity, val series: SeriesEntity, val itemKey: String, val key: String)
+    /** The episode after a finished one; null [episode]: it was the last. */
+    private class NextUp(val episode: XtreamEpisode?)
+
+    private class NextUpAsk(val playlist: PlaylistEntity, val series: SeriesEntity, val itemKey: String, val key: String, val watchedAt: Long)
+
+    /** This run's answers; the database keeps those of the [NEXT_UP_KEPT] series watched last. */
+    private val nextUpFound = java.util.concurrent.ConcurrentHashMap<String, NextUp>()
 
     /** What looking up the episode after the finished [p] needs; null when its series is gone. */
     private suspend fun nextUpAsk(p: WatchProgressEntity): NextUpAsk? {
@@ -214,13 +272,38 @@ class LibraryRepository(
         val series = db.vod().seriesItem(p.playlistId, p.seriesId ?: return null) ?: return null
         // A new login or user agent changes the links: asked again.
         val key = "${p.playlistId}:${series.seriesId}:${p.itemKey}:${series.lastModified}:${libraryCreds(playlist).hashCode()}:${playlist.userAgent}"
-        return NextUpAsk(playlist, series, p.itemKey, key)
+        return NextUpAsk(playlist, series, p.itemKey, key, p.updatedAt)
     }
 
-    /** The episode after [a]'s; null after the last one, or when the provider can't be reached (asked again later). */
-    private suspend fun nextUp(a: NextUpAsk): VodPlay? = nextUpLock.withLock {
-        if (a.key in nextUpFound) return nextUpFound[a.key]
-        runCatching { nextEpisode(a.playlist, a.series, a.itemKey, quick) }.onSuccess { nextUpFound[a.key] = it }.getOrNull()
+    /** The episode after [a]'s, remembered; null when the provider can't be reached (asked again later). */
+    private suspend fun nextUp(a: NextUpAsk): NextUp? = nextUpLock.withLock {
+        savedNextUp(a)?.let { return it }
+        // A series on My list answers from its kept episodes, without the provider.
+        val e = runCatching { episodeAfter(a.playlist, a.series.seriesId, a.itemKey, quick) }.getOrElse { return null }
+        val json = e?.let {
+            org.json.JSONObject().put("id", it.id).put("season", it.season).put("episode", it.episode).put("title", it.title)
+                .put("ext", it.extension).put("image", it.image).toString()
+        }.orEmpty()
+        nextUpFound[a.key] = NextUp(e)
+        // "The last one" from a provider that doesn't say when it adds episodes: asked again in the next run.
+        if (e == null && a.series.lastModified == null) return NextUp(null)
+        // fetchedAt holds when the episode was watched: the series watched last stay.
+        db.withTransaction {
+            db.vod().cache(app.tiviate.data.db.MetaCacheEntity(NEXT_UP, a.key, json, a.watchedAt))
+            db.vod().keepNewest(NEXT_UP, NEXT_UP_KEPT)
+        }
+        NextUp(e)
+    }
+
+    /** What [nextUp] found for [a] before; null: not asked yet. */
+    private suspend fun savedNextUp(a: NextUpAsk): NextUp? {
+        nextUpFound[a.key]?.let { return it }
+        val json = db.vod().cached(NEXT_UP, a.key)?.json ?: return null
+        if (json.isEmpty()) return NextUp(null)
+        return runCatching {
+            val o = org.json.JSONObject(json)
+            NextUp(XtreamEpisode(o.getLong("id"), o.getInt("season"), o.getInt("episode"), o.getString("title"), o.getString("ext"), null, o.optString("image").ifEmpty { null }, null))
+        }.getOrNull()
     }
 
     /** Takes a card off Continue watching (a series: all its episodes) until the viewer watches it again. */
@@ -248,8 +331,17 @@ class LibraryRepository(
     fun isMarked(playlistId: Long, itemKey: String, kind: Int) = db.vod().isMarked(playlistId, itemKey, kind)
     fun marks(playlistId: Long, kind: Int) = db.vod().marks(playlistId, kind)
     suspend fun toggleMark(playlistId: Long, itemKey: String, kind: Int) {
-        if (db.vod().isMarked(playlistId, itemKey, kind).first()) db.vod().removeMark(playlistId, itemKey, kind)
+        val on = !db.vod().isMarked(playlistId, itemKey, kind).first()
+        if (!on) db.vod().removeMark(playlistId, itemKey, kind)
         else db.vod().addMark(VodMarkEntity(playlistId, itemKey, kind, System.currentTimeMillis()))
+        if (kind != MY_LIST) return
+        // My list keeps a series' episodes and a film's details in the database (the My list tab asks no provider).
+        val seriesId = itemKey.removePrefix("series:").takeIf { it != itemKey }?.toLongOrNull()
+        val streamId = itemKey.removePrefix("movie:").takeIf { it != itemKey }?.toLongOrNull()
+        if (!on) { seriesId?.let { db.vod().uncache(SERIES_INFO, "$playlistId|$it|") }; return }
+        val p = db.playlists().get(playlistId) ?: return
+        if (seriesId != null) runCatching { seriesInfo(p, seriesId) }
+        if (streamId != null) movieDetails(p, streamId)
     }
 
     // --- Groups the viewer hid: gone from the rows, the grid and search; My list, Favorites and Continue watching keep their titles
@@ -291,6 +383,13 @@ class LibraryRepository(
         private const val NEXT_UP_MS = 60 * 24 * 3_600_000L
         private const val NEXT_UP_LOOKUPS = 10
         private const val RESUME_CARDS = 30 // the query reads 40: finished series without a next episode leave room
+        const val NEXT_UP = "next_up"
+        private const val NEXT_UP_KEPT = 5
+        const val SERIES_INFO = "xtream_series_info"
+        private const val SERIES_INFO_UNDATED_MS = 24 * 3_600_000L
+        private const val SERIES_INFO_MAX = 1_000_000
+        const val VOD_INFO = "xtream_vod_info"
+        private const val VOD_INFO_MS = 7 * 24 * 3_600_000L
         fun movieKey(streamId: Long) = "movie:$streamId"
         fun episodeKey(episodeId: Long) = "episode:$episodeId"
         fun seriesKey(seriesId: Long) = "series:$seriesId"
