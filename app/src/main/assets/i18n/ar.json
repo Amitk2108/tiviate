@@ -1071,5 +1071,7 @@
 "Too many wrong codes. Wait %d s, then type the new code shown on the TV.": "رموز خاطئة كثيرة. انتظر %d ث، ثم اكتب الرمز الجديد الظاهر على التلفزيون.",
 "Surround": "محيطي",
 "Full stereo": "ستيريو كامل",
-"Rear speakers (%d%% of front level)": "السماعات الخلفية (%d%% من مستوى الأمامية)"
+"Rear speakers (%d%% of front level)": "السماعات الخلفية (%d%% من مستوى الأمامية)",
+"Show Radar": "إظهار الرادار",
+"Restart a channel stuck loading after": "إعادة تشغيل قناة عالقة في التحميل بعد"
 }

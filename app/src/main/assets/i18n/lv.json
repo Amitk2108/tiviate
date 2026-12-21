@@ -1069,5 +1069,7 @@
 "Too many wrong codes. Wait %d s, then type the new code shown on the TV.": "Pārāk daudz nepareizu kodu. Uzgaidiet %d s, tad ievadiet jauno kodu no televizora.",
 "Surround": "Telpiskā skaņa",
 "Full stereo": "Pilns stereo",
-"Rear speakers (%d%% of front level)": "Aizmugurējie skaļruņi (%d %% no priekšējo līmeņa)"
+"Rear speakers (%d%% of front level)": "Aizmugurējie skaļruņi (%d %% no priekšējo līmeņa)",
+"Show Radar": "Rādīt Radaru",
+"Restart a channel stuck loading after": "Restartēt ielādē iestrēgušu kanālu pēc"
 }

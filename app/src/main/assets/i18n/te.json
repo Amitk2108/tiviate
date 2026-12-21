@@ -1071,5 +1071,7 @@
 "Too many wrong codes. Wait %d s, then type the new code shown on the TV.": "చాలా తప్పు కోడ్‌లు. %d సెకన్లు ఆగి, ఆపై టీవీలో చూపిన కొత్త కోడ్‌ను టైప్ చేయండి.",
 "Surround": "సరౌండ్",
 "Full stereo": "పూర్తి స్టీరియో",
-"Rear speakers (%d%% of front level)": "వెనుక స్పీకర్లు (ముందు స్థాయిలో %d%%)"
+"Rear speakers (%d%% of front level)": "వెనుక స్పీకర్లు (ముందు స్థాయిలో %d%%)",
+"Show Radar": "రాడార్ చూపించు",
+"Restart a channel stuck loading after": "లోడ్ అవుతూ ఆగిపోయిన ఛానెల్‌ను మళ్లీ ప్రారంభించు, ఇంత సమయం తర్వాత"
 }

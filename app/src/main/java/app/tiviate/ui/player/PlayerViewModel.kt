@@ -151,6 +151,8 @@ class PlayerViewModel(private val graph: AppGraph) : ViewModel() {
      */
     /** [autoplay] null: as "Open last channel fullscreen on start" says (the phone's Live screen). */
     fun ensurePlaying(autoplay: Boolean? = true) {
+        // Read now: MainActivity.onResume clears it as soon as Tiviate is back on screen.
+        val backFromOtherPlayer = app.tiviate.player.ExternalPlayer.handedOff
         viewModelScope.launch {
             val settings = graph.settings.settings.first()
             val pid = settings.activePlaylistId ?: return@launch
@@ -160,6 +162,9 @@ class PlayerViewModel(private val graph: AppGraph) : ViewModel() {
             // picked, also after switching playlist in the guide.
             _category.value = if (settings.favoritesOnly) Category.Favorites else repo.restoreGroup(pid, settings.lastGroup)
             savedGroup = settings.lastGroup
+            // Back from VLC, MX… with "Always open channels in another player": the channel plays there, so Tiviate's own player
+            // doesn't start one (Reddit, Sir-3842: after a hiccup in VLC it "switched back to the built-in player").
+            if (backFromOtherPlayer && settings.alwaysExternalPlayer) { controller.forgetHidden(); return@launch }
             if (controller.resumeAfterHidden()) return@launch
             if (!(autoplay ?: (settings.startFullscreen || settings.resumeOnPhone)) || (controller.current.value != null && controller.engine.state.value.channelKey != null)) return@launch
             // GitHub #70: a favourite from another playlist (Global favorites) is looked up in its own playlist.

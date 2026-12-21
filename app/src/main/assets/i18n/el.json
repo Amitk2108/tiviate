@@ -1071,5 +1071,7 @@
 "Too many wrong codes. Wait %d s, then type the new code shown on the TV.": "Πάρα πολλοί λάθος κωδικοί. Περιμένετε %d δ και μετά πληκτρολογήστε τον νέο κωδικό της τηλεόρασης.",
 "Surround": "Surround",
 "Full stereo": "Πλήρες στερεοφωνικό",
-"Rear speakers (%d%% of front level)": "Πίσω ηχεία (%d%% της στάθμης των μπροστινών)"
+"Rear speakers (%d%% of front level)": "Πίσω ηχεία (%d%% της στάθμης των μπροστινών)",
+"Show Radar": "Εμφάνιση Ραντάρ",
+"Restart a channel stuck loading after": "Επανεκκίνηση καναλιού που κόλλησε στη φόρτωση μετά από"
 }

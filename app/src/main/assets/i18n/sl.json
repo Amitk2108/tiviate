@@ -1070,5 +1070,7 @@
 "Too many wrong codes. Wait %d s, then type the new code shown on the TV.": "Preveč napačnih kod. Počakajte %d s, nato vpišite novo kodo s televizorja.",
 "Surround": "Prostorski",
 "Full stereo": "Polni stereo",
-"Rear speakers (%d%% of front level)": "Zadnji zvočniki (%d %% ravni sprednjih)"
+"Rear speakers (%d%% of front level)": "Zadnji zvočniki (%d %% ravni sprednjih)",
+"Show Radar": "Prikaži Radar",
+"Restart a channel stuck loading after": "Znova zaženi kanal, ki obtiči pri nalaganju, po"
 }

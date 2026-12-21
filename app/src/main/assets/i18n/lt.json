@@ -1070,5 +1070,7 @@
 "Too many wrong codes. Wait %d s, then type the new code shown on the TV.": "Per daug klaidingų kodų. Palaukite %d s, tada įveskite naują kodą iš televizoriaus.",
 "Surround": "Erdvinis",
 "Full stereo": "Visas stereo",
-"Rear speakers (%d%% of front level)": "Galiniai garsiakalbiai (%d %% priekinių lygio)"
+"Rear speakers (%d%% of front level)": "Galiniai garsiakalbiai (%d %% priekinių lygio)",
+"Show Radar": "Rodyti Radarą",
+"Restart a channel stuck loading after": "Iš naujo paleisti įkeliant įstrigusį kanalą po"
 }

@@ -1066,5 +1066,7 @@
 "Too many wrong codes. Wait %d s, then type the new code shown on the TV.": "For mange feil koder. Vent %d s, og skriv så inn den nye koden som vises på TV-en.",
 "Surround": "Surround",
 "Full stereo": "Full stereo",
-"Rear speakers (%d%% of front level)": "Bakre høyttalere (%d %% av nivået foran)"
+"Rear speakers (%d%% of front level)": "Bakre høyttalere (%d %% av nivået foran)",
+"Show Radar": "Vis Radar",
+"Restart a channel stuck loading after": "Start en kanal som henger i lasting på nytt etter"
 }

@@ -371,6 +371,10 @@ data class AppSettings(
     val sportsScores: Boolean = false,
     /** Sports in the menus and the empty Search (Settings → Sports); off hides it for viewers who don't watch any. */
     val showSports: Boolean = true,
+    /** Radar in the side menus (Reddit, WillingObscurity: some never use it); Search keeps its button. */
+    val showRadar: Boolean = true,
+    /** A channel still loading after this long starts again (Reddit, azione1992: 5–30 s like another player); 20 s before. */
+    val stuckRestartSec: Int = 20,
     /** The number of channels beside each group (Reddit, flchamp89: some want them gone). */
     val groupCounts: Boolean = true,
     /** Several playlists: "All playlists" and each playlist as a section in the groups (owner 11 Dec, LAUNCHdano); off = one list. */
@@ -644,6 +648,8 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
             p[FAILOVER_SIBLINGS] = next.failoverWithinPlaylist
             p[SPORTS_SCORES] = next.sportsScores
             p[SHOW_SPORTS] = next.showSports
+            p[SHOW_RADAR] = next.showRadar
+            p[STUCK_RESTART] = next.stuckRestartSec
             p[GROUP_COUNTS] = next.groupCounts
             p[PLAYLIST_SECTIONS] = next.playlistSections
             p.setOrRemove(SPORTS_LEAGUES, next.sportsLeagues)
@@ -835,6 +841,8 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         repeatsAsSources = p[REPEATS_AS_SOURCES] ?: false,
         sportsScores = p[SPORTS_SCORES] ?: false,
         showSports = p[SHOW_SPORTS] ?: true,
+        showRadar = p[SHOW_RADAR] ?: true,
+        stuckRestartSec = p[STUCK_RESTART] ?: 20,
         groupCounts = p[GROUP_COUNTS] ?: true,
         playlistSections = p[PLAYLIST_SECTIONS] ?: true,
         sportsLeagues = p[SPORTS_LEAGUES],
@@ -1031,6 +1039,8 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         private val TOUCH_SIDE_GESTURES = booleanPreferencesKey("touch_side_gestures")
         private val FOLLOW_TILT = booleanPreferencesKey("follow_tilt")
         private val SHOW_SPORTS = booleanPreferencesKey("show_sports")
+        private val SHOW_RADAR = booleanPreferencesKey("show_radar")
+        private val STUCK_RESTART = intPreferencesKey("stuck_restart_sec")
         private val GROUP_COUNTS = booleanPreferencesKey("group_counts")
         private val PLAYLIST_SECTIONS = booleanPreferencesKey("playlist_sections")
         private val VIDEO_TEXTURE = booleanPreferencesKey("video_texture_view")

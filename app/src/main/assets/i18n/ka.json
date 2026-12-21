@@ -1071,5 +1071,7 @@
 "Too many wrong codes. Wait %d s, then type the new code shown on the TV.": "ძალიან ბევრი არასწორი კოდი. დაელოდეთ %d წამს, შემდეგ აკრიფეთ ტელევიზორზე ნაჩვენები ახალი კოდი.",
 "Surround": "სარაუნდი",
 "Full stereo": "სრული სტერეო",
-"Rear speakers (%d%% of front level)": "უკანა დინამიკები (წინა დონის %d%%)"
+"Rear speakers (%d%% of front level)": "უკანა დინამიკები (წინა დონის %d%%)",
+"Show Radar": "რადარის ჩვენება",
+"Restart a channel stuck loading after": "ჩატვირთვაზე გაჭედილი არხის თავიდან დაწყება"
 }

@@ -1071,5 +1071,7 @@
 "Too many wrong codes. Wait %d s, then type the new code shown on the TV.": "Nhập sai mã quá nhiều. Đợi %d giây, rồi nhập mã mới hiện trên TV.",
 "Surround": "Âm thanh vòm",
 "Full stereo": "Stereo đầy đủ",
-"Rear speakers (%d%% of front level)": "Loa sau (%d%% mức loa trước)"
+"Rear speakers (%d%% of front level)": "Loa sau (%d%% mức loa trước)",
+"Show Radar": "Hiện Radar",
+"Restart a channel stuck loading after": "Khởi động lại kênh bị kẹt khi tải sau"
 }

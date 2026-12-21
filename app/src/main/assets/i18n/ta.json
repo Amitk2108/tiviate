@@ -1071,5 +1071,7 @@
 "Too many wrong codes. Wait %d s, then type the new code shown on the TV.": "பல தவறான குறியீடுகள். %d வினாடிகள் காத்திருந்து, டிவியில் காட்டப்படும் புதிய குறியீட்டை உள்ளிடவும்.",
 "Surround": "சரவுண்ட்",
 "Full stereo": "முழு ஸ்டீரியோ",
-"Rear speakers (%d%% of front level)": "பின் ஸ்பீக்கர்கள் (முன் அளவின் %d%%)"
+"Rear speakers (%d%% of front level)": "பின் ஸ்பீக்கர்கள் (முன் அளவின் %d%%)",
+"Show Radar": "ரேடாரைக் காட்டு",
+"Restart a channel stuck loading after": "ஏற்றுவதில் சிக்கிய சேனலை மீண்டும் தொடங்கு, இவ்வளவு நேரத்துக்குப் பிறகு"
 }

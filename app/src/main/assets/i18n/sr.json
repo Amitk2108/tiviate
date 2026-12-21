@@ -1071,5 +1071,7 @@
 "Too many wrong codes. Wait %d s, then type the new code shown on the TV.": "Превише погрешних кодова. Сачекајте %d с, затим унесите нови код са телевизора.",
 "Surround": "Surround",
 "Full stereo": "Puni stereo",
-"Rear speakers (%d%% of front level)": "Zadnji zvučnici (%d%% nivoa prednjih)"
+"Rear speakers (%d%% of front level)": "Zadnji zvučnici (%d%% nivoa prednjih)",
+"Show Radar": "Прикажи Радар",
+"Restart a channel stuck loading after": "Поново покрени канал који се заглави при учитавању након"
 }

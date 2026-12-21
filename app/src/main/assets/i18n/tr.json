@@ -1071,5 +1071,7 @@
 "Too many wrong codes. Wait %d s, then type the new code shown on the TV.": "Çok fazla yanlış kod. %d sn bekleyin, ardından TV'de gösterilen yeni kodu yazın.",
 "Surround": "Surround",
 "Full stereo": "Tam stereo",
-"Rear speakers (%d%% of front level)": "Arka hoparlörler (ön seviyenin %%%d'i)"
+"Rear speakers (%d%% of front level)": "Arka hoparlörler (ön seviyenin %%%d'i)",
+"Show Radar": "Radarı göster",
+"Restart a channel stuck loading after": "Yüklemede takılan kanalı şu süre sonra yeniden başlat"
 }

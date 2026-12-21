@@ -1071,5 +1071,7 @@
 "Too many wrong codes. Wait %d s, then type the new code shown on the TV.": "Túl sok hibás kód. Várjon %d mp-et, majd írja be a TV-n látható új kódot.",
 "Surround": "Térhatású",
 "Full stereo": "Teljes sztereó",
-"Rear speakers (%d%% of front level)": "Hátsó hangszórók (az elsők szintjének %d%%-a)"
+"Rear speakers (%d%% of front level)": "Hátsó hangszórók (az elsők szintjének %d%%-a)",
+"Show Radar": "Radar megjelenítése",
+"Restart a channel stuck loading after": "Betöltésnél elakadt csatorna újraindítása ennyi után"
 }

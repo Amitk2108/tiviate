@@ -1070,5 +1070,7 @@
 "Too many wrong codes. Wait %d s, then type the new code shown on the TV.": "验证码错误次数过多。请等待 %d 秒，然后输入电视上显示的新验证码。",
 "Surround": "环绕声",
 "Full stereo": "完整立体声",
-"Rear speakers (%d%% of front level)": "后置扬声器（前置音量的 %d%%）"
+"Rear speakers (%d%% of front level)": "后置扬声器（前置音量的 %d%%）",
+"Show Radar": "显示雷达",
+"Restart a channel stuck loading after": "频道加载卡住多久后重新开始"
 }

@@ -1064,5 +1064,7 @@
 "The resolution, frame rate and sound format beside the channel's name.": "De resolutie, beeldsnelheid en het geluidsformaat naast de naam van de zender.",
 "Episode %d": "Aflevering %d",
 "Solid black info bar": "Volledig zwarte infobalk",
-"Too many wrong codes. Wait %d s, then type the new code shown on the TV.": "Te veel onjuiste codes. Wacht %d s en typ dan de nieuwe code op de tv."
+"Too many wrong codes. Wait %d s, then type the new code shown on the TV.": "Te veel onjuiste codes. Wacht %d s en typ dan de nieuwe code op de tv.",
+"Show Radar": "Radar tonen",
+"Restart a channel stuck loading after": "Een zender die blijft laden herstarten na"
 }

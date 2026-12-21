@@ -1071,5 +1071,7 @@
 "Too many wrong codes. Wait %d s, then type the new code shown on the TV.": "יותר מדי קודים שגויים. יש להמתין %d שנ׳ ואז להקליד את הקוד החדש שמוצג בטלוויזיה.",
 "Surround": "סראונד",
 "Full stereo": "סטריאו מלא",
-"Rear speakers (%d%% of front level)": "רמקולים אחוריים (%d%% מעוצמת הקדמיים)"
+"Rear speakers (%d%% of front level)": "רמקולים אחוריים (%d%% מעוצמת הקדמיים)",
+"Show Radar": "הצגת רדאר",
+"Restart a channel stuck loading after": "הפעלה מחדש של ערוץ שנתקע בטעינה אחרי"
 }

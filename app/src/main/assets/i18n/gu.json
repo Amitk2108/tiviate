@@ -1071,5 +1071,7 @@
 "Too many wrong codes. Wait %d s, then type the new code shown on the TV.": "ઘણા ખોટા કોડ. %d સેકન્ડ રાહ જુઓ, પછી ટીવી પર દેખાતો નવો કોડ લખો.",
 "Surround": "સરાઉન્ડ",
 "Full stereo": "પૂર્ણ સ્ટીરિયો",
-"Rear speakers (%d%% of front level)": "પાછળના સ્પીકર (આગળના સ્તરના %d%%)"
+"Rear speakers (%d%% of front level)": "પાછળના સ્પીકર (આગળના સ્તરના %d%%)",
+"Show Radar": "રડાર બતાવો",
+"Restart a channel stuck loading after": "લોડ થતાં અટકેલી ચેનલ ફરી શરૂ કરો, પછી"
 }

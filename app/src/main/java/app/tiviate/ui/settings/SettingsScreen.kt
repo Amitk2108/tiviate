@@ -1448,6 +1448,8 @@ private fun GuideSection() {
         }
         // GitHub #94: a reminder nobody answers switches to its channel when the programme starts.
         ToggleRow(t("Switch to the channel when it starts"), settings.reminderAutoSwitch, { scope.launch { graph.settings.update { it.copy(reminderAutoSwitch = !it.reminderAutoSwitch) } } }, tag = "setting_reminder_auto_switch")
+        // Reddit (WillingObscurity): Radar out of the side menus; Search keeps its button.
+        ToggleRow(t("Show Radar"), settings.showRadar, { scope.launch { graph.settings.update { it.copy(showRadar = !it.showRadar) } } }, tag = "setting_show_radar")
         // My reminders: the ones still to come; OK cancels one.
         val upcoming = app.tiviate.data.Reminders.all(settings).filter { it.startMs > System.currentTimeMillis() }
         if (upcoming.isNotEmpty()) {
@@ -1532,6 +1534,10 @@ private fun PlayerSection() {
         }
         ToggleRow(t("Always highest quality"), settings.highestQuality, { update { it.copy(highestQuality = !it.highestQuality) } }, tag = "setting_highest_quality", caption = t("Off: automatic — the quality follows your connection."))
         ToggleRow(t("Black screen while switching channels"), settings.blackOnSwitch, { update { it.copy(blackOnSwitch = !it.blackOnSwitch) } }, tag = "setting_black")
+        // Reddit (azione1992): another player restarts a stream stuck loading after 5–30 s, the viewer's choice.
+        ValueRow(t("Restart a channel stuck loading after"), tf("%d s", settings.stuckRestartSec), "setting_stuck_restart") {
+            update { it.copy(stuckRestartSec = listOf(5, 10, 15, 20, 30).after(it.stuckRestartSec)) }
+        }
         Heading(t("Picture and sound"))
         ToggleRow(t("Match TV refresh rate to video"), settings.matchRefreshRate, { update { it.copy(matchRefreshRate = !it.matchRefreshRate) } }, tag = "setting_afr", caption = t("Switches the TV to each channel's frame rate (50 Hz for 25 or 50 fps, 60 Hz for 30 or 60 fps), which removes judder; the screen may blink when it switches."))
         ToggleRow(t("Prefer surround sound (5.1/7.1) when a channel has it"), settings.preferSurround, { update { it.copy(preferSurround = !it.preferSurround) } }, tag = "setting_surround")

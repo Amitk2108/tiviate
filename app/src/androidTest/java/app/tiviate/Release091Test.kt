@@ -53,6 +53,27 @@ class Release091Test {
         Thread.sleep(600)
     }
 
+    /** Reddit (WillingObscurity): "Show Radar" off takes Radar out of the guide's side menu; Settings stays. */
+    @Test
+    fun radarLeavesTheSideMenuWhenTurnedOff() {
+        start()
+        runBlocking { graph.settings.update { it.copy(showRadar = false) } }
+        try {
+            Remote.right()
+            rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("guide_screen") }
+            rule.waitForIdle()
+            Remote.left()
+            rule.waitUntil(3_000) { rule.onAllNodesWithTagExists("guide_groups") }
+            rule.waitForIdle()
+            Remote.left()
+            rule.waitUntil(3_000) { rule.onAllNodesWithTagExists("guide_rail") }
+            org.junit.Assert.assertFalse("no Radar", rule.onAllNodesWithTagExists("rail_radar"))
+            org.junit.Assert.assertTrue("Settings is still there", rule.onAllNodesWithTagExists("rail_settings"))
+        } finally {
+            runBlocking { graph.settings.update { it.copy(showRadar = true) } }
+        }
+    }
+
     /** The owner's TV: Right along Radar's kinds moved the whole page left, cutting off "All" and "Just started". */
     @Test
     fun radarKindsMoveTheFocusWithoutShiftingThePage() {

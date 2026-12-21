@@ -1071,5 +1071,7 @@
 "Too many wrong codes. Wait %d s, then type the new code shown on the TV.": "Твърде много грешни кодове. Изчакайте %d с, след това въведете новия код от телевизора.",
 "Surround": "Съраунд",
 "Full stereo": "Пълно стерео",
-"Rear speakers (%d%% of front level)": "Задни говорители (%d%% от нивото на предните)"
+"Rear speakers (%d%% of front level)": "Задни говорители (%d%% от нивото на предните)",
+"Show Radar": "Показване на Радар",
+"Restart a channel stuck loading after": "Рестартиране на канал, заседнал в зареждане, след"
 }

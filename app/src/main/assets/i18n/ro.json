@@ -1065,5 +1065,7 @@
 "Too many wrong codes. Wait %d s, then type the new code shown on the TV.": "Prea multe coduri greșite. Așteptați %d s, apoi introduceți codul nou afișat pe televizor.",
 "Surround": "Surround",
 "Full stereo": "Stereo complet",
-"Rear speakers (%d%% of front level)": "Difuzoare spate (%d%% din nivelul celor din față)"
+"Rear speakers (%d%% of front level)": "Difuzoare spate (%d%% din nivelul celor din față)",
+"Show Radar": "Afișează Radar",
+"Restart a channel stuck loading after": "Repornește un canal blocat la încărcare după"
 }

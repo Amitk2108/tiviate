@@ -1065,5 +1065,7 @@
 "Too many wrong codes. Wait %d s, then type the new code shown on the TV.": "Troppi codici errati. Attendi %d s, poi digita il nuovo codice mostrato sulla TV.",
 "Surround": "Surround",
 "Full stereo": "Stereo completo",
-"Rear speakers (%d%% of front level)": "Altoparlanti posteriori (%d%% del livello anteriore)"
+"Rear speakers (%d%% of front level)": "Altoparlanti posteriori (%d%% del livello anteriore)",
+"Show Radar": "Mostra Radar",
+"Restart a channel stuck loading after": "Riavvia un canale bloccato in caricamento dopo"
 }

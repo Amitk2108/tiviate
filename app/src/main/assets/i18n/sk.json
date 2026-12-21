@@ -1071,5 +1071,7 @@
 "Too many wrong codes. Wait %d s, then type the new code shown on the TV.": "Priveľa chybných kódov. Počkajte %d s a potom zadajte nový kód z televízora.",
 "Surround": "Priestorový",
 "Full stereo": "Plné stereo",
-"Rear speakers (%d%% of front level)": "Zadné reproduktory (%d %% úrovne predných)"
+"Rear speakers (%d%% of front level)": "Zadné reproduktory (%d %% úrovne predných)",
+"Show Radar": "Zobraziť Radar",
+"Restart a channel stuck loading after": "Reštartovať kanál, ktorý sa nenačíta, po"
 }

@@ -424,6 +424,9 @@ class PlayerController(
         return true
     }
 
+    /** Nothing comes back with the app: another player took over the channel. */
+    fun forgetHidden() { hiddenWhile = null }
+
     /** The live channel stopped by [pauseForScreen], with its playlist's User-Agent. */
     private var stoppedForScreen: Pair<ChannelEntity, String?>? = null
     private var lastUserAgent: String? = null
