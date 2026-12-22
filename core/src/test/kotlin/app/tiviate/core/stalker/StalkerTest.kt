@@ -109,4 +109,14 @@ class StalkerTest {
         assertEquals(emptyList<StalkerChannel>(), StalkerJson.channels(src("""{"js":"Authorization failed."}""")))
         assertEquals(emptyMap<String, String>(), StalkerJson.genres(src("garbage")))
     }
+
+    @Test
+    fun theTempLinkFlagAndCreateLinksPlainAnswerAreRead() {
+        val page = StalkerJson.channels(okio.Buffer().writeUtf8("""{"js":{"total_items":2,"max_page_items":2,"data":[
+            {"id":"1","name":"A","number":"1","cmd":"ffmpeg http://h/u/p/1","use_http_tmp_link":"0","use_load_balancing":0},
+            {"id":"2","name":"B","number":"2","cmd":"ffrt http://localhost/ch/2_","use_http_tmp_link":"1"}]}}"""))
+        assertEquals(listOf(false, true), page.map { it.tempLink })
+        assertEquals("http://h/x.ts", StalkerJson.link(okio.Buffer().writeUtf8("""{"js":"ffmpeg http://h/x.ts"}""")))
+        assertEquals("http://h/y.ts", StalkerJson.link(okio.Buffer().writeUtf8("""{"js":{"cmd":"auto http://h/y.ts"}}""")))
+    }
 }

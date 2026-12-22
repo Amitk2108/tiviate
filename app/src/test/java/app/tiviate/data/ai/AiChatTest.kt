@@ -177,4 +177,21 @@ class AiChatTest {
             }
         }
     }
+
+    @Test
+    fun geminisErrorListGivesItsMessage() {
+        // Reports 309, 311: Gemini's OpenAI-compatible API answers errors as a list; the viewer saw "[{".
+        val server = MockWebServer()
+        server.enqueue(MockResponse().setResponseCode(503).setBody("[{\n  \"error\": {\"code\": 503, \"message\": \"This model is currently experiencing high demand.\", \"status\": \"UNAVAILABLE\"}\n}\n]"))
+        server.start()
+        try {
+            runBlocking { OpenAiChat.models(OkHttpClient(), "k", server.url("/v1").toString()) }
+            fail("no error")
+        } catch (e: AiException) {
+            assertEquals(AiException.Kind.BUSY, e.kind)
+            assertEquals("This model is currently experiencing high demand.", e.detail)
+        } finally {
+            server.shutdown()
+        }
+    }
 }

@@ -103,6 +103,7 @@ class Media3Engine(
     /** Video decoders that gave their pictures out of order (GitHub #170): the next one is used, for this run of the app. Before the player: buildPlayer() reads it. */
     private val avoidedDecoders: MutableSet<String> = java.util.Collections.synchronizedSet(mutableSetOf())
     @Volatile private var videoDecoderName: String? = null
+    private var stillHereAtMs = 0L
     private val outOfOrder = OutOfOrderWatch()
     private var stallNoted = false
     private var droppedFrames = 0
@@ -231,6 +232,15 @@ class Media3Engine(
                         }
                     }
                 }
+                // A portal channel: the box's "still here" every 2 minutes while it plays, as a MAG box does; some portals end
+                // the stream after a few minutes without it.
+                val playing = request?.url
+                if (playing != null && p.isPlaying && playing.startsWith(app.tiviate.data.stalker.StalkerLinks.SCHEME + "://") &&
+                    SystemClock.elapsedRealtime() - stillHereAtMs >= 120_000
+                ) {
+                    stillHereAtMs = SystemClock.elapsedRealtime()
+                    Thread { runCatching { app.tiviate.data.stalker.StalkerLinks.stillHere(playing) } }.start()
+                }
                 // Tunnelled video shows frames the app can't check for a frozen picture; a software decoder in use has nothing to fall back to.
                 val video = p.videoFormat
                 if (video != null && !softwareVideo && !settings.preferSoftwareDecoder && !settings.useTunneling) {
@@ -298,6 +308,7 @@ class Media3Engine(
                         playingSinceMs = SystemClock.elapsedRealtime()
                         val film = player.isCurrentMediaItemSeekable && !player.isCurrentMediaItemLive && player.duration != C.TIME_UNSET
                         request = it.copy(played = true, film = film)
+                        if (it.url.startsWith(app.tiviate.data.stalker.StalkerLinks.SCHEME + "://")) app.tiviate.data.stalker.StalkerLinks.played(it.url)
                     }
                 }
             }
@@ -562,6 +573,10 @@ class Media3Engine(
         reconnector.quick = quick
         pausedAtMs = null
         rewound = false
+        if (soundOff) {
+            soundOff = false
+            player.trackSelectionParameters = player.trackSelectionParameters.buildUpon().setTrackTypeDisabled(C.TRACK_TYPE_AUDIO, false).build()
+        }
         applyPreferences(settings) // a new channel starts from the "for all channels" choices
         surroundChecked = false
         audioChecked = false
@@ -751,6 +766,16 @@ class Media3Engine(
 
     private fun handleError(error: PlaybackException) {
         val r = request ?: return
+        // A portal's link refused before it played (report 305: create_link's answered 404 every time): the channel's own
+        // link, or back to create_link's, once each.
+        val refused = httpStatus(error)
+        if (!r.played && refused != null && refused in 400..599 && r.url.startsWith(app.tiviate.data.stalker.StalkerLinks.SCHEME + "://") &&
+            app.tiviate.data.stalker.StalkerLinks.failed(r.url)
+        ) {
+            app.tiviate.data.EventLog.note("Stalker", "the link failed (HTTP $refused): trying the other one")
+            startCurrent(keepPlace = true)
+            return
+        }
         when {
             audioDecoderFailed(error) && !softwareAudio && !settings.preferSoftwareAudio -> {
                 // GitHub #88 (Fire TV Stick 4K Max): MPEG Layer 2 sound that the box's decoder can't take. The same
@@ -758,6 +783,16 @@ class Media3Engine(
                 softwareAudio = true
                 app.tiviate.data.EventLog.note("Player", "Sound decoder failed (${(error as androidx.media3.exoplayer.ExoPlaybackException).rendererFormat?.sampleMimeType}): software audio from now on")
                 rebuildAndResume()
+                return
+            }
+            // Report 293 (a channel's AAC sound declared 0 channels): neither the box's decoder nor FFmpeg takes it, and the
+            // whole channel failed. The picture plays without the sound, and the viewer is told.
+            audioDecoderFailed(error) && !soundOff -> {
+                soundOff = true
+                app.tiviate.data.EventLog.note("Player", "No decoder takes this sound (${(error as androidx.media3.exoplayer.ExoPlaybackException).rendererFormat?.let { "${it.sampleMimeType}, ${it.channelCount} channels" }}): playing without it")
+                player.trackSelectionParameters = player.trackSelectionParameters.buildUpon().setTrackTypeDisabled(C.TRACK_TYPE_AUDIO, true).build()
+                onNotice?.invoke("This channel's sound can't be played on this device: playing without it")
+                startCurrent(keepPlace = true)
                 return
             }
             error.errorCode == PlaybackException.ERROR_CODE_BEHIND_LIVE_WINDOW -> {
@@ -880,6 +915,12 @@ class Media3Engine(
 
     /** The server answered every archive link with live TV (GitHub #31): the caller plays the channel live and says so. */
     var onArchiveIgnored: (() -> Unit)? = null
+
+    /** A short message for the viewer (the caller shows it), such as a channel playing without its sound. */
+    var onNotice: ((String) -> Unit)? = null
+
+    /** This channel's sound can't be decoded by any decoder (report 293: AAC with 0 channels): it plays without it. */
+    private var soundOff = false
 
     /**
      * Once an archive link's window is known (its timeline arrived): did the server ignore the archive query? Then the

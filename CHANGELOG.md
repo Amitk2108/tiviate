@@ -2,6 +2,19 @@
 
 All notable changes to Tiviate. Versions follow `versionName` in `app/build.gradle.kts`.
 
+## 0.9.13 — 2026-12-22
+
+### Fixed
+- **Stalker portals where channels didn't play** ("some portals work, some don't"): Tiviate asked the portal for a new link (create_link) for every channel, and some portals hand out links their stream server refuses (HTTP 404). Now each channel plays the way a MAG box plays it: its own link, unless the portal says that channel needs a new one. If the first choice fails, the other is tried, and the portal is remembered for the rest of its channels (report 305, Reddit). A portal's answer given as plain text is read too.
+- **Stalker streams stopping after a few minutes** on some portals: while a portal channel plays, Tiviate tells the portal every 2 minutes that the box is still there, as a MAG box does.
+- **A channel whose sound no decoder can play** (report 293: AAC sound with no channels) failed completely; it now plays without the sound and says so.
+- **Rewind live TV ran a Fire TV out of memory** (report 297): each part of the rewind buffer is written straight to storage instead of being copied in memory first.
+- **The names editor didn't remove prefixes or suffixes** (report 314): it now finds them whatever the spaces around their signs ("UK:" also removes "UK :"), and also with "Tidier channel names" on.
+- **Gemini's error messages showed as code** ("[{"): their text is shown now, such as "This model is currently experiencing high demand" (reports 309, 311).
+
+### New
+- **M3U links with the provider's login in them** (get.php?username=…): the account's expiry date shows in Settings → Playlists, and when the playlist names no guide, the provider's own guide is added (report 292).
+
 ## 0.9.12 — 2026-12-22
 
 ### Fixed

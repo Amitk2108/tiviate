@@ -1151,5 +1151,6 @@
 "Type, or speak with your phone's microphone: the TV answers here and on screen.": "Пишете или говорете в микрофона на телефона: телевизорът отговаря тук и на екрана.",
 "Couldn't reach the TV.": "Няма връзка с телевизора.",
 "Just above the bottom": "Малко над долния край",
-"Show the original above the translation": "Оригиналът над превода"
+"Show the original above the translation": "Оригиналът над превода",
+"This channel's sound can't be played on this device: playing without it": "Звукът на този канал не може да се възпроизведе на това устройство: пуска се без него"
 }

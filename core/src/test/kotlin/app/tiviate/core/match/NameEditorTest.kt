@@ -56,4 +56,16 @@ class NameEditorTest {
             org.junit.Assert.assertFalse(it, NameEditor.isSeparator(it))
         }
     }
+
+    @Test
+    fun prefixesAndSuffixesMatchWhateverTheSpacesAndWithTidierNames() {
+        // Report 314: "it doesn't let you apply on prefix nor suffix".
+        val pre = NameEditor.parse("UK:, IN |")
+        val suf = NameEditor.parse("| FHD, HEVC")
+        assertEquals("BBC One", NameEditor.clean("UK : BBC One | FHD", pre, suf))
+        assertEquals("Star Plus", NameEditor.clean("IN|Star Plus HEVC", pre, suf))
+        assertEquals("BBC One", NameEditor.clean("UK: BBC One | FHD", pre, suf, plain = true))
+        assertEquals("Sky", NameEditor.clean("Sky", pre, suf, plain = true))
+        assertEquals("only the prefix: the name stays", "UK:", NameEditor.clean("UK:", pre, suf))
+    }
 }

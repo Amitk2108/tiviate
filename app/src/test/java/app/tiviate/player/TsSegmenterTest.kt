@@ -12,7 +12,7 @@ class TsSegmenterTest {
 
     private fun cut(data: ByteArray, chunk: Int): List<Pair<ByteArray, Long>> {
         val out = ArrayList<Pair<ByteArray, Long>>()
-        val segmenter = TsSegmenter(targetUs = 2_000_000) { bytes, durationUs -> out += bytes to durationUs }
+        val segmenter = TsSegmenter(targetUs = 2_000_000) { segment, durationUs -> out += segment.toByteArray() to durationUs }
         var at = 0
         while (at < data.size) {
             val n = minOf(chunk, data.size - at)
@@ -75,7 +75,7 @@ class TsSegmenterTest {
         }
         val limit = 60_000
         val out = ArrayList<Pair<ByteArray, Long>>()
-        val segmenter = TsSegmenter(targetUs = 2_000_000, maxBytes = limit) { bytes, durationUs -> out += bytes to durationUs }
+        val segmenter = TsSegmenter(targetUs = 2_000_000, maxBytes = limit) { segment, durationUs -> out += segment.toByteArray() to durationUs }
         segmenter.write(unmarked, 0, unmarked.size)
         assertTrue("segments still come: ${out.size}", out.size >= 3)
         assertTrue("none grows past the limit by more than a picture's packets", out.all { it.first.size < limit + 64 * 1024 })

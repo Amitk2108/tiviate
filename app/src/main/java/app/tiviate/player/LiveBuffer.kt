@@ -113,7 +113,7 @@ class LiveBuffer(private val dir: File, private val http: OkHttpClient, val wind
             if (r != null) {
                 // Each connection gets its own cutter: the stream's clock may start over, so the next segment says so.
                 synchronized(lock) { newConnection = segments.isNotEmpty() }
-                val segmenter = TsSegmenter(TARGET_US) { data, us -> add(data, "ts", us); onAdded() }
+                val segmenter = TsSegmenter(TARGET_US) { segment, us -> add("ts", us) { out -> segment.writeTo(out) }; onAdded() }
                 try {
                     val input = r.body.byteStream()
                     while (true) {
@@ -156,7 +156,7 @@ class LiveBuffer(private val dir: File, private val http: OkHttpClient, val wind
                 if (s.sequence <= last) continue
                 last = s.sequence
                 val data = runCatching { get(s.uri, userAgent, headers).use { it.body.bytes() } }.getOrNull() ?: continue
-                add(data, if (media.init != null) "m4s" else "ts", s.durationMs * 1000)
+                add(if (media.init != null) "m4s" else "ts", s.durationMs * 1000) { out -> out.write(data) }
                 onAdded()
             }
             if (media.ended) return
@@ -171,9 +171,9 @@ class LiveBuffer(private val dir: File, private val http: OkHttpClient, val wind
     }
 
     /** A new segment; the oldest go once the rest still fill the window (or while storage runs short); then the list. */
-    private fun add(data: ByteArray, extension: String, durationUs: Long) = synchronized(lock) {
+    private fun add(extension: String, durationUs: Long, write: (java.io.OutputStream) -> Unit) = synchronized(lock) {
         val sequence = nextSequence++
-        val file = File(dir, "seg_$sequence.$extension").apply { writeBytes(data) }
+        val file = File(dir, "seg_$sequence.$extension").apply { outputStream().use(write) }
         segments.addLast(Segment(sequence, file, durationUs, newConnection))
         newConnection = false
         var total = segments.sumOf { it.durationUs }

@@ -11,7 +11,8 @@ class TsSegmenter(
     private val targetUs: Long = 2_000_000,
     /** Past this a segment ends at the next picture, keyframe or not; at twice this with nowhere to cut, it is dropped. */
     private val maxBytes: Int = 16 * 1024 * 1024,
-    private val onSegment: (bytes: ByteArray, durationUs: Long) -> Unit,
+    /** A finished segment, written straight from its buffer (report 297: a copy of it ran a Fire TV out of memory). */
+    private val onSegment: (segment: ByteArrayOutputStream, durationUs: Long) -> Unit,
 ) {
     private val packet = ByteArray(PACKET)
     private var filled = 0
@@ -75,7 +76,7 @@ class TsSegmenter(
             val elapsedUs = ((pts - startPts) and PTS_MASK) * 100 / 9
             if (elapsedUs < targetUs && !force) return
             // A stalled or jumping clock says nothing useful about a forced cut's length.
-            onSegment(segment.toByteArray(), if (force && elapsedUs !in 1..MAX_SEGMENT_US) targetUs else elapsedUs)
+            onSegment(segment, if (force && elapsedUs !in 1..MAX_SEGMENT_US) targetUs else elapsedUs)
         }
         current = ByteArrayOutputStream().also { out -> tables.forEach { out.write(it, 0, PACKET) } }
         startPts = pts

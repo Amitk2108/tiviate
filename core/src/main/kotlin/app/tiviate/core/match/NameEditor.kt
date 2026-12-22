@@ -11,12 +11,31 @@ object NameEditor {
 
     /** [plain]: "Tidier channel names" (Settings) first makes styled letters plain ([plain]). */
     fun clean(name: String, prefixes: List<String>, suffixes: List<String>, plain: Boolean = false): String {
-        if (plain) return clean(plain(name), prefixes, suffixes)
+        // Report 314 ("it doesn't let you apply"): with tidier names on, the name lost its "|" before "| FHD" was looked
+        // for. The prefixes and suffixes go first, as the viewer typed them, and again once the name is tidied.
+        if (plain) return strip(plain(strip(name, prefixes, suffixes)), prefixes.map(::plain), suffixes.map(::plain))
+        return strip(name, prefixes, suffixes)
+    }
+
+    private fun strip(name: String, prefixes: List<String>, suffixes: List<String>): String {
         if (prefixes.isEmpty() && suffixes.isEmpty()) return name
         var out = name.trim()
-        prefixes.firstOrNull { out.startsWith(it, ignoreCase = true) }?.let { out = out.substring(it.length).trimStart() }
-        suffixes.firstOrNull { out.endsWith(it, ignoreCase = true) }?.let { out = out.substring(0, out.length - it.length).trimEnd() }
+        prefixes.firstNotNullOfOrNull { pattern(it, start = true)?.find(out) }?.let { out = out.substring(it.range.last + 1).trimStart() }
+        suffixes.firstNotNullOfOrNull { pattern(it, start = false)?.find(out) }?.let { out = out.substring(0, it.range.first).trimEnd() }
         return out.ifEmpty { name.trim() } // never leave a channel without a name
+    }
+
+    /** [text] at the start (or end) of a name, whatever the spaces around its letters and signs ("UK:" finds "UK :"). */
+    private fun pattern(text: String, start: Boolean): Regex? = patterns.getOrPut(text to start) { compile(text, start) ?: NONE }.takeIf { it !== NONE }
+
+    // Compiled once per prefix: the names editor runs over every channel of a playlist (100,000 on some).
+    private val patterns = java.util.concurrent.ConcurrentHashMap<Pair<String, Boolean>, Regex>()
+    private val NONE = Regex("$^")
+
+    private fun compile(text: String, start: Boolean): Regex? {
+        val chars = text.filterNot(Char::isWhitespace).ifEmpty { return null }
+        val body = chars.map { Regex.escape(it.toString()) }.joinToString("\\s*")
+        return Regex(if (start) "^$body" else "$body$", RegexOption.IGNORE_CASE)
     }
 
     // Symbols ("◉", "★", emoji) and the emoji variation selector.

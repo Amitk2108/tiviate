@@ -723,7 +723,7 @@ class Assistant internal constructor(
         val out = JSONArray()
         list.forEach { p ->
             val o = JSONObject().put("playlist_id", p.id).put("name", p.name).put("type", p.type.name).put("on", p.enabled).put("active", p.id == s.activePlaylistId)
-            if (p.type == app.tiviate.data.db.PlaylistType.XTREAM) {
+            if (p.type == app.tiviate.data.db.PlaylistType.XTREAM || p.type == app.tiviate.data.db.PlaylistType.M3U_URL) {
                 runCatching { kotlinx.coroutines.withTimeout(8_000) { graph.playlists.xtreamAccount(p.id) } }.getOrNull()?.let { a ->
                     a.expiresAtMs?.let { o.put("account_expires", SimpleDateFormat("d MMMM yyyy", Locale.ENGLISH).format(Date(it))) }
                     a.maxConnections?.let { o.put("connections", "${a.activeConnections ?: 0} of $it in use") }

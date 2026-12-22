@@ -19,6 +19,11 @@ data class StalkerChannel(
     val xmltvId: String?,
     /** Days of archive (tv_archive); null when the channel has none (GitHub #111). */
     val archiveDays: Int? = null,
+    /**
+     * Whether a MAG box asks create_link for this channel's link (use_http_tmp_link or use_load_balancing): it plays the
+     * channel's own link otherwise. Null when the portal doesn't say.
+     */
+    val tempLink: Boolean? = null,
 )
 
 /**
@@ -166,7 +171,9 @@ object StalkerJson {
     /** The playable link create_link answers with. */
     fun link(src: BufferedSource): String? = js(src) { r ->
         var cmd: String? = null
-        obj(r) { n -> if (n == "cmd") { cmd = string(r); true } else false }
+        // {"js":{"cmd":"ffmpeg http://…"}}, or on some portals {"js":"ffmpeg http://…"}.
+        if (r.peek() == JsonReader.Token.STRING) cmd = string(r)
+        else obj(r) { n -> if (n == "cmd") { cmd = string(r); true } else false }
         cmd?.let(StalkerUrls::streamUrl)
     }
 
@@ -180,6 +187,7 @@ object StalkerJson {
         var xmltv: String? = null
         var archive = false
         var duration: Long? = null
+        var tempLink: Boolean? = null
         obj(r) { n ->
             when (n) {
                 "id" -> { id = string(r); true }
@@ -191,10 +199,11 @@ object StalkerJson {
                 "xmltv_id" -> { xmltv = string(r); true }
                 "tv_archive", "archive" -> { archive = truthy(string(r)) || archive; true }
                 "tv_archive_duration" -> { duration = long(r); true }
+                "use_http_tmp_link", "use_load_balancing" -> { string(r)?.let { tempLink = truthy(it) || tempLink == true }; true }
                 else -> false
             }
         }
-        return StalkerChannel(id ?: return null, name ?: return null, number, cmd ?: return null, logo, genre, xmltv, if (archive) archiveDays(duration) else null)
+        return StalkerChannel(id ?: return null, name ?: return null, number, cmd ?: return null, logo, genre, xmltv, if (archive) archiveDays(duration) else null, tempLink)
     }
 
     /**

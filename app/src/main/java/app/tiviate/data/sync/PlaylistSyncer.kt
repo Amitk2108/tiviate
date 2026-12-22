@@ -295,7 +295,7 @@ class PlaylistSyncer(
                     groupName = c.genreId?.let(lineup.groups::get),
                     // Some portals give their logos as paths on the portal itself.
                     logoUrl = c.logo?.let { if (it.startsWith("/")) root + it else it },
-                    streamUrl = app.tiviate.data.stalker.StalkerLinks.of(p.id, c.cmd, c.id),
+                    streamUrl = app.tiviate.data.stalker.StalkerLinks.of(p.id, c.cmd, c.id, c.tempLink),
                     tvgId = c.xmltvId,
                     tvgName = null,
                     userAgent = null,

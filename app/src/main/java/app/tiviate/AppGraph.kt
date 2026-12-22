@@ -84,7 +84,15 @@ class AppGraph(context: Context) {
                     // GitHub #108 (films and episodes) and #111 (the archive).
                     "vod" -> stalker.vodLink(p.url, p.xtreamUser, l.cmd, l.episode, p.userAgent, p.xtreamPass)
                     "archive" -> l.channelId?.let { ch -> l.startSec?.let { start -> stalker.archiveLink(p.url, p.xtreamUser, ch, start, p.userAgent, p.xtreamPass) } }
-                    else -> stalker.link(p.url, p.xtreamUser, l.cmd, p.userAgent, p.xtreamPass)
+                    else -> stalker.link(p.url, p.xtreamUser, l.cmd, p.userAgent, p.xtreamPass, preferOwn = app.tiviate.data.stalker.StalkerLinks.prefersOwn(l))
+                }
+            }
+        }
+        app.tiviate.data.stalker.StalkerLinks.stillHere = { link ->
+            app.tiviate.data.stalker.StalkerLinks.link(link)?.let { l ->
+                val p = kotlinx.coroutines.runBlocking { db.playlists().get(l.playlistId) }
+                if (p?.url != null && p.xtreamUser != null && !stalker.stillHere(p.url, p.xtreamUser, p.userAgent, p.xtreamPass)) {
+                    app.tiviate.data.EventLog.note("Stalker", "the portal didn't answer the box's \"still here\" call")
                 }
             }
         }

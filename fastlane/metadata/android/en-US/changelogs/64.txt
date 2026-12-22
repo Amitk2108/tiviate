@@ -1,0 +1,1 @@
+Fixed: Stalker portals whose channels didn't play or stopped after a few minutes; channels whose sound can't be decoded now play without it; rewind running out of memory on Fire TV; names editor prefixes and suffixes; Gemini errors. New: expiry and guide for M3U links with a provider login.

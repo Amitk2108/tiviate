@@ -60,7 +60,8 @@ private suspend fun post(http: OkHttpClient, request: Request): JSONObject = wit
     }
     response.use { r ->
         val text = r.body?.string().orEmpty()
-        val json = runCatching { JSONObject(text) }.getOrNull()
+        // Gemini answers errors as a list, [{"error": {...}}] (reports 309, 311 showed the raw text): its first item.
+        val json = runCatching { JSONObject(text) }.getOrNull() ?: runCatching { JSONArray(text).optJSONObject(0) }.getOrNull()
         if (!r.isSuccessful) throw failure(r.code, json, text)
         json ?: throw AiException(AiException.Kind.OTHER, "The service sent something that isn't JSON")
     }

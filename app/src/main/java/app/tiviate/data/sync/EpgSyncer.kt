@@ -127,7 +127,11 @@ class EpgSyncer(
     }
 
     private suspend fun ensureAutoSource(playlist: PlaylistEntity) {
-        val url = playlist.epgUrl?.takeIf { it.isNotBlank() } ?: playlist.detectedEpgUrl ?: return
+        val url = playlist.epgUrl?.takeIf { it.isNotBlank() } ?: playlist.detectedEpgUrl
+            // Report 292: an M3U link with the panel's login in it, and no guide named: the panel's own guide.
+            ?: playlist.url?.takeIf { playlist.type == app.tiviate.data.db.PlaylistType.M3U_URL }
+                ?.let { app.tiviate.core.xtream.xtreamCredentialsFromM3uUrl(it) }?.let(app.tiviate.core.xtream.XtreamUrls::xmltv)
+            ?: return
         val existing = db.epg().autoSource(playlist.id)
         if (existing == null) {
             db.epg().insertSource(EpgSourceEntity(url = url, name = playlist.name.let { if (it.endsWith("guide", ignoreCase = true)) it else "$it guide" }, origin = EpgOrigin.AUTO, playlistId = playlist.id))

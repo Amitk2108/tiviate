@@ -401,8 +401,13 @@ class PlaylistRepository(
     }
 
     suspend fun xtreamAccount(playlistId: Long): XtreamAccount? = withContext(Dispatchers.IO) {
-        val p = db.playlists().get(playlistId)?.takeIf { it.type == PlaylistType.XTREAM } ?: return@withContext null
-        val creds = XtreamCredentials(p.xtreamServer.orEmpty(), p.xtreamUser.orEmpty(), p.xtreamPass.orEmpty())
+        val p = db.playlists().get(playlistId) ?: return@withContext null
+        // Report 292: an M3U link with the panel's login in it (get.php?username=…) is the same account: its expiry too.
+        val creds = when (p.type) {
+            PlaylistType.XTREAM -> XtreamCredentials(p.xtreamServer.orEmpty(), p.xtreamUser.orEmpty(), p.xtreamPass.orEmpty())
+            PlaylistType.M3U_URL -> p.url?.let(::xtreamCredentialsFromM3uUrl)
+            else -> null
+        } ?: return@withContext null
         runCatching { http.getOrThrow(XtreamUrls.api(creds), p.userAgent, "Account").use { XtreamJson.account(it.body.source()) } }.getOrNull()
     }
 
