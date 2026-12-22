@@ -1149,5 +1149,10 @@
 "Speech model": "സ്പീച്ച് മോഡൽ",
 "Translate into": "ഈ ഭാഷയിലേക്ക് വിവർത്തനം",
 "Type, or speak with your phone's microphone: the TV answers here and on screen.": "ഫോണിന്റെ മൈക്രോഫോണിൽ ടൈപ്പ് ചെയ്യുക അല്ലെങ്കിൽ സംസാരിക്കുക: TV ഇവിടെയും സ്ക്രീനിലും മറുപടി നൽകും.",
-"Couldn't reach the TV.": "TV-യിൽ എത്താനായില്ല."
+"Couldn't reach the TV.": "TV-യിൽ എത്താനായില്ല.",
+"Fixed code": "സ്ഥിര കോഡ്",
+"Off: the TV shows a new code each time. On: it keeps the code you choose. Anyone on your Wi-Fi who knows it can send things to this TV, so use at least 6 digits and a network you trust.": "ഓഫ്: ടിവി ഓരോ തവണയും പുതിയ കോഡ് കാണിക്കും. ഓൺ: നിങ്ങൾ തിരഞ്ഞെടുക്കുന്ന കോഡ് സൂക്ഷിക്കും. നിങ്ങളുടെ വൈ-ഫൈയിൽ അത് അറിയാവുന്ന ആർക്കും ഈ ടിവിയിലേക്ക് കാര്യങ്ങൾ അയയ്ക്കാം, അതിനാൽ കുറഞ്ഞത് 6 അക്കങ്ങളും വിശ്വസിക്കുന്ന നെറ്റ്‌വർക്കും ഉപയോഗിക്കുക.",
+"The code needs at least 6 digits.": "കോഡിന് കുറഞ്ഞത് 6 അക്കങ്ങൾ വേണം.",
+"Save code": "കോഡ് സൂക്ഷിക്കുക",
+"Too many wrong codes. Wait %d s, then try again.": "വളരെയധികം തെറ്റായ കോഡുകൾ. %d സെക്കൻഡ് കാത്തിരിക്കുക, തുടർന്ന് വീണ്ടും ശ്രമിക്കുക."
 }

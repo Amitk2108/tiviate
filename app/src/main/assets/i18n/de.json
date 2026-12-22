@@ -1146,5 +1146,10 @@
 "Speech model": "Sprachmodell",
 "Translate into": "Übersetzen in",
 "Type, or speak with your phone's microphone: the TV answers here and on screen.": "Tippe oder sprich über das Mikrofon deines Handys: Der Fernseher antwortet hier und auf dem Bildschirm.",
-"Couldn't reach the TV.": "Der Fernseher ist nicht erreichbar."
+"Couldn't reach the TV.": "Der Fernseher ist nicht erreichbar.",
+"Fixed code": "Fester Code",
+"Off: the TV shows a new code each time. On: it keeps the code you choose. Anyone on your Wi-Fi who knows it can send things to this TV, so use at least 6 digits and a network you trust.": "Aus: Der Fernseher zeigt jedes Mal einen neuen Code. An: Er behält den Code, den du wählst. Wer in deinem WLAN ihn kennt, kann Dinge an diesen Fernseher senden – nutze daher mindestens 6 Ziffern und ein Netzwerk, dem du vertraust.",
+"The code needs at least 6 digits.": "Der Code braucht mindestens 6 Ziffern.",
+"Save code": "Code speichern",
+"Too many wrong codes. Wait %d s, then try again.": "Zu viele falsche Codes. Warte %d s und versuche es dann erneut."
 }

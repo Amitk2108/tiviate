@@ -162,6 +162,8 @@ data class AppSettings(
     val numberEachGroup: Boolean = false,
     /** Phones upright: the last channel plays on start below the list, without going fullscreen (GitHub discussion #42). */
     val resumeOnPhone: Boolean = false,
+    /** "Easier with your phone" asks for this code (6+ digits) instead of a new random one each time (GitHub #140); null = random. */
+    val phoneFixedCode: String? = null,
     /** Back on the guide asks for a second press before leaving. */
     val confirmExit: Boolean = true,
     /** Back in the TV guide goes to the playing channel instead of leaving Tiviate (GitHub #63, trmdi). */
@@ -558,6 +560,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
             p[NUMBER_FAVORITES] = next.numberFavorites
             p[NUMBER_EACH_GROUP] = next.numberEachGroup
             p[RESUME_ON_PHONE] = next.resumeOnPhone
+            p.setOrRemove(PHONE_FIXED_CODE, next.phoneFixedCode)
             p[CONFIRM_EXIT] = next.confirmExit
             p[GUIDE_BACK_TO_VIDEO] = next.guideBackToVideo
             p[UP_DOWN] = next.upDownMode.name
@@ -761,6 +764,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         numberFavorites = p[NUMBER_FAVORITES] ?: false,
         numberEachGroup = p[NUMBER_EACH_GROUP] ?: false,
         resumeOnPhone = p[RESUME_ON_PHONE] ?: false,
+        phoneFixedCode = p[PHONE_FIXED_CODE],
         confirmExit = p[CONFIRM_EXIT] ?: true,
         guideBackToVideo = p[GUIDE_BACK_TO_VIDEO] ?: false,
         upDownMode = p[UP_DOWN]?.let { runCatching { UpDownMode.valueOf(it) }.getOrNull() } ?: UpDownMode.UP_NEXT_DOWN_OPTIONS,
@@ -975,6 +979,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         private val NUMBER_FAVORITES = booleanPreferencesKey("number_favorites")
         private val NUMBER_EACH_GROUP = booleanPreferencesKey("number_each_group")
         private val RESUME_ON_PHONE = booleanPreferencesKey("resume_on_phone")
+        private val PHONE_FIXED_CODE = stringPreferencesKey("phone_fixed_code")
         private val CONFIRM_EXIT = booleanPreferencesKey("confirm_exit")
         private val GUIDE_BACK_TO_VIDEO = booleanPreferencesKey("guide_back_to_video")
         private val UP_DOWN = stringPreferencesKey("up_down_mode")

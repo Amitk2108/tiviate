@@ -85,6 +85,18 @@ class SettingsTest {
         assertNull(store.settings.first().lastGroup)
     }
 
+    /** Fixed code (GitHub #140): off by default, saved as typed, and cleared back to a new random code. */
+    @Test
+    fun theFixedPhoneCodeIsSavedAndCleared() = runBlocking {
+        val context = ApplicationProvider.getApplicationContext<android.content.Context>()
+        val store = SettingsStore.forFile(File(context.filesDir, "settings-fixed-${System.nanoTime()}.preferences_pb"))
+        assertNull("off by default", store.settings.first().phoneFixedCode)
+        store.update { it.copy(phoneFixedCode = "123456") }
+        assertEquals("123456", store.settings.first().phoneFixedCode)
+        store.update { it.copy(phoneFixedCode = null) }
+        assertNull(store.settings.first().phoneFixedCode)
+    }
+
     @Test
     fun leftRightZapIsOffAndTheGuideOnByDefault() = runBlocking {
         val context = ApplicationProvider.getApplicationContext<android.content.Context>()

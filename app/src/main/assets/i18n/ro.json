@@ -1143,5 +1143,10 @@
 "Speech model": "Model de vorbire",
 "Translate into": "Tradu în",
 "Type, or speak with your phone's microphone: the TV answers here and on screen.": "Scrieți sau vorbiți la microfonul telefonului: televizorul răspunde aici și pe ecran.",
-"Couldn't reach the TV.": "Televizorul nu poate fi contactat."
+"Couldn't reach the TV.": "Televizorul nu poate fi contactat.",
+"Fixed code": "Cod fix",
+"Off: the TV shows a new code each time. On: it keeps the code you choose. Anyone on your Wi-Fi who knows it can send things to this TV, so use at least 6 digits and a network you trust.": "Oprit: televizorul afișează un cod nou de fiecare dată. Pornit: păstrează codul ales de dvs. Oricine din Wi-Fi-ul dvs. care îl știe poate trimite lucruri către acest televizor, așa că folosiți cel puțin 6 cifre și o rețea în care aveți încredere.",
+"The code needs at least 6 digits.": "Codul are nevoie de cel puțin 6 cifre.",
+"Save code": "Salvează codul",
+"Too many wrong codes. Wait %d s, then try again.": "Prea multe coduri greșite. Așteptați %d s, apoi încercați din nou."
 }

@@ -1148,5 +1148,10 @@
 "Speech model": "Model řeči",
 "Translate into": "Překládat do",
 "Type, or speak with your phone's microphone: the TV answers here and on screen.": "Pište nebo mluvte do mikrofonu telefonu: televize odpoví tady i na obrazovce.",
-"Couldn't reach the TV.": "Televizi se nepodařilo zastihnout."
+"Couldn't reach the TV.": "Televizi se nepodařilo zastihnout.",
+"Fixed code": "Pevný kód",
+"Off: the TV shows a new code each time. On: it keeps the code you choose. Anyone on your Wi-Fi who knows it can send things to this TV, so use at least 6 digits and a network you trust.": "Vypnuto: televize pokaždé ukáže nový kód. Zapnuto: uchová kód, který zvolíte. Kdokoli na vaší Wi-Fi, kdo ho zná, může televizi posílat věci, proto použijte alespoň 6 číslic a síť, které důvěřujete.",
+"The code needs at least 6 digits.": "Kód musí mít alespoň 6 číslic.",
+"Save code": "Uložit kód",
+"Too many wrong codes. Wait %d s, then try again.": "Příliš mnoho chybných kódů. Počkejte %d s a pak to zkuste znovu."
 }

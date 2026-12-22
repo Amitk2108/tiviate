@@ -1143,5 +1143,10 @@
 "Speech model": "Talemodel",
 "Translate into": "Oversæt til",
 "Type, or speak with your phone's microphone: the TV answers here and on screen.": "Skriv eller tal i telefonens mikrofon: tv'et svarer her og på skærmen.",
-"Couldn't reach the TV.": "Kunne ikke nå tv'et."
+"Couldn't reach the TV.": "Kunne ikke nå tv'et.",
+"Fixed code": "Fast kode",
+"Off: the TV shows a new code each time. On: it keeps the code you choose. Anyone on your Wi-Fi who knows it can send things to this TV, so use at least 6 digits and a network you trust.": "Fra: TV'et viser en ny kode hver gang. Til: det beholder koden, du vælger. Alle på dit Wi-Fi, der kender den, kan sende ting til dette TV, så brug mindst 6 cifre og et netværk, du stoler på.",
+"The code needs at least 6 digits.": "Koden skal have mindst 6 cifre.",
+"Save code": "Gem kode",
+"Too many wrong codes. Wait %d s, then try again.": "For mange forkerte koder. Vent %d s, og prøv så igen."
 }

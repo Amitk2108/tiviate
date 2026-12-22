@@ -1149,5 +1149,10 @@
 "Speech model": "Модель речи",
 "Translate into": "Переводить на",
 "Type, or speak with your phone's microphone: the TV answers here and on screen.": "Пишите или говорите в микрофон телефона: телевизор отвечает здесь и на экране.",
-"Couldn't reach the TV.": "Не удаётся связаться с телевизором."
+"Couldn't reach the TV.": "Не удаётся связаться с телевизором.",
+"Fixed code": "Постоянный код",
+"Off: the TV shows a new code each time. On: it keeps the code you choose. Anyone on your Wi-Fi who knows it can send things to this TV, so use at least 6 digits and a network you trust.": "Выкл.: телевизор каждый раз показывает новый код. Вкл.: сохраняется выбранный вами код. Любой в вашей сети Wi-Fi, кто его знает, может отправлять данные на этот телевизор, поэтому используйте не менее 6 цифр и доверенную сеть.",
+"The code needs at least 6 digits.": "Код должен содержать не менее 6 цифр.",
+"Save code": "Сохранить код",
+"Too many wrong codes. Wait %d s, then try again.": "Слишком много неверных кодов. Подождите %d с и попробуйте снова."
 }

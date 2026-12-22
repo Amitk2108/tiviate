@@ -1105,6 +1105,23 @@ private fun RemoteSection() {
         ToggleRow(t("Media buttons change channel"), settings.mediaButtons, {
             scope.launch { graph.settings.update { it.copy(mediaButtons = !it.mediaButtons) } }
         }, tag = "setting_media_buttons", caption = t("Next and Previous on headphones, Bluetooth remotes and car steering wheels switch channels, and Play/Pause pauses."))
+        // Fixed code (GitHub #140): off, the TV shows a new random code each time; on, it keeps the viewer's own.
+        var fixedOn by remember(settings.phoneFixedCode) { mutableStateOf(settings.phoneFixedCode != null) }
+        var fixedCode by remember(settings.phoneFixedCode) { mutableStateOf(settings.phoneFixedCode.orEmpty()) }
+        ToggleRow(t("Fixed code"), fixedOn, {
+            fixedOn = !fixedOn
+            if (!fixedOn) scope.launch { graph.settings.update { it.copy(phoneFixedCode = null) } }
+        }, tag = "setting_fixed_code", caption = t("Off: the TV shows a new code each time. On: it keeps the code you choose. Anyone on your Wi-Fi who knows it can send things to this TV, so use at least 6 digits and a network you trust."))
+        if (fixedOn) {
+            TvTextField(
+                t("Code"), fixedCode, { v -> fixedCode = v.filter(Char::isDigit).take(app.tiviate.data.PhoneLink.MAX_CODE) },
+                tag = "setting_fixed_code_value", hint = "123456", keyboardType = androidx.compose.ui.text.input.KeyboardType.Number,
+            )
+            if (fixedCode.length < app.tiviate.data.PhoneLink.MIN_FIXED_CODE) Caption(t("The code needs at least 6 digits."))
+            ActionButton(t("Save code"), {
+                if (fixedCode.length >= app.tiviate.data.PhoneLink.MIN_FIXED_CODE) scope.launch { graph.settings.update { it.copy(phoneFixedCode = fixedCode) } }
+            }, primary = fixedCode.length >= app.tiviate.data.PhoneLink.MIN_FIXED_CODE, tag = "setting_fixed_code_save")
+        }
         ToggleRow(t("Left goes back to aired programmes"), settings.leftToArchive, {
             scope.launch { graph.settings.update { it.copy(leftToArchive = !it.leftToArchive) } }
         }, tag = "setting_left_archive", caption = t("Channels with an archive, in the TV guide and the channel list: Left goes to the programmes you can watch again. Hold Left for the groups."))

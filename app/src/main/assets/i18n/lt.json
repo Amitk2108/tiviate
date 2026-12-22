@@ -1148,5 +1148,10 @@
 "Speech model": "Kalbos modelis",
 "Translate into": "Versti į",
 "Type, or speak with your phone's microphone: the TV answers here and on screen.": "Rašykite arba kalbėkite į telefono mikrofoną: televizorius atsako čia ir ekrane.",
-"Couldn't reach the TV.": "Nepavyko pasiekti televizoriaus."
+"Couldn't reach the TV.": "Nepavyko pasiekti televizoriaus.",
+"Fixed code": "Fiksuotas kodas",
+"Off: the TV shows a new code each time. On: it keeps the code you choose. Anyone on your Wi-Fi who knows it can send things to this TV, so use at least 6 digits and a network you trust.": "Išjungta: televizorius kiekvieną kartą rodo naują kodą. Įjungta: išsaugo jūsų pasirinktą kodą. Kas nors jūsų Wi-Fi tinkle, kas jį žino, gali siųsti dalykus į šį televizorių, todėl naudokite bent 6 skaitmenis ir pasitikėjimo vertą tinklą.",
+"The code needs at least 6 digits.": "Kodą turi sudaryti bent 6 skaitmenys.",
+"Save code": "Išsaugoti kodą",
+"Too many wrong codes. Wait %d s, then try again.": "Per daug klaidingų kodų. Palaukite %d s, tada bandykite dar kartą."
 }

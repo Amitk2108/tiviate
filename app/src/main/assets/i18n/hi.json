@@ -1149,5 +1149,10 @@
 "Speech model": "स्पीच मॉडल",
 "Translate into": "इसमें अनुवाद करें",
 "Type, or speak with your phone's microphone: the TV answers here and on screen.": "फ़ोन के माइक्रोफ़ोन से टाइप करें या बोलें: TV यहाँ और स्क्रीन पर जवाब देता है।",
-"Couldn't reach the TV.": "TV तक नहीं पहुँच सके।"
+"Couldn't reach the TV.": "TV तक नहीं पहुँच सके।",
+"Fixed code": "स्थिर कोड",
+"Off: the TV shows a new code each time. On: it keeps the code you choose. Anyone on your Wi-Fi who knows it can send things to this TV, so use at least 6 digits and a network you trust.": "बंद: टीवी हर बार नया कोड दिखाता है। चालू: यह आपका चुना कोड रखता है। आपके वाई-फ़ाई पर जो भी इसे जानता है वह इस टीवी पर चीज़ें भेज सकता है, इसलिए कम से कम 6 अंक और भरोसेमंद नेटवर्क इस्तेमाल करें।",
+"The code needs at least 6 digits.": "कोड में कम से कम 6 अंक चाहिए।",
+"Save code": "कोड सहेजें",
+"Too many wrong codes. Wait %d s, then try again.": "बहुत सारे गलत कोड। %d सेकंड रुकें, फिर फिर से कोशिश करें।"
 }

@@ -1149,5 +1149,10 @@
 "Speech model": "ಸ್ಪೀಚ್ ಮಾದರಿ",
 "Translate into": "ಈ ಭಾಷೆಗೆ ಅನುವಾದಿಸಿ",
 "Type, or speak with your phone's microphone: the TV answers here and on screen.": "ಫೋನ್ ಮೈಕ್ರೊಫೋನ್‌ನಲ್ಲಿ ಟೈಪ್ ಮಾಡಿ ಅಥವಾ ಮಾತನಾಡಿ: TV ಇಲ್ಲಿ ಮತ್ತು ಪರದೆಯ ಮೇಲೆ ಉತ್ತರಿಸುತ್ತದೆ.",
-"Couldn't reach the TV.": "TV ತಲುಪಲಾಗಲಿಲ್ಲ."
+"Couldn't reach the TV.": "TV ತಲುಪಲಾಗಲಿಲ್ಲ.",
+"Fixed code": "ಸ್ಥಿರ ಕೋಡ್",
+"Off: the TV shows a new code each time. On: it keeps the code you choose. Anyone on your Wi-Fi who knows it can send things to this TV, so use at least 6 digits and a network you trust.": "ಆಫ್: ಟಿವಿ ಪ್ರತಿ ಬಾರಿ ಹೊಸ ಕೋಡ್ ತೋರಿಸುತ್ತದೆ. ಆನ್: ನೀವು ಆರಿಸಿದ ಕೋಡ್ ಅನ್ನು ಇಟ್ಟುಕೊಳ್ಳುತ್ತದೆ. ನಿಮ್ಮ ವೈ-ಫೈನಲ್ಲಿ ಅದು ಗೊತ್ತಿರುವ ಯಾರಾದರೂ ಈ ಟಿವಿಗೆ ವಿಷಯಗಳನ್ನು ಕಳಿಸಬಹುದು, ಹಾಗಾಗಿ ಕನಿಷ್ಠ 6 ಅಂಕಿಗಳು ಮತ್ತು ನಂಬಿಕೆಯ ನೆಟ್‌ವರ್ಕ್ ಬಳಸಿ.",
+"The code needs at least 6 digits.": "ಕೋಡ್‌ಗೆ ಕನಿಷ್ಠ 6 ಅಂಕಿಗಳು ಬೇಕು.",
+"Save code": "ಕೋಡ್ ಉಳಿಸಿ",
+"Too many wrong codes. Wait %d s, then try again.": "ತುಂಬಾ ತಪ್ಪು ಕೋಡ್‌ಗಳು. %d ಸೆಕೆಂಡ್ ಕಾಯಿರಿ, ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ."
 }

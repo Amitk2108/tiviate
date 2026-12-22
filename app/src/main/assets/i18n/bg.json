@@ -1149,5 +1149,10 @@
 "Speech model": "Модел за реч",
 "Translate into": "Превеждай на",
 "Type, or speak with your phone's microphone: the TV answers here and on screen.": "Пишете или говорете в микрофона на телефона: телевизорът отговаря тук и на екрана.",
-"Couldn't reach the TV.": "Няма връзка с телевизора."
+"Couldn't reach the TV.": "Няма връзка с телевизора.",
+"Fixed code": "Фиксиран код",
+"Off: the TV shows a new code each time. On: it keeps the code you choose. Anyone on your Wi-Fi who knows it can send things to this TV, so use at least 6 digits and a network you trust.": "Изключено: телевизорът показва нов код всеки път. Включено: запазва кода, който изберете. Всеки в Wi-Fi мрежата, който го знае, може да изпраща неща към телевизора, затова използвайте поне 6 цифри и мрежа, на която имате доверие.",
+"The code needs at least 6 digits.": "Кодът трябва да е поне 6 цифри.",
+"Save code": "Запази кода",
+"Too many wrong codes. Wait %d s, then try again.": "Твърде много грешни кодове. Изчакайте %d с, след това опитайте отново."
 }

@@ -1149,5 +1149,10 @@
 "Speech model": "მეტყველების მოდელი",
 "Translate into": "თარგმნა ენაზე",
 "Type, or speak with your phone's microphone: the TV answers here and on screen.": "აკრიფეთ ან ილაპარაკეთ ტელეფონის მიკროფონში: ტელევიზორი პასუხობს აქ და ეკრანზე.",
-"Couldn't reach the TV.": "ტელევიზორთან დაკავშირება ვერ მოხერხდა."
+"Couldn't reach the TV.": "ტელევიზორთან დაკავშირება ვერ მოხერხდა.",
+"Fixed code": "ფიქსირებული კოდი",
+"Off: the TV shows a new code each time. On: it keeps the code you choose. Anyone on your Wi-Fi who knows it can send things to this TV, so use at least 6 digits and a network you trust.": "გამორთული: ტელევიზორი ყოველ ჯერზე ახალ კოდს აჩვენებს. ჩართული: ინახავს თქვენ მიერ არჩეულ კოდს. ვინც Wi-Fi-ზე მას იცის, შეუძლია ამ ტელევიზორზე რაღაცეების გაგზავნა, ამიტომ გამოიყენეთ მინიმუმ 6 ციფრი და სანდო ქსელი.",
+"The code needs at least 6 digits.": "კოდს სჭირდება მინიმუმ 6 ციფრი.",
+"Save code": "კოდის შენახვა",
+"Too many wrong codes. Wait %d s, then try again.": "ძალიან ბევრი არასწორი კოდი. დაელოდეთ %d წამს, შემდეგ სცადეთ ხელახლა."
 }

@@ -149,10 +149,11 @@ private fun WifiSync(onSync: (SyncStore) -> Unit) {
     }
     picked?.let { p ->
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            TvTextField(tf("The code %s shows", p.name), theirCode, { theirCode = it.filter(Char::isDigit).take(4) }, tag = "sync_peer_code",
+            TvTextField(tf("The code %s shows", p.name), theirCode, { theirCode = it.filter(Char::isDigit).take(app.tiviate.data.PhoneLink.MAX_CODE) }, tag = "sync_peer_code",
                 keyboardType = androidx.compose.ui.text.input.KeyboardType.Number)
             ActionButton(t("Sync"), {
-                if (theirCode.length == 4) onSync(LanStore(graph.http, p.address, theirCode, p.name))
+                // 4 digits for the random code, 6 or more for a fixed one.
+                if (theirCode.length == 4 || theirCode.length >= app.tiviate.data.PhoneLink.MIN_FIXED_CODE) onSync(LanStore(graph.http, p.address, theirCode, p.name))
             }, tag = "sync_peer_go", primary = true)
         }
     }

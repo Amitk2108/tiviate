@@ -1149,5 +1149,10 @@
 "Speech model": "Model mowy",
 "Translate into": "Tłumacz na",
 "Type, or speak with your phone's microphone: the TV answers here and on screen.": "Pisz lub mów przez mikrofon telefonu: telewizor odpowiada tutaj i na ekranie.",
-"Couldn't reach the TV.": "Nie można połączyć się z telewizorem."
+"Couldn't reach the TV.": "Nie można połączyć się z telewizorem.",
+"Fixed code": "Stały kod",
+"Off: the TV shows a new code each time. On: it keeps the code you choose. Anyone on your Wi-Fi who knows it can send things to this TV, so use at least 6 digits and a network you trust.": "Wyłączone: telewizor pokazuje za każdym razem nowy kod. Włączone: zachowuje wybrany kod. Każdy w Twojej sieci Wi-Fi, kto go zna, może wysyłać rzeczy do tego telewizora, więc używaj co najmniej 6 cyfr i zaufanej sieci.",
+"The code needs at least 6 digits.": "Kod musi mieć co najmniej 6 cyfr.",
+"Save code": "Zapisz kod",
+"Too many wrong codes. Wait %d s, then try again.": "Zbyt wiele błędnych kodów. Poczekaj %d s, a potem spróbuj ponownie."
 }

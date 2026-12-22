@@ -1148,5 +1148,10 @@
 "Speech model": "语音模型",
 "Translate into": "翻译成",
 "Type, or speak with your phone's microphone: the TV answers here and on screen.": "用手机麦克风输入或说话：电视会在这里和屏幕上回答。",
-"Couldn't reach the TV.": "无法连接电视。"
+"Couldn't reach the TV.": "无法连接电视。",
+"Fixed code": "固定验证码",
+"Off: the TV shows a new code each time. On: it keeps the code you choose. Anyone on your Wi-Fi who knows it can send things to this TV, so use at least 6 digits and a network you trust.": "关闭：电视每次显示新的验证码。开启：保留你选择的验证码。同一 Wi-Fi 下知道它的人都能向这台电视发送内容，因此请至少使用 6 位数字，并在你信任的网络上使用。",
+"The code needs at least 6 digits.": "验证码至少需要 6 位数字。",
+"Save code": "保存验证码",
+"Too many wrong codes. Wait %d s, then try again.": "验证码错误次数过多。请等待 %d 秒后重试。"
 }

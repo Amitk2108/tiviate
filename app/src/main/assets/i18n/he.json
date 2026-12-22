@@ -1149,5 +1149,10 @@
 "Speech model": "מודל דיבור",
 "Translate into": "לתרגם ל",
 "Type, or speak with your phone's microphone: the TV answers here and on screen.": "הקלידו או דברו במיקרופון של הטלפון: הטלוויזיה עונה כאן ועל המסך.",
-"Couldn't reach the TV.": "אין חיבור לטלוויזיה."
+"Couldn't reach the TV.": "אין חיבור לטלוויזיה.",
+"Fixed code": "קוד קבוע",
+"Off: the TV shows a new code each time. On: it keeps the code you choose. Anyone on your Wi-Fi who knows it can send things to this TV, so use at least 6 digits and a network you trust.": "כבוי: הטלוויזיה מציגה קוד חדש בכל פעם. מופעל: היא שומרת את הקוד שתבחרו. כל מי שב-Wi-Fi שלכם שיודע אותו יכול לשלוח דברים לטלוויזיה הזו, לכן השתמשו בלפחות 6 ספרות וברשת שאתם סומכים עליה.",
+"The code needs at least 6 digits.": "הקוד צריך לפחות 6 ספרות.",
+"Save code": "שמירת הקוד",
+"Too many wrong codes. Wait %d s, then try again.": "יותר מדי קודים שגויים. יש להמתין %d שנ׳ ואז לנסות שוב."
 }

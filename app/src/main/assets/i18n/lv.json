@@ -1147,5 +1147,10 @@
 "Speech model": "Runas modelis",
 "Translate into": "Tulkot uz",
 "Type, or speak with your phone's microphone: the TV answers here and on screen.": "Rakstiet vai runājiet tālruņa mikrofonā: televizors atbild šeit un ekrānā.",
-"Couldn't reach the TV.": "Nevar sasniegt televizoru."
+"Couldn't reach the TV.": "Nevar sasniegt televizoru.",
+"Fixed code": "Fiksēts kods",
+"Off: the TV shows a new code each time. On: it keeps the code you choose. Anyone on your Wi-Fi who knows it can send things to this TV, so use at least 6 digits and a network you trust.": "Izslēgts: televizors katru reizi rāda jaunu kodu. Ieslēgts: saglabā jūsu izvēlēto kodu. Ikviens jūsu Wi-Fi tīklā, kas to zina, var sūtīt lietas uz šo televizoru, tāpēc izmantojiet vismaz 6 ciparus un uzticamu tīklu.",
+"The code needs at least 6 digits.": "Kodam jābūt vismaz 6 cipariem.",
+"Save code": "Saglabāt kodu",
+"Too many wrong codes. Wait %d s, then try again.": "Pārāk daudz nepareizu kodu. Uzgaidiet %d s, tad mēģiniet vēlreiz."
 }

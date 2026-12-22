@@ -1148,5 +1148,10 @@
 "Speech model": "Model govora",
 "Translate into": "Prevedi na",
 "Type, or speak with your phone's microphone: the TV answers here and on screen.": "Tipkajte ili govorite u mikrofon mobitela: TV odgovara ovdje i na zaslonu.",
-"Couldn't reach the TV.": "TV nije dostupan."
+"Couldn't reach the TV.": "TV nije dostupan.",
+"Fixed code": "Fiksni kôd",
+"Off: the TV shows a new code each time. On: it keeps the code you choose. Anyone on your Wi-Fi who knows it can send things to this TV, so use at least 6 digits and a network you trust.": "Isključeno: TV svaki put pokaže novi kôd. Uključeno: zadržava kôd koji odaberete. Svatko na vašem Wi-Fi-ju tko ga zna može slati stvari na ovaj TV, zato koristite barem 6 znamenki i mrežu kojoj vjerujete.",
+"The code needs at least 6 digits.": "Kôd mora imati barem 6 znamenki.",
+"Save code": "Spremi kôd",
+"Too many wrong codes. Wait %d s, then try again.": "Previše pogrešnih kôdova. Pričekajte %d s, zatim pokušajte ponovno."
 }

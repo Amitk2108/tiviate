@@ -1149,5 +1149,10 @@
 "Speech model": "Konuşma modeli",
 "Translate into": "Şu dile çevir",
 "Type, or speak with your phone's microphone: the TV answers here and on screen.": "Telefonunun mikrofonuyla yaz veya konuş: TV burada ve ekranda yanıt verir.",
-"Couldn't reach the TV.": "TV'ye ulaşılamadı."
+"Couldn't reach the TV.": "TV'ye ulaşılamadı.",
+"Fixed code": "Sabit kod",
+"Off: the TV shows a new code each time. On: it keeps the code you choose. Anyone on your Wi-Fi who knows it can send things to this TV, so use at least 6 digits and a network you trust.": "Kapalı: TV her seferinde yeni bir kod gösterir. Açık: seçtiğiniz kodu korur. Wi-Fi'nizde kodu bilen herkes bu TV'ye bir şeyler gönderebilir, bu yüzden en az 6 hane ve güvendiğiniz bir ağ kullanın.",
+"The code needs at least 6 digits.": "Kod en az 6 haneli olmalı.",
+"Save code": "Kodu kaydet",
+"Too many wrong codes. Wait %d s, then try again.": "Çok fazla yanlış kod. %d sn bekleyin, sonra tekrar deneyin."
 }

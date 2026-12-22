@@ -1149,5 +1149,10 @@
 "Speech model": "స్పీచ్ మోడల్",
 "Translate into": "ఈ భాషలోకి అనువదించు",
 "Type, or speak with your phone's microphone: the TV answers here and on screen.": "ఫోన్ మైక్రోఫోన్‌తో టైప్ చేయండి లేదా మాట్లాడండి: TV ఇక్కడ మరియు స్క్రీన్‌పై జవాబిస్తుంది.",
-"Couldn't reach the TV.": "TV ని చేరుకోలేకపోయాం."
+"Couldn't reach the TV.": "TV ని చేరుకోలేకపోయాం.",
+"Fixed code": "స్థిర కోడ్",
+"Off: the TV shows a new code each time. On: it keeps the code you choose. Anyone on your Wi-Fi who knows it can send things to this TV, so use at least 6 digits and a network you trust.": "ఆఫ్: టీవీ ప్రతిసారీ కొత్త కోడ్ చూపిస్తుంది. ఆన్: మీరు ఎంచుకున్న కోడ్‌ను ఉంచుతుంది. మీ వై-ఫైలో దాన్ని తెలిసిన ఎవరైనా ఈ టీవీకి విషయాలు పంపవచ్చు, కాబట్టి కనీసం 6 అంకెలు మరియు నమ్మకమైన నెట్‌వర్క్ వాడండి.",
+"The code needs at least 6 digits.": "కోడ్‌కు కనీసం 6 అంకెలు అవసరం.",
+"Save code": "కోడ్ సేవ్ చేయి",
+"Too many wrong codes. Wait %d s, then try again.": "చాలా తప్పు కోడ్‌లు. %d సెకన్లు ఆగి, మళ్లీ ప్రయత్నించండి."
 }
