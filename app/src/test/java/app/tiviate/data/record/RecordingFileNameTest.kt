@@ -9,6 +9,22 @@ import org.junit.Test
 
 /** Every recording gets a file of its own, with a name every file system accepts (at most 255 bytes). */
 class RecordingFileNameTest {
+
+    /** Discussion #180: a recordings folder on a FAT32 drive (files stop at 4 GB) is found in the system's mount list. */
+    @Test
+    fun aFat32DriveIsFoundInTheMountList() {
+        val mounts = listOf(
+            "/dev/block/dm-5 /data ext4 rw,seclabel 0 0",
+            "/dev/block/vold/public:8,1 /mnt/media_rw/1A2B-3C4D vfat rw,dirsync,nosuid 0 0",
+            "/mnt/media_rw/1A2B-3C4D /storage/1A2B-3C4D sdcardfs rw,nosuid 0 0",
+            "/dev/block/vold/public:8,17 /mnt/media_rw/5E6F-7A8B exfat rw 0 0",
+        ).joinToString("\n")
+        val tail = "/Android/data/app.tiviate/files/Movies"
+        assertTrue("a USB stick in FAT32, seen through /storage", Recordings.fat32("/storage/1A2B-3C4D$tail", mounts))
+        assertTrue("the same, by its own mount point", Recordings.fat32("/mnt/media_rw/1A2B-3C4D$tail", mounts))
+        assertTrue("exFAT has no 4 GB limit", !Recordings.fat32("/storage/5E6F-7A8B$tail", mounts))
+        assertTrue("the device itself", !Recordings.fat32("/storage/emulated/0$tail", mounts))
+    }
     private val start = 1_790_000_000_000L
     private fun rec(id: Long, title: String, channel: String = "News") =
         RecordingEntity(id = id, playlistId = 1, stableKey = "k", channelName = channel, title = title, startMs = start, stopMs = start, status = RecordingStatus.SCHEDULED)

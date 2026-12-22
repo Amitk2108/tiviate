@@ -113,6 +113,10 @@ class FixtureServer {
                     path == "/live/two/1.ts" -> MockResponse().setHeader("Content-Type", "video/mp2t").setChunkedBody(
                         okio.Buffer().apply { write(assets.open("fixture/live/two-audio.ts").use { s -> s.readBytes() }) }, 64 * 1024,
                     )
+                    // Discussion #180: the same channel at about its own speed (12 s of video in about 12 s), as a live recording gets it.
+                    path == "/live/slow/1.ts" -> MockResponse().setHeader("Content-Type", "video/mp2t").setChunkedBody(
+                        okio.Buffer().apply { (0..2).forEach { write(assets.open("fixture/hls/video/seg0$it.ts").use { s -> s.readBytes() }) } }, 16 * 1024,
+                    ).throttleBody(36 * 1024, 1, java.util.concurrent.TimeUnit.SECONDS)
                     // Chunked, with no length, as a live channel arrives (a known length would make it a seekable file).
                     path.startsWith("/live/plain/") && path.endsWith(".ts") -> MockResponse().setHeader("Content-Type", "video/mp2t").setChunkedBody(
                         okio.Buffer().apply { (0..2).forEach { write(assets.open("fixture/hls/video/seg0$it.ts").use { s -> s.readBytes() }) } }, 64 * 1024,

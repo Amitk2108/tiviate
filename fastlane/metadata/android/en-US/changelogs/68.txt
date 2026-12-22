@@ -1,0 +1,1 @@
+Fixed: recordings on FAT32 USB drives stopped at 4 GB; there they are now kept as a folder that plays as one recording.

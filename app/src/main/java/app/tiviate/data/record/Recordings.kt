@@ -47,6 +47,22 @@ object Recordings {
 
     fun freeBytes(dir: File): Long = runCatching { dir.mkdirs(); StatFs(dir.path).availableBytes }.getOrDefault(0)
 
+    /**
+     * Discussion #180: [dir] is on a FAT32 drive (most USB sticks), whose files stop at 4 GB: recordings there are kept as
+     * folders. Read from the system's mount list; a drive it can't place counts as not FAT32 (recordings stay one file).
+     */
+    fun onFat32(dir: File): Boolean = runCatching { fat32(dir.canonicalPath, File("/proc/self/mounts").readText()) }.getOrDefault(false)
+
+    /** [path] lies on a FAT mount of [mounts] (/proc/mounts lines): by its mount point, or the /storage/<id> view of /mnt/media_rw/<id>. */
+    internal fun fat32(path: String, mounts: String): Boolean {
+        val volume = Regex("^/storage/([^/]+)/").find("$path/")?.groupValues?.get(1)?.takeIf { it != "emulated" && it != "self" }
+        return mounts.lineSequence().map { it.split(' ') }.filter { it.size >= 3 && it[2].lowercase() in FAT_TYPES }.any { (_, point, _) ->
+            "$path/".startsWith(point.trimEnd('/') + "/") || (volume != null && point.trimEnd('/').endsWith("/$volume"))
+        }
+    }
+
+    private val FAT_TYPES = setOf("vfat", "msdos", "fat")
+
     fun folder(context: Context, chosen: String?): File =
         (folders(context).firstOrNull { it.path == chosen } ?: folders(context).first()).also { it.mkdirs() }
 
@@ -307,6 +323,8 @@ class RecordingWorker(context: Context, params: WorkerParameters) : CoroutineWor
                     open = open,
                     openMaster = openMaster,
                     onProgress = onProgress,
+                    // A FAT32 drive's files stop at 4 GB (discussion #180): the recording goes into a folder instead.
+                    folder = earlier == null && Recordings.onFat32(dir).also { if (it) app.tiviate.data.EventLog.note("Recording", "FAT32 drive: kept as a folder") },
                 )
             }
             dao.setFile(id, file?.path, bytes)

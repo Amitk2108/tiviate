@@ -136,11 +136,15 @@ class StreamRecorder(
     private val http: OkHttpClient,
     private val clock: () -> Long = System::currentTimeMillis,
     private val pause: suspend (Long) -> Unit = { delay(it) },
+    /** The size of each part of a plain stream kept as a folder ([record]'s folder); tests use small ones. */
+    private val partBytes: Long = PART_BYTES,
 ) {
     /**
      * Records [url] until [untilMs]. [open] creates the file once the format is known ("ts" or "mp4");
      * an HLS stream whose sound comes in lists of its own is kept as a folder instead: [openMaster] gives its master
      * list's file, in a new folder of its own. [onProgress] gets the bytes written so far. Returns the bytes written.
+     * [folder] (a FAT32 drive, whose files stop at 4 GB, discussion #180): every recording is kept as a folder, HLS
+     * segment by segment and a plain stream in parts, each with a list that plays it as one recording.
      */
     suspend fun record(
         url: String,
@@ -150,6 +154,7 @@ class StreamRecorder(
         open: (extension: String) -> OutputStream,
         openMaster: () -> File,
         onProgress: (Long) -> Unit = {},
+        folder: Boolean = false,
     ): Long = withContext(Dispatchers.IO) {
         val first = get(url, userAgent, headers)
         val source = first.body.source()
@@ -158,9 +163,71 @@ class StreamRecorder(
         val hls = url.substringBefore('?').endsWith(".m3u8") || first.header("Content-Type").orEmpty().contains("mpegurl", ignoreCase = true) || Hls.isPlaylist(head)
         if (hls) {
             val text = first.use { it.body.string() }
-            recordHls(url, text, userAgent, headers, untilMs, open, openMaster, onProgress)
+            recordHls(url, text, userAgent, headers, untilMs, open, openMaster, onProgress, folder)
         } else {
-            recordPlain(url, first, userAgent, headers, untilMs, open, onProgress)
+            recordPlain(url, first, userAgent, headers, untilMs, if (folder) Parts(openMaster(), partBytes, clock) else OneFile(open), onProgress)
+        }
+    }
+
+    /** Where a plain stream's bytes go: one file, or [Parts]. */
+    private interface Sink : java.io.Closeable {
+        fun write(bytes: ByteArray, count: Int)
+    }
+
+    private class OneFile(private val open: (String) -> OutputStream) : Sink {
+        private var out: OutputStream? = null
+        override fun write(bytes: ByteArray, count: Int) = (out ?: open("ts").also { out = it }).write(bytes, 0, count)
+        override fun close() { out?.close() }
+    }
+
+    /**
+     * Discussion #180: a plain stream in [master]'s folder as parts of at most [size] bytes (cut between 188-byte MPEG-TS
+     * packets, so each part goes on where the last stopped), with a list that plays them as one recording. A part's length
+     * in the list is the time it took to record, as the stream arrives live.
+     */
+    private class Parts(private val master: File, size: Long, private val clock: () -> Long) : Sink {
+        private val dir = master.parentFile ?: throw IOException("No folder for the recording")
+        private val cut = (size / TS_PACKET).coerceAtLeast(1) * TS_PACKET
+        private val done = ArrayList<Pair<String, Double>>()
+        private var out: OutputStream? = null
+        private var written = 0L
+        private var startedAt = 0L
+
+        override fun write(bytes: ByteArray, count: Int) {
+            var from = 0
+            while (from < count) {
+                val o = out ?: File(dir, "${done.size}.ts").outputStream().buffered(256 * 1024).also { out = it; written = 0; startedAt = clock() }
+                val n = minOf((count - from).toLong(), cut - written).toInt()
+                o.write(bytes, from, n)
+                written += n
+                from += n
+                if (written >= cut) endPart()
+            }
+        }
+
+        private fun endPart() {
+            val o = out ?: return
+            o.close()
+            out = null
+            done += "${done.size}.ts" to (clock() - startedAt).coerceAtLeast(1) / 1000.0
+            writeList(ended = false)
+        }
+
+        private fun writeList(ended: Boolean) {
+            val target = kotlin.math.ceil(done.maxOfOrNull { it.second } ?: 1.0).toLong().coerceAtLeast(1)
+            master.writeText(
+                buildString {
+                    append("#EXTM3U\n#EXT-X-VERSION:3\n#EXT-X-TARGETDURATION:").append(target).append("\n#EXT-X-MEDIA-SEQUENCE:0\n")
+                    append("#EXT-X-PLAYLIST-TYPE:").append(if (ended) "VOD" else "EVENT").append('\n')
+                    done.forEach { (name, sec) -> append(String.format(Locale.US, "#EXTINF:%.3f,\n", sec)).append(name).append('\n') }
+                    if (ended) append("#EXT-X-ENDLIST\n")
+                },
+            )
+        }
+
+        override fun close() {
+            endPart()
+            writeList(ended = true)
         }
     }
 
@@ -243,9 +310,8 @@ class StreamRecorder(
 
     private suspend fun recordPlain(
         url: String, first: Response, userAgent: String, headers: Map<String, String>, untilMs: Long,
-        open: (String) -> OutputStream, onProgress: (Long) -> Unit,
+        out: Sink, onProgress: (Long) -> Unit,
     ): Long {
-        var out: OutputStream? = null
         var total = 0L
         var response: Response? = first
         var failures = 0
@@ -264,8 +330,7 @@ class StreamRecorder(
                             val n = input.read(buffer)
                             if (n < 0) break
                             if (n == 0) continue
-                            val o = out ?: open("ts").also { out = it }
-                            o.write(buffer, 0, n)
+                            out.write(buffer, n)
                             total += n
                             got += n
                             onProgress(total)
@@ -282,24 +347,29 @@ class StreamRecorder(
                 pause(RETRY_MS)
             }
         } finally {
-            out?.close()
+            out.close()
         }
         return total
     }
 
     private suspend fun recordHls(
         url: String, firstText: String, userAgent: String, headers: Map<String, String>, untilMs: Long,
-        open: (String) -> OutputStream, openMaster: () -> File, onProgress: (Long) -> Unit,
+        open: (String) -> OutputStream, openMaster: () -> File, onProgress: (Long) -> Unit, folder: Boolean = false,
     ): Long {
         var playlistUrl = url
         var text = firstText
+        // Discussion #180: on a FAT32 drive a media list (no variants) is kept as a folder too, under a master list of one.
+        if (folder && !Hls.isMaster(text)) {
+            val tag = "#EXT-X-STREAM-INF:BANDWIDTH=1"
+            return recordHlsFolder("#EXTM3U\n$tag\n$url\n", Hls.Rendition(url, tag), emptyList(), emptyList(), userAgent, headers, untilMs, openMaster, onProgress)
+        }
         if (Hls.isMaster(text)) {
             val variant = Hls.best(text, url) ?: throw IOException("The stream has no playable variant")
             // TOX3 reports (Go3 Sport HD): taken from the video variant alone, the recording had no sound. Its sound
             // lists (and subtitle lists) are kept next to it in a folder, with a master list of their own.
             val audio = Hls.attribute(variant.tag, "AUDIO")?.let { Hls.renditions(text, url, "AUDIO", it) }.orEmpty()
             val subtitles = Hls.attribute(variant.tag, "SUBTITLES")?.let { Hls.renditions(text, url, "SUBTITLES", it) }.orEmpty()
-            if (audio.isNotEmpty() || subtitles.isNotEmpty()) {
+            if (folder || audio.isNotEmpty() || subtitles.isNotEmpty()) {
                 return recordHlsFolder(text, variant, audio, subtitles, userAgent, headers, untilMs, openMaster, onProgress)
             }
             playlistUrl = variant.uri
@@ -476,6 +546,9 @@ class StreamRecorder(
         /** A segment's own type, kept for its file in a recording kept as a folder (the player tells the format by it). */
         private val SEGMENT_TYPES = setOf("ts", "aac", "ac3", "ec3", "mp3", "m4s", "mp4", "m4a", "m4v", "cmfv", "cmfa", "vtt", "webvtt", "cmft")
         private const val MAX_FAILURES = 8
+        /** Parts of a plain stream kept as a folder: well under FAT32's 4 GB, and small enough to seek in quickly. */
+        const val PART_BYTES = 256L * 1024 * 1024
+        private const val TS_PACKET = 188L
         private const val RETRY_MS = 3_000L
         /** A connection that delivered this much counts as working (the failure count starts again). */
         private const val RESET_AFTER_BYTES = 1_000_000L

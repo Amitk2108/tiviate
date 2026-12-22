@@ -54,6 +54,42 @@ class StreamRecorderTest {
         return master!!
     }
 
+    /**
+     * Discussion #180: a FAT32 drive's files stop at 4 GB, so there a plain stream is kept as parts in a folder, cut
+     * between 188-byte MPEG-TS packets, with a list that plays them as one recording.
+     */
+    @Test
+    fun onAFat32DriveAPlainStreamIsKeptInParts() {
+        val stream = ByteArray(188 * 5) { (it / 188).toByte() } // five packets, each its own number
+        routes["/fat/1.ts"] = { MockResponse().setBody(okio.Buffer().write(stream)).setHeader("Content-Type", "video/mp2t") }
+        var master: File? = null
+        val inParts = StreamRecorder(OkHttpClient(), clock = { now }, pause = { now += it }, partBytes = 188L * 2)
+        runBlocking {
+            inParts.record(server.url("/fat/1.ts").toString(), "Tiviate-test", emptyMap(), 1_000, open = { error("not one file") }, openMaster = { newMaster().also { master = it } }, folder = true)
+        }
+        val root = master!!.parentFile!!
+        assertEquals(listOf(376L, 376L, 188L), (0..2).map { File(root, "$it.ts").length() })
+        assertEquals("the second part starts with the third packet", 2, File(root, "1.ts").readBytes().first().toInt())
+        val list = master!!.readText()
+        assertTrue(list, list.contains("0.ts\n") && list.contains("1.ts\n") && list.contains("2.ts\n") && list.endsWith("#EXT-X-ENDLIST\n"))
+    }
+
+    /** Discussion #180: on a FAT32 drive an HLS stream is kept segment by segment in a folder, not added to one file. */
+    @Test
+    fun onAFat32DriveAnHlsStreamIsKeptSegmentBySegment() {
+        routes["/fh/index.m3u8"] = { body("#EXTM3U\n#EXT-X-TARGETDURATION:4\n#EXTINF:4,\na.ts\n#EXTINF:4,\nb.ts\n#EXT-X-ENDLIST\n") }
+        routes["/fh/a.ts"] = { body("[a]") }
+        routes["/fh/b.ts"] = { body("[b]") }
+        var master: File? = null
+        runBlocking {
+            recorder.record(server.url("/fh/index.m3u8").toString(), "Tiviate-test", emptyMap(), 60_000, open = { error("not one file") }, openMaster = { newMaster().also { master = it } }, folder = true)
+        }
+        val root = master!!.parentFile!!
+        assertEquals("[a]", File(root, "video/0.ts").readText())
+        assertEquals("[b]", File(root, "video/1.ts").readText())
+        assertTrue(master!!.readText(), master!!.readText().trim().endsWith("video/index.m3u8"))
+    }
+
     @Test
     fun aPlainStreamIsReopenedWhenItDropsUntilTheEndTime() {
         routes["/live/1.ts"] = { body("TSDATA", "video/mp2t") } // each connection ends after a few bytes

@@ -2,6 +2,11 @@
 
 All notable changes to Tiviate. Versions follow `versionName` in `app/build.gradle.kts`.
 
+## 0.9.17 — 2026-12-22
+
+### Fixed
+- **Recordings on FAT32 drives stopped at 4 GB** (discussion #180), the most a file can hold on most USB sticks: long Full HD recordings and matches were cut. On a FAT32 drive a recording is now kept as a folder: HLS channels segment by segment, other channels in parts of 256 MB, each with a list that plays it as one recording. On other drives recordings stay one file.
+
 ## 0.9.16 — 2026-12-22
 
 ### Fixed
