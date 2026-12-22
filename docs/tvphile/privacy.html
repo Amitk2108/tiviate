@@ -17,7 +17,7 @@
 <body>
 <main>
 <h1>TVphile – Privacy policy</h1>
-<p class="date">Last updated: 10 December 2026</p>
+<p class="date">Last updated: 22 December 2026</p>
 
 <p>TVphile is a video player for Android TV, Google TV, phones and tablets, published on Google Play by AmitDev Studio.
 It has no accounts, no ads and no tracking. Your
@@ -33,9 +33,33 @@ playlists, logins, favourites and settings stay on your device.</p>
     favorites, watch progress and settings) goes only where you choose: your other device on the same Wi-Fi, your own
     Google Drive (signed in with your own Google key, in a hidden folder only the app can see), your own WebDAV server,
     or a folder you pick. The developer never receives it.</li>
+  <li>The AI service you choose for the assistant, only if you set one up (see below).</li>
   <li>The report relay described below, only when a report is sent.</li>
 </ul>
 <p>TVphile includes no channels or other content, and it collects no advertising ID.</p>
+
+<h2>AI assistant ("Ask TVphile")</h2>
+<p>The assistant is off until you choose an AI service in <strong>Settings → AI assistant</strong> and add your own key
+for it (Claude, ChatGPT, Gemini, Grok, DeepSeek, Qwen, Kimi, GLM, MiniMax, Mistral, Groq, OpenRouter, Ollama on your
+own computer, or another service you name). TVphile has no AI service of its own, and the developer never sees your
+questions.</p>
+<p>When you ask something, TVphile sends it straight from your device to the service you chose, with:</p>
+<ul>
+  <li>your question, the time, the screen you're on and the name of the channel playing;</li>
+  <li>the names of the channels, groups, programmes, films, series, games, playlists and settings TVphile looks up to
+    answer it, and, when you ask when your subscription ends, the account's expiry date and connections in use;</li>
+  <li>when you ask why something isn't playing, what the player is doing and its recent log lines, with servers and
+    addresses taken out.</li>
+</ul>
+<p>With <strong>Translate subtitles with AI</strong> on (off until you turn it on), the subtitle lines on screen go to
+that service to be translated. With <strong>Live subtitles from the sound</strong> on (a test, off until you turn it
+on), the sound of the channel you're watching goes to the service's speech-to-text in short pieces while it plays. The
+conversation is kept on this device so it can carry on after a restart; <strong>New conversation</strong> deletes
+it.</p>
+<p>It never sends your logins, passwords, playlist or guide links, or the PIN. That service's own privacy policy applies
+to what it receives, and its charges go to your account with it. Your key stays on this device: it isn't in backups or
+in sync between devices. <strong>Report this answer</strong> sends the question and the answer to the developer as a
+report (see below).</p>
 
 <h2>Reports to the developer</h2>
 <p>To help fix bugs, you can send a report from <strong>Settings → About → Send a report to the developer</strong>, or

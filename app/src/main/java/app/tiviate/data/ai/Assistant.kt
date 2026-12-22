@@ -182,7 +182,7 @@ class Assistant internal constructor(
         if (service.needsKey && s.aiKey.isNullOrBlank()) throw AiException(AiException.Kind.KEY, "No key")
         val key = "$service|$model|$address|${s.aiKey.hashCode()}|${I18n.current}|$device"
         chat?.takeIf { chatFor == key }?.let { return it }
-        val system = systemPrompt(device)
+        val system = app.tiviate.branded(systemPrompt(device)) // TVphile on Google Play
         // The same service, model and key as the kept conversation: it carries on from there.
         val history = savedChat?.takeIf { it.first == key }?.second
         savedChat = null
@@ -546,7 +546,7 @@ class Assistant internal constructor(
                 "sleep_timer" -> {
                     val minutes = value.filter(Char::isDigit).toIntOrNull()?.takeIf { it > 0 }
                     graph.player.setSleepTimer(minutes)
-                    if (minutes == null) "Sleep timer off." else "Tiviate stops playing in $minutes minutes."
+                    if (minutes == null) "Sleep timer off." else app.tiviate.branded("Tiviate stops playing in $minutes minutes.")
                 }
                 "seek" -> {
                     val seconds = value.replace("+", "").trim().toDoubleOrNull() ?: return@withContext "Say how many seconds (negative to go back)."
@@ -982,7 +982,7 @@ class Assistant internal constructor(
                 }
                 properties.put(prop, p)
             }
-            return AiTool(name, description, JSONObject().put("type", "object").put("properties", properties).put("required", required))
+            return AiTool(name, app.tiviate.branded(description), JSONObject().put("type", "object").put("properties", properties).put("required", required))
         }
 
         /** The same for every question (so services can cache it); the time and screen come with each question. */
