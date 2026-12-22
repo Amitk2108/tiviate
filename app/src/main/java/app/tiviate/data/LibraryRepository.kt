@@ -341,7 +341,8 @@ class LibraryRepository(
         if (!on) { seriesId?.let { db.vod().uncache(SERIES_INFO, "$playlistId|$it|") }; return }
         val p = db.playlists().get(playlistId) ?: return
         if (seriesId != null) runCatching { seriesInfo(p, seriesId) }
-        if (streamId != null) movieDetails(p, streamId)
+        // Kept for when the provider is away; a provider that doesn't answer now mustn't undo the mark or close Tiviate.
+        if (streamId != null) runCatching { movieDetails(p, streamId) }
     }
 
     // --- Groups the viewer hid: gone from the rows, the grid and search; My list, Favorites and Continue watching keep their titles
