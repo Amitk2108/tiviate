@@ -153,6 +153,32 @@ class StreamRecorderTest {
         assertTrue(File(root, "subtitles0/index.m3u8").readText().endsWith("0.webvtt\n#EXTINF:4.000,\n1.webvtt\n#EXT-X-ENDLIST\n"))
     }
 
+    /** Review of #178: subtitles are extra. A subtitle list that doesn't load is left out; picture and sound record as before. */
+    @Test
+    fun aSubtitleListThatDoesntLoadIsLeftOut() {
+        routes["/u/master.m3u8"] = {
+            body(
+                "#EXTM3U\n" +
+                    "#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID=\"a\",LANGUAGE=\"de\",NAME=\"Deutsch\",URI=\"de.m3u8\"\n" +
+                    "#EXT-X-MEDIA:TYPE=SUBTITLES,GROUP-ID=\"s\",LANGUAGE=\"de\",NAME=\"Deutsch\",URI=\"gone.m3u8\"\n" +
+                    "#EXT-X-STREAM-INF:BANDWIDTH=900000,AUDIO=\"a\",SUBTITLES=\"s\"\nvideo.m3u8\n",
+            )
+        }
+        routes["/u/video.m3u8"] = { body("#EXTM3U\n#EXT-X-TARGETDURATION:4\n#EXTINF:4,\nv.ts\n#EXT-X-ENDLIST\n") }
+        routes["/u/v.ts"] = { body("[v]") }
+        routes["/u/de.m3u8"] = { body("#EXTM3U\n#EXT-X-TARGETDURATION:4\n#EXTINF:4,\na.aac\n#EXT-X-ENDLIST\n") }
+        routes["/u/a.aac"] = { body("[a]") }
+        // gone.m3u8 has no route: the server answers 404.
+
+        val master = recordFolder("/u/master.m3u8", untilMs = 60_000)
+        val root = master.parentFile!!
+
+        assertEquals("[v]", File(root, "video/0.ts").readText())
+        assertEquals("[a]", File(root, "audio0/0.aac").readText())
+        assertTrue("no subtitles in the master list", master.readLines().none { "SUBTITLES" in it })
+        assertTrue(master.readLines().any { it.startsWith("#EXT-X-STREAM-INF") && "AUDIO=\"audio\"" in it })
+    }
+
     @Test
     fun subtitleListsAloneKeepTheRecordingAsAFolderWithNumberedSubtitles() {
         routes["/t/master.m3u8"] = {

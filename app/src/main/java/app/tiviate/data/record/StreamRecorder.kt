@@ -361,11 +361,13 @@ class StreamRecorder(
         val masterFile = openMaster()
         val root = masterFile.parentFile ?: throw IOException("No folder for the recording")
         val audioDirs = audio.indices.map { "audio$it" }
-        val subtitleDirs = subtitles.indices.map { "subtitles$it" }
+        // Subtitles are extra: a list that doesn't load is left out, and picture and sound record as before (review of #178).
+        val subtitleLists = subtitles.mapNotNull { s -> try { s to getText(s.uri, userAgent, headers) } catch (e: IOException) { null } }
+        val subtitleDirs = subtitleLists.indices.map { "subtitles$it" }
         val tracks = listOf(Track(variant.uri, File(root, "video"))) +
             audio.zip(audioDirs) { a, dir -> Track(a.uri, File(root, dir)) } +
-            subtitles.zip(subtitleDirs) { s, dir -> Track(s.uri, File(root, dir), subtitles = true) }
-        tracks.forEach { it.text = getText(it.url, userAgent, headers) }
+            subtitleLists.zip(subtitleDirs) { (s, text), dir -> Track(s.uri, File(root, dir), subtitles = true).also { it.text = text } }
+        tracks.forEach { if (!it.subtitles) it.text = getText(it.url, userAgent, headers) }
 
         // Live windows of different lengths: each list starts as far back as the shortest one reaches, so the sound
         // starts with the picture. Subtitle lists don't shorten it (they may reach less far): they follow it.
@@ -375,7 +377,7 @@ class StreamRecorder(
 
         tracks.forEach { it.dir.mkdirs() }
         masterFile.writeText(
-            Hls.localMaster(master, variant, "video/$LIST", audio.zip(audioDirs) { a, dir -> a to "$dir/$LIST" }, subtitles.zip(subtitleDirs) { s, dir -> s to "$dir/$LIST" }),
+            Hls.localMaster(master, variant, "video/$LIST", audio.zip(audioDirs) { a, dir -> a to "$dir/$LIST" }, subtitleLists.zip(subtitleDirs) { (s, _), dir -> s to "$dir/$LIST" }),
         )
 
         var total = 0L
@@ -422,7 +424,8 @@ class StreamRecorder(
                     t.text = try {
                         getText(t.url, userAgent, headers).also { t.failures = 0 }
                     } catch (e: IOException) {
-                        if (++t.failures > MAX_FAILURES) throw e
+                        // A subtitle list gone for good ends there; the recording goes on without it.
+                        if (++t.failures > MAX_FAILURES) { if (t.subtitles) t.ended = true else throw e }
                         t.text
                     }
                 }
