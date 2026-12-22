@@ -1157,5 +1157,7 @@
 "Off: the TV shows a new code each time. On: it keeps the code you choose. Anyone on your Wi-Fi who knows it can send things to this TV, so use at least 6 digits and a network you trust.": "Désactivé : le téléviseur affiche un nouveau code à chaque fois. Activé : il garde le code que vous choisissez. Toute personne sur votre Wi-Fi qui le connaît peut envoyer des choses à ce téléviseur, alors utilisez au moins 6 chiffres et un réseau de confiance.",
 "The code needs at least 6 digits.": "Le code doit comporter au moins 6 chiffres.",
 "Save code": "Enregistrer le code",
-"Too many wrong codes. Wait %d s, then try again.": "Trop de codes erronés. Attendez %d s, puis réessayez."
+"Too many wrong codes. Wait %d s, then try again.": "Trop de codes erronés. Attendez %d s, puis réessayez.",
+"A new code each time": "Un nouveau code à chaque fois",
+"6+ digits; empty: a new code each time": "6 chiffres ou plus ; vide : un nouveau code à chaque fois"
 }

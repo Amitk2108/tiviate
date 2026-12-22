@@ -1158,5 +1158,7 @@
 "Off: the TV shows a new code each time. On: it keeps the code you choose. Anyone on your Wi-Fi who knows it can send things to this TV, so use at least 6 digits and a network you trust.": "Av: TV:n visar en ny kod varje gång. På: den behåller koden du väljer. Alla på ditt Wi-Fi som känner till den kan skicka saker till den här TV:n, så använd minst 6 siffror och ett nätverk du litar på.",
 "The code needs at least 6 digits.": "Koden behöver minst 6 siffror.",
 "Save code": "Spara kod",
-"Too many wrong codes. Wait %d s, then try again.": "För många felaktiga koder. Vänta %d s och försök sedan igen."
+"Too many wrong codes. Wait %d s, then try again.": "För många felaktiga koder. Vänta %d s och försök sedan igen.",
+"A new code each time": "En ny kod varje gång",
+"6+ digits; empty: a new code each time": "6+ siffror; tomt: en ny kod varje gång"
 }

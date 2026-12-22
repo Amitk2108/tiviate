@@ -1161,5 +1161,7 @@
 "Off: the TV shows a new code each time. On: it keeps the code you choose. Anyone on your Wi-Fi who knows it can send things to this TV, so use at least 6 digits and a network you trust.": "Išjungta: televizorius kiekvieną kartą rodo naują kodą. Įjungta: išsaugo jūsų pasirinktą kodą. Kas nors jūsų Wi-Fi tinkle, kas jį žino, gali siųsti dalykus į šį televizorių, todėl naudokite bent 6 skaitmenis ir pasitikėjimo vertą tinklą.",
 "The code needs at least 6 digits.": "Kodą turi sudaryti bent 6 skaitmenys.",
 "Save code": "Išsaugoti kodą",
-"Too many wrong codes. Wait %d s, then try again.": "Per daug klaidingų kodų. Palaukite %d s, tada bandykite dar kartą."
+"Too many wrong codes. Wait %d s, then try again.": "Per daug klaidingų kodų. Palaukite %d s, tada bandykite dar kartą.",
+"A new code each time": "Naujas kodas kiekvieną kartą",
+"6+ digits; empty: a new code each time": "6+ skaitmenys; tuščia: naujas kodas kiekvieną kartą"
 }

@@ -1162,5 +1162,7 @@
 "Off: the TV shows a new code each time. On: it keeps the code you choose. Anyone on your Wi-Fi who knows it can send things to this TV, so use at least 6 digits and a network you trust.": "ఆఫ్: టీవీ ప్రతిసారీ కొత్త కోడ్ చూపిస్తుంది. ఆన్: మీరు ఎంచుకున్న కోడ్‌ను ఉంచుతుంది. మీ వై-ఫైలో దాన్ని తెలిసిన ఎవరైనా ఈ టీవీకి విషయాలు పంపవచ్చు, కాబట్టి కనీసం 6 అంకెలు మరియు నమ్మకమైన నెట్‌వర్క్ వాడండి.",
 "The code needs at least 6 digits.": "కోడ్‌కు కనీసం 6 అంకెలు అవసరం.",
 "Save code": "కోడ్ సేవ్ చేయి",
-"Too many wrong codes. Wait %d s, then try again.": "చాలా తప్పు కోడ్‌లు. %d సెకన్లు ఆగి, మళ్లీ ప్రయత్నించండి."
+"Too many wrong codes. Wait %d s, then try again.": "చాలా తప్పు కోడ్‌లు. %d సెకన్లు ఆగి, మళ్లీ ప్రయత్నించండి.",
+"A new code each time": "ప్రతిసారీ కొత్త కోడ్",
+"6+ digits; empty: a new code each time": "6+ అంకెలు; ఖాళీ: ప్రతిసారీ కొత్త కోడ్"
 }

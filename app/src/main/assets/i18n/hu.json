@@ -1162,5 +1162,7 @@
 "Off: the TV shows a new code each time. On: it keeps the code you choose. Anyone on your Wi-Fi who knows it can send things to this TV, so use at least 6 digits and a network you trust.": "Ki: a TV minden alkalommal új kódot mutat. Be: megtartja a választott kódot. A Wi-Fi-n bárki, aki ismeri, küldhet dolgokat erre a TV-re, ezért használjon legalább 6 számjegyet és megbízható hálózatot.",
 "The code needs at least 6 digits.": "A kódnak legalább 6 számjegyből kell állnia.",
 "Save code": "Kód mentése",
-"Too many wrong codes. Wait %d s, then try again.": "Túl sok hibás kód. Várjon %d mp-et, majd próbálja újra."
+"Too many wrong codes. Wait %d s, then try again.": "Túl sok hibás kód. Várjon %d mp-et, majd próbálja újra.",
+"A new code each time": "Minden alkalommal új kód",
+"6+ digits; empty: a new code each time": "6+ számjegy; üres: minden alkalommal új kód"
 }

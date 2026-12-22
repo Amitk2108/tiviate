@@ -1162,5 +1162,7 @@
 "Off: the TV shows a new code each time. On: it keeps the code you choose. Anyone on your Wi-Fi who knows it can send things to this TV, so use at least 6 digits and a network you trust.": "Tắt: TV hiện mã mới mỗi lần. Bật: giữ mã bạn chọn. Bất kỳ ai trên Wi-Fi của bạn biết mã đều có thể gửi đồ đến TV này, nên hãy dùng ít nhất 6 chữ số và mạng bạn tin cậy.",
 "The code needs at least 6 digits.": "Mã cần ít nhất 6 chữ số.",
 "Save code": "Lưu mã",
-"Too many wrong codes. Wait %d s, then try again.": "Nhập sai mã quá nhiều. Đợi %d giây rồi thử lại."
+"Too many wrong codes. Wait %d s, then try again.": "Nhập sai mã quá nhiều. Đợi %d giây rồi thử lại.",
+"A new code each time": "Mã mới mỗi lần",
+"6+ digits; empty: a new code each time": "6+ chữ số; trống: mã mới mỗi lần"
 }

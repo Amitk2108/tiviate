@@ -1162,5 +1162,7 @@
 "Off: the TV shows a new code each time. On: it keeps the code you choose. Anyone on your Wi-Fi who knows it can send things to this TV, so use at least 6 digits and a network you trust.": "Kapalı: TV her seferinde yeni bir kod gösterir. Açık: seçtiğiniz kodu korur. Wi-Fi'nizde kodu bilen herkes bu TV'ye bir şeyler gönderebilir, bu yüzden en az 6 hane ve güvendiğiniz bir ağ kullanın.",
 "The code needs at least 6 digits.": "Kod en az 6 haneli olmalı.",
 "Save code": "Kodu kaydet",
-"Too many wrong codes. Wait %d s, then try again.": "Çok fazla yanlış kod. %d sn bekleyin, sonra tekrar deneyin."
+"Too many wrong codes. Wait %d s, then try again.": "Çok fazla yanlış kod. %d sn bekleyin, sonra tekrar deneyin.",
+"A new code each time": "Her seferinde yeni kod",
+"6+ digits; empty: a new code each time": "6+ hane; boş: her seferinde yeni kod"
 }

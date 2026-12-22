@@ -1162,5 +1162,7 @@
 "Off: the TV shows a new code each time. On: it keeps the code you choose. Anyone on your Wi-Fi who knows it can send things to this TV, so use at least 6 digits and a network you trust.": "ഓഫ്: ടിവി ഓരോ തവണയും പുതിയ കോഡ് കാണിക്കും. ഓൺ: നിങ്ങൾ തിരഞ്ഞെടുക്കുന്ന കോഡ് സൂക്ഷിക്കും. നിങ്ങളുടെ വൈ-ഫൈയിൽ അത് അറിയാവുന്ന ആർക്കും ഈ ടിവിയിലേക്ക് കാര്യങ്ങൾ അയയ്ക്കാം, അതിനാൽ കുറഞ്ഞത് 6 അക്കങ്ങളും വിശ്വസിക്കുന്ന നെറ്റ്‌വർക്കും ഉപയോഗിക്കുക.",
 "The code needs at least 6 digits.": "കോഡിന് കുറഞ്ഞത് 6 അക്കങ്ങൾ വേണം.",
 "Save code": "കോഡ് സൂക്ഷിക്കുക",
-"Too many wrong codes. Wait %d s, then try again.": "വളരെയധികം തെറ്റായ കോഡുകൾ. %d സെക്കൻഡ് കാത്തിരിക്കുക, തുടർന്ന് വീണ്ടും ശ്രമിക്കുക."
+"Too many wrong codes. Wait %d s, then try again.": "വളരെയധികം തെറ്റായ കോഡുകൾ. %d സെക്കൻഡ് കാത്തിരിക്കുക, തുടർന്ന് വീണ്ടും ശ്രമിക്കുക.",
+"A new code each time": "ഓരോ തവണയും പുതിയ കോഡ്",
+"6+ digits; empty: a new code each time": "6+ അക്കങ്ങൾ; ശൂന്യം: ഓരോ തവണയും പുതിയ കോഡ്"
 }

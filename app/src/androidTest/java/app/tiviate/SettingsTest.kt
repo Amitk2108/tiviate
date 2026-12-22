@@ -7,6 +7,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performScrollTo
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -416,16 +417,22 @@ class SettingsTest {
         rule.onNodeWithTag("section_remote").activate()
         rule.waitUntil(3_000) { rule.onAllNodesWithTagExists("setting_fixed_code") }
         org.junit.Assert.assertNull("off by default", runBlocking { graph.settings.settings.first().phoneFixedCode })
-        rule.onNodeWithTag("setting_fixed_code").activate()
-        rule.waitUntil(3_000) { rule.onAllNodesWithTagExists("setting_fixed_code_value") }
-        rule.onNodeWithTag("setting_fixed_code_value").activate()
-        rule.onNodeWithTag("setting_fixed_code_value_input").performTextInput("123456")
-        rule.onNodeWithTag("setting_fixed_code_save").activate()
+        rule.onNodeWithTag("setting_fixed_code").performScrollTo().activate()
+        rule.waitUntil(3_000) { rule.onAllNodesWithTagExists("fixed_code_dialog_field_input") }
+        // Under 6 digits it isn't saved and the dialog stays.
+        rule.onNodeWithTag("fixed_code_dialog_field_input").performTextInput("123")
+        rule.onNodeWithTag("fixed_code_dialog_save").activate()
+        org.junit.Assert.assertNull("fewer than 6 digits are refused", runBlocking { graph.settings.settings.first().phoneFixedCode })
+        // Clear empties the field only: nothing changes until Save.
+        rule.onNodeWithTag("fixed_code_dialog_clear").activate()
+        org.junit.Assert.assertNull("Clear doesn't remove the setting by itself", runBlocking { graph.settings.settings.first().phoneFixedCode })
+        rule.onNodeWithTag("fixed_code_dialog_field_input").performTextInput("123456")
+        rule.onNodeWithTag("fixed_code_dialog_save").activate()
         rule.waitUntil(5_000) { runBlocking { graph.settings.settings.first().phoneFixedCode == "123456" } }
         // The phone page now asks for the code the viewer chose.
         rule.onNodeWithTag("section_playlists").activate()
         rule.waitUntil(3_000) { rule.onAllNodesWithTagExists("setting_organise_phone") }
-        rule.onNodeWithTag("setting_organise_phone").activate()
+        rule.onNodeWithTag("setting_organise_phone").performScrollTo().activate()
         rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("phone_code") }
         assertEquals("123456", rule.textOf("phone_code"))
         // Leave the device as it was: a fixed code left on would weaken its next use.

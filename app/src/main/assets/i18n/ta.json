@@ -1162,5 +1162,7 @@
 "Off: the TV shows a new code each time. On: it keeps the code you choose. Anyone on your Wi-Fi who knows it can send things to this TV, so use at least 6 digits and a network you trust.": "ஆஃப்: டிவி ஒவ்வொரு முறையும் புதிய குறியீட்டைக் காட்டும். ஆன்: நீங்கள் தேர்ந்தெடுத்த குறியீட்டை வைத்திருக்கும். உங்கள் வைஃபையில் அதை அறிந்த யாரும் இந்த டிவிக்கு விஷயங்களை அனுப்பலாம், எனவே குறைந்தது 6 இலக்கங்களும் நம்பகமான நெட்வொர்க்கும் பயன்படுத்தவும்.",
 "The code needs at least 6 digits.": "குறியீட்டிற்கு குறைந்தது 6 இலக்கங்கள் தேவை.",
 "Save code": "குறியீட்டைச் சேமி",
-"Too many wrong codes. Wait %d s, then try again.": "பல தவறான குறியீடுகள். %d வினாடிகள் காத்திருந்து, மீண்டும் முயற்சிக்கவும்."
+"Too many wrong codes. Wait %d s, then try again.": "பல தவறான குறியீடுகள். %d வினாடிகள் காத்திருந்து, மீண்டும் முயற்சிக்கவும்.",
+"A new code each time": "ஒவ்வொரு முறையும் புதிய குறியீடு",
+"6+ digits; empty: a new code each time": "6+ இலக்கங்கள்; காலி: ஒவ்வொரு முறையும் புதிய குறியீடு"
 }

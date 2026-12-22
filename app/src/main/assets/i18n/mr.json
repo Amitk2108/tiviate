@@ -1162,5 +1162,7 @@
 "Off: the TV shows a new code each time. On: it keeps the code you choose. Anyone on your Wi-Fi who knows it can send things to this TV, so use at least 6 digits and a network you trust.": "बंद: टीव्ही प्रत्येक वेळी नवीन कोड दाखवतो. चालू: तुम्ही निवडलेला कोड ठेवतो. तुमच्या वाय-फायवर ज्याला तो माहीत आहे तो या टीव्हीवर गोष्टी पाठवू शकतो, म्हणून किमान 6 अंक आणि विश्वासार्ह नेटवर्क वापरा.",
 "The code needs at least 6 digits.": "कोडमध्ये किमान 6 अंक असावेत.",
 "Save code": "कोड जतन करा",
-"Too many wrong codes. Wait %d s, then try again.": "खूप चुकीचे कोड. %d सेकंद थांबा, मग पुन्हा प्रयत्न करा."
+"Too many wrong codes. Wait %d s, then try again.": "खूप चुकीचे कोड. %d सेकंद थांबा, मग पुन्हा प्रयत्न करा.",
+"A new code each time": "प्रत्येक वेळी नवीन कोड",
+"6+ digits; empty: a new code each time": "6+ अंक; रिकामे: प्रत्येक वेळी नवीन कोड"
 }

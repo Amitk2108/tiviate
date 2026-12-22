@@ -1160,5 +1160,7 @@
 "Off: the TV shows a new code each time. On: it keeps the code you choose. Anyone on your Wi-Fi who knows it can send things to this TV, so use at least 6 digits and a network you trust.": "Desligado: a TV mostra um código novo a cada vez. Ligado: mantém o código que você escolher. Qualquer pessoa no seu Wi-Fi que saiba o código pode enviar coisas para esta TV, então use pelo menos 6 dígitos e uma rede confiável.",
 "The code needs at least 6 digits.": "O código precisa de pelo menos 6 dígitos.",
 "Save code": "Salvar código",
-"Too many wrong codes. Wait %d s, then try again.": "Muitos códigos errados. Aguarde %d s e tente de novo."
+"Too many wrong codes. Wait %d s, then try again.": "Muitos códigos errados. Aguarde %d s e tente de novo.",
+"A new code each time": "Um código novo a cada vez",
+"6+ digits; empty: a new code each time": "6+ dígitos; vazio: um código novo a cada vez"
 }

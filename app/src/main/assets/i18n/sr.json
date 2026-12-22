@@ -1162,5 +1162,7 @@
 "Off: the TV shows a new code each time. On: it keeps the code you choose. Anyone on your Wi-Fi who knows it can send things to this TV, so use at least 6 digits and a network you trust.": "Искључено: ТВ сваки пут покаже нови код. Укључено: задржава код који одаберете. Свако на вашем Wi-Fi-ју ко га зна може слати ствари на овај ТВ, зато користите бар 6 цифара и мрежу којој верујете.",
 "The code needs at least 6 digits.": "Код мора имати бар 6 цифара.",
 "Save code": "Сачувај код",
-"Too many wrong codes. Wait %d s, then try again.": "Превише погрешних кодова. Сачекајте %d с, затим покушајте поново."
+"Too many wrong codes. Wait %d s, then try again.": "Превише погрешних кодова. Сачекајте %d с, затим покушајте поново.",
+"A new code each time": "Нови код сваки пут",
+"6+ digits; empty: a new code each time": "6+ цифара; празно: нови код сваки пут"
 }

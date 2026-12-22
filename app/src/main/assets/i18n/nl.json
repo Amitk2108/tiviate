@@ -1155,5 +1155,7 @@
 "Off: the TV shows a new code each time. On: it keeps the code you choose. Anyone on your Wi-Fi who knows it can send things to this TV, so use at least 6 digits and a network you trust.": "Uit: de tv toont elke keer een nieuwe code. Aan: hij houdt de code die je kiest. Iedereen op je wifi die hem kent, kan dingen naar deze tv sturen, dus gebruik minstens 6 cijfers en een netwerk dat je vertrouwt.",
 "The code needs at least 6 digits.": "De code heeft minstens 6 cijfers nodig.",
 "Save code": "Code opslaan",
-"Too many wrong codes. Wait %d s, then try again.": "Te veel onjuiste codes. Wacht %d s en probeer het dan opnieuw."
+"Too many wrong codes. Wait %d s, then try again.": "Te veel onjuiste codes. Wacht %d s en probeer het dan opnieuw.",
+"A new code each time": "Elke keer een nieuwe code",
+"6+ digits; empty: a new code each time": "6+ cijfers; leeg: elke keer een nieuwe code"
 }

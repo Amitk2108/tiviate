@@ -1162,5 +1162,7 @@
 "Off: the TV shows a new code each time. On: it keeps the code you choose. Anyone on your Wi-Fi who knows it can send things to this TV, so use at least 6 digits and a network you trust.": "Вимк.: телевізор щоразу показує новий код. Увімк.: зберігає обраний вами код. Будь-хто у вашій мережі Wi-Fi, хто його знає, може надсилати дані на цей телевізор, тому використовуйте щонайменше 6 цифр і довірену мережу.",
 "The code needs at least 6 digits.": "Код має містити щонайменше 6 цифр.",
 "Save code": "Зберегти код",
-"Too many wrong codes. Wait %d s, then try again.": "Забагато неправильних кодів. Зачекайте %d с і спробуйте знову."
+"Too many wrong codes. Wait %d s, then try again.": "Забагато неправильних кодів. Зачекайте %d с і спробуйте знову.",
+"A new code each time": "Новий код щоразу",
+"6+ digits; empty: a new code each time": "6+ цифр; порожньо: новий код щоразу"
 }

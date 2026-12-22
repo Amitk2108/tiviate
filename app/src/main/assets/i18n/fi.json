@@ -1161,5 +1161,7 @@
 "Off: the TV shows a new code each time. On: it keeps the code you choose. Anyone on your Wi-Fi who knows it can send things to this TV, so use at least 6 digits and a network you trust.": "Pois: TV näyttää joka kerta uuden koodin. Päälle: se pitää valitsemasi koodin. Kuka tahansa Wi-Fi-verkossasi, joka tietää sen, voi lähettää asioita tähän televisioon, joten käytä vähintään 6 numeroa ja luotettavaa verkkoa.",
 "The code needs at least 6 digits.": "Koodissa pitää olla vähintään 6 numeroa.",
 "Save code": "Tallenna koodi",
-"Too many wrong codes. Wait %d s, then try again.": "Liian monta väärää koodia. Odota %d s ja yritä sitten uudelleen."
+"Too many wrong codes. Wait %d s, then try again.": "Liian monta väärää koodia. Odota %d s ja yritä sitten uudelleen.",
+"A new code each time": "Uusi koodi joka kerta",
+"6+ digits; empty: a new code each time": "6+ numeroa; tyhjä: uusi koodi joka kerta"
 }
