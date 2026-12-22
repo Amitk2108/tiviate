@@ -144,6 +144,45 @@ class FrozenPictureWatch(private val limitMs: Long = 6_000) {
     }
 }
 
+/**
+ * GitHub #170 (Lenovo TB138FC, a 1080i50 TS channel): the tablet's video decoder handed its pictures back in the order they
+ * were decoded, not the order they are shown, so the picture stuttered while VLC played it smoothly. Counts pictures that
+ * come earlier in the stream than the one before (by under a second: a jump in the stream or a seek is more) within
+ * [windowUs] of stream. Ordinary decoders give none.
+ */
+class OutOfOrderWatch(private val limit: Int = 20, private val windowUs: Long = 5_000_000) {
+    private var lastUs = UNSET
+    private var windowStartUs = UNSET
+    private var back = 0
+    private var reported = false
+
+    @Synchronized
+    fun reset() {
+        lastUs = UNSET
+        windowStartUs = UNSET
+        back = 0
+        reported = false
+    }
+
+    /** The picture shown at [presentationTimeUs]. True once, when [limit] pictures came out of order within the window. */
+    @Synchronized
+    fun onFrame(presentationTimeUs: Long): Boolean {
+        val last = lastUs
+        lastUs = presentationTimeUs
+        if (reported) return false
+        if (windowStartUs == UNSET || presentationTimeUs - windowStartUs !in 0..windowUs) {
+            windowStartUs = presentationTimeUs
+            back = 0
+        }
+        if (last != UNSET && presentationTimeUs < last && last - presentationTimeUs < 1_000_000) back++
+        if (back < limit) return false
+        reported = true
+        return true
+    }
+
+    private companion object { const val UNSET = Long.MIN_VALUE }
+}
+
 object StreamType {
     /** Picks the media type from the URL path; null lets ExoPlayer detect progressive formats (e.g. MPEG-TS). */
     fun mimeFromUrl(url: String): String? {

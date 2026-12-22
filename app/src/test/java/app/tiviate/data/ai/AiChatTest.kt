@@ -161,4 +161,20 @@ class AiChatTest {
             assertEquals(AiException.Kind.NETWORK, e.kind)
         }
     }
+
+    @Test
+    fun aKeyWithACharacterAHeaderCantCarryIsAKeyErrorNotACrash() {
+        // OkHttp refuses such a header value with IllegalArgumentException, before anything is sent.
+        for (call in listOf<suspend () -> Unit>(
+            { ClaudeChat.models(OkHttpClient(), "sk-\u2018pasted\u2019", "https://example.invalid/v1") },
+            { OpenAiChat.models(OkHttpClient(), "sk-line\nbreak", "https://example.invalid/v1") },
+        )) {
+            try {
+                runBlocking { call() }
+                fail("no error")
+            } catch (e: AiException) {
+                assertEquals(AiException.Kind.KEY, e.kind)
+            }
+        }
+    }
 }

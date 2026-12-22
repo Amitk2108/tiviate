@@ -145,6 +145,13 @@ class Assistant internal constructor(
             // A failed exchange can leave the conversation half-way (tools asked, never answered): the next question starts afresh.
             chat = null
             Turn(q, "", effects, e)
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            // Anything else (an answer in a shape no service should send): shown as an error, never a crash.
+            EventLog.note("Assistant", "${e.javaClass.simpleName}: ${e.message?.take(200)}")
+            chat = null
+            Turn(q, "", effects, AiException(AiException.Kind.OTHER, e.message ?: e.javaClass.simpleName))
         } finally {
             _working.value = null
         }

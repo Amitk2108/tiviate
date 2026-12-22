@@ -23,7 +23,6 @@ import androidx.media3.datasource.okhttp.OkHttpDataSource
 import androidx.media3.exoplayer.DefaultLoadControl
 import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.ExoPlayer
-import androidx.media3.exoplayer.mediacodec.MediaCodecSelector
 import androidx.media3.exoplayer.mediacodec.MediaCodecUtil
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.exoplayer.trackselection.DefaultTrackSelector
@@ -98,6 +97,10 @@ class Media3Engine(
     /** kaczi99's FHD RAW channels started, then stopped, and the reports couldn't say why: the decoders and sound path a channel
      *  used, and its first wait for data after it started, are written once per channel. */
     private val decodersNoted = mutableSetOf<String>()
+    /** Video decoders that gave their pictures out of order (GitHub #170): the next one is used, for this run of the app. Before the player: buildPlayer() reads it. */
+    private val avoidedDecoders: MutableSet<String> = java.util.Collections.synchronizedSet(mutableSetOf())
+    @Volatile private var videoDecoderName: String? = null
+    private val outOfOrder = OutOfOrderWatch()
     private var stallNoted = false
     private var droppedFrames = 0
     private var playingSinceMs = 0L
@@ -334,7 +337,10 @@ class Media3Engine(
     private val analytics = object : androidx.media3.exoplayer.analytics.AnalyticsListener {
         override fun onVideoDecoderInitialized(
             eventTime: androidx.media3.exoplayer.analytics.AnalyticsListener.EventTime, decoderName: String, initializedTimestampMs: Long, initializationDurationMs: Long,
-        ) = noteDecoder("video $decoderName")
+        ) {
+            videoDecoderName = decoderName
+            noteDecoder("video $decoderName")
+        }
 
         override fun onAudioDecoderInitialized(
             eventTime: androidx.media3.exoplayer.analytics.AnalyticsListener.EventTime, decoderName: String, initializedTimestampMs: Long, initializationDurationMs: Long,
@@ -407,11 +413,26 @@ class Media3Engine(
                     }
                 }
             }
+
+            // GitHub #172: DVB subtitles (pictures, in MPEG-TS) reach the text renderer undecoded, and nothing was drawn.
+            // Legacy decoding hands them to Media3's own DVB decoder; other subtitles take the same path as before.
+            // Found by rodvieirasilva (PR #136).
+            override fun buildTextRenderers(
+                context: Context, output: androidx.media3.exoplayer.text.TextOutput, outputLooper: android.os.Looper,
+                extensionRendererMode: Int, out: java.util.ArrayList<androidx.media3.exoplayer.Renderer>,
+            ) {
+                out.add(androidx.media3.exoplayer.text.TextRenderer(output, outputLooper).apply { experimentalSetLegacyDecodingEnabled(true) })
+            }
         }
             .setEnableDecoderFallback(true)
             // FFmpeg audio only when the device has no decoder for the track (AC3/DTS on many TV chips).
             .setExtensionRendererMode(if (s.preferSoftwareAudio || softwareAudio) DefaultRenderersFactory.EXTENSION_RENDERER_MODE_PREFER else DefaultRenderersFactory.EXTENSION_RENDERER_MODE_ON)
-        if (s.preferSoftwareDecoder || softwareVideo) renderers.setMediaCodecSelector(SOFTWARE_FIRST)
+        val softwareFirst = s.preferSoftwareDecoder || softwareVideo
+        if (softwareFirst || avoidedDecoders.isNotEmpty()) renderers.setMediaCodecSelector { mimeType, secure, tunneling ->
+            val all = MediaCodecUtil.getDecoderInfos(mimeType, secure, tunneling)
+            val ordered = if (softwareFirst) all.sortedBy { it.hardwareAccelerated } else all
+            ordered.filterNot { it.name in avoidedDecoders }.ifEmpty { ordered }
+        }
 
         val preset = s.bufferPreset
         val loadControl = DefaultLoadControl.Builder()
@@ -441,6 +462,7 @@ class Media3Engine(
                 videoChangeFrameRateStrategy = frameRateStrategy(s)
                 // shortcut: tunnelled playback reports no frames here, so a TS stream's rate stays unknown with tunnelling on.
                 setVideoFrameMetadataListener { presentationTimeUs, _, format, _ ->
+                    if (outOfOrder.onFrame(presentationTimeUs)) main.post { decoderOutOfOrder() }
                     if (format.frameRate <= 0) frameRateMeter.onFrame(presentationTimeUs)?.let { fps ->
                         if (_state.value.frameRate != fps) _state.update { s -> s.copy(frameRate = fps) }
                     }
@@ -536,6 +558,7 @@ class Media3Engine(
         main.removeCallbacks(retryRunnable)
         reconnector.onStarted()
         frozenPicture.reset()
+        outOfOrder.reset()
         // A player-side client: same pool as the app's, plus the catch-up end tag (see SealCatchupInterceptor).
         val network = OkHttpDataSource.Factory(http.newBuilder().addInterceptor(SealCatchupInterceptor()).addInterceptor(ManifestTokenInterceptor()).build())
             .setUserAgent(r.userAgent)
@@ -570,7 +593,7 @@ class Media3Engine(
             }
             .build()
         val live = archiveSpan == null && !r.channelKey.startsWith(VOD_KEY) && StreamType.lengthIsMadeUp(r.url)
-        val factory = DefaultMediaSourceFactory(if (live) androidx.media3.datasource.DataSource.Factory { LengthUnknown(dataSource.createDataSource()) } else dataSource, EXTRACTORS)
+        val factory = DefaultMediaSourceFactory(if (live) androidx.media3.datasource.DataSource.Factory { LengthUnknown(dataSource.createDataSource()) } else dataSource, FlvFixingExtractors(EXTRACTORS))
         r.drm?.let { spec -> val manager = DrmSupport.sessionManager(spec, network); factory.setDrmSessionManagerProvider { manager } }
         // A kind of link this build has no player part for (rtsp://, Smooth Streaming): the error card, not a crash (report #132).
         val source = try {
@@ -621,6 +644,14 @@ class Media3Engine(
     /** The box's own video decoder froze the picture: the software one from now on, for this run of the app (report #240). */
     private var softwareVideo = false
     private val frozenPicture = FrozenPictureWatch()
+
+    /** The video decoder gave its pictures out of order: the device's next decoder (its other hardware one, then software). */
+    private fun decoderOutOfOrder() {
+        val name = videoDecoderName ?: return
+        if (settings.useTunneling || !avoidedDecoders.add(name)) return
+        app.tiviate.data.EventLog.note("Player", "The video decoder $name gave its pictures out of order (the picture stuttered): the next decoder from now on")
+        rebuildAndResume()
+    }
 
     /** A new player with the decoders chosen now, carrying on where the stream was. */
     private fun rebuildAndResume() {
@@ -1037,10 +1068,6 @@ class Media3Engine(
             // Closed captions ride inside the video, and IPTV streams seldom announce them: offer them anyway, as
             // ExoPlayer once did (Reddit, 5 Dec 2026). A channel without any shows nothing when they are chosen.
             .setTsSubtitleFormats(listOf(Format.Builder().setSampleMimeType(MimeTypes.APPLICATION_CEA608).build()))
-
-        private val SOFTWARE_FIRST = MediaCodecSelector { mimeType, secure, tunneling ->
-            MediaCodecUtil.getDecoderInfos(mimeType, secure, tunneling).sortedBy { it.hardwareAccelerated }
-        }
 
         fun audioBadge(f: Format): String? = listOfNotNull(audioCodec(f), audioChannels(f)).joinToString(" ").ifEmpty { null }
 

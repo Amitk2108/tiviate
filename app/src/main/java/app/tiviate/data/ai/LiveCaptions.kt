@@ -17,7 +17,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.MultipartBody
-import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import org.json.JSONObject
 
@@ -143,9 +142,10 @@ object LiveCaptions : TeeAudioProcessor.AudioBufferSink {
             .addFormDataPart("response_format", "json")
             .addFormDataPart("file", "speech.wav", wav.toRequestBody("audio/wav".toMediaType()))
             .build()
-        val request = Request.Builder().url(aiUrl(address, "audio/transcriptions"))
-            .apply { if (!s.aiKey.isNullOrBlank()) header("Authorization", "Bearer ${s.aiKey}") }
-            .post(body).build()
+        val request = aiRequest(address, "audio/transcriptions") {
+            if (!s.aiKey.isNullOrBlank()) header("Authorization", "Bearer ${s.aiKey}")
+            post(body)
+        }
         val http = g.http.newBuilder().callTimeout(30, TimeUnit.SECONDS).build()
         return http.newCall(request).execute().use { r ->
             val text = r.body?.string().orEmpty()

@@ -2,6 +2,15 @@
 
 All notable changes to Tiviate. Versions follow `versionName` in `app/build.gradle.kts`.
 
+## 0.9.10 — 2026-12-22
+
+### Fixed
+- **Settings → AI assistant closed Tiviate** when the service address didn't start with `http://` or `https://`, or was left blank, and "Save and check" was pressed (reports 307, 308, 313). It now says to check the address. A key pasted with a character a key can't have, or a service answering in an unexpected way, now shows an error too, never a crash.
+- **DVB subtitles showed nothing**: channels that send subtitles as pictures (DVB, in MPEG-TS) now show them (#172; found by rodvieirasilva in PR #136).
+- **FLV channels played without sound** when the stream's header said it had none but sent AAC sound anyway (#174).
+- **A channel stuttered when the device's video decoder gave its pictures out of order** (#170, a 1080i channel on a Lenovo tablet): Tiviate now notices and moves to the device's next decoder.
+- **Left in Settings → TV guide** went to the top of that list instead of back to the sections (#105).
+
 ## 0.9.9 — 2026-12-21
 
 ### New

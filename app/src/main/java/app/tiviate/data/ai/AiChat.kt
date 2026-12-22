@@ -68,12 +68,22 @@ private suspend fun post(http: OkHttpClient, request: Request): JSONObject = wit
 
 private suspend fun get(http: OkHttpClient, request: Request): JSONObject = post(http, request)
 
-/** An HTTP error as one of [AiException.Kind], with the service's message ({"error": {"message": …}} on both kinds). */
 /** The service address and a path. A typed address that isn't a web address is an error to show, not a crash (reports 307, 308, 313). */
 internal fun aiUrl(address: String, path: String): HttpUrl =
     "${address.trim().trimEnd('/')}/$path".toHttpUrlOrNull()
         ?: throw AiException(AiException.Kind.NETWORK, "Not a web address: ${address.take(60)}")
 
+/** A request to [address]/[path]. OkHttp refuses a header with a character a header can't carry (a key pasted with a curly quote): the key's fault, shown as such. */
+internal fun aiRequest(address: String, path: String, build: Request.Builder.() -> Unit): Request {
+    val url = aiUrl(address, path)
+    return try {
+        Request.Builder().url(url).apply(build).build()
+    } catch (e: IllegalArgumentException) {
+        throw AiException(AiException.Kind.KEY, "The key has a character a key can't have")
+    }
+}
+
+/** An HTTP error as one of [AiException.Kind], with the service's message ({"error": {"message": …}} on both kinds). */
 internal fun failure(code: Int, json: JSONObject?, text: String): AiException {
     val error = json?.opt("error")
     val message = when (error) {
@@ -134,12 +144,12 @@ internal class ClaudeChat(
         if (EFFORT_MODELS.containsMatchIn(model)) body.put("output_config", JSONObject().put("effort", "low"))
         val fallback = FALLBACK_MODELS.containsMatchIn(model)
         if (fallback) body.put("fallbacks", "default")
-        val request = Request.Builder().url(aiUrl(address, "messages"))
-            .header("x-api-key", key)
-            .header("anthropic-version", API_VERSION)
-            .apply { if (fallback) header("anthropic-beta", "server-side-fallback-2026-07-01") }
-            .post(body.toString().toRequestBody(JSON_TYPE))
-            .build()
+        val request = aiRequest(address, "messages") {
+            header("x-api-key", key)
+            header("anthropic-version", API_VERSION)
+            if (fallback) header("anthropic-beta", "server-side-fallback-2026-07-01")
+            post(body.toString().toRequestBody(JSON_TYPE))
+        }
         val json = post(http, request)
         val content = json.optJSONArray("content") ?: JSONArray()
         // Sent back as it came, thinking blocks included: the next request must carry them unchanged.
@@ -167,7 +177,7 @@ internal class ClaudeChat(
         private val FALLBACK_MODELS = Regex("claude-(opus-5-5|sonnet-5-5|fable-5-[12])")
 
         suspend fun models(http: OkHttpClient, key: String, address: String = AiService.CLAUDE.address!!): List<String> {
-            val request = Request.Builder().url(aiUrl(address, "models?limit=100")).header("x-api-key", key).header("anthropic-version", API_VERSION).get().build()
+            val request = aiRequest(address, "models?limit=100") { header("x-api-key", key); header("anthropic-version", API_VERSION); get() }
             val data = get(http, request).optJSONArray("data") ?: JSONArray()
             return (0 until data.length()).mapNotNull { data.optJSONObject(it)?.optString("id")?.ifEmpty { null } }
         }
@@ -214,12 +224,12 @@ internal class OpenAiChat(
                     put("tool_choice", "auto")
                 }
             }
-        val request = Request.Builder().url(aiUrl(address, "chat/completions"))
-            .apply { if (!key.isNullOrBlank()) header("Authorization", "Bearer $key") }
+        val request = aiRequest(address, "chat/completions") {
+            if (!key.isNullOrBlank()) header("Authorization", "Bearer $key")
             // OpenRouter shows the app by these (optional elsewhere, ignored by the others).
-            .header("X-Title", "Tiviate")
-            .post(body.toString().toRequestBody(JSON_TYPE))
-            .build()
+            header("X-Title", "Tiviate")
+            post(body.toString().toRequestBody(JSON_TYPE))
+        }
         val json = post(http, request)
         val choice = json.optJSONArray("choices")?.optJSONObject(0) ?: throw AiException(AiException.Kind.OTHER, "No answer")
         val message = choice.optJSONObject("message") ?: JSONObject()
@@ -248,7 +258,7 @@ internal class OpenAiChat(
 
     companion object {
         suspend fun models(http: OkHttpClient, key: String?, address: String): List<String> {
-            val request = Request.Builder().url(aiUrl(address, "models")).apply { if (!key.isNullOrBlank()) header("Authorization", "Bearer $key") }.get().build()
+            val request = aiRequest(address, "models") { if (!key.isNullOrBlank()) header("Authorization", "Bearer $key"); get() }
             val data = get(http, request).optJSONArray("data") ?: JSONArray()
             // Gemini names its models "models/…"; the chat request takes the same id it lists.
             return (0 until data.length()).mapNotNull { data.optJSONObject(it)?.optString("id")?.ifEmpty { null } }.sorted()

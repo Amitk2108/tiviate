@@ -1,0 +1,1 @@
+Fixed: a crash in Settings > AI assistant when the service address was typed without http://; DVB subtitles now show; FLV channels without sound; stutter when a device's video decoder gives pictures out of order; Left in Settings > TV guide.

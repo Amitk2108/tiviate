@@ -284,10 +284,20 @@ fun InfoChip(icon: ImageVector, text: String, tint: Color = Tokens.TextSecondary
     }
 }
 
+/**
+ * Where Left goes from a settings row: the open section in the TV settings' list (GitHub #105, Denio-7: Left from the
+ * TV guide's rows went to the "Add a guide link" field further down, which starts a little further left than the rows,
+ * and Left inside a field only moves its cursor). Null elsewhere, and inside dialogs: Left searches as usual.
+ */
+val LocalRowLeft = androidx.compose.runtime.compositionLocalOf<FocusRequester?> { null }
+
+/** [LocalRowLeft] as this row's Left, when there is one. */
+fun Modifier.leftTo(row: FocusRequester?): Modifier = if (row == null) this else focusProperties { left = row }
+
 @Composable
 fun ToggleRow(label: String, checked: Boolean, onToggle: () -> Unit, modifier: Modifier = Modifier, tag: String? = null, caption: String? = null, icon: ImageVector? = null) {
     val badge = icon ?: LocalRowIcon.current(tag)
-    FocusSurface(onClick = onToggle, modifier = modifier.fillMaxWidth().heightIn(min = 56.dp).layoutId(GroupedRow).then(if (tag != null) Modifier.testTag(tag) else Modifier), shape = Tokens.RowShape, scale = 1.01f) {
+    FocusSurface(onClick = onToggle, modifier = modifier.leftTo(LocalRowLeft.current).fillMaxWidth().heightIn(min = 56.dp).layoutId(GroupedRow).then(if (tag != null) Modifier.testTag(tag) else Modifier), shape = Tokens.RowShape, scale = 1.01f) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             badge?.let { RowIcon(it) }
             RowText(label, caption, Modifier.weight(1f))

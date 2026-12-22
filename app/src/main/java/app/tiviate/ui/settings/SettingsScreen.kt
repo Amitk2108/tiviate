@@ -93,6 +93,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import app.tiviate.ui.components.GroupedRow
+import app.tiviate.ui.components.leftTo
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
@@ -219,6 +220,9 @@ fun settingsOnApiKeys() {
     SettingsMemory.jump = true
 }
 
+/** The open section's place in the TV settings' list, for Left from its rows (see LocalRowLeft). */
+private val LocalSectionsFocus = androidx.compose.runtime.compositionLocalOf<FocusRequester?> { null }
+
 @Composable
 private fun TwoPaneSettings(video: (@Composable (Modifier) -> Unit)? = null) {
     var section by remember { mutableStateOf(SettingsMemory.section) }
@@ -234,7 +238,9 @@ private fun TwoPaneSettings(video: (@Composable (Modifier) -> Unit)? = null) {
         }
         Column(Modifier.weight(1f).fillMaxHeight()) {
             Text(section.label, style = BigTitle, modifier = Modifier.padding(start = 4.dp, top = 20.dp, bottom = 12.dp))
-            Box(Modifier.weight(1f).fillMaxWidth()) { SectionContent(section) }
+            Box(Modifier.weight(1f).fillMaxWidth()) {
+                androidx.compose.runtime.CompositionLocalProvider(LocalSectionsFocus provides first) { SectionContent(section) }
+            }
         }
     }
 }
@@ -624,6 +630,13 @@ private fun AiSection() {
         } catch (e: app.tiviate.data.ai.AiException) {
             status = aiProblem(e) to false
             null
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            checking = false
+            throw e
+        } catch (e: Exception) {
+            // Never a crash from what the viewer typed or what a service answered (reports 307, 308, 313).
+            status = aiProblem(app.tiviate.data.ai.AiException(app.tiviate.data.ai.AiException.Kind.OTHER, e.message ?: e.javaClass.simpleName)) to false
+            null
         }
         if (found != null) status = tf("The key works: %d models.", found.size) to true
         checking = false
@@ -849,7 +862,10 @@ internal fun SectionColumn(content: @Composable () -> Unit) {
     val panel = Tokens.Surface
     val line = Tokens.Background
     val top = LocalSectionTop.current
-    androidx.compose.runtime.CompositionLocalProvider(app.tiviate.ui.components.LocalRowIcon provides ::settingIcon) { Layout(
+    androidx.compose.runtime.CompositionLocalProvider(
+        app.tiviate.ui.components.LocalRowIcon provides ::settingIcon,
+        app.tiviate.ui.components.LocalRowLeft provides LocalSectionsFocus.current,
+    ) { Layout(
         { top?.invoke(); content() },
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(top = 6.dp, bottom = 48.dp).drawBehind {
             val corner = CornerRadius(24.dp.toPx())
@@ -910,7 +926,7 @@ internal fun Caption(text: String) = Text(text, Modifier.padding(horizontal = 16
 @Composable
 internal fun ValueRow(label: String, value: String, tag: String, caption: String? = null, swatch: androidx.compose.ui.graphics.Color? = null, onClick: () -> Unit) {
     val badge = app.tiviate.ui.components.LocalRowIcon.current(tag)
-    FocusSurface(onClick = onClick, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).layoutId(GroupedRow).testTag(tag), shape = Tokens.RowShape, scale = 1.01f) {
+    FocusSurface(onClick = onClick, modifier = Modifier.leftTo(app.tiviate.ui.components.LocalRowLeft.current).fillMaxWidth().heightIn(min = 56.dp).layoutId(GroupedRow).testTag(tag), shape = Tokens.RowShape, scale = 1.01f) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             badge?.let { app.tiviate.ui.components.RowIcon(it) }
             SideOrUnder(Modifier.weight(1f), { app.tiviate.ui.components.RowText(label, caption) }) {
@@ -957,7 +973,7 @@ private fun SideOrUnder(modifier: Modifier, text: @Composable () -> Unit, minTex
 internal fun NavRow(label: String, onClick: () -> Unit, tag: String? = null, caption: String? = null, danger: Boolean = false, icon: ImageVector? = null) {
     FocusSurface(
         onClick = onClick,
-        modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).layoutId(GroupedRow).then(if (tag != null) Modifier.testTag(tag) else Modifier),
+        modifier = Modifier.leftTo(app.tiviate.ui.components.LocalRowLeft.current).fillMaxWidth().heightIn(min = 56.dp).layoutId(GroupedRow).then(if (tag != null) Modifier.testTag(tag) else Modifier),
         shape = Tokens.RowShape,
         scale = 1.01f,
     ) {
@@ -979,7 +995,7 @@ private fun StepperRow(label: String, labelTag: String, minus: String, minusTag:
     ) {
         SideOrUnder(Modifier.weight(1f), { Text(label, Modifier.testTag(labelTag), style = TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize, fontWeight = FontWeight.Medium)) }) {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                ActionButton(minus, onMinus, tag = minusTag)
+                ActionButton(minus, onMinus, Modifier.leftTo(app.tiviate.ui.components.LocalRowLeft.current), tag = minusTag)
                 ActionButton(plus, onPlus, tag = plusTag)
             }
         }
@@ -1407,7 +1423,9 @@ private fun PlaylistCard(index: Int, p: PlaylistEntity, active: Boolean, movable
     if (choosingCountries) androidx.compose.ui.window.Dialog(
         { choosingCountries = false },
         androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
-    ) { CountriesDialog(p.id, countries) { choosingCountries = false } }
+    ) {
+        androidx.compose.runtime.CompositionLocalProvider(app.tiviate.ui.components.LocalRowLeft provides null) { CountriesDialog(p.id, countries) { choosingCountries = false } }
+    }
     // What to load (an imd-tv idea, 0.7.4): only accounts with films and series offer it.
     var loadChoices by remember { mutableStateOf(false) }
     val hasLibrary = remember(p) { p.type == app.tiviate.data.db.PlaylistType.STALKER || runCatching { app.tiviate.data.LibraryRepository.libraryCreds(p) }.getOrNull() != null }

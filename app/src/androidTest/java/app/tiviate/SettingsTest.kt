@@ -194,6 +194,31 @@ class SettingsTest {
         rule.waitUntil(3_000) { runCatching { rule.onNodeWithTag("section_player").assertIsFocused() }.isSuccess }
     }
 
+    /** GitHub #105 (Denio-7): Left from the TV guide settings went to the top of that list, not back to the sections. */
+    @Test
+    fun leftFromTheGuideSettingsReturnsToTheSections() {
+        launchWith(xtream = false)
+        rule.downUntilFocused("TV guide")
+        Remote.ok()
+        rule.waitForIdle()
+        for (down in listOf(0, 2, 5)) {
+            Remote.right()
+            rule.waitForIdle()
+            Remote.down(down)
+            rule.waitForIdle()
+            val from = focusedName()
+            Remote.left()
+            val back = runCatching { rule.waitUntil(3_000) { runCatching { rule.onNodeWithTag("section_guide").assertIsFocused() }.isSuccess } }.isSuccess
+            assertTrue("Left from $from (Right, Down $down) went to ${focusedName()}", back)
+        }
+    }
+
+    private fun focusedName(): String = rule.onAllNodes(androidx.compose.ui.test.isFocused(), useUnmergedTree = true).fetchSemanticsNodes().joinToString { n ->
+        val tag = n.config.getOrElseNullable(androidx.compose.ui.semantics.SemanticsProperties.TestTag) { null }
+        val text = n.config.getOrElseNullable(androidx.compose.ui.semantics.SemanticsProperties.Text) { null }?.joinToString()
+        "$tag '$text' at ${n.positionInRoot}"
+    }.ifEmpty { "nothing" }
+
     /** Reddit (Tokyotree, 5 Dec 2026): on a TV "Organise from your phone" opened below the screen, and Down didn't reach its code. */
     @Test
     fun organiseFromYourPhoneShowsItsCodeOnScreen() {

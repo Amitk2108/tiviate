@@ -79,6 +79,49 @@ class FrozenPictureWatchTest {
     }
 }
 
+class OutOfOrderWatchTest {
+    @Test
+    fun theDecoderOrderFromGitHub170IsCaught() {
+        // Fields every 20 ms, delivered as [A, A+20, A+80, A+100, A+40, A+60] (the tablet's decoder in #170).
+        val w = OutOfOrderWatch()
+        var fired = 0
+        for (g in 0 until 100) for (o in longArrayOf(0, 20, 80, 100, 40, 60)) if (w.onFrame((g * 120 + o) * 1_000L)) fired++
+        assertEquals(1, fired) // once, not again and again
+    }
+
+    @Test
+    fun picturesInOrderSeeksAndJumpsAreNot() {
+        val w = OutOfOrderWatch()
+        var us = 0L
+        repeat(2_000) { i ->
+            us += 40_000
+            // A seek back of 10 s every 5 s, and a jump forward now and then: not the decoder's fault.
+            if (i % 125 == 0) us -= 10_000_000
+            if (i % 333 == 0) us += 30_000_000
+            assertFalse(w.onFrame(us))
+        }
+    }
+
+    @Test
+    fun aFewStrayPicturesAreNot() {
+        val w = OutOfOrderWatch()
+        var us = 0L
+        repeat(1_000) { i ->
+            us += 40_000
+            assertFalse(w.onFrame(if (i % 50 == 0) us - 80_000 else us)) // one stray picture every 2 s
+        }
+    }
+
+    @Test
+    fun aNewChannelStartsAfresh() {
+        val w = OutOfOrderWatch(limit = 3)
+        for (us in longArrayOf(0, 80_000, 40_000, 120_000, 100_000, 200_000)) w.onFrame(us)
+        w.reset()
+        assertFalse(w.onFrame(300_000))
+        assertFalse(w.onFrame(260_000))
+    }
+}
+
 class StallWatchdogTest {
 
     @Test
