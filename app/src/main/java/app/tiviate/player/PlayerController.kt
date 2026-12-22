@@ -341,6 +341,15 @@ class PlayerController(
         return true
     }
 
+    /** #105 (Denio-7): saves the archived programme playing, with the link that plays it; false when no archive plays. */
+    fun recordArchive(): Boolean {
+        val play = _catchup.value ?: return false
+        val channel = _current.value ?: return false
+        val link = engine.archiveLinkFromStart() ?: return false
+        scope.launch { app.tiviate.data.record.Recordings.recordArchive(context, channel, play.title ?: channel.name, play.startMs, play.stopMs, link) }
+        return true
+    }
+
     /** Short messages for the viewer (English, translated where shown). */
     val notices = kotlinx.coroutines.flow.MutableSharedFlow<String>(extraBufferCapacity = 4)
 

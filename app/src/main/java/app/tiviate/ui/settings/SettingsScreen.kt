@@ -141,6 +141,7 @@ import app.tiviate.ui.components.FocusSurface
 import app.tiviate.ui.components.ToggleRow
 import app.tiviate.ui.components.TvTextField
 import app.tiviate.ui.player.focusSoon
+import app.tiviate.ui.player.withMultiLayout
 import app.tiviate.ui.theme.Tokens
 import java.text.DateFormat
 import java.util.Date
@@ -1253,6 +1254,10 @@ private fun ParentalSection() {
             ) {
                 scope.launch { graph.settings.update { it.copy(pinTimeoutSec = listOf(0, 30, 60, 120).after(it.pinTimeoutSec)) } }
             }
+            ValueRow(
+                t("Ask for the PIN for titles rated"), if (settings.pinAgeLimit == 0) t("Off") else "${settings.pinAgeLimit}+", "setting_pin_age",
+                caption = t("Films and series rated for this age or older ask for the PIN first. The ratings come from TMDB (Settings → API keys); titles without one aren't asked about."),
+            ) { scope.launch { graph.settings.update { it.copy(pinAgeLimit = listOf(0, 12, 16, 18).after(it.pinAgeLimit)) } } }
             ToggleRow(t("Pause the PIN after 5 wrong tries"), settings.pinLockout, { scope.launch { graph.settings.update { it.copy(pinLockout = !it.pinLockout) } } }, tag = "setting_pin_lockout")
             NavRow(t("Change PIN"), { note = null; step = PinStep.CHECK_THEN_NEW }, tag = "setting_pin_change")
             ValueRow(t("Recovery word"), if (settings.pinRecoveryHash != null) t("Set") else t("None"), "setting_pin_recovery", caption = t("If the PIN is forgotten, the PIN pad's Forgot PIN? takes this word instead: it opens the lock and removes the PIN, to choose a new one.")) { settingWord = true }
@@ -1761,6 +1766,14 @@ private fun PlayerSection() {
         Heading(t("Picture and sound"))
         ToggleRow(t("Match TV refresh rate to video"), settings.matchRefreshRate, { update { it.copy(matchRefreshRate = !it.matchRefreshRate) } }, tag = "setting_afr", caption = t("Switches the TV to each channel's frame rate (50 Hz for 25 or 50 fps, 60 Hz for 30 or 60 fps), which removes judder; the screen may blink when it switches."))
         ToggleRow(t("Prefer surround sound (5.1/7.1) when a channel has it"), settings.preferSurround, { update { it.copy(preferSurround = !it.preferSurround) } }, tag = "setting_surround")
+        ValueRow(
+            t("Volume boost"), if (settings.volumeBoostDb == 0) t("Off") else "+${settings.volumeBoostDb} dB", "setting_volume_boost",
+            caption = t("Louder than the TV's own maximum, for quiet channels. Passthrough skips it; tunneling is suspended while it's on."),
+        ) { update { it.copy(volumeBoostDb = app.tiviate.data.BOOST_STEPS.after(it.volumeBoostDb)) } }
+        ToggleRow(
+            t("Night mode"), settings.nightMode, { update { it.copy(nightMode = !it.nightMode) } }, tag = "setting_night_mode",
+            caption = t("Loud parts quieter and quiet speech louder, for watching late. Passthrough skips it."),
+        )
         ValueRow(t("Upmix stereo to 5.1"), settings.stereoUpmixMode.label, "setting_stereo_upmix",
             caption = t("Requires 5.1 PCM output. Passthrough skips the effect. Tunneling is suspended while upmix is on.")) {
             update { it.copy(stereoUpmixMode = StereoUpmixMode.entries.after(it.stereoUpmixMode)) }
@@ -1804,9 +1817,16 @@ private fun PlayerSection() {
         ToggleRow(t("Play the next episode automatically"), settings.autoNextEpisode, { update { it.copy(autoNextEpisode = !it.autoNextEpisode) } }, tag = "setting_auto_next")
         Heading(t("More"))
         // Reddit (dberthia): more Multi-view layouts; four equal, one big and three small, or two side by side.
-        val multiLayout = when { settings.multiViewTwo -> t("Two pictures side by side"); settings.multiViewBig -> t("One big picture and three small"); else -> t("Four equal pictures") }
+        val layout = app.tiviate.ui.player.multiLayout(settings.multiViewBig, settings.multiViewTwo, settings.multiViewLayout)
+        val multiLayout = when (layout) {
+            app.tiviate.ui.player.MultiLayout.GRID -> t("Four equal pictures")
+            app.tiviate.ui.player.MultiLayout.BIG -> t("One big picture and three small")
+            app.tiviate.ui.player.MultiLayout.TWO -> t("Two pictures side by side")
+            app.tiviate.ui.player.MultiLayout.BIG_TWO -> t("One big picture and two small")
+            app.tiviate.ui.player.MultiLayout.PIP -> t("A small picture over a big one")
+        }
         ValueRow(t("Multi-view"), multiLayout, "setting_multiview_layout") {
-            update { s -> when { s.multiViewTwo -> s.copy(multiViewTwo = false, multiViewBig = false); s.multiViewBig -> s.copy(multiViewBig = false, multiViewTwo = true); else -> s.copy(multiViewBig = true) } }
+            update { s -> s.withMultiLayout(app.tiviate.ui.player.MultiLayout.entries.after(layout)) }
         }
         // Sofiane: channels go straight to the player picked the first time; turning this off forgets it (the next pick asks again).
         val externalContext = androidx.compose.ui.platform.LocalContext.current
@@ -2018,7 +2038,7 @@ private fun AppearanceSection() {
         ToggleRow(t("Movies and series in search"), settings.searchLibrary, { update { it.copy(searchLibrary = !it.searchLibrary) } }, tag = "setting_search_library")
         ToggleRow(
             t("Also search descriptions, cast and directors"), settings.searchDetails, { update { it.copy(searchDetails = !it.searchDetails) } }, tag = "setting_search_details",
-            caption = t("Programme descriptions and series' cast, director and story. Films are found by name: providers don't list their cast. Slower on very big guides."),
+            caption = t("Programme descriptions and series' cast, director and story; with a TMDB key (Settings → API keys), also films by actor or director. Slower on very big guides."),
         )
         ToggleRow(t("Remember watched programmes"), settings.programmeHistoryOn, {
             update { it.copy(programmeHistoryOn = !it.programmeHistoryOn, programmeHistory = if (it.programmeHistoryOn) emptyList() else it.programmeHistory) }

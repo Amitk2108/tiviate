@@ -217,6 +217,11 @@
             android:grantUriPermissions="true">
             <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/file_paths" />
         </provider>
+        <!-- Discussion #133: wide home-screen cards with the channel's logo fitted inside, read by the TV's launcher. -->
+        <provider
+            android:name=".HomeCards"
+            android:authorities="${applicationId}.cards"
+            android:exported="true" />
         <!-- Lets the system profiler (simpleperf / Perfetto) measure release builds; no effect for viewers. -->
         <profileable android:shell="true" />
         <!-- WorkManager's foreground service, used while a recording runs. -->

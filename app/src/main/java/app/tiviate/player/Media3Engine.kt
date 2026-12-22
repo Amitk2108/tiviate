@@ -306,6 +306,8 @@ class Media3Engine(
                         val how = listOfNotNull(
                             if (settings.liveRewind) "rewind" else null, if (settings.useTunneling) "tunneling" else null,
                             if (settings.stereoUpmix) "stereo upmix enabled" else null,
+                            if (settings.volumeBoostDb > 0) "volume boost +${settings.volumeBoostDb} dB" else null,
+                            if (settings.nightMode) "night mode" else null,
                             if (settings.audioPassthrough) null else "passthrough off", if (settings.preferSoftwareAudio) "software audio" else null,
                             if (settings.matchRefreshRate) "refresh rate match" else null,
                         ).joinToString(", ")
@@ -431,7 +433,7 @@ class Media3Engine(
     }
 
     // Hardware tunneling bypasses PCM processing. Preserve the user's preference for later.
-    private val AppSettings.useTunneling get() = tunneling && !videoTextureView && !stereoUpmix
+    private val AppSettings.useTunneling get() = tunneling && !videoTextureView && !stereoUpmix && volumeBoostDb == 0 && !nightMode
 
     private fun buildPlayer(s: AppSettings): ExoPlayer {
         val renderers = object : DefaultRenderersFactory(context) {
@@ -441,6 +443,8 @@ class Media3Engine(
                 @Suppress("DEPRECATION")
                 val builder = if (s.audioPassthrough) DefaultAudioSink.Builder(context) else DefaultAudioSink.Builder()
                 val processors = mutableListOf<androidx.media3.common.audio.AudioProcessor>()
+                // Volume boost and night mode: only in the chain while one is on, so the sound path is unchanged otherwise.
+                if (s.volumeBoostDb > 0 || s.nightMode) processors += Loudness(s.volumeBoostDb, s.nightMode)
                 if (s.stereoUpmix) {
                     val fullStereo = s.stereoUpmixMode == StereoUpmixMode.FULL_STEREO
                     processors += StereoUpmix(fullStereo, { rearSpeakerPercent }) { rate -> supportsPcm51(context, rate) }
@@ -532,6 +536,8 @@ class Media3Engine(
             newSettings.preferSoftwareAudio != settings.preferSoftwareAudio ||
             newSettings.audioPassthrough != settings.audioPassthrough ||
             newSettings.stereoUpmixMode != settings.stereoUpmixMode ||
+            newSettings.volumeBoostDb != settings.volumeBoostDb ||
+            newSettings.nightMode != settings.nightMode ||
             newSettings.tunneling != settings.tunneling ||
             newSettings.videoTextureView != settings.videoTextureView ||
             // The subtitle clock is chosen when the media source is built: rebuild to apply it now.
@@ -999,6 +1005,18 @@ class Media3Engine(
         if (t.isEmpty) return p.currentPosition
         val w = t.getWindow(p.currentMediaItemIndex.coerceIn(0, t.windowCount - 1), androidx.media3.common.Timeline.Window())
         return (if (w.isPlaceholder) 0 else w.positionInFirstPeriodMs.coerceAtLeast(0)) + p.currentPosition
+    }
+
+    /**
+     * #105 (Denio-7): the archive link that plays, from the programme's start (a link reopened later in the programme is
+     * made again from its start), for recording the programme; null while no archive plays.
+     */
+    fun archiveLinkFromStart(): String? {
+        val r = request ?: return null
+        val span = archiveSpan ?: return null
+        if (archiveOffsetMs == 0L) return r.url
+        val link = archiveFrom?.let { runCatching { it(span.first) }.getOrNull() }?.let { sameArchiveForm(it, r.alternatives.size) } ?: return null
+        return if (r.url != r.originalUrl) StreamFallback.otherFormat(link) ?: link else link
     }
 
     /** A jump waiting to reopen the archive (held arrows send several): where it lands, and where the first one began. */

@@ -273,7 +273,13 @@ fun PlayerScreen() {
             OptionItem("option_sleep", t("Sleep timer"), sleepMinutes?.let { tf("%d min left", it) } ?: t("Off")) { pick("option_sleep", PickerKind.SLEEP) },
             OptionItem("option_screen_off", t("Screen off"), null) { vm.close(); screenOff = true },
             OptionItem("option_multiview", t("Multi-view"), null) { vm.lastOptionTag = "option_multiview"; vm.close(); nav.push(Screen.MultiView) },
-            // Not while an archive plays: Record takes the channel live, not the programme on screen (GitHub #105, Denio-7).
+            // While an archive plays, Record saves that programme from the archive (#105, Denio-7), not the channel live.
+            ch?.takeIf { settings.recordingAllowed && catchup != null && recordingNow == null }?.let {
+                OptionItem("option_record", t("Record"), null) {
+                    vm.lastOptionTag = "option_record"
+                    vm.showToast(if (graph.player.recordArchive()) t("Recording started") else t("Recording failed"))
+                }
+            },
             ch?.takeIf { settings.recordingAllowed && (catchup == null || recordingNow != null) }?.let { c ->
                 OptionItem("option_record", if (recordingNow != null) t("Stop recording") else t("Record"), if (recordingNow != null) "REC" else null) {
                     vm.lastOptionTag = "option_record"

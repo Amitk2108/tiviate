@@ -249,6 +249,21 @@ fun SearchScreen(sports: Boolean = false, radar: Boolean = false) {
                         .map { Triple(it.name, t("Series") + from, Screen.SeriesDetails(id, it.seriesId)) }
             }
             if (text.isNotBlank()) result = graph.channels.search(pid, text, searchSettings.searchFavoritesFirst, result.channels, others, details = searchSettings.searchDetails)
+            // D#176: an actor's or director's films and series in the library (TMDB, with its key), after the rest.
+            if (searchSettings.searchDetails && searchSettings.searchLibrary && q.length >= 3 && !kids) {
+                graph.meta.searchPerson(q)?.let { person ->
+                    val shown = titles.map { it.third }.toSet()
+                    titles = titles + (listOf(pid) + others).flatMap { id ->
+                        val from = playlistsById[id]?.name?.takeIf { id != pid }?.let { "  ·  $it" }.orEmpty()
+                        graph.library.titlesWith(id, person).map { title ->
+                            when (title) {
+                                is app.tiviate.data.db.MovieEntity -> Triple(title.name, t("Movies") + "  ·  " + person.name + from, Screen.MovieDetails(id, title.streamId) as Screen)
+                                else -> (title as app.tiviate.data.db.SeriesEntity).let { Triple(it.name, t("Series") + "  ·  " + person.name + from, Screen.SeriesDetails(id, it.seriesId) as Screen) }
+                            }
+                        }
+                    }.filter { it.third !in shown }
+                }
+            }
         } catch (e: Exception) {
             if (e is kotlinx.coroutines.CancellationException) throw e
             android.util.Log.w("Tiviate", "Search failed", e)

@@ -37,6 +37,9 @@ object TitleCleaner {
     /** Same title, ignoring case, accents, punctuation and the extras. */
     fun same(a: String, b: String): Boolean = key(clean(a)) == key(clean(b))
 
+    /** What [same] compares, for matching many names at once (D#176). */
+    fun matchKey(name: String): String = key(clean(name))
+
     private fun strip(name: String) = name.replace(PREFIX, "").replace(BRACKETS, " ").replace(QUALITY, " ").replace(Regex("""\s+"""), " ").trim()
 
     private fun key(s: String) = Normalizer.normalize(s.lowercase(), Normalizer.Form.NFD).replace(MARKS, "").replace(NON_ALNUM, "")

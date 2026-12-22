@@ -153,16 +153,16 @@ object HomeChannels {
         resolver.query(TvContractCompat.buildPreviewProgramsUriForChannel(channelId), arrayOf(BaseColumns._ID), null, null, null)?.use { c ->
             while (c.moveToNext()) resolver.delete(TvContractCompat.buildPreviewProgramUri(c.getLong(0)), null, null)
         }
-        val fallbackPoster = Uri.parse("android.resource://${context.packageName}/${R.mipmap.ic_launcher_foreground}")
         channels.forEachIndexed { i, ch ->
-            val poster = (ch.logoUrl ?: ch.logoFallback)?.takeIf { it.startsWith("http") }?.let(Uri::parse) ?: fallbackPoster
+            // Discussion #133: a wide card with the logo fitted inside (square ones cut wide logos off).
+            val poster = HomeCards.uri(context.packageName, ch.playlistId, ch.stableKey)
             val program = PreviewProgram.Builder()
                 .setChannelId(channelId)
                 .setType(TvContractCompat.PreviewPrograms.TYPE_CHANNEL)
                 .setTitle(ch.name)
                 .setDescription(ch.groupName)
                 .setPosterArtUri(poster)
-                .setPosterArtAspectRatio(TvContractCompat.PreviewPrograms.ASPECT_RATIO_1_1)
+                .setPosterArtAspectRatio(TvContractCompat.PreviewPrograms.ASPECT_RATIO_16_9)
                 .setIntentUri(Uri.parse(link(ch.playlistId, ch.stableKey)))
                 .setInternalProviderId(ch.stableKey)
                 .setWeight(channels.size - i) // keeps the app's order

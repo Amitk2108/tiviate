@@ -124,12 +124,12 @@ class ArchiveSeekTest {
         InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand("screencap -p /sdcard/tiviate-tv/archive_seek.png").close()
         Thread.sleep(600)
         // Record takes the channel live, not the programme on screen: it isn't offered while an archive plays.
-        // Favorite comes right after Record in the row (which only composes what's on screen): step along until it shows.
+        // #105 (Denio-7): Record saves this programme from the archive (it used to record the channel live). The row only
+        // composes what's on screen: step along until it shows.
         var steps = 0
-        while (!rule.onAllNodesWithTagExists("option_favorite") && steps++ < 20) { Remote.right(); rule.waitForIdle() }
-        assertTrue("Favorite is on screen", rule.onAllNodesWithTagExists("option_favorite"))
+        while (!rule.onAllNodesWithTagExists("option_record") && steps++ < 20) { Remote.right(); rule.waitForIdle() }
         InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand("screencap -p /sdcard/tiviate-tv/archive_options.png").close()
         Thread.sleep(600)
-        assertTrue("no Record in the archive", !rule.onAllNodesWithTagExists("option_record"))
+        assertTrue("Record is offered in the archive", rule.onAllNodesWithTagExists("option_record"))
     }
 }

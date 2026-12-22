@@ -124,6 +124,7 @@ fun MovieDetailsScreen(playlistId: Long, streamId: Long) {
     val d = details ?: XtreamDetails()
     // Looked up once the provider's details (with the year) are in, so the right film is found.
     val (tmdb, ratings) = onlineInfo(Kind.MOVIE, m.name.takeIf { details != null }, d.year?.toIntOrNull())
+    if (ageFirst(tmdb?.certification)) return
     DetailsLayout(
         title = m.name,
         kicker = m.category,
@@ -131,7 +132,7 @@ fun MovieDetailsScreen(playlistId: Long, streamId: Long) {
         backdrop = d.backdrop ?: graph.meta.image(tmdb?.backdrop, "w780"),
         parts = filmParts(d),
         rating = d.rating ?: m.rating,
-        badges = ratingBadges(ratings),
+        badges = ageBadge(tmdb?.certification) + ratingBadges(ratings),
         plot = d.plot ?: tmdb?.overview,
         director = d.director,
         castNames = d.cast,
@@ -224,13 +225,14 @@ fun SeriesDetailsScreen(playlistId: Long, seriesId: Long) {
     val p = playlist ?: return
     val d = info?.details
     val (tmdb, ratings) = onlineInfo(Kind.TV, s.name, (s.year ?: d?.year)?.toIntOrNull())
+    if (ageFirst(tmdb?.certification)) return
     val start = remember(episodes, progress) { seriesStart(episodes, progress) }
     DetailsLayout(
         title = s.name,
         kicker = s.category,
         poster = s.cover,
         backdrop = s.backdrop ?: d?.backdrop ?: graph.meta.image(tmdb?.backdrop, "w780"),
-        badges = ratingBadges(ratings),
+        badges = ageBadge(tmdb?.certification) + ratingBadges(ratings),
         cast = tmdb?.cast.orEmpty(),
         onPerson = { nav.push(Screen.Person(playlistId, it)) },
         parts = listOfNotNull(s.year ?: d?.year, s.genre ?: d?.genre, if (seasons.isNotEmpty()) tf("%d seasons", seasons.size) else null),
@@ -274,6 +276,27 @@ private fun onlineInfo(kind: Kind, name: String?, year: Int?): Pair<TmdbDetails?
     val tmdb by produceState<TmdbDetails?>(null, kind, name, year) { if (name != null) value = graph.meta.titleInfo(kind, name, year) }
     val ratings by produceState<Ratings?>(null, tmdb?.imdbId) { tmdb?.imdbId?.let { value = graph.meta.ratings(it) } }
     return tmdb to ratings
+}
+
+/** D#177: the title's age rating (TMDB, the viewer's country first), as a badge. */
+private fun ageBadge(rating: String?) = listOfNotNull(rating?.let { "details_age" to it })
+
+/**
+ * D#177: Settings → Parental control → "Ask for the PIN for titles rated" and this title's TMDB rating is at or above it:
+ * the PIN first, Cancel goes back. Titles TMDB has no rating for aren't asked about.
+ */
+@Composable
+private fun ageFirst(rating: String?): Boolean {
+    val graph = LocalGraph.current
+    val nav = LocalNavigator.current
+    val settings by graph.settings.screenSettings.collectAsStateWithLifecycle<app.tiviate.data.AppSettings?>(null)
+    val unlocked by graph.player.unlocked.collectAsStateWithLifecycle()
+    val s = settings ?: return false
+    if (unlocked || !app.tiviate.data.Parental.ageLocked(s, rating)) return false
+    app.tiviate.ui.components.PinDialog(t("Enter the PIN"), onPin = { pin ->
+        app.tiviate.data.Parental.matches(s, pin).also { if (it) graph.player.unlock() }
+    }, onCancel = { nav.back() })
+    return true
 }
 
 private fun ratingBadges(r: Ratings?) = listOfNotNull(r?.imdb?.let { "details_imdb" to "IMDb $it" }, r?.rottenTomatoes?.let { "details_rt" to "Rotten Tomatoes $it" })

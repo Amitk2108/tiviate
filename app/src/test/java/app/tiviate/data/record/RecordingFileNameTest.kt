@@ -10,6 +10,14 @@ import org.junit.Test
 /** Every recording gets a file of its own, with a name every file system accepts (at most 255 bytes). */
 class RecordingFileNameTest {
 
+    /** #105 (Denio-7): an archive download stops after twice the programme plus 10 minutes, at most a day (as IPTVnator). */
+    @Test
+    fun anArchiveDownloadHasATimeLimit() {
+        assertEquals(2 * 3_600_000L + 600_000L, Recordings.archiveTimeLimitMs(0, 3_600_000))
+        assertEquals("at most a day", 24 * 3_600_000L, Recordings.archiveTimeLimitMs(0, 20 * 3_600_000L))
+        assertEquals("a programme without a length", 600_000L, Recordings.archiveTimeLimitMs(5, 5))
+    }
+
     /** Discussion #180: a recordings folder on a FAT32 drive (files stop at 4 GB) is found in the system's mount list. */
     @Test
     fun aFat32DriveIsFoundInTheMountList() {

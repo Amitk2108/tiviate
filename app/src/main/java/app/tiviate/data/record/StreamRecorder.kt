@@ -235,6 +235,8 @@ class StreamRecorder(
      * Saves a film or an episode whole (Downloads, 0.7.4): a file to its end, going on where a dropped connection
      * stopped (or from the start again when the server can't), or an HLS playlist to its last segment.
      * [open] is called again when the file has to start over; [openMaster] as in [record]. Returns the bytes written.
+     * A programme from the archive (#105, Denio-7) passes [untilMs], as some archive links never end (a timeshift that
+     * goes on live), and [plainExtension] "ts", as its links (timeshift.php…) don't name the file type.
      */
     suspend fun download(
         url: String,
@@ -243,6 +245,8 @@ class StreamRecorder(
         open: (extension: String) -> OutputStream,
         openMaster: () -> File,
         onProgress: (Long) -> Unit = {},
+        untilMs: Long = Long.MAX_VALUE,
+        plainExtension: String? = null,
     ): Long = withContext(Dispatchers.IO) {
         val first = get(url, userAgent, headers)
         val source = first.body.source()
@@ -251,17 +255,17 @@ class StreamRecorder(
         val hls = url.substringBefore('?').endsWith(".m3u8") || first.header("Content-Type").orEmpty().contains("mpegurl", ignoreCase = true) || Hls.isPlaylist(head)
         if (hls) {
             val text = first.use { it.body.string() }
-            recordHls(url, text, userAgent, headers, Long.MAX_VALUE, open, openMaster, onProgress) // a film's playlist ends
+            recordHls(url, text, userAgent, headers, untilMs, open, openMaster, onProgress) // a film's playlist ends
         } else {
-            downloadPlain(url, first, userAgent, headers, open, onProgress)
+            downloadPlain(url, first, userAgent, headers, open, onProgress, untilMs, plainExtension)
         }
     }
 
     private suspend fun downloadPlain(
         url: String, first: Response, userAgent: String, headers: Map<String, String>,
-        open: (String) -> OutputStream, onProgress: (Long) -> Unit,
+        open: (String) -> OutputStream, onProgress: (Long) -> Unit, untilMs: Long = Long.MAX_VALUE, plainExtension: String? = null,
     ): Long {
-        val ext = url.substringBefore('?').substringAfterLast('/').substringAfterLast('.', "").lowercase().takeIf { it in FILE_TYPES } ?: "mp4"
+        val ext = plainExtension ?: url.substringBefore('?').substringAfterLast('/').substringAfterLast('.', "").lowercase().takeIf { it in FILE_TYPES } ?: "mp4"
         val size = first.body.contentLength() // -1 when the server doesn't say
         var out = open(ext)
         var total = 0L
@@ -286,6 +290,7 @@ class StreamRecorder(
                         val input = r.body.byteStream()
                         while (true) {
                             coroutineContext.ensureActive()
+                            if (clock() >= untilMs) return total // an archive link that never ends: its time is up
                             val n = input.read(buffer)
                             if (n < 0) { ended = true; break }
                             out.write(buffer, 0, n)
@@ -301,6 +306,7 @@ class StreamRecorder(
                     if (total - before > RESET_AFTER_BYTES) failures = 0 // it was working: only drops in a row count
                 }
                 if (++failures > MAX_FAILURES) throw IOException("The download kept stopping")
+                if (clock() >= untilMs) return total
                 pause(RETRY_MS)
             }
         } finally {

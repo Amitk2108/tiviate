@@ -112,10 +112,13 @@ class MetaRepository(
             get("${MetaEndpoints.tmdb}/search/$path?api_key=${enc(k)}&language=${enc(lang)}&query=${enc(clean)}")
         } ?: return@withContext null
         val hit = runCatching { TmdbJson.best(TmdbJson.search(buffer(search), kind), clean, y) }.getOrNull() ?: return@withContext null
-        val body = cached("tmdb_title", "$path|${hit.id}|$lang", DAYS_14) {
-            get("${MetaEndpoints.tmdb}/$path/${hit.id}?api_key=${enc(k)}&language=${enc(lang)}&append_to_response=credits,recommendations,external_ids")
+        // D#177: with the age ratings (films' release_dates, series' content_ratings); a new cache name, so pages kept from
+        // before come again with them.
+        val ratings = if (kind == Kind.MOVIE) "release_dates" else "content_ratings"
+        val body = cached("tmdb_title2", "$path|${hit.id}|$lang", DAYS_14) {
+            get("${MetaEndpoints.tmdb}/$path/${hit.id}?api_key=${enc(k)}&language=${enc(lang)}&append_to_response=credits,recommendations,external_ids,$ratings")
         } ?: return@withContext null
-        runCatching { TmdbJson.details(buffer(body), kind) }.getOrNull()
+        runCatching { TmdbJson.details(buffer(body), kind, Locale.getDefault().country.ifEmpty { "US" }) }.getOrNull()
     }
 
     /** IMDb's rating and Rotten Tomatoes' score for an IMDb id (needs the OMDb key). */
@@ -132,6 +135,21 @@ class MetaRepository(
             get("${MetaEndpoints.tmdb}/person/$personId?api_key=${enc(k)}&language=${enc(lang)}&append_to_response=combined_credits")
         } ?: return@withContext null
         runCatching { TmdbJson.person(buffer(body)) }.getOrNull()
+    }
+
+    /**
+     * D#176: the person TMDB finds for [query] (an actor or a director), with what they played in and directed; null
+     * without a key, or when nobody is found.
+     */
+    suspend fun searchPerson(query: String): TmdbPerson? = withContext(Dispatchers.IO) {
+        val k = key(Service.TMDB) ?: return@withContext null
+        val lang = language()
+        val q = query.trim().lowercase()
+        val body = cached("tmdb_people", "$q|$lang", DAYS_14) {
+            get("${MetaEndpoints.tmdb}/search/person?api_key=${enc(k)}&language=${enc(lang)}&query=${enc(q)}")
+        } ?: return@withContext null
+        val id = runCatching { TmdbJson.people(buffer(body)) }.getOrNull()?.firstOrNull()?.first ?: return@withContext null
+        person(id)
     }
 
     /** Today's most watched films and series worldwide (TMDB). */

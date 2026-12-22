@@ -30,6 +30,13 @@ object Parental {
     fun libraryGroupKey(playlistId: Long, series: Boolean, group: String?) = "$playlistId#${if (series) "series" else "movies"}|${group.orEmpty()}"
 
     /** A film or series of a locked group (and a PIN is set): its details and playing ask for the PIN. */
+    /** D#177: a PIN is set, an age limit chosen, and [rating] (TMDB's) allows only that age or older. */
+    fun ageLocked(settings: AppSettings, rating: String?): Boolean {
+        if (settings.pinHash == null || settings.pinAgeLimit <= 0) return false
+        val age = app.tiviate.core.meta.Certification.age(rating) ?: return false
+        return age >= settings.pinAgeLimit
+    }
+
     fun libraryLocked(settings: AppSettings, playlistId: Long, series: Boolean, group: String?): Boolean =
         settings.pinHash != null && libraryGroupKey(playlistId, series, group) in settings.lockedGroups
 

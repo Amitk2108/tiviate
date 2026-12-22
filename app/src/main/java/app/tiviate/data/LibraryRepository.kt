@@ -379,6 +379,24 @@ class LibraryRepository(
     }
 
     /**
+     * D#176: [playlistId]'s films and series that [person] played in or directed (TMDB's credits matched by title), as the
+     * search lists them (hidden groups and hidden adult titles stay out).
+     */
+    suspend fun titlesWith(playlistId: Long, person: app.tiviate.core.meta.TmdbPerson): List<Any> = kotlinx.coroutines.withContext(Dispatchers.IO) {
+        fun keys(rows: List<app.tiviate.data.db.TitleName>) = rows.groupBy { TitleCleaner.matchKey(it.name) }
+        val movies = keys(db.vod().movieNamesBlocking(playlistId))
+        val series = keys(db.vod().seriesNamesBlocking(playlistId))
+        val found = ArrayList<Any>()
+        for (credit in person.credits.take(MAX_CREDITS)) {
+            val match = (if (credit.kind == Kind.MOVIE) movies else series)[TitleCleaner.matchKey(credit.title)]?.firstOrNull() ?: continue
+            val visible: Any? = if (credit.kind == Kind.MOVIE) db.vod().findMovies(playlistId, match.name, 5).firstOrNull { it.streamId == match.id }
+                else db.vod().findSeries(playlistId, match.name, 5).firstOrNull { it.seriesId == match.id }
+            visible?.let(found::add)
+        }
+        found.distinct()
+    }
+
+    /**
      * Parental control's "Hide adult films and series" (discussion #177), as the film and series lists read it: a row of
      * its own. Turned on, what the names show is marked at once; the provider's own marks come with each library update.
      */
@@ -433,6 +451,8 @@ class LibraryRepository(
         const val GROUP_POSITION = 4
         /** Discussion #177: a title or group for adults (written at each library sync); also the "hide them" switch, on playlist 0. */
         const val ADULT = 5
+        /** A person's credits looked at in their library (D#176): enough for the busiest actors. */
+        private const val MAX_CREDITS = 150
         const val ADULT_HIDDEN_KEY = "adult:hidden"
 
         fun creds(p: PlaylistEntity) = requireNotNull(libraryCreds(p))

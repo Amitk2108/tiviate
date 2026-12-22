@@ -63,6 +63,10 @@ enum class StereoUpmixMode(override val english: String) : Labelled {
 }
 
 const val DEFAULT_REAR_PERCENT = 85
+
+/** Volume boost steps in dB (Settings → Playback); Just Player boosts up to about 20 dB, Kodi further. */
+val BOOST_STEPS = listOf(0, 3, 6, 9, 12)
+const val MAX_BOOST_DB = 12
 val REAR_PERCENT_RANGE = 50..100
 
 /** Order of channels inside a group. */
@@ -317,6 +321,8 @@ data class AppSettings(
     val multiViewBig: Boolean = false,
     /** Multi-view with two pictures side by side (Reddit, dberthia); over [multiViewBig]. */
     val multiViewTwo: Boolean = false,
+    /** Multi-view's newer layouts by name (BIG_TWO, PIP; D#122); "" = the two switches above decide. */
+    val multiViewLayout: String = "",
     /** Films and episodes get a Download button; downloads list with the recordings. */
     val downloads: Boolean = true,
     /** Rewind live TV (off by default): live channels play from Tiviate's own buffer on the device, this many minutes long. */
@@ -357,6 +363,8 @@ data class AppSettings(
     val searchDetails: Boolean = false,
     /** Discussion #177 (Parental control): films and series marked for adults stay out of every list. */
     val hideAdult: Boolean = false,
+    /** D#177 (Parental control, with a PIN): films and series TMDB rates for this age or older ask for the PIN; 0 = off. */
+    val pinAgeLimit: Int = 0,
     /** After the PIN: 0 = locked again when Tiviate leaves the screen, [UNLOCK_EVERY_TIME] = asked each time, else unlocked for this many minutes. */
     val unlockMinutes: Int = 0,
     /** Five wrong PINs in a row pause the PIN pad for a minute. */
@@ -483,6 +491,10 @@ data class AppSettings(
     val language: String? = null,
     val stereoUpmixMode: StereoUpmixMode = StereoUpmixMode.OFF,
     val rearSpeakerPercent: Int = DEFAULT_REAR_PERCENT,
+    /** Volume boost in dB (0 = off), for decoded sound (Reddit, iAm_Dhillon). */
+    val volumeBoostDb: Int = 0,
+    /** Night mode: loud parts quieter, quiet speech louder (decoded sound). */
+    val nightMode: Boolean = false,
 ) {
     val stereoUpmix: Boolean get() = stereoUpmixMode != StereoUpmixMode.OFF
 
@@ -660,6 +672,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
             p[FILM_SPEED] = next.filmSpeed
             p[MULTIVIEW_BIG] = next.multiViewBig
             p[MULTIVIEW_TWO] = next.multiViewTwo
+            p[MULTIVIEW_LAYOUT] = next.multiViewLayout
             p[DOWNLOADS] = next.downloads
             p[LIVE_REWIND] = next.liveRewind
             p[LIVE_REWIND_MIN] = next.liveRewindMinutes
@@ -681,11 +694,14 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
             p[SEARCH_LIBRARY] = next.searchLibrary
             p[SEARCH_DETAILS] = next.searchDetails
             p[HIDE_ADULT] = next.hideAdult
+            p[PIN_AGE_LIMIT] = next.pinAgeLimit
             p[UNLOCK_MINUTES] = next.unlockMinutes
             p[PIN_LOCKOUT] = next.pinLockout
             p.setOrRemove(UDP_PROXY, next.udpProxy)
             p[AUDIO_PASSTHROUGH] = next.audioPassthrough
             p[STEREO_UPMIX_MODE] = next.stereoUpmixMode.name
+            p[VOLUME_BOOST] = next.volumeBoostDb
+            p[NIGHT_MODE] = next.nightMode
             p.remove(STEREO_UPMIX)
             p[REAR_SPEAKER_PERCENT] = next.rearSpeakerPercent.coerceIn(REAR_PERCENT_RANGE)
             p[GUIDE_LOGOS_FIRST] = next.guideLogosFirst
@@ -873,6 +889,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         filmSpeed = p[FILM_SPEED] ?: true,
         multiViewBig = p[MULTIVIEW_BIG] ?: false,
         multiViewTwo = p[MULTIVIEW_TWO] ?: false,
+        multiViewLayout = p[MULTIVIEW_LAYOUT] ?: "",
         downloads = p[DOWNLOADS] ?: true,
         liveRewind = p[LIVE_REWIND] ?: false,
         liveRewindMinutes = p[LIVE_REWIND_MIN] ?: 30,
@@ -894,12 +911,15 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         searchLibrary = p[SEARCH_LIBRARY] ?: true,
         searchDetails = p[SEARCH_DETAILS] ?: false,
         hideAdult = p[HIDE_ADULT] ?: false,
+        pinAgeLimit = p[PIN_AGE_LIMIT] ?: 0,
         unlockMinutes = p[UNLOCK_MINUTES] ?: 0,
         pinLockout = p[PIN_LOCKOUT] ?: true,
         udpProxy = p[UDP_PROXY],
         audioPassthrough = p[AUDIO_PASSTHROUGH] ?: true,
         // Older installations and backups only have the on/off switch.
         stereoUpmixMode = enumOr(p[STEREO_UPMIX_MODE], if (p[STEREO_UPMIX] == true) StereoUpmixMode.SURROUND else StereoUpmixMode.OFF),
+        volumeBoostDb = (p[VOLUME_BOOST] ?: 0).coerceIn(0, MAX_BOOST_DB),
+        nightMode = p[NIGHT_MODE] ?: false,
         rearSpeakerPercent = (p[REAR_SPEAKER_PERCENT] ?: DEFAULT_REAR_PERCENT).coerceIn(REAR_PERCENT_RANGE),
         guideLogosFirst = p[GUIDE_LOGOS_FIRST] ?: false,
         logoFolder = p[LOGO_FOLDER],
@@ -1096,6 +1116,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         private val FILM_SPEED = booleanPreferencesKey("film_speed")
         private val MULTIVIEW_BIG = booleanPreferencesKey("multiview_big")
         private val MULTIVIEW_TWO = booleanPreferencesKey("multiview_two")
+        private val MULTIVIEW_LAYOUT = stringPreferencesKey("multiview_layout")
         private val DOWNLOADS = booleanPreferencesKey("downloads")
         private val DEFAULTS_VERSION = intPreferencesKey("defaults_version")
         private val LIVE_REWIND = booleanPreferencesKey("live_rewind")
@@ -1118,12 +1139,15 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         private val SEARCH_LIBRARY = booleanPreferencesKey("search_library")
         private val SEARCH_DETAILS = booleanPreferencesKey("search_details")
         private val HIDE_ADULT = booleanPreferencesKey("hide_adult")
+        private val PIN_AGE_LIMIT = intPreferencesKey("pin_age_limit")
         private val UNLOCK_MINUTES = intPreferencesKey("unlock_minutes")
         private val PIN_LOCKOUT = booleanPreferencesKey("pin_lockout")
         private val UDP_PROXY = stringPreferencesKey("udp_proxy")
         private val AUDIO_PASSTHROUGH = booleanPreferencesKey("audio_passthrough")
         private val STEREO_UPMIX = booleanPreferencesKey("stereo_upmix")
         private val STEREO_UPMIX_MODE = stringPreferencesKey("stereo_upmix_mode")
+        private val VOLUME_BOOST = intPreferencesKey("volume_boost_db")
+        private val NIGHT_MODE = booleanPreferencesKey("night_mode")
         private val REAR_SPEAKER_PERCENT = intPreferencesKey("rear_speaker_percent")
         private val GUIDE_LOGOS_FIRST = booleanPreferencesKey("guide_logos_first")
         private val LOGO_FOLDER = stringPreferencesKey("logo_folder")

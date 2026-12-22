@@ -3,7 +3,7 @@ package app.tiviate.data.ai
 
 import app.tiviate.data.*
 
-/** Every Settings row the assistant knows: 174 rows, 115 of them it can change. */
+/** Every Settings row the assistant knows: 177 rows, 116 of them it can change. */
 internal val SETTINGS_CATALOGUE: List<SettingInfo> = listOf(
     SettingInfo("setting_profiles", "Profiles", "Profiles", null, "Everyone who watches gets their own favourites, recent channels, Continue watching, My list and teams; Tiviate asks who's watching when it starts. A kids profile shows only the groups you choose, and leaving it needs the PIN."),
     SettingInfo("setting_add_profile", "Add profile", "Profiles", null, null),
@@ -46,6 +46,7 @@ internal val SETTINGS_CATALOGUE: List<SettingInfo> = listOf(
     SettingInfo("setting_lock_settings", "Lock Settings too", "Parental control", null, null),
     SettingInfo("setting_unlock_minutes", "Stay unlocked", "Parental control", null, null),
     SettingInfo("setting_pin_timeout", "Close the PIN screen after", "Parental control", null, null),
+    SettingInfo("setting_pin_age", "Ask for the PIN for titles rated", "Parental control", null, "Films and series rated for this age or older ask for the PIN first. The ratings come from TMDB (Settings → API keys); titles without one aren't asked about."),
     SettingInfo("setting_pin_lockout", "Pause the PIN after 5 wrong tries", "Parental control", null, null),
     SettingInfo("setting_pin_change", "Change PIN", "Parental control", null, null),
     SettingInfo("setting_pin_recovery", "Recovery word", "Parental control", null, "If the PIN is forgotten, the PIN pad's Forgot PIN? takes this word instead: it opens the lock and removes the PIN, to choose a new one."),
@@ -84,6 +85,8 @@ internal val SETTINGS_CATALOGUE: List<SettingInfo> = listOf(
     SettingInfo("setting_stuck_restart", "Restart a channel stuck loading after", "Playback", null, null, Change.Choice(listOf("5", "10", "15", "20", "30").map { it to it }, { it.stuckRestartSec.toString() }, { s, v -> s.copy(stuckRestartSec = v.toInt()) })),
     SettingInfo("setting_afr", "Match TV refresh rate to video", "Playback", "Picture and sound", "Switches the TV to each channel's frame rate (50 Hz for 25 or 50 fps, 60 Hz for 30 or 60 fps), which removes judder; the screen may blink when it switches.", Change.Switch({ it.matchRefreshRate }, { s, v -> s.copy(matchRefreshRate = v) })),
     SettingInfo("setting_surround", "Prefer surround sound (5.1/7.1) when a channel has it", "Playback", "Picture and sound", null, Change.Switch({ it.preferSurround }, { s, v -> s.copy(preferSurround = v) })),
+    SettingInfo("setting_volume_boost", "Volume boost", "Playback", "Picture and sound", "Louder than the TV's own maximum, for quiet channels. Passthrough skips it; tunneling is suspended while it's on."),
+    SettingInfo("setting_night_mode", "Night mode", "Playback", "Picture and sound", "Loud parts quieter and quiet speech louder, for watching late. Passthrough skips it.", Change.Switch({ it.nightMode }, { s, v -> s.copy(nightMode = v) })),
     SettingInfo("setting_stereo_upmix", "Upmix stereo to 5.1", "Playback", "Picture and sound", "Requires 5.1 PCM output. Passthrough skips the effect. Tunneling is suspended while upmix is on.", Change.Choice(choices(StereoUpmixMode.entries), { it.stereoUpmixMode.name }, { s, v -> s.copy(stereoUpmixMode = StereoUpmixMode.valueOf(v)) })),
     SettingInfo("setting_passthrough", "Audio passthrough (Dolby, DTS)", "Playback", "Picture and sound", "Surround sound goes to the TV, soundbar or receiver as it is, when it can take it. Turn off if one gives no sound: Tiviate then decodes it.", Change.Switch({ it.audioPassthrough }, { s, v -> s.copy(audioPassthrough = v) })),
     SettingInfo("setting_audio_sync", "Audio sync", "Playback", "Picture and sound", null, Change.Choice(listOf("0", "50", "100", "150", "200", "300", "400", "500", "-500", "-400", "-300", "-200", "-150", "-100", "-50").map { it to it }, { it.audioOffsetMs.toString() }, { s, v -> s.copy(audioOffsetMs = v.toInt()) })),
@@ -158,7 +161,7 @@ internal val SETTINGS_CATALOGUE: List<SettingInfo> = listOf(
     SettingInfo("setting_search_favorites_first", "Favorites first in search", "Appearance", "Search", null, Change.Switch({ it.searchFavoritesFirst }, { s, v -> s.copy(searchFavoritesFirst = v) })),
     SettingInfo("setting_search_history", "Remember recent searches", "Appearance", "Search", null),
     SettingInfo("setting_search_library", "Movies and series in search", "Appearance", "Search", null, Change.Switch({ it.searchLibrary }, { s, v -> s.copy(searchLibrary = v) })),
-    SettingInfo("setting_search_details", "Also search descriptions, cast and directors", "Appearance", "Search", "Programme descriptions and series' cast, director and story. Films are found by name: providers don't list their cast. Slower on very big guides.", Change.Switch({ it.searchDetails }, { s, v -> s.copy(searchDetails = v) })),
+    SettingInfo("setting_search_details", "Also search descriptions, cast and directors", "Appearance", "Search", "Programme descriptions and series' cast, director and story; with a TMDB key (Settings → API keys), also films by actor or director. Slower on very big guides.", Change.Switch({ it.searchDetails }, { s, v -> s.copy(searchDetails = v) })),
     SettingInfo("setting_programme_history", "Remember watched programmes", "Appearance", "Search", "Search shows the programmes you watched lately; OK plays one again from catch-up when the channel has it."),
     SettingInfo("setting_stream_badges", "Show video and sound details", "Appearance", "Info bar", "The resolution, frame rate and sound format beside the channel's name.", Change.Switch({ it.showStreamBadges }, { s, v -> s.copy(showStreamBadges = v) })),
     SettingInfo("setting_show_source", "Show playlist and group name in the info bar", "Appearance", "Info bar", null, Change.Switch({ it.showPlaylistAndGroup }, { s, v -> s.copy(showPlaylistAndGroup = v) })),

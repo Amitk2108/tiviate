@@ -24,6 +24,24 @@ class MultiViewMoveTest {
         assertEquals("the big one goes nowhere up, down or left", 0, walk(true, 0, TileMove.UP, TileMove.DOWN, TileMove.LEFT))
     }
 
+    /** D#122: one big (0) and two small (1, 2) down the right; a small picture (1) over a big one; the stored layout. */
+    @Test
+    fun oneBigAndTwoSmallAndPictureInPicture() {
+        fun bigTwo(from: Int, vararg moves: TileMove) = moves.fold(from) { at, m -> multiViewMove(at, m, MultiLayout.BIG_TWO) }
+        assertEquals(2, bigTwo(0, TileMove.RIGHT, TileMove.DOWN, TileMove.DOWN))
+        assertEquals(1, bigTwo(2, TileMove.UP, TileMove.UP))
+        assertEquals(0, bigTwo(2, TileMove.LEFT))
+        fun pip(from: Int, vararg moves: TileMove) = moves.fold(from) { at, m -> multiViewMove(at, m, MultiLayout.PIP) }
+        assertEquals(1, pip(0, TileMove.RIGHT, TileMove.DOWN))
+        assertEquals(0, pip(1, TileMove.LEFT))
+        assertEquals(MultiLayout.BIG_TWO, multiLayout(big = false, two = false, name = "BIG_TWO"))
+        assertEquals(MultiLayout.PIP, multiLayout(big = true, two = false, name = "PIP"))
+        assertEquals("older settings keep their layout", MultiLayout.BIG, multiLayout(big = true, two = false, name = ""))
+        val s = app.tiviate.data.AppSettings().withMultiLayout(MultiLayout.PIP)
+        assertEquals(MultiLayout.PIP, multiLayout(s.multiViewBig, s.multiViewTwo, s.multiViewLayout))
+        assertEquals(MultiLayout.TWO, app.tiviate.data.AppSettings().withMultiLayout(MultiLayout.TWO).let { multiLayout(it.multiViewBig, it.multiViewTwo, it.multiViewLayout) })
+    }
+
     /** Reddit (dberthia): more layouts; two pictures side by side (tiles 0 and 1). */
     @Test
     fun twoSideBySide() {
