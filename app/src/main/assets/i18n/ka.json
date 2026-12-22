@@ -1157,5 +1157,10 @@
 "Also search descriptions, cast and directors": "ძებნა აღწერებში, მსახიობებსა და რეჟისორებშიც",
 "Programme descriptions and series' cast, director and story. Films are found by name: providers don't list their cast. Slower on very big guides.": "გადაცემების აღწერები და სერიალების მსახიობები, რეჟისორი და სიუჟეტი. ფილმები სახელით მოიძებნება: პროვაიდერები მათ მსახიობებს არ უთითებენ. ძალიან დიდ გზამკვლევებზე უფრო ნელია.",
 "Hide adult films and series": "ზრდასრულთა ფილმებისა და სერიალების დამალვა",
-"The ones the provider marks for adults, and the ones whose name or group says XXX, 18+ or Adult, in every group. Providers send no age ratings, so some may still show.": "ისინი, რომლებსაც პროვაიდერი ზრდასრულებისთვის ნიშნავს, და ისინი, რომელთა სახელი ან ჯგუფი შეიცავს XXX, 18+ ან Adult, ყველა ჯგუფში. პროვაიდერები ასაკობრივ რეიტინგს არ აგზავნიან, ამიტომ ზოგი შეიძლება მაინც გამოჩნდეს."
+"The ones the provider marks for adults, and the ones whose name or group says XXX, 18+ or Adult, in every group. Providers send no age ratings, so some may still show.": "ისინი, რომლებსაც პროვაიდერი ზრდასრულებისთვის ნიშნავს, და ისინი, რომელთა სახელი ან ჯგუფი შეიცავს XXX, 18+ ან Adult, ყველა ჯგუფში. პროვაიდერები ასაკობრივ რეიტინგს არ აგზავნიან, ამიტომ ზოგი შეიძლება მაინც გამოჩნდეს.",
+"Fixed code": "ფიქსირებული კოდი",
+"Off: the TV shows a new code each time. On: it keeps the code you choose. Anyone on your Wi-Fi who knows it can send things to this TV, so use at least 6 digits and a network you trust.": "გამორთული: ტელევიზორი ყოველ ჯერზე ახალ კოდს აჩვენებს. ჩართული: ინახავს თქვენ მიერ არჩეულ კოდს. ვინც Wi-Fi-ზე მას იცის, შეუძლია ამ ტელევიზორზე რაღაცეების გაგზავნა, ამიტომ გამოიყენეთ მინიმუმ 6 ციფრი და სანდო ქსელი.",
+"The code needs at least 6 digits.": "კოდს სჭირდება მინიმუმ 6 ციფრი.",
+"Save code": "კოდის შენახვა",
+"Too many wrong codes. Wait %d s, then try again.": "ძალიან ბევრი არასწორი კოდი. დაელოდეთ %d წამს, შემდეგ სცადეთ ხელახლა."
 }

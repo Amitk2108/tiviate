@@ -1150,5 +1150,10 @@
 "Also search descriptions, cast and directors": "Ook zoeken in beschrijvingen, acteurs en regisseurs",
 "Programme descriptions and series' cast, director and story. Films are found by name: providers don't list their cast. Slower on very big guides.": "Programmabeschrijvingen en de acteurs, regisseur en het verhaal van series. Films vind je op naam: aanbieders geven hun acteurs niet. Trager bij zeer grote gidsen.",
 "Hide adult films and series": "Films en series voor volwassenen verbergen",
-"The ones the provider marks for adults, and the ones whose name or group says XXX, 18+ or Adult, in every group. Providers send no age ratings, so some may still show.": "Die de aanbieder voor volwassenen markeert en die waarvan de naam of groep XXX, 18+ of Adult zegt, in elke groep. Aanbieders sturen geen leeftijdsclassificaties, dus sommige kunnen nog zichtbaar zijn."
+"The ones the provider marks for adults, and the ones whose name or group says XXX, 18+ or Adult, in every group. Providers send no age ratings, so some may still show.": "Die de aanbieder voor volwassenen markeert en die waarvan de naam of groep XXX, 18+ of Adult zegt, in elke groep. Aanbieders sturen geen leeftijdsclassificaties, dus sommige kunnen nog zichtbaar zijn.",
+"Fixed code": "Vaste code",
+"Off: the TV shows a new code each time. On: it keeps the code you choose. Anyone on your Wi-Fi who knows it can send things to this TV, so use at least 6 digits and a network you trust.": "Uit: de tv toont elke keer een nieuwe code. Aan: hij houdt de code die je kiest. Iedereen op je wifi die hem kent, kan dingen naar deze tv sturen, dus gebruik minstens 6 cijfers en een netwerk dat je vertrouwt.",
+"The code needs at least 6 digits.": "De code heeft minstens 6 cijfers nodig.",
+"Save code": "Code opslaan",
+"Too many wrong codes. Wait %d s, then try again.": "Te veel onjuiste codes. Wacht %d s en probeer het dan opnieuw."
 }

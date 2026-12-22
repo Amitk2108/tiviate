@@ -1154,5 +1154,10 @@
 "Also search descriptions, cast and directors": "Auch in Beschreibungen, Besetzung und Regie suchen",
 "Programme descriptions and series' cast, director and story. Films are found by name: providers don't list their cast. Slower on very big guides.": "Sendungsbeschreibungen sowie Besetzung, Regie und Handlung von Serien. Filme werden über den Namen gefunden: Anbieter nennen ihre Besetzung nicht. Langsamer bei sehr großen Programmführern.",
 "Hide adult films and series": "Filme und Serien für Erwachsene ausblenden",
-"The ones the provider marks for adults, and the ones whose name or group says XXX, 18+ or Adult, in every group. Providers send no age ratings, so some may still show.": "Die der Anbieter für Erwachsene kennzeichnet und die, deren Name oder Gruppe XXX, 18+ oder Adult sagt, in jeder Gruppe. Anbieter senden keine Altersfreigaben, daher können einige noch erscheinen."
+"The ones the provider marks for adults, and the ones whose name or group says XXX, 18+ or Adult, in every group. Providers send no age ratings, so some may still show.": "Die der Anbieter für Erwachsene kennzeichnet und die, deren Name oder Gruppe XXX, 18+ oder Adult sagt, in jeder Gruppe. Anbieter senden keine Altersfreigaben, daher können einige noch erscheinen.",
+"Fixed code": "Fester Code",
+"Off: the TV shows a new code each time. On: it keeps the code you choose. Anyone on your Wi-Fi who knows it can send things to this TV, so use at least 6 digits and a network you trust.": "Aus: Der Fernseher zeigt jedes Mal einen neuen Code. An: Er behält den Code, den du wählst. Wer in deinem WLAN ihn kennt, kann Dinge an diesen Fernseher senden – nutze daher mindestens 6 Ziffern und ein Netzwerk, dem du vertraust.",
+"The code needs at least 6 digits.": "Der Code braucht mindestens 6 Ziffern.",
+"Save code": "Code speichern",
+"Too many wrong codes. Wait %d s, then try again.": "Zu viele falsche Codes. Warte %d s und versuche es dann erneut."
 }

@@ -1157,5 +1157,10 @@
 "Also search descriptions, cast and directors": "Търсене и в описания, актьори и режисьори",
 "Programme descriptions and series' cast, director and story. Films are found by name: providers don't list their cast. Slower on very big guides.": "Описания на предаванията и актьорите, режисьорът и сюжетът на сериалите. Филмите се намират по име: доставчиците не дават актьорите им. По-бавно при много големи програми.",
 "Hide adult films and series": "Скриване на филми и сериали за възрастни",
-"The ones the provider marks for adults, and the ones whose name or group says XXX, 18+ or Adult, in every group. Providers send no age ratings, so some may still show.": "Тези, които доставчикът отбелязва за възрастни, и тези, чието име или група съдържа XXX, 18+ или Adult, във всяка група. Доставчиците не изпращат възрастови оценки, така че някои може още да се виждат."
+"The ones the provider marks for adults, and the ones whose name or group says XXX, 18+ or Adult, in every group. Providers send no age ratings, so some may still show.": "Тези, които доставчикът отбелязва за възрастни, и тези, чието име или група съдържа XXX, 18+ или Adult, във всяка група. Доставчиците не изпращат възрастови оценки, така че някои може още да се виждат.",
+"Fixed code": "Фиксиран код",
+"Off: the TV shows a new code each time. On: it keeps the code you choose. Anyone on your Wi-Fi who knows it can send things to this TV, so use at least 6 digits and a network you trust.": "Изключено: телевизорът показва нов код всеки път. Включено: запазва кода, който изберете. Всеки в Wi-Fi мрежата, който го знае, може да изпраща неща към телевизора, затова използвайте поне 6 цифри и мрежа, на която имате доверие.",
+"The code needs at least 6 digits.": "Кодът трябва да е поне 6 цифри.",
+"Save code": "Запази кода",
+"Too many wrong codes. Wait %d s, then try again.": "Твърде много грешни кодове. Изчакайте %d с, след това опитайте отново."
 }

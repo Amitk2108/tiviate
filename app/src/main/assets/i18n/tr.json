@@ -1157,5 +1157,10 @@
 "Also search descriptions, cast and directors": "Açıklamalarda, oyuncularda ve yönetmenlerde de ara",
 "Programme descriptions and series' cast, director and story. Films are found by name: providers don't list their cast. Slower on very big guides.": "Program açıklamaları ile dizilerin oyuncuları, yönetmeni ve konusu. Filmler adıyla bulunur: sağlayıcılar oyuncularını vermez. Çok büyük rehberlerde daha yavaş.",
 "Hide adult films and series": "Yetişkin film ve dizilerini gizle",
-"The ones the provider marks for adults, and the ones whose name or group says XXX, 18+ or Adult, in every group. Providers send no age ratings, so some may still show.": "Sağlayıcının yetişkinlere yönelik diye işaretledikleri ve adında ya da grubunda XXX, 18+ veya Adult geçenler, her grupta. Sağlayıcılar yaş sınırı göndermez, bu yüzden bazıları hâlâ görünebilir."
+"The ones the provider marks for adults, and the ones whose name or group says XXX, 18+ or Adult, in every group. Providers send no age ratings, so some may still show.": "Sağlayıcının yetişkinlere yönelik diye işaretledikleri ve adında ya da grubunda XXX, 18+ veya Adult geçenler, her grupta. Sağlayıcılar yaş sınırı göndermez, bu yüzden bazıları hâlâ görünebilir.",
+"Fixed code": "Sabit kod",
+"Off: the TV shows a new code each time. On: it keeps the code you choose. Anyone on your Wi-Fi who knows it can send things to this TV, so use at least 6 digits and a network you trust.": "Kapalı: TV her seferinde yeni bir kod gösterir. Açık: seçtiğiniz kodu korur. Wi-Fi'nizde kodu bilen herkes bu TV'ye bir şeyler gönderebilir, bu yüzden en az 6 hane ve güvendiğiniz bir ağ kullanın.",
+"The code needs at least 6 digits.": "Kod en az 6 haneli olmalı.",
+"Save code": "Kodu kaydet",
+"Too many wrong codes. Wait %d s, then try again.": "Çok fazla yanlış kod. %d sn bekleyin, sonra tekrar deneyin."
 }

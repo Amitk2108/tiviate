@@ -1155,5 +1155,10 @@
 "Also search descriptions, cast and directors": "Meklēt arī aprakstos, aktieros un režisoros",
 "Programme descriptions and series' cast, director and story. Films are found by name: providers don't list their cast. Slower on very big guides.": "Raidījumu apraksti un seriālu aktieri, režisors un sižets. Filmas atrod pēc nosaukuma: piegādātāji nenorāda to aktierus. Lēnāk ar ļoti lieliem ceļvežiem.",
 "Hide adult films and series": "Slēpt filmas un seriālus pieaugušajiem",
-"The ones the provider marks for adults, and the ones whose name or group says XXX, 18+ or Adult, in every group. Providers send no age ratings, so some may still show.": "Tos, ko piegādātājs atzīmē pieaugušajiem, un tos, kuru nosaukumā vai grupā ir XXX, 18+ vai Adult, visās grupās. Piegādātāji nesūta vecuma ierobežojumus, tāpēc daži vēl var parādīties."
+"The ones the provider marks for adults, and the ones whose name or group says XXX, 18+ or Adult, in every group. Providers send no age ratings, so some may still show.": "Tos, ko piegādātājs atzīmē pieaugušajiem, un tos, kuru nosaukumā vai grupā ir XXX, 18+ vai Adult, visās grupās. Piegādātāji nesūta vecuma ierobežojumus, tāpēc daži vēl var parādīties.",
+"Fixed code": "Fiksēts kods",
+"Off: the TV shows a new code each time. On: it keeps the code you choose. Anyone on your Wi-Fi who knows it can send things to this TV, so use at least 6 digits and a network you trust.": "Izslēgts: televizors katru reizi rāda jaunu kodu. Ieslēgts: saglabā jūsu izvēlēto kodu. Ikviens jūsu Wi-Fi tīklā, kas to zina, var sūtīt lietas uz šo televizoru, tāpēc izmantojiet vismaz 6 ciparus un uzticamu tīklu.",
+"The code needs at least 6 digits.": "Kodam jābūt vismaz 6 cipariem.",
+"Save code": "Saglabāt kodu",
+"Too many wrong codes. Wait %d s, then try again.": "Pārāk daudz nepareizu kodu. Uzgaidiet %d s, tad mēģiniet vēlreiz."
 }

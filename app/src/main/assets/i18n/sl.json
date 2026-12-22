@@ -1156,5 +1156,10 @@
 "Also search descriptions, cast and directors": "Išči tudi v opisih, igralcih in režiserjih",
 "Programme descriptions and series' cast, director and story. Films are found by name: providers don't list their cast. Slower on very big guides.": "Opisi oddaj ter igralci, režiser in zgodba serij. Filme najdete po imenu: ponudniki ne navajajo njihovih igralcev. Počasneje pri zelo velikih vodnikih.",
 "Hide adult films and series": "Skrij filme in serije za odrasle",
-"The ones the provider marks for adults, and the ones whose name or group says XXX, 18+ or Adult, in every group. Providers send no age ratings, so some may still show.": "Tiste, ki jih ponudnik označi za odrasle, in tiste, katerih ime ali skupina pravi XXX, 18+ ali Adult, v vsaki skupini. Ponudniki ne pošiljajo starostnih oznak, zato se nekateri morda še prikažejo."
+"The ones the provider marks for adults, and the ones whose name or group says XXX, 18+ or Adult, in every group. Providers send no age ratings, so some may still show.": "Tiste, ki jih ponudnik označi za odrasle, in tiste, katerih ime ali skupina pravi XXX, 18+ ali Adult, v vsaki skupini. Ponudniki ne pošiljajo starostnih oznak, zato se nekateri morda še prikažejo.",
+"Fixed code": "Fiksna koda",
+"Off: the TV shows a new code each time. On: it keeps the code you choose. Anyone on your Wi-Fi who knows it can send things to this TV, so use at least 6 digits and a network you trust.": "Izklopljeno: televizor vsakič pokaže novo kodo. Vklopljeno: obdrži kodo, ki jo izberete. Kdor koli na vašem Wi-Fi-ju, ki jo pozna, lahko pošilja stvari na ta televizor, zato uporabite vsaj 6 števk in omrežje, ki mu zaupate.",
+"The code needs at least 6 digits.": "Koda potrebuje vsaj 6 števk.",
+"Save code": "Shrani kodo",
+"Too many wrong codes. Wait %d s, then try again.": "Preveč napačnih kod. Počakajte %d s in poskusite znova."
 }

@@ -409,6 +409,29 @@ class SettingsTest {
         rule.waitUntil(3_000) { rule.textExists("Up and Down: change channel") }
     }
 
+    /** Fixed code (GitHub #140): off by default; on, the code typed is kept and "Easier with your phone" shows it. */
+    @Test
+    fun fixedCodeIsSavedAndShownByThePhoneLink() {
+        launchWith(xtream = false)
+        rule.onNodeWithTag("section_remote").activate()
+        rule.waitUntil(3_000) { rule.onAllNodesWithTagExists("setting_fixed_code") }
+        org.junit.Assert.assertNull("off by default", runBlocking { graph.settings.settings.first().phoneFixedCode })
+        rule.onNodeWithTag("setting_fixed_code").activate()
+        rule.waitUntil(3_000) { rule.onAllNodesWithTagExists("setting_fixed_code_value") }
+        rule.onNodeWithTag("setting_fixed_code_value").activate()
+        rule.onNodeWithTag("setting_fixed_code_value_input").performTextInput("123456")
+        rule.onNodeWithTag("setting_fixed_code_save").activate()
+        rule.waitUntil(5_000) { runBlocking { graph.settings.settings.first().phoneFixedCode == "123456" } }
+        // The phone page now asks for the code the viewer chose.
+        rule.onNodeWithTag("section_playlists").activate()
+        rule.waitUntil(3_000) { rule.onAllNodesWithTagExists("setting_organise_phone") }
+        rule.onNodeWithTag("setting_organise_phone").activate()
+        rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("phone_code") }
+        assertEquals("123456", rule.textOf("phone_code"))
+        // Leave the device as it was: a fixed code left on would weaken its next use.
+        runBlocking { graph.settings.update { it.copy(phoneFixedCode = null) } }
+    }
+
     /** Settings → Sports: nothing is asked of ESPN until the viewer turns scores on; then the leagues can be picked. */
     @Test
     fun sportsScoresAreOffUntilTurnedOnAndThenListTheLeagues() {

@@ -20,12 +20,15 @@ import kotlin.concurrent.thread
  * "Easier with your phone": while a screen shows it, the TV serves a small page on the home network. The phone
  * opens it (QR code or address), and with the 4-digit code shown on the TV sends a playlist (login, link or M3U
  * file) or API keys, or (ORGANISE) organises the channels through [onAsk], whose answer goes back as JSON.
- * Only the right code is accepted; after each [MAX_WRONG] wrong ones the TV shows a new code and refuses every code
- * for a while, twice as long each time (see [checkCode]), so the 10,000 codes can't simply all be tried.
+ * Only the right code is accepted; after each [MAX_WRONG] wrong ones the TV shows a new code (or, with a fixed code,
+ * keeps it) and refuses every code for a while, twice as long each time (see [checkCode]), so the codes can't simply
+ * all be tried.
  */
 class PhoneLink(
     private val form: Form,
     private val onAsk: ((Map<String, String>) -> String)? = null,
+    /** The code the viewer chose in Settings (Fixed code, 6+ digits) instead of a new random one each time; null = random. */
+    private val fixedCode: String? = null,
     /** Milliseconds from a clock that never jumps (not the wall clock); tests pass their own. */
     private val clock: () -> Long = { System.nanoTime() / 1_000_000 },
     private val onReceive: (Map<String, String>) -> Unit,
@@ -74,7 +77,10 @@ class PhoneLink(
     /** The address with the code, for the QR code (scanning fills the code in). */
     fun link(): String? = address()?.let { "$it/?code=${code.value}" }
 
-    private fun newCode() = "%04d".format(random.nextInt(10_000))
+    private fun newCode() = fixedCode ?: "%04d".format(random.nextInt(10_000))
+
+    /** How many digits the code has: 4 when random, as many as the viewer chose when fixed. */
+    private val codeLength get() = fixedCode?.length ?: 4
 
     private fun handle(socket: Socket) {
         socket.soTimeout = 20_000
@@ -131,7 +137,8 @@ class PhoneLink(
         if (MessageDigest.isEqual(given.toByteArray(), code.value.toByteArray())) return 0
         if (++wrong >= MAX_WRONG) {
             wrong = 0
-            _code.value = newCode()
+            // A fixed code is the viewer's: the lock alone keeps guessers out, the code stays as it is.
+            if (fixedCode == null) _code.value = newCode()
             lockedUntil = now + (FIRST_LOCK_MS shl locks.coerceAtMost(20)).coerceAtMost(MAX_LOCK_MS)
             locks++
         }
@@ -142,6 +149,12 @@ class PhoneLink(
     private fun lockLeft(): Long = synchronized(guard) { lockedUntil?.let { (it - clock()).coerceAtLeast(0) } ?: 0 }
 
     private fun waitBody(waitMs: Long) = """{"ok":false,"wait":${(waitMs + 999) / 1000}}"""
+
+    /** The pages' "too many wrong codes" line: with a fixed code there is no new one to type. */
+    private fun waitText() = t(
+        if (fixedCode == null) "Too many wrong codes. Wait %d s, then type the new code shown on the TV."
+        else "Too many wrong codes. Wait %d s, then try again.",
+    )
 
     /**
      * 429 without reading the body. Then up to 64 KB of what the client already sent is read and dropped (1 s at
@@ -219,7 +232,7 @@ button{margin-top:24px;width:100%;padding:15px;border:0;border-radius:12px;backg
 <script>
 const $ = id => document.getElementById(id);
 const q = new URLSearchParams(location.search); if (q.get('code')) $('code').value = q.get('code');
-$('code').setAttribute('inputmode', 'numeric'); $('code').setAttribute('maxlength', '4');
+$('code').setAttribute('inputmode', 'numeric'); $('code').setAttribute('maxlength', '$codeLength');
 document.querySelectorAll('input[name=type]').forEach(r => r.addEventListener('change', () => {
   for (const id of ['xtream', 'm3u', 'file', 'stalker']) $(id).classList.toggle('hide', id !== r.value);
 }));
@@ -236,7 +249,7 @@ $('f').addEventListener('submit', async e => {
   try {
     const r = await fetch('/send', { method: 'POST', body: data });
     status.textContent = r.ok ? ${js(t("Sent. Look at your TV."))} : r.status === 403 ? ${js(t("Wrong code. Check the code on the TV."))}
-      : r.status === 429 ? ${js(t("Too many wrong codes. Wait %d s, then type the new code shown on the TV."))}.replace('%d', (await r.json()).wait) : ${js(t("The TV couldn't take it. Try again."))};
+      : r.status === 429 ? ${js(waitText())}.replace('%d', (await r.json()).wait) : ${js(t("The TV couldn't take it. Try again."))};
   } catch (x) { status.textContent = ${js(t("Couldn't reach the TV. Is the phone on the same Wi-Fi?"))}; }
 });
 </script></body></html>"""
@@ -260,7 +273,7 @@ button.main{background:#3fd0e0;color:#08131f;border:0;font-weight:600}
 .q{background:#1c2940;border-radius:14px;padding:10px 14px;margin:14px 0 6px auto;max-width:85%;width:fit-content}.a{margin:0 0 6px;line-height:1.5}
 .hide{display:none}#status{min-height:22px;color:#3fd0e0}.bar{display:flex;gap:8px;margin-top:10px}
 </style></head><body><main><h1>${h(t("Ask Tiviate"))}</h1><p>${h(t("Type, or speak with your phone's microphone: the TV answers here and on screen."))}</p>
-<div id="login"><input id="code" inputmode="numeric" maxlength="4" placeholder="${h(t("Code shown on the TV"))}"> <div class="bar"><button class="main" id="open">${h(t("Open"))}</button></div></div>
+<div id="login"><input id="code" inputmode="numeric" maxlength="${codeLength}" placeholder="${h(t("Code shown on the TV"))}"> <div class="bar"><button class="main" id="open">${h(t("Open"))}</button></div></div>
 <div id="status" role="status"></div>
 <div id="app" class="hide"><div id="talk"></div>
 <textarea id="q" rows="2" placeholder="${h(t("Play the news, what films are on tonight, make the subtitles bigger…"))}"></textarea>
@@ -272,7 +285,7 @@ const say = s => $('status').textContent = s;
 async function api(action, extra) {
   const r = await fetch('/api', { method: 'POST', body: new URLSearchParams(Object.assign({ code, action }, extra || {})) });
   if (r.status === 403 || r.status === 429) {
-    const text = r.status === 429 ? ${js(t("Too many wrong codes. Wait %d s, then type the new code shown on the TV."))}.replace('%d', (await r.json()).wait) : ${js(t("Wrong code. Check the code on the TV."))};
+    const text = r.status === 429 ? ${js(waitText())}.replace('%d', (await r.json()).wait) : ${js(t("Wrong code. Check the code on the TV."))};
     $('app').classList.add('hide'); $('login').classList.remove('hide'); say(text); throw 0;
   }
   return r.json();
@@ -309,7 +322,7 @@ button.main{background:#3fd0e0;color:#08131f;border:0;font-weight:600;padding:12
 .row{display:flex;align-items:center;gap:6px;padding:10px 0;border-bottom:1px solid #1c2940;flex-wrap:wrap}.row .name{flex:1;min-width:140px}
 .off .name{color:#6b7c93;text-decoration:line-through}.count{color:#9fb0c6;font-size:13px}.channels{margin:0 0 6px 14px}.hide{display:none}#status{min-height:22px;color:#3fd0e0}
 </style></head><body><main><h1>${app.tiviate.APP_NAME}</h1><p>${h(t("Organise this TV's channels and groups from your phone, or copy its setup to another TV."))}</p>
-<div id="login"><input id="code" inputmode="numeric" maxlength="4" placeholder="${h(t("Code shown on the TV"))}"> <button class="main" id="open">${h(t("Open"))}</button></div>
+<div id="login"><input id="code" inputmode="numeric" maxlength="${codeLength}" placeholder="${h(t("Code shown on the TV"))}"> <button class="main" id="open">${h(t("Open"))}</button></div>
 <div id="status" role="status"></div>
 <div id="app" class="hide"><h2>${h(t("Groups"))}</h2><div id="groups"></div>
 <h2>${h(t("TV guide"))}</h2><p>${h(t("Add a guide (XMLTV) link to the TV."))}</p>
@@ -323,7 +336,7 @@ const say = s => $('status').textContent = s;
 async function api(action, extra) {
   const r = await fetch('/api', { method: 'POST', body: new URLSearchParams(Object.assign({ code, action }, extra || {})) });
   if (r.status === 403 || r.status === 429) {
-    const text = r.status === 429 ? ${js(t("Too many wrong codes. Wait %d s, then type the new code shown on the TV."))}.replace('%d', (await r.json()).wait) : ${js(t("Wrong code. Check the code on the TV."))};
+    const text = r.status === 429 ? ${js(waitText())}.replace('%d', (await r.json()).wait) : ${js(t("Wrong code. Check the code on the TV."))};
     $('app').classList.add('hide'); $('login').classList.remove('hide'); say(text); throw 0;
   }
   return r.json();
@@ -390,6 +403,10 @@ if (code) open();
         private const val MAX_WRONG = 5
         private const val FIRST_LOCK_MS = 30_000L
         private const val MAX_LOCK_MS = 3_600_000L
+        /** A fixed code (Settings → Fixed code) is at least this long: 4 digits would be quick to guess. */
+        const val MIN_FIXED_CODE = 6
+        /** The longest code the typing fields take (a random one is 4). */
+        const val MAX_CODE = 12
 
         fun parseForm(body: String): Map<String, String> = body.split('&').filter { it.isNotEmpty() }.associate { pair ->
             val i = pair.indexOf('=')

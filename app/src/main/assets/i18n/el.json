@@ -1157,5 +1157,10 @@
 "Also search descriptions, cast and directors": "Αναζήτηση και σε περιγραφές, ηθοποιούς και σκηνοθέτες",
 "Programme descriptions and series' cast, director and story. Films are found by name: providers don't list their cast. Slower on very big guides.": "Περιγραφές εκπομπών και ηθοποιοί, σκηνοθέτης και υπόθεση σειρών. Οι ταινίες βρίσκονται με το όνομα: οι πάροχοι δεν δίνουν τους ηθοποιούς τους. Πιο αργό σε πολύ μεγάλους οδηγούς.",
 "Hide adult films and series": "Απόκρυψη ταινιών και σειρών για ενηλίκους",
-"The ones the provider marks for adults, and the ones whose name or group says XXX, 18+ or Adult, in every group. Providers send no age ratings, so some may still show.": "Όσες ο πάροχος σημειώνει για ενηλίκους και όσες το όνομα ή η ομάδα τους λέει XXX, 18+ ή Adult, σε κάθε ομάδα. Οι πάροχοι δεν στέλνουν ηλικιακές διαβαθμίσεις, οπότε κάποιες μπορεί να εμφανίζονται ακόμα."
+"The ones the provider marks for adults, and the ones whose name or group says XXX, 18+ or Adult, in every group. Providers send no age ratings, so some may still show.": "Όσες ο πάροχος σημειώνει για ενηλίκους και όσες το όνομα ή η ομάδα τους λέει XXX, 18+ ή Adult, σε κάθε ομάδα. Οι πάροχοι δεν στέλνουν ηλικιακές διαβαθμίσεις, οπότε κάποιες μπορεί να εμφανίζονται ακόμα.",
+"Fixed code": "Σταθερός κωδικός",
+"Off: the TV shows a new code each time. On: it keeps the code you choose. Anyone on your Wi-Fi who knows it can send things to this TV, so use at least 6 digits and a network you trust.": "Ανενεργό: η τηλεόραση δείχνει νέο κωδικό κάθε φορά. Ενεργό: κρατά τον κωδικό που επιλέγετε. Όποιος στο Wi-Fi σας τον γνωρίζει μπορεί να στέλνει πράγματα σε αυτή την τηλεόραση, γι' αυτό χρησιμοποιήστε τουλάχιστον 6 ψηφία και ένα δίκτυο που εμπιστεύεστε.",
+"The code needs at least 6 digits.": "Ο κωδικός χρειάζεται τουλάχιστον 6 ψηφία.",
+"Save code": "Αποθήκευση κωδικού",
+"Too many wrong codes. Wait %d s, then try again.": "Πάρα πολλοί λάθος κωδικοί. Περιμένετε %d δ και μετά δοκιμάστε ξανά."
 }

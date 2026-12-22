@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.sp
 import androidx.tv.material3.Text
 import app.tiviate.core.qr.QrCode
 import app.tiviate.data.PhoneLink
+import app.tiviate.ui.LocalGraph
 import app.tiviate.ui.t
 import app.tiviate.ui.theme.Tokens
 import kotlinx.coroutines.Dispatchers
@@ -56,8 +57,10 @@ fun PhonePanel(
     val receive by rememberUpdatedState(onReceive)
     val ask by rememberUpdatedState(onAsk)
     var status by remember { mutableStateOf<String?>(null) }
+    // The viewer's choice in Settings → Remote control → Fixed code (off: a new random code each time).
+    val fixedCode = LocalGraph.current.settings.latest.phoneFixedCode
     val link = remember(form) {
-        PhoneLink(form, onAsk = if (onAsk == null) null else { fields -> kotlinx.coroutines.runBlocking { ask?.invoke(fields) ?: "{}" } }) { fields ->
+        PhoneLink(form, onAsk = if (onAsk == null) null else { fields -> kotlinx.coroutines.runBlocking { ask?.invoke(fields) ?: "{}" } }, fixedCode = fixedCode) { fields ->
             scope.launch(Dispatchers.Main) {
                 status = t("Received from your phone.")
                 receive(fields)

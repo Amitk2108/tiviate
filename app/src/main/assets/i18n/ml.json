@@ -1157,5 +1157,10 @@
 "Also search descriptions, cast and directors": "വിവരണങ്ങളിലും അഭിനേതാക്കളിലും സംവിധായകരിലും തിരയുക",
 "Programme descriptions and series' cast, director and story. Films are found by name: providers don't list their cast. Slower on very big guides.": "പരിപാടികളുടെ വിവരണങ്ങളും സീരീസുകളുടെ അഭിനേതാക്കളും സംവിധായകനും കഥയും. സിനിമകൾ പേരുകൊണ്ടാണ് കണ്ടെത്തുന്നത്: ദാതാക്കൾ അവയുടെ അഭിനേതാക്കളെ നൽകുന്നില്ല. വളരെ വലിയ ഗൈഡുകളിൽ വേഗം കുറയും.",
 "Hide adult films and series": "മുതിർന്നവർക്കുള്ള സിനിമകളും സീരീസുകളും മറയ്ക്കുക",
-"The ones the provider marks for adults, and the ones whose name or group says XXX, 18+ or Adult, in every group. Providers send no age ratings, so some may still show.": "ദാതാവ് മുതിർന്നവർക്കെന്ന് അടയാളപ്പെടുത്തുന്നവയും പേരിലോ ഗ്രൂപ്പിലോ XXX, 18+ അല്ലെങ്കിൽ Adult ഉള്ളവയും, എല്ലാ ഗ്രൂപ്പിലും. ദാതാക്കൾ പ്രായ റേറ്റിംഗ് അയയ്ക്കാത്തതിനാൽ ചിലത് ഇപ്പോഴും കാണിച്ചേക്കാം."
+"The ones the provider marks for adults, and the ones whose name or group says XXX, 18+ or Adult, in every group. Providers send no age ratings, so some may still show.": "ദാതാവ് മുതിർന്നവർക്കെന്ന് അടയാളപ്പെടുത്തുന്നവയും പേരിലോ ഗ്രൂപ്പിലോ XXX, 18+ അല്ലെങ്കിൽ Adult ഉള്ളവയും, എല്ലാ ഗ്രൂപ്പിലും. ദാതാക്കൾ പ്രായ റേറ്റിംഗ് അയയ്ക്കാത്തതിനാൽ ചിലത് ഇപ്പോഴും കാണിച്ചേക്കാം.",
+"Fixed code": "സ്ഥിര കോഡ്",
+"Off: the TV shows a new code each time. On: it keeps the code you choose. Anyone on your Wi-Fi who knows it can send things to this TV, so use at least 6 digits and a network you trust.": "ഓഫ്: ടിവി ഓരോ തവണയും പുതിയ കോഡ് കാണിക്കും. ഓൺ: നിങ്ങൾ തിരഞ്ഞെടുക്കുന്ന കോഡ് സൂക്ഷിക്കും. നിങ്ങളുടെ വൈ-ഫൈയിൽ അത് അറിയാവുന്ന ആർക്കും ഈ ടിവിയിലേക്ക് കാര്യങ്ങൾ അയയ്ക്കാം, അതിനാൽ കുറഞ്ഞത് 6 അക്കങ്ങളും വിശ്വസിക്കുന്ന നെറ്റ്‌വർക്കും ഉപയോഗിക്കുക.",
+"The code needs at least 6 digits.": "കോഡിന് കുറഞ്ഞത് 6 അക്കങ്ങൾ വേണം.",
+"Save code": "കോഡ് സൂക്ഷിക്കുക",
+"Too many wrong codes. Wait %d s, then try again.": "വളരെയധികം തെറ്റായ കോഡുകൾ. %d സെക്കൻഡ് കാത്തിരിക്കുക, തുടർന്ന് വീണ്ടും ശ്രമിക്കുക."
 }

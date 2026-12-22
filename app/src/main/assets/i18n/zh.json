@@ -1155,5 +1155,10 @@
 "Also search descriptions, cast and directors": "同时搜索简介、演员和导演",
 "Programme descriptions and series' cast, director and story. Films are found by name: providers don't list their cast. Slower on very big guides.": "节目简介，以及剧集的演员、导演和剧情。电影按名称查找：提供商不提供其演员。节目指南很大时会较慢。",
 "Hide adult films and series": "隐藏成人电影和剧集",
-"The ones the provider marks for adults, and the ones whose name or group says XXX, 18+ or Adult, in every group. Providers send no age ratings, so some may still show.": "提供商标为成人的，以及名称或分组含有 XXX、18+ 或 Adult 的，在所有分组中。提供商不发送年龄分级，因此可能仍会显示一些。"
+"The ones the provider marks for adults, and the ones whose name or group says XXX, 18+ or Adult, in every group. Providers send no age ratings, so some may still show.": "提供商标为成人的，以及名称或分组含有 XXX、18+ 或 Adult 的，在所有分组中。提供商不发送年龄分级，因此可能仍会显示一些。",
+"Fixed code": "固定验证码",
+"Off: the TV shows a new code each time. On: it keeps the code you choose. Anyone on your Wi-Fi who knows it can send things to this TV, so use at least 6 digits and a network you trust.": "关闭：电视每次显示新的验证码。开启：保留你选择的验证码。同一 Wi-Fi 下知道它的人都能向这台电视发送内容，因此请至少使用 6 位数字，并在你信任的网络上使用。",
+"The code needs at least 6 digits.": "验证码至少需要 6 位数字。",
+"Save code": "保存验证码",
+"Too many wrong codes. Wait %d s, then try again.": "验证码错误次数过多。请等待 %d 秒后重试。"
 }

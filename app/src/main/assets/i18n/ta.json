@@ -1157,5 +1157,10 @@
 "Also search descriptions, cast and directors": "விளக்கங்கள், நடிகர்கள், இயக்குநர்களிலும் தேடு",
 "Programme descriptions and series' cast, director and story. Films are found by name: providers don't list their cast. Slower on very big guides.": "நிகழ்ச்சி விளக்கங்கள் மற்றும் தொடர்களின் நடிகர்கள், இயக்குநர், கதை. திரைப்படங்கள் பெயரால் கிடைக்கும்: வழங்குநர்கள் அவற்றின் நடிகர்களைத் தருவதில்லை. மிகப் பெரிய வழிகாட்டிகளில் மெதுவாக இருக்கும்.",
 "Hide adult films and series": "பெரியவர்களுக்கான திரைப்படங்களையும் தொடர்களையும் மறை",
-"The ones the provider marks for adults, and the ones whose name or group says XXX, 18+ or Adult, in every group. Providers send no age ratings, so some may still show.": "வழங்குநர் பெரியவர்களுக்கு எனக் குறிப்பவையும், பெயரிலோ குழுவிலோ XXX, 18+ அல்லது Adult உள்ளவையும், எல்லாக் குழுக்களிலும். வழங்குநர்கள் வயது மதிப்பீடுகளை அனுப்புவதில்லை, எனவே சில இன்னும் தெரியலாம்."
+"The ones the provider marks for adults, and the ones whose name or group says XXX, 18+ or Adult, in every group. Providers send no age ratings, so some may still show.": "வழங்குநர் பெரியவர்களுக்கு எனக் குறிப்பவையும், பெயரிலோ குழுவிலோ XXX, 18+ அல்லது Adult உள்ளவையும், எல்லாக் குழுக்களிலும். வழங்குநர்கள் வயது மதிப்பீடுகளை அனுப்புவதில்லை, எனவே சில இன்னும் தெரியலாம்.",
+"Fixed code": "நிலையான குறியீடு",
+"Off: the TV shows a new code each time. On: it keeps the code you choose. Anyone on your Wi-Fi who knows it can send things to this TV, so use at least 6 digits and a network you trust.": "ஆஃப்: டிவி ஒவ்வொரு முறையும் புதிய குறியீட்டைக் காட்டும். ஆன்: நீங்கள் தேர்ந்தெடுத்த குறியீட்டை வைத்திருக்கும். உங்கள் வைஃபையில் அதை அறிந்த யாரும் இந்த டிவிக்கு விஷயங்களை அனுப்பலாம், எனவே குறைந்தது 6 இலக்கங்களும் நம்பகமான நெட்வொர்க்கும் பயன்படுத்தவும்.",
+"The code needs at least 6 digits.": "குறியீட்டிற்கு குறைந்தது 6 இலக்கங்கள் தேவை.",
+"Save code": "குறியீட்டைச் சேமி",
+"Too many wrong codes. Wait %d s, then try again.": "பல தவறான குறியீடுகள். %d வினாடிகள் காத்திருந்து, மீண்டும் முயற்சிக்கவும்."
 }

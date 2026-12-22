@@ -1157,5 +1157,10 @@
 "Also search descriptions, cast and directors": "לחפש גם בתיאורים, בשחקנים ובבמאים",
 "Programme descriptions and series' cast, director and story. Films are found by name: providers don't list their cast. Slower on very big guides.": "תיאורי תוכניות, ושחקנים, במאי ועלילה של סדרות. סרטים נמצאים לפי השם: הספקים לא מפרטים את השחקנים שלהם. איטי יותר במדריכים גדולים מאוד.",
 "Hide adult films and series": "הסתרת סרטים וסדרות למבוגרים",
-"The ones the provider marks for adults, and the ones whose name or group says XXX, 18+ or Adult, in every group. Providers send no age ratings, so some may still show.": "אלה שהספק מסמן למבוגרים, ואלה שבשם או בקבוצה שלהם כתוב XXX, 18+ או Adult, בכל קבוצה. הספקים לא שולחים דירוגי גיל, כך שחלק עדיין עשויים להופיע."
+"The ones the provider marks for adults, and the ones whose name or group says XXX, 18+ or Adult, in every group. Providers send no age ratings, so some may still show.": "אלה שהספק מסמן למבוגרים, ואלה שבשם או בקבוצה שלהם כתוב XXX, 18+ או Adult, בכל קבוצה. הספקים לא שולחים דירוגי גיל, כך שחלק עדיין עשויים להופיע.",
+"Fixed code": "קוד קבוע",
+"Off: the TV shows a new code each time. On: it keeps the code you choose. Anyone on your Wi-Fi who knows it can send things to this TV, so use at least 6 digits and a network you trust.": "כבוי: הטלוויזיה מציגה קוד חדש בכל פעם. מופעל: היא שומרת את הקוד שתבחרו. כל מי שב-Wi-Fi שלכם שיודע אותו יכול לשלוח דברים לטלוויזיה הזו, לכן השתמשו בלפחות 6 ספרות וברשת שאתם סומכים עליה.",
+"The code needs at least 6 digits.": "הקוד צריך לפחות 6 ספרות.",
+"Save code": "שמירת הקוד",
+"Too many wrong codes. Wait %d s, then try again.": "יותר מדי קודים שגויים. יש להמתין %d שנ׳ ואז לנסות שוב."
 }

@@ -1157,5 +1157,10 @@
 "Also search descriptions, cast and directors": "Keresés a leírásokban, szereplőkben és rendezőkben is",
 "Programme descriptions and series' cast, director and story. Films are found by name: providers don't list their cast. Slower on very big guides.": "Műsorleírások, valamint a sorozatok szereplői, rendezője és története. A filmeket a nevük alapján találja meg: a szolgáltatók nem adják meg a szereplőiket. Nagyon nagy műsorújságnál lassabb.",
 "Hide adult films and series": "Felnőtt filmek és sorozatok elrejtése",
-"The ones the provider marks for adults, and the ones whose name or group says XXX, 18+ or Adult, in every group. Providers send no age ratings, so some may still show.": "Amelyeket a szolgáltató felnőtteknek jelöl, és amelyek neve vagy csoportja XXX, 18+ vagy Adult, minden csoportban. A szolgáltatók nem küldenek korhatár-besorolást, így néhány még megjelenhet."
+"The ones the provider marks for adults, and the ones whose name or group says XXX, 18+ or Adult, in every group. Providers send no age ratings, so some may still show.": "Amelyeket a szolgáltató felnőtteknek jelöl, és amelyek neve vagy csoportja XXX, 18+ vagy Adult, minden csoportban. A szolgáltatók nem küldenek korhatár-besorolást, így néhány még megjelenhet.",
+"Fixed code": "Rögzített kód",
+"Off: the TV shows a new code each time. On: it keeps the code you choose. Anyone on your Wi-Fi who knows it can send things to this TV, so use at least 6 digits and a network you trust.": "Ki: a TV minden alkalommal új kódot mutat. Be: megtartja a választott kódot. A Wi-Fi-n bárki, aki ismeri, küldhet dolgokat erre a TV-re, ezért használjon legalább 6 számjegyet és megbízható hálózatot.",
+"The code needs at least 6 digits.": "A kódnak legalább 6 számjegyből kell állnia.",
+"Save code": "Kód mentése",
+"Too many wrong codes. Wait %d s, then try again.": "Túl sok hibás kód. Várjon %d mp-et, majd próbálja újra."
 }

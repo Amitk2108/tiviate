@@ -1153,5 +1153,10 @@
 "Also search descriptions, cast and directors": "Sök även i beskrivningar, skådespelare och regissörer",
 "Programme descriptions and series' cast, director and story. Films are found by name: providers don't list their cast. Slower on very big guides.": "Programbeskrivningar och seriers skådespelare, regissör och handling. Filmer hittas på namnet: leverantörer anger inte deras skådespelare. Långsammare med mycket stora guider.",
 "Hide adult films and series": "Dölj filmer och serier för vuxna",
-"The ones the provider marks for adults, and the ones whose name or group says XXX, 18+ or Adult, in every group. Providers send no age ratings, so some may still show.": "De som leverantören märker för vuxna och de vars namn eller grupp säger XXX, 18+ eller Adult, i alla grupper. Leverantörer skickar inga åldersgränser, så en del kan fortfarande visas."
+"The ones the provider marks for adults, and the ones whose name or group says XXX, 18+ or Adult, in every group. Providers send no age ratings, so some may still show.": "De som leverantören märker för vuxna och de vars namn eller grupp säger XXX, 18+ eller Adult, i alla grupper. Leverantörer skickar inga åldersgränser, så en del kan fortfarande visas.",
+"Fixed code": "Fast kod",
+"Off: the TV shows a new code each time. On: it keeps the code you choose. Anyone on your Wi-Fi who knows it can send things to this TV, so use at least 6 digits and a network you trust.": "Av: TV:n visar en ny kod varje gång. På: den behåller koden du väljer. Alla på ditt Wi-Fi som känner till den kan skicka saker till den här TV:n, så använd minst 6 siffror och ett nätverk du litar på.",
+"The code needs at least 6 digits.": "Koden behöver minst 6 siffror.",
+"Save code": "Spara kod",
+"Too many wrong codes. Wait %d s, then try again.": "För många felaktiga koder. Vänta %d s och försök sedan igen."
 }

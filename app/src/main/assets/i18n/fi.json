@@ -1156,5 +1156,10 @@
 "Also search descriptions, cast and directors": "Hae myös kuvauksista, näyttelijöistä ja ohjaajista",
 "Programme descriptions and series' cast, director and story. Films are found by name: providers don't list their cast. Slower on very big guides.": "Ohjelmien kuvaukset sekä sarjojen näyttelijät, ohjaaja ja juoni. Elokuvat löytyvät nimellä: palveluntarjoajat eivät kerro niiden näyttelijöitä. Hitaampi hyvin suurilla oppailla.",
 "Hide adult films and series": "Piilota aikuisten elokuvat ja sarjat",
-"The ones the provider marks for adults, and the ones whose name or group says XXX, 18+ or Adult, in every group. Providers send no age ratings, so some may still show.": "Ne, jotka palveluntarjoaja merkitsee aikuisille, ja ne, joiden nimessä tai ryhmässä lukee XXX, 18+ tai Adult, kaikissa ryhmissä. Palveluntarjoajat eivät lähetä ikärajoja, joten osa voi vielä näkyä."
+"The ones the provider marks for adults, and the ones whose name or group says XXX, 18+ or Adult, in every group. Providers send no age ratings, so some may still show.": "Ne, jotka palveluntarjoaja merkitsee aikuisille, ja ne, joiden nimessä tai ryhmässä lukee XXX, 18+ tai Adult, kaikissa ryhmissä. Palveluntarjoajat eivät lähetä ikärajoja, joten osa voi vielä näkyä.",
+"Fixed code": "Kiinteä koodi",
+"Off: the TV shows a new code each time. On: it keeps the code you choose. Anyone on your Wi-Fi who knows it can send things to this TV, so use at least 6 digits and a network you trust.": "Pois: TV näyttää joka kerta uuden koodin. Päälle: se pitää valitsemasi koodin. Kuka tahansa Wi-Fi-verkossasi, joka tietää sen, voi lähettää asioita tähän televisioon, joten käytä vähintään 6 numeroa ja luotettavaa verkkoa.",
+"The code needs at least 6 digits.": "Koodissa pitää olla vähintään 6 numeroa.",
+"Save code": "Tallenna koodi",
+"Too many wrong codes. Wait %d s, then try again.": "Liian monta väärää koodia. Odota %d s ja yritä sitten uudelleen."
 }

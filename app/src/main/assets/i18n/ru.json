@@ -1157,5 +1157,10 @@
 "Also search descriptions, cast and directors": "Искать также в описаниях, актёрах и режиссёрах",
 "Programme descriptions and series' cast, director and story. Films are found by name: providers don't list their cast. Slower on very big guides.": "Описания передач, а также актёры, режиссёр и сюжет сериалов. Фильмы ищутся по названию: провайдеры не указывают их актёров. Медленнее на очень больших телегидах.",
 "Hide adult films and series": "Скрывать фильмы и сериалы для взрослых",
-"The ones the provider marks for adults, and the ones whose name or group says XXX, 18+ or Adult, in every group. Providers send no age ratings, so some may still show.": "Те, что провайдер отмечает для взрослых, и те, в названии или группе которых есть XXX, 18+ или Adult, во всех группах. Провайдеры не присылают возрастных рейтингов, поэтому некоторые ещё могут показываться."
+"The ones the provider marks for adults, and the ones whose name or group says XXX, 18+ or Adult, in every group. Providers send no age ratings, so some may still show.": "Те, что провайдер отмечает для взрослых, и те, в названии или группе которых есть XXX, 18+ или Adult, во всех группах. Провайдеры не присылают возрастных рейтингов, поэтому некоторые ещё могут показываться.",
+"Fixed code": "Постоянный код",
+"Off: the TV shows a new code each time. On: it keeps the code you choose. Anyone on your Wi-Fi who knows it can send things to this TV, so use at least 6 digits and a network you trust.": "Выкл.: телевизор каждый раз показывает новый код. Вкл.: сохраняется выбранный вами код. Любой в вашей сети Wi-Fi, кто его знает, может отправлять данные на этот телевизор, поэтому используйте не менее 6 цифр и доверенную сеть.",
+"The code needs at least 6 digits.": "Код должен содержать не менее 6 цифр.",
+"Save code": "Сохранить код",
+"Too many wrong codes. Wait %d s, then try again.": "Слишком много неверных кодов. Подождите %d с и попробуйте снова."
 }

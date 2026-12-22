@@ -69,6 +69,47 @@ class PhoneLinkTest {
         assertNotEquals(first, link.code.value)
     }
 
+    /**
+     * A code the viewer chose in Settings (Fixed code, GitHub #140): the TV keeps it, and wrong codes still lock
+     * every code out for a while, as with a random one.
+     */
+    @Test
+    fun aFixedCodeStaysThroughWrongCodes() {
+        val now = AtomicLong(5_000)
+        val fixed = PhoneLink(PhoneLink.Form.PLAYLIST, fixedCode = "123456", clock = { now.get() }) { received.add(it) }
+        assertTrue(fixed.start(0..0))
+        try {
+            assertEquals("123456", fixed.code.value)
+            fun post(vararg fields: Pair<String, String>) = http.newCall(
+                Request.Builder().url("http://127.0.0.1:${fixed.port}/send")
+                    .post(FormBody.Builder().apply { fields.forEach { (k, v) -> add(k, v) } }.build()).build(),
+            ).execute().use { it.code to it.body.string() }
+            repeat(5) { assertEquals(403, post("code" to "000000").first) }
+            assertEquals("the code stays as the viewer set it", "123456", fixed.code.value)
+            val (status, body) = post("code" to "123456")
+            assertEquals("the right code is refused while locked", 429, status)
+            assertTrue("the page is told how long to wait", "\"wait\":30" in body)
+            now.addAndGet(30_000)
+            assertEquals("the right code works once the wait is over", 200, post("code" to "123456", "type" to "xtream").first)
+            assertEquals("xtream", received.poll(5, TimeUnit.SECONDS)!!["type"])
+        } finally {
+            fixed.stop()
+        }
+    }
+
+    /** The phone's page takes a code as long as the viewer's (6+ digits), not 4. */
+    @Test
+    fun aFixedCodePageTakesItsLength() {
+        val fixed = PhoneLink(PhoneLink.Form.PLAYLIST, fixedCode = "123456") {}
+        assertTrue(fixed.start(0..0))
+        try {
+            val page = http.newCall(Request.Builder().url("http://127.0.0.1:${fixed.port}/").build()).execute().use { it.body!!.string() }
+            assertTrue("the page lets all 6 digits be typed", page.contains("'maxlength', '6'"))
+        } finally {
+            fixed.stop()
+        }
+    }
+
     /** A server on any free port with a clock the test moves, so the lock is checked without waiting for it. */
     private val now = AtomicLong(5_000)
     private val guarded = PhoneLink(PhoneLink.Form.PLAYLIST, clock = { now.get() }) { received.add(it) }

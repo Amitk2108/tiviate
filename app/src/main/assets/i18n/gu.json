@@ -1157,5 +1157,10 @@
 "Also search descriptions, cast and directors": "વર્ણન, કલાકારો અને દિગ્દર્શકોમાં પણ શોધો",
 "Programme descriptions and series' cast, director and story. Films are found by name: providers don't list their cast. Slower on very big guides.": "કાર્યક્રમોના વર્ણન અને સિરીઝના કલાકારો, દિગ્દર્શક અને વાર્તા. ફિલ્મો નામથી મળે છે: પ્રદાતાઓ તેમના કલાકારો આપતા નથી. ખૂબ મોટી ગાઇડમાં ધીમું.",
 "Hide adult films and series": "પુખ્ત વયની ફિલ્મો અને સિરીઝ છુપાવો",
-"The ones the provider marks for adults, and the ones whose name or group says XXX, 18+ or Adult, in every group. Providers send no age ratings, so some may still show.": "પ્રદાતા જેને પુખ્ત વય માટે ચિહ્નિત કરે, અને જેનું નામ કે ગ્રુપ XXX, 18+ કે Adult કહે, દરેક ગ્રુપમાં. પ્રદાતાઓ ઉંમરનું રેટિંગ મોકલતા નથી, તેથી કેટલીક હજી દેખાઈ શકે."
+"The ones the provider marks for adults, and the ones whose name or group says XXX, 18+ or Adult, in every group. Providers send no age ratings, so some may still show.": "પ્રદાતા જેને પુખ્ત વય માટે ચિહ્નિત કરે, અને જેનું નામ કે ગ્રુપ XXX, 18+ કે Adult કહે, દરેક ગ્રુપમાં. પ્રદાતાઓ ઉંમરનું રેટિંગ મોકલતા નથી, તેથી કેટલીક હજી દેખાઈ શકે.",
+"Fixed code": "સ્થિર કોડ",
+"Off: the TV shows a new code each time. On: it keeps the code you choose. Anyone on your Wi-Fi who knows it can send things to this TV, so use at least 6 digits and a network you trust.": "બંધ: ટીવી દર વખતે નવો કોડ દેખાડે છે. ચાલુ: તમે પસંદ કરેલો કોડ રાખે છે. તમારા વાઈ-ફાઈ પર જેને તે ખબર હોય તે આ ટીવી પર વસ્તુઓ મોકલી શકે છે, તેથી ઓછામાં ઓછા 6 અંક અને વિશ્વાસપાત્ર નેટવર્ક વાપરો.",
+"The code needs at least 6 digits.": "કોડમાં ઓછામાં ઓછા 6 અંક હોવા જોઈએ.",
+"Save code": "કોડ સાચવો",
+"Too many wrong codes. Wait %d s, then try again.": "ઘણા ખોટા કોડ. %d સેકન્ડ રાહ જુઓ, પછી ફરી પ્રયાસ કરો."
 }

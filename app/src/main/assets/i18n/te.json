@@ -1157,5 +1157,10 @@
 "Also search descriptions, cast and directors": "వివరణలు, నటులు, దర్శకులలో కూడా వెతకండి",
 "Programme descriptions and series' cast, director and story. Films are found by name: providers don't list their cast. Slower on very big guides.": "కార్యక్రమాల వివరణలు, సిరీస్‌ల నటులు, దర్శకుడు, కథ. సినిమాలు పేరుతో దొరుకుతాయి: ప్రొవైడర్లు వాటి నటుల జాబితా ఇవ్వరు. చాలా పెద్ద గైడ్‌లలో నెమ్మదిగా ఉంటుంది.",
 "Hide adult films and series": "పెద్దల సినిమాలు, సిరీస్‌లను దాచు",
-"The ones the provider marks for adults, and the ones whose name or group says XXX, 18+ or Adult, in every group. Providers send no age ratings, so some may still show.": "ప్రొవైడర్ పెద్దలకు అని గుర్తించినవి, పేరు లేదా గ్రూప్‌లో XXX, 18+ లేదా Adult ఉన్నవి, ప్రతి గ్రూప్‌లోనూ. ప్రొవైడర్లు వయసు రేటింగ్‌లు పంపరు, కాబట్టి కొన్ని ఇంకా కనిపించవచ్చు."
+"The ones the provider marks for adults, and the ones whose name or group says XXX, 18+ or Adult, in every group. Providers send no age ratings, so some may still show.": "ప్రొవైడర్ పెద్దలకు అని గుర్తించినవి, పేరు లేదా గ్రూప్‌లో XXX, 18+ లేదా Adult ఉన్నవి, ప్రతి గ్రూప్‌లోనూ. ప్రొవైడర్లు వయసు రేటింగ్‌లు పంపరు, కాబట్టి కొన్ని ఇంకా కనిపించవచ్చు.",
+"Fixed code": "స్థిర కోడ్",
+"Off: the TV shows a new code each time. On: it keeps the code you choose. Anyone on your Wi-Fi who knows it can send things to this TV, so use at least 6 digits and a network you trust.": "ఆఫ్: టీవీ ప్రతిసారీ కొత్త కోడ్ చూపిస్తుంది. ఆన్: మీరు ఎంచుకున్న కోడ్‌ను ఉంచుతుంది. మీ వై-ఫైలో దాన్ని తెలిసిన ఎవరైనా ఈ టీవీకి విషయాలు పంపవచ్చు, కాబట్టి కనీసం 6 అంకెలు మరియు నమ్మకమైన నెట్‌వర్క్ వాడండి.",
+"The code needs at least 6 digits.": "కోడ్‌కు కనీసం 6 అంకెలు అవసరం.",
+"Save code": "కోడ్ సేవ్ చేయి",
+"Too many wrong codes. Wait %d s, then try again.": "చాలా తప్పు కోడ్‌లు. %d సెకన్లు ఆగి, మళ్లీ ప్రయత్నించండి."
 }

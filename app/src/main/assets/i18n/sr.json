@@ -1157,5 +1157,10 @@
 "Also search descriptions, cast and directors": "Traži i u opisima, glumcima i režiserima",
 "Programme descriptions and series' cast, director and story. Films are found by name: providers don't list their cast. Slower on very big guides.": "Opisi emisija i glumci, režiser i radnja serija. Filmovi se pronalaze po nazivu: dobavljači ne navode njihove glumce. Sporije sa veoma velikim vodičima.",
 "Hide adult films and series": "Sakrij filmove i serije za odrasle",
-"The ones the provider marks for adults, and the ones whose name or group says XXX, 18+ or Adult, in every group. Providers send no age ratings, so some may still show.": "One koje dobavljač označi za odrasle i one čiji naziv ili grupa kaže XXX, 18+ ili Adult, u svakoj grupi. Dobavljači ne šalju starosne oznake, pa se neke možda još prikazuju."
+"The ones the provider marks for adults, and the ones whose name or group says XXX, 18+ or Adult, in every group. Providers send no age ratings, so some may still show.": "One koje dobavljač označi za odrasle i one čiji naziv ili grupa kaže XXX, 18+ ili Adult, u svakoj grupi. Dobavljači ne šalju starosne oznake, pa se neke možda još prikazuju.",
+"Fixed code": "Фиксни код",
+"Off: the TV shows a new code each time. On: it keeps the code you choose. Anyone on your Wi-Fi who knows it can send things to this TV, so use at least 6 digits and a network you trust.": "Искључено: ТВ сваки пут покаже нови код. Укључено: задржава код који одаберете. Свако на вашем Wi-Fi-ју ко га зна може слати ствари на овај ТВ, зато користите бар 6 цифара и мрежу којој верујете.",
+"The code needs at least 6 digits.": "Код мора имати бар 6 цифара.",
+"Save code": "Сачувај код",
+"Too many wrong codes. Wait %d s, then try again.": "Превише погрешних кодова. Сачекајте %d с, затим покушајте поново."
 }

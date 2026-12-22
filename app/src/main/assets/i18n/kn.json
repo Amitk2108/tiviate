@@ -1157,5 +1157,10 @@
 "Also search descriptions, cast and directors": "ವಿವರಣೆ, ನಟರು ಮತ್ತು ನಿರ್ದೇಶಕರಲ್ಲೂ ಹುಡುಕಿ",
 "Programme descriptions and series' cast, director and story. Films are found by name: providers don't list their cast. Slower on very big guides.": "ಕಾರ್ಯಕ್ರಮಗಳ ವಿವರಣೆ ಮತ್ತು ಸರಣಿಗಳ ನಟರು, ನಿರ್ದೇಶಕರು ಮತ್ತು ಕಥೆ. ಚಲನಚಿತ್ರಗಳು ಹೆಸರಿನಿಂದ ಸಿಗುತ್ತವೆ: ಪೂರೈಕೆದಾರರು ಅವುಗಳ ನಟರನ್ನು ನೀಡುವುದಿಲ್ಲ. ತುಂಬಾ ದೊಡ್ಡ ಗೈಡ್‌ಗಳಲ್ಲಿ ನಿಧಾನ.",
 "Hide adult films and series": "ವಯಸ್ಕರ ಚಲನಚಿತ್ರಗಳು ಮತ್ತು ಸರಣಿಗಳನ್ನು ಮರೆಮಾಡಿ",
-"The ones the provider marks for adults, and the ones whose name or group says XXX, 18+ or Adult, in every group. Providers send no age ratings, so some may still show.": "ಪೂರೈಕೆದಾರರು ವಯಸ್ಕರಿಗೆಂದು ಗುರುತಿಸಿದವು, ಮತ್ತು ಹೆಸರು ಅಥವಾ ಗುಂಪಿನಲ್ಲಿ XXX, 18+ ಅಥವಾ Adult ಇರುವವು, ಎಲ್ಲಾ ಗುಂಪುಗಳಲ್ಲಿ. ಪೂರೈಕೆದಾರರು ವಯಸ್ಸಿನ ರೇಟಿಂಗ್ ಕಳುಹಿಸುವುದಿಲ್ಲ, ಆದ್ದರಿಂದ ಕೆಲವು ಇನ್ನೂ ಕಾಣಿಸಬಹುದು."
+"The ones the provider marks for adults, and the ones whose name or group says XXX, 18+ or Adult, in every group. Providers send no age ratings, so some may still show.": "ಪೂರೈಕೆದಾರರು ವಯಸ್ಕರಿಗೆಂದು ಗುರುತಿಸಿದವು, ಮತ್ತು ಹೆಸರು ಅಥವಾ ಗುಂಪಿನಲ್ಲಿ XXX, 18+ ಅಥವಾ Adult ಇರುವವು, ಎಲ್ಲಾ ಗುಂಪುಗಳಲ್ಲಿ. ಪೂರೈಕೆದಾರರು ವಯಸ್ಸಿನ ರೇಟಿಂಗ್ ಕಳುಹಿಸುವುದಿಲ್ಲ, ಆದ್ದರಿಂದ ಕೆಲವು ಇನ್ನೂ ಕಾಣಿಸಬಹುದು.",
+"Fixed code": "ಸ್ಥಿರ ಕೋಡ್",
+"Off: the TV shows a new code each time. On: it keeps the code you choose. Anyone on your Wi-Fi who knows it can send things to this TV, so use at least 6 digits and a network you trust.": "ಆಫ್: ಟಿವಿ ಪ್ರತಿ ಬಾರಿ ಹೊಸ ಕೋಡ್ ತೋರಿಸುತ್ತದೆ. ಆನ್: ನೀವು ಆರಿಸಿದ ಕೋಡ್ ಅನ್ನು ಇಟ್ಟುಕೊಳ್ಳುತ್ತದೆ. ನಿಮ್ಮ ವೈ-ಫೈನಲ್ಲಿ ಅದು ಗೊತ್ತಿರುವ ಯಾರಾದರೂ ಈ ಟಿವಿಗೆ ವಿಷಯಗಳನ್ನು ಕಳಿಸಬಹುದು, ಹಾಗಾಗಿ ಕನಿಷ್ಠ 6 ಅಂಕಿಗಳು ಮತ್ತು ನಂಬಿಕೆಯ ನೆಟ್‌ವರ್ಕ್ ಬಳಸಿ.",
+"The code needs at least 6 digits.": "ಕೋಡ್‌ಗೆ ಕನಿಷ್ಠ 6 ಅಂಕಿಗಳು ಬೇಕು.",
+"Save code": "ಕೋಡ್ ಉಳಿಸಿ",
+"Too many wrong codes. Wait %d s, then try again.": "ತುಂಬಾ ತಪ್ಪು ಕೋಡ್‌ಗಳು. %d ಸೆಕೆಂಡ್ ಕಾಯಿರಿ, ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ."
 }

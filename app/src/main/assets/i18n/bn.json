@@ -1157,5 +1157,10 @@
 "Also search descriptions, cast and directors": "বিবরণ, অভিনেতা ও পরিচালকেও খুঁজুন",
 "Programme descriptions and series' cast, director and story. Films are found by name: providers don't list their cast. Slower on very big guides.": "অনুষ্ঠানের বিবরণ এবং সিরিজের অভিনেতা, পরিচালক ও কাহিনি। ছবি নাম দিয়ে খোঁজা হয়: প্রদানকারীরা অভিনেতাদের তালিকা দেয় না। খুব বড় গাইডে ধীর।",
 "Hide adult films and series": "প্রাপ্তবয়স্কদের ছবি ও সিরিজ লুকান",
-"The ones the provider marks for adults, and the ones whose name or group says XXX, 18+ or Adult, in every group. Providers send no age ratings, so some may still show.": "প্রদানকারী যেগুলো প্রাপ্তবয়স্কদের জন্য চিহ্নিত করে, এবং যেগুলোর নাম বা গ্রুপে XXX, 18+ বা Adult আছে, প্রতিটি গ্রুপে। প্রদানকারীরা বয়সের রেটিং পাঠায় না, তাই কিছু এখনও দেখা যেতে পারে।"
+"The ones the provider marks for adults, and the ones whose name or group says XXX, 18+ or Adult, in every group. Providers send no age ratings, so some may still show.": "প্রদানকারী যেগুলো প্রাপ্তবয়স্কদের জন্য চিহ্নিত করে, এবং যেগুলোর নাম বা গ্রুপে XXX, 18+ বা Adult আছে, প্রতিটি গ্রুপে। প্রদানকারীরা বয়সের রেটিং পাঠায় না, তাই কিছু এখনও দেখা যেতে পারে।",
+"Fixed code": "স্থায়ী কোড",
+"Off: the TV shows a new code each time. On: it keeps the code you choose. Anyone on your Wi-Fi who knows it can send things to this TV, so use at least 6 digits and a network you trust.": "বন্ধ: টিভি প্রতিবার নতুন কোড দেখায়। চালু: আপনি যে কোড চয়ন করেন তা রাখে। আপনার ওয়াই-ফাইয়ে যে কেউ এটি জানে সে এই টিভিতে জিনিস পাঠাতে পারে, তাই অন্তত ৬ সংখ্যা এবং বিশ্বস্ত নেটওয়ার্ক ব্যবহার করুন।",
+"The code needs at least 6 digits.": "কোডে অন্তত ৬ সংখ্যা প্রয়োজন।",
+"Save code": "কোড সংরক্ষণ করুন",
+"Too many wrong codes. Wait %d s, then try again.": "অনেকবার ভুল কোড। %d সেকেন্ড অপেক্ষা করুন, তারপর আবার চেষ্টা করুন।"
 }

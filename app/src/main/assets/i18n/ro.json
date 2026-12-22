@@ -1151,5 +1151,10 @@
 "Also search descriptions, cast and directors": "Caută și în descrieri, distribuție și regizori",
 "Programme descriptions and series' cast, director and story. Films are found by name: providers don't list their cast. Slower on very big guides.": "Descrierile emisiunilor și distribuția, regizorul și povestea serialelor. Filmele se găsesc după nume: furnizorii nu le dau distribuția. Mai lent la ghiduri foarte mari.",
 "Hide adult films and series": "Ascunde filmele și serialele pentru adulți",
-"The ones the provider marks for adults, and the ones whose name or group says XXX, 18+ or Adult, in every group. Providers send no age ratings, so some may still show.": "Cele pe care furnizorul le marchează pentru adulți și cele al căror nume sau grup spune XXX, 18+ sau Adult, în fiecare grup. Furnizorii nu trimit clasificări de vârstă, așa că unele pot apărea în continuare."
+"The ones the provider marks for adults, and the ones whose name or group says XXX, 18+ or Adult, in every group. Providers send no age ratings, so some may still show.": "Cele pe care furnizorul le marchează pentru adulți și cele al căror nume sau grup spune XXX, 18+ sau Adult, în fiecare grup. Furnizorii nu trimit clasificări de vârstă, așa că unele pot apărea în continuare.",
+"Fixed code": "Cod fix",
+"Off: the TV shows a new code each time. On: it keeps the code you choose. Anyone on your Wi-Fi who knows it can send things to this TV, so use at least 6 digits and a network you trust.": "Oprit: televizorul afișează un cod nou de fiecare dată. Pornit: păstrează codul ales de dvs. Oricine din Wi-Fi-ul dvs. care îl știe poate trimite lucruri către acest televizor, așa că folosiți cel puțin 6 cifre și o rețea în care aveți încredere.",
+"The code needs at least 6 digits.": "Codul are nevoie de cel puțin 6 cifre.",
+"Save code": "Salvează codul",
+"Too many wrong codes. Wait %d s, then try again.": "Prea multe coduri greșite. Așteptați %d s, apoi încercați din nou."
 }

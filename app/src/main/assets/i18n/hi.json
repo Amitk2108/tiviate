@@ -1157,5 +1157,10 @@
 "Also search descriptions, cast and directors": "विवरण, कलाकारों और निर्देशकों में भी खोजें",
 "Programme descriptions and series' cast, director and story. Films are found by name: providers don't list their cast. Slower on very big guides.": "कार्यक्रमों के विवरण और सीरीज़ के कलाकार, निर्देशक और कहानी। फ़िल्में नाम से मिलती हैं: प्रदाता उनके कलाकार नहीं बताते। बहुत बड़ी गाइड पर धीमा।",
 "Hide adult films and series": "वयस्कों की फ़िल्में और सीरीज़ छिपाएँ",
-"The ones the provider marks for adults, and the ones whose name or group says XXX, 18+ or Adult, in every group. Providers send no age ratings, so some may still show.": "जिन्हें प्रदाता वयस्कों के लिए चिह्नित करता है, और जिनके नाम या ग्रुप में XXX, 18+ या Adult लिखा है, हर ग्रुप में। प्रदाता उम्र की रेटिंग नहीं भेजते, इसलिए कुछ अब भी दिख सकती हैं।"
+"The ones the provider marks for adults, and the ones whose name or group says XXX, 18+ or Adult, in every group. Providers send no age ratings, so some may still show.": "जिन्हें प्रदाता वयस्कों के लिए चिह्नित करता है, और जिनके नाम या ग्रुप में XXX, 18+ या Adult लिखा है, हर ग्रुप में। प्रदाता उम्र की रेटिंग नहीं भेजते, इसलिए कुछ अब भी दिख सकती हैं।",
+"Fixed code": "स्थिर कोड",
+"Off: the TV shows a new code each time. On: it keeps the code you choose. Anyone on your Wi-Fi who knows it can send things to this TV, so use at least 6 digits and a network you trust.": "बंद: टीवी हर बार नया कोड दिखाता है। चालू: यह आपका चुना कोड रखता है। आपके वाई-फ़ाई पर जो भी इसे जानता है वह इस टीवी पर चीज़ें भेज सकता है, इसलिए कम से कम 6 अंक और भरोसेमंद नेटवर्क इस्तेमाल करें।",
+"The code needs at least 6 digits.": "कोड में कम से कम 6 अंक चाहिए।",
+"Save code": "कोड सहेजें",
+"Too many wrong codes. Wait %d s, then try again.": "बहुत सारे गलत कोड। %d सेकंड रुकें, फिर फिर से कोशिश करें।"
 }

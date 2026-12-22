@@ -1157,5 +1157,10 @@
 "Also search descriptions, cast and directors": "Hľadať aj v popisoch, hercoch a režiséroch",
 "Programme descriptions and series' cast, director and story. Films are found by name: providers don't list their cast. Slower on very big guides.": "Popisy relácií a herci, režisér a dej seriálov. Filmy sa hľadajú podľa názvu: poskytovatelia neuvádzajú ich hercov. Pomalšie pri veľmi veľkých sprievodcoch.",
 "Hide adult films and series": "Skryť filmy a seriály pre dospelých",
-"The ones the provider marks for adults, and the ones whose name or group says XXX, 18+ or Adult, in every group. Providers send no age ratings, so some may still show.": "Tie, ktoré poskytovateľ označí pre dospelých, a tie, ktorých názov alebo skupina obsahuje XXX, 18+ alebo Adult, v každej skupine. Poskytovatelia neposielajú vekové hodnotenia, takže niektoré sa môžu ešte zobrazovať."
+"The ones the provider marks for adults, and the ones whose name or group says XXX, 18+ or Adult, in every group. Providers send no age ratings, so some may still show.": "Tie, ktoré poskytovateľ označí pre dospelých, a tie, ktorých názov alebo skupina obsahuje XXX, 18+ alebo Adult, v každej skupine. Poskytovatelia neposielajú vekové hodnotenia, takže niektoré sa môžu ešte zobrazovať.",
+"Fixed code": "Pevný kód",
+"Off: the TV shows a new code each time. On: it keeps the code you choose. Anyone on your Wi-Fi who knows it can send things to this TV, so use at least 6 digits and a network you trust.": "Vypnuté: televízor vždy ukáže nový kód. Zapnuté: zachová kód, ktorý zvolíte. Ktokoľvek na vašej Wi-Fi, kto ho pozná, môže televízoru posielať veci, preto použite aspoň 6 číslic a sieť, ktorej dôverujete.",
+"The code needs at least 6 digits.": "Kód musí mať aspoň 6 číslic.",
+"Save code": "Uložiť kód",
+"Too many wrong codes. Wait %d s, then try again.": "Priveľa chybných kódov. Počkajte %d s a skúste to znova."
 }

@@ -102,7 +102,7 @@ class DeviceSyncManager(private val graph: AppGraph, private val context: Contex
                     else -> "{}"
                 }
             }
-        }) { }
+        }, fixedCode = graph.settings.latest.phoneFixedCode) { }
         private var registration: NsdManager.RegistrationListener? = null
         val code get() = link.code
         val name: String = android.os.Build.MODEL

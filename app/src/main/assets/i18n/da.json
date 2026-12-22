@@ -1151,5 +1151,10 @@
 "Also search descriptions, cast and directors": "Søg også i beskrivelser, skuespillere og instruktører",
 "Programme descriptions and series' cast, director and story. Films are found by name: providers don't list their cast. Slower on very big guides.": "Programbeskrivelser og seriers skuespillere, instruktør og handling. Film findes på navnet: udbydere oplyser ikke deres skuespillere. Langsommere med meget store guider.",
 "Hide adult films and series": "Skjul film og serier for voksne",
-"The ones the provider marks for adults, and the ones whose name or group says XXX, 18+ or Adult, in every group. Providers send no age ratings, so some may still show.": "Dem, udbyderen markerer for voksne, og dem, hvis navn eller gruppe siger XXX, 18+ eller Adult, i alle grupper. Udbydere sender ingen aldersgrænser, så nogle kan stadig vises."
+"The ones the provider marks for adults, and the ones whose name or group says XXX, 18+ or Adult, in every group. Providers send no age ratings, so some may still show.": "Dem, udbyderen markerer for voksne, og dem, hvis navn eller gruppe siger XXX, 18+ eller Adult, i alle grupper. Udbydere sender ingen aldersgrænser, så nogle kan stadig vises.",
+"Fixed code": "Fast kode",
+"Off: the TV shows a new code each time. On: it keeps the code you choose. Anyone on your Wi-Fi who knows it can send things to this TV, so use at least 6 digits and a network you trust.": "Fra: TV'et viser en ny kode hver gang. Til: det beholder koden, du vælger. Alle på dit Wi-Fi, der kender den, kan sende ting til dette TV, så brug mindst 6 cifre og et netværk, du stoler på.",
+"The code needs at least 6 digits.": "Koden skal have mindst 6 cifre.",
+"Save code": "Gem kode",
+"Too many wrong codes. Wait %d s, then try again.": "For mange forkerte koder. Vent %d s, og prøv så igen."
 }
