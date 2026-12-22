@@ -228,24 +228,30 @@ fun SearchScreen(sports: Boolean = false, radar: Boolean = false) {
     LaunchedEffect(text, searchSettings.searchFavoritesFirst, searchSettings.searchLibrary, kids) {
         searching = text.isNotBlank()
         delay(300) // debounce typing
-        val pid = graph.settings.settings.first().activePlaylistId ?: run { searching = false; return@LaunchedEffect }
-        userAgent = graph.playlists.get(pid)?.userAgent
-        val enabled = graph.playlists.playlists.first().filter { it.enabled }
-        activePid = pid
-        playlistsById = enabled.associateBy { it.id }
-        val others = enabled.map { it.id }.filter { it != pid }
-        // Channels at once, the guide's programmes after: on a TV with big guides those took 15 s, and the channels
-        // waited with them under "Nothing found" (GitHub #52).
-        result = if (text.isBlank()) SearchResult(emptyList(), emptyList()) else
-            SearchResult((listOf(pid) + others).flatMap { graph.channels.searchChannels(it, text, searchSettings.searchFavoritesFirst) }, emptyList())
-        val q = text.trim()
-        titles = if (q.length < 2 || !searchSettings.searchLibrary || kids) emptyList() else (listOf(pid) + others).flatMap { id ->
-            // Another playlist's titles say whose they are.
-            val from = playlistsById[id]?.name?.takeIf { id != pid }?.let { "  ·  $it" }.orEmpty()
-            graph.db.vod().findMovies(id, q).map { Triple(it.name, t("Movies") + from, Screen.MovieDetails(id, it.streamId) as Screen) } +
-                graph.db.vod().findSeries(id, q).map { Triple(it.name, t("Series") + from, Screen.SeriesDetails(id, it.seriesId)) }
+        // A search that fails doesn't leave the spinner turning (one replaced by the next letters leaves it to that one).
+        try {
+            val pid = graph.settings.settings.first().activePlaylistId ?: run { searching = false; return@LaunchedEffect }
+            userAgent = graph.playlists.get(pid)?.userAgent
+            val enabled = graph.playlists.playlists.first().filter { it.enabled }
+            activePid = pid
+            playlistsById = enabled.associateBy { it.id }
+            val others = enabled.map { it.id }.filter { it != pid }
+            // Channels at once, the guide's programmes after: on a TV with big guides those took 15 s, and the channels
+            // waited with them under "Nothing found" (GitHub #52).
+            result = if (text.isBlank()) SearchResult(emptyList(), emptyList()) else
+                SearchResult((listOf(pid) + others).flatMap { graph.channels.searchChannels(it, text, searchSettings.searchFavoritesFirst) }, emptyList())
+            val q = text.trim()
+            titles = if (q.length < 2 || !searchSettings.searchLibrary || kids) emptyList() else (listOf(pid) + others).flatMap { id ->
+                // Another playlist's titles say whose they are.
+                val from = playlistsById[id]?.name?.takeIf { id != pid }?.let { "  ·  $it" }.orEmpty()
+                graph.db.vod().findMovies(id, q).map { Triple(it.name, t("Movies") + from, Screen.MovieDetails(id, it.streamId) as Screen) } +
+                    graph.db.vod().findSeries(id, q).map { Triple(it.name, t("Series") + from, Screen.SeriesDetails(id, it.seriesId)) }
+            }
+            if (text.isNotBlank()) result = graph.channels.search(pid, text, searchSettings.searchFavoritesFirst, result.channels, others)
+        } catch (e: Exception) {
+            if (e is kotlinx.coroutines.CancellationException) throw e
+            android.util.Log.w("Tiviate", "Search failed", e)
         }
-        if (text.isNotBlank()) result = graph.channels.search(pid, text, searchSettings.searchFavoritesFirst, result.channels, others)
         searching = false
     }
 
@@ -491,6 +497,8 @@ fun SearchScreen(sports: Boolean = false, radar: Boolean = false) {
                     tag = "search_field", hint = t("Channel or programme"), keyboardType = KeyboardType.Text,
                     onSearch = { }, clearable = true, pill = true, leadingIcon = androidx.compose.material.icons.Icons.Rounded.Search,
                     endRoom = (if (canSpeak) 56.dp else 0.dp) + (if (!kids) 52.dp else 0.dp),
+                    // The guide's programmes can take seconds after the channels: the field shows the search still runs.
+                    busy = searching,
                 )
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     // "Ask Tiviate": what's typed goes to the AI assistant (not in a kids profile).

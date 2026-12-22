@@ -125,11 +125,20 @@ fun LibraryScreen() {
     // -1: not looked up yet; null: no playlist has films, so the one in use (its tabs say they're empty, and why).
     val pid = (if (shownPid == -1L) return else shownPid) ?: settings.activePlaylistId ?: return
     var seriesTab by LibraryTab::series
+    // My list's own tab: its titles and Continue watching only, nothing asked of the provider; Movies and Series show all.
+    // Each visit opens on it when My list has titles (back from a title, the tab stays as it was).
+    val listed by remember(pid) { graph.library.marks(pid, LibraryRepository.MY_LIST) }.collectAsStateWithLifecycle(null)
+    var savedChoice by rememberSaveable { mutableStateOf<Boolean?>(null) }
+    LaunchedEffect(listed != null) { if (savedChoice == null && listed != null) savedChoice = listed!!.isNotEmpty() }
+    val hasList = !phone && listed?.isNotEmpty() == true
+    val savedTab = hasList && savedChoice == true
+    var searchBusy by remember { mutableStateOf(false) }
     var query by rememberSaveable { mutableStateOf("") }
     val search = query.trim()
     var heroImage by remember { mutableStateOf<String?>(null) }
     val first = remember { FocusRequester() }
-    LaunchedEffect(Unit) { focusSoon(first) }
+    // Once My list is known: its tab, when there, comes before Movies and takes the first focus.
+    LaunchedEffect(listed != null) { if (listed != null) focusSoon(first) }
     // TV: Left from the rows or the Movies tab opens the groups beside the menu (like Live TV); closing it goes back there.
     var drawer by remember { mutableStateOf(false) }
     var drawerUsed by remember { mutableStateOf(false) }
@@ -172,20 +181,21 @@ fun LibraryScreen() {
                     // Phones: the bottom bar's Movies and Series tabs pick the tab; the page says which it is.
                     if (phone) Text(if (seriesTab) t("Series") else t("Movies"), modifier = Modifier.padding(top = 4.dp), style = TextStyle(color = Tokens.Text, fontSize = 30.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = (-0.4).sp))
                     else {
-                        Chip(t("Movies"), !seriesTab, "library_tab_movies", Modifier.focusRequester(first).then(leftOpens)) { seriesTab = false }
-                        Chip(t("Series"), seriesTab, "library_tab_series") { seriesTab = true }
+                        if (hasList) Chip(t("My list"), savedTab, "library_tab_mylist", Modifier.focusRequester(first).then(leftOpens)) { savedChoice = true }
+                        Chip(t("Movies"), !savedTab && !seriesTab, "library_tab_movies", if (hasList) Modifier else Modifier.focusRequester(first).then(leftOpens)) { savedChoice = false; seriesTab = false }
+                        Chip(t("Series"), !savedTab && seriesTab, "library_tab_series") { savedChoice = false; seriesTab = true }
                     }
                     if (!phone) {
                         Box(Modifier.weight(1f))
-                        Box(Modifier.width(340.dp)) { SearchField(query) { query = it } }
+                        Box(Modifier.width(340.dp)) { SearchField(query, searchBusy && search.isNotEmpty()) { query = it } }
                     }
                 }
-                if (phone) SearchField(query) { query = it }
+                if (phone) SearchField(query, searchBusy && search.isNotEmpty()) { query = it }
                 if (search.isNotEmpty()) {
-                    LibraryGrid(pid, seriesTab, all = true, category = null, search = search, sort = VodSort.PROVIDER, modifier = Modifier.weight(1f))
+                    LibraryGrid(pid, seriesTab, all = true, category = null, search = search, sort = VodSort.PROVIDER, modifier = Modifier.weight(1f), onSearching = { searchBusy = it })
                 } else {
                     HomeRows(
-                        pid, seriesTab, onHeroImage = { heroImage = it }, modifier = Modifier.weight(1f), rowsFocus = rowsFocus,
+                        pid, seriesTab, saved = savedTab, onHeroImage = { heroImage = it }, modifier = Modifier.weight(1f), rowsFocus = rowsFocus,
                         onLeft = if (tv) ({ openDrawer(fromTabs = false) }) else null,
                         onResumeHold = { holding = it; held = true },
                         removing = removing, onRemoved = { removing = null },
@@ -305,6 +315,8 @@ private fun LibraryDrawer(pid: Long, series: Boolean, onClose: () -> Unit) {
 @Composable
 private fun HomeRows(
     pid: Long, series: Boolean, onHeroImage: (String?) -> Unit, modifier: Modifier,
+    /** The My list tab: Continue watching and My list's films and series, from the database only. */
+    saved: Boolean = false,
     rowsFocus: FocusRequester = remember { FocusRequester() },
     /** Left past the first poster of a row (TV: opens the groups). */
     onLeft: (() -> Unit)? = null,
@@ -318,16 +330,19 @@ private fun HomeRows(
     val phone = LocalFormFactor.current == FormFactor.PHONE
     val vod = graph.db.vod()
     val resume by remember(pid) { graph.library.continueWatching(pid) }.collectAsStateWithLifecycle(emptyList())
-    val recent by remember(pid, series) { if (series) flowOf(emptyList()) else vod.recentMovies(pid, 20) }.collectAsStateWithLifecycle(emptyList())
+    val recent by remember(pid, series, saved) { if (series || saved) flowOf(emptyList()) else vod.recentMovies(pid, 20) }.collectAsStateWithLifecycle(emptyList())
     val myList by remember(pid, series) { if (series) vod.markedSeries(pid, LibraryRepository.MY_LIST) else vod.markedMovies(pid, LibraryRepository.MY_LIST) }.collectAsStateWithLifecycle(emptyList())
-    val favorites by remember(pid, series) { if (series) vod.markedSeries(pid, LibraryRepository.FAVORITE) else vod.markedMovies(pid, LibraryRepository.FAVORITE) }.collectAsStateWithLifecycle(emptyList())
+    // The My list tab: its films and its series, each in a row.
+    val savedMovies by remember(pid, saved) { if (saved) vod.markedMovies(pid, LibraryRepository.MY_LIST) else flowOf(emptyList()) }.collectAsStateWithLifecycle(emptyList())
+    val savedSeries by remember(pid, saved) { if (saved) vod.markedSeries(pid, LibraryRepository.MY_LIST) else flowOf(emptyList()) }.collectAsStateWithLifecycle(emptyList())
+    val favorites by remember(pid, series, saved) { if (saved) flowOf(emptyList()) else if (series) vod.markedSeries(pid, LibraryRepository.FAVORITE) else vod.markedMovies(pid, LibraryRepository.FAVORITE) }.collectAsStateWithLifecycle(emptyList())
     val categories by remember(pid, series) { if (series) vod.seriesCategories(pid) else vod.movieCategories(pid) }.collectAsStateWithLifecycle(null)
     val heroSeries by remember(pid, series) { if (series) vod.heroSeries(pid, 6) else flowOf(emptyList()) }.collectAsStateWithLifecycle(emptyList())
     val newEpisodes by remember(pid) { vod.seriesWithNewEpisodes(pid) }.collectAsStateWithLifecycle(emptyList())
-    val resumeHere = remember(resume, series) { resume.filter { (it.progress.seriesId != null) == series } }
-    // With a TMDB key: today's most watched that this playlist has, and more like the title watched last.
+    val resumeHere = remember(resume, series, saved) { if (saved) resume else resume.filter { (it.progress.seriesId != null) == series } }
+    // With a TMDB key: today's most watched that this playlist has, and more like the title watched last (not on My list's tab).
     val services by remember { graph.meta.services }.collectAsStateWithLifecycle(emptySet())
-    val online = MetaRepository.Service.TMDB in services
+    val online = !saved && MetaRepository.Service.TMDB in services
     val kind = if (series) Kind.TV else Kind.MOVIE
     val top10 by produceState(emptyList<Any>(), pid, series, online) {
         value = if (online) graph.library.findInLibrary(pid, graph.meta.trending().filter { it.kind == kind }).take(10) else emptyList()
@@ -344,22 +359,22 @@ private fun HomeRows(
     }
 
     // The hero: the highlighted title; until one is highlighted, recent titles in turn (every 8 s, not without animations).
-    var highlighted by remember(series) { mutableStateOf<Any?>(null) }
-    val pool: List<Any> = if (series) heroSeries else recent.take(6)
-    var turn by remember(series) { mutableIntStateOf(0) }
+    var highlighted by remember(series, saved) { mutableStateOf<Any?>(null) }
+    val pool: List<Any> = if (saved) (savedSeries.filter { it.backdrop != null } + savedMovies).take(6) else if (series) heroSeries else recent.take(6)
+    var turn by remember(series, saved) { mutableIntStateOf(0) }
     LaunchedEffect(pool.size, highlighted == null, ThemeState.animations) {
         if (highlighted != null || pool.size < 2 || !ThemeState.animations) return@LaunchedEffect
         while (true) { delay(8_000); turn++ }
     }
     val shown = highlighted ?: pool.getOrNull(turn % pool.size.coerceAtLeast(1))
-    val filmDetails = remember(pid) { mutableStateMapOf<Long, XtreamDetails>() }
+    val filmDetails = remember(pid, saved) { mutableStateMapOf<Long, XtreamDetails>() }
     val shownFilm = (shown as? MovieEntity)?.streamId
-    LaunchedEffect(shownFilm) {
+    LaunchedEffect(shownFilm, saved) {
         val id = shownFilm ?: return@LaunchedEffect
         if (id in filmDetails) return@LaunchedEffect
         delay(300) // only the title the viewer stops on
         val playlist = graph.playlists.get(pid) ?: return@LaunchedEffect
-        filmDetails[id] = graph.library.movieDetails(playlist, id)
+        filmDetails[id] = graph.library.movieDetails(playlist, id, offline = saved)
     }
     val image = when (shown) {
         is MovieEntity -> filmDetails[shown.streamId]?.backdrop
@@ -452,6 +467,11 @@ private fun HomeRows(
                     Box(Modifier.homeRow("recent")) {
                         TitleRow(pid, t("Recently added"), "recent", recent, card, newEpisodes, highlight) { nav.push(Screen.LibraryAll(series = false, category = null, all = true, newest = true)) }
                     }
+                }
+                if (saved) {
+                    if (savedMovies.isNotEmpty()) item(key = "mylist_movies") { Box(Modifier.homeRow("mylist_movies")) { TitleRow(pid, t("Movies"), "mylist_movies", savedMovies, card, newEpisodes, highlight, showAll = null) } }
+                    if (savedSeries.isNotEmpty()) item(key = "mylist_series") { Box(Modifier.homeRow("mylist_series")) { TitleRow(pid, t("Series"), "mylist_series", savedSeries, card, newEpisodes, highlight, showAll = null) } }
+                    return@LazyColumn
                 }
                 if (myList.isNotEmpty()) item(key = "mylist") { Box(Modifier.homeRow("mylist")) { TitleRow(pid, t("My list"), "mylist", myList, card, newEpisodes, highlight, showAll = null) } }
                 if (favorites.isNotEmpty()) item(key = "favorites") { Box(Modifier.homeRow("favorites")) { TitleRow(pid, t("Favorites"), "favorites", favorites, card, newEpisodes, highlight, showAll = null) } }
@@ -675,11 +695,13 @@ private fun ResumeRow(pid: Long, resume: List<Resume>, cardWidth: Dp, onHold: (R
                 ) {
                     Column {
                         Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).background(Tokens.Raised)) { RemoteImage(next?.poster ?: p.poster, Modifier.fillMaxSize()) }
-                        if (next == null) ProgressLine((p.positionMs.toFloat() / p.durationMs.coerceAtLeast(1)).coerceIn(0f, 1f))
+                        // Finished, next episode not known (provider didn't answer): the card opens the series.
+                        if (next == null && !p.finished) ProgressLine((p.positionMs.toFloat() / p.durationMs.coerceAtLeast(1)).coerceIn(0f, 1f))
                         Column(Modifier.padding(horizontal = 10.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                            Text(next?.title ?: p.title, maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Text, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.Medium))
+                            // Next episode not known: the series' name (the card opens it), not the episode already watched.
+                            Text(next?.title ?: if (p.finished) p.title.substringBefore(" · ") else p.title, maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Text, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.Medium))
                             Text(
-                                if (next != null) t("Next episode") else tf("%s left", clock(p.durationMs - p.positionMs)),
+                                if (next != null || p.finished) t("Next episode") else tf("%s left", clock(p.durationMs - p.positionMs)),
                                 style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize),
                             )
                         }
