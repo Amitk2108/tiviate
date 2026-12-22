@@ -317,4 +317,40 @@ class Media3EngineTest {
         engine.release()
         server.shutdown()
     }
+
+    /** Report 319: a Pluto TV link from a public list gets a session of its own; other links stay as they are. */
+    @Test
+    fun aPlutoLinkGetsItsOwnSession() {
+        val shared = "https://service-stitcher.clusters.pluto.tv/v1/stitch/embed/hls/channel/abc/master.m3u8?appName=web&deviceId=1111&sid=2222&serverSideAds=false"
+        assertEquals(
+            "https://service-stitcher.clusters.pluto.tv/v1/stitch/embed/hls/channel/abc/master.m3u8?appName=web&deviceId=dev&sid=mine&serverSideAds=false",
+            withOwnPlutoSession(shared, "mine", "dev"),
+        )
+        val other = "https://example.com/live/master.m3u8?sid=2222&deviceId=1111"
+        assertEquals(other, withOwnPlutoSession(other, "mine", "dev"))
+        assertEquals("https://notpluto.tv/x?sid=1", withOwnPlutoSession("https://notpluto.tv/x?sid=1", "mine", "dev"))
+    }
+
+    /** GitHub #105: an archive that can't seek reopens from the new place with the same form of link that played. */
+    @Test
+    fun aReopenedArchiveKeepsTheFormThatPlayed() {
+        val links = listOf("a.ts", "a.m3u8", "timeshift.php")
+        assertEquals("a.ts", sameArchiveForm(links, remaining = 2))
+        assertEquals("a.m3u8", sameArchiveForm(links, remaining = 1))
+        assertEquals("timeshift.php", sameArchiveForm(links, remaining = 0))
+        assertNull(sameArchiveForm(links, remaining = 3))
+    }
+
+    /** GitHub #105: where a reopened archive starts. Xtream's links name whole minutes, and a jump forward must still go forward. */
+    @Test
+    fun aReopenedArchiveStartsInsideTheProgrammeOnTheRightStep() {
+        val s = 1_800_000_000_000L // on a whole minute
+        val e = s + 30 * 60_000
+        assertEquals("links with seconds: exactly there", s + 754_000, archiveReopenStart(s, e, 754_000, minutes = false, forwardFromMs = null))
+        assertEquals("Xtream: the whole minute", s + 720_000, archiveReopenStart(s, e, 754_000, minutes = true, forwardFromMs = null))
+        assertEquals("+10 s from 12:30 doesn't land back at 12:00", s + 780_000, archiveReopenStart(s, e, 760_000, minutes = true, forwardFromMs = 750_000))
+        assertEquals("a jump back stays back", s + 660_000, archiveReopenStart(s, e, 700_000, minutes = true, forwardFromMs = null))
+        assertEquals("never past the last minute", e - 60_000, archiveReopenStart(s, e, 40 * 60_000, minutes = true, forwardFromMs = 29 * 60_000))
+        assertEquals("never before the start", s, archiveReopenStart(s, e, -5_000, minutes = false, forwardFromMs = null))
+    }
 }

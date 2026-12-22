@@ -45,7 +45,7 @@ object Catchup {
         if (!supported(type, source)) return emptyList()
         val t = Times(startMs / 1000, endMs / 1000, nowMs / 1000)
         return when (val kind = type?.trim()?.lowercase()) {
-            "xc" -> listOfNotNull(xtream(liveUrl, t, zone))
+            "xc" -> xtream(liveUrl, t, zone)
             STALKER -> listOfNotNull(stalker(liveUrl, t))
             // A whole archive link (often another host, GitHub #31) is what the provider means; the live link's form comes next.
             "shift" -> listOfNotNull(source?.takeIf { it.contains("://") }?.let { expand(it, t, local) }, shift(liveUrl, t))
@@ -96,13 +96,16 @@ object Catchup {
         // on their links: Xtream and Flussonic servers ignore a query they don't know and would play live instead.
         val playseek = liveUrl + (if ('?' in liveUrl) "&" else "?") + "playseek=" + ymdhms(t.start, local) + "-" + ymdhms(t.end, local)
         val huawei = HUAWEI_PATH.containsMatchIn(liveUrl.substringBefore('?'))
-        val usual = listOfNotNull(xtream(liveUrl, t, zone)) + (if (flussonic) flussonic(liveUrl, t, preferTs = file == "mpegts") else emptyList()) + shift(liveUrl, t)
+        // Many Huawei servers keep the archive under /TVOD/ where the live stream is /PLTV/: that form comes next.
+        val tvod = PLTV.replaceFirst(playseek, "/TVOD/").takeIf { huawei && it != playseek }
+        val usual = xtream(liveUrl, t, zone) + (if (flussonic) flussonic(liveUrl, t, preferTs = file == "mpegts") else emptyList()) + shift(liveUrl, t)
         // EDEM (GitHub #47) answers any file name in the channel's folder with live TV: its own ?utc= form must lead.
         if (EDEM_PATH.containsMatchIn(liveUrl.substringBefore('?'))) return listOf(shift(liveUrl, t)) + usual.dropLast(1) + playseek
-        return if (huawei) listOf(playseek) + usual else usual + playseek
+        return if (huawei) listOfNotNull(playseek, tvod) + usual else usual + playseek
     }
 
     private val HUAWEI_PATH = Regex("/(?:PLTV|TVOD)/", RegexOption.IGNORE_CASE)
+    private val PLTV = Regex("/PLTV/", RegexOption.IGNORE_CASE)
     private val EDEM_PATH = Regex("""/iptv/[^/]+/\d+/index\.m3u8$""")
 
     /** The playseek stamp the Huawei/ZTE servers want: four digits a piece, in the server's own clock. */
@@ -110,13 +113,17 @@ object Catchup {
 
     private val XTREAM_LIVE = Regex("""^(https?://[^/]+)/(?:live/)?([^/]+)/([^/]+)/(\d+)(?:\.\w+)?(?:\?.*)?$""")
 
-    /** `http://host/live/user/pass/123.ts` → `http://host/timeshift/user/pass/<minutes>/<Y-m-d:H-M>/123.ts`. */
-    private fun xtream(liveUrl: String, t: Times, zone: TimeZone): String? {
-        val m = XTREAM_LIVE.find(liveUrl) ?: return null
+    /**
+     * `http://host/live/user/pass/123.ts` → `http://host/timeshift/user/pass/<minutes>/<Y-m-d:H-M>/123.ts`, then the same as
+     * HLS and the older `streaming/timeshift.php` form, which some panels answer instead. Empty for a link of another shape.
+     */
+    private fun xtream(liveUrl: String, t: Times, zone: TimeZone): List<String> {
+        val m = XTREAM_LIVE.find(liveUrl) ?: return emptyList()
         val (base, user, pass, id) = m.destructured
         val minutes = (t.duration + 59) / 60
         val start = format(t.start, "Y-m-d:H-M", zone)
-        return "$base/timeshift/$user/$pass/$minutes/$start/$id.ts"
+        val path = "$base/timeshift/$user/$pass/$minutes/$start/$id"
+        return listOf("$path.ts", "$path.m3u8", "$base/streaming/timeshift.php?username=$user&password=$pass&stream=$id&start=$start&duration=$minutes")
     }
 
     /**

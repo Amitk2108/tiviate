@@ -1,0 +1,1 @@
+Fixed: archive going back to the start after a jump or a reconnect (Xtream, Flussonic .ts archives); more archive forms tried (Xtream HLS and timeshift.php, Huawei TVOD); Record no longer records the live channel while watching the archive; AI subtitles' original line; Pluto TV channels stalling.

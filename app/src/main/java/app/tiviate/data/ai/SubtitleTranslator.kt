@@ -33,6 +33,9 @@ class SubtitleTranslator(private val graph: AppGraph, private val clock: () -> L
 
     /** From the player, on its thread, each time the subtitle lines change ([lines] null: none shown). */
     fun onCues(lines: String?) {
+        // The player repeats a line while it shows; starting its translation again each time, a service slower than the
+        // repeats never answered (discussion #175).
+        if (lines == current) return
         current = lines
         _original.value = lines?.takeIf { it.isNotBlank() }
         job?.cancel()

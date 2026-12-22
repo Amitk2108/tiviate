@@ -111,19 +111,17 @@ private fun PlayerSurface(engine: PlaybackEngine, modifier: Modifier, blackOnSwi
         translating -> translated
         else -> null
     }
-    // Discussion #175: the original above, when asked for and once the translation differs from it.
-    val above = when {
-        !settings.aiSubtitlesBilingual || !translating -> null
-        live -> heard
-        else -> original
-    }?.takeIf { it != line }
-    line?.let { TranslatedSubtitle(it, above, settings.subtitleSize, settings.subtitlePosition, settings.subtitleBackground) }
+    // Discussion #175: with "Show the original above the translation" the original keeps its small line on top from the
+    // moment it shows, and the translation comes under it (it took the original's place, then moved it up).
+    val source = if (settings.aiSubtitlesBilingual && translating) (if (live) heard else original) else null
+    val main = if (source != null) line?.takeIf { it != source } else line
+    if (main != null || source != null) TranslatedSubtitle(main, source, settings.subtitleSize, settings.subtitlePosition, settings.subtitleBackground)
     }
 }
 
 /** An AI-translated subtitle line, drawn where the player's own would be, in Tiviate's subtitle look. */
 @Composable
-private fun androidx.compose.foundation.layout.BoxScope.TranslatedSubtitle(line: String, original: String?, size: SubtitleSize, position: SubtitlePosition, background: SubtitleBackground) {
+private fun androidx.compose.foundation.layout.BoxScope.TranslatedSubtitle(line: String?, original: String?, size: SubtitleSize, position: SubtitlePosition, background: SubtitleBackground) {
     androidx.compose.foundation.layout.BoxWithConstraints(Modifier.matchParentSize()) {
         val heightPx = constraints.maxHeight
         val density = LocalDensity.current
@@ -149,7 +147,7 @@ private fun androidx.compose.foundation.layout.BoxScope.TranslatedSubtitle(line:
                     style = style.copy(color = androidx.compose.ui.graphics.Color(0xFFD0D0D0), fontSize = textSp * 0.85f),
                 )
             }
-            androidx.tv.material3.Text(line, modifier = Modifier.background(box).padding(horizontal = 8.dp, vertical = 2.dp).testTag("ai_subtitle"), style = style)
+            line?.let { androidx.tv.material3.Text(it, modifier = Modifier.background(box).padding(horizontal = 8.dp, vertical = 2.dp).testTag("ai_subtitle"), style = style) }
         }
     }
 }

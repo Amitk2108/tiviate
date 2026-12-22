@@ -41,6 +41,9 @@ class CatchupTest {
         // PR #36 (yuxi1989): Huawei/ZTE links (/PLTV/, /TVOD/, GitHub #21) take playseek, in the server's clock, first; the query (often a token) stays.
         val hw = Catchup.urls("auto", null, "http://cdn/PLTV/88888888/224/3221227262/index.m3u8?token=t", start, end, now, local = java.util.TimeZone.getTimeZone("GMT+08:00"))
         assertEquals("http://cdn/PLTV/88888888/224/3221227262/index.m3u8?token=t&playseek=20261023200000-20261023210000", hw.first())
+        // Many Huawei servers keep the archive under /TVOD/: that form comes next.
+        assertEquals("http://cdn/TVOD/88888888/224/3221227262/index.m3u8?token=t&playseek=20261023200000-20261023210000", hw[1])
+        assertEquals("a /TVOD/ link has no second form", 1, Catchup.urls("auto", null, "http://cdn/TVOD/1/index.m3u8", start, end, now).count { "/TVOD/" in it && "playseek=" in it })
         assertTrue(Catchup.available("auto", null, 3, start, end, now))
     }
 
@@ -66,6 +69,15 @@ class CatchupTest {
         // Links without /live/ work too.
         assertEquals("http://host/timeshift/u/p/30/2026-11-20:09-00/7.ts", best("xc", null, "http://host/u/p/7", start, end, now))
         assertNull(best("xc", null, "http://host/playlist.m3u8", start, end, now))
+        // Then the same as HLS and the older timeshift.php form, which some panels answer instead.
+        assertEquals(
+            listOf(
+                "http://host/timeshift/u/p/30/2026-11-20:09-00/7.ts",
+                "http://host/timeshift/u/p/30/2026-11-20:09-00/7.m3u8",
+                "http://host/streaming/timeshift.php?username=u&password=p&stream=7&start=2026-11-20:09-00&duration=30",
+            ),
+            Catchup.urls("xc", null, "http://host/live/u/p/7.ts", start, end, now),
+        )
     }
 
     /** GitHub #103 (Wink): "append" on a link that already has a query (a token) goes on with "&", not a second "?". */

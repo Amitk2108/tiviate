@@ -104,6 +104,8 @@ class Media3Engine(
     private val avoidedDecoders: MutableSet<String> = java.util.Collections.synchronizedSet(mutableSetOf())
     @Volatile private var videoDecoderName: String? = null
     private var stillHereAtMs = 0L
+    /** A Pluto TV session of this playback's own (see [withOwnPlutoSession]). */
+    @Volatile private var plutoSid = java.util.UUID.randomUUID().toString()
     private val outOfOrder = OutOfOrderWatch()
     private var stallNoted = false
     private var droppedFrames = 0
@@ -271,7 +273,10 @@ class Media3Engine(
             send(cueGroup.cues.mapNotNull { it.text?.toString()?.trim()?.ifEmpty { null } }.joinToString("\n").ifEmpty { null })
         }
 
-        override fun onTimelineChanged(timeline: androidx.media3.common.Timeline, reason: Int) = checkArchiveWindow(timeline)
+        override fun onTimelineChanged(timeline: androidx.media3.common.Timeline, reason: Int) {
+            noteArchiveSeekable(timeline)
+            checkArchiveWindow(timeline)
+        }
 
         override fun onPlaybackStateChanged(playbackState: Int) {
             _state.update { it.copy(isBuffering = playbackState == Player.STATE_BUFFERING || handingOver) }
@@ -565,6 +570,7 @@ class Media3Engine(
         alternatives: List<String>, subtitle: ExternalSubtitle?, quick: Boolean,
     ) {
         main.removeCallbacks(retryRunnable)
+        plutoSid = java.util.UUID.randomUUID().toString()
         request = Request(
             workingUrl[channelKey]?.takeIf { StreamFallback.otherFormat(it) == url } ?: url, headers, userAgent, channelKey,
             originalUrl = url, startAtMs = startAtMs, drm = drm, manifestMime = manifestMime, alternatives = alternatives, subtitle = subtitle,
@@ -573,6 +579,10 @@ class Media3Engine(
         reconnector.quick = quick
         pausedAtMs = null
         rewound = false
+        archiveOffsetMs = 0
+        archiveUnseekable = false
+        main.removeCallbacks(reopenRunnable)
+        reopenAt = null
         if (soundOff) {
             soundOff = false
             player.trackSelectionParameters = player.trackSelectionParameters.buildUpon().setTrackTypeDisabled(C.TRACK_TYPE_AUDIO, false).build()
@@ -597,6 +607,10 @@ class Media3Engine(
 
     private fun startCurrent(keepPlace: Boolean = false) {
         val r = request ?: return
+        // An archive that can't seek would start over (Media3 plays such a stream from its start): it reopens at its place.
+        if (keepPlace && archiveUnseekable && player.playbackState != Player.STATE_ENDED) {
+            archiveLinkAt(r, archiveOffsetMs + player.currentPosition)?.let { request = it; return startCurrent() }
+        }
         handingOver = false
         // A film reconnecting mid-way carries on where it was (at its end it starts again, as before).
         val place = if (keepPlace && isFilm() && player.playbackState != Player.STATE_ENDED) player.currentPosition
@@ -619,7 +633,10 @@ class Media3Engine(
         val dataSource = androidx.media3.datasource.ResolvingDataSource.Factory(androidx.media3.datasource.DefaultDataSource.Factory(context, network)) { spec ->
             val proxied = UdpProxy.rewrite(spec.uri.toString(), settings.udpProxy)
             if (proxied != spec.uri.toString()) spec.withUri(android.net.Uri.parse(proxied))
-            else if (spec.uri.scheme != app.tiviate.data.stalker.StalkerLinks.SCHEME) spec
+            else if (spec.uri.scheme != app.tiviate.data.stalker.StalkerLinks.SCHEME) {
+                val own = withOwnPlutoSession(spec.uri.toString(), plutoSid)
+                if (own == spec.uri.toString()) spec else spec.withUri(android.net.Uri.parse(own))
+            }
             else spec.withUri(android.net.Uri.parse(app.tiviate.data.stalker.StalkerLinks.resolve(spec.uri.toString()) ?: throw java.io.IOException("The portal gave no link for this channel")))
                 .withAdditionalHeaders(app.tiviate.data.stalker.StalkerLinks.headers(spec.uri.toString()))
         }
@@ -913,6 +930,59 @@ class Media3Engine(
     /** The channel's live link while an archive plays: an archive form that is this link plus a query can be ignored. */
     @Volatile var archiveLive: String? = null
 
+    /**
+     * The same archive from a later start (epoch ms), as the caller's list of forms: a stream that can't seek (an Xtream or
+     * Flussonic .ts archive) reopens at the place instead, since Media3 sends a seek in it back to its start (GitHub #105).
+     */
+    @Volatile var archiveFrom: ((startMs: Long) -> List<String>)? = null
+
+    /** How far into the programme the archive link playing starts (it was reopened there). */
+    private var archiveOffsetMs = 0L
+
+    /** The archive playing can't seek (its timeline says so): jumps and reconnects reopen it at the place. */
+    private var archiveUnseekable = false
+
+    private fun noteArchiveSeekable(timeline: androidx.media3.common.Timeline) {
+        if (archiveSpan == null || archiveUnseekable || timeline.isEmpty) return
+        val w = timeline.getWindow(player.currentMediaItemIndex.coerceIn(0, timeline.windowCount - 1), androidx.media3.common.Timeline.Window())
+        if (w.isPlaceholder || w.isSeekable) return
+        archiveUnseekable = true
+        app.tiviate.data.EventLog.note("Player", "${app.tiviate.data.Logs.archiveForm(request?.url.orEmpty())} can't seek: a jump reopens the archive at that place")
+    }
+
+    /**
+     * The archive link of the form playing now, from [targetMs] into the programme; null when there's no list to make it from.
+     * [forwardFromMs]: a jump forward from there, which must not land back before it.
+     */
+    private fun archiveLinkAt(r: Request, targetMs: Long, forwardFromMs: Long? = null): Request? {
+        val span = archiveSpan ?: return null
+        val from = archiveFrom ?: return null
+        fun form(startMs: Long) = runCatching { from(startMs) }.getOrNull()?.let { sameArchiveForm(it, r.alternatives.size) }
+        var start = archiveReopenStart(span.first, span.second, targetMs, minutes = false, forwardFromMs)
+        var link = form(start) ?: return null
+        if (MINUTE_ARCHIVE.containsMatchIn(link)) {
+            start = archiveReopenStart(span.first, span.second, targetMs, minutes = true, forwardFromMs)
+            link = form(start) ?: return null
+        }
+        val url = if (r.url != r.originalUrl) StreamFallback.otherFormat(link) ?: link else link
+        archiveOffsetMs = start - span.first
+        app.tiviate.data.EventLog.note("Player", "Archive reopened ${archiveOffsetMs / 1000}s in: ${app.tiviate.data.Logs.archiveForm(url)}")
+        return r.copy(url = url, originalUrl = link, archiveChecked = true)
+    }
+
+    /** A jump waiting to reopen the archive (held arrows send several): where it lands, and where the first one began. */
+    private var reopenAt: Pair<Long, Long>? = null
+
+    private val reopenRunnable = Runnable {
+        val (target, began) = reopenAt ?: return@Runnable
+        reopenAt = null
+        val moved = request?.let { archiveLinkAt(it, target, began.takeIf { target > it }) } ?: return@Runnable
+        request = moved
+        reconnector.reset()
+        _state.update { it.copy(isBuffering = true, error = null, issue = null, issueDetail = null) }
+        startCurrent()
+    }
+
     /** The server answered every archive link with live TV (GitHub #31): the caller plays the channel live and says so. */
     var onArchiveIgnored: (() -> Unit)? = null
 
@@ -981,7 +1051,8 @@ class Media3Engine(
         // first moment of the stretch, so it does not blink away between one stretch and the next.
         archiveSpan?.let { span ->
             val total = (span.second - span.first).coerceAtLeast(1L)
-            return SeekInfo(p.currentPosition.coerceIn(0, total), total, live = false)
+            val at = reopenAt?.first ?: (archiveOffsetMs + p.currentPosition)
+            return SeekInfo(at.coerceIn(0, total), total, live = false)
         }
         if (request == null || !p.isCurrentMediaItemSeekable) return null
         val duration = p.duration
@@ -1002,6 +1073,12 @@ class Media3Engine(
         // GitHub #105 (RWKomov): something sends an archive back to its start seconds after a jump; the report names the caller.
         val caller = if (target < 1_000 && info.positionMs > 10_000) " from " + Throwable().stackTrace.drop(1).take(4).joinToString(" < ") { "${it.className}.${it.methodName}:${it.lineNumber}" } else ""
         if (archiveSpan != null) app.tiviate.data.EventLog.note("Player", "Archive seek ${info.positionMs / 1000}s → ${target / 1000}s of ${info.durationMs / 1000}s$caller")
+        if (archiveSpan != null && archiveUnseekable && archiveFrom != null && request != null) {
+            reopenAt = target to (reopenAt?.second ?: info.positionMs)
+            main.removeCallbacks(reopenRunnable)
+            main.postDelayed(reopenRunnable, REOPEN_WAIT_MS)
+            return
+        }
         // Forward into the live end of a rewind window: back to the live edge (going back always goes back, even in a short window).
         val toEdge = info.live && target >= info.durationMs - LIVE_EDGE_MS && target > info.positionMs
         if (info.live) rewound = !toEdge
@@ -1020,6 +1097,8 @@ class Media3Engine(
         // Callers may arrive from a background coroutine (e.g. after a playlist sync): the player only runs on its own thread.
         if (Looper.myLooper() != player.applicationLooper) { main.post { stop() }; return }
         main.removeCallbacks(retryRunnable)
+        main.removeCallbacks(reopenRunnable)
+        reopenAt = null
         request = null
         pausedAtMs = null
         handingOver = false
@@ -1299,6 +1378,30 @@ internal fun shiftAudioClock(positionUs: Long, offsetUs: Long): Long =
 
 private fun isEnglish(language: String?) = language?.lowercase()?.let { it == "en" || it == "eng" || it.startsWith("en-") } == true
 
+/** Of an archive's forms for a new start, the one in the place of the form playing now ([remaining] forms are still to try after it). */
+internal fun sameArchiveForm(links: List<String>, remaining: Int): String? = links.getOrNull(links.size - 1 - remaining)
+
+/** Xtream's archive links (/timeshift/…/Y-m-d:H-M/…, timeshift.php) start on whole minutes. */
+private val MINUTE_ARCHIVE = Regex("""/timeshift/[^/?]+/[^/?]+/\d+/\d{4}-\d{2}-\d{2}:\d{2}-\d{2}/|/timeshift\.php\?""")
+
+/** How long a jump in an archive that can't seek waits for the next one (a held arrow) before the archive reopens. */
+private const val REOPEN_WAIT_MS = 700L
+
+/**
+ * Where a reopened archive starts (epoch ms), [targetMs] into the programme from [spanStart] to [spanEnd]: inside it, and on
+ * a whole minute for links that name no seconds ([minutes]). A jump forward from [forwardFromMs] that a whole minute would
+ * send back to or before that place goes on to the next minute.
+ */
+internal fun archiveReopenStart(spanStart: Long, spanEnd: Long, targetMs: Long, minutes: Boolean, forwardFromMs: Long?): Long {
+    val last = maxOf(spanStart, spanEnd - 60_000)
+    var start = (spanStart + targetMs.coerceAtLeast(0)).coerceIn(spanStart, last)
+    if (minutes) {
+        start = start / 60_000 * 60_000
+        if (forwardFromMs != null && start <= spanStart + forwardFromMs) start += 60_000
+    }
+    return start.coerceIn(spanStart, last)
+}
+
 /** Subtitles on by default? Only for English sound, when the setting is on and "for all channels" is not deciding. */
 /**
  * A server that ignores an archive's query (?utc=, playseek=) answers with its live window, so what plays is "now", not the
@@ -1346,6 +1449,19 @@ internal fun liveSegmentNames(http: OkHttpClient, url: String, headers: Map<Stri
     }
     return segmentNames(lines(text))
 }
+
+/**
+ * Report 319 (Pluto TV from a public list, stalling after a minute): such lists carry a fixed sid and deviceId that
+ * everyone using the list shares, and Pluto builds each session's stream (with its adverts) by them. Each playback gets
+ * its own sid, and this app run its own deviceId. Other hosts' links are left as they are.
+ */
+internal fun withOwnPlutoSession(url: String, sid: String, deviceId: String = PLUTO_DEVICE): String {
+    val host = url.substringAfter("://", "").substringBefore('/').substringBefore(':').lowercase()
+    if (!(host == "pluto.tv" || host.endsWith(".pluto.tv")) || '?' !in url) return url
+    return url.replace(Regex("([?&]sid=)[^&#]*"), "\$1$sid").replace(Regex("([?&]deviceId=)[^&#]*"), "\$1$deviceId")
+}
+
+private val PLUTO_DEVICE = java.util.UUID.randomUUID().toString()
 
 /** The player's buffer limit for a heap of [heapMax] bytes: a quarter of it, between 16 MB and Media3's own ~144 MB. */
 internal fun bufferLimitBytes(heapMax: Long): Int = (heapMax / 4).coerceIn(16L shl 20, 144L shl 20).toInt()

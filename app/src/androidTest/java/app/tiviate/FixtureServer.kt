@@ -166,6 +166,19 @@ class FixtureServer {
                     path == "/ru-epg.xml" -> MockResponse().setBody(guide(listOf("perviy" to "Первый канал HD", "ntv" to "НТВ")))
                     // GitHub #105 (iLook): archive-…m3u8 answers with a list of the programme's length whose pieces never come;
                     // index-… is unknown; timeshift_abs-… plays. Tiviate must move on from the list that never starts.
+                    // GitHub #105: an Xtream archive (/timeshift/…/77.ts) arrives chunked, with no length, so it can't seek:
+                    // Media3 sends a jump in it back to the start. Tiviate must reopen it from the new place.
+                    path == "/xtarch.m3u" -> MockResponse().setBody(
+                        "#EXTM3U url-tvg=\"${url("/ru-epg.xml")}\"\n" +
+                            "#EXTINF:0 catchup=\"xc\" catchup-days=\"3\" tvg-name=\"НТВ HD\" group-title=\"Россия\",НТВ HD\n" +
+                            "${url("/live/ux/px/77.ts")}\n",
+                    )
+                    path == "/live/ux/px/77.ts" || path.matches(Regex("""/timeshift/ux/px/\d+/[\d:-]+/77\.ts""")) -> {
+                        if (path.startsWith("/timeshift/")) archiveRequests += path
+                        MockResponse().setHeader("Content-Type", "video/mp2t").setChunkedBody(
+                            okio.Buffer().apply { (0..2).forEach { write(assets.open("fixture/hls/video/seg0$it.ts").use { s -> s.readBytes() }) } }, 64 * 1024,
+                        )
+                    }
                     path == "/stallarch.m3u" -> MockResponse().setBody(
                         "#EXTM3U url-tvg=\"${url("/ru-epg.xml")}\"\n" +
                             "#EXTINF:0 catchup=\"flussonic\" catchup-days=\"3\" tvg-name=\"НТВ HD\" group-title=\"Россия\",НТВ HD\n" +
@@ -441,6 +454,9 @@ class FixtureServer {
     /** The Range header of each request for the made-up-length live channel ("none" when it had none). */
     val liveRanges = java.util.concurrent.CopyOnWriteArrayList<String>()
 
+    /** The archive links asked for (/timeshift/…), in order. */
+    val archiveRequests = java.util.concurrent.CopyOnWriteArrayList<String>()
+
     /** The actions the fake Stalker portal was asked for, in order. */
     val stalkerActions = java.util.concurrent.CopyOnWriteArrayList<String>()
     /** The same as "type/action" ("vod/create_link"). */
@@ -613,7 +629,7 @@ class FixtureServer {
         }
         val q = last.getString("content").lowercase()
         // AI subtitles: a translation is the line, marked.
-        if (messages.getJSONObject(0).optString("content").startsWith("You translate TV subtitles")) return answer("[translated] " + last.getString("content"))
+        if (messages.getJSONObject(0).optString("content").startsWith("You translate TV subtitles")) return answer("[translated] " + last.getString("content")).setBodyDelay(1_500, java.util.concurrent.TimeUnit.MILLISECONDS)
         return when {
             "subtitle" in q -> call("change_setting", org.json.JSONObject().put("id", "setting_subtitle_size").put("value", "LARGE"))
             "radar" in q -> call("setting_details", org.json.JSONObject().put("id", "setting_show_radar"))

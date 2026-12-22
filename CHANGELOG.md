@@ -2,6 +2,15 @@
 
 All notable changes to Tiviate. Versions follow `versionName` in `app/build.gradle.kts`.
 
+## 0.9.14 — 2026-12-22
+
+### Fixed
+- **Archive (catch-up) going back to the start after a jump or a reconnect** (#105): an Xtream or Flussonic archive that arrives as one .ts stream can't seek, and the player sent every jump in it, and every reconnect, back to the programme's start. Tiviate now reopens the archive from the new place, the way other IPTV players do. The bar shows the place, and the report names it ("Archive reopened …").
+- **More archive links to try** when the first doesn't play: Xtream's archive as HLS (`.m3u8`) and its older `timeshift.php` form, and on Huawei/ZTE servers the `/TVOD/` form of a `/PLTV/` channel.
+- **Record while watching the archive recorded the live channel** (#105): Record isn't offered while an archive plays.
+- **AI subtitles: the original line disappeared** with "Show the original above the translation" on, and a repeated line stopped the translation of the next one (discussion #175).
+- **Pluto TV channels stalling** after a few minutes (reports 300, 301, 319): each channel now starts a Pluto session of its own instead of reusing the one written in the playlist.
+
 ## 0.9.13 — 2026-12-22
 
 ### Fixed
