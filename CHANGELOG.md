@@ -2,6 +2,16 @@
 
 All notable changes to Tiviate. Versions follow `versionName` in `app/build.gradle.kts`.
 
+## Unreleased (branch `testing`: code done, unit tests pass; emulator tests and release still to do)
+
+### New
+- **Volume boost and Night mode** (Settings → Playback; Reddit, iAm_Dhillon), off by default: louder than the TV's maximum, or loud parts quieter and quiet speech louder. Decoded sound only (passthrough skips it).
+- **Wide cards in the TV home-screen rows** (discussion #133): the channel's logo fitted inside a 16:9 card instead of cut off by a square one.
+- **Record from the archive** (#105, Denio-7): while an archived programme plays, Record saves that programme (with a time limit, as some archive links never end).
+- **Age ratings** (discussion #177): a film's or series' rating on its page (TMDB key), and Parental control → "Ask for the PIN for titles rated" (12+, 16+, 18+).
+- **Search by actor or director** (discussion #176): with "Also search descriptions, cast and directors" on and a TMDB key, their films and series in your library.
+- **Multi-view**: one big picture and two small, a small picture over a big one, and Sound off (discussion #122).
+
 ## 0.9.17 — 2026-12-22
 
 ### Fixed
