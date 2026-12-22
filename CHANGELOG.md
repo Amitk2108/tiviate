@@ -8,6 +8,7 @@ All notable changes to Tiviate. Versions follow `versionName` in `app/build.grad
 - **Stalker portals' own TV guide** (#142, report 322): a portal playlist without a guide link now fills the TV guide from the portal itself, as a MAG box does.
 - **Settings → Parental control → "Hide adult films and series"** (discussion #177), off by default: films and series the provider marks for adults, and the ones whose name or group says XXX, 18+ or Adult, leave every list, also inside ordinary groups. Providers send no age ratings, so this goes by those marks.
 - **Settings → Appearance → "Also search descriptions, cast and directors"** (discussion #176), off by default: search also finds programmes by words in their description, and series by their cast, director and story.
+- **Settings → Remote control → "Fixed code"** (PR #181 by rodvieirasilva, #140), off by default: "Easier with your phone" and Wi-Fi sync can keep a code you choose (6 digits or more) instead of a new one each time. Wrong codes still lock for a while; the code stays on this device (not in backups or sync).
 - **Recordings keep the stream's subtitles** (PR #178 by dav-hofmann): they show when the recording plays. A subtitle list that doesn't load is left out; picture and sound record as before.
 
 ### Fixed

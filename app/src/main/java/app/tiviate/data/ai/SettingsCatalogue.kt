@@ -3,7 +3,7 @@ package app.tiviate.data.ai
 
 import app.tiviate.data.*
 
-/** Every Settings row the assistant knows: 173 rows, 115 of them it can change. */
+/** Every Settings row the assistant knows: 174 rows, 115 of them it can change. */
 internal val SETTINGS_CATALOGUE: List<SettingInfo> = listOf(
     SettingInfo("setting_profiles", "Profiles", "Profiles", null, "Everyone who watches gets their own favourites, recent channels, Continue watching, My list and teams; Tiviate asks who's watching when it starts. A kids profile shows only the groups you choose, and leaving it needs the PIN."),
     SettingInfo("setting_add_profile", "Add profile", "Profiles", null, null),
@@ -31,6 +31,7 @@ internal val SETTINGS_CATALOGUE: List<SettingInfo> = listOf(
     SettingInfo("setting_ok_info", "OK shows the info bar", "Remote control", null, "Hold OK or press Menu for the player options."),
     SettingInfo("setting_wrap_lists", "Loop lists", "Remote control", null, "Down on the last channel or TV guide row goes back to the first. The channel list and the option cards also go round the other way.", Change.Switch({ it.wrapLists }, { s, v -> s.copy(wrapLists = v) })),
     SettingInfo("setting_media_buttons", "Media buttons change channel", "Remote control", null, "Next and Previous on headphones, Bluetooth remotes and car steering wheels switch channels, and Play/Pause pauses.", Change.Switch({ it.mediaButtons }, { s, v -> s.copy(mediaButtons = v) })),
+    SettingInfo("setting_fixed_code", "Fixed code", "Remote control", null, "Off: the TV shows a new code each time. On: it keeps the code you choose. Anyone on your Wi-Fi who knows it can send things to this TV, so use at least 6 digits and a network you trust."),
     SettingInfo("setting_left_archive", "Left goes back to aired programmes", "Remote control", null, "Channels with an archive, in the TV guide and the channel list: Left goes to the programmes you can watch again. Hold Left for the groups.", Change.Switch({ it.leftToArchive }, { s, v -> s.copy(leftToArchive = v) })),
     SettingInfo("setting_option_cards", "Option cards (show, hide, order)", "Remote control", null, null),
     SettingInfo("setting_remote_buttons", "Remote buttons", "Remote control", null, null),
