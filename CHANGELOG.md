@@ -2,6 +2,12 @@
 
 All notable changes to Tiviate. Versions follow `versionName` in `app/build.gradle.kts`.
 
+## 0.9.16 — 2026-12-22
+
+### Fixed
+- **Archive that got stuck after a jump** (report 325, #105): some providers answer the archive link (`?utc=`) with a short list that holds only what has played so far of a timeshift from the programme, so a jump further waited for data that never came. Tiviate now opens the archive again from the new place, and the bar keeps the right time while such a list moves on.
+- **Clearer reports**: a live list that stops updating is named in words instead of a code name that pointed elsewhere (report 324).
+
 ## 0.9.15 — 2026-12-22
 
 ### New

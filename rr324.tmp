@@ -1,0 +1,416 @@
+**Tiviate 0.9.14** · NVIDIA SHIELD Android TV · Android 11 · report
+
+**What happened:**
+
+[Ask Tiviate] DEEPSEEK deepseek-flash
+Q: Play the news
+A: No model chosen
+
+**Log:**
+
+```
+Tiviate 0.9.14 · Android 11 · NVIDIA SHIELD Android TV
+heap 37 of 512 MB · storage free 433436 MB · database 57 MB
+
+Tiviate events:
+12-20 21:05:50.231 Guide: source 1 (AUTO): 69221 programmes
+12-20 21:06:00.437 Playlist: 1 loaded
+12-20 21:07:40.946 Guide: source 1 (AUTO): 69221 programmes
+12-20 21:07:49.129 Playlist: 1 loaded
+12-20 21:09:29.876 Player: Tracks: video AVC 1280×720 *; audio AAC Stereo *; subtitles CEA-608
+12-20 21:09:30.064 Player: Playing 313547.ts
+12-20 21:09:47.544 Player: Tracks: video AVC 1280×720 *; audio AAC Stereo *; subtitles CEA-608
+12-20 21:09:47.706 Player: Playing 313547.ts
+12-20 21:21:04.717 Player: Tracks: video AVC 1280×720 *; audio AAC Stereo *; subtitles CEA-608
+12-20 21:21:04.874 Player: Playing 313547.ts (rewind, refresh rate match)
+12-20 21:21:05.523 Player: Refresh rate: video 50.00 fps, screen 59.94 Hz at 1920×1080 (modes: 29.97, 23.98, 30.00, 25.00, 24.00, 50.00, 60.00, 59.94 Hz) → 50.00 Hz
+12-20 21:25:44.590 Player: Refresh rate: video 50.00 fps, screen 59.94 Hz at 1920×1080 (modes: 29.97, 23.98, 30.00, 25.00, 24.00, 50.00, 60.00, 59.94 Hz) → 50.00 Hz
+12-20 21:26:27.833 Player: Tracks: video AVC 1280×720 *; audio AAC Stereo *; subtitles CEA-608
+12-20 21:26:28.057 Player: Playing 313547.ts (rewind, refresh rate match)
+12-20 21:26:28.689 Player: Refresh rate: video 50.00 fps, screen 59.94 Hz at 1920×1080 (modes: 29.97, 23.98, 30.00, 25.00, 24.00, 50.00, 60.00, 59.94 Hz) → 50.00 Hz
+12-20 21:26:30.432 Player: Refresh rate: video 50.00 fps, screen 59.94 Hz at 1920×1080 (modes: 29.97, 23.98, 30.00, 25.00, 24.00, 50.00, 60.00, 59.94 Hz) → 50.00 Hz
+12-20 21:26:34.024 Player: Tracks: video HEVC 3840×2160 *; audio AAC Stereo *; subtitles CEA-608
+12-20 21:26:34.031 Player: Refresh rate: video 50.00 fps, screen 59.94 Hz at 1920×1080 (modes: 29.97, 23.98, 30.00, 25.00, 24.00, 50.00, 60.00, 59.94 Hz) → 50.00 Hz
+12-20 21:26:34.577 Player: Playing 662136.ts (rewind, refresh rate match)
+12-20 21:26:35.890 Player: Refresh rate: video 50.00 fps, screen 59.94 Hz at 1920×1080 (modes: 29.97, 23.98, 30.00, 25.00, 24.00, 50.00, 60.00, 59.94 Hz) → 50.00 Hz
+12-20 21:26:37.689 Player: Refresh rate: video 50.00 fps, screen 59.94 Hz at 1920×1080 (modes: 29.97, 23.98, 30.00, 25.00, 24.00, 50.00, 60.00, 59.94 Hz) → 50.00 Hz
+12-20 21:27:13.015 Player: Tracks: video HEVC 3840×2160 *; audio AAC Stereo *; subtitles CEA-608
+12-20 21:27:13.468 Player: Playing 662136.ts (rewind, refresh rate match)
+12-20 21:27:15.477 Player: Refresh rate: video 30.00 fps, screen 59.94 Hz at 1920×1080 (modes: 29.97, 23.98, 30.00, 25.00, 24.00, 50.00, 60.00, 59.94 Hz) → 30.00 Hz
+12-20 21:27:17.841 Player: Refresh rate: video 30.00 fps, screen 59.94 Hz at 1920×1080 (modes: 29.97, 23.98, 30.00, 25.00, 24.00, 50.00, 60.00, 59.94 Hz) → 30.00 Hz
+12-20 21:27:43.345 Player: Tracks: video HEVC 3840×2160 *; audio AAC Stereo *; subtitles CEA-608
+12-20 21:27:43.579 Player: Playing 662136.ts (rewind, refresh rate match)
+12-20 21:27:44.560 Player: Refresh rate: video 30.00 fps, screen 59.94 Hz at 1920×1080 (modes: 29.97, 23.98, 30.00, 25.00, 24.00, 50.00, 60.00, 59.94 Hz) → 30.00 Hz
+12-20 21:27:46.945 Player: Refresh rate: video 30.00 fps, screen 59.94 Hz at 1920×1080 (modes: 29.97, 23.98, 30.00, 25.00, 24.00, 50.00, 60.00, 59.94 Hz) → 30.00 Hz
+12-20 21:27:54.881 Player: Refresh rate: video 30.00 fps, screen 59.94 Hz at 1920×1080 (modes: 29.97, 23.98, 30.00, 25.00, 24.00, 50.00, 60.00, 59.94 Hz) → 30.00 Hz
+12-20 21:28:18.622 Player: Refresh rate: video 30.00 fps, screen 59.94 Hz at 1920×1080 (modes: 29.97, 23.98, 30.00, 25.00, 24.00, 50.00, 60.00, 59.94 Hz) → 30.00 Hz
+12-20 21:28:22.496 Player: Refresh rate: video 30.00 fps, screen 59.94 Hz at 1920×1080 (modes: 29.97, 23.98, 30.00, 25.00, 24.00, 50.00, 60.00, 59.94 Hz) → 30.00 Hz
+12-20 21:28:25.950 Player: Refresh rate: video 30.00 fps, screen 59.94 Hz at 1920×1080 (modes: 29.97, 23.98, 30.00, 25.00, 24.00, 50.00, 60.00, 59.94 Hz) → 30.00 Hz
+12-20 21:30:02.566 Player: Refresh rate: video 30.00 fps, screen 59.94 Hz at 1920×1080 (modes: 29.97, 23.98, 30.00, 25.00, 24.00, 50.00, 60.00, 59.94 Hz) → 30.00 Hz
+12-20 21:30:14.805 Player: Tracks: video HEVC 3840×2160 *; audio AAC Stereo *; subtitles CEA-608
+12-20 21:30:14.985 Player: Playing 662136.ts (rewind, refresh rate match)
+12-20 21:30:15.984 Player: Refresh rate: video 30.00 fps, screen 59.94 Hz at 1920×1080 (modes: 29.97, 23.98, 30.00, 25.00, 24.00, 50.00, 60.00, 59.94 Hz) → 30.00 Hz
+12-20 21:30:27.378 Player: Refresh rate: video 30.00 fps, screen 59.94 Hz at 1920×1080 (modes: 29.97, 23.98, 30.00, 25.00, 24.00, 50.00, 60.00, 59.94 Hz) → 30.00 Hz
+12-20 21:30:41.423 Player: Tracks: video HEVC 3840×2160 *; audio AAC Stereo *; subtitles CEA-608
+12-20 21:30:42.084 Player: Playing 662136.ts (rewind, refresh rate match)
+12-20 21:30:56.829 Player: Refresh rate: video 30.00 fps, screen 59.94 Hz at 1920×1080 (modes: 29.97, 23.98, 30.00, 25.00, 24.00, 50.00, 60.00, 59.94 Hz) → 30.00 Hz
+12-20 21:31:00.731 Player: Refresh rate: video 30.00 fps, screen 59.94 Hz at 1920×1080 (modes: 29.97, 23.98, 30.00, 25.00, 24.00, 50.00, 60.00, 59.94 Hz) → 30.00 Hz
+12-20 21:31:14.834 Player: Tracks: video HEVC 3840×2160 *; audio AAC Stereo *; subtitles CEA-608
+12-20 21:31:15.013 Player: Playing 662136.ts (rewind, refresh rate match)
+12-20 21:31:16.002 Player: Refresh rate: video 30.00 fps, screen 59.94 Hz at 1920×1080 (modes: 29.97, 23.98, 30.00, 25.00, 24.00, 50.00, 60.00, 59.94 Hz) → 30.00 Hz
+12-20 21:31:38.582 Player: Refresh rate: video 30.00 fps, screen 59.94 Hz at 1920×1080 (modes: 29.97, 23.98, 30.00, 25.00, 24.00, 50.00, 60.00, 59.94 Hz) → 30.00 Hz
+12-20 21:31:39.448 Player: Tracks: video HEVC 1920×1080 *; audio AAC Stereo *; subtitles CEA-608
+12-20 21:31:39.547 Player: Playing 20180.ts (rewind, refresh rate match)
+12-20 21:31:40.649 Player: Refresh rate: video 25.00 fps, screen 30.00 Hz at 1920×1080 (modes: 29.97, 23.98, 30.00, 25.00, 24.00, 50.00, 60.00, 59.94 Hz) → 25.00 Hz
+12-20 21:32:31.932 Player: Tracks: video HEVC 1920×1080 *; audio AAC Stereo *; subtitles CEA-608
+12-20 21:32:32.062 Player: Playing 20180.ts (rewind, refresh rate match)
+12-20 21:32:33.336 Player: Refresh rate: video 25.00 fps, screen 59.94 Hz at 1920×1080 (modes: 29.97, 23.98, 30.00, 25.00, 24.00, 50.00, 60.00, 59.94 Hz) → 25.00 Hz
+12-20 21:33:06.371 Player: Tracks: video HEVC 1920×1080 *; audio AAC Stereo *; subtitles CEA-608
+12-20 21:33:06.499 Player: Playing 20180.ts (rewind, refresh rate match)
+12-20 21:33:07.709 Player: Refresh rate: video 25.00 fps, screen 59.94 Hz at 1920×1080 (modes: 29.97, 23.98, 30.00, 25.00, 24.00, 50.00, 60.00, 59.94 Hz) → 25.00 Hz
+12-20 21:33:52.364 Player: Refresh rate: video 25.00 fps, screen 59.94 Hz at 1920×1080 (modes: 29.97, 23.98, 30.00, 25.00, 24.00, 50.00, 60.00, 59.94 Hz) → 25.00 Hz
+12-20 21:33:53.236 Player: Tracks: video AVC 1920×1080 *; audio AAC Stereo *; subtitles CEA-608
+12-20 21:33:53.315 Player: Playing 20177.ts (rewind, refresh rate match)
+12-20 21:37:09.287 Player: Tracks: video AVC 1280×720 *; audio AAC Stereo *; subtitles CEA-608
+12-20 21:37:09.489 Player: Playing 11943.ts (rewind, refresh rate match)
+12-20 21:37:10.801 Player: Refresh rate: video 25.00 fps, screen 59.94 Hz at 1920×1080 (modes: 29.97, 23.98, 30.00, 25.00, 24.00, 50.00, 60.00, 59.94 Hz) → 25.00 Hz
+12-20 21:38:42.309 Player: Tracks: video AVC 1280×720 *; audio AAC Stereo *; subtitles CEA-608
+12-20 21:38:42.448 Player: Playing 11943.ts (rewind, refresh rate match)
+12-20 21:38:43.753 Player: Refresh rate: video 25.00 fps, screen 59.94 Hz at 1920×1080 (modes: 29.97, 23.98, 30.00, 25.00, 24.00, 50.00, 60.00, 59.94 Hz) → 25.00 Hz
+12-20 21:40:18.779 Player: Tracks: video AVC 1280×720 *; audio AAC 5.1 en *; subtitles en
+12-20 21:40:18.862 Player: Tracks: video AVC 1280×720 *; audio AAC 5.1 en *; subtitles en *
+12-20 21:40:18.875 Player: Playing 2261305.mp4 (rewind, refresh rate match)
+12-20 21:40:56.914 Player: Tracks: video AVC 1280×720 *; audio AAC 5.1 en *; subtitles en
+12-20 21:40:56.925 Player: Tracks: video AVC 1280×720 *; audio AAC 5.1 en *; subtitles en *
+12-20 21:40:57.759 Player: Playing 2261305.mp4 (rewind, refresh rate match)
+12-20 21:51:16.743 Player: Tracks: video AVC 1280×720 *; audio AAC 5.1 en *; subtitles en
+12-20 21:51:16.787 Player: Tracks: video AVC 1280×720 *; audio AAC 5.1 en *; subtitles en *
+12-20 21:51:17.395 Player: Playing 2261306.mp4 (rewind, refresh rate match)
+12-20 22:07:54.897 Player: Tracks: video AVC 1280×720 *; audio AAC Stereo *; subtitles CEA-608
+12-20 22:07:55.066 Player: Playing 11943.ts (rewind, refresh rate match)
+12-20 22:09:55.433 Player: Refresh rate: video 25.00 fps, screen 59.94 Hz at 1920×1080 (modes: 29.97, 23.98, 30.00, 25.00, 24.00, 50.00, 60.00, 59.94 Hz) → 25.00 Hz
+12-21 11:05:30.109 Guide: source 1 (AUTO): 71682 programmes
+12-21 11:58:04.315 Player: Tracks: video AVC 1280×720 *; audio AAC Stereo *; subtitles CEA-608
+12-21 11:58:04.772 Player: Playing 11943.ts (rewind, refresh rate match)
+12-21 11:58:06.106 Player: Refresh rate: video 25.00 fps, screen 59.94 Hz at 1920×1080 (modes: 29.97, 23.98, 30.00, 25.00, 24.00, 50.00, 60.00, 59.94 Hz) → 25.00 Hz
+12-21 15:20:22.729 Player: Tracks: video AVC 1280×720 *; audio AAC Stereo *; subtitles CEA-608
+12-21 15:20:22.913 Player: Playing 11943.ts (rewind, refresh rate match)
+12-21 15:21:30.547 Guide: source 1 (AUTO): 71091 programmes
+12-21 15:24:25.114 Player: Tracks: video AVC 1280×720 *; audio AAC Stereo *; subtitles CEA-608
+12-21 15:24:25.241 Player: Playing 11943.ts (rewind, refresh rate match)
+12-21 15:24:26.563 Player: Refresh rate: video 25.00 fps, screen 59.94 Hz at 1920×1080 (modes: 29.97, 23.98, 30.00, 25.00, 24.00, 50.00, 60.00, 59.94 Hz) → 25.00 Hz
+12-21 15:24:37.353 Player: Refresh rate: video 25.00 fps, screen 59.94 Hz at 1920×1080 (modes: 29.97, 23.98, 30.00, 25.00, 24.00, 50.00, 60.00, 59.94 Hz) → 25.00 Hz
+12-21 15:24:39.629 Player: Refresh rate: video 25.00 fps, screen 59.94 Hz at 1920×1080 (modes: 29.97, 23.98, 30.00, 25.00, 24.00, 50.00, 60.00, 59.94 Hz) → 25.00 Hz
+12-21 15:24:44.261 Player: Refresh rate: video 25.00 fps, screen 59.94 Hz at 1920×1080 (modes: 29.97, 23.98, 30.00, 25.00, 24.00, 50.00, 60.00, 59.94 Hz) → 25.00 Hz
+12-21 15:24:47.461 Player: Refresh rate: video 25.00 fps, screen 59.94 Hz at 1920×1080 (modes: 29.97, 23.98, 30.00, 25.00, 24.00, 50.00, 60.00, 59.94 Hz) → 25.00 Hz
+12-21 15:25:08.752 Player: Refresh rate: video 25.00 fps, screen 59.94 Hz at 1920×1080 (modes: 29.97, 23.98, 30.00, 25.00, 24.00, 50.00, 60.00, 59.94 Hz) → 25.00 Hz
+12-21 15:25:20.025 Player: Tracks: video AVC 1280×720 *; audio AAC Stereo *; subtitles CEA-608
+12-21 15:25:20.153 Player: Playing 11943.ts (rewind, refresh rate match)
+12-21 15:25:21.439 Player: Refresh rate: video 25.00 fps, screen 59.94 Hz at 1920×1080 (modes: 29.97, 23.98, 30.00, 25.00, 24.00, 50.00, 60.00, 59.94 Hz) → 25.00 Hz
+12-21 15:25:24.906 Player: Refresh rate: video 25.00 fps, screen 59.94 Hz at 1920×1080 (modes: 29.97, 23.98, 30.00, 25.00, 24.00, 50.00, 60.00, 59.94 Hz) → 25.00 Hz
+12-21 15:25:27.144 Player: Refresh rate: video 25.00 fps, screen 59.94 Hz at 1920×1080 (modes: 29.97, 23.98, 30.00, 25.00, 24.00, 50.00, 60.00, 59.94 Hz) → 25.00 Hz
+12-21 15:25:42.149 Player: Tracks: video AVC 1280×720 *; audio AAC Stereo *; subtitles CEA-608
+12-21 15:25:42.276 Player: Playing 11943.ts (rewind, refresh rate match)
+12-21 15:25:43.584 Player: Refresh rate: video 25.00 fps, screen 59.94 Hz at 1920×1080 (modes: 29.97, 23.98, 30.00, 25.00, 24.00, 50.00, 60.00, 59.94 Hz) → 25.00 Hz
+12-21 15:27:03.168 Guide: source 1 (AUTO): 71168 programmes
+12-21 15:27:09.130 Player: Tracks: video AVC 1280×720 *; audio AAC Stereo *; subtitles CEA-608
+12-21 15:27:09.354 Player: Playing 11943.ts (rewind, refresh rate match)
+12-21 15:27:11.320 Playlist: 1 loaded
+12-21 15:28:09.974 Player: Tracks: video AVC 1280×720 *; audio AAC Stereo *; subtitles CEA-608
+12-21 15:28:10.259 Player: Playing 11943.ts (rewind, refresh rate match)
+12-21 15:28:55.457 Guide: source 1 (AUTO): 71168 programmes
+12-21 15:29:01.020 Playlist: 1 loaded
+12-21 15:30:59.867 Player: Refresh rate: video 25.00 fps, screen 59.94 Hz at 1920×1080 (modes: 29.97, 23.98, 30.00, 25.00, 24.00, 50.00, 60.00, 59.94 Hz) → 25.00 Hz
+12-21 15:46:37.177 Player: 52066.ts: ERROR_CODE_IO_NETWORK_CONNECTION_FAILED (NO_CONNECTION), played=false — Received HTTP_PROXY_AUTH (407) code while not using proxy
+12-21 15:46:42.493 Player: 52066.ts: ERROR_CODE_IO_NETWORK_CONNECTION_FAILED (NO_CONNECTION), played=false — Received HTTP_PROXY_AUTH (407) code while not using proxy
+12-21 15:46:48.837 Player: 52066.ts: ERROR_CODE_IO_NETWORK_CONNECTION_FAILED (NO_CONNECTION), played=false — Received HTTP_PROXY_AUTH (407) code while not using proxy
+12-21 15:46:57.183 Player: 52066.ts: ERROR_CODE_IO_NETWORK_CONNECTION_FAILED (NO_CONNECTION), played=false — Received HTTP_PROXY_AUTH (407) code while not using proxy
+12-21 23:47:16.527 Guide: source 1 (AUTO): 71550 programmes
+12-22 11:10:06.402 Player: 52066.ts: ERROR_CODE_IO_NETWORK_CONNECTION_FAILED (NO_CONNECTION), played=false — Received HTTP_PROXY_AUTH (407) code while not using proxy
+12-22 11:10:11.707 Player: 52066.ts: ERROR_CODE_IO_NETWORK_CONNECTION_FAILED (NO_CONNECTION), played=false — Received HTTP_PROXY_AUTH (407) code while not using proxy
+12-22 11:11:05.567 Player: 52066.ts: HTTP 407 (ACCOUNT_BUSY), played=false — Received HTTP_PROXY_AUTH (407) code while not using proxy
+12-22 11:11:12.932 Player: 52066.ts: HTTP 407 (ACCOUNT_BUSY), played=false — Received HTTP_PROXY_AUTH (407) code while not using proxy
+12-22 11:11:22.235 Player: 52066.ts: HTTP 407 (ACCOUNT_BUSY), played=false — Received HTTP_PROXY_AUTH (407) code while not using proxy
+12-22 11:11:34.591 Player: 52066.ts: HTTP 407 (ACCOUNT_BUSY), played=false — Received HTTP_PROXY_AUTH (407) code while not using proxy
+12-22 11:11:51.110 Guide: source 1 (AUTO): 73862 programmes
+12-22 11:12:04.619 Player: Stuck loading for 20 s (retry 5, 0 ms buffered); picture no decoder, sound no decoder
+12-22 11:12:09.042 Player: 52066.ts: HTTP 407 (ACCOUNT_BUSY), played=false — Received HTTP_PROXY_AUTH (407) code while not using proxy
+12-22 11:12:24.958 Player: 52066.ts: HTTP 407 (ACCOUNT_BUSY), played=false — Received HTTP_PROXY_AUTH (407) code while not using proxy
+12-22 11:12:44.263 Player: 52066.ts: HTTP 407 (ACCOUNT_BUSY), played=false — Received HTTP_PROXY_AUTH (407) code while not using proxy
+12-22 11:13:03.564 Player: 52066.ts: HTTP 407 (ACCOUNT_BUSY), played=false — Received HTTP_PROXY_AUTH (407) code while not using proxy
+12-22 11:13:03.698 Player: Trying the playlist's backup address Incbtc.vip
+12-22 11:13:06.756 Player: 52066.ts: ERROR_CODE_IO_NETWORK_CONNECTION_FAILED (NO_CONNECTION), played=false — android_getaddrinfo failed: EAI_NODATA (No address associated with hostname)
+12-22 11:13:11.574 Player: 678479.ts: HTTP 407 (ACCOUNT_BUSY), played=false — Received HTTP_PROXY_AUTH (407) code while not using proxy
+12-22 11:13:16.345 Player: 299949.ts: HTTP 407 (ACCOUNT_BUSY), played=false — Received HTTP_PROXY_AUTH (407) code while not using proxy
+12-22 11:13:33.655 Player: 5630.ts: HTTP 407 (ACCOUNT_BUSY), played=false — Received HTTP_PROXY_AUTH (407) code while not using proxy
+12-22 11:13:41.013 Player: 5630.ts: HTTP 407 (ACCOUNT_BUSY), played=false — Received HTTP_PROXY_AUTH (407) code while not using proxy
+12-22 11:13:49.057 Player: Tracks: video HEVC 1920×1080 *; audio AAC Stereo *; subtitles CEA-608
+12-22 11:13:49.119 Player: Decoder: video OMX.Nvidia.h265.decode
+12-22 11:13:49.387 Player: Decoder: audio OMX.google.aac.decoder
+12-22 11:13:49.436 Player: Playing 20180.ts (rewind, refresh rate match)
+12-22 11:13:50.647 Player: Refresh rate: video 25.00 fps, screen 59.94 Hz at 1920×1080 (modes: 29.97, 23.98, 30.00, 25.00, 24.00, 50.00, 60.00, 59.94 Hz) → 50.00 Hz
+12-22 11:13:57.979 Player: Refresh rate: video 25.00 fps, screen 59.94 Hz at 1920×1080 (modes: 29.97, 23.98, 30.00, 25.00, 24.00, 50.00, 60.00, 59.94 Hz) → 50.00 Hz
+12-22 11:14:23.148 Player: Refresh rate: video 25.00 fps, screen 50.00 Hz at 1920×1080 (modes: 29.97, 23.98, 30.00, 25.00, 24.00, 50.00, 60.00, 59.94 Hz) → 50.00 Hz
+12-22 11:14:29.971 Player: Tracks: video AVC 1280×720 *; audio AAC Stereo *; subtitles CEA-608
+12-22 11:14:30.035 Player: Decoder: video OMX.Nvidia.h264.decode
+12-22 11:14:30.106 Player: Playing 2713798.ts (rewind, refresh rate match)
+12-22 11:14:51.069 Player: 439102.ts: HTTP 407 (ACCOUNT_BUSY), played=false — Received HTTP_PROXY_AUTH (407) code while not using proxy
+12-22 11:14:58.500 Player: 678484.ts: HTTP 407 (ACCOUNT_BUSY), played=false — Received HTTP_PROXY_AUTH (407) code while not using proxy
+12-22 11:15:05.805 Player: 299974.ts: HTTP 407 (ACCOUNT_BUSY), played=false — Received HTTP_PROXY_AUTH (407) code while not using proxy
+12-22 11:15:14.325 Player: 439102.ts: HTTP 407 (ACCOUNT_BUSY), played=false — Received HTTP_PROXY_AUTH (407) code while not using proxy
+12-22 11:15:21.628 Player: 439102.ts: HTTP 407 (ACCOUNT_BUSY), played=false — Received HTTP_PROXY_AUTH (407) code while not using proxy
+12-22 11:15:30.931 Player: 439102.ts: HTTP 407 (ACCOUNT_BUSY), played=false — Received HTTP_PROXY_AUTH (407) code while not using proxy
+12-22 11:15:43.257 Player: 439102.ts: HTTP 407 (ACCOUNT_BUSY), played=false — Received HTTP_PROXY_AUTH (407) code while not using proxy
+12-22 11:15:57.607 Player: 439102.ts: HTTP 407 (ACCOUNT_BUSY), played=false — Received HTTP_PROXY_AUTH (407) code while not using proxy
+12-22 11:16:13.965 Player: 439102.ts: HTTP 407 (ACCOUNT_BUSY), played=false — Received HTTP_PROXY_AUTH (407) code while not using proxy
+12-22 11:16:49.228 Player: Stuck loading for 20 s (retry 6, 0 ms buffered); picture no decoder, sound no decoder
+12-22 11:16:49.287 Player: Trying the playlist's backup address Incbtc.vip
+12-22 11:16:52.323 Player: 439102.ts: ERROR_CODE_IO_NETWORK_CONNECTION_FAILED (NO_CONNECTION), played=false — android_getaddrinfo failed: EAI_NODATA (No address associated with hostname)
+12-22 11:17:56.348 Player: Another player (picker): 439102.ts
+12-22 11:18:15.096 Player: 439102.ts: HTTP 458 (ACCOUNT_BUSY), played=false — Response code: 458
+12-22 11:18:22.076 Player: 439102.ts: HTTP 458 (ACCOUNT_BUSY), played=false — Response code: 458
+12-22 11:18:31.447 Player: 439102.ts: HTTP 407 (ACCOUNT_BUSY), played=false — Received HTTP_PROXY_AUTH (407) code while not using proxy
+12-22 11:18:43.761 Player: 439102.ts: HTTP 407 (ACCOUNT_BUSY), played=false — Received HTTP_PROXY_AUTH (407) code while not using proxy
+12-22 11:18:58.080 Player: 439102.ts: HTTP 407 (ACCOUNT_BUSY), played=false — Received HTTP_PROXY_AUTH (407) code while not using proxy
+12-22 11:19:01.220 Player: Tracks: video HEVC 1920×1080 *; audio AAC Stereo *; subtitles CEA-608
+12-22 11:19:01.280 Player: Decoder: video OMX.Nvidia.h265.decode
+12-22 11:19:01.327 Player: Decoder: audio OMX.google.aac.decoder
+12-22 11:19:01.466 Player: Playing 20180.ts (rewind, refresh rate match)
+12-22 11:19:02.649 Player: Refresh rate: video 25.00 fps, screen 59.94 Hz at 1920×1080 (modes: 29.97, 23.98, 30.00, 25.00, 24.00, 50.00, 60.00, 59.94 Hz) → 50.00 Hz
+12-22 11:21:32.315 Player: Tracks: video HEVC 1920×1080 *; audio AAC Stereo *; subtitles CEA-608
+12-22 11:21:32.379 Player: Playing 814709.ts (rewind, refresh rate match)
+12-22 11:21:32.763 Player: Refresh rate: video 25.00 fps, screen 50.00 Hz at 1920×1080 (modes: 29.97, 23.98, 30.00, 25.00, 24.00, 50.00, 60.00, 59.94 Hz) → 50.00 Hz
+12-22 11:29:52.383 Player: 814709.ts: ERROR_CODE_IO_UNSPECIFIED (UNKNOWN), played=true — androidx.datastore.preferences.protobuf.l at d5.b.d(r8-map-id-34a653447ee85eecab3abd80c4291880a8f0f108b293de52ba895e6c6f5495e1:565)
+12-22 11:29:54.245 Player: Waiting for data 501 s after it started: 0 ms buffered, ? frames shown, 11 dropped
+12-22 11:29:54.456 Player: Decoder: video OMX.Nvidia.h265.decode
+12-22 11:29:54.541 Player: Decoder: audio OMX.google.aac.decoder
+12-22 11:44:24.937 Player: Refresh rate: video 25.00 fps, screen 59.94 Hz at 1920×1080 (modes: 29.97, 23.98, 30.00, 25.00, 24.00, 50.00, 60.00, 59.94 Hz) → 50.00 Hz
+12-22 11:44:25.757 Player: Tracks: video HEVC 3840×2160 *; audio AAC Stereo *; subtitles CEA-608
+12-22 11:44:25.847 Player: Decoder: video OMX.Nvidia.h265.decode
+12-22 11:44:26.047 Player: Playing 662136.ts (rewind, refresh rate match)
+12-22 11:44:26.131 Player: Refresh rate: video 30.00 fps, screen 50.00 Hz at 1920×1080 (modes: 29.97, 23.98, 30.00, 25.00, 24.00, 50.00, 60.00, 59.94 Hz) → 60.00 Hz
+12-22 11:47:55.330 Guide: source 1 (AUTO): 73799 programmes
+12-22 11:49:02.803 Assistant: MODEL: No model chosen
+
+
+System log:
+--------- beginning of main
+12-22 11:44:26.948 I/MediaCodec(26596): Display changed, check if the current mode matches content
+12-22 11:44:26.949 I/MediaCodec(26596):     mDisplayRefreshRate = 60.000004
+12-22 11:44:26.949 I/MediaCodec(26596):     mContentRefreshRate = 0.0
+12-22 11:44:26.949 I/MediaCodec(26596):     mRefreshRateMatchesContent = false
+12-22 11:44:26.949 I/MediaCodec(26596): Display changed, check if the current mode matches content
+12-22 11:44:26.949 I/MediaCodec(26596):     mDisplayRefreshRate = 60.000004
+12-22 11:44:26.949 I/MediaCodec(26596):     mContentRefreshRate = 0.0
+12-22 11:44:26.949 I/MediaCodec(26596):     mRefreshRateMatchesContent = false
+12-22 11:44:26.949 I/MediaCodec(26596): Display changed, check if the current mode matches content
+12-22 11:44:26.949 I/MediaCodec(26596):     mDisplayRefreshRate = 60.000004
+12-22 11:44:26.949 I/MediaCodec(26596):     mContentRefreshRate = 0.0
+12-22 11:44:26.949 I/MediaCodec(26596):     mRefreshRateMatchesContent = false
+12-22 11:44:26.949 I/MediaCodec(26596): Display changed, check if the current mode matches content
+12-22 11:44:26.949 I/MediaCodec(26596):     mDisplayRefreshRate = 60.000004
+12-22 11:44:26.949 I/MediaCodec(26596):     mContentRefreshRate = 0.0
+12-22 11:44:26.949 I/MediaCodec(26596):     mRefreshRateMatchesContent = false
+12-22 11:44:26.949 I/MediaCodec(26596): Display changed, check if the current mode matches content
+12-22 11:44:26.949 I/MediaCodec(26596):     mDisplayRefreshRate = 60.000004
+12-22 11:44:26.949 I/MediaCodec(26596):     mContentRefreshRate = 0.0
+12-22 11:44:26.949 I/MediaCodec(26596):     mRefreshRateMatchesContent = false
+12-22 11:44:26.949 I/MediaCodec(26596): Display changed, check if the current mode matches content
+12-22 11:44:26.949 I/MediaCodec(26596):     mDisplayRefreshRate = 60.000004
+12-22 11:44:26.949 I/MediaCodec(26596):     mContentRefreshRate = 0.0
+12-22 11:44:26.949 I/MediaCodec(26596):     mRefreshRateMatchesContent = false
+12-22 11:44:26.949 I/MediaCodec(26596): Display changed, check if the current mode matches content
+12-22 11:44:26.949 I/MediaCodec(26596):     mDisplayRefreshRate = 60.000004
+12-22 11:44:26.949 I/MediaCodec(26596):     mContentRefreshRate = 0.0
+12-22 11:44:26.949 I/MediaCodec(26596):     mRefreshRateMatchesContent = false
+12-22 11:44:26.950 W/SpeakerLayoutUtil(26596): Built-in speaker's getSpeakerLayoutChannelMask not usable, defaulting to stereo.
+12-22 11:44:26.960 W/SpeakerLayoutUtil(26596): Built-in speaker's getSpeakerLayoutChannelMask not usable, defaulting to stereo.
+12-22 11:44:26.999 I/MediaCodec(26596): Display changed, check if the current mode matches content
+12-22 11:44:26.999 I/MediaCodec(26596):     mDisplayRefreshRate = 60.000004
+12-22 11:44:26.999 I/MediaCodec(26596):     mContentRefreshRate = 0.0
+12-22 11:44:26.999 I/MediaCodec(26596):     mRefreshRateMatchesContent = false
+12-22 11:44:26.999 I/MediaCodec(26596): Display changed, check if the current mode matches content
+12-22 11:44:26.999 I/MediaCodec(26596):     mDisplayRefreshRate = 60.000004
+12-22 11:44:26.999 I/MediaCodec(26596):     mContentRefreshRate = 0.0
+12-22 11:44:26.999 I/MediaCodec(26596):     mRefreshRateMatchesContent = false
+12-22 11:44:26.999 I/MediaCodec(26596): Display changed, check if the current mode matches content
+12-22 11:44:26.999 I/MediaCodec(26596):     mDisplayRefreshRate = 60.000004
+12-22 11:44:26.999 I/MediaCodec(26596):     mContentRefreshRate = 0.0
+12-22 11:44:26.999 I/MediaCodec(26596):     mRefreshRateMatchesContent = false
+12-22 11:44:26.999 I/MediaCodec(26596): Display changed, check if the current mode matches content
+12-22 11:44:26.999 I/MediaCodec(26596):     mDisplayRefreshRate = 60.000004
+12-22 11:44:26.999 I/MediaCodec(26596):     mContentRefreshRate = 0.0
+12-22 11:44:26.999 I/MediaCodec(26596):     mRefreshRateMatchesContent = false
+12-22 11:44:26.999 I/MediaCodec(26596): Display changed, check if the current mode matches content
+12-22 11:44:26.999 I/MediaCodec(26596):     mDisplayRefreshRate = 60.000004
+12-22 11:44:26.999 I/MediaCodec(26596):     mContentRefreshRate = 0.0
+12-22 11:44:26.999 I/MediaCodec(26596):     mRefreshRateMatchesContent = false
+12-22 11:44:27.000 I/MediaCodec(26596): Display changed, check if the current mode matches content
+12-22 11:44:27.000 I/MediaCodec(26596):     mDisplayRefreshRate = 60.000004
+12-22 11:44:27.000 I/MediaCodec(26596):     mContentRefreshRate = 0.0
+12-22 11:44:27.000 I/MediaCodec(26596):     mRefreshRateMatchesContent = false
+12-22 11:44:27.000 I/MediaCodec(26596): Display changed, check if the current mode matches content
+12-22 11:44:27.000 I/MediaCodec(26596):     mDisplayRefreshRate = 60.000004
+12-22 11:44:27.000 I/MediaCodec(26596):     mContentRefreshRate = 0.0
+12-22 11:44:27.000 I/MediaCodec(26596):     mRefreshRateMatchesContent = false
+12-22 11:44:27.000 I/MediaCodec(26596): Display changed, check if the current mode matches content
+12-22 11:44:27.000 I/MediaCodec(26596):     mDisplayRefreshRate = 60.000004
+12-22 11:44:27.000 I/MediaCodec(26596):     mContentRefreshRate = 0.0
+12-22 11:44:27.000 I/MediaCodec(26596):     mRefreshRateMatchesContent = false
+12-22 11:44:27.253 W/PesReader(26596): Unexpected start code prefix: 2323465
+12-22 11:44:27.253 W/PesReader(26596): Unexpected start code prefix: 2323465
+12-22 11:44:27.268 W/PesReader(26596): Unexpected start code prefix: 2323477
+12-22 11:44:27.268 W/PesReader(26596): Unexpected start code prefix: 2323477
+12-22 11:44:27.304 W/PesReader(26596): Unexpected start code prefix: 2323499
+12-22 11:44:27.304 W/PesReader(26596): Unexpected start code prefix: 2323497
+12-22 11:44:27.342 W/PesReader(26596): Unexpected start code prefix: 2323509
+12-22 11:44:27.342 W/PesReader(26596): Unexpected start code prefix: 2323509
+12-22 11:44:27.362 W/PesReader(26596): Unexpected start code prefix: 2323521
+12-22 11:44:27.362 W/PesReader(26596): Unexpected start code prefix: 2323521
+12-22 11:44:27.402 W/PesReader(26596): Unexpected start code prefix: 2323543
+12-22 11:44:27.403 W/PesReader(26596): Unexpected start code prefix: 2323541
+12-22 11:44:28.115 W/SpeakerLayoutUtil(26596): Built-in speaker's getSpeakerLayoutChannelMask not usable, defaulting to stereo.
+12-22 11:44:28.119 W/SpeakerLayoutUtil(26596): Built-in speaker's getSpeakerLayoutChannelMask not usable, defaulting to stereo.
+12-22 11:44:28.271 W/SpeakerLayoutUtil(26596): Built-in speaker's getSpeakerLayoutChannelMask not usable, defaulting to stereo.
+12-22 11:44:28.280 W/SpeakerLayoutUtil(26596): Built-in speaker's getSpeakerLayoutChannelMask not usable, defaulting to stereo.
+12-22 11:44:28.286 W/SpeakerLayoutUtil(26596): Built-in speaker's getSpeakerLayoutChannelMask not usable, defaulting to stereo.
+12-22 11:44:31.746 I/MediaCodec(26596): Display changed, check if the current mode matches content
+12-22 11:44:31.746 I/MediaCodec(26596):     mDisplayRefreshRate = 59.94006
+12-22 11:44:31.746 I/MediaCodec(26596):     mContentRefreshRate = 0.0
+12-22 11:44:31.746 I/MediaCodec(26596):     mRefreshRateMatchesContent = false
+12-22 11:44:31.746 I/MediaCodec(26596): Display changed, check if the current mode matches content
+12-22 11:44:31.746 I/MediaCodec(26596):     mDisplayRefreshRate = 59.94006
+12-22 11:44:31.746 I/MediaCodec(26596):     mContentRefreshRate = 0.0
+12-22 11:44:31.746 I/MediaCodec(26596):     mRefreshRateMatchesContent = false
+12-22 11:44:31.746 I/MediaCodec(26596): Display changed, check if the current mode matches content
+12-22 11:44:31.746 I/MediaCodec(26596):     mDisplayRefreshRate = 59.94006
+12-22 11:44:31.746 I/MediaCodec(26596):     mContentRefreshRate = 0.0
+12-22 11:44:31.746 I/MediaCodec(26596):     mRefreshRateMatchesContent = false
+12-22 11:44:31.746 I/MediaCodec(26596): Display changed, check if the current mode matches content
+12-22 11:44:31.746 I/MediaCodec(26596):     mDisplayRefreshRate = 59.94006
+12-22 11:44:31.746 I/MediaCodec(26596):     mContentRefreshRate = 0.0
+12-22 11:44:31.746 I/MediaCodec(26596):     mRefreshRateMatchesContent = false
+12-22 11:44:31.746 I/MediaCodec(26596): Display changed, check if the current mode matches content
+12-22 11:44:31.746 I/MediaCodec(26596):     mDisplayRefreshRate = 59.94006
+12-22 11:44:31.746 I/MediaCodec(26596):     mContentRefreshRate = 0.0
+12-22 11:44:31.746 I/MediaCodec(26596):     mRefreshRateMatchesContent = false
+12-22 11:44:31.746 I/MediaCodec(26596): Display changed, check if the current mode matches content
+12-22 11:44:31.746 I/MediaCodec(26596):     mDisplayRefreshRate = 59.94006
+12-22 11:44:31.746 I/MediaCodec(26596):     mContentRefreshRate = 0.0
+12-22 11:44:31.746 I/MediaCodec(26596):     mRefreshRateMatchesContent = false
+12-22 11:44:31.746 I/MediaCodec(26596): Display changed, check if the current mode matches content
+12-22 11:44:31.746 I/MediaCodec(26596):     mDisplayRefreshRate = 59.94006
+12-22 11:44:31.746 I/MediaCodec(26596):     mContentRefreshRate = 0.0
+12-22 11:44:31.746 I/MediaCodec(26596):     mRefreshRateMatchesContent = false
+12-22 11:44:31.746 I/MediaCodec(26596): Display changed, check if the current mode matches content
+12-22 11:44:31.746 I/MediaCodec(26596):     mDisplayRefreshRate = 59.94006
+12-22 11:44:31.746 I/MediaCodec(26596):     mContentRefreshRate = 0.0
+12-22 11:44:31.747 I/MediaCodec(26596):     mRefreshRateMatchesContent = false
+12-22 11:44:31.761 I/MediaCodec(26596): Display changed, check if the current mode matches content
+12-22 11:44:31.761 I/MediaCodec(26596):     mDisplayRefreshRate = 59.94006
+12-22 11:44:31.761 I/MediaCodec(26596):     mContentRefreshRate = 0.0
+12-22 11:44:31.761 I/MediaCodec(26596):     mRefreshRateMatchesContent = false
+12-22 11:44:31.761 I/MediaCodec(26596): Display changed, check if the current mode matches content
+12-22 11:44:31.761 I/MediaCodec(26596):     mDisplayRefreshRate = 59.94006
+12-22 11:44:31.761 I/MediaCodec(26596):     mContentRefreshRate = 0.0
+12-22 11:44:31.761 I/MediaCodec(26596):     mRefreshRateMatchesContent = false
+12-22 11:44:31.761 I/MediaCodec(26596): Display changed, check if the current mode matches content
+12-22 11:44:31.761 I/MediaCodec(26596):     mDisplayRefreshRate = 59.94006
+12-22 11:44:31.761 I/MediaCodec(26596):     mContentRefreshRate = 0.0
+12-22 11:44:31.761 I/MediaCodec(26596):     mRefreshRateMatchesContent = false
+12-22 11:44:31.761 I/MediaCodec(26596): Display changed, check if the current mode matches content
+12-22 11:44:31.761 I/MediaCodec(26596):     mDisplayRefreshRate = 59.94006
+12-22 11:44:31.761 I/MediaCodec(26596):     mContentRefreshRate = 0.0
+12-22 11:44:31.761 I/MediaCodec(26596):     mRefreshRateMatchesContent = false
+12-22 11:44:31.761 I/MediaCodec(26596): Display changed, check if the current mode matches content
+12-22 11:44:31.761 I/MediaCodec(26596):     mDisplayRefreshRate = 59.94006
+12-22 11:44:31.761 I/MediaCodec(26596):     mContentRefreshRate = 0.0
+12-22 11:44:31.761 I/MediaCodec(26596):     mRefreshRateMatchesContent = false
+12-22 11:44:31.762 I/MediaCodec(26596): Display changed, check if the current mode matches content
+12-22 11:44:31.762 I/MediaCodec(26596):     mDisplayRefreshRate = 59.94006
+12-22 11:44:31.762 I/MediaCodec(26596):     mContentRefreshRate = 0.0
+12-22 11:44:31.762 I/MediaCodec(26596):     mRefreshRateMatchesContent = false
+12-22 11:44:31.762 I/MediaCodec(26596): Display changed, check if the current mode matches content
+12-22 11:44:31.762 I/MediaCodec(26596):     mDisplayRefreshRate = 59.94006
+12-22 11:44:31.762 I/MediaCodec(26596):     mContentRefreshRate = 0.0
+12-22 11:44:31.762 I/MediaCodec(26596):     mRefreshRateMatchesContent = false
+12-22 11:44:31.762 I/MediaCodec(26596): Display changed, check if the current mode matches content
+12-22 11:44:31.762 I/MediaCodec(26596):     mDisplayRefreshRate = 59.94006
+12-22 11:44:31.762 I/MediaCodec(26596):     mContentRefreshRate = 0.0
+12-22 11:44:31.762 I/MediaCodec(26596):     mRefreshRateMatchesContent = false
+12-22 11:44:31.765 I/Choreographer(26596): Skipped 35 frames!  The application may be doing too much work on its main thread.
+12-22 11:44:31.903 I/app.tiviate(26596): Background concurrent copying GC freed 45319(1958KB) AllocSpace objects, 22(22MB) LOS objects, 38% free, 38MB/62MB, paused 63us total 129.889ms
+12-22 11:44:32.255 W/PesReader(26596): Unexpected start code prefix: 2323553
+12-22 11:44:32.255 W/PesReader(26596): Unexpected start code prefix: 2323553
+12-22 11:44:32.273 W/PesReader(26596): Unexpected start code prefix: 2323565
+12-22 11:44:32.273 W/PesReader(26596): Unexpected start code prefix: 2323565
+12-22 11:44:32.848 W/SpeakerLayoutUtil(26596): Built-in speaker's getSpeakerLayoutChannelMask not usable, defaulting to stereo.
+12-22 11:44:33.029 W/SpeakerLayoutUtil(26596): Built-in speaker's getSpeakerLayoutChannelMask not usable, defaulting to stereo.
+12-22 11:44:33.046 W/SpeakerLayoutUtil(26596): Built-in speaker's getSpeakerLayoutChannelMask not usable, defaulting to stereo.
+12-22 11:44:33.059 W/SpeakerLayoutUtil(26596): Built-in speaker's getSpeakerLayoutChannelMask not usable, defaulting to stereo.
+12-22 11:44:33.063 W/SpeakerLayoutUtil(26596): Built-in speaker's getSpeakerLayoutChannelMask not usable, defaulting to stereo.
+12-22 11:44:36.684 I/app.tiviate(26596): Background young concurrent copying GC freed 224971(8402KB) AllocSpace objects, 20(11MB) LOS objects, 25% free, 46MB/62MB, paused 97us total 117.394ms
+12-22 11:44:37.257 W/PesReader(26596): Unexpected start code prefix: 2323575
+12-22 11:44:37.257 W/PesReader(26596): Unexpected start code prefix: 2323575
+12-22 11:44:37.277 W/PesReader(26596): Unexpected start code prefix: 2323587
+12-22 11:44:37.277 W/PesReader(26596): Unexpected start code prefix: 2323587
+12-22 11:44:37.295 W/PesReader(26596): Unexpected start code prefix: 2323597
+12-22 11:44:37.295 W/PesReader(26596): Unexpected start code prefix: 2323597
+12-22 11:44:38.767 D/SurfaceUtils(26596): disconnecting from surface 0x236ccc3a50, reason disconnectFromSurface
+12-22 11:44:38.770 D/MediaCodec(26596): flushMediametrics
+12-22 11:44:38.771 D/MediaCodec(26596): flushMediametrics
+12-22 11:44:38.776 D/MediaCodec(26596): flushMediametrics
+12-22 11:44:38.777 D/MediaCodec(26596): flushMediametrics
+12-22 11:44:38.780 I/System.out(26596): FocusRelatedWarning: 
+12-22 11:44:38.780 I/System.out(26596):    FocusRequester is not initialized. Here are some possible fixes:
+12-22 11:44:38.780 I/System.out(26596): 
+12-22 11:44:38.780 I/System.out(26596):    1. Remember the FocusRequester: val focusRequester = remember { FocusRequester() }
+12-22 11:44:38.780 I/System.out(26596):    2. Did you forget to add a Modifier.focusRequester() ?
+12-22 11:44:38.780 I/System.out(26596):    3. Are you attempting to request focus during composition? Focus requests should be made in
+12-22 11:44:38.780 I/System.out(26596):    response to some event. Eg Modifier.clickable { focusRequester.requestFocus() }
+12-22 11:44:46.145 I/app.tiviate(26596): Background concurrent copying GC freed 307379(16MB) AllocSpace objects, 351(31MB) LOS objects, 49% free, 14MB/28MB, paused 48us total 134.992ms
+12-22 11:44:58.916 I/app.tiviate(26596): Compiler allocated 6425KB to compile java.lang.Object b4.j1.a(java.lang.Object)
+12-22 11:46:16.945 I/System.out(26596): FocusRelatedWarning: 
+12-22 11:46:16.945 I/System.out(26596):    FocusRequester is not initialized. Here are some possible fixes:
+12-22 11:46:16.945 I/System.out(26596): 
+12-22 11:46:16.945 I/System.out(26596):    1. Remember the FocusRequester: val focusRequester = remember { FocusRequester() }
+12-22 11:46:16.945 I/System.out(26596):    2. Did you forget to add a Modifier.focusRequester() ?
+12-22 11:46:16.945 I/System.out(26596):    3. Are you attempting to request focus during composition? Focus requests should be made in
+12-22 11:46:16.945 I/System.out(26596):    response to some event. Eg Modifier.clickable { focusRequester.requestFocus() }
+12-22 11:47:21.239 D/WM-DelayedWorkTracker(26596): Scheduling work 4ab81444-09d0-442d-9d7a-d98dd529431b
+12-22 11:47:21.239 D/WM-GreedyScheduler(26596): Starting tracking for 4ab81444-09d0-442d-9d7a-d98dd529431b
+12-22 11:47:21.240 D/WM-WorkConstraintsTrack(26596): NetworkRequestConstraintController register shared callback
+12-22 11:47:21.244 D/WM-WorkConstraintsTrack(26596): NetworkRequestConstraintController onCapabilitiesChanged callback
+12-22 11:47:21.244 D/WM-WorkConstraintsTrack(26596): Not dispatching constraint state yet: isBlocked=null, capabilitiesInitialized=true
+12-22 11:47:21.244 D/WM-WorkConstraintsTrack(26596): NetworkRequestConstraintController onBlockedStatusChanged callback false
+12-22 11:47:21.245 D/WM-GreedyScheduler(26596): Constraints met: Scheduling work ID WorkGenerationalId(workSpecId=4ab81444-09d0-442d-9d7a-d98dd529431b, generation=0)
+12-22 11:47:21.250 D/WM-SystemJobService(26596): onStartJob for WorkGenerationalId(workSpecId=4ab81444-09d0-442d-9d7a-d98dd529431b, generation=0)
+12-22 11:47:21.325 D/WM-Processor(26596): d: processing WorkGenerationalId(workSpecId=4ab81444-09d0-442d-9d7a-d98dd529431b, generation=0)
+12-22 11:47:21.327 D/WM-Processor(26596): Work WorkGenerationalId(workSpecId=4ab81444-09d0-442d-9d7a-d98dd529431b, generation=0) is already enqueued for processing
+12-22 11:47:21.334 D/WM-WorkerWrapper(26596): Starting work for app.tiviate.data.sync.SyncWorker
+12-22 11:47:21.451 W/CursorWindow(26596): Window is full: requested allocation 34 bytes, free space 16 bytes, window size 2097152 bytes
+12-22 11:47:21.741 W/CursorWindow(26596): Window is full: requested allocation 27 bytes, free space 21 bytes, window size 2097152 bytes
+12-22 11:47:22.320 I/app.tiviate(26596): Background concurrent copying GC freed 284328(9912KB) AllocSpace objects, 1(44KB) LOS objects, 49% free, 21MB/42MB, paused 45us total 186.813ms
+12-22 11:47:23.424 I/app.tiviate(26596): NativeAlloc concurrent copying GC freed 575192(18MB) AllocSpace objects, 0(0B) LOS objects, 46% free, 27MB/51MB, paused 39us total 285.155ms
+12-22 11:47:24.903 I/app.tiviate(26596): NativeAlloc concurrent copying GC freed 947382(31MB) AllocSpace objects, 0(0B) LOS objects, 47% free, 26MB/50MB, paused 53us total 317.728ms
+12-22 11:47:31.276 I/app.tiviate(26596): Background young concurrent copying GC freed 728047(25MB) AllocSpace objects, 3(68KB) LOS objects, 48% free, 25MB/49MB, paused 61us total 109.205ms
+12-22 11:47:33.891 I/app.tiviate(26596): Background concurrent copying GC freed 740896(30MB) AllocSpace objects, 0(0B) LOS objects, 50% free, 20MB/41MB, paused 46us total 137.096ms
+12-22 11:47:55.330 I/Tiviate (26596): Guide: source 1 (AUTO): 73799 programmes
+12-22 11:47:56.707 W/CursorWindow(26596): Window is full: requested allocation 34 bytes, free space 16 bytes, window size 2097152 bytes
+12-22 11:47:56.758 I/app.tiviate(26596): Background concurrent copying GC freed 663304(23MB) AllocSpace objects, 2(88KB) LOS objects, 50% free, 21MB/42MB, paused 54us total 239.761ms
+12-22 11:47:56.965 W/CursorWindow(26596): Window is full: requested allocation 27 bytes, free space 21 bytes, window size 2097152 bytes
+12-22 11:47:57.880 I/app.tiviate(26596): Background young concurrent copying GC freed 455905(15MB) AllocSpace objects, 0(0B) LOS objects, 28% free, 30MB/42MB, paused 54us total 139.232ms
+12-22 11:47:58.522 I/app.tiviate(26596): Background concurrent copying GC freed 648327(20MB) AllocSpace objects, 0(0B) LOS objects, 45% free, 28MB/52MB, paused 50us total 242.980ms
+12-22 11:47:59.660 I/app.tiviate(26596): NativeAlloc concurrent copying GC freed 859353(26MB) AllocSpace objects, 0(0B) LOS objects, 43% free, 31MB/55MB, paused 59us total 306.719ms
+12-22 11:48:00.130 I/WM-WorkerWrapper(26596): Worker result SUCCESS for Work [ id=4ab81444-09d0-442d-9d7a-d98dd529431b, class=app.tiviate.data.sync.SyncWorker, tags={ app.tiviate.data.sync.SyncWorker,every-12h } ]
+12-22 11:48:00.150 D/WM-Processor(26596): d 4ab81444-09d0-442d-9d7a-d98dd529431b executed; reschedule = false
+12-22 11:48:00.150 D/WM-GreedyScheduler(26596): Stopping tracking for WorkGenerationalId(workSpecId=4ab81444-09d0-442d-9d7a-d98dd529431b, generation=0)
+12-22 11:48:00.150 D/WM-SystemJobService(26596): 4ab81444-09d0-442d-9d7a-d98dd529431b executed on JobScheduler
+12-22 11:48:00.153 D/WM-GreedyScheduler(26596): Cancelling work ID 4ab81444-09d0-442d-9d7a-d98dd529431b
+12-22 11:48:00.161 D/WM-SystemJobScheduler(26596): Scheduling work ID 4ab81444-09d0-442d-9d7a-d98dd529431b (app.tiviate.data.sync.SyncWorker), Job ID 4
+12-22 11:48:00.162 D/WM-WorkConstraintsTrack(26596): NetworkRequestConstraintController unregister shared callback
+12-22 11:49:02.803 I/Tiviate (26596): Assistant: MODEL: No model chosen
+12-22 11:49:19.909 I/app.tiviate(26596): Background young concurrent copying GC freed 787974(23MB) AllocSpace objects, 1(24KB) LOS objects, 42% free, 31MB/55MB, paused 121us total 167.614ms
+
+```
+

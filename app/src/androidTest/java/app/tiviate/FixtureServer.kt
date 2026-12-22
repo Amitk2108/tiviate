@@ -147,6 +147,18 @@ class FixtureServer {
                                 (0 until edemSegments(request.requestUrl?.queryParameter("utc"))).joinToString("") { (if (it > 0) "#EXT-X-DISCONTINUITY\n" else "") + "#EXTINF:4.000000,\nseg0${it % 3}.ts\n" },
                         )
                     path.startsWith("/iptv/T0K3N/101/seg") -> asset("fixture/hls/video/" + path.substringAfterLast('/'))
+                    // Report 325 (RWKomov): this server's ?utc= answer is a short live-style list, a timeshift that slides on from
+                    // where it was asked to start, so only its last seconds can be reached: a jump further needs a new ?utc=.
+                    path == "/edem325.m3u" -> MockResponse().setBody(
+                        "#EXTM3U url-tvg=\"${url("/ru-epg.xml")}\"\n#EXTINF:0 tvg-rec=\"3\" tvg-name=\"НТВ HD\" group-title=\"Россия\",НТВ HD\n" +
+                            "${url("/iptv/T0K325/77/index.m3u8")}\n",
+                    )
+                    path == "/iptv/T0K325/77/index.m3u8" -> {
+                        val utc = request.requestUrl?.queryParameter("utc")
+                        if (utc != null) archiveRequests += "utc=$utc"
+                        MockResponse().setBody(liveWindow(if (utc != null) "a-" else ""))
+                    }
+                    path.startsWith("/iptv/T0K325/77/") && path.endsWith(".ts") -> asset("fixture/hls/video/" + path.substringAfterLast('/').removePrefix("a-"))
                     // GitHub #31 (Markíza): a server that ignores an archive's query and always answers with its live window.
                     path == "/ignores.m3u" -> MockResponse().setBody(
                         "#EXTM3U url-tvg=\"${url("/ru-epg.xml")}\"\n#EXTINF:0 tvg-rec=\"3\",Первый канал HD\n${url("/livewin/1/stream.m3u8")}\n",

@@ -581,6 +581,7 @@ class Media3Engine(
         rewound = false
         archiveOffsetMs = 0
         archiveUnseekable = false
+        archiveGrowing = false
         main.removeCallbacks(reopenRunnable)
         reopenAt = null
         if (soundOff) {
@@ -865,7 +866,14 @@ class Media3Engine(
         // The deepest cause says where it failed ("Failed to connect to host:port"): a report alone showed no more than the code.
         // No message: the full class name and where it was thrown, which a shrunk build's mapping can look up ("l" alone, in
         // reports 239–289, and a bare IllegalArgumentException starting films, report 280, couldn't be).
-        val cause = generateSequence(error.cause) { it.cause }.lastOrNull()?.let { " — " + app.tiviate.data.Logs.clean(it.message ?: "${it.javaClass.name} at ${it.stackTrace.firstOrNull()}") }.orEmpty()
+        // Report 324: shrinking gave Media3's "stuck list" the name of an unrelated class; these say what happened in words.
+        val cause = generateSequence(error.cause) { it.cause }.lastOrNull()?.let {
+            " — " + when (it) {
+                is androidx.media3.exoplayer.hls.playlist.HlsPlaylistTracker.PlaylistStuckException -> "the live list stopped updating"
+                is androidx.media3.exoplayer.hls.playlist.HlsPlaylistTracker.PlaylistResetException -> "the live list started over"
+                else -> app.tiviate.data.Logs.clean(it.message ?: "${it.javaClass.name} at ${it.stackTrace.firstOrNull()}")
+            }
+        }.orEmpty()
         val what = "${app.tiviate.data.Logs.archiveForm(r.url)}: ${status?.let { "HTTP $it" } ?: error.errorCodeName} (${issue.name}), played=${r.played}$cause"
         // A stream Tiviate can't decode is Tiviate's to fix; dead channels and busy accounts are the provider's.
         if (issue == PlaybackIssue.UNSUPPORTED_FORMAT) app.tiviate.data.EventLog.problem("Player", what) else app.tiviate.data.EventLog.note("Player", what)
@@ -942,10 +950,22 @@ class Media3Engine(
     /** The archive playing can't seek (its timeline says so): jumps and reconnects reopen it at the place. */
     private var archiveUnseekable = false
 
+    /**
+     * Report 325: the archive comes as a live-style list that holds only what has played so far of a timeshift from the
+     * programme (?utc=, EDEM-style servers): a jump past its end reopens the link there, as for a stream that can't seek.
+     */
+    private var archiveGrowing = false
+
     private fun noteArchiveSeekable(timeline: androidx.media3.common.Timeline) {
         if (archiveSpan == null || archiveUnseekable || timeline.isEmpty) return
         val w = timeline.getWindow(player.currentMediaItemIndex.coerceIn(0, timeline.windowCount - 1), androidx.media3.common.Timeline.Window())
-        if (w.isPlaceholder || w.isSeekable) return
+        if (w.isPlaceholder) return
+        if (w.isLive && w.isSeekable) {
+            if (!archiveGrowing) app.tiviate.data.EventLog.note("Player", "${app.tiviate.data.Logs.archiveForm(request?.url.orEmpty())} is a growing list: a jump past its end reopens the archive there")
+            archiveGrowing = true
+            return
+        }
+        if (w.isSeekable) return
         archiveUnseekable = true
         app.tiviate.data.EventLog.note("Player", "${app.tiviate.data.Logs.archiveForm(request?.url.orEmpty())} can't seek: a jump reopens the archive at that place")
     }
@@ -968,6 +988,17 @@ class Media3Engine(
         archiveOffsetMs = start - span.first
         app.tiviate.data.EventLog.note("Player", "Archive reopened ${archiveOffsetMs / 1000}s in: ${app.tiviate.data.Logs.archiveForm(url)}")
         return r.copy(url = url, originalUrl = link, archiveChecked = true)
+    }
+
+    /**
+     * How far the archive link playing has got from where it starts: a live-style list that slides on (a timeshift) counts
+     * from its first piece, not from where its window starts now; any other link is its own position.
+     */
+    private fun archiveLinkPositionMs(p: Player): Long {
+        val t = p.currentTimeline
+        if (t.isEmpty) return p.currentPosition
+        val w = t.getWindow(p.currentMediaItemIndex.coerceIn(0, t.windowCount - 1), androidx.media3.common.Timeline.Window())
+        return (if (w.isPlaceholder) 0 else w.positionInFirstPeriodMs.coerceAtLeast(0)) + p.currentPosition
     }
 
     /** A jump waiting to reopen the archive (held arrows send several): where it lands, and where the first one began. */
@@ -1051,7 +1082,7 @@ class Media3Engine(
         // first moment of the stretch, so it does not blink away between one stretch and the next.
         archiveSpan?.let { span ->
             val total = (span.second - span.first).coerceAtLeast(1L)
-            val at = reopenAt?.first ?: (archiveOffsetMs + p.currentPosition)
+            val at = reopenAt?.first ?: (archiveOffsetMs + archiveLinkPositionMs(p))
             return SeekInfo(at.coerceIn(0, total), total, live = false)
         }
         if (request == null || !p.isCurrentMediaItemSeekable) return null
@@ -1073,7 +1104,15 @@ class Media3Engine(
         // GitHub #105 (RWKomov): something sends an archive back to its start seconds after a jump; the report names the caller.
         val caller = if (target < 1_000 && info.positionMs > 10_000) " from " + Throwable().stackTrace.drop(1).take(4).joinToString(" < ") { "${it.className}.${it.methodName}:${it.lineNumber}" } else ""
         if (archiveSpan != null) app.tiviate.data.EventLog.note("Player", "Archive seek ${info.positionMs / 1000}s → ${target / 1000}s of ${info.durationMs / 1000}s$caller")
-        if (archiveSpan != null && archiveUnseekable && archiveFrom != null && request != null) {
+        if (archiveSpan != null && (archiveUnseekable || archiveGrowing) && archiveFrom != null && request != null) {
+            // A growing list: within what it holds, an ordinary seek (its window counts from where it now starts).
+            val w = player.currentTimeline.takeUnless { it.isEmpty }?.getWindow(player.currentMediaItemIndex, androidx.media3.common.Timeline.Window())
+            val held = w?.takeIf { !it.isPlaceholder && it.durationMs != C.TIME_UNSET }?.let { it.positionInFirstPeriodMs.coerceAtLeast(0) to it.durationMs }
+            val local = target - archiveOffsetMs
+            if (!archiveUnseekable && reopenAt == null && held != null && local in held.first..(held.first + held.second - 3_000)) {
+                player.seekTo(local - held.first)
+                return
+            }
             reopenAt = target to (reopenAt?.second ?: info.positionMs)
             main.removeCallbacks(reopenRunnable)
             main.postDelayed(reopenRunnable, REOPEN_WAIT_MS)

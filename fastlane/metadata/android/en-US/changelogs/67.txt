@@ -1,0 +1,1 @@
+Fixed: archive that got stuck after a jump on providers whose archive is a short timeshift list (it now opens again from the new place); clearer reports.

@@ -40,6 +40,43 @@ class ArchiveSeekTest {
     private fun focusedOn(title: String) = rule.onAllNodes(hasTestTag("guide_focused") and hasAnyDescendant(hasText(title)), useUnmergedTree = true)
         .fetchSemanticsNodes().isNotEmpty()
 
+    /**
+     * Report 325 (RWKomov): the server answers ?utc= with a short live-style list (a timeshift that slides on from where it
+     * starts), so a jump 20 minutes in waited for data that never came. It reopens the link from there instead.
+     */
+    @Test
+    fun aJumpPastAGrowingArchiveListReopensItThere() {
+        fixtures = FixtureServer().start()
+        runBlocking {
+            val id = graph.playlists.addM3uUrl("Timeshift", fixtures.url("/edem325.m3u"), null, null)
+            graph.playlists.sync(id).first { it is SyncProgress.Done || it is SyncProgress.Failed }
+            graph.settings.update { it.copy(activePlaylistId = id, startFullscreen = true, leftToArchive = true) }
+        }
+        scenario = ActivityScenario.launch(MainActivity::class.java)
+        rule.waitUntil(20_000) { graph.player.engine.state.value.isPlaying }
+        rule.waitForIdle()
+        Remote.right()
+        rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("guide_screen") }
+        rule.waitUntil(5_000) { rule.textExists("НТВ Show 3") }
+        rule.waitForIdle()
+        Remote.left()
+        rule.waitUntil(3_000) { focusedOn("НТВ Show 2") }
+        Remote.ok()
+        rule.waitUntil(5_000) { graph.player.catchup.value != null }
+        val engine = graph.player.engine
+        rule.waitUntil(20_000) { engine.state.value.isPlaying && engine.currentUrl.orEmpty().contains("/iptv/T0K325/77/index.m3u8?utc=") }
+        val start = graph.player.catchup.value!!.startMs / 1000
+
+        InstrumentationRegistry.getInstrumentation().runOnMainSync { engine.seekTo(20 * 60_000L) }
+
+        rule.waitUntil(15_000) { "utc=${start + 1200}" in fixtures.archiveRequests }
+        rule.waitUntil(15_000) { engine.state.value.isPlaying && !engine.state.value.isBuffering }
+        var position = -1L
+        InstrumentationRegistry.getInstrumentation().runOnMainSync { position = engine.seekInfo()?.positionMs ?: -1L }
+        assertTrue("the bar is 20 minutes in ($position ms)", position in 20 * 60_000L..21 * 60_000L)
+        assertTrue("still the archive", graph.player.catchup.value != null)
+    }
+
     @Test
     fun aJumpInAnArchiveThatCantSeekReopensItThere() {
         fixtures = FixtureServer().start()
