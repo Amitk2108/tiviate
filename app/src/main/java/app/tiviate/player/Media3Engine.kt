@@ -23,6 +23,9 @@ import androidx.media3.datasource.okhttp.OkHttpDataSource
 import androidx.media3.exoplayer.DefaultLoadControl
 import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.Renderer
+import androidx.media3.exoplayer.text.TextOutput
+import androidx.media3.exoplayer.text.TextRenderer
 import androidx.media3.exoplayer.mediacodec.MediaCodecUtil
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.exoplayer.trackselection.DefaultTrackSelector
@@ -142,11 +145,13 @@ class Media3Engine(
     /** English channels: once per channel, show an English (or unlabelled) subtitle track if the stream has one. */
     private fun englishChannelSubtitles(tracks: Tracks) {
         val audio = tracks.selectedFormat(C.TRACK_TYPE_AUDIO) ?: return
-        subtitlesChecked = true
-        if (!autoSubtitles(audio.language, settings.englishSubtitles, settings.subtitlesForAll)) return
-        // Closed captions only when chosen: they would otherwise cover every US channel that carries them.
+        // Closed captions are injected into every TS stream (see EXTRACTORS) and only shown when chosen:
+        // while they are the only text tracks, the stream's own subtitles may still be on their way, so decide again.
         val texts = tracks.groups.filter { it.type == C.TRACK_TYPE_TEXT }
             .flatMap { g -> (0 until g.length).filter { g.isTrackSupported(it) && !isClosedCaptions(g.getTrackFormat(it)) }.map { g to it } }
+        if (texts.isEmpty() && tracks.groups.any { it.type == C.TRACK_TYPE_TEXT }) return
+        subtitlesChecked = true
+        if (!autoSubtitles(audio.language, settings.englishSubtitles, settings.subtitlesForAll)) return
         val pick = pickSubtitle(texts.map { (g, i) -> g.getTrackFormat(i).language }) ?: return
         val (group, index) = texts[pick]
         player.trackSelectionParameters = player.trackSelectionParameters.buildUpon()
@@ -308,6 +313,8 @@ class Media3Engine(
         }
 
         override fun onTracksChanged(tracks: Tracks) {
+            // A track switch is asynchronous: the pickers redraw when the list they chose from finally changed.
+            _state.update { it.copy(tracksVersion = it.tracksVersion + 1) }
             if (!audioChecked && restoreAudio()) Unit else if (settings.preferSurround && !surroundChecked) preferSurround(tracks)
             if (!subtitlesChecked && !restoreSubtitles()) englishChannelSubtitles(tracks)
             if (!tracks.isEmpty) describeTracks(tracks).takeIf { it != tracksNoted }?.let { tracksNoted = it; app.tiviate.data.EventLog.note("Player", "Tracks: $it") }
@@ -373,17 +380,29 @@ class Media3Engine(
     /**
      * "For all channels" choices: the preferred audio language, and subtitles on (with a language)
      * or off. Per-channel picks are overrides that a channel change clears again.
+     * [textDefaultChanged]: this call follows a change of the "for all channels" subtitle choice, which may overrule a channel's own pick.
      */
-    private fun applyPreferences(s: AppSettings, keepOverrides: Boolean = false) {
-        player.trackSelectionParameters = player.trackSelectionParameters.buildUpon()
+    private fun applyPreferences(s: AppSettings, keepOverrides: Boolean = false, textDefaultChanged: Boolean = false) {
+        val builder = player.trackSelectionParameters.buildUpon()
             .apply { if (!keepOverrides) clearOverrides() }
             .setPreferredAudioLanguages(*listOfNotNull(s.preferredAudioLanguage).toTypedArray())
-            .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, !s.subtitlesForAll)
             .setPreferredTextLanguages(*listOfNotNull(s.preferredTextLanguage.takeIf { s.subtitlesForAll }).toTypedArray())
             .setSelectUndeterminedTextLanguage(s.subtitlesForAll)
             // Highest quality by default; "automatic" lets the stream drop to a lower one on a slow connection.
             .setForceHighestSupportedBitrate(s.highestQuality)
-            .build()
+        // A channel's own subtitle choice (on or off) is in force while it plays: changing an unrelated
+        // preference (audio language, quality) must not turn it back off or on.
+        val ownPick = keepOverrides && !textDefaultChanged && request?.channelKey?.let { textPicks.containsKey(it) } == true
+        if (!ownPick) {
+            builder.setTrackTypeDisabled(C.TRACK_TYPE_TEXT, !s.subtitlesForAll)
+            // The new default overrules the old pick; a stale override or remembered pick would win it back.
+            if (textDefaultChanged) {
+                builder.clearOverridesOfType(C.TRACK_TYPE_TEXT)
+                // The "all channels" choice overrules every channel's remembered pick, not just the one playing.
+                textPicks.clear()
+            }
+        }
+        player.trackSelectionParameters = builder.build()
     }
 
     // Hardware tunneling bypasses PCM processing. Preserve the user's preference for later.
@@ -490,11 +509,14 @@ class Media3Engine(
             newSettings.stereoUpmixMode != settings.stereoUpmixMode ||
             newSettings.tunneling != settings.tunneling ||
             newSettings.videoTextureView != settings.videoTextureView ||
+            // The subtitle clock is chosen when the media source is built: rebuild to apply it now.
+            newSettings.syncDvbSubtitles != settings.syncDvbSubtitles ||
             newSettings.aiLiveSubtitles != settings.aiLiveSubtitles
         val prefsChanged = newSettings.preferredAudioLanguage != settings.preferredAudioLanguage ||
             newSettings.subtitlesForAll != settings.subtitlesForAll ||
             newSettings.preferredTextLanguage != settings.preferredTextLanguage ||
             newSettings.highestQuality != settings.highestQuality
+        val subtitlesForAllChanged = newSettings.subtitlesForAll != settings.subtitlesForAll
         audioOffsetUs = newSettings.audioOffsetMs * 1_000L
         watchdog.bufferingLimitMs = newSettings.stuckRestartSec * 1_000L
         rearSpeakerPercent = newSettings.rearSpeakerPercent
@@ -502,7 +524,7 @@ class Media3Engine(
         player.videoChangeFrameRateStrategy = frameRateStrategy(newSettings)
         if (!needsRebuild) {
             // Keeps this channel's own picks: a subtitle chosen "for all channels" reset its sound track to the first (GitHub #137).
-            if (prefsChanged) applyPreferences(newSettings, keepOverrides = true)
+            if (prefsChanged) applyPreferences(newSettings, keepOverrides = true, textDefaultChanged = subtitlesForAllChanged)
             return
         }
         player.removeListener(listener)
@@ -510,6 +532,11 @@ class Media3Engine(
         player = buildPlayer(newSettings)
         applyPreferences(newSettings)
         boundView?.player = player
+        // A new player starts with no tracks listed: put the channel's own audio/subtitle picks back as they arrive.
+        audioChecked = false
+        surroundChecked = false
+        subtitlesChecked = false
+        tracksNoted = null
         if (request != null) startCurrent(keepPlace = true)
     }
 
@@ -593,13 +620,22 @@ class Media3Engine(
             }
             .build()
         val live = archiveSpan == null && !r.channelKey.startsWith(VOD_KEY) && StreamType.lengthIsMadeUp(r.url)
-        val factory = DefaultMediaSourceFactory(if (live) androidx.media3.datasource.DataSource.Factory { LengthUnknown(dataSource.createDataSource()) } else dataSource, FlvFixingExtractors(EXTRACTORS))
+        // Beta setting (Settings → Playback): off keeps main's extractors exactly; on adds the subtitle clock guard (SubtitleClock.kt).
+        val syncSubtitleClock = settings.syncDvbSubtitles
+        val factory = DefaultMediaSourceFactory(if (live) androidx.media3.datasource.DataSource.Factory { LengthUnknown(dataSource.createDataSource()) } else dataSource, FlvFixingExtractors(if (syncSubtitleClock) GUARDED_EXTRACTORS else EXTRACTORS))
         r.drm?.let { spec -> val manager = DrmSupport.sessionManager(spec, network); factory.setDrmSessionManagerProvider { manager } }
         // A kind of link this build has no player part for (rtsp://, Smooth Streaming): the error card, not a crash (report #132).
+        val isHls = item.localConfiguration?.mimeType == androidx.media3.common.MimeTypes.APPLICATION_M3U8
         val source = try {
-            if (hlsReadStream == r.url && r.drm == null && item.localConfiguration?.mimeType == androidx.media3.common.MimeTypes.APPLICATION_M3U8) {
+            if (hlsReadStream == r.url && r.drm == null && isHls) {
+                // Second try without trusting the playlist's CODECS; the subtitle clock guard when the setting is on.
                 androidx.media3.exoplayer.hls.HlsMediaSource.Factory(dataSource).setAllowChunklessPreparation(false)
-                    .setExtractorFactory(HlsIgnoringPlaylistCodecs).createMediaSource(item)
+                    .setExtractorFactory(if (syncSubtitleClock) SubtitleClockHlsExtractorFactory(ignorePlaylistCodecs = true) else HlsIgnoringPlaylistCodecs)
+                    .createMediaSource(item)
+            } else if (syncSubtitleClock && isHls && r.drm == null) {
+                // HLS segments get the subtitle clock guard (see SubtitleClock.kt); DRM keeps the default path.
+                androidx.media3.exoplayer.hls.HlsMediaSource.Factory(dataSource)
+                    .setExtractorFactory(SubtitleClockHlsExtractorFactory()).createMediaSource(item)
             } else factory.createMediaSource(item)
         } catch (e: IllegalStateException) {
             val kind = android.net.Uri.parse(r.url).scheme ?: "?"
@@ -660,6 +696,10 @@ class Media3Engine(
         player = buildPlayer(settings)
         applyPreferences(settings)
         boundView?.player = player
+        audioChecked = false
+        surroundChecked = false
+        subtitlesChecked = false
+        tracksNoted = null
         startCurrent(keepPlace = true)
     }
 
@@ -920,7 +960,7 @@ class Media3Engine(
         (f.codecs?.substringBefore('.')?.takeIf { it.isNotBlank() } ?: f.sampleMimeType?.substringAfter('/') ?: "?").uppercase(Locale.ROOT)
 
     override fun selectAudio(option: TrackOption) {
-        request?.channelKey?.let { audioPicks[it] = TextPick(option.language, option.label) }
+        request?.channelKey?.let { audioPicks[it] = TextPick(option.language, option.label, option.formatKey) }
         app.tiviate.data.EventLog.note("Player", "Audio picked: ${option.label}")
         applyAudio(option)
     }
@@ -935,7 +975,9 @@ class Media3Engine(
         val options = options(C.TRACK_TYPE_AUDIO)
         if (options.isEmpty()) return true // its tracks aren't listed yet: again when they are
         audioChecked = true
-        val match = options.firstOrNull { it.language == pick.language && it.label == pick.label } ?: options.firstOrNull { it.language == pick.language }
+        val match = options.firstOrNull { pick.formatKey.isNotEmpty() && it.formatKey == pick.formatKey }
+            ?: options.firstOrNull { it.language == pick.language && it.label == pick.label }
+            ?: options.firstOrNull { it.language == pick.language }
         if (match != null && !match.selected) applyAudio(match)
         return true
     }
@@ -958,32 +1000,47 @@ class Media3Engine(
     }
 
     override fun selectText(option: TrackOption?) {
-        request?.channelKey?.let { textPicks[it] = option?.let { o -> TextPick(o.language, o.label) } }
+        request?.channelKey?.let { textPicks[it] = option?.let { o -> TextPick(o.language, o.label, o.formatKey) } }
+        // A manual pick wins: the automatic choice must not replace it as more tracks arrive.
+        subtitlesChecked = true
         applyText(option)
     }
 
     /** GitHub #126 (zlxyc): the subtitles picked on each channel (null = off), put back when it plays again, while Tiviate runs. */
     private val textPicks = HashMap<String, TextPick?>()
 
-    private data class TextPick(val language: String?, val label: String)
+    private data class TextPick(val language: String?, val label: String, val formatKey: String = "")
 
     /** The channel's own subtitle choice, if it has one; false lets the defaults decide. */
     private fun restoreSubtitles(): Boolean {
         val key = request?.channelKey ?: return false
         if (!textPicks.containsKey(key)) return false
         val pick = textPicks[key]
+        if (pick == null) {
+            subtitlesChecked = true
+            applyText(null)
+            return true
+        }
+        // Its tracks may be listed a moment after the video's (a TS stream starts with a synthetic CC
+        // track): wait for the picked one instead of giving up on the first list that has any text.
         val options = options(C.TRACK_TYPE_TEXT)
-        if (pick != null && options.isEmpty()) return true // its tracks aren't listed yet: again when they are
+        val match = options.firstOrNull { pick.formatKey.isNotEmpty() && it.formatKey == pick.formatKey }
+            ?: options.firstOrNull { it.language == pick.language && it.label == pick.label }
+            // A language-less pick (closed captions) must wait for its own track, not grab another
+            // undetermined track that happened to be listed first.
+            ?: options.firstOrNull { pick.language != null && it.language == pick.language }
+            ?: return true
         subtitlesChecked = true
-        if (pick == null) applyText(null)
-        else (options.firstOrNull { it.language == pick.language && it.label == pick.label } ?: options.firstOrNull { it.language == pick.language })?.let(::applyText)
+        applyText(match)
         return true
     }
 
     private fun applyText(option: TrackOption?) {
         val builder = player.trackSelectionParameters.buildUpon()
         if (option == null) {
+            // Off is Off: a leftover override would come back the next time text is turned on.
             builder.setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true)
+                .clearOverridesOfType(C.TRACK_TYPE_TEXT)
         } else {
             val (group, index) = findTrack(option, C.TRACK_TYPE_TEXT) ?: return
             builder.setTrackTypeDisabled(C.TRACK_TYPE_TEXT, false)
@@ -1018,10 +1075,6 @@ class Media3Engine(
         }
         return out
     }
-
-    /** Identity of a track format, used to re-find it after the track list changed. */
-    private fun trackKey(f: Format): String =
-        listOf(f.sampleMimeType, f.codecs, f.language, f.label).joinToString("|") { it ?: "" }
 
     /**
      * Resolve a picker entry against the *current* tracks. The entry may be old
@@ -1062,12 +1115,20 @@ class Media3Engine(
         private const val LIVE_EDGE_MS = 10_000L
         private const val BUSY_NOTICE = "Your account is busy on another device — waiting for it to free up…"
 
+        private const val TS_PAYLOAD_READER_FLAGS =
+            DefaultTsPayloadReaderFactory.FLAG_ALLOW_NON_IDR_KEYFRAMES or DefaultTsPayloadReaderFactory.FLAG_DETECT_ACCESS_UNITS
+
+        // Closed captions ride inside the video, and IPTV streams seldom announce them: offer them anyway, as
+        // ExoPlayer once did (Reddit, 5 Dec 2026). A channel without any shows nothing when they are chosen.
+        private val TS_SUBTITLE_FORMATS = listOf(Format.Builder().setSampleMimeType(MimeTypes.APPLICATION_CEA608).build())
+
         private val EXTRACTORS = DefaultExtractorsFactory()
-            .setTsExtractorFlags(DefaultTsPayloadReaderFactory.FLAG_ALLOW_NON_IDR_KEYFRAMES or DefaultTsPayloadReaderFactory.FLAG_DETECT_ACCESS_UNITS)
+            .setTsExtractorFlags(TS_PAYLOAD_READER_FLAGS)
             .setConstantBitrateSeekingEnabled(true)
-            // Closed captions ride inside the video, and IPTV streams seldom announce them: offer them anyway, as
-            // ExoPlayer once did (Reddit, 5 Dec 2026). A channel without any shows nothing when they are chosen.
-            .setTsSubtitleFormats(listOf(Format.Builder().setSampleMimeType(MimeTypes.APPLICATION_CEA608).build()))
+            .setTsSubtitleFormats(TS_SUBTITLE_FORMATS)
+
+        /** Plain MPEG-TS links get the same subtitle clock guard as HLS (see SubtitleClock.kt). */
+        private val GUARDED_EXTRACTORS = SubtitleClockExtractorsFactory(EXTRACTORS, TS_PAYLOAD_READER_FLAGS, TS_SUBTITLE_FORMATS)
 
         fun audioBadge(f: Format): String? = listOfNotNull(audioCodec(f), audioChannels(f)).joinToString(" ").ifEmpty { null }
 
@@ -1185,6 +1246,13 @@ internal fun autoSubtitles(audioLanguage: String?, enabled: Boolean, forAll: Boo
 internal fun isClosedCaptions(f: Format): Boolean =
     listOf(f.sampleMimeType, f.codecs).any { it == MimeTypes.APPLICATION_CEA608 || it == MimeTypes.APPLICATION_CEA708 }
 
+/**
+ * Identity of a track format, used to re-find it after the track list changed. id (the TS PID for DVB)
+ * and roleFlags tell apart two tracks of the same language (e.g. normal + hearing-impaired).
+ */
+internal fun trackKey(f: Format): String =
+    listOf(f.sampleMimeType, f.codecs, f.language, f.label, f.id, f.roleFlags.toString()).joinToString("|") { it ?: "" }
+
 /** Which subtitle track: English first, then one without a language; none otherwise. */
 internal fun pickSubtitle(languages: List<String?>): Int? =
     languages.indexOfFirst(::isEnglish).takeIf { it >= 0 } ?: languages.indexOfFirst { it == null || it == "und" }.takeIf { it >= 0 }
@@ -1192,6 +1260,7 @@ internal fun pickSubtitle(languages: List<String?>): Int? =
 /**
  * Media3 reads an HLS segment for only the codecs its playlist names: AAC sound in a playlist that names only the video is
  * left out (Raima's TOX3, reports #152 #153). For the second try on such a link, the segments are read for what they hold.
+ * Used when the subtitle clock setting is off; with it on, [SubtitleClockHlsExtractorFactory] does the same and guards subtitles.
  */
 private object HlsIgnoringPlaylistCodecs : androidx.media3.exoplayer.hls.HlsExtractorFactory by androidx.media3.exoplayer.hls.HlsExtractorFactory.DEFAULT {
     override fun createExtractor(

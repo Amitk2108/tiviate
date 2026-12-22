@@ -711,7 +711,7 @@ fun PlayerScreen() {
             }
             Overlay.Options -> {
                 val ch = current
-                val subtitle = remember(playback.channelKey, overlay) { engine.textTracks().firstOrNull { it.selected }?.label ?: t("Off") }
+                val subtitle = remember(playback.channelKey, overlay, playback.tracksVersion) { engine.textTracks().firstOrNull { it.selected }?.label ?: t("Off") }
                 OptionsPanel(
                     channel = ch,
                     info = ch?.epgRef?.let(vm.nowNext::get),
@@ -765,7 +765,7 @@ fun PlayerScreen() {
                         )
                     }
                     PickerKind.SUBTITLES -> {
-                        val tracks = remember(o, playback.channelKey) { engine.textTracks() }
+                        val tracks = remember(o, playback.channelKey, playback.tracksVersion) { engine.textTracks() }
                         ChoiceDialog(
                             title = t("Subtitles"),
                             // No tracks: say so, rather than a lone "Off" that can't be changed (Reddit, 5 Dec 2026).
@@ -783,8 +783,14 @@ fun PlayerScreen() {
                                 }
                             },
                             toggle = ToggleChoice(t("Turn on for all channels"), settings.subtitlesForAll) { on ->
-                                val lang = tracks.firstOrNull { it.selected }?.language
-                                save { it.copy(subtitlesForAll = on, preferredTextLanguage = if (on) lang ?: it.preferredTextLanguage else it.preferredTextLanguage) }
+                                // No track chosen yet and no language saved: use the first track with a language (or the
+                                // first undetermined track, which selectUndeterminedTextLanguage picks), so switching on
+                                // actually selects a subtitle track instead of only enabling the track type.
+                                val selected = tracks.firstOrNull { it.selected }
+                                val lang = if (selected != null) selected.language
+                                    else settings.preferredTextLanguage
+                                        ?: tracks.firstOrNull { it.language != null }?.language
+                                save { it.copy(subtitlesForAll = on, preferredTextLanguage = if (on) lang else it.preferredTextLanguage) }
                             },
                             empty = t("This channel sends no subtitles."),
                             tag = "track_dialog", onDismiss = { done() },
