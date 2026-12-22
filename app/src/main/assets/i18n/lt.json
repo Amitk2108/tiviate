@@ -1151,5 +1151,10 @@
 "Couldn't reach the TV.": "Nepavyko pasiekti televizoriaus.",
 "Just above the bottom": "Vos virš apačios",
 "Show the original above the translation": "Rodyti originalą virš vertimo",
-"This channel's sound can't be played on this device: playing without it": "Šio kanalo garso šiame įrenginyje paleisti nepavyksta: rodoma be garso"
+"This channel's sound can't be played on this device: playing without it": "Šio kanalo garso šiame įrenginyje paleisti nepavyksta: rodoma be garso",
+"OpenRouter needs credits on your account for this model. Models ending in :free work without credits: choose one in Settings → AI assistant → Model.": "OpenRouter šiam modeliui reikia kreditų jūsų paskyroje. Modeliai, kurių pavadinimas baigiasi :free, veikia be kreditų: pasirinkite vieną skiltyje Nustatymai → DI asistentas → Modelis.",
+"Also search descriptions, cast and directors": "Ieškoti ir aprašymuose, aktoriuose bei režisieriuose",
+"Programme descriptions and series' cast, director and story. Films are found by name: providers don't list their cast. Slower on very big guides.": "Laidų aprašymai ir serialų aktoriai, režisierius bei siužetas. Filmai randami pagal pavadinimą: teikėjai nenurodo jų aktorių. Lėčiau su labai dideliais gidais.",
+"Hide adult films and series": "Slėpti filmus ir serialus suaugusiems",
+"The ones the provider marks for adults, and the ones whose name or group says XXX, 18+ or Adult, in every group. Providers send no age ratings, so some may still show.": "Tuos, kuriuos teikėjas pažymi suaugusiems, ir tuos, kurių pavadinime ar grupėje yra XXX, 18+ ar Adult, visose grupėse. Teikėjai nesiunčia amžiaus cenzų, tad kai kurie dar gali matytis."
 }

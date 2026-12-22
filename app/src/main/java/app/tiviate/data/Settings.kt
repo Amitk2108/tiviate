@@ -351,6 +351,10 @@ data class AppSettings(
     val favoritesOnly: Boolean = false,
     /** Search also lists films and series whose name matches. */
     val searchLibrary: Boolean = true,
+    /** Discussion #176: search also looks in programme descriptions and in series' cast, director, genre and plot (slower on big guides). */
+    val searchDetails: Boolean = false,
+    /** Discussion #177 (Parental control): films and series marked for adults stay out of every list. */
+    val hideAdult: Boolean = false,
     /** After the PIN: 0 = locked again when Tiviate leaves the screen, [UNLOCK_EVERY_TIME] = asked each time, else unlocked for this many minutes. */
     val unlockMinutes: Int = 0,
     /** Five wrong PINs in a row pause the PIN pad for a minute. */
@@ -672,6 +676,8 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
             p[UPDATE_ON_SWITCH] = next.updateOnSwitch
             p[FAVORITES_ONLY] = next.favoritesOnly
             p[SEARCH_LIBRARY] = next.searchLibrary
+            p[SEARCH_DETAILS] = next.searchDetails
+            p[HIDE_ADULT] = next.hideAdult
             p[UNLOCK_MINUTES] = next.unlockMinutes
             p[PIN_LOCKOUT] = next.pinLockout
             p.setOrRemove(UDP_PROXY, next.udpProxy)
@@ -882,6 +888,8 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         updateOnSwitch = p[UPDATE_ON_SWITCH] ?: false,
         favoritesOnly = p[FAVORITES_ONLY] ?: false,
         searchLibrary = p[SEARCH_LIBRARY] ?: true,
+        searchDetails = p[SEARCH_DETAILS] ?: false,
+        hideAdult = p[HIDE_ADULT] ?: false,
         unlockMinutes = p[UNLOCK_MINUTES] ?: 0,
         pinLockout = p[PIN_LOCKOUT] ?: true,
         udpProxy = p[UDP_PROXY],
@@ -1102,6 +1110,8 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         private val UPDATE_ON_SWITCH = booleanPreferencesKey("update_on_switch")
         private val FAVORITES_ONLY = booleanPreferencesKey("favorites_only")
         private val SEARCH_LIBRARY = booleanPreferencesKey("search_library")
+        private val SEARCH_DETAILS = booleanPreferencesKey("search_details")
+        private val HIDE_ADULT = booleanPreferencesKey("hide_adult")
         private val UNLOCK_MINUTES = intPreferencesKey("unlock_minutes")
         private val PIN_LOCKOUT = booleanPreferencesKey("pin_lockout")
         private val UDP_PROXY = stringPreferencesKey("udp_proxy")

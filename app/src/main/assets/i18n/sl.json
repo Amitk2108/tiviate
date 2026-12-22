@@ -1151,5 +1151,10 @@
 "Couldn't reach the TV.": "TV-ja ni mogoče doseči.",
 "Just above the bottom": "Tik nad dnom",
 "Show the original above the translation": "Prikaži izvirnik nad prevodom",
-"This channel's sound can't be played on this device: playing without it": "Zvoka tega kanala na tej napravi ni mogoče predvajati: predvaja se brez njega"
+"This channel's sound can't be played on this device: playing without it": "Zvoka tega kanala na tej napravi ni mogoče predvajati: predvaja se brez njega",
+"OpenRouter needs credits on your account for this model. Models ending in :free work without credits: choose one in Settings → AI assistant → Model.": "OpenRouter za ta model potrebuje dobroimetje v vašem računu. Modeli, ki se končajo s :free, delujejo brez dobroimetja: izberite enega v Nastavitve → Pomočnik UI → Model.",
+"Also search descriptions, cast and directors": "Išči tudi v opisih, igralcih in režiserjih",
+"Programme descriptions and series' cast, director and story. Films are found by name: providers don't list their cast. Slower on very big guides.": "Opisi oddaj ter igralci, režiser in zgodba serij. Filme najdete po imenu: ponudniki ne navajajo njihovih igralcev. Počasneje pri zelo velikih vodnikih.",
+"Hide adult films and series": "Skrij filme in serije za odrasle",
+"The ones the provider marks for adults, and the ones whose name or group says XXX, 18+ or Adult, in every group. Providers send no age ratings, so some may still show.": "Tiste, ki jih ponudnik označi za odrasle, in tiste, katerih ime ali skupina pravi XXX, 18+ ali Adult, v vsaki skupini. Ponudniki ne pošiljajo starostnih oznak, zato se nekateri morda še prikažejo."
 }

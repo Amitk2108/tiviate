@@ -469,10 +469,14 @@ class ChannelRepository(
      * channel part already found with [searchChannels] (the screen shows those first).
      */
     /** [others]: the other enabled playlists, searched after [playlistId] (Reddit, n8th8n: live TV in one, films in another). */
-    suspend fun search(playlistId: Long, text: String, favoritesFirst: Boolean = false, channels: List<ChannelEntity>? = null, others: List<Long> = emptyList()): SearchResult {
+    /** [details] (discussion #176): the guide's descriptions too, for searches of 3 letters or more. */
+    suspend fun search(
+        playlistId: Long, text: String, favoritesFirst: Boolean = false, channels: List<ChannelEntity>? = null, others: List<Long> = emptyList(),
+        details: Boolean = false,
+    ): SearchResult {
         if (ftsQuery(text) == null) return SearchResult(emptyList(), emptyList())
         val found = channels ?: (listOf(playlistId) + others).flatMap { searchChannels(it, text, favoritesFirst) }
-        return SearchResult(found, emptyList()).withProgrammes(listOf(playlistId) + others, text)
+        return SearchResult(found, emptyList()).withProgrammes(listOf(playlistId) + others, text, details)
     }
 
     /** The channel part of [search]: an index lookup, quick on any list; the search screen shows it before the guide's part (GitHub #52). */
@@ -495,14 +499,14 @@ class ChannelRepository(
     }
 
     /** The guide's part of [search]: programmes on now, later this week, and in the archive. */
-    private suspend fun SearchResult.withProgrammes(playlistIds: List<Long>, text: String): SearchResult {
+    private suspend fun SearchResult.withProgrammes(playlistIds: List<Long>, text: String, details: Boolean = false): SearchResult {
         val now = clock()
         val q = text.trim()
         val soon = now + 3 * 3_600_000L
         val day = 86_400_000L
         // One pass over the guide, nearest to now first: three passes took 15 s on a TV with big guides (GitHub #52), and
         // the past part took the week's oldest airings, so the latest could be left out.
-        val found = db.epg().searchProgrammes(q, now - 7 * day, now + 7 * day, now, limit = 400)
+        val found = db.epg().searchProgrammes(q, now - 7 * day, now + 7 * day, now, limit = 400, details = details && q.length >= 3)
         val programmes = found.filter { it.stopMs > now && it.startMs < soon }.sortedBy { it.startMs }.take(60)
         val later = found.filter { it.startMs >= soon }.sortedBy { it.startMs }.take(60)
         val past = found.filter { it.stopMs <= now }

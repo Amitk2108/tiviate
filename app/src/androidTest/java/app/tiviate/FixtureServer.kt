@@ -507,6 +507,15 @@ class FixtureServer {
                     """{"id":"p$h","start_timestamp":"${day + h * 3600}","stop_timestamp":"${day + (h + 1) * 3600}","mark_archive":"1"}"""
                 })
             }
+            // GitHub #142: the portal's own guide for every channel, three hours from the last full hour.
+            "get_epg_info" -> {
+                val hour = System.currentTimeMillis() / 1000 / 3600 * 3600
+                js(channelNames.indices.joinToString(",", """{"data":{""", "}}") { i ->
+                    "\"${100 + i}\":" + (0 until 3).joinToString(",", "[", "]") { h ->
+                        """{"id":"e$i$h","name":"Portal ${channelNames[i]} ${h + 1}","descr":"From the portal.","start_timestamp":"${hour + h * 3600}","stop_timestamp":"${hour + (h + 1) * 3600}"}"""
+                    }
+                })
+            }
             // GitHub #109: this portal's login is user / pass.
             "do_auth" -> js(if (q.queryParameter("login") == "user" && q.queryParameter("password") == "pass") "true" else "false")
             else -> js("{}")

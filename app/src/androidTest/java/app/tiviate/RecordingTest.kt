@@ -70,6 +70,12 @@ class RecordingTest {
         rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("recordings_screen") }
     }
 
+    private fun <T> onMain(block: () -> T): T {
+        var result: Result<T>? = null
+        androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().runOnMainSync { result = runCatching(block) }
+        return result!!.getOrThrow()
+    }
+
     @Test
     fun recordTheChannelOnScreenThenWatchAndDeleteIt() {
         // Options → Record.
@@ -89,6 +95,8 @@ class RecordingTest {
         val saved = if (file.name == "index.m3u8") file.parentFile!! else file
         assertTrue("the picture and sound are there", saved.walkTopDown().filter { it.isFile }.sumOf { it.length() } > 10_000)
         if (saved.isDirectory) assertTrue("both sound lists are kept", File(saved, "audio0").isDirectory && File(saved, "audio1").isDirectory)
+        // PR #178: the stream's subtitle list is kept too.
+        assertTrue("the subtitles are kept", File(saved, "subtitles0").listFiles().orEmpty().any { it.extension in setOf("vtt", "webvtt") })
 
         Remote.back()
         rule.waitUntil(3_000) { !rule.onAllNodesWithTagExists("options_panel") }
@@ -96,6 +104,11 @@ class RecordingTest {
         rule.onNodeWithTag("recording_play_0").activate()
         rule.waitUntil(15_000) { rule.onAllNodesWithTagExists("vod_player") && graph.player.engine.state.value.isPlaying }
         assertTrue(graph.player.engine.currentUrl.orEmpty().startsWith("file:"))
+        // ...and the recording shows them: English subtitles turned on bring the stream's lines.
+        val engine = graph.player.engine
+        rule.waitUntil(8_000) { onMain { engine.textTracks() }.isNotEmpty() }
+        onMain { engine.selectText(engine.textTracks().first()) }
+        rule.waitUntil(15_000) { onMain { engine.player.currentCues.cues.any { it.text?.contains("Tiviate test subtitle") == true } } }
 
         Remote.back()
         rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("recordings_screen") }

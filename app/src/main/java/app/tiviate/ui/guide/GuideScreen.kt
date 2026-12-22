@@ -545,7 +545,8 @@ private fun GuideScreenBody() {
         Modifier.weight(1f).fillMaxHeight()
             .onGloballyPositioned { guideOrigin = it.positionInRoot() }
             .then(
-                if (settings.guideOverlay) Modifier.background(Tokens.Background.copy(alpha = 0.82f))
+                // Report 248: Settings → Panel transparency reaches the guide over the video too (0 % keeps it as it was).
+                if (settings.guideOverlay) Modifier.background(Tokens.Background.copy(alpha = 0.82f * (1f - app.tiviate.ui.theme.ThemeState.transparency / 100f)))
                 else Modifier.backgroundWithHole(Tokens.Background, { previewRect?.translate(-guideOrigin) }, cornerRadius = 10.dp),
             )
             .testTag("guide_screen"),

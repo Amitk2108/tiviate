@@ -3,7 +3,7 @@ package app.tiviate.data.ai
 
 import app.tiviate.data.*
 
-/** Every Settings row the assistant knows: 171 rows, 114 of them it can change. */
+/** Every Settings row the assistant knows: 173 rows, 115 of them it can change. */
 internal val SETTINGS_CATALOGUE: List<SettingInfo> = listOf(
     SettingInfo("setting_profiles", "Profiles", "Profiles", null, "Everyone who watches gets their own favourites, recent channels, Continue watching, My list and teams; Tiviate asks who's watching when it starts. A kids profile shows only the groups you choose, and leaving it needs the PIN."),
     SettingInfo("setting_add_profile", "Add profile", "Profiles", null, null),
@@ -40,6 +40,7 @@ internal val SETTINGS_CATALOGUE: List<SettingInfo> = listOf(
     SettingInfo("setting_record_late", "End recordings late", "Recording", null, null, Change.Choice(listOf("0", "2", "5", "10", "15", "30", "45", "60", "90").map { it to it }, { it.recordLateMin.toString() }, { s, v -> s.copy(recordLateMin = v.toInt()) })),
     SettingInfo("setting_downloads", "Download films and episodes", "Recording", null, "A Download button on films, and hold OK on an episode. Downloads are kept, played and deleted with the recordings; while one downloads it uses one of your provider's connections.", Change.Switch({ it.downloads }, { s, v -> s.copy(downloads = v) })),
     SettingInfo("setting_open_recordings", "Open recordings", "Recording", null, null),
+    SettingInfo("setting_hide_adult", "Hide adult films and series", "Parental control", null, "The ones the provider marks for adults, and the ones whose name or group says XXX, 18+ or Adult, in every group. Providers send no age ratings, so some may still show."),
     SettingInfo("setting_pin_set", "Set a PIN", "Parental control", null, null),
     SettingInfo("setting_lock_settings", "Lock Settings too", "Parental control", null, null),
     SettingInfo("setting_unlock_minutes", "Stay unlocked", "Parental control", null, null),
@@ -156,6 +157,7 @@ internal val SETTINGS_CATALOGUE: List<SettingInfo> = listOf(
     SettingInfo("setting_search_favorites_first", "Favorites first in search", "Appearance", "Search", null, Change.Switch({ it.searchFavoritesFirst }, { s, v -> s.copy(searchFavoritesFirst = v) })),
     SettingInfo("setting_search_history", "Remember recent searches", "Appearance", "Search", null),
     SettingInfo("setting_search_library", "Movies and series in search", "Appearance", "Search", null, Change.Switch({ it.searchLibrary }, { s, v -> s.copy(searchLibrary = v) })),
+    SettingInfo("setting_search_details", "Also search descriptions, cast and directors", "Appearance", "Search", "Programme descriptions and series' cast, director and story. Films are found by name: providers don't list their cast. Slower on very big guides.", Change.Switch({ it.searchDetails }, { s, v -> s.copy(searchDetails = v) })),
     SettingInfo("setting_programme_history", "Remember watched programmes", "Appearance", "Search", "Search shows the programmes you watched lately; OK plays one again from catch-up when the channel has it."),
     SettingInfo("setting_stream_badges", "Show video and sound details", "Appearance", "Info bar", "The resolution, frame rate and sound format beside the channel's name.", Change.Switch({ it.showStreamBadges }, { s, v -> s.copy(showStreamBadges = v) })),
     SettingInfo("setting_show_source", "Show playlist and group name in the info bar", "Appearance", "Info bar", null, Change.Switch({ it.showPlaylistAndGroup }, { s, v -> s.copy(showPlaylistAndGroup = v) })),

@@ -1145,5 +1145,10 @@
 "Couldn't reach the TV.": "De tv is niet bereikbaar.",
 "Just above the bottom": "Net boven de onderkant",
 "Show the original above the translation": "Origineel boven de vertaling tonen",
-"This channel's sound can't be played on this device: playing without it": "Het geluid van deze zender kan op dit apparaat niet worden afgespeeld: speelt zonder geluid"
+"This channel's sound can't be played on this device: playing without it": "Het geluid van deze zender kan op dit apparaat niet worden afgespeeld: speelt zonder geluid",
+"OpenRouter needs credits on your account for this model. Models ending in :free work without credits: choose one in Settings → AI assistant → Model.": "OpenRouter heeft voor dit model tegoed op je account nodig. Modellen die eindigen op :free werken zonder tegoed: kies er een bij Instellingen → AI-assistent → Model.",
+"Also search descriptions, cast and directors": "Ook zoeken in beschrijvingen, acteurs en regisseurs",
+"Programme descriptions and series' cast, director and story. Films are found by name: providers don't list their cast. Slower on very big guides.": "Programmabeschrijvingen en de acteurs, regisseur en het verhaal van series. Films vind je op naam: aanbieders geven hun acteurs niet. Trager bij zeer grote gidsen.",
+"Hide adult films and series": "Films en series voor volwassenen verbergen",
+"The ones the provider marks for adults, and the ones whose name or group says XXX, 18+ or Adult, in every group. Providers send no age ratings, so some may still show.": "Die de aanbieder voor volwassenen markeert en die waarvan de naam of groep XXX, 18+ of Adult zegt, in elke groep. Aanbieders sturen geen leeftijdsclassificaties, dus sommige kunnen nog zichtbaar zijn."
 }

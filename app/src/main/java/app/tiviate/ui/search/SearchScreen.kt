@@ -225,7 +225,7 @@ fun SearchScreen(sports: Boolean = false, radar: Boolean = false) {
     var titles by remember { mutableStateOf<List<Triple<String, String, Screen>>>(emptyList()) }
     // A kids profile (Settings → Profiles): channels of its groups only, no films or series.
     val kids by graph.profiles.kidsOn.collectAsStateWithLifecycle(false)
-    LaunchedEffect(text, searchSettings.searchFavoritesFirst, searchSettings.searchLibrary, kids) {
+    LaunchedEffect(text, searchSettings.searchFavoritesFirst, searchSettings.searchLibrary, searchSettings.searchDetails, kids) {
         searching = text.isNotBlank()
         delay(300) // debounce typing
         // A search that fails doesn't leave the spinner turning (one replaced by the next letters leaves it to that one).
@@ -245,9 +245,10 @@ fun SearchScreen(sports: Boolean = false, radar: Boolean = false) {
                 // Another playlist's titles say whose they are.
                 val from = playlistsById[id]?.name?.takeIf { id != pid }?.let { "  ·  $it" }.orEmpty()
                 graph.db.vod().findMovies(id, q).map { Triple(it.name, t("Movies") + from, Screen.MovieDetails(id, it.streamId) as Screen) } +
-                    graph.db.vod().findSeries(id, q).map { Triple(it.name, t("Series") + from, Screen.SeriesDetails(id, it.seriesId)) }
+                    (if (searchSettings.searchDetails && q.length >= 3) graph.db.vod().findSeriesInDetails(id, q) else graph.db.vod().findSeries(id, q))
+                        .map { Triple(it.name, t("Series") + from, Screen.SeriesDetails(id, it.seriesId)) }
             }
-            if (text.isNotBlank()) result = graph.channels.search(pid, text, searchSettings.searchFavoritesFirst, result.channels, others)
+            if (text.isNotBlank()) result = graph.channels.search(pid, text, searchSettings.searchFavoritesFirst, result.channels, others, details = searchSettings.searchDetails)
         } catch (e: Exception) {
             if (e is kotlinx.coroutines.CancellationException) throw e
             android.util.Log.w("Tiviate", "Search failed", e)

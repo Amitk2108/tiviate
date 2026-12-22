@@ -93,6 +93,17 @@ class StalkerPortalTest {
         assertTrue(fixtures.stalkerCalls.toString(), "epg/get_simple_data_table" in fixtures.stalkerCalls && "tv_archive/create_link" in fixtures.stalkerCalls)
     }
 
+    /** GitHub #142, report 322: a portal added without a guide link shows its own guide in the TV guide. */
+    @Test
+    fun aPortalsOwnGuideFillsTheTvGuide() {
+        addPortal()
+        rule.waitUntil(30_000) { rule.textExists("Portal ${fixtures.channelNames.first()} 1") }
+        assertTrue(fixtures.stalkerCalls.toString(), "itv/get_epg_info" in fixtures.stalkerCalls)
+        rule.waitForIdle()
+        androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand("screencap -p /sdcard/tiviate-tv/portal_guide.png").close()
+        Thread.sleep(800)
+    }
+
     /** GitHub #109: a portal with its own username and password, typed in the form, logs in and plays. */
     @Test
     fun aPortalWithAUsernameAndPasswordLogsIn() {

@@ -78,6 +78,9 @@ class Assistant internal constructor(
     private var chat: AiChat? = null
     private var chatFor: String? = null
 
+    /** Report 321: the service and model whose limit (Groq's free plan: 8000 tokens a minute) the full settings list exceeds. */
+    private var compactFor: String? = null
+
     /**
      * The conversation kept on the device (owner, 21 Dec: remember it after a restart): its turns as shown, and the
      * service's own messages to carry on with the same service and model. "New conversation" deletes it.
@@ -120,9 +123,20 @@ class Assistant internal constructor(
         val turn = try {
             val s = graph.settings.settings.first()
             if (graph.profiles.kidsOn.first()) throw AiException(AiException.Kind.OTHER, app.tiviate.ui.t("The assistant isn't available in a kids profile."))
-            val chat = chatFor(s, device)
+            var chat = chatFor(s, device)
             _working.value = app.tiviate.ui.t("Thinking…")
-            var reply = chat.ask(context(q, onScreen))
+            var reply = try {
+                chat.ask(context(q, onScreen))
+            } catch (e: AiException) {
+                val service = "${s.aiService}|${s.aiModel ?: s.aiService.defaultModel}|${s.aiAddress?.ifBlank { null } ?: s.aiService.address}"
+                if (!tooLarge(e) || compactFor == service) throw e
+                // Report 321: too large for this service's plan: asked again with the settings' names only, and so from now on.
+                EventLog.note("Assistant", "too large for ${s.aiService}: asking with the short settings list")
+                compactFor = service
+                this.chat = null
+                chat = chatFor(s, device)
+                chat.ask(context(q, onScreen))
+            }
             var rounds = 0
             while (reply is AiReply.Tools && rounds++ < MAX_ROUNDS) {
                 val results = reply.calls.map { call ->
@@ -180,9 +194,10 @@ class Assistant internal constructor(
         val model = s.aiModel ?: service.defaultModel ?: throw AiException(AiException.Kind.MODEL, "No model chosen")
         val address = s.aiAddress?.ifBlank { null } ?: service.address ?: throw AiException(AiException.Kind.OTHER, "No address")
         if (service.needsKey && s.aiKey.isNullOrBlank()) throw AiException(AiException.Kind.KEY, "No key")
-        val key = "$service|$model|$address|${s.aiKey.hashCode()}|${I18n.current}|$device"
+        val compact = compactFor == "$service|$model|$address"
+        val key = "$service|$model|$address|${s.aiKey.hashCode()}|${I18n.current}|$device|$compact"
         chat?.takeIf { chatFor == key }?.let { return it }
-        val system = app.tiviate.branded(systemPrompt(device)) // TVphile on Google Play
+        val system = app.tiviate.branded(systemPrompt(device, compact)) // TVphile on Google Play
         // The same service, model and key as the kept conversation: it carries on from there.
         val history = savedChat?.takeIf { it.first == key }?.second
         savedChat = null
@@ -986,7 +1001,13 @@ class Assistant internal constructor(
         }
 
         /** The same for every question (so services can cache it); the time and screen come with each question. */
-        internal fun systemPrompt(device: String): String = buildString {
+        /** A service saying the request is over its size or its plan's limit (Groq: "Request too large… reduce your message size"). */
+        internal fun tooLarge(e: AiException): Boolean = e.detail.lowercase().let { d ->
+            "request too large" in d || "reduce your message" in d || "context length" in d || "maximum context" in d || "too many tokens" in d
+        }
+
+        /** [compact]: the settings' ids and names only (setting_details gives the rest), for services with a small limit (report 321). */
+        internal fun systemPrompt(device: String, compact: Boolean = false): String = buildString {
             val language = I18n.LANGUAGES.firstOrNull { it.first == I18n.current }?.second ?: "English"
             append(
                 """
@@ -1014,10 +1035,15 @@ class Assistant internal constructor(
                 - A channel showing no or the wrong guide: channels_without_guide and find_guide_channels, then link_guide (ask first when you aren't sure which guide channel it is).
                 - "What was I watching?", "carry on", "where was I": Continue watching (library continue_watching) for films and series, previous_channel for live TV; a game or match: sports first.
 
-                Settings (id | name | where | values):
                 """.trimIndent(),
             )
             append('\n')
+            if (compact) {
+                append("\nSettings (id | name; setting_details gives where each is and its values):\n")
+                CATALOGUE.forEach { info -> append(info.id).append(" | ").append(info.label).append('\n') }
+                return@buildString
+            }
+            append("\nSettings (id | name | where | values):\n")
             CATALOGUE.forEach { info ->
                 append(info.id).append(" | ").append(info.label).append(" | ").append(listOfNotNull(info.section, info.heading).joinToString(" › ")).append(" | ")
                 when (val c = info.change) {

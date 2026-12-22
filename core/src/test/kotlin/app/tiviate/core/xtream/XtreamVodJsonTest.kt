@@ -26,6 +26,17 @@ class XtreamVodJsonTest {
         assertEquals("Colin Levy", s.director)
     }
 
+    /** Discussion #177: the provider's own mark for adults (is_adult, as a number or a string). */
+    @Test
+    fun theProvidersAdultMarkIsRead() {
+        val films = mutableListOf<XtreamMovie>()
+        XtreamVodJson.movies(src("""[{"stream_id":1,"name":"A","is_adult":"1"},{"stream_id":2,"name":"B","is_adult":0},{"stream_id":3,"name":"C"}]""")) { films += it }
+        assertEquals(listOf(true, false, false), films.map { it.adult })
+        val shows = mutableListOf<XtreamSeries>()
+        XtreamVodJson.series(src("""[{"series_id":7,"name":"S","is_adult":1}]""")) { shows += it }
+        assertEquals(true, shows.single().adult)
+    }
+
     @Test
     fun detailsCarryTheTrailerAndTheFullDate() {
         val d = XtreamVodJson.movieDetails(src("""{"info":{"youtube_trailer":"eRsGyueVLvQ","releasedate":"2010-09-27"}}"""))

@@ -1152,5 +1152,10 @@
 "Couldn't reach the TV.": "Δεν ήταν δυνατή η σύνδεση με την τηλεόραση.",
 "Just above the bottom": "Λίγο πάνω από το κάτω μέρος",
 "Show the original above the translation": "Εμφάνιση του πρωτότυπου πάνω από τη μετάφραση",
-"This channel's sound can't be played on this device: playing without it": "Ο ήχος αυτού του καναλιού δεν παίζει σε αυτή τη συσκευή: αναπαραγωγή χωρίς ήχο"
+"This channel's sound can't be played on this device: playing without it": "Ο ήχος αυτού του καναλιού δεν παίζει σε αυτή τη συσκευή: αναπαραγωγή χωρίς ήχο",
+"OpenRouter needs credits on your account for this model. Models ending in :free work without credits: choose one in Settings → AI assistant → Model.": "Το OpenRouter χρειάζεται μονάδες στον λογαριασμό σας για αυτό το μοντέλο. Τα μοντέλα που τελειώνουν σε :free λειτουργούν χωρίς μονάδες: επιλέξτε ένα στο Ρυθμίσεις → Βοηθός ΤΝ → Μοντέλο.",
+"Also search descriptions, cast and directors": "Αναζήτηση και σε περιγραφές, ηθοποιούς και σκηνοθέτες",
+"Programme descriptions and series' cast, director and story. Films are found by name: providers don't list their cast. Slower on very big guides.": "Περιγραφές εκπομπών και ηθοποιοί, σκηνοθέτης και υπόθεση σειρών. Οι ταινίες βρίσκονται με το όνομα: οι πάροχοι δεν δίνουν τους ηθοποιούς τους. Πιο αργό σε πολύ μεγάλους οδηγούς.",
+"Hide adult films and series": "Απόκρυψη ταινιών και σειρών για ενηλίκους",
+"The ones the provider marks for adults, and the ones whose name or group says XXX, 18+ or Adult, in every group. Providers send no age ratings, so some may still show.": "Όσες ο πάροχος σημειώνει για ενηλίκους και όσες το όνομα ή η ομάδα τους λέει XXX, 18+ ή Adult, σε κάθε ομάδα. Οι πάροχοι δεν στέλνουν ηλικιακές διαβαθμίσεις, οπότε κάποιες μπορεί να εμφανίζονται ακόμα."
 }

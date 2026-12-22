@@ -1147,5 +1147,10 @@
 "Couldn't reach the TV.": "Impossible de joindre la TV.",
 "Just above the bottom": "Juste au-dessus du bas",
 "Show the original above the translation": "Afficher l'original au-dessus de la traduction",
-"This channel's sound can't be played on this device: playing without it": "Le son de cette chaîne ne peut pas être lu sur cet appareil : lecture sans le son"
+"This channel's sound can't be played on this device: playing without it": "Le son de cette chaîne ne peut pas être lu sur cet appareil : lecture sans le son",
+"OpenRouter needs credits on your account for this model. Models ending in :free work without credits: choose one in Settings → AI assistant → Model.": "OpenRouter demande des crédits sur votre compte pour ce modèle. Les modèles finissant par :free fonctionnent sans crédits : choisissez-en un dans Paramètres → Assistant IA → Modèle.",
+"Also search descriptions, cast and directors": "Chercher aussi dans les descriptions, les acteurs et les réalisateurs",
+"Programme descriptions and series' cast, director and story. Films are found by name: providers don't list their cast. Slower on very big guides.": "Descriptions des programmes, et acteurs, réalisateur et histoire des séries. Les films se trouvent par leur nom : les fournisseurs n'indiquent pas leurs acteurs. Plus lent avec les très grands guides.",
+"Hide adult films and series": "Masquer les films et séries pour adultes",
+"The ones the provider marks for adults, and the ones whose name or group says XXX, 18+ or Adult, in every group. Providers send no age ratings, so some may still show.": "Ceux que le fournisseur marque pour adultes, et ceux dont le nom ou le groupe dit XXX, 18+ ou Adult, dans tous les groupes. Les fournisseurs n'envoient pas de classification par âge : certains peuvent encore apparaître."
 }

@@ -12,6 +12,8 @@ data class XtreamMovie(
     val rating: String?,
     val extension: String,
     val addedAt: Long?,
+    /** The provider marks it for adults (is_adult), discussion #177. */
+    val adult: Boolean = false,
 )
 
 data class XtreamSeries(
@@ -30,6 +32,8 @@ data class XtreamSeries(
     val lastModified: Long? = null,
     val cast: String? = null,
     val director: String? = null,
+    /** The provider marks it for adults (is_adult), discussion #177. */
+    val adult: Boolean = false,
 )
 
 data class XtreamEpisode(
@@ -74,9 +78,11 @@ object XtreamVodJson {
         var rating: String? = null
         var ext: String? = null
         var added: Long? = null
+        var adult = false
         while (r.hasNext()) {
             when (r.nextName()) {
                 "stream_id" -> id = scalar(r)?.toLongValue()
+                "is_adult" -> adult = yes(scalar(r))
                 "name" -> name = scalar(r)?.trim()
                 "stream_icon" -> poster = scalar(r)?.trim()?.ifEmpty { null }
                 "category_id" -> cat = scalar(r)?.ifEmpty { null }
@@ -87,7 +93,7 @@ object XtreamVodJson {
             }
         }
         val streamId = id ?: return@eachObject false
-        onMovie(XtreamMovie(streamId, name?.ifEmpty { null } ?: "Film $streamId", poster, cat, rating, ext ?: "mp4", added))
+        onMovie(XtreamMovie(streamId, name?.ifEmpty { null } ?: "Film $streamId", poster, cat, rating, ext ?: "mp4", added, adult))
         true
     }
 
@@ -106,9 +112,11 @@ object XtreamVodJson {
         var modified: Long? = null
         var cast: String? = null
         var director: String? = null
+        var adult = false
         while (r.hasNext()) {
             when (r.nextName()) {
                 "series_id" -> id = scalar(r)?.toLongValue()
+                "is_adult" -> adult = yes(scalar(r))
                 "backdrop_path" -> backdrop = firstString(r)
                 "youtube_trailer" -> trailer = scalar(r)?.trim()?.ifEmpty { null }
                 "last_modified" -> modified = scalar(r)?.toLongValue()?.takeIf { it > 0 }?.times(1_000L)
@@ -126,9 +134,11 @@ object XtreamVodJson {
             }
         }
         val seriesId = id ?: return@eachObject false
-        onSeries(XtreamSeries(seriesId, name?.ifEmpty { null } ?: "Series $seriesId", cover, cat, plot, rating, genre, year, backdrop, trailer, modified, cast, director))
+        onSeries(XtreamSeries(seriesId, name?.ifEmpty { null } ?: "Series $seriesId", cover, cat, plot, rating, genre, year, backdrop, trailer, modified, cast, director, adult))
         true
     }
+
+    private fun yes(v: String?) = v == "1" || v.equals("true", ignoreCase = true)
 
     /** `get_vod_info`: the film's details. */
     fun movieDetails(src: BufferedSource): XtreamDetails {

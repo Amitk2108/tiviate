@@ -69,6 +69,13 @@ class StalkerPortal(private val http: OkHttpClient, private val zone: () -> Stri
     }.getOrNull() == true
 
     /** Film or series groups (id → name) of [type] "vod" or "series"; empty when the portal has none. */
+    /**
+     * The portal's own TV guide for all its channels, [hours] ahead (GitHub #142), read whole before it is used (a second
+     * try with a new session must not add programmes twice); null when the portal has none.
+     */
+    fun guide(portal: String, mac: String, userAgent: String?, box: String?, hours: Int): List<Pair<String, app.tiviate.core.stalker.StalkerGuideEntry>>? =
+        call(portal, mac, userAgent, box, "type=itv&action=get_epg_info&period=$hours") { StalkerJson.guide(it)?.takeIf { g -> g.isNotEmpty() } }
+
     fun categories(portal: String, mac: String, userAgent: String?, box: String?, type: String): Map<String, String> =
         runCatching { call(portal, mac, userAgent, box, "type=$type&action=get_categories") { StalkerJson.genres(it).ifEmpty { null } } }.getOrNull().orEmpty()
 

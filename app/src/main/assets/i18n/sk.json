@@ -1152,5 +1152,10 @@
 "Couldn't reach the TV.": "Televízor sa nepodarilo zastihnúť.",
 "Just above the bottom": "Tesne nad spodkom",
 "Show the original above the translation": "Zobraziť originál nad prekladom",
-"This channel's sound can't be played on this device: playing without it": "Zvuk tohto kanála sa na tomto zariadení nedá prehrať: hrá bez neho"
+"This channel's sound can't be played on this device: playing without it": "Zvuk tohto kanála sa na tomto zariadení nedá prehrať: hrá bez neho",
+"OpenRouter needs credits on your account for this model. Models ending in :free work without credits: choose one in Settings → AI assistant → Model.": "OpenRouter pre tento model potrebuje kredit na vašom účte. Modely končiace na :free fungujú bez kreditu: vyberte jeden v Nastavenia → Asistent AI → Model.",
+"Also search descriptions, cast and directors": "Hľadať aj v popisoch, hercoch a režiséroch",
+"Programme descriptions and series' cast, director and story. Films are found by name: providers don't list their cast. Slower on very big guides.": "Popisy relácií a herci, režisér a dej seriálov. Filmy sa hľadajú podľa názvu: poskytovatelia neuvádzajú ich hercov. Pomalšie pri veľmi veľkých sprievodcoch.",
+"Hide adult films and series": "Skryť filmy a seriály pre dospelých",
+"The ones the provider marks for adults, and the ones whose name or group says XXX, 18+ or Adult, in every group. Providers send no age ratings, so some may still show.": "Tie, ktoré poskytovateľ označí pre dospelých, a tie, ktorých názov alebo skupina obsahuje XXX, 18+ alebo Adult, v každej skupine. Poskytovatelia neposielajú vekové hodnotenia, takže niektoré sa môžu ešte zobrazovať."
 }

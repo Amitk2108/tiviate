@@ -71,6 +71,18 @@ class SettingsCatalogueTest {
         assertTrue(prompt.contains("open only"))
     }
 
+    /** Report 321: Groq's free plan takes 8000 tokens a minute; asked again, the short list leaves room for the tools and the question. */
+    @Test
+    fun theShortPromptNamesEverySettingInLessSpace() {
+        val full = Assistant.systemPrompt("a TV")
+        val short = Assistant.systemPrompt("a TV", compact = true)
+        CATALOGUE.forEach { assertTrue(it.id, short.contains("\n${it.id} | ${it.label}\n")) }
+        assertTrue("${short.length} of ${full.length}", short.length < full.length * 0.75)
+        assertTrue(full.contains("\nSettings (id | name | where | values):\n"))
+        assertTrue(Assistant.tooLarge(AiException(AiException.Kind.CREDIT, "Request too large for model `openai/gpt-oss-120b` on tokens per minute (TPM): Limit 8000, Requested 8473, please reduce your message size and try again.")))
+        assertTrue(!Assistant.tooLarge(AiException(AiException.Kind.CREDIT, "Insufficient credits. This account never purchased credits.")))
+    }
+
     @Test
     fun logLinesLoseTheirServers() {
         val line = "12-21 09:04 Player: http://mns4k.xyz:8080/live.php?x=1 failed; 213.137.84.198:8087 and portal.example.com:8080 too"

@@ -1152,5 +1152,10 @@
 "Couldn't reach the TV.": "A tévé nem érhető el.",
 "Just above the bottom": "Épp az alsó szél felett",
 "Show the original above the translation": "Az eredeti a fordítás felett",
-"This channel's sound can't be played on this device: playing without it": "A csatorna hangja ezen az eszközön nem játszható le: hang nélkül megy"
+"This channel's sound can't be played on this device: playing without it": "A csatorna hangja ezen az eszközön nem játszható le: hang nélkül megy",
+"OpenRouter needs credits on your account for this model. Models ending in :free work without credits: choose one in Settings → AI assistant → Model.": "Ehhez a modellhez az OpenRouter kreditet kér a fiókodban. A :free végű modellek kredit nélkül működnek: válassz egyet itt: Beállítások → MI-asszisztens → Modell.",
+"Also search descriptions, cast and directors": "Keresés a leírásokban, szereplőkben és rendezőkben is",
+"Programme descriptions and series' cast, director and story. Films are found by name: providers don't list their cast. Slower on very big guides.": "Műsorleírások, valamint a sorozatok szereplői, rendezője és története. A filmeket a nevük alapján találja meg: a szolgáltatók nem adják meg a szereplőiket. Nagyon nagy műsorújságnál lassabb.",
+"Hide adult films and series": "Felnőtt filmek és sorozatok elrejtése",
+"The ones the provider marks for adults, and the ones whose name or group says XXX, 18+ or Adult, in every group. Providers send no age ratings, so some may still show.": "Amelyeket a szolgáltató felnőtteknek jelöl, és amelyek neve vagy csoportja XXX, 18+ vagy Adult, minden csoportban. A szolgáltatók nem küldenek korhatár-besorolást, így néhány még megjelenhet."
 }

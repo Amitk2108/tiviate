@@ -1152,5 +1152,10 @@
 "Couldn't reach the TV.": "TV-ஐ அடைய முடியவில்லை.",
 "Just above the bottom": "அடிப்பகுதிக்குச் சற்றே மேலே",
 "Show the original above the translation": "மொழிபெயர்ப்புக்கு மேலே மூல வரியைக் காட்டு",
-"This channel's sound can't be played on this device: playing without it": "இந்தச் சேனலின் ஒலியை இந்தச் சாதனத்தில் இயக்க முடியாது: ஒலி இல்லாமல் இயங்குகிறது"
+"This channel's sound can't be played on this device: playing without it": "இந்தச் சேனலின் ஒலியை இந்தச் சாதனத்தில் இயக்க முடியாது: ஒலி இல்லாமல் இயங்குகிறது",
+"OpenRouter needs credits on your account for this model. Models ending in :free work without credits: choose one in Settings → AI assistant → Model.": "இந்த மாடலுக்கு OpenRouter-க்கு உங்கள் கணக்கில் கிரெடிட் தேவை. :free என முடியும் மாடல்கள் கிரெடிட் இல்லாமல் இயங்கும்: அமைப்புகள் → AI உதவியாளர் → மாதிரி இல் ஒன்றைத் தேர்ந்தெடுக்கவும்.",
+"Also search descriptions, cast and directors": "விளக்கங்கள், நடிகர்கள், இயக்குநர்களிலும் தேடு",
+"Programme descriptions and series' cast, director and story. Films are found by name: providers don't list their cast. Slower on very big guides.": "நிகழ்ச்சி விளக்கங்கள் மற்றும் தொடர்களின் நடிகர்கள், இயக்குநர், கதை. திரைப்படங்கள் பெயரால் கிடைக்கும்: வழங்குநர்கள் அவற்றின் நடிகர்களைத் தருவதில்லை. மிகப் பெரிய வழிகாட்டிகளில் மெதுவாக இருக்கும்.",
+"Hide adult films and series": "பெரியவர்களுக்கான திரைப்படங்களையும் தொடர்களையும் மறை",
+"The ones the provider marks for adults, and the ones whose name or group says XXX, 18+ or Adult, in every group. Providers send no age ratings, so some may still show.": "வழங்குநர் பெரியவர்களுக்கு எனக் குறிப்பவையும், பெயரிலோ குழுவிலோ XXX, 18+ அல்லது Adult உள்ளவையும், எல்லாக் குழுக்களிலும். வழங்குநர்கள் வயது மதிப்பீடுகளை அனுப்புவதில்லை, எனவே சில இன்னும் தெரியலாம்."
 }

@@ -468,12 +468,17 @@ interface EpgDao {
     )
     suspend fun programmesFor(refs: List<String>, fromMs: Long, toMs: Long): List<ProgrammeEntity>
 
-    /** Titles with [text] between [fromMs] and [toMs], the nearest to [nowMs] first: one pass over the guide (GitHub #52). */
+    /**
+     * Titles with [text] between [fromMs] and [toMs], the nearest to [nowMs] first: one pass over the guide (GitHub #52).
+     * [details] (discussion #176): descriptions and episode titles too, after the title matches.
+     */
     @Query(
         """SELECT p.* FROM programme p JOIN epg_source s ON s.id = p.sourceId AND p.generation = s.activeGeneration
-           WHERE p.title LIKE '%' || :text || '%' AND p.stopMs > :fromMs AND p.startMs < :toMs ORDER BY ABS(p.startMs - :nowMs) LIMIT :limit""",
+           WHERE (p.title LIKE '%' || :text || '%' OR (:details AND (p.description LIKE '%' || :text || '%' OR p.subtitle LIKE '%' || :text || '%')))
+             AND p.stopMs > :fromMs AND p.startMs < :toMs
+           ORDER BY (p.title LIKE '%' || :text || '%') DESC, ABS(p.startMs - :nowMs) LIMIT :limit""",
     )
-    suspend fun searchProgrammes(text: String, fromMs: Long, toMs: Long, nowMs: Long, limit: Int): List<ProgrammeEntity>
+    suspend fun searchProgrammes(text: String, fromMs: Long, toMs: Long, nowMs: Long, limit: Int, details: Boolean = false): List<ProgrammeEntity>
 
     /** Sports, step 1: the categories of what starts in [fromMs, toMs) on the playlist's visible channels and runs past [nowMs]. */
     @Query(

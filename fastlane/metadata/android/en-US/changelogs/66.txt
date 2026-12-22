@@ -1,0 +1,1 @@
+New: Stalker portals' own TV guide; Hide adult films and series (Parental control); search in descriptions, cast and directors; recordings keep subtitles. Fixed: black screen after the home screen during a film or recording; Ask Tiviate on Groq's free plan; OpenRouter credit message; panel transparency in the guide overlay.

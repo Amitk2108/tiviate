@@ -1152,5 +1152,10 @@
 "Couldn't reach the TV.": "Няма връзка с телевизора.",
 "Just above the bottom": "Малко над долния край",
 "Show the original above the translation": "Оригиналът над превода",
-"This channel's sound can't be played on this device: playing without it": "Звукът на този канал не може да се възпроизведе на това устройство: пуска се без него"
+"This channel's sound can't be played on this device: playing without it": "Звукът на този канал не може да се възпроизведе на това устройство: пуска се без него",
+"OpenRouter needs credits on your account for this model. Models ending in :free work without credits: choose one in Settings → AI assistant → Model.": "OpenRouter изисква кредити в профила ви за този модел. Моделите, завършващи на :free, работят без кредити: изберете такъв в Настройки → ИИ асистент → Модел.",
+"Also search descriptions, cast and directors": "Търсене и в описания, актьори и режисьори",
+"Programme descriptions and series' cast, director and story. Films are found by name: providers don't list their cast. Slower on very big guides.": "Описания на предаванията и актьорите, режисьорът и сюжетът на сериалите. Филмите се намират по име: доставчиците не дават актьорите им. По-бавно при много големи програми.",
+"Hide adult films and series": "Скриване на филми и сериали за възрастни",
+"The ones the provider marks for adults, and the ones whose name or group says XXX, 18+ or Adult, in every group. Providers send no age ratings, so some may still show.": "Тези, които доставчикът отбелязва за възрастни, и тези, чието име или група съдържа XXX, 18+ или Adult, във всяка група. Доставчиците не изпращат възрастови оценки, така че някои може още да се виждат."
 }

@@ -756,7 +756,12 @@ private fun AiSection() {
 /** An assistant problem in plain words (also on its screen). */
 internal fun aiProblem(e: app.tiviate.data.ai.AiException): String = when (e.kind) {
     app.tiviate.data.ai.AiException.Kind.KEY -> t("The AI service didn't accept the key. Check it in Settings → AI assistant.")
-    app.tiviate.data.ai.AiException.Kind.CREDIT -> t("The AI service says there's no credit left or too many questions at once. Try again later, or check your account there.")
+    // Report 320: OpenRouter's paid models need credits on the account; its ":free" ones don't.
+    app.tiviate.data.ai.AiException.Kind.CREDIT -> if ("openrouter" in e.detail.lowercase() && "credit" in e.detail.lowercase()) {
+        t("OpenRouter needs credits on your account for this model. Models ending in :free work without credits: choose one in Settings → AI assistant → Model.")
+    } else {
+        t("The AI service says there's no credit left or too many questions at once. Try again later, or check your account there.")
+    }
     app.tiviate.data.ai.AiException.Kind.BUSY -> t("The AI service is busy. Try again in a moment.")
     app.tiviate.data.ai.AiException.Kind.MODEL -> t("That model isn't available. Choose another in Settings → AI assistant.")
     app.tiviate.data.ai.AiException.Kind.NETWORK -> t("Couldn't reach the AI service. Check the internet connection and the service address.")
@@ -1202,6 +1207,10 @@ private fun ParentalSection() {
     SectionColumn {
         Caption(t("A 4-digit PIN locks the channels and groups you choose. Long-press OK on a channel (or in a group) and pick Lock. Locked channels ask for the PIN before they play."))
         Caption(t("The same PIN can lock Settings too, so nobody changes them without it (Lock Settings too, once a PIN is set)."))
+        ToggleRow(
+            t("Hide adult films and series"), settings.hideAdult, { scope.launch { graph.settings.update { it.copy(hideAdult = !it.hideAdult) } } }, tag = "setting_hide_adult",
+            caption = t("The ones the provider marks for adults, and the ones whose name or group says XXX, 18+ or Adult, in every group. Providers send no age ratings, so some may still show."),
+        )
         if (settings.pinHash == null) {
             NavRow(t("Set a PIN"), { note = null; step = PinStep.NEW }, tag = "setting_pin_set")
         } else {
@@ -1564,7 +1573,8 @@ private fun GuideSection() {
                 { scope.launch { graph.playlists.setEpgSourceEnabled(s.id, !s.enabled, settings.looseGuideMatch, settings.guideIdOnly) } },
                 tag = "epg_enabled_${s.id}",
                 // A playlist's guide can be a list of many links: the first, and how many more (all of them filled a phone's screen).
-                caption = s.url.split(',').map { it.trim() }.filter { it.isNotEmpty() }.let { links ->
+                caption = if (s.url.startsWith(app.tiviate.data.sync.EpgSyncer.PORTAL_GUIDE)) t("Stalker portal") + "\n" + updated
+                else s.url.split(',').map { it.trim() }.filter { it.isNotEmpty() }.let { links ->
                     XtreamUrls.redact(links.firstOrNull() ?: s.url) + if (links.size > 1) "  +${links.size - 1}" else ""
                 } + "\n" + updated,
             )
@@ -1989,6 +1999,10 @@ private fun AppearanceSection() {
             update { it.copy(searchHistoryOn = !it.searchHistoryOn, recentSearches = if (it.searchHistoryOn) emptyList() else it.recentSearches) }
         }, tag = "setting_search_history")
         ToggleRow(t("Movies and series in search"), settings.searchLibrary, { update { it.copy(searchLibrary = !it.searchLibrary) } }, tag = "setting_search_library")
+        ToggleRow(
+            t("Also search descriptions, cast and directors"), settings.searchDetails, { update { it.copy(searchDetails = !it.searchDetails) } }, tag = "setting_search_details",
+            caption = t("Programme descriptions and series' cast, director and story. Films are found by name: providers don't list their cast. Slower on very big guides."),
+        )
         ToggleRow(t("Remember watched programmes"), settings.programmeHistoryOn, {
             update { it.copy(programmeHistoryOn = !it.programmeHistoryOn, programmeHistory = if (it.programmeHistoryOn) emptyList() else it.programmeHistory) }
         }, tag = "setting_programme_history", caption = t("Search shows the programmes you watched lately; OK plays one again from catch-up when the channel has it."))

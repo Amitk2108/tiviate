@@ -30,6 +30,10 @@ class TiviateApp : Application(), SingletonImageLoader.Factory {
                 if (graph.settings.settings.first().autoCrashReports) app.tiviate.data.Reports.sendProblem(this@TiviateApp, graph.http, note)
             }
         }
+        // Parental control's "Hide adult films and series" (discussion #177): the film and series lists read it from the database.
+        graph.appScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+            graph.settings.settings.map { it.hideAdult }.distinctUntilChanged().collect { graph.library.hideAdult(it) }
+        }
         // "Logos folder": its pictures are read at start and whenever another folder is picked.
         graph.appScope.launch(kotlinx.coroutines.Dispatchers.IO) {
             graph.settings.settings.map { it.logoFolder }.distinctUntilChanged().collect { app.tiviate.ui.components.LocalLogos.index(this@TiviateApp, it) }

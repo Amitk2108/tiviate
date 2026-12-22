@@ -1152,5 +1152,10 @@
 "Couldn't reach the TV.": "TV'ye ulaşılamadı.",
 "Just above the bottom": "Alt kenarın hemen üstünde",
 "Show the original above the translation": "Orijinali çevirinin üstünde göster",
-"This channel's sound can't be played on this device: playing without it": "Bu kanalın sesi bu cihazda çalınamıyor: sessiz oynatılıyor"
+"This channel's sound can't be played on this device: playing without it": "Bu kanalın sesi bu cihazda çalınamıyor: sessiz oynatılıyor",
+"OpenRouter needs credits on your account for this model. Models ending in :free work without credits: choose one in Settings → AI assistant → Model.": "OpenRouter bu model için hesabınızda kredi istiyor. Sonu :free ile biten modeller kredisiz çalışır: Ayarlar → Yapay zekâ asistanı → Model bölümünden birini seçin.",
+"Also search descriptions, cast and directors": "Açıklamalarda, oyuncularda ve yönetmenlerde de ara",
+"Programme descriptions and series' cast, director and story. Films are found by name: providers don't list their cast. Slower on very big guides.": "Program açıklamaları ile dizilerin oyuncuları, yönetmeni ve konusu. Filmler adıyla bulunur: sağlayıcılar oyuncularını vermez. Çok büyük rehberlerde daha yavaş.",
+"Hide adult films and series": "Yetişkin film ve dizilerini gizle",
+"The ones the provider marks for adults, and the ones whose name or group says XXX, 18+ or Adult, in every group. Providers send no age ratings, so some may still show.": "Sağlayıcının yetişkinlere yönelik diye işaretledikleri ve adında ya da grubunda XXX, 18+ veya Adult geçenler, her grupta. Sağlayıcılar yaş sınırı göndermez, bu yüzden bazıları hâlâ görünebilir."
 }

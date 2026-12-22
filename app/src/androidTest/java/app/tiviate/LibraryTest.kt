@@ -152,6 +152,23 @@ class LibraryTest {
         rule.waitUntil(15_000) { graph.player.current.value != null && graph.player.engine.state.value.isPlaying && graph.player.engine.state.value.channelKey?.startsWith("vod:") == false }
     }
 
+    /** GitHub #179: the home screen and back while a film plays: it goes on from where it was, not a black screen. */
+    @Test
+    fun aFilmGoesOnAfterTheHomeScreen() {
+        openLibrary()
+        scrollToRow("c:Films")
+        rule.onNodeWithTag("library_row_Films_item_0").activate()
+        rule.waitUntil(5_000) { rule.textExists("A short test film.") }
+        rule.onNodeWithTag("movie_play").activate()
+        rule.waitUntil(15_000) { rule.onAllNodesWithTagExists("vod_player") && graph.player.engine.state.value.isPlaying }
+        Thread.sleep(3_000)
+        scenario.moveToState(androidx.lifecycle.Lifecycle.State.CREATED) // Home: the app stops the player
+        rule.waitUntil(5_000) { graph.player.engine.state.value.channelKey == null }
+        scenario.moveToState(androidx.lifecycle.Lifecycle.State.RESUMED)
+        rule.waitUntil(15_000) { graph.player.engine.state.value.isPlaying && graph.player.engine.currentUrl.orEmpty().contains("/movie/u/p/501") }
+        org.junit.Assert.assertTrue("still the film's screen", rule.onAllNodesWithTagExists("vod_player"))
+    }
+
     /** [tag]'s node, or one inside it, shows [text]. */
     private fun shows(tag: String, text: String): Boolean {
         val t: SemanticsMatcher = hasText(text, substring = true)

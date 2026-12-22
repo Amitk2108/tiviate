@@ -378,7 +378,37 @@ class LibraryRepository(
         )
     }
 
+    /**
+     * Parental control's "Hide adult films and series" (discussion #177), as the film and series lists read it: a row of
+     * its own. Turned on, what the names show is marked at once; the provider's own marks come with each library update.
+     */
+    suspend fun hideAdult(on: Boolean) {
+        if (!on) return db.vod().removeMark(0, ADULT_HIDDEN_KEY, ADULT)
+        kotlinx.coroutines.withContext(Dispatchers.IO) { db.playlists().all().forEach { markAdult(db, it.id, null, null, System.currentTimeMillis()) } }
+        db.vod().addMark(VodMarkEntity(0, ADULT_HIDDEN_KEY, ADULT, 0))
+    }
+
     companion object {
+        /**
+         * The films, series and groups for adults of [playlistId]: the ones the provider marks ([flaggedMovies], [flaggedSeries];
+         * null keeps the last sync's marks) and the ones whose names say so ([app.tiviate.core.match.Adult]). Written at each
+         * library update whatever the setting, so turning it on hides them at once.
+         */
+        fun markAdult(db: TiviateDatabase, playlistId: Long, flaggedMovies: Set<Long>?, flaggedSeries: Set<Long>?, stamp: Long) {
+            val marks = ArrayList<VodMarkEntity>()
+            fun scan(rows: List<app.tiviate.data.db.TitleName>, title: String, group: String, flagged: Set<Long>?) {
+                rows.mapNotNullTo(HashSet()) { it.category }.filter(app.tiviate.core.match.Adult::group).forEach { marks += VodMarkEntity(playlistId, "$group:$it", ADULT, stamp) }
+                rows.filter { (flagged != null && it.id in flagged) || app.tiviate.core.match.Adult.title(it.name) }
+                    .forEach { marks += VodMarkEntity(playlistId, "$title:${it.id}", ADULT, stamp) }
+            }
+            scan(db.vod().movieNamesBlocking(playlistId), "movie", "mcat", flaggedMovies)
+            scan(db.vod().seriesNamesBlocking(playlistId), "series", "scat", flaggedSeries)
+            db.runInTransaction {
+                if (flaggedMovies != null && flaggedSeries != null) db.vod().clearAdultBlocking(playlistId)
+                if (marks.isNotEmpty()) db.vod().addMarksBlocking(marks)
+            }
+        }
+
         private const val FINISHED_MARGIN_MS = 3 * 60_000L
         /** shortcut: a finished series offers its next episode for 60 days, however often the viewer watches; make it a setting if asked. */
         private const val NEXT_UP_MS = 60 * 24 * 3_600_000L
@@ -401,6 +431,9 @@ class LibraryRepository(
         const val HIDDEN_GROUP = 2
         const val REMOVED_FROM_RESUME = 3
         const val GROUP_POSITION = 4
+        /** Discussion #177: a title or group for adults (written at each library sync); also the "hide them" switch, on playlist 0. */
+        const val ADULT = 5
+        const val ADULT_HIDDEN_KEY = "adult:hidden"
 
         fun creds(p: PlaylistEntity) = requireNotNull(libraryCreds(p))
 

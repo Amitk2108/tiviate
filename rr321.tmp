@@ -1,0 +1,1152 @@
+**Tiviate 0.9.13** · samsung SM-S938B · Android 17 · report
+
+**What happened:**
+
+[Ask Tiviate] GROQ openai/gpt-oss-120b
+Q: hslo
+A: Request too large for model `openai/gpt-oss-120b` in organization `org_01m9jsy5tdesxsehfqhs7x4fbc` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 8473, please reduce your message size and try again. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/…
+
+**Log** (newest part; the earlier part is in the comments below):
+
+```
+…
+[MainActivity]@7ca39f9(14268): applyTransactionOnDraw applyImmediately
+12-22 05:48:07.249 D/VRI[MainActivity]@7ca39f9(14268): mThreadedRenderer.initialize() mSurface={isValid=true 0xb400007e5e3a8340} hwInitialized=true
+12-22 05:48:07.250 I/SV[218928655 MainActivity](14268): windowStopped(false) true android.view.SurfaceView{d0c960f V.E...... ........ 0,0-1080,608} of VRI[MainActivity]@7ca39f9
+12-22 05:48:07.250 I/SurfaceView(14268): 218928655 Changes: creating=true format=false size=false visible=true alpha=false hint=false left=false top=false z=false attached=true lifecycleStrategy=false blurRegionsChanged=false
+12-22 05:48:07.251 I/Surface (14268): Creating surface for consumer unnamed-14268-19 with slotExpansion=1 for 64 slots
+12-22 05:48:07.251 I/BufferQueueProducer(14268): [](id:37bc00000013,api:0,p:1818321696,c:14268) setDequeueTimeout:2077252342
+12-22 05:48:07.251 I/BLASTBufferQueue_Java(14268): new BLASTBufferQueue, mName= d0c960f SurfaceView[app.tiviate/app.tiviate.MainActivity]@0 mNativeObject= 0xb400007cbe7f1e60 caller= android.view.SurfaceView.createBlastSurfaceControls:2043 android.view.SurfaceView.updateSurface:1677 android.view.SurfaceView.setWindowStopped:594 android.view.SurfaceView.surfaceCreated:2617 android.view.ViewRootImpl.notifySurfaceCreated:3802 android.view.ViewRootImpl.performTraversals:5797 android.view.ViewRootImpl.doTraversal:4255 android.view.ViewRootImpl$TraversalCallback.onVsync:13896 android.view.Choreographer$CallbackRecord.run:1995 android.view.Choreographer.doCallbacks:1440 
+12-22 05:48:07.251 I/BLASTBufferQueue_Java(14268): update, w= 1080 h= 608 mName = d0c960f SurfaceView[app.tiviate/app.tiviate.MainActivity]@0 mNativeObject= 0xb400007cbe7f1e60 sc.mNativeObject= 0xb400007dae331250 format= 4 caller= android.view.SurfaceView.createBlastSurfaceControls:2044 android.view.SurfaceView.updateSurface:1677 android.view.SurfaceView.setWindowStopped:594 android.view.SurfaceView.surfaceCreated:2617 android.view.ViewRootImpl.notifySurfaceCreated:3802 android.view.ViewRootImpl.performTraversals:5797 
+12-22 05:48:07.251 I/SurfaceView(14268): 218928655 Cur surface: Surface(name=null mNativeObject=0)/@0xfec7bec
+12-22 05:48:07.251 D/SurfaceView(14268): 218928655 performSurfaceTransaction RenderWorker position = [0, 96, 1080, 704] surfaceSize = 1080x608
+12-22 05:48:07.251 I/Surface (14268): Creating surface for consumer d0c960f SurfaceView[app.tiviate/app.tiviate.MainActivity]@0#19(BLAST Consumer)19 with slotExpansion=1 for 64 slots
+12-22 05:48:07.251 I/SV[218928655 MainActivity](14268): updateSurface: mVisible = true mSurface.isValid() = true
+12-22 05:48:07.251 I/SV[218928655 MainActivity](14268): updateSurface: mSurfaceCreated = false surfaceChanged = true visibleChanged = true
+12-22 05:48:07.251 I/SurfaceView(14268): 218928655 visibleChanged -- surfaceCreated
+12-22 05:48:07.251 I/SV[218928655 MainActivity](14268): surfaceCreated 1 #1 android.view.SurfaceView{d0c960f V.E...... ........ 0,0-1080,608}
+12-22 05:48:07.251 I/SurfaceView(14268): 218928655 surfaceChanged -- format=4 w=1080 h=608
+12-22 05:48:07.251 I/SV[218928655 MainActivity](14268): surfaceChanged (1080,608) 1 #1 android.view.SurfaceView{d0c960f V.E...... ........ 0,0-1080,608}
+12-22 05:48:07.251 I/SurfaceView(14268): 218928655 surfaceRedrawNeeded
+12-22 05:48:07.251 I/SurfaceView(14268): 218928655 finishedDrawing
+12-22 05:48:07.251 V/SurfaceView(14268): Layout: x=0 y=96 w=1080 h=608, frame=Rect(0, 0 - 1080, 608)
+12-22 05:48:07.252 D/VRI[MainActivity]@7ca39f9(14268): reportNextDraw android.view.ViewRootImpl.performTraversals:5940 android.view.ViewRootImpl.doTraversal:4255 android.view.ViewRootImpl$TraversalCallback.onVsync:13896 android.view.Choreographer$CallbackRecord.run:1995 android.view.Choreographer.doCallbacks:1440 
+12-22 05:48:07.252 D/VRI[MainActivity]@7ca39f9(14268): Setup new sync=wmsSync-VRI[MainActivity]@7ca39f9#28
+12-22 05:48:07.252 I/VRI[MainActivity]@7ca39f9(14268): Creating new active sync group VRI[MainActivity]@7ca39f9#29
+12-22 05:48:07.252 D/VRI[MainActivity]@7ca39f9(14268): Start draw after previous draw not visible
+12-22 05:48:07.252 D/VRI[MainActivity]@7ca39f9(14268): registerCallbacksForSync syncBuffer=false
+12-22 05:48:07.257 I/View    (14268): setRequestedFrameRate frameRate=NaN, this=i2.v{d4c2fa8 VFED..... .F...... 0,0-1080,2340 aid=1073741830}, caller=android.view.ViewGroup.setRequestedFrameRate:10202 i2.w0.a:1 i2.v.dispatchDraw:110 android.view.View.draw:27033 android.view.View.updateDisplayListIfDirty:25845 
+12-22 05:48:07.257 I/View    (14268): setRequestedFrameRate frameRate=NaN, this=android.view.View{20b12c5 V.ED..... ........ 0,0-0,0}, caller=i2.w0.a:1 i2.v.dispatchDraw:119 android.view.View.draw:27033 android.view.View.updateDisplayListIfDirty:25845 android.view.View.draw:26752 
+12-22 05:48:07.258 D/SurfaceView(14268): 218928655 updateSurfacePosition RenderWorker, frameNr = 1, position = [0, 96, 1080, 704] clip = [0, 0, 1080, 608] surfaceSize = 1080x608 renderNodeSize = 1080608shouldDisableClip = false
+12-22 05:48:07.258 I/SV[218928655 MainActivity](14268): onSSPAndSRT: pl = 0 pt = 96 sx = 1.0 sy = 1.0
+12-22 05:48:07.258 D/SurfaceComposerClient(14268): setBlurRegions for d0c960f SurfaceView[app.tiviate/app.tiviate.MainActivity]@0#170899 ## regionSize=0
+12-22 05:48:07.258 D/SurfaceView(14268): Setting layer crop = [0.000000, 0.000000, 1080.000000, 608.000000] from scale 1.000000, 1.000000
+12-22 05:48:07.258 I/SV[218928655 MainActivity](14268): aOrMT: VRI[MainActivity]@7ca39f9 t = android.view.SurfaceControl$Transaction@2ead704 fN = 1 android.view.SurfaceView.-$$Nest$mapplyOrMergeTransaction:0 android.view.SurfaceView$SurfaceViewPositionUpdateListener.positionChanged:2280 android.graphics.RenderNode$CompositePositionUpdateListener.positionChanged:410 
+12-22 05:48:07.258 I/VRI[MainActivity]@7ca39f9(14268): mWNT: t=0xb400007e7e3780c0 fn= 1 HdrRenderState mRenderHdrSdrRatio=1.0 caller= android.view.SurfaceView.applyOrMergeTransaction:2125 android.view.SurfaceView.-$$Nest$mapplyOrMergeTransaction:0 android.view.SurfaceView$SurfaceViewPositionUpdateListener.positionChanged:2280 
+12-22 05:48:07.259 D/VRI[MainActivity]@7ca39f9(14268): Received frameDrawingCallback syncResult=0 frameNum=1.
+12-22 05:48:07.259 I/VRI[MainActivity]@7ca39f9(14268): mWNT: t=0xb400007e7e393f10 fn= 1 HdrRenderState mRenderHdrSdrRatio=1.0 caller= android.view.ViewRootImpl$12.onFrameDraw:16725 android.view.ThreadedRenderer$1.onFrameDraw:750 <bottom of call stack> 
+12-22 05:48:07.259 I/VRI[MainActivity]@7ca39f9(14268): Setting up sync and frameCommitCallback
+12-22 05:48:07.268 I/BLASTBufferQueue(14268): [VRI[MainActivity]@7ca39f9#18](f:0,a:0,s:0) onFrameAvailable the first frame is available
+12-22 05:48:07.268 I/SurfaceComposerClient(14268): apply transaction with the first frame. layerId: 170897, bufferData(ID: 61280593379384, frameNumber: 1)
+12-22 05:48:07.269 I/VRI[MainActivity]@7ca39f9(14268): Received frameCommittedCallback lastAttemptedDrawFrameNum=1 didProduceBuffer=true
+12-22 05:48:07.269 D/VRI[MainActivity]@7ca39f9(14268): reportDrawFinished seqId=1
+12-22 05:48:07.269 I/VRI[MainActivity]@7ca39f9(14268): onDisplayChanged oldDisplayState=2 newDisplayState=2
+12-22 05:48:07.271 I/InsetsController(14268): onStateChanged: host=app.tiviate/app.tiviate.MainActivity, from=android.view.ViewRootImpl.onInsetsStateChanged:3319, state=InsetsState: {mDisplayFrame=Rect(0, 0 - 1080, 2340), mDisplayCutout=DisplayCutout{insets=Rect(0, 96 - 0, 0) waterfall=Insets{left=0, top=0, right=0, bottom=0} boundingRect={Bounds=[Rect(0, 0 - 0, 0), Rect(514, 0 - 566, 96), Rect(0, 0 - 0, 0), Rect(0, 0 - 0, 0)]} cutoutPathParserInfo={CutoutPathParserInfo{displayWidth=1080 displayHeight=2340 physicalDisplayWidth=1080 physicalDisplayHeight=2340 density={2.8125} cutoutSpec={M 0,0 H -9.333333333333333 V 34.13333333333333 H 9.333333333333333 V 0 H 0 Z @dp} rotation={0} scale={1.0} physicalPixelDisplaySizeRatio={1.0}}} sideOverrides={}}, mRoundedCorners=RoundedCorners{[RoundedCorner{position=TopLeft, radius=42, center=Point(42, 42)}, RoundedCorner{position=TopRight, radius=42, center=Point(1038, 42)}, RoundedCorner{position=BottomRight, radius=42, center=Point(1038, 2298)}, RoundedCorner{position=BottomLeft, radius=42, center=Point(42, 2298)}]}  mRoundedCornerFrame=Rect(0, 0 - 1080, 2340), mPrivacyIndicatorBounds=PrivacyIndicatorBounds {static bounds=Rect(956, 0 - 1080, 96) rotation=0}, mDisplayShape=DisplayShape{type=2, displayWidth=1080, displayHeight=2340, physicalPixelDisplaySizeRatio=0.75, rotation=0, offsetX=0, offsetY=0, scale=1.0}, mSources= { InsetsSource: {c5b50001 mType=navigationBars mFrame=[0,2298][1080,2340] mAttachedInsets=null mVisible=true mFlags=SUPPRESS_SCRIM mSideHint=BOTTOM}, InsetsSource: {c5b50004 mType=systemGestures mFrame=[0,0][84,2340] mAttachedInsets=null mVisible=true mFlags= mSideHint=LEFT}, InsetsSource: {c5b50005 mType=mandatorySystemGestures mFrame=[0,2250][1080,2340] mAttachedInsets=null mVisible=true mFlags= mSideHint=BOTTOM}, InsetsSource: {c5b50006 mType=tappableElement mFrame=[0,0][0,0] mAttachedInsets=null mVisible=true mFlags= mSideHint=NONE}, InsetsSource: {c5b50024 mType=systemGestures mFrame=[996,0][1080,2340] mAttachedInsets=null mVisible=true mFlags= mSideHint=RIGHT}, InsetsSource: {3 mType=ime mFrame=[0,0][0,0] mAttachedInsets=null mVisible=false mFlags=INVALID mSideHint=NONE}, InsetsSource: {27 mType=displayCutout mFrame=[0,0][1080,96] mAttachedInsets=null mVisible=true mFlags= mSideHint=TOP}, InsetsSource: {42810000 mType=statusBars mFrame=[0,0][1080,96] mAttachedInsets=null mVisible=true mFlags= mSideHint=TOP}, InsetsSource: {42810005 mType=mandatorySystemGestures mFrame=[0,0][1080,130] mAttachedInsets=null mVisible=true mFlags= mSideHint=TOP}, InsetsSource: {42810006 mType=tappableElement mFrame=[0,0][1080,96] mAttachedInsets=null mVisible=true mFlags= mSideHint=TOP} }
+12-22 05:48:07.271 I/InsetsSourceConsumer(14268): applyRequestedVisibilityToControl: visible=true, type=statusBars, host=app.tiviate/app.tiviate.MainActivity
+12-22 05:48:07.271 I/InsetsSourceConsumer(14268): applyRequestedVisibilityToControl: visible=true, type=navigationBars, host=app.tiviate/app.tiviate.MainActivity
+12-22 05:48:07.271 D/WM-WorkerWrapper(14268): Starting work for app.tiviate.data.sync.SyncWorker
+12-22 05:48:07.271 D/VRI[MainActivity]@7ca39f9(14268): WindowInsets changed: ime:null 
+12-22 05:48:07.276 I/View    (14268): setRequestedFrameRate frameRate=NaN, this=i2.v{d4c2fa8 VFED..... .F....ID 0,0-1080,2340 aid=1073741830}, caller=android.view.ViewGroup.setRequestedFrameRate:10202 i2.w0.a:1 i2.v.dispatchDraw:110 android.view.View.draw:27033 android.view.View.updateDisplayListIfDirty:25845 
+12-22 05:48:07.276 I/View    (14268): setRequestedFrameRate frameRate=-4.0, this=android.view.View{20b12c5 V.ED..... ........ 0,0-0,0}, caller=i2.w0.a:1 i2.v.dispatchDraw:119 android.view.View.draw:27033 android.view.View.updateDisplayListIfDirty:25845 android.view.ViewGroup.recreateChildDisplayList:5031 
+12-22 05:48:07.276 D/WM-SystemJobService(14268): onStartJob for WorkGenerationalId(workSpecId=dcc2c871-ed08-4e4d-bc71-d5a3e6661964, generation=0)
+12-22 05:48:07.276 D/WM-Processor(14268): Work WorkGenerationalId(workSpecId=dcc2c871-ed08-4e4d-bc71-d5a3e6661964, generation=0) is already enqueued for processing
+12-22 05:48:07.280 I/View    (14268): setRequestedFrameRate frameRate=NaN, this=i2.v{d4c2fa8 VFED..... .F...... 0,0-1080,2340 aid=1073741830}, caller=android.view.ViewGroup.setRequestedFrameRate:10202 i2.w0.a:1 i2.v.dispatchDraw:110 android.view.View.draw:27033 android.view.View.updateDisplayListIfDirty:25845 
+12-22 05:48:07.280 I/View    (14268): setRequestedFrameRate frameRate=NaN, this=android.view.View{20b12c5 V.ED..... ........ 0,0-0,0}, caller=i2.w0.a:1 i2.v.dispatchDraw:119 android.view.View.draw:27033 android.view.View.updateDisplayListIfDirty:25845 android.view.ViewGroup.recreateChildDisplayList:5031 
+12-22 05:48:07.284 D/VRI[MainActivity]@7ca39f9(14268): mThreadedRenderer.initializeIfNeeded()#2 mSurface={isValid=true 0xb400007e5e3a8340}
+12-22 05:48:07.284 D/InputMethodManager(14268): setCurrentRootViewLocked: updateReceivingDispatcher
+12-22 05:48:07.284 W/ImeBackCallbackProxy(14268): Ime callback not found. Ignoring unregisterReceivedCallback. callbackId: 135550490 remaining callbacks: 0
+12-22 05:48:07.286 D/InputMethodManagerUtils(14268): startInputInner - Id : 0
+12-22 05:48:07.286 I/InputMethodManager(14268): startInputInner - IInputMethodManagerGlobalInvoker.startInputOrWindowGainedFocus
+12-22 05:48:07.290 I/View    (14268): setRequestedFrameRate frameRate=NaN, this=i2.v{d4c2fa8 VFED..... .F...... 0,0-1080,2340 aid=1073741830}, caller=android.view.ViewGroup.setRequestedFrameRate:10202 i2.w0.a:1 i2.v.dispatchDraw:110 android.view.View.draw:27033 android.view.View.updateDisplayListIfDirty:25845 
+12-22 05:48:07.290 I/View    (14268): setRequestedFrameRate frameRate=NaN, this=android.view.View{20b12c5 V.ED..... ........ 0,0-0,0}, caller=i2.w0.a:1 i2.v.dispatchDraw:119 android.view.View.draw:27033 android.view.View.updateDisplayListIfDirty:25845 android.view.ViewGroup.recreateChildDisplayList:5031 
+12-22 05:48:07.292 D/InsetsController(14268): show(ime())
+12-22 05:48:07.292 D/InputMethodManagerUtils(14268): startInputInner - Id : 0
+12-22 05:48:07.292 I/InputMethodManager(14268): startInputInner - IInputMethodManagerGlobalInvoker.startInputOrWindowGainedFocus
+12-22 05:48:07.292 I/ImeTracker(14268): app.tiviate:c3f5be49: onCancelled at PHASE_CLIENT_REPORT_REQUESTED_VISIBLE_TYPES
+12-22 05:48:07.292 D/InputTransport(14268): Input channel constructed: 'ClientS', fd=171
+12-22 05:48:07.294 D/InputTransport(14268): Input channel constructed: 'ClientS', fd=181
+12-22 05:48:07.294 D/InputTransport(14268): Input channel destroyed: 'ClientS', fd=181
+12-22 05:48:07.296 I/View    (14268): setRequestedFrameRate frameRate=NaN, this=i2.v{d4c2fa8 VFED..... .F...... 0,0-1080,2340 aid=1073741830}, caller=android.view.ViewGroup.setRequestedFrameRate:10202 i2.w0.a:1 i2.v.dispatchDraw:110 android.view.View.draw:27033 android.view.View.updateDisplayListIfDirty:25845 
+12-22 05:48:07.296 I/View    (14268): setRequestedFrameRate frameRate=NaN, this=android.view.View{20b12c5 V.ED..... ........ 0,0-0,0}, caller=i2.w0.a:1 i2.v.dispatchDraw:119 android.view.View.draw:27033 android.view.View.updateDisplayListIfDirty:25845 android.view.ViewGroup.recreateChildDisplayList:5031 
+12-22 05:48:07.296 W/RemoteInputConnectionImpl(14268): getExtractedText on inactive InputConnection
+12-22 05:48:07.313 W/RemoteInputConnectionImpl(14268): requestCursorUpdates on inactive InputConnection
+12-22 05:48:07.318 D/WindowOnBackDispatcher(14268): setTopOnBackInvokedCallback (unwrapped): ImeOnBackInvokedCallback@135550490 Callback=android.window.IOnBackInvokedCallback$Stub$Proxy@b2524d2
+12-22 05:48:07.319 W/RemoteInputConnectionImpl(14268): requestCursorUpdates on inactive InputConnection
+12-22 05:48:07.322 D/WindowOnBackDispatcher(14268): setTopOnBackInvokedCallback (unwrapped): android.view.ViewRootImpl$$ExternalSyntheticLambda17@ebbe425
+12-22 05:48:07.322 W/RemoteInputConnectionImpl(14268): getExtractedText on inactive InputConnection
+12-22 05:48:07.348 I/View    (14268): setRequestedFrameRate frameRate=NaN, this=i2.v{d4c2fa8 VFED..... .F...... 0,0-1080,2340 aid=1073741830}, caller=android.view.ViewGroup.setRequestedFrameRate:10202 i2.w0.a:1 i2.v.dispatchDraw:110 android.view.View.draw:27033 android.view.View.updateDisplayListIfDirty:25845 
+12-22 05:48:07.348 I/View    (14268): setRequestedFrameRate frameRate=NaN, this=android.view.View{20b12c5 V.ED..... ........ 0,0-0,0}, caller=i2.w0.a:1 i2.v.dispatchDraw:119 android.view.View.draw:27033 android.view.View.updateDisplayListIfDirty:25845 android.view.ViewGroup.recreateChildDisplayList:5031 
+12-22 05:48:07.348 D/WindowOnBackDispatcher(14268): setTopOnBackInvokedCallback (unwrapped): ImeOnBackInvokedCallback@135550490 Callback=android.window.IOnBackInvokedCallback$Stub$Proxy@f2284a0
+12-22 05:48:07.349 W/RemoteInputConnectionImpl(14268): requestCursorUpdates on inactive InputConnection
+12-22 05:48:07.368 I/InsetsController(14268): onStateChanged: host=app.tiviate/app.tiviate.MainActivity, from=android.view.ViewRootImpl.onInsetsStateChanged:3319, state=InsetsState: {mDisplayFrame=Rect(0, 0 - 1080, 2340), mDisplayCutout=DisplayCutout{insets=Rect(0, 96 - 0, 0) waterfall=Insets{left=0, top=0, right=0, bottom=0} boundingRect={Bounds=[Rect(0, 0 - 0, 0), Rect(514, 0 - 566, 96), Rect(0, 0 - 0, 0), Rect(0, 0 - 0, 0)]} cutoutPathParserInfo={CutoutPathParserInfo{displayWidth=1080 displayHeight=2340 physicalDisplayWidth=1080 physicalDisplayHeight=2340 density={2.8125} cutoutSpec={M 0,0 H -9.333333333333333 V 34.13333333333333 H 9.333333333333333 V 0 H 0 Z @dp} rotation={0} scale={1.0} physicalPixelDisplaySizeRatio={1.0}}} sideOverrides={}}, mRoundedCorners=RoundedCorners{[RoundedCorner{position=TopLeft, radius=42, center=Point(42, 42)}, RoundedCorner{position=TopRight, radius=42, center=Point(1038, 42)}, RoundedCorner{position=BottomRight, radius=42, center=Point(1038, 2298)}, RoundedCorner{position=BottomLeft, radius=42, center=Point(42, 2298)}]}  mRoundedCornerFrame=Rect(0, 0 - 1080, 2340), mPrivacyIndicatorBounds=PrivacyIndicatorBounds {static bounds=Rect(956, 0 - 1080, 96) rotation=0}, mDisplayShape=DisplayShape{type=2, displayWidth=1080, displayHeight=2340, physicalPixelDisplaySizeRatio=0.75, rotation=0, offsetX=0, offsetY=0, scale=1.0}, mSources= { InsetsSource: {c5b50001 mType=navigationBars mFrame=[0,2298][1080,2340] mAttachedInsets=null mVisible=true mFlags=SUPPRESS_SCRIM mSideHint=BOTTOM}, InsetsSource: {c5b50004 mType=systemGestures mFrame=[0,0][84,2340] mAttachedInsets=null mVisible=true mFlags= mSideHint=LEFT}, InsetsSource: {c5b50005 mType=mandatorySystemGestures mFrame=[0,2250][1080,2340] mAttachedInsets=null mVisible=true mFlags= mSideHint=BOTTOM}, InsetsSource: {c5b50006 mType=tappableElement mFrame=[0,0][0,0] mAttachedInsets=null mVisible=true mFlags= mSideHint=NONE}, InsetsSource: {c5b50024 mType=systemGestures mFrame=[996,0][1080,2340] mAttachedInsets=null mVisible=true mFlags= mSideHint=RIGHT}, InsetsSource: {3 mType=ime mFrame=[0,1332][1080,2340] mAttachedInsets=null mVisible=true mFlags= mSideHint=BOTTOM}, InsetsSource: {27 mType=displayCutout mFrame=[0,0][1080,96] mAttachedInsets=null mVisible=true mFlags= mSideHint=TOP}, InsetsSource: {42810000 mType=statusBars mFrame=[0,0][1080,96] mAttachedInsets=null mVisible=true mFlags= mSideHint=TOP}, InsetsSource: {42810005 mType=mandatorySystemGestures mFrame=[0,0][1080,130] mAttachedInsets=null mVisible=true mFlags= mSideHint=TOP}, InsetsSource: {42810006 mType=tappableElement mFrame=[0,0][1080,96] mAttachedInsets=null mVisible=true mFlags= mSideHint=TOP} }
+12-22 05:48:07.368 I/VRI[MainActivity]@7ca39f9(14268): handleResized, frames=ClientWindowFrames{frame=[0,0][1080,2340] display=[0,0][1080,2340] parentFrame=[0,0][0,0]} displayId=0 dragResizing=false compatScale=1.0 frameChanged=false attachedFrameChanged=false configChanged=false displayChanged=false compatScaleChanged=false dragResizingChanged=false
+12-22 05:48:07.368 I/VRI[MainActivity]@7ca39f9(14268): handleResized seqId=1 mSeqId=1 mSyncSeqId=0 syncWithBuffers=false
+12-22 05:48:07.375 I/InsetsController(14268): onStateChanged: host=app.tiviate/app.tiviate.MainActivity, from=android.view.ViewRootImpl.onInsetsStateChanged:3319, state=InsetsState: {mDisplayFrame=Rect(0, 0 - 1080, 2340), mDisplayCutout=DisplayCutout{insets=Rect(0, 96 - 0, 0) waterfall=Insets{left=0, top=0, right=0, bottom=0} boundingRect={Bounds=[Rect(0, 0 - 0, 0), Rect(514, 0 - 566, 96), Rect(0, 0 - 0, 0), Rect(0, 0 - 0, 0)]} cutoutPathParserInfo={CutoutPathParserInfo{displayWidth=1080 displayHeight=2340 physicalDisplayWidth=1080 physicalDisplayHeight=2340 density={2.8125} cutoutSpec={M 0,0 H -9.333333333333333 V 34.13333333333333 H 9.333333333333333 V 0 H 0 Z @dp} rotation={0} scale={1.0} physicalPixelDisplaySizeRatio={1.0}}} sideOverrides={}}, mRoundedCorners=RoundedCorners{[RoundedCorner{position=TopLeft, radius=42, center=Point(42, 42)}, RoundedCorner{position=TopRight, radius=42, center=Point(1038, 42)}, RoundedCorner{position=BottomRight, radius=42, center=Point(1038, 2298)}, RoundedCorner{position=BottomLeft, radius=42, center=Point(42, 2298)}]}  mRoundedCornerFrame=Rect(0, 0 - 1080, 2340), mPrivacyIndicatorBounds=PrivacyIndicatorBounds {static bounds=Rect(956, 0 - 1080, 96) rotation=0}, mDisplayShape=DisplayShape{type=2, displayWidth=1080, displayHeight=2340, physicalPixelDisplaySizeRatio=0.75, rotation=0, offsetX=0, offsetY=0, scale=1.0}, mSources= { InsetsSource: {c5b50001 mType=navigationBars mFrame=[0,2298][1080,2340] mAttachedInsets=null mVisible=true mFlags=SUPPRESS_SCRIM mSideHint=BOTTOM}, InsetsSource: {c5b50004 mType=systemGestures mFrame=[0,0][84,2340] mAttachedInsets=null mVisible=true mFlags= mSideHint=LEFT}, InsetsSource: {c5b50005 mType=mandatorySystemGestures mFrame=[0,2250][1080,2340] mAttachedInsets=null mVisible=true mFlags= mSideHint=BOTTOM}, InsetsSource: {c5b50006 mType=tappableElement mFrame=[0,0][0,0] mAttachedInsets=null mVisible=true mFlags= mSideHint=NONE}, InsetsSource: {c5b50024 mType=systemGestures mFrame=[996,0][1080,2340] mAttachedInsets=null mVisible=true mFlags= mSideHint=RIGHT}, InsetsSource: {3 mType=ime mFrame=[0,1332][1080,2340] mAttachedInsets=null mVisible=true mFlags= mSideHint=BOTTOM}, InsetsSource: {27 mType=displayCutout mFrame=[0,0][1080,96] mAttachedInsets=null mVisible=true mFlags= mSideHint=TOP}, InsetsSource: {42810000 mType=statusBars mFrame=[0,0][1080,96] mAttachedInsets=null mVisible=true mFlags= mSideHint=TOP}, InsetsSource: {42810005 mType=mandatorySystemGestures mFrame=[0,0][1080,130] mAttachedInsets=null mVisible=true mFlags= mSideHint=TOP}, InsetsSource: {42810006 mType=tappableElement mFrame=[0,0][1080,96] mAttachedInsets=null mVisible=true mFlags= mSideHint=TOP} }
+12-22 05:48:07.375 I/InsetsSourceConsumer(14268): applyRequestedVisibilityToControl: visible=true, type=ime, host=app.tiviate/app.tiviate.MainActivity
+12-22 05:48:07.376 I/ImeTracker(14268): app.tiviate:81b1d0b5: onCancelled at PHASE_CLIENT_ON_CONTROLS_CHANGED
+12-22 05:48:07.380 D/VRI[MainActivity]@7ca39f9(14268): WindowInsets changed: ime:[0,0,0,1008] 
+12-22 05:48:07.382 I/View    (14268): setRequestedFrameRate frameRate=NaN, this=i2.v{d4c2fa8 VFED..... .F....ID 0,0-1080,2340 aid=1073741830}, caller=android.view.ViewGroup.setRequestedFrameRate:10202 i2.w0.a:1 i2.v.dispatchDraw:110 android.view.View.draw:27033 android.view.View.updateDisplayListIfDirty:25845 
+12-22 05:48:07.382 I/View    (14268): setRequestedFrameRate frameRate=-4.0, this=android.view.View{20b12c5 V.ED..... ........ 0,0-0,0}, caller=i2.w0.a:1 i2.v.dispatchDraw:119 android.view.View.draw:27033 android.view.View.updateDisplayListIfDirty:25845 android.view.ViewGroup.recreateChildDisplayList:5031 
+12-22 05:48:07.388 I/View    (14268): setRequestedFrameRate frameRate=NaN, this=i2.v{d4c2fa8 VFED..... .F...... 0,0-1080,2340 aid=1073741830}, caller=android.view.ViewGroup.setRequestedFrameRate:10202 i2.w0.a:1 i2.v.dispatchDraw:110 android.view.View.draw:27033 android.view.View.updateDisplayListIfDirty:25845 
+12-22 05:48:07.388 I/View    (14268): setRequestedFrameRate frameRate=NaN, this=android.view.View{20b12c5 V.ED..... ........ 0,0-0,0}, caller=i2.w0.a:1 i2.v.dispatchDraw:119 android.view.View.draw:27033 android.view.View.updateDisplayListIfDirty:25845 android.view.ViewGroup.recreateChildDisplayList:5031 
+12-22 05:48:07.795 I/View    (14268): setRequestedFrameRate frameRate=NaN, this=i2.v{d4c2fa8 VFED..... .F...... 0,0-1080,2340 aid=1073741830}, caller=android.view.ViewGroup.setRequestedFrameRate:10202 i2.w0.a:1 i2.v.dispatchDraw:110 android.view.View.draw:27033 android.view.View.updateDisplayListIfDirty:25845 
+12-22 05:48:07.795 I/View    (14268): setRequestedFrameRate frameRate=NaN, this=android.view.View{20b12c5 V.ED..... ........ 0,0-0,0}, caller=i2.w0.a:1 i2.v.dispatchDraw:119 android.view.View.draw:27033 android.view.View.updateDisplayListIfDirty:25845 android.view.ViewGroup.recreateChildDisplayList:5031 
+12-22 05:48:07.950 I/VRI[MainActivity]@7ca39f9(14268): ViewPostIme pointer 0
+12-22 05:48:07.951 I/VRI[MainActivity]@7ca39f9(14268): call setFrameRateCategory for touch hint category=high hint, reason=touch, vri=VRI[MainActivity]@7ca39f9
+12-22 05:48:07.982 I/VRI[MainActivity]@7ca39f9(14268): ViewPostIme pointer 1
+12-22 05:48:07.988 D/InsetsController(14268): show(ime())
+12-22 05:48:07.988 I/ImeTracker(14268): app.tiviate:20fec185: onRequestShow at ORIGIN_CLIENT reason SHOW_SOFT_INPUT_BY_INSETS_API fromUser false userId 0 displayId 0
+12-22 05:48:07.988 I/ImeTracker(14268): app.tiviate:20fec185: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-22 05:48:07.989 I/View    (14268): setRequestedFrameRate frameRate=NaN, this=i2.v{d4c2fa8 VFED..... .F...... 0,0-1080,2340 aid=1073741830}, caller=android.view.ViewGroup.setRequestedFrameRate:10202 i2.w0.a:1 i2.v.dispatchDraw:110 android.view.View.draw:27033 android.view.View.updateDisplayListIfDirty:25845 
+12-22 05:48:07.989 I/View    (14268): setRequestedFrameRate frameRate=NaN, this=android.view.View{20b12c5 V.ED..... ........ 0,0-0,0}, caller=i2.w0.a:1 i2.v.dispatchDraw:119 android.view.View.draw:27033 android.view.View.updateDisplayListIfDirty:25845 android.view.ViewGroup.recreateChildDisplayList:5031 
+12-22 05:48:07.990 I/InputMethodManager_LC(14268): showSoftInput(View,I)
+12-22 05:48:07.990 I/ImeTracker(14268): app.tiviate:a42e6879: onRequestShow at ORIGIN_CLIENT reason SHOW_SOFT_INPUT fromUser false userId 0 displayId 0
+12-22 05:48:07.990 I/InputMethodManager_LC(14268): ssi(): flags=0 view=app.tiviate reason=SHOW_SOFT_INPUT
+12-22 05:48:07.990 I/InputMethodManager_LC(14268): ssi() view is not EditText
+12-22 05:48:07.990 D/InsetsController(14268): show(ime())
+12-22 05:48:07.990 I/ImeTracker(14268): app.tiviate:a42e6879: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-22 05:48:08.296 I/View    (14268): setRequestedFrameRate frameRate=NaN, this=i2.v{d4c2fa8 VFED..... .F...... 0,0-1080,2340 aid=1073741830}, caller=android.view.ViewGroup.setRequestedFrameRate:10202 i2.w0.a:1 i2.v.dispatchDraw:110 android.view.View.draw:27033 android.view.View.updateDisplayListIfDirty:25845 
+12-22 05:48:08.296 I/View    (14268): setRequestedFrameRate frameRate=NaN, this=android.view.View{20b12c5 V.ED..... ........ 0,0-0,0}, caller=i2.w0.a:1 i2.v.dispatchDraw:119 android.view.View.draw:27033 android.view.View.updateDisplayListIfDirty:25845 android.view.ViewGroup.recreateChildDisplayList:5031 
+12-22 05:48:08.540 I/View    (14268): setRequestedFrameRate frameRate=NaN, this=i2.v{d4c2fa8 VFED..... .F....ID 0,0-1080,2340 aid=1073741830}, caller=android.view.ViewGroup.setRequestedFrameRate:10202 i2.w0.a:1 i2.v.dispatchDraw:110 android.view.View.draw:27033 android.view.View.updateDisplayListIfDirty:25845 
+12-22 05:48:08.540 I/View    (14268): setRequestedFrameRate frameRate=-4.0, this=android.view.View{20b12c5 V.ED..... ........ 0,0-0,0}, caller=i2.w0.a:1 i2.v.dispatchDraw:119 android.view.View.draw:27033 android.view.View.updateDisplayListIfDirty:25845 android.view.ViewGroup.recreateChildDisplayList:5031 
+12-22 05:48:08.545 I/View    (14268): setRequestedFrameRate frameRate=NaN, this=i2.v{d4c2fa8 VFED..... .F...... 0,0-1080,2340 aid=1073741830}, caller=android.view.ViewGroup.setRequestedFrameRate:10202 i2.w0.a:1 i2.v.dispatchDraw:110 android.view.View.draw:27033 android.view.View.updateDisplayListIfDirty:25845 
+12-22 05:48:08.545 I/View    (14268): setRequestedFrameRate frameRate=NaN, this=android.view.View{20b12c5 V.ED..... ........ 0,0-0,0}, caller=i2.w0.a:1 i2.v.dispatchDraw:119 android.view.View.draw:27033 android.view.View.updateDisplayListIfDirty:25845 android.view.ViewGroup.recreateChildDisplayList:5031 
+12-22 05:48:08.863 I/View    (14268): setRequestedFrameRate frameRate=NaN, this=i2.v{d4c2fa8 VFED..... .F....ID 0,0-1080,2340 aid=1073741830}, caller=android.view.ViewGroup.setRequestedFrameRate:10202 i2.w0.a:1 i2.v.dispatchDraw:110 android.view.View.draw:27033 android.view.View.updateDisplayListIfDirty:25845 
+12-22 05:48:08.863 I/View    (14268): setRequestedFrameRate frameRate=NaN, this=android.view.View{20b12c5 V.ED..... ........ 0,0-0,0}, caller=i2.w0.a:1 i2.v.dispatchDraw:119 android.view.View.draw:27033 android.view.View.updateDisplayListIfDirty:25845 android.view.ViewGroup.recreateChildDisplayList:5031 
+12-22 05:48:08.869 I/View    (14268): setRequestedFrameRate frameRate=NaN, this=i2.v{d4c2fa8 VFED..... .F...... 0,0-1080,2340 aid=1073741830}, caller=android.view.ViewGroup.setRequestedFrameRate:10202 i2.w0.a:1 i2.v.dispatchDraw:110 android.view.View.draw:27033 android.view.View.updateDisplayListIfDirty:25845 
+12-22 05:48:08.870 I/View    (14268): setRequestedFrameRate frameRate=NaN, this=android.view.View{20b12c5 V.ED..... ........ 0,0-0,0}, caller=i2.w0.a:1 i2.v.dispatchDraw:119 android.view.View.draw:27033 android.view.View.updateDisplayListIfDirty:25845 android.view.ViewGroup.recreateChildDisplayList:5031 
+12-22 05:48:09.369 I/View    (14268): setRequestedFrameRate frameRate=NaN, this=i2.v{d4c2fa8 VFED..... .F...... 0,0-1080,2340 aid=1073741830}, caller=android.view.ViewGroup.setRequestedFrameRate:10202 i2.w0.a:1 i2.v.dispatchDraw:110 android.view.View.draw:27033 android.view.View.updateDisplayListIfDirty:25845 
+12-22 05:48:09.369 I/View    (14268): setRequestedFrameRate frameRate=NaN, this=android.view.View{20b12c5 V.ED..... ........ 0,0-0,0}, caller=i2.w0.a:1 i2.v.dispatchDraw:119 android.view.View.draw:27033 android.view.View.updateDisplayListIfDirty:25845 android.view.ViewGroup.recreateChildDisplayList:5031 
+12-22 05:48:09.379 I/View    (14268): setRequestedFrameRate frameRate=NaN, this=i2.v{d4c2fa8 VFED..... .F....ID 0,0-1080,2340 aid=1073741830}, caller=android.view.ViewGroup.setRequestedFrameRate:10202 i2.w0.a:1 i2.v.dispatchDraw:110 android.view.View.draw:27033 android.view.View.updateDisplayListIfDirty:25845 
+12-22 05:48:09.379 I/View    (14268): setRequestedFrameRate frameRate=NaN, this=android.view.View{20b12c5 V.ED..... ........ 0,0-0,0}, caller=i2.w0.a:1 i2.v.dispatchDraw:119 android.view.View.draw:27033 android.view.View.updateDisplayListIfDirty:25845 android.view.ViewGroup.recreateChildDisplayList:5031 
+12-22 05:48:09.385 I/View    (14268): setRequestedFrameRate frameRate=NaN, this=i2.v{d4c2fa8 VFED..... .F...... 0,0-1080,2340 aid=1073741830}, caller=android.view.ViewGroup.setRequestedFrameRate:10202 i2.w0.a:1 i2.v.dispatchDraw:110 android.view.View.draw:27033 android.view.View.updateDisplayListIfDirty:25845 
+12-22 05:48:09.385 I/View    (14268): setRequestedFrameRate frameRate=NaN, this=android.view.View{20b12c5 V.ED..... ........ 0,0-0,0}, caller=i2.w0.a:1 i2.v.dispatchDraw:119 android.view.View.draw:27033 android.view.View.updateDisplayListIfDirty:25845 android.view.ViewGroup.recreateChildDisplayList:5031 
+12-22 05:48:09.545 I/View    (14268): setRequestedFrameRate frameRate=NaN, this=i2.v{d4c2fa8 VFED..... .F....ID 0,0-1080,2340 aid=1073741830}, caller=android.view.ViewGroup.setRequestedFrameRate:10202 i2.w0.a:1 i2.v.dispatchDraw:110 android.view.View.draw:27033 android.view.View.updateDisplayListIfDirty:25845 
+12-22 05:48:09.545 I/View    (14268): setRequestedFrameRate frameRate=NaN, this=android.view.View{20b12c5 V.ED..... ........ 0,0-0,0}, caller=i2.w0.a:1 i2.v.dispatchDraw:119 android.view.View.draw:27033 android.view.View.updateDisplayListIfDirty:25845 android.view.ViewGroup.recreateChildDisplayList:5031 
+12-22 05:48:09.552 I/View    (14268): setRequestedFrameRate frameRate=NaN, this=i2.v{d4c2fa8 VFED..... .F...... 0,0-1080,2340 aid=1073741830}, caller=android.view.ViewGroup.setRequestedFrameRate:10202 i2.w0.a:1 i2.v.dispatchDraw:110 android.view.View.draw:27033 android.view.View.updateDisplayListIfDirty:25845 
+12-22 05:48:09.552 I/View    (14268): setRequestedFrameRate frameRate=NaN, this=android.view.View{20b12c5 V.ED..... ........ 0,0-0,0}, caller=i2.w0.a:1 i2.v.dispatchDraw:119 android.view.View.draw:27033 android.view.View.updateDisplayListIfDirty:25845 android.view.ViewGroup.recreateChildDisplayList:5031 
+12-22 05:48:10.052 I/View    (14268): setRequestedFrameRate frameRate=NaN, this=i2.v{d4c2fa8 VFED..... .F...... 0,0-1080,2340 aid=1073741830}, caller=android.view.ViewGroup.setRequestedFrameRate:10202 i2.w0.a:1 i2.v.dispatchDraw:110 android.view.View.draw:27033 android.view.View.updateDisplayListIfDirty:25845 
+12-22 05:48:10.052 I/View    (14268): setRequestedFrameRate frameRate=NaN, this=android.view.View{20b12c5 V.ED..... ........ 0,0-0,0}, caller=i2.w0.a:1 i2.v.dispatchDraw:119 android.view.View.draw:27033 android.view.View.updateDisplayListIfDirty:25845 android.view.ViewGroup.recreateChildDisplayList:5031 
+12-22 05:48:10.080 I/VRI[MainActivity]@7ca39f9(14268): ViewPostIme pointer 0
+12-22 05:48:10.104 I/VRI[MainActivity]@7ca39f9(14268): ViewPostIme pointer 1
+12-22 05:48:10.110 D/InputMethodManagerUtils(14268): startInputInner - Id : 0
+12-22 05:48:10.110 I/InputMethodManager(14268): startInputInner - IInputMethodManagerGlobalInvoker.startInputOrWindowGainedFocus
+12-22 05:48:10.112 D/InputTransport(14268): Input channel constructed: 'ClientS', fd=166
+12-22 05:48:10.114 I/View    (14268): setRequestedFrameRate frameRate=NaN, this=i2.v{d4c2fa8 VFED..... .F....ID 0,0-1080,2340 aid=1073741830}, caller=android.view.ViewGroup.setRequestedFrameRate:10202 i2.w0.a:1 i2.v.dispatchDraw:110 android.view.View.draw:27033 android.view.View.updateDisplayListIfDirty:25845 
+12-22 05:48:10.114 I/View    (14268): setRequestedFrameRate frameRate=-4.0, this=android.view.View{20b12c5 V.ED..... ........ 0,0-0,0}, caller=i2.w0.a:1 i2.v.dispatchDraw:119 android.view.View.draw:27033 android.view.View.updateDisplayListIfDirty:25845 android.view.ViewGroup.recreateChildDisplayList:5031 
+12-22 05:48:10.118 D/InputTransport(14268): Input channel destroyed: 'ClientS', fd=166
+12-22 05:48:10.118 I/View    (14268): setRequestedFrameRate frameRate=NaN, this=i2.v{d4c2fa8 VFED..... .F...... 0,0-1080,2340 aid=1073741830}, caller=android.view.ViewGroup.setRequestedFrameRate:10202 i2.w0.a:1 i2.v.dispatchDraw:110 android.view.View.draw:27033 android.view.View.updateDisplayListIfDirty:25845 
+12-22 05:48:10.118 I/View    (14268): setRequestedFrameRate frameRate=NaN, this=android.view.View{20b12c5 V.ED..... ........ 0,0-0,0}, caller=i2.w0.a:1 i2.v.dispatchDraw:119 android.view.View.draw:27033 android.view.View.updateDisplayListIfDirty:25845 android.view.ViewGroup.recreateChildDisplayList:5031 
+12-22 05:48:10.135 I/View    (14268): setRequestedFrameRate frameRate=NaN, this=i2.v{d4c2fa8 VFED..... .F....ID 0,0-1080,2340 aid=1073741830}, caller=android.view.ViewGroup.setRequestedFrameRate:10202 i2.w0.a:1 i2.v.dispatchDraw:110 android.view.View.draw:27033 android.view.View.updateDisplayListIfDirty:25845 
+12-22 05:48:10.135 I/View    (14268): setRequestedFrameRate frameRate=NaN, this=android.view.View{20b12c5 V.ED..... ........ 0,0-0,0}, caller=i2.w0.a:1 i2.v.dispatchDraw:119 android.view.View.draw:27033 android.view.View.updateDisplayListIfDirty:25845 android.view.ViewGroup.recreateChildDisplayList:5031 
+12-22 05:48:10.142 I/View    (14268): setRequestedFrameRate frameRate=NaN, this=i2.v{d4c2fa8 VFED..... .F...... 0,0-1080,2340 aid=1073741830}, caller=android.view.ViewGroup.setRequestedFrameRate:10202 i2.w0.a:1 i2.v.dispatchDraw:110 android.view.View.draw:27033 android.view.View.updateDisplayListIfDirty:25845 
+12-22 05:48:10.142 I/View    (14268): setRequestedFrameRate frameRate=NaN, this=android.view.View{20b12c5 V.ED..... ........ 0,0-0,0}, caller=i2.w0.a:1 i2.v.dispatchDraw:119 android.view.View.draw:27033 android.view.View.updateDisplayListIfDirty:25845 android.view.ViewGroup.recreateChildDisplayList:5031 
+12-22 05:48:10.543 I/Tiviate (14268): Assistant: CREDIT: Request too large for model `openai/gpt-oss-120b` in organization `org_01m9jsy5tdesxsehfqhs7x4fbc` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 8036, please reduce your m
+12-22 05:48:10.553 I/View    (14268): setRequestedFrameRate frameRate=NaN, this=i2.v{d4c2fa8 VFED..... .F....ID 0,0-1080,2340 aid=1073741830}, caller=android.view.ViewGroup.setRequestedFrameRate:10202 i2.w0.a:1 i2.v.dispatchDraw:110 android.view.View.draw:27033 android.view.View.updateDisplayListIfDirty:25845 
+12-22 05:48:10.553 I/View    (14268): setRequestedFrameRate frameRate=-4.0, this=android.view.View{20b12c5 V.ED..... ........ 0,0-0,0}, caller=i2.w0.a:1 i2.v.dispatchDraw:119 android.view.View.draw:27033 android.view.View.updateDisplayListIfDirty:25845 android.view.ViewGroup.recreateChildDisplayList:5031 
+12-22 05:48:10.558 I/View    (14268): setRequestedFrameRate frameRate=NaN, this=i2.v{d4c2fa8 VFED..... .F...... 0,0-1080,2340 aid=1073741830}, caller=android.view.ViewGroup.setRequestedFrameRate:10202 i2.w0.a:1 i2.v.dispatchDraw:110 android.view.View.draw:27033 android.view.View.updateDisplayListIfDirty:25845 
+12-22 05:48:10.558 I/View    (14268): setRequestedFrameRate frameRate=NaN, this=android.view.View{20b12c5 V.ED..... ........ 0,0-0,0}, caller=i2.w0.a:1 i2.v.dispatchDraw:119 android.view.View.draw:27033 android.view.View.updateDisplayListIfDirty:25845 android.view.ViewGroup.recreateChildDisplayList:5031 
+12-22 05:48:10.567 I/View    (14268): setRequestedFrameRate frameRate=NaN, this=i2.v{d4c2fa8 VFED..... .F...... 0,0-1080,2340 aid=1073741830}, caller=android.view.ViewGroup.setRequestedFrameRate:10202 i2.w0.a:1 i2.v.dispatchDraw:110 android.view.View.draw:27033 android.view.View.updateDisplayListIfDirty:25845 
+12-22 05:48:10.567 I/View    (14268): setRequestedFrameRate frameRate=-4.0, this=android.view.View{20b12c5 V.ED..... ........ 0,0-0,0}, caller=i2.w0.a:1 i2.v.dispatchDraw:119 android.view.View.draw:27033 android.view.View.updateDisplayListIfDirty:25845 android.view.ViewGroup.recreateChildDisplayList:5031 
+12-22 05:48:10.576 I/View    (14268): setRequestedFrameRate frameRate=NaN, this=i2.v{d4c2fa8 VFED..... .F...... 0,0-1080,2340 aid=1073741830}, caller=android.view.ViewGroup.setRequestedFrameRate:10202 i2.w0.a:1 i2.v.dispatchDraw:110 android.view.View.draw:27033 android.view.View.updateDisplayListIfDirty:25845 
+12-22 05:48:10.576 I/View    (14268): setRequestedFrameRate frameRate=-4.0, this=android.view.View{20b12c5 V.ED..... ........ 0,0-0,0}, caller=i2.w0.a:1 i2.v.dispatchDraw:119 android.view.View.draw:27033 android.view.View.updateDisplayListIfDirty:25845 android.view.ViewGroup.recreateChildDisplayList:5031 
+12-22 05:48:10.584 I/View    (14268): setRequestedFrameRate frameRate=NaN, this=i2.v{d4c2fa8 VFED..... .F...... 0,0-1080,2340 aid=1073741830}, caller=android.view.ViewGroup.setRequestedFrameRate:10202 i2.w0.a:1 i2.v.dispatchDraw:110 android.view.View.draw:27033 android.view.View.updateDisplayListIfDirty:25845 
+12-22 05:48:10.584 I/View    (14268): setRequestedFrameRate frameRate=-4.0, this=android.view.View{20b12c5 V.ED..... ........ 0,0-0,0}, caller=i2.w0.a:1 i2.v.dispatchDraw:119 android.view.View.draw:27033 android.view.View.updateDisplayListIfDirty:25845 android.view.ViewGroup.recreateChildDisplayList:5031 
+12-22 05:48:10.592 I/View    (14268): setRequestedFrameRate frameRate=NaN, this=i2.v{d4c2fa8 VFED..... .F...... 0,0-1080,2340 aid=1073741830}, caller=android.view.ViewGroup.setRequestedFrameRate:10202 i2.w0.a:1 i2.v.dispatchDraw:110 android.view.View.draw:27033 android.view.View.updateDisplayListIfDirty:25845 
+12-22 05:48:10.592 I/View    (14268): setRequestedFrameRate frameRate=-4.0, this=android.view.View{20b12c5 V.ED..... ........ 0,0-0,0}, caller=i2.w0.a:1 i2.v.dispatchDraw:119 android.view.View.draw:27033 android.view.View.updateDisplayListIfDirty:25845 android.view.ViewGroup.recreateChildDisplayList:5031 
+12-22 05:48:10.601 I/View    (14268): setRequestedFrameRate frameRate=NaN, this=i2.v{d4c2fa8 VFED..... .F...... 0,0-1080,2340 aid=1073741830}, caller=android.view.ViewGroup.setRequestedFrameRate:10202 i2.w0.a:1 i2.v.dispatchDraw:110 android.view.View.draw:27033 android.view.View.updateDisplayListIfDirty:25845 
+12-22 05:48:10.601 I/View    (14268): setRequestedFrameRate frameRate=-4.0, this=android.view.View{20b12c5 V.ED..... ........ 0,0-0,0}, caller=i2.w0.a:1 i2.v.dispatchDraw:119 android.view.View.draw:27033 android.view.View.updateDisplayListIfDirty:25845 android.view.ViewGroup.recreateChildDisplayList:5031 
+12-22 05:48:10.625 I/View    (14268): setRequestedFrameRate frameRate=NaN, this=i2.v{d4c2fa8 VFED..... .F...... 0,0-1080,2340 aid=1073741830}, caller=android.view.ViewGroup.setRequestedFrameRate:10202 i2.w0.a:1 i2.v.dispatchDraw:110 android.view.View.draw:27033 android.view.View.updateDisplayListIfDirty:25845 
+12-22 05:48:10.625 I/View    (14268): setRequestedFrameRate frameRate=NaN, this=android.view.View{20b12c5 V.ED..... ........ 0,0-0,0}, caller=i2.w0.a:1 i2.v.dispatchDraw:119 android.view.View.draw:27033 android.view.View.updateDisplayListIfDirty:25845 android.view.ViewGroup.recreateChildDisplayList:5031 
+12-22 05:48:11.125 I/View    (14268): setRequestedFrameRate frameRate=NaN, this=i2.v{d4c2fa8 VFED..... .F...... 0,0-1080,2340 aid=1073741830}, caller=android.view.ViewGroup.setRequestedFrameRate:10202 i2.w0.a:1 i2.v.dispatchDraw:110 android.view.View.draw:27033 android.view.View.updateDisplayListIfDirty:25845 
+12-22 05:48:11.125 I/View    (14268): setRequestedFrameRate frameRate=NaN, this=android.view.View{20b12c5 V.ED..... ........ 0,0-0,0}, caller=i2.w0.a:1 i2.v.dispatchDraw:119 android.view.View.draw:27033 android.view.View.updateDisplayListIfDirty:25845 android.view.ViewGroup.recreateChildDisplayList:5031 
+12-22 05:48:11.164 W/JobService(14268): onNetworkChanged() not implemented in androidx.work.impl.background.systemjob.SystemJobService. Must override in a subclass.
+12-22 05:48:11.166 D/WM-WorkConstraintsTrack(14268): NetworkRequestConstraintController onCapabilitiesChanged callback
+12-22 05:48:11.570 I/VRI[MainActivity]@7ca39f9(14268): ViewPostIme pointer 0
+12-22 05:48:11.625 I/View    (14268): setRequestedFrameRate frameRate=NaN, this=i2.v{d4c2fa8 VFED..... .F...... 0,0-1080,2340 aid=1073741830}, caller=android.view.ViewGroup.setRequestedFrameRate:10202 i2.w0.a:1 i2.v.dispatchDraw:110 android.view.View.draw:27033 android.view.View.updateDisplayListIfDirty:25845 
+12-22 05:48:11.625 I/View    (14268): setRequestedFrameRate frameRate=NaN, this=android.view.View{20b12c5 V.ED..... ........ 0,0-0,0}, caller=i2.w0.a:1 i2.v.dispatchDraw:119 android.view.View.draw:27033 android.view.View.updateDisplayListIfDirty:25845 android.view.ViewGroup.recreateChildDisplayList:5031 
+12-22 05:48:11.644 I/VRI[MainActivity]@7ca39f9(14268): ViewPostIme pointer 1
+12-22 05:48:11.656 I/View    (14268): setRequestedFrameRate frameRate=NaN, this=i2.v{d4c2fa8 VFED..... .F....ID 0,0-1080,2340 aid=1073741830}, caller=android.view.ViewGroup.setRequestedFrameRate:10202 i2.w0.a:1 i2.v.dispatchDraw:110 android.view.View.draw:27033 android.view.View.updateDisplayListIfDirty:25845 
+12-22 05:48:11.656 I/View    (14268): setRequestedFrameRate frameRate=-4.0, this=android.view.View{20b12c5 V.ED..... ........ 0,0-0,0}, caller=i2.w0.a:1 i2.v.dispatchDraw:119 android.view.View.draw:27033 android.view.View.updateDisplayListIfDirty:25845 android.view.ViewGroup.recreateChildDisplayList:5031 
+12-22 05:48:11.658 I/View    (14268): setRequestedFrameRate frameRate=NaN, this=i2.v{d4c2fa8 VFED..... .F...... 0,0-1080,2340 aid=1073741830}, caller=android.view.ViewGroup.setRequestedFrameRate:10202 i2.w0.a:1 i2.v.dispatchDraw:110 android.view.View.draw:27033 android.view.View.updateDisplayListIfDirty:25845 
+12-22 05:48:11.658 I/View    (14268): setRequestedFrameRate frameRate=NaN, this=android.view.View{20b12c5 V.ED..... ........ 0,0-0,0}, caller=i2.w0.a:1 i2.v.dispatchDraw:119 android.view.View.draw:27033 android.view.View.updateDisplayListIfDirty:25845 android.view.ViewGroup.recreateChildDisplayList:5031 
+12-22 05:48:12.124 I/View    (14268): setRequestedFrameRate frameRate=NaN, this=i2.v{d4c2fa8 VFED..... .F...... 0,0-1080,2340 aid=1073741830}, caller=android.view.ViewGroup.setRequestedFrameRate:10202 i2.w0.a:1 i2.v.dispatchDraw:110 android.view.View.draw:27033 android.view.View.updateDisplayListIfDirty:25845 
+12-22 05:48:12.124 I/View    (14268): setRequestedFrameRate frameRate=NaN, this=android.view.View{20b12c5 V.ED..... ........ 0,0-0,0}, caller=i2.w0.a:1 i2.v.dispatchDraw:119 android.view.View.draw:27033 android.view.View.updateDisplayListIfDirty:25845 android.view.ViewGroup.recreateChildDisplayList:5031 
+12-22 05:48:12.623 I/View    (14268): setRequestedFrameRate frameRate=NaN, this=i2.v{d4c2fa8 VFED..... .F...... 0,0-1080,2340 aid=1073741830}, caller=android.view.ViewGroup.setRequestedFrameRate:10202 i2.w0.a:1 i2.v.dispatchDraw:110 android.view.View.draw:27033 android.view.View.updateDisplayListIfDirty:25845 
+12-22 05:48:12.623 I/View    (14268): setRequestedFrameRate frameRate=NaN, this=android.view.View{20b12c5 V.ED..... ........ 0,0-0,0}, caller=i2.w0.a:1 i2.v.dispatchDraw:119 android.view.View.draw:27033 android.view.View.updateDisplayListIfDirty:25845 android.view.ViewGroup.recreateChildDisplayList:5031 
+12-22 05:48:12.670 I/VRI[MainActivity]@7ca39f9(14268): ViewPostIme pointer 0
+12-22 05:48:12.701 I/VRI[MainActivity]@7ca39f9(14268): ViewPostIme pointer 1
+12-22 05:48:12.707 D/InsetsController(14268): show(ime())
+12-22 05:48:12.707 I/ImeTracker(14268): app.tiviate:caa9060d: onRequestShow at ORIGIN_CLIENT reason SHOW_SOFT_INPUT_BY_INSETS_API fromUser false userId 0 displayId 0
+12-22 05:48:12.707 I/ImeTracker(14268): app.tiviate:caa9060d: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-22 05:48:12.708 I/View    (14268): setRequestedFrameRate frameRate=NaN, this=i2.v{d4c2fa8 VFED..... .F...... 0,0-1080,2340 aid=1073741830}, caller=android.view.ViewGroup.setRequestedFrameRate:10202 i2.w0.a:1 i2.v.dispatchDraw:110 android.view.View.draw:27033 android.view.View.updateDisplayListIfDirty:25845 
+12-22 05:48:12.708 I/View    (14268): setRequestedFrameRate frameRate=NaN, this=android.view.View{20b12c5 V.ED..... ........ 0,0-0,0}, caller=i2.w0.a:1 i2.v.dispatchDraw:119 android.view.View.draw:27033 android.view.View.updateDisplayListIfDirty:25845 android.view.ViewGroup.recreateChildDisplayList:5031 
+12-22 05:48:12.709 I/InputMethodManager_LC(14268): showSoftInput(View,I)
+12-22 05:48:12.709 I/ImeTracker(14268): app.tiviate:ec79f6af: onRequestShow at ORIGIN_CLIENT reason SHOW_SOFT_INPUT fromUser false userId 0 displayId 0
+12-22 05:48:12.709 I/InputMethodManager_LC(14268): ssi(): flags=0 view=app.tiviate reason=SHOW_SOFT_INPUT
+12-22 05:48:12.709 I/InputMethodManager_LC(14268): ssi() view is not EditText
+12-22 05:48:12.709 D/InsetsController(14268): show(ime())
+12-22 05:48:12.709 I/ImeTracker(14268): app.tiviate:ec79f6af: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-22 05:48:13.123 I/View    (14268): setRequestedFrameRate frameRate=NaN, this=i2.v{d4c2fa8 VFED..... .F...... 0,0-1080,2340 aid=1073741830}, caller=android.view.ViewGroup.setRequestedFrameRate:10202 i2.w0.a:1 i2.v.dispatchDraw:110 android.view.View.draw:27033 android.view.View.updateDisplayListIfDirty:25845 
+12-22 05:48:13.123 I/View    (14268): setRequestedFrameRate frameRate=NaN, this=android.view.View{20b12c5 V.ED..... ........ 0,0-0,0}, caller=i2.w0.a:1 i2.v.dispatchDraw:119 android.view.View.draw:27033 android.view.View.updateDisplayListIfDirty:25845 android.view.ViewGroup.recreateChildDisplayList:5031 
+12-22 05:48:13.251 I/View    (14268): setRequestedFrameRate frameRate=NaN, this=i2.v{d4c2fa8 VFED..... .F....ID 0,0-1080,2340 aid=1073741830}, caller=android.view.ViewGroup.setRequestedFrameRate:10202 i2.w0.a:1 i2.v.dispatchDraw:110 android.view.View.draw:27033 android.view.View.updateDisplayListIfDirty:25845 
+12-22 05:48:13.251 I/View    (14268): setRequestedFrameRate frameRate=-4.0, this=android.view.View{20b12c5 V.ED..... ........ 0,0-0,0}, caller=i2.w0.a:1 i2.v.dispatchDraw:119 android.view.View.draw:27033 android.view.View.updateDisplayListIfDirty:25845 android.view.ViewGroup.recreateChildDisplayList:5031 
+12-22 05:48:13.256 I/View    (14268): setRequestedFrameRate frameRate=NaN, this=i2.v{d4c2fa8 VFED..... .F...... 0,0-1080,2340 aid=1073741830}, caller=android.view.ViewGroup.setRequestedFrameRate:10202 i2.w0.a:1 i2.v.dispatchDraw:110 android.view.View.draw:27033 android.view.View.updateDisplayListIfDirty:25845 
+12-22 05:48:13.256 I/View    (14268): setRequestedFrameRate frameRate=NaN, this=android.view.View{20b12c5 V.ED..... ........ 0,0-0,0}, caller=i2.w0.a:1 i2.v.dispatchDraw:119 android.view.View.draw:27033 android.view.View.updateDisplayListIfDirty:25845 android.view.ViewGroup.recreateChildDisplayList:5031 
+12-22 05:48:13.599 I/View    (14268): setRequestedFrameRate frameRate=NaN, this=i2.v{d4c2fa8 VFED..... .F....ID 0,0-1080,2340 aid=1073741830}, caller=android.view.ViewGroup.setRequestedFrameRate:10202 i2.w0.a:1 i2.v.dispatchDraw:110 android.view.View.draw:27033 android.view.View.updateDisplayListIfDirty:25845 
+12-22 05:48:13.599 I/View    (14268): setRequestedFrameRate frameRate=NaN, this=android.view.View{20b12c5 V.ED..... ........ 0,0-0,0}, caller=i2.w0.a:1 i2.v.dispatchDraw:119 android.view.View.draw:27033 android.view.View.updateDisplayListIfDirty:25845 android.view.ViewGroup.recreateChildDisplayList:5031 
+12-22 05:48:13.606 I/View    (14268): setRequestedFrameRate frameRate=NaN, this=i2.v{d4c2fa8 VFED..... .F...... 0,0-1080,2340 aid=1073741830}, caller=android.view.ViewGroup.setRequestedFrameRate:10202 i2.w0.a:1 i2.v.dispatchDraw:110 android.view.View.draw:27033 android.view.View.updateDisplayListIfDirty:25845 
+12-22 05:48:13.606 I/View    (14268): setRequestedFrameRate frameRate=NaN, this=android.view.View{20b12c5 V.ED..... ........ 0,0-0,0}, caller=i2.w0.a:1 i2.v.dispatchDraw:119 android.view.View.draw:27033 android.view.View.updateDisplayListIfDirty:25845 android.view.ViewGroup.recreateChildDisplayList:5031 
+12-22 05:48:14.049 I/View    (14268): setRequestedFrameRate frameRate=NaN, this=i2.v{d4c2fa8 VFED..... .F....ID 0,0-1080,2340 aid=1073741830}, caller=android.view.ViewGroup.setRequestedFrameRate:10202 i2.w0.a:1 i2.v.dispatchDraw:110 android.view.View.draw:27033 android.view.View.updateDisplayListIfDirty:25845 
+12-22 05:48:14.049 I/View    (14268): setRequestedFrameRate frameRate=NaN, this=android.view.View{20b12c5 V.ED..... ........ 0,0-0,0}, caller=i2.w0.a:1 i2.v.dispatchDraw:119 android.view.View.draw:27033 android.view.View.updateDisplayListIfDirty:25845 android.view.ViewGroup.recreateChildDisplayList:5031 
+12-22 05:48:14.055 I/View    (14268): setRequestedFrameRate frameRate=NaN, this=i2.v{d4c2fa8 VFED..... .F...... 0,0-1080,2340 aid=1073741830}, caller=android.view.ViewGroup.setRequestedFrameRate:10202 i2.w0.a:1 i2.v.dispatchDraw:110 android.view.View.draw:27033 android.view.View.updateDisplayListIfDirty:25845 
+12-22 05:48:14.055 I/View    (14268): setRequestedFrameRate frameRate=NaN, this=android.view.View{20b12c5 V.ED..... ........ 0,0-0,0}, caller=i2.w0.a:1 i2.v.dispatchDraw:119 android.view.View.draw:27033 android.view.View.updateDisplayListIfDirty:25845 android.view.ViewGroup.recreateChildDisplayList:5031 
+12-22 05:48:14.224 I/View    (14268): setRequestedFrameRate frameRate=NaN, this=i2.v{d4c2fa8 VFED..... .F....ID 0,0-1080,2340 aid=1073741830}, caller=android.view.ViewGroup.setRequestedFrameRate:10202 i2.w0.a:1 i2.v.dispatchDraw:110 android.view.View.draw:27033 android.view.View.updateDisplayListIfDirty:25845 
+12-22 05:48:14.224 I/View    (14268): setRequestedFrameRate frameRate=NaN, this=android.view.View{20b12c5 V.ED..... ........ 0,0-0,0}, caller=i2.w0.a:1 i2.v.dispatchDraw:119 android.view.View.draw:27033 android.view.View.updateDisplayListIfDirty:25845 android.view.ViewGroup.recreateChildDisplayList:5031 
+12-22 05:48:14.230 I/View    (14268): setRequestedFrameRate frameRate=NaN, this=i2.v{d4c2fa8 VFED..... .F...... 0,0-1080,2340 aid=1073741830}, caller=android.view.ViewGroup.setRequestedFrameRate:10202 i2.w0.a:1 i2.v.dispatchDraw:110 android.view.View.draw:27033 android.view.View.updateDisplayListIfDirty:25845 
+12-22 05:48:14.230 I/View    (14268): setRequestedFrameRate frameRate=NaN, this=android.view.View{20b12c5 V.ED..... ........ 0,0-0,0}, caller=i2.w0.a:1 i2.v.dispatchDraw:119 android.view.View.draw:27033 android.view.View.updateDisplayListIfDirty:25845 android.view.ViewGroup.recreateChildDisplayList:5031 
+12-22 05:48:14.575 I/VRI[MainActivity]@7ca39f9(14268): ViewPostIme pointer 0
+12-22 05:48:14.624 I/VRI[MainActivity]@7ca39f9(14268): ViewPostIme pointer 1
+12-22 05:48:14.630 D/InputMethodManagerUtils(14268): startInputInner - Id : 0
+12-22 05:48:14.630 I/InputMethodManager(14268): startInputInner - IInputMethodManagerGlobalInvoker.startInputOrWindowGainedFocus
+12-22 05:48:14.635 D/InputTransport(14268): Input channel constructed: 'ClientS', fd=240
+12-22 05:48:14.636 I/View    (14268): setRequestedFrameRate frameRate=NaN, this=i2.v{d4c2fa8 VFED..... .F....ID 0,0-1080,2340 aid=1073741830}, caller=android.view.ViewGroup.setRequestedFrameRate:10202 i2.w0.a:1 i2.v.dispatchDraw:110 android.view.View.draw:27033 android.view.View.updateDisplayListIfDirty:25845 
+12-22 05:48:14.636 I/View    (14268): setRequestedFrameRate frameRate=-4.0, this=android.view.View{20b12c5 V.ED..... ........ 0,0-0,0}, caller=i2.w0.a:1 i2.v.dispatchDraw:119 android.view.View.draw:27033 android.view.View.updateDisplayListIfDirty:25845 android.view.ViewGroup.recreateChildDisplayList:5031 
+12-22 05:48:14.638 D/InputTransport(14268): Input channel destroyed: 'ClientS', fd=240
+12-22 05:48:14.639 I/View    (14268): setRequestedFrameRate frameRate=NaN, this=i2.v{d4c2fa8 VFED..... .F...... 0,0-1080,2340 aid=1073741830}, caller=android.view.ViewGroup.setRequestedFrameRate:10202 i2.w0.a:1 i2.v.dispatchDraw:110 android.view.View.draw:27033 android.view.View.updateDisplayListIfDirty:25845 
+12-22 05:48:14.639 I/View    (14268): setRequestedFrameRate frameRate=NaN, this=android.view.View{20b12c5 V.ED..... ........ 0,0-0,0}, caller=i2.w0.a:1 i2.v.dispatchDraw:119 android.view.View.draw:27033 android.view.View.updateDisplayListIfDirty:25845 android.view.ViewGroup.recreateChildDisplayList:5031 
+12-22 05:48:14.655 I/View    (14268): setRequestedFrameRate frameRate=NaN, this=i2.v{d4c2fa8 VFED..... .F....ID 0,0-1080,2340 aid=1073741830}, caller=android.view.ViewGroup.setRequestedFrameRate:10202 i2.w0.a:1 i2.v.dispatchDraw:110 android.view.View.draw:27033 android.view.View.updateDisplayListIfDirty:25845 
+12-22 05:48:14.655 I/View    (14268): setRequestedFrameRate frameRate=NaN, this=android.view.View{20b12c5 V.ED..... ........ 0,0-0,0}, caller=i2.w0.a:1 i2.v.dispatchDraw:119 android.view.View.draw:27033 android.view.View.updateDisplayListIfDirty:25845 android.view.ViewGroup.recreateChildDisplayList:5031 
+12-22 05:48:14.662 I/View    (14268): setRequestedFrameRate frameRate=NaN, this=i2.v{d4c2fa8 VFED..... .F...... 0,0-1080,2340 aid=1073741830}, caller=android.view.ViewGroup.setRequestedFrameRate:10202 i2.w0.a:1 i2.v.dispatchDraw:110 android.view.View.draw:27033 android.view.View.updateDisplayListIfDirty:25845 
+12-22 05:48:14.662 I/View    (14268): setRequestedFrameRate frameRate=NaN, this=android.view.View{20b12c5 V.ED..... ........ 0,0-0,0}, caller=i2.w0.a:1 i2.v.dispatchDraw:119 android.view.View.draw:27033 android.view.View.updateDisplayListIfDirty:25845 android.view.ViewGroup.recreateChildDisplayList:5031 
+12-22 05:48:14.828 I/Tiviate (14268): Assistant: CREDIT: Request too large for model `openai/gpt-oss-120b` in organization `org_01m9jsy5tdesxsehfqhs7x4fbc` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 8473, please reduce your m
+12-22 05:48:14.841 I/View    (14268): setRequestedFrameRate frameRate=NaN, this=i2.v{d4c2fa8 VFED..... .F....ID 0,0-1080,2340 aid=1073741830}, caller=android.view.ViewGroup.setRequestedFrameRate:10202 i2.w0.a:1 i2.v.dispatchDraw:110 android.view.View.draw:27033 android.view.View.updateDisplayListIfDirty:25845 
+12-22 05:48:14.841 I/View    (14268): setRequestedFrameRate frameRate=-4.0, this=android.view.View{20b12c5 V.ED..... ........ 0,0-0,0}, caller=i2.w0.a:1 i2.v.dispatchDraw:119 android.view.View.draw:27033 android.view.View.updateDisplayListIfDirty:25845 android.view.ViewGroup.recreateChildDisplayList:5031 
+12-22 05:48:14.845 I/View    (14268): setRequestedFrameRate frameRate=NaN, this=i2.v{d4c2fa8 VFED..... .F...... 0,0-1080,2340 aid=1073741830}, caller=android.view.ViewGroup.setRequestedFrameRate:10202 i2.w0.a:1 i2.v.dispatchDraw:110 android.view.View.draw:27033 android.view.View.updateDisplayListIfDirty:25845 
+12-22 05:48:14.845 I/View    (14268): setRequestedFrameRate frameRate=NaN, this=android.view.View{20b12c5 V.ED..... ........ 0,0-0,0}, caller=i2.w0.a:1 i2.v.dispatchDraw:119 android.view.View.draw:27033 android.view.View.updateDisplayListIfDirty:25845 android.view.ViewGroup.recreateChildDisplayList:5031 
+12-22 05:48:15.145 I/View    (14268): setRequestedFrameRate frameRate=NaN, this=i2.v{d4c2fa8 VFED..... .F...... 0,0-1080,2340 aid=1073741830}, caller=android.view.ViewGroup.setRequestedFrameRate:10202 i2.w0.a:1 i2.v.dispatchDraw:110 android.view.View.draw:27033 android.view.View.updateDisplayListIfDirty:25845 
+12-22 05:48:15.145 I/View    (14268): setRequestedFrameRate frameRate=NaN, this=android.view.View{20b12c5 V.ED..... ........ 0,0-0,0}, caller=i2.w0.a:1 i2.v.dispatchDraw:119 android.view.View.draw:27033 android.view.View.updateDisplayListIfDirty:25845 android.view.ViewGroup.recreateChildDisplayList:5031 
+12-22 05:48:15.644 I/View    (14268): setRequestedFrameRate frameRate=NaN, this=i2.v{d4c2fa8 VFED..... .F...... 0,0-1080,2340 aid=1073741830}, caller=android.view.ViewGroup.setRequestedFrameRate:10202 i2.w0.a:1 i2.v.dispatchDraw:110 android.view.View.draw:27033 android.view.View.updateDisplayListIfDirty:25845 
+12-22 05:48:15.644 I/View    (14268): setRequestedFrameRate frameRate=NaN, this=android.view.View{20b12c5 V.ED..... ........ 0,0-0,0}, caller=i2.w0.a:1 i2.v.dispatchDraw:119 android.view.View.draw:27033 android.view.View.updateDisplayListIfDirty:25845 android.view.ViewGroup.recreateChildDisplayList:5031 
+12-22 05:48:16.144 I/View    (14268): setRequestedFrameRate frameRate=NaN, this=i2.v{d4c2fa8 VFED..... .F...... 0,0-1080,2340 aid=1073741830}, caller=android.view.ViewGroup.setRequestedFrameRate:10202 i2.w0.a:1 i2.v.dispatchDraw:110 android.view.View.draw:27033 android.view.View.updateDisplayListIfDirty:25845 
+12-22 05:48:16.144 I/View    (14268): setRequestedFrameRate frameRate=NaN, this=android.view.View{20b12c5 V.ED..... ........ 0,0-0,0}, caller=i2.w0.a:1 i2.v.dispatchDraw:119 android.view.View.draw:27033 android.view.View.updateDisplayListIfDirty:25845 android.view.ViewGroup.recreateChildDisplayList:5031 
+12-22 05:48:16.643 I/View    (14268): setRequestedFrameRate frameRate=NaN, this=i2.v{d4c2fa8 VFED..... .F...... 0,0-1080,2340 aid=1073741830}, caller=android.view.ViewGroup.setRequestedFrameRate:10202 i2.w0.a:1 i2.v.dispatchDraw:110 android.view.View.draw:27033 android.view.View.updateDisplayListIfDirty:25845 
+12-22 05:48:16.644 I/View    (14268): setRequestedFrameRate frameRate=NaN, this=android.view.View{20b12c5 V.ED..... ........ 0,0-0,0}, caller=i2.w0.a:1 i2.v.dispatchDraw:119 android.view.View.draw:27033 android.view.View.updateDisplayListIfDirty:25845 android.view.ViewGroup.recreateChildDisplayList:5031 
+12-22 05:48:16.964 I/VRI[MainActivity]@7ca39f9(14268): ViewPostIme pointer 0
+12-22 05:48:17.013 I/VRI[MainActivity]@7ca39f9(14268): ViewPostIme pointer 1
+
+```
+**Earlier log, part 1 of 2**
+```
+Tiviate 0.9.13 · Android 17 · samsung SM-S938B
+heap 31 of 512 MB · storage free 43027 MB · database 103 MB
+
+Tiviate events:
+12-17 00:34:10.121 Player: Tracks: video AVC 480×360, AVC 1280×720 *; audio AAC *
+12-17 00:34:15.561 Guide: source 1 (AUTO): 221966 programmes
+12-17 00:34:16.182 Playlist: 1 loaded
+12-17 00:34:31.982 Player: Tracks: video AVC 480×360, AVC 1280×720 *; audio AAC *
+12-17 00:34:32.903 Player: Playing index.m3u8
+12-17 00:34:40.734 Guide: source 1 (AUTO): 221961 programmes
+12-17 00:35:10.803 Player: Tracks: video AVC 480×360, AVC 1280×720 *; audio AAC *
+12-17 00:35:11.595 Player: Playing index.m3u8
+12-17 00:35:49.102 Player: Tracks: video AVC 480×360, AVC 1280×720 *; audio AAC *
+12-17 00:36:06.508 Player: Tracks: video AVC 480×360, AVC 1280×720 *; audio AAC *
+12-17 00:36:57.486 Player: Tracks: video AVC 480×360, AVC 1280×720 *; audio AAC *
+12-17 00:37:01.807 Player: Tracks: video AVC 480×360, AVC 1280×720 *; audio AAC *
+12-17 00:37:14.601 Player: Tracks: video AVC 480×360, AVC 1280×720 *; audio AAC *
+12-17 00:37:20.232 Player: Tracks: video AVC 480×360, AVC 1280×720 *; audio AAC *
+12-17 00:37:21.032 Player: Playing index.m3u8
+12-17 00:37:27.094 Player: Tracks: video AVC 480×360, AVC 1280×720 *; audio AAC *
+12-17 00:37:27.782 Player: Playing index.m3u8
+12-17 00:37:58.415 Player: Tracks: video AVC 1920×1080 *; audio AAC Stereo *; subtitles CEA-608
+12-17 00:38:00.505 Player: Playing gfjs.m3u8?auth=•••
+12-17 00:38:15.816 Player: Tracks: video AVC 1920×1080 *; audio AAC Stereo *; subtitles CEA-608 *
+12-17 00:38:24.085 Player: Tracks: video AVC 1920×1080 *; audio AAC Stereo *; subtitles CEA-608
+12-17 00:38:50.921 Player: Tracks: video AVC 640×360, AVC 854×480, AVC 1280×720 *; audio AAC *
+12-17 00:38:58.428 Player: Playing 6.m3u8
+12-17 00:39:08.289 Player: Tracks: video AVC 1280×720 *; audio AAC Stereo *; subtitles CEA-608
+12-17 00:39:08.689 Player: Playing chunklist_w2685575259_b744100_sleng.m3u8
+12-17 00:39:12.212 Player: Tracks: video AVC 480×360, AVC 1280×720 *; audio AAC *
+12-17 00:39:14.425 Player: Playing 14.m3u8
+12-17 00:39:35.109 Player: cs16.m3u8?channel=•••&gid=•••&token=••• ERROR_CODE_IO_NETWORK_CONNECTION_FAILED (NO_CONNECTION), played=false — Connection reset
+12-17 00:39:41.555 Player: cs16.m3u8?channel=•••&gid=•••&token=••• ERROR_CODE_IO_NETWORK_CONNECTION_FAILED (NO_CONNECTION), played=false — Connection reset
+12-17 00:39:48.008 Player: cs16.m3u8?channel=•••&gid=•••&token=••• ERROR_CODE_IO_NETWORK_CONNECTION_FAILED (NO_CONNECTION), played=false — Connection reset
+12-17 00:41:37.480 Player: cs16.m3u8?channel=•••&gid=•••&token=••• ERROR_CODE_IO_NETWORK_CONNECTION_FAILED (NO_CONNECTION), played=false — Connection reset
+12-17 00:41:44.025 Player: cs16.m3u8?channel=•••&gid=•••&token=••• ERROR_CODE_IO_NETWORK_CONNECTION_FAILED (NO_CONNECTION), played=false — Connection reset
+12-17 00:41:50.481 Player: cs16.m3u8?channel=•••&gid=•••&token=••• ERROR_CODE_IO_NETWORK_CONNECTION_FAILED (NO_CONNECTION), played=false — Connection reset
+12-17 00:42:00.483 Player: Tracks: video AVC 480×360 *; audio AAC Stereo en *; subtitles CEA-608
+12-17 00:42:01.013 Player: Playing 01.m3u8
+12-17 00:42:07.403 Player: Tracks: video AVC 1280×720 *; audio AAC *
+12-17 00:42:08.930 Player: Playing playlist.m3u8
+12-17 00:42:40.405 Player: Stuck loading for 20 s (retry 1)
+12-17 00:42:58.127 Player: playlive.php?vhash=•••: HTTP 404 (CHANNEL_UNAVAILABLE), played=false — Response code: 404
+12-17 00:43:02.653 Player: playlive.php?vhash=•••: HTTP 404 (CHANNEL_UNAVAILABLE), played=false — Response code: 404
+12-17 00:43:09.156 Player: playlive.php?vhash=•••: HTTP 404 (CHANNEL_UNAVAILABLE), played=false — Response code: 404
+12-17 00:43:43.481 Player: Stuck loading for 20 s (retry 1)
+12-17 00:44:10.500 Player: Stuck loading for 20 s (retry 1)
+12-17 00:44:12.295 Player: Tracks: video AVC 1280×720, AVC 1280×720 *, AVC 640×360, AVC 320×180; audio AAC en *, AAC en; subtitles en
+12-17 00:44:12.299 Player: Tracks: video AVC 1280×720, AVC 1280×720 *, AVC 640×360, AVC 320×180; audio AAC en *, AAC en; subtitles en *
+12-17 00:44:13.077 Player: Playing master.m3u8
+12-17 00:44:27.760 Player: Tracks: video AVC 1280×720, AVC 1280×720 *, AVC 640×360, AVC 320×180; audio AAC en *, AAC en; subtitles en
+12-17 00:44:40.733 Player: nhk.m3u8: HTTP 403 (ACCESS_DENIED), played=false — Response code: 403
+12-17 00:44:46.060 Player: nhk.m3u8: HTTP 403 (ACCESS_DENIED), played=false — Response code: 403
+12-17 00:44:51.595 Player: tbs.m3u8: HTTP 403 (ACCESS_DENIED), played=false — Response code: 403
+12-17 00:44:57.186 Player: tbs.m3u8: HTTP 403 (ACCESS_DENIED), played=false — Response code: 403
+12-17 00:46:22.266 Player: playlist.m3u8: ERROR_CODE_IO_NETWORK_CONNECTION_FAILED (NO_CONNECTION), played=false — android_getaddrinfo failed: EAI_NODATA (No address associated with hostname)
+12-17 00:46:24.687 Player: Tracks: video AVC 1920×1080 *, AVC 1920×1080, AVC 960×540, AVC 640×360, AVC 384×216; audio AAC *; subtitles en
+12-17 00:46:25.134 Player: Playing playlist.m3u8
+12-17 00:46:37.382 Player: Tracks: video AVC 1920×1080 *, AVC 1920×1080, AVC 960×540, AVC 640×360, AVC 384×216; audio AAC *; subtitles en
+12-17 00:46:37.631 Player: Playing playlist.m3u8
+12-17 00:47:10.016 Player: Tracks: video AVC 1920×1080 *, AVC 1920×1080, AVC 960×540, AVC 640×360, AVC 384×216; audio AAC *; subtitles en
+12-17 00:47:10.179 Player: Playing playlist.m3u8
+12-17 00:47:41.101 Player: Tracks: video AVC 1920×1080 *, AVC 1920×1080, AVC 960×540, AVC 640×360, AVC 384×216; audio AAC *; subtitles en
+12-17 00:47:41.509 Player: Playing playlist.m3u8
+12-17 00:47:51.237 Player: Tracks: video AVC 426×240, AVC 640×360, AVC 848×480, AVC 1280×720, AVC 1920×1080 *; audio AAC *; subtitles en
+12-17 00:47:51.596 Player: Playing playlist.m3u8
+12-17 00:48:12.466 Player: Tracks: video AVC 1920×1080 *, AVC 1280×720, AVC 768×432, AVC 416×234; audio AAC *; subtitles en
+12-17 00:48:12.716 Player: Playing index.m3u8
+12-17 00:48:30.957 Player: Tracks: video AVC 1280×720 *, AVC 768×432, AVC 416×234; audio AAC *; subtitles en, en
+12-17 00:48:31.145 Player: Playing est.m3u8
+12-17 00:48:51.026 Player: Tracks: video AVC 1280×720 *, AVC 640×360; audio AAC Stereo en *; subtitles CEA-608
+12-17 00:48:52.163 Player: Playing 871.m3u8
+12-17 00:49:16.240 Player: Tracks: video AVC 1280×720 *; audio AAC Stereo en *; subtitles CEA-608
+12-17 00:49:19.863 Player: Playing 1053.m3u8
+12-17 00:49:48.232 Player: Tracks: video AVC 1280×720 *; audio AAC Stereo en *; subtitles CEA-608
+12-17 00:49:49.890 Player: Playing 1053.m3u8
+12-17 00:50:00.947 Player: Tracks: video AVC 640×360, AVC 854×480, AVC 1280×720 *; audio AAC *
+12-17 00:50:15.541 Player: Tracks: video AVC 640×360, AVC 854×480, AVC 1280×720 *; audio AAC *
+12-17 00:50:32.149 Player: 9.m3u8 failed (ERROR_CODE_IO_UNSPECIFIED); trying 9.ts
+12-17 00:50:38.401 Player: Tracks: video AVC 1280×720 *; audio AAC Stereo *; subtitles CEA-608
+12-17 00:50:39.227 Player: Playing 03.m3u8
+12-17 00:50:52.805 Player: Playing 03.m3u8
+12-17 00:51:05.464 Player: Tracks: video AVC 1024×576, AVC 1280×720, AVC 1920×1080 *, AVC 854×480, AVC 640×360, AVC 426×240; audio AAC *; subtitles en
+12-17 00:51:06.020 Player: Playing playlist.m3u8
+12-17 00:51:11.566 Player: Tracks: video AVC 640×360, AVC 854×480, AVC 1280×720, AVC 1920×1080 *; audio AAC *; subtitles es
+12-17 00:51:11.895 Player: Playing beIN_Sports_Xtra_Espanol.m3u8
+12-17 00:51:15.372 Player: Tracks: video AVC 480×270, AVC 640×360, AVC 768×432, AVC 1024×576, AVC 960×540, AVC 1280×720, AVC 1920×1080 *; audio AAC en *; subtitles en, es
+12-17 00:51:15.375 Player: Tracks: video AVC 480×270, AVC 640×360, AVC 768×432, AVC 1024×576, AVC 960×540, AVC 1280×720, AVC 1920×1080 *; audio AAC en *; subtitles en *, es
+12-17 00:51:15.809 Player: Playing master.mpd
+12-17 00:51:21.535 Player: Tracks: video AVC 1920×1080 *; audio AAC *
+12-17 00:51:21.783 Player: Playing index.m3u8
+12-17 00:51:34.542 Player: Tracks: video AVC 320×180, AVC 640×360, AVC 960×540, AVC 1280×720, AVC 1920×1080 *; audio AAC *
+12-17 00:51:36.807 Player: Playing playlist.m3u8
+12-17 00:52:01.889 Player: Tracks: video AVC 1920×1080 *; audio AAC *
+12-17 00:52:05.563 Player: index.m3u8 failed (HTTP 404); trying index.ts
+12-17 00:52:09.238 Player: index.ts: HTTP 404 (CHANNEL_UNAVAILABLE), played=false — Response code: 404
+12-17 00:52:11.525 Player: Playing index.m3u8
+12-17 00:52:18.303 Player: index.m3u8: HTTP 404 (CHANNEL_UNAVAILABLE), played=true — Response code: 404
+12-17 00:52:31.945 Player: Tracks: video HEVC 1920×1080 *; audio AAC *
+12-17 00:52:33.111 Player: Playing index.m3u8
+12-17 00:53:07.362 Player: Tracks: video HEVC 1920×1080 *; audio AAC *
+12-17 00:53:08.989 Player: Playing index.m3u8
+12-17 00:54:01.147 Player: index.m3u8: HTTP 403 (ACCESS_DENIED), played=false — Response code: 403
+12-17 00:56:54.998 Player: Tracks: video AVC 640×360, AVC 960×540, AVC 1280×720, AVC 1920×1080 *; audio AAC *
+12-17 00:56:55.586 Player: Playing playlist.m3u8
+12-17 00:57:07.177 Player: Tracks: video AVC 1024×576, AVC 640×360, AVC 512×288, AVC 1280×720 *; audio AAC *; subtitles en
+12-17 00:57:11.448 Player: Playing abc-news.m3u8
+12-17 00:57:41.347 Player: Tracks: video AVC 480×270, AVC 640×360, AVC 960×540, AVC 1280×720, AVC 1920×1080 *; audio AAC *
+12-17 00:57:41.763 Player: Playing index.m3u8
+12-17 01:05:25.143 Playlist: 1 failed: Playlist download failed: connection closed
+12-17 01:05:27.394 Playlist: 1 failed: Playlist download failed: connection closed
+12-17 01:05:34.151 Playlist: 1 failed: Playlist download failed: connection closed
+12-17 01:05:46.309 Playlist: 1 failed: Playlist download failed: connection closed
+12-17 01:17:46.252 Playlist: 1 failed: Playlist download failed: connection closed
+12-17 01:18:19.580 Guide: source 1 (AUTO): 207148 programmes
+12-17 01:18:19.992 Playlist: 1 loaded
+12-17 01:18:36.263 Guide: source 1 (AUTO): 207141 programmes
+12-17 01:18:36.771 Playlist: 1 loaded
+12-17 01:19:08.067 Guide: source 1 (AUTO): 207141 programmes
+12-17 01:19:08.440 Playlist: 1 loaded
+12-17 01:19:14.117 Player: Tracks: video AVC 480×270, AVC 640×360, AVC 960×540, AVC 1280×720, AVC 1920×1080 *; audio AAC *
+12-17 01:19:14.360 Player: Playing index.m3u8
+12-17 01:19:55.134 Player: master.m3u8: ERROR_CODE_IO_NETWORK_CONNECTION_FAILED (NO_CONNECTION), played=false — android_getaddrinfo failed: EAI_NODATA (No address associated with hostname)
+12-17 01:19:59.192 Player: master.m3u8: ERROR_CODE_IO_NETWORK_CONNECTION_FAILED (NO_CONNECTION), played=false — android_getaddrinfo failed: EAI_NODATA (No address associated with hostname)
+12-17 01:20:32.825 Guide: source 1 (AUTO): 207087 programmes
+12-17 01:20:33.203 Playlist: 1 loaded
+12-17 01:20:51.558 Player: Tracks: video AVC 480×270, AVC 640×360, AVC 960×540, AVC 1280×720, AVC 1920×1080 *; audio AAC *
+12-17 01:20:52.086 Player: Playing index.m3u8
+12-17 01:20:53.420 Guide: source 1 (AUTO): 207087 programmes
+12-17 01:20:53.979 Playlist: 1 loaded
+12-17 01:21:13.418 Player: ch5: ERROR_CODE_IO_NETWORK_CONNECTION_FAILED (NO_CONNECTION), played=false — Unable to parse TLS packet header
+12-17 01:21:17.842 Player: ch5: ERROR_CODE_IO_NETWORK_CONNECTION_FAILED (NO_CONNECTION), played=false — Unable to parse TLS packet header
+12-17 01:21:23.354 Player: ch5: ERROR_CODE_IO_NETWORK_CONNECTION_FAILED (NO_CONNECTION), played=false — Unable to parse TLS packet header
+12-17 01:21:27.879 Player: playlive.php?vhash=•••: HTTP 404 (CHANNEL_UNAVAILABLE), played=false — Response code: 404
+12-17 01:21:32.203 Player: playlive.php?vhash=•••: HTTP 404 (CHANNEL_UNAVAILABLE), played=false — Response code: 404
+12-17 01:22:06.400 Player: playlive.php?vhash=•••: HTTP 404 (CHANNEL_UNAVAILABLE), played=false — Response code: 404
+12-17 01:22:11.478 Player: playlive.php?vhash=•••: HTTP 404 (CHANNEL_UNAVAILABLE), played=false — Response code: 404
+12-17 01:22:16.552 Player: playlive.php?vhash=•••: HTTP 404 (CHANNEL_UNAVAILABLE), played=false — Response code: 404
+12-17 01:22:21.586 Player: playlive.php?vhash=•••: HTTP 404 (CHANNEL_UNAVAILABLE), played=false — Response code: 404
+12-17 01:22:26.717 Player: Tracks: video AVC 1280×720, AVC 1280×720 *, AVC 640×360, AVC 320×180; audio AAC en *, AAC en; subtitles en
+12-17 01:22:26.722 Player: Tracks: video AVC 1280×720, AVC 1280×720 *, AVC 640×360, AVC 320×180; audio AAC en *, AAC en; subtitles en *
+12-17 01:22:27.640 Player: Playing master.m3u8
+12-17 01:22:33.351 Player: Tracks: video AVC 1280×720, AVC 1280×720 *, AVC 640×360, AVC 320×180; audio AAC en *, AAC en; subtitles en
+12-17 01:22:33.354 Player: Tracks: video AVC 1280×720, AVC 1280×720 *, AVC 640×360, AVC 320×180; audio AAC en *, AAC en; subtitles en *
+12-17 01:22:34.424 Player: Playing master.m3u8
+12-17 01:22:43.402 Player: playlive.php?vhash=•••: HTTP 404 (CHANNEL_UNAVAILABLE), played=false — Response code: 404
+12-17 01:22:55.487 Player: tbs.m3u8: HTTP 403 (ACCESS_DENIED), played=false — Response code: 403
+12-17 01:23:01.166 Player: tbs.m3u8: HTTP 403 (ACCESS_DENIED), played=false — Response code: 403
+12-17 01:23:07.892 Player: Tracks: video AVC 1280×720 *; audio AAC Stereo *; subtitles CEA-608
+12-17 01:23:07.951 Player: Playing VIDEO_0_3564000.m3u8
+12-17 01:23:20.263 Player: playlive.php?vhash=•••: HTTP 404 (CHANNEL_UNAVAILABLE), played=false — Response code: 404
+12-17 01:23:25.364 Player: playlive.php?vhash=•••: HTTP 404 (CHANNEL_UNAVAILABLE), played=false — Response code: 404
+12-17 01:23:32.414 Player: playlive.php?vhash=•••: HTTP 404 (CHANNEL_UNAVAILABLE), played=false — Response code: 404
+12-17 01:23:37.358 Player: Tracks: video AVC 480×360, AVC 1280×720 *; audio AAC *
+12-17 01:23:39.095 Player: Playing index.m3u8
+12-17 01:24:05.318 Player: playlist.m3u8 failed (HTTP 404); trying playlist.ts
+12-17 01:24:10.043 Player: playlist.ts: HTTP 404 (CHANNEL_UNAVAILABLE), played=false — Response code: 404
+12-17 01:24:15.708 Player: playlist.m3u8: HTTP 404 (CHANNEL_UNAVAILABLE), played=false — Response code: 404
+12-17 01:24:23.346 Player: playlist.m3u8: HTTP 404 (CHANNEL_UNAVAILABLE), played=false — Response code: 404
+12-17 01:26:15.035 Player: Tracks: video AVC 720×406 *; audio AAC Stereo und *; subtitles CEA-608
+12-17 01:26:15.247 Player: Playing 232.84.1.47:8262
+12-17 01:26:29.543 Player: Tracks: video AVC 720×406 *; audio AAC Stereo und *; subtitles CEA-608 *
+12-17 01:26:36.929 Player: Tracks: video AVC 720×406 *; audio AAC Stereo und *; subtitles CEA-608
+12-17 01:26:53.864 Player: Tracks: video AVC 1920×1080 *, AVC 854×480, AVC 640×360, AVC 1280×720; audio AAC *; subtitles en, en
+12-17 01:26:54.316 Player: Playing playlist.m3u8
+12-17 08:18:43.115 Guide: source 1 (AUTO): 227065 programmes
+12-17 08:18:43.724 Playlist: 1 loaded
+12-17 08:22:58.415 Player: Tracks: video AVC 480×270, AVC 640×360, AVC 960×540, AVC 1280×720, AVC 1920×1080 *; audio AAC *
+12-17 08:22:58.810 Player: Playing index.m3u8
+12-17 08:23:04.692 Player: Tracks: video AVC 1280×720 *; audio AAC Stereo *; subtitles CEA-608
+12-17 08:23:05.407 Player: Playing abn.m3u8
+12-17 08:23:12.069 Guide: source 2 (AUTO): 227015 programmes
+12-17 08:23:12.939 Playlist: 2 loaded
+12-17 08:32:17.613 Player: master.m3u8 failed (HTTP 400); trying master.ts
+12-17 08:32:21.010 Player: master.ts: HTTP 400 (CHANNEL_UNAVAILABLE), played=false — Response code: 400
+12-17 08:32:25.461 Player: master.m3u8: HTTP 400 (CHANNEL_UNAVAILABLE), played=false — Response code: 400
+12-17 08:32:31.897 Player: master.m3u8: HTTP 400 (CHANNEL_UNAVAILABLE), played=false — Response code: 400
+12-17 08:32:35.659 Player: Tracks: video AVC 480×360, AVC 1280×720 *; audio AAC *
+12-17 08:32:37.447 Player: Playing index.m3u8
+12-17 08:34:14.731 Player: Tracks: video AVC 480×360, AVC 1280×720 *; audio AAC *
+12-17 08:34:16.532 Player: Playing index.m3u8
+12-17 08:34:25.388 Player: Tracks: video AVC 480×360, AVC 1280×720 *; audio AAC *
+12-17 08:35:11.850 Guide: source 3 (AUTO): 226755 programmes
+12-17 08:35:12.405 Playlist: 3 loaded
+12-17 08:35:31.776 Guide: source 3 (AUTO): 226720 programmes
+
+```
+**Earlier log, part 2 of 2**
+```
+12-17 08:35:32.334 Playlist: 3 loaded
+12-17 08:36:13.182 Guide: source 3 (AUTO): 226720 programmes
+12-17 08:39:34.167 Player: Tracks: video AVC 480×270, AVC 640×360, AVC 960×540, AVC 1280×720, AVC 1920×1080 *; audio AAC *
+12-17 08:39:34.517 Player: Playing index.m3u8
+12-17 08:39:50.411 Player: Tracks: video AVC 640×360, AVC 960×540, AVC 1280×720, AVC 1920×1080 *; audio AAC Stereo *; subtitles CEA-608
+12-17 08:39:53.319 Player: Playing playlist.m3u8
+12-17 08:40:03.909 Player: Tracks: video AVC 1280×720 *; audio AAC Stereo en *; subtitles CEA-608
+12-17 08:40:04.502 Player: Playing 1053.m3u8
+12-17 08:40:17.548 Player: Tracks: video AVC 640×360, AVC 854×480, AVC 1280×720 *; audio AAC *
+12-17 08:40:18.413 Player: Playing 6.m3u8
+12-17 08:40:23.456 Guide: source 3 (AUTO): 226702 programmes
+12-17 08:40:34.255 Player: 6.m3u8: ERROR_CODE_IO_UNSPECIFIED (UNKNOWN), played=true — l
+12-17 08:40:38.543 Player: Tracks: video AVC 1280×720 *, AVC 640×360; audio AAC Stereo en *; subtitles CEA-608
+12-17 08:40:50.626 Player: Tracks: video AVC 480×360, AVC 1280×720 *; audio AAC *
+12-17 08:40:59.192 Player: Playing 14.m3u8
+12-17 08:41:49.459 Player: Tracks: video AVC 480×360, AVC 1280×720 *; audio AAC *
+12-17 08:41:53.812 Player: Tracks: video AVC 1920×1080 *; audio AAC Stereo *; subtitles CEA-608
+12-17 08:41:55.222 Player: Playing 5486.m3u8
+12-17 08:42:04.996 Player: Tracks: video AVC 854×480, AVC 1920×1080 *; audio AAC *
+12-17 08:42:54.545 Player: Tracks: video AVC 1280×720 *; audio AAC *
+12-17 08:42:55.878 Player: Playing index.m3u8
+12-17 08:43:18.808 Player: Tracks: video AVC 1920×1080 *; audio MP2 Stereo es, MP2 Stereo es *, Dolby Digital Stereo en
+12-17 08:43:31.088 Player: index.m3u8 failed (HTTP 404); trying index.ts
+12-17 08:43:35.239 Player: index.ts: HTTP 404 (CHANNEL_UNAVAILABLE), played=false — Response code: 404
+12-17 08:43:37.529 Player: Tracks: video AVC 1920×1080 *; audio MP2 Stereo es, MP2 Stereo es *, Dolby Digital Stereo en
+12-17 08:43:38.721 Player: Tracks: video AVC 1920×1080 *, AVC 1280×720, AVC 960×540, AVC 640×360, AVC 1920×1080, AVC 1280×720, AVC 960×540, AVC 640×360; audio AAC Stereo it *
+12-17 08:43:39.337 Player: Playing index.m3u8
+12-17 08:43:42.532 Player: Tracks: video AVC 1920×1080 *; audio AAC *
+12-17 08:43:43.227 Player: Playing index.m3u8
+12-17 08:43:49.293 Player: Tracks: video AVC 1280×720 *; audio AAC Stereo en *; subtitles CEA-608
+12-17 08:43:49.828 Player: Playing 02.m3u8
+12-17 08:46:17.086 Player: playlist.m3u8: ERROR_CODE_IO_NETWORK_CONNECTION_FAILED (NO_CONNECTION), played=false — Hostname 61ff3340258d2.streamlock.net not verified:     certificate: sha256/SX4mMgY5IWCTchdMLz3Dd1M1MsNcqmmNeBGFJA0JDGM=     DN: CN=jtvonair.sbsoft.net     subjectAltNames: [jtvonair.sbsoft.net]
+12-17 08:46:25.408 Player: playlist.m3u8: ERROR_CODE_IO_NETWORK_CONNECTION_FAILED (NO_CONNECTION), played=false — Hostname 61ff3340258d2.streamlock.net not verified:     certificate: sha256/SX4mMgY5IWCTchdMLz3Dd1M1MsNcqmmNeBGFJA0JDGM=     DN: CN=jtvonair.sbsoft.net     subjectAltNames: [jtvonair.sbsoft.net]
+12-17 08:46:26.788 Player: Tracks: video AVC 480×270, AVC 640×360, AVC 960×540, AVC 1280×720, AVC 1920×1080 *; audio AAC *
+12-17 08:46:27.266 Player: Playing index.m3u8
+12-17 09:01:08.629 Guide: source 3 (AUTO): 225739 programmes
+12-17 09:01:09.148 Playlist: 3 loaded
+12-17 09:01:56.089 Guide: source 3 (AUTO): 225737 programmes
+12-17 09:08:47.300 Player: Tracks: video AVC 480×270, AVC 640×360, AVC 960×540, AVC 1280×720, AVC 1920×1080 *; audio AAC *
+12-17 09:08:48.187 Player: Playing index.m3u8
+12-17 09:09:34.565 Player: index.m3u8: HTTP 403 (ACCESS_DENIED), played=false — Response code: 403
+12-17 09:09:41.192 Player: Tracks: video AVC 1280×720 *, AVC 1024×576, AVC 640×360, AVC 384×216; audio AAC *; subtitles en, en
+12-17 09:09:41.469 Player: Playing playlist.m3u8
+12-17 09:09:51.848 Player: index.m3u8: HTTP 403 (ACCESS_DENIED), played=false — Response code: 403
+12-17 09:09:57.470 Player: index.m3u8: HTTP 403 (ACCESS_DENIED), played=false — Response code: 403
+12-17 09:10:18.784 Player: Stuck loading for 20 s (retry 1)
+12-17 09:10:39.813 Player: Stuck loading for 20 s (retry 2)
+12-17 09:10:51.676 Player: Tracks: video AVC 480×360, AVC 1280×720 *; audio AAC *
+12-17 09:10:53.261 Player: Playing index.m3u8
+12-17 09:11:26.041 Player: Tracks: video AVC 480×360, AVC 1280×720 *; audio AAC *
+12-17 09:11:27.327 Player: Playing index.m3u8
+12-17 10:00:35.385 Player: sbs-sbst.m3u8: HTTP 403 (ACCESS_DENIED), played=false — Response code: 403
+12-17 10:00:40.668 Player: sbs-sbst.m3u8: HTTP 403 (ACCESS_DENIED), played=false — Response code: 403
+12-17 12:37:23.921 Guide: source 3 (AUTO): 221535 programmes
+12-17 13:13:57.073 Player: sbs-3syd.m3u8: HTTP 403 (ACCESS_DENIED), played=false — Response code: 403
+12-17 13:14:02.462 Player: sbs-3syd.m3u8: HTTP 403 (ACCESS_DENIED), played=false — Response code: 403
+12-17 13:59:41.853 Guide: source 3 (AUTO): 222071 programmes
+12-17 13:59:42.279 Playlist: 3 loaded
+12-17 14:00:09.467 Guide: source 3 (AUTO): 222071 programmes
+12-17 14:14:44.757 Player: Tracks: video AVC 480×360, AVC 1280×720 *; audio AAC *
+12-17 14:14:46.618 Player: Playing index.m3u8
+12-17 14:15:35.100 Player: Tracks: video AVC 640×360, AVC 384×216, AVC 960×540, AVC 1280×720, AVC 1920×1080 *; audio AAC *
+12-17 14:15:35.950 Player: Playing playlist.m3u8
+12-17 14:16:01.795 Player: Tracks: video AVC 640×360, AVC 384×216, AVC 960×540, AVC 1280×720, AVC 1920×1080 *; audio AAC *
+12-17 14:16:02.257 Player: Playing playlist.m3u8
+12-17 14:16:17.768 Player: Tracks: video AVC 480×360, AVC 1280×720 *; audio AAC *
+12-17 14:16:36.430 Player: Tracks: video AVC 480×360, AVC 1280×720 *; audio AAC *
+12-17 14:16:37.369 Player: Playing index.m3u8
+12-17 14:36:33.449 Playlist: 3 failed: Playlist download failed: connection closed
+12-17 14:37:28.173 Guide: source 3 (AUTO): 220669 programmes
+12-17 14:37:28.809 Playlist: 3 loaded
+12-17 14:37:54.423 Player: Tracks: video AVC 480×360, AVC 1280×720 *; audio AAC *
+12-17 14:37:56.536 Player: Playing index.m3u8
+12-17 14:37:58.693 Player: Tracks: video AVC 480×270, AVC 640×360, AVC 960×540, AVC 1280×720, AVC 1920×1080 *; audio AAC *
+12-17 14:37:58.978 Player: Playing index.m3u8
+12-17 14:38:00.874 Guide: source 4 (AUTO): 220666 programmes
+12-17 14:38:01.530 Playlist: 4 loaded
+12-17 14:41:11.486 Player: Tracks: video AVC 480×360, AVC 1280×720 *; audio AAC *
+12-17 14:41:12.891 Player: Playing index.m3u8
+12-17 14:42:03.022 Player: Tracks: video AVC 480×360, AVC 1280×720 *; audio AAC *
+12-17 14:42:04.550 Player: Playing index.m3u8
+12-17 14:42:07.817 Player: Tracks: video AVC 480×360 *; audio AAC Stereo en *; subtitles CEA-608
+12-17 14:42:07.925 Player: Playing 01.m3u8
+12-17 14:42:13.571 Player: Tracks: video AVC 480×360 *; audio AAC Stereo en *; subtitles CEA-608
+12-17 14:42:13.725 Player: Playing 01.m3u8
+12-17 14:42:33.597 Player: Tracks: video AVC 480×360 *; audio AAC Stereo en *; subtitles CEA-608
+12-17 14:42:33.780 Player: Playing 01.m3u8
+12-17 14:58:45.255 Player: Tracks: video AVC 480×360 *; audio AAC Stereo en *; subtitles CEA-608
+12-17 14:58:45.705 Player: Playing 01.m3u8
+12-17 15:01:28.714 Player: Tracks: video AVC 1280×720 *, AVC 1024×576, AVC 960×540; audio AAC *; subtitles en
+12-17 15:13:41.034 Player: Tracks: video AVC 1280×720 *, AVC 1024×576, AVC 960×540; audio AAC *; subtitles en
+12-17 15:13:44.818 Player: 10peach-nsw.m3u8 failed (HTTP 404); trying 10peach-nsw.ts
+12-17 15:13:48.399 Player: 10peach-nsw.ts: HTTP 404 (CHANNEL_UNAVAILABLE), played=false — Response code: 404
+12-17 15:14:22.710 Player: cs18.m3u8?channel=•••&gid=•••&token=••• ERROR_CODE_IO_NETWORK_CONNECTION_FAILED (NO_CONNECTION), played=false — isConnected failed: EHOSTUNREACH (No route to host)
+12-17 15:14:27.927 Player: cs18.m3u8?channel=•••&gid=•••&token=••• ERROR_CODE_IO_NETWORK_CONNECTION_FAILED (NO_CONNECTION), played=false — isConnected failed: EHOSTUNREACH (No route to host)
+12-17 15:20:46.508 Player: cs18.m3u8?channel=•••&gid=•••&token=••• ERROR_CODE_IO_NETWORK_CONNECTION_FAILED (NO_CONNECTION), played=false — isConnected failed: EHOSTUNREACH (No route to host)
+12-17 15:20:49.427 Player: Tracks: video AVC 640×360, AVC 854×480, AVC 1280×720 *; audio AAC *
+12-17 15:21:32.916 Player: Tracks: video AVC 640×360, AVC 854×480, AVC 1280×720 *; audio AAC *
+12-17 15:21:50.501 Player: Tracks: video AVC 640×360, AVC 854×480, AVC 1280×720 *; audio AAC *
+12-17 15:23:26.132 Player: Tracks: video AVC 640×360, AVC 854×480, AVC 1280×720 *; audio AAC *
+12-17 17:35:13.201 Guide: source 4 (AUTO): 179301 programmes
+12-17 18:22:54.346 Player: Tracks: video AVC 480×360, AVC 1280×720 *; audio AAC *
+12-17 18:22:55.862 Guide: source 5 (AUTO): 152776 programmes
+12-17 18:22:56.301 Playlist: 5 loaded
+12-17 18:22:56.309 Player: Playing index.m3u8
+12-17 18:23:21.200 Player: Tracks: video AVC 320×180, AVC 640×360, AVC 960×540, AVC 1280×720, AVC 1920×1080 *; audio AAC *
+12-17 18:23:24.046 Player: Playing playlist.m3u8
+12-17 18:23:30.367 Player: Tracks: video AVC 1280×720 *; audio AAC Stereo und *; subtitles CEA-608
+12-17 18:23:30.563 Player: Playing cctv9hd.m3u8
+12-17 18:23:39.678 Player: Tracks: video AVC 640×360, AVC 960×540, AVC 1280×720, AVC 1920×1080 *; audio AAC *
+12-17 18:23:40.079 Player: Playing master.m3u8
+12-17 18:23:46.950 Player: Tracks: video AVC 480×270, AVC 640×360, AVC 960×540, AVC 1280×720, AVC 1920×1080 *; audio AAC *
+12-17 18:23:47.208 Player: Playing index.m3u8
+12-17 18:24:03.015 Player: Tracks: video AVC 640×360, AVC 854×480, AVC 1280×720 *; audio AAC *
+12-17 18:24:18.176 Player: Tracks: video AVC 854×480, AVC 640×360, AVC 1280×720, AVC 1920×1080 *; audio AAC *; subtitles en
+12-17 18:24:18.776 Player: Playing playlist.m3u8
+12-17 18:26:33.078 Player: Tracks: video AVC 480×360, AVC 1280×720 *; audio AAC *
+12-17 18:26:35.255 Player: Playing index.m3u8
+12-17 18:26:45.071 Player: Tracks: video AVC 640×360, AVC 854×480, AVC 1280×720 *; audio AAC *
+12-17 18:27:27.848 Player: Tracks: video AVC 1920×1080 *, AVC 1280×720, AVC 960×550, AVC 640×360, AVC 1920×1080, AVC 1280×720, AVC 960×550, AVC 640×360; audio AAC Stereo it *
+12-17 18:27:28.411 Player: Playing index.m3u8
+12-17 18:27:32.697 Player: Tracks: video AVC 1920×1080 *; audio AAC *
+12-17 18:27:33.817 Player: Playing index.m3u8
+12-17 18:27:57.700 Player: Tracks: video AVC 1920×1080 *; audio AAC *
+12-17 18:27:58.000 Player: Playing index.m3u8
+12-17 18:28:07.289 Player: Tracks: video AVC 1920×1080 *, AVC 1280×720, AVC 854×480, AVC 640×360; audio AAC *; subtitles en
+12-17 18:28:07.490 Player: Playing index.m3u8
+12-17 18:28:11.819 Player: Tracks: video AVC 1920×1080 *, AVC 1280×720, AVC 848×480, AVC 640×360, AVC 426×240; audio AAC *; subtitles en, en
+12-17 18:28:12.128 Player: Playing playlist.m3u8
+12-17 18:28:15.562 Player: Tracks: video AVC 1280×720 *, AVC 640×360; audio AAC *
+12-17 18:28:15.927 Player: Playing main.m3u8
+12-17 18:28:20.196 Player: Tracks: video AVC 1920×1080 *; audio AAC *
+12-17 18:28:20.476 Player: Playing index.m3u8
+12-17 19:19:13.832 Guide: source 5 (AUTO): 165576 programmes
+12-17 19:19:14.299 Playlist: 5 loaded
+12-17 19:29:22.889 Player: Tracks: video AVC 640×360, AVC 854×480, AVC 1280×720 *; audio AAC *
+12-17 19:29:39.736 Player: Tracks: video AVC 480×360, AVC 1280×720 *; audio AAC *
+12-17 19:29:41.547 Player: Playing index.m3u8
+12-17 19:29:52.659 Player: Tracks: video AVC 1280×720 *; audio AAC *
+12-17 19:29:54.230 Player: Playing playlist.m3u8
+12-17 19:30:10.173 Player: Tracks: video AVC 854×480, AVC 640×360, AVC 1280×720, AVC 1920×1080 *; audio AAC *; subtitles en
+12-17 19:30:10.636 Player: Playing playlist.m3u8
+12-17 19:30:17.956 Player: Tracks: video HEVC 1920×1080 *; audio AAC *
+12-17 19:30:18.863 Player: Playing index.m3u8
+12-17 19:30:42.305 Player: index.m3u8: HTTP 403 (ACCESS_DENIED), played=true — Response code: 403
+12-17 19:30:48.207 Player: Tracks: video AVC 1920×1080 *, AVC 1280×720, AVC 960×550, AVC 640×360, AVC 1920×1080, AVC 1280×720, AVC 960×550, AVC 640×360; audio AAC Stereo it *
+12-17 19:30:49.059 Player: Playing index.m3u8
+12-17 19:30:50.879 Player: Tracks: video AVC 1920×1080 *; audio AAC *
+12-17 19:30:51.360 Player: Playing index.m3u8
+12-17 19:30:55.364 Player: Tracks: video AVC 1920×1080 *; audio AAC *
+12-17 19:30:56.106 Player: Playing index.m3u8
+12-17 19:31:01.917 Player: Tracks: video AVC 1280×720 *; audio AAC *
+12-17 19:31:02.941 Player: Playing index.m3u8
+12-17 19:31:03.849 Player: Tracks: video AVC 1920×1080 *; audio AAC *
+12-17 19:31:04.104 Player: Playing index.m3u8
+12-17 19:31:28.990 Player: Tracks: video AVC 1280×720 *; audio AAC *
+12-17 19:31:29.261 Player: Playing playlist.m3u8
+12-17 19:31:33.701 Player: Tracks: video AVC 720×576 *; audio AAC *
+12-17 19:31:33.969 Player: Playing playlist.m3u8
+12-17 19:31:39.181 Player: Tracks: video AVC 1280×720 *; audio AAC *
+12-17 19:31:39.497 Player: Playing playlist.m3u8
+12-17 19:31:45.050 Player: Tracks: video AVC 1280×720 *; audio AAC *
+12-17 19:31:45.279 Player: Playing playlist.m3u8
+12-17 19:31:56.448 Player: Tracks: video AVC 848×477, AVC 320×180, AVC 512×288, AVC 1280×720 *; audio AAC Stereo *, AAC Stereo
+12-17 19:31:57.041 Player: Playing x91c8ww.m3u8?sec=•••
+12-17 19:32:04.610 Player: Tracks: video AVC 1280×720 *; audio AAC *
+12-17 19:32:04.961 Player: Playing index.m3u8
+12-17 20:23:39.289 Player: Tracks: video AVC 640×360, AVC 854×480, AVC 1280×720 *; audio AAC *
+12-17 20:23:53.116 Player: Tracks: video AVC 1920×1080 *; audio AAC Stereo *; subtitles CEA-608
+12-17 20:23:53.439 Player: Playing index.m3u8
+12-17 20:23:56.452 Player: Tracks: video AVC 1280×720 *; audio AAC Stereo en *; subtitles CEA-608
+12-17 22:21:38.353 Player: Tracks: video AVC 640×360, AVC 854×480, AVC 1280×720, AVC 1920×1080 *; audio AAC *; subtitles en
+12-17 22:21:38.819 Player: Playing bein_sports.m3u8
+12-17 22:21:41.788 Player: Tracks: video AVC 1280×720 *, AVC 1024×576, AVC 640×360, AVC 512×288; audio AAC *; subtitles en
+12-17 22:21:42.048 Player: Playing index.m3u8
+12-17 22:21:49.125 Player: Tracks: video AVC 720×1280 *; audio AAC Stereo *; subtitles CEA-608
+12-17 22:21:49.400 Player: Playing stream.m3u8
+12-17 22:21:57.131 Player: Tracks: video AVC 1920×1080 *; audio AAC *
+12-17 22:21:58.107 Guide: source 5 (AUTO): 132909 programmes
+12-17 22:22:00.142 Player: Playing playlist.m3u8
+12-17 22:22:09.293 Player: Tracks: video AVC 1920×1080 *; audio AAC es *, AAC en
+12-17 22:22:10.093 Player: Playing index.m3u8
+12-17 22:22:15.115 Player: Tracks: video AVC 384×216, AVC 640×360, AVC 960×540, AVC 1280×720 *; audio AAC *; subtitles en
+12-17 22:22:16.349 Player: Playing playlist.m3u8
+12-17 22:27:31.664 Player: Tracks: video AVC 640×360, AVC 960×540, AVC 1280×720, AVC 1920×1080 *; audio AAC *
+12-17 22:27:32.192 Player: Playing playlist.m3u8
+12-17 22:27:47.234 Player: Tracks: video AVC 852×480, AVC 852×480, AVC 1280×720 *, AVC 640×360, AVC 480×270, AVC 416×234; audio AAC fr *, AAC fr
+12-17 22:27:47.608 Player: Playing master.m3u8
+12-17 22:27:50.207 Player: Tracks: video AVC 1920×1080 *; audio AAC *
+12-17 22:27:50.459 Player: Playing index.m3u8
+12-17 22:28:08.637 Player: Tracks: video AVC 1920×1080 *; audio AAC Stereo *; subtitles CEA-608
+12-17 22:28:09.268 Player: Playing 1002_1.m3u8?key=•••&playlive=1&authid=0
+12-17 22:28:21.173 Player: Tracks: video AVC 1280×720 *, AVC 960×540, AVC 640×360, AVC 960×540; audio AAC *
+12-17 22:28:21.470 Player: Playing playlist.m3u8
+12-17 22:28:24.591 Player: Tracks: video AVC 1280×720 *, AVC 960×540, AVC 640×360, AVC 960×540; audio AAC *
+12-17 22:28:24.828 Player: Playing playlist.m3u8
+12-17 22:28:27.387 Player: Tracks: video AVC 1280×720 *, AVC 640×360, AVC 960×540, AVC 960×540; audio AAC *
+12-17 22:28:27.616 Player: Playing playlist.m3u8
+12-18 00:38:24.568 Guide: source 5 (AUTO): 160532 programmes
+12-18 06:32:31.121 Guide: source 5 (AUTO): 13596 programmes
+12-18 07:07:11.966 Player: Tracks: video AVC 426×240, AVC 640×360, AVC 848×480, AVC 1280×720, AVC 1920×1080 *; audio AAC *; subtitles en
+12-18 07:07:12.846 Player: Playing playlist.m3u8
+12-18 08:54:15.665 Playlist: 5 failed: Playlist download failed: connection closed
+12-18 08:54:58.872 Guide: source 5 (AUTO): 108951 programmes
+12-18 08:54:59.182 Playlist: 5 loaded
+12-18 08:55:11.210 Guide: source 5 (AUTO): 108951 programmes
+12-18 08:56:36.101 Guide: source 5 (AUTO): 108934 programmes
+12-18 08:56:42.148 Player: Tracks: video AVC 640×360, AVC 854×480, AVC 1280×720, AVC 1920×1080 *; audio AAC *; subtitles en
+12-18 08:56:42.536 Player: Playing bein_sports.m3u8
+12-18 08:56:45.828 Player: Tracks: video AVC 640×360, AVC 960×540, AVC 1280×720, AVC 1920×1080 *; audio AAC *
+12-18 08:56:46.667 Player: Playing playlist.m3u8
+12-18 09:00:00.085 Player: Tracks: video AVC 426×240, AVC 640×360, AVC 848×480, AVC 1280×720, AVC 1920×1080 *; audio AAC *; subtitles en
+12-18 09:00:00.809 Player: Playing playlist.m3u8
+12-18 09:00:10.504 Player: Tracks: video AVC 852×480, AVC 1280×720, AVC 1920×1080 *; audio AAC *
+12-18 09:00:12.278 Player: Playing index.m3u8
+12-18 09:00:20.079 Player: Tracks: video AVC 1920×1080 *, AVC 1280×720, AVC 640×360; audio AAC Stereo *; subtitles CEA-608
+12-18 09:00:21.129 Player: Playing playlist.m3u8
+12-18 09:00:27.183 Player: Tracks: video AVC 720×406 *; audio AAC Stereo und *; subtitles CEA-608
+12-18 09:00:28.023 Player: Playing 232.84.1.19:8088
+12-18 09:04:42.289 Player: Tracks: video AVC 640×360, AVC 854×480, AVC 1280×720, AVC 1920×1080 *; audio AAC *; subtitles en
+12-18 09:04:42.701 Player: Playing bein_sports.m3u8
+12-18 10:07:55.244 Player: Tracks: video AVC 480×360, AVC 1280×720 *; audio AAC *
+12-18 10:07:57.237 Player: Playing index.m3u8
+12-18 10:08:45.554 Guide: source 5 (AUTO): 108149 programmes
+12-18 10:10:44.897 Player: Tracks: video HEVC 1920×1080 *; audio AAC *
+12-18 10:10:46.418 Player: Playing index.m3u8
+12-18 10:11:19.560 Player: Tracks: video AVC 426×240, AVC 640×360, AVC 848×480, AVC 1280×720, AVC 1920×1080 *; audio AAC *; subtitles en
+12-18 10:11:19.978 Player: Playing playlist.m3u8
+12-18 10:11:22.253 Player: Tracks: video AVC 384×216, AVC 1280×720 *, AVC 768×432, AVC 512×288, AVC 384×216; audio AAC *
+12-18 10:11:22.776 Player: Playing index.m3u8?type=•••
+12-18 10:11:24.749 Player: Tracks: video AVC 1280×720 *, AVC 1024×576, AVC 640×360, AVC 384×216; audio AAC *; subtitles en, en
+12-18 10:11:24.961 Player: Playing playlist.m3u8
+12-18 10:11:27.661 Player: Tracks: video AVC 640×360, AVC 384×216, AVC 960×540, AVC 1280×720, AVC 1920×1080 *; audio AAC *
+12-18 10:11:28.361 Player: Playing playlist.m3u8
+12-18 11:03:21.474 Guide: source 5 (AUTO): 111296 programmes
+12-18 11:03:21.788 Playlist: 5 loaded
+12-18 11:03:30.416 Player: Tracks: video HEVC 1920×1080 *; audio AAC *
+12-18 11:03:33.258 Player: Playing index.m3u8
+12-18 11:03:37.560 Guide: source 5 (AUTO): 111296 programmes
+12-18 11:03:37.990 Playlist: 5 loaded
+12-18 11:03:55.172 Guide: source 5 (AUTO): 111296 programmes
+12-18 11:04:19.424 Player: Tracks: video HEVC 1920×1080 *; audio AAC *
+12-18 11:04:20.090 Player: Playing index.m3u8
+12-18 11:04:38.030 Player: Tracks: video AVC 480×360, AVC 1280×720 *; audio AAC *
+12-18 11:04:39.845 Player: Playing index.m3u8
+12-18 11:04:56.713 Player: Tracks: video AVC 640×360, AVC 854×480, AVC 1280×720 *; audio AAC *
+12-18 11:05:15.773 Player: Tracks: video AVC 640×360, AVC 854×480, AVC 1280×720 *; audio AAC *
+12-18 11:05:22.511 Player: Tracks: video AVC 1280×720 *, AVC 854×480, AVC 640×360; audio AAC Stereo *; subtitles CEA-608
+12-18 11:05:22.951 Player: Playing playlist.m3u8
+12-18 11:05:26.293 Player: Tracks: video AVC 1280×720 *; audio AAC Stereo *; subtitles CEA-608
+12-18 11:05:26.663 Player: Playing chunklist_w268557525_b384000_sleng.m3u8
+12-18 11:05:33.551 Player: Tracks: video AVC 854×480, AVC 1920×1080 *; audio AAC *
+12-18 11:05:39.472 Player: Playing 5474.m3u8
+12-18 11:05:43.672 Player: Tracks: video AVC 1920×1080 *; audio AAC *
+12-18 11:05:43.966 Player: Playing playlist.m3u8
+12-18 11:05:47.028 Player: Tracks: video AVC 1920×1080 *, AVC 1280×720, AVC 1024×576, AVC 832×468, AVC 640×360, AVC 512×288, AVC 448×252, AVC 256×144; audio AAC *
+12-18 11:05:47.323 Player: Playing playlist.m3u8
+12-18 11:05:51.179 Player: Tracks: video HEVC 1440×1080 *, ? 1440×1080 (can't play); audio AAC *
+12-18 11:05:52.789 Player: Playing master.m3u8
+12-18 11:06:07.424 Player: Tracks: video AVC 1280×720, AVC 1280×720 *, AVC 640×360, AVC 320×180; audio AAC en *, AAC en; subtitles en
+12-18 11:06:07.426 Player: Tracks: video AVC 1280×720, AVC 1280×720 *, AVC 640×360, AVC 320×180; audio AAC en *, AAC en; subtitles en *
+12-18 11:06:08.611 Player: Playing master.m3u8
+12-18 11:06:26.869 Player: Tracks: video AVC 1280×720, AVC 1280×720 *, AVC 640×360, AVC 320×180; audio AAC en *, AAC en; subtitles en
+12-18 11:06:37.815 Player: Tracks: video AVC 960×540 *; audio AAC Stereo *; subtitles CEA-608
+12-18 11:06:38.140 Player: Playing fujitv.m3u8
+12-18 11:06:45.786 Player: Tracks: video AVC 1280×720 *; audio AAC Stereo *; subtitles CEA-608
+12-18 11:06:45.882 Player: Playing VIDEO_0_3564000.m3u8
+12-18 11:06:47.678 Player: Tracks: video AVC 1280×720 *; audio AAC Stereo *; subtitles CEA-608
+12-18 11:06:47.761 Player: Playing VIDEO_0_3564000.m3u8
+12-18 11:06:52.213 Player: Tracks: video AVC 1920×1080 *, AVC 1280×720, AVC 640×360; audio AAC *
+12-18 11:06:54.718 Player: Tracks: video AVC 1280×720 *; audio AAC Stereo *; subtitles CEA-608
+12-18 11:06:55.295 Player: Playing VIDEO_0_3564000.m3u8
+12-18 11:06:57.439 Player: Tracks: video AVC 1280×720 *; audio AAC Stereo *; subtitles CEA-608
+12-18 11:06:57.825 Player: Playing VIDEO_0_3564000.m3u8
+12-18 11:07:10.898 Player: Tracks: video AVC 640×360, AVC 960×540, AVC 1280×720, AVC 1920×1080 *; audio AAC Stereo *; subtitles CEA-608
+12-18 11:07:22.614 Player: Tracks: video AVC 640×360, AVC 960×540, AVC 1280×720, AVC 1920×1080 *; audio AAC Stereo *; subtitles CEA-608
+12-18 11:07:25.911 Player: Playing playlist.m3u8
+12-18 11:07:41.353 Player: Tracks: video AVC 854×480, AVC 1280×720 *; audio AAC *
+12-18 11:07:42.541 Player: Playing Boomerang.m3u8
+12-18 11:07:54.460 Player: Tracks: video AVC 1280×720 *; audio AAC *
+12-18 11:07:55.124 Player: Playing playlist.m3u8
+12-18 11:07:59.399 Player: Tracks: video AVC 1280×720 *; audio AAC *
+12-18 11:07:59.703 Player: Playing playlist.m3u8
+12-18 11:08:12.229 Player: Tracks: video AVC 426×240, AVC 640×360, AVC 960×540, AVC 1280×720, AVC 1920×1080 *; audio AAC *; subtitles en, hi, th, en, mys, trd, vi, ar, ms-ind
+12-18 11:08:13.873 Player: Playing playlist.m3u8
+12-18 11:08:27.072 Player: Tracks: video AVC 1920×1080 *; audio AAC *
+12-18 11:08:28.227 Player: Playing index.m3u8
+12-18 11:08:48.806 Player: Tracks: video AVC 960×540 *; audio AAC Stereo und *; subtitles CEA-608
+12-18 11:08:48.987 Player: Playing msnbc.m3u8
+12-18 11:08:54.071 Player: Tracks: video AVC 768×432, AVC 640×360, AVC 1280×720, AVC 1280×720, AVC 1920×1080 *, AVC 426×240; audio AAC *; subtitles en, en
+12-18 11:08:55.048 Player: Playing master.m3u8?ads.xumo_channelId=88896001
+12-18 11:08:58.063 Player: Tracks: video AVC 768×432, AVC 640×360, AVC 1280×720, AVC 1280×720, AVC 1920×1080 *, AVC 426×240; audio AAC *; subtitles en, en
+12-18 11:08:59.068 Player: Playing master.m3u8?ads.xumo_channelId=99993008
+12-18 11:09:02.602 Player: Tracks: video AVC 426×240, AVC 640×360, AVC 848×480, AVC 1280×720, AVC 1920×1080 *; audio AAC *; subtitles en
+12-18 11:09:03.897 Player: Playing playlist.m3u8
+12-18 11:09:06.675 Player: Tracks: video AVC 640×360, AVC 1024×576, AVC 1280×720, AVC 1920×1080 *; audio AAC *
+12-18 11:09:07.807 Player: Playing main.m3u8
+12-18 11:09:12.844 Player: Tracks: video AVC 640×360 *; audio AAC *, AAC, AAC, AAC
+12-18 11:09:13.964 Player: Playing index.m3u8
+12-18 11:09:26.702 Player: Tracks: video AVC 1920×1080 *; audio AAC *
+12-18 11:09:27.522 Player: Playing index.m3u8
+12-18 11:09:31.375 Player: Tracks: video AVC 1920×1080 *; audio AAC *
+12-18 11:09:32.102 Player: Playing index.m3u8
+12-18 11:09:34.767 Player: Tracks: video AVC 640×360 *; audio AAC *, AAC, AAC, AAC
+12-18 11:09:35.727 Player: Playing index.m3u8
+12-18 11:09:37.257 Player: Tracks: video AVC 640×360, AVC 1280×720 *; audio AAC en *, AAC en
+12-18 11:09:38.751 Player: Playing master.m3u8
+12-18 11:09:43.483 Player: Tracks: video AVC 1920×1080 *; audio AAC *
+12-18 11:09:44.240 Player: Playing index.m3u8
+12-18 11:09:53.594 Player: Tracks: video AVC 1920×1080 *; audio AAC *
+12-18 11:09:54.484 Player: Playing index.m3u8
+12-18 11:10:05.236 Player: Tracks: video AVC 711×400 *; audio AAC *
+12-18 11:10:06.744 Player: Playing playlist.m3u8
+12-18 11:10:15.191 Player: Tracks: video AVC 640×360, AVC 848×480, AVC 1280×720, AVC 1920×1080 *; audio AAC *
+12-18 11:10:15.597 Player: Playing playlist.m3u8
+12-18 11:10:21.670 Player: Tracks: video AVC 960×540, AVC 640×360, AVC 960×540 *; audio AAC *
+12-18 11:10:22.083 Player: Playing playlist.m3u8
+12-18 11:10:24.283 Player: Tracks: video AVC 1920×1080 *; audio AAC *
+12-18 11:10:24.591 Player: Playing index.m3u8
+12-18 11:10:32.280 Player: Tracks: video AVC 1024×576 *; audio AAC Stereo *; subtitles CEA-608
+12-18 11:10:32.396 Player: Playing chunklist_w135479847.m3u8
+12-18 11:10:34.510 Player: Tracks: video AVC 1024×576 *; audio AAC *
+12-18 11:10:35.438 Player: Playing playlist.m3u8
+12-18 11:11:13.827 Player: Tracks: video AVC 1920×1080 *; audio AAC Stereo *; subtitles CEA-608
+12-18 11:11:19.273 Player: Tracks: video AVC 1920×1080 *; audio AAC *
+12-18 11:11:22.045 Player: Playing playlist.m3u8
+12-18 11:11:30.428 Player: Tracks: video AVC 1920×1080 *, AVC 512×288, AVC 640×360, AVC 832×468, AVC 1024×576, AVC 1280×720; audio AAC ar *
+12-18 11:11:30.908 Player: Playing index.m3u8
+12-18 11:11:38.661 Player: Tracks: video AVC 1920×1080 *, AVC 640×360, AVC 426×240; audio AAC *
+12-18 11:11:38.917 Player: Playing playlist.m3u8
+12-18 11:11:43.611 Player: Tracks: video AVC 1920×1080 *, AVC 1280×720, AVC 854×480, AVC 426×240; audio AAC *
+12-18 11:11:43.957 Player: Playing playlist_dvr.m3u8
+12-18 11:11:47.678 Player: Tracks: video AVC 1920×1080 *, AVC 1280×720, AVC 854×480; audio AAC *
+12-18 11:11:47.917 Player: Playing master.m3u8
+12-18 11:11:50.491 Player: Tracks: video MPEG2 720×576 (can't play); audio MP2 Stereo en *
+12-18 11:11:50.680 Player: Playing index.m3u8
+12-18 11:12:14.070 Player: Tracks: video MPEG2 720×576 (can't play); audio MP2 Stereo en *
+12-18 11:12:14.272 Player: Playing index.m3u8
+12-18 11:12:16.850 Player: Tracks: video AVC 1920×1080 *, AVC 512×288, AVC 640×360, AVC 832×468, AVC 1024×576, AVC 1280×720; audio AAC ar *
+12-18 11:12:17.203 Player: Playing index.m3u8
+12-18 11:12:21.633 Player: Tracks: video AVC 1920×1080 *, AVC 512×288, AVC 640×360, AVC 832×468, AVC 1024×576, AVC 1280×720; audio AAC ar *
+12-18 11:12:21.926 Player: Playing index.m3u8
+12-18 11:12:33.480 Player: Tracks: video AVC 1920×1080 *, AVC 512×288, AVC 640×360, AVC 832×468, AVC 1024×576, AVC 1280×720; audio AAC ar *
+12-18 11:12:33.805 Player: Playing index.m3u8
+12-18 11:12:44.519 Player: Tracks: video AVC 1920×1080 *, AVC 512×288, AVC 640×360, AVC 832×468, AVC 1024×576, AVC 1280×720; audio AAC ar *
+12-18 11:12:44.905 Player: Playing index.m3u8
+12-18 11:12:52.406 Player: Tracks: video AVC 1920×1080 *, AVC 512×288, AVC 640×360, AVC 832×468, AVC 1024×576, AVC 1280×720; audio AAC ar *
+12-18 11:12:52.730 Player: Playing index.m3u8
+12-18 11:12:54.332 Player: Tracks: video AVC 1920×1080 *, AVC 512×288, AVC 640×360, AVC 832×468, AVC 1024×576, AVC 1280×720; audio AAC ar *
+12-18 11:12:54.666 Player: Playing index.m3u8
+12-18 11:13:12.137 Player: Tracks: video AVC 1920×1080 *, AVC 1280×720, AVC 640×360, AVC 426×240; audio AAC *
+12-18 11:13:12.585 Player: Playing playlist.m3u8
+12-18 11:13:15.560 Player: Tracks: video AVC 416×234, AVC 640×360, AVC 960×540, AVC 1280×720, AVC 1920×1080 *; audio AAC Stereo en *
+12-18 11:13:16.165 Player: Playing sna.m3u8
+12-18 11:13:22.200 Player: Tracks: video AVC 426×240, AVC 640×360, AVC 848×480, AVC 1280×720, AVC 1920×1080 *; audio AAC *; subtitles en
+12-18 11:13:22.992 Player: Playing playlist.m3u8
+12-18 11:13:44.409 Player: Tracks: video AVC 426×240, AVC 640×360, AVC 848×480, AVC 1280×720, AVC 1920×1080 *; audio AAC *; subtitles en
+12-18 11:13:45.043 Player: Playing playlist.m3u8
+12-18 11:14:01.003 Player: Tracks: video AVC 640×360, AVC 960×540, AVC 1280×720, AVC 1920×1080 *; audio AAC *
+12-18 11:14:01.372 Player: Playing playlist.m3u8
+12-18 11:14:09.670 Player: Tracks: video AVC 640×360, AVC 384×216, AVC 960×540, AVC 1280×720, AVC 1920×1080 *; audio AAC *
+12-18 11:14:10.496 Player: Playing playlist.m3u8
+12-18 11:14:22.571 Player: Tracks: video AVC 640×360, AVC 384×216, AVC 960×540, AVC 1280×720, AVC 1920×1080 *; audio AAC *
+12-18 11:14:23.007 Player: Playing playlist.m3u8
+12-18 11:14:27.940 Player: Tracks: video AVC 640×360, AVC 384×216, AVC 960×540, AVC 1280×720, AVC 1920×1080 *; audio AAC *
+12-18 11:14:28.393 Player: Playing playlist.m3u8
+12-18 11:14:32.831 Player: Tracks: video AVC 640×360, AVC 848×480, AVC 1280×720, AVC 1920×1080 *; audio AAC *; subtitles en
+12-18 11:14:33.215 Player: Playing DeadlyWomen_GB.m3u8
+12-18 11:14:36.090 Player: Tracks: video AVC 1280×720 *, AVC 960×540, AVC 854×480, AVC 640×360; audio AAC *
+12-18 11:14:36.346 Player: Playing gf.m3u8
+12-18 11:14:42.381 Player: Tracks: video AVC 1280×720 *, AVC 960×540, AVC 854×480, AVC 640×360; audio AAC *
+12-18 11:14:42.639 Player: Playing gf.m3u8
+12-18 11:14:43.082 Player: Tracks: video AVC 640×360, AVC 848×480, AVC 1280×720, AVC 1920×1080 *; audio AAC *; subtitles en
+12-18 11:14:43.424 Player: Playing DeadlyWomen_GB.m3u8
+12-18 11:14:56.319 Player: Tracks: video AVC 960×540, AVC 960×540 *, AVC 640×360; audio AAC *
+12-18 11:14:56.577 Player: The playlist's tracks don't match the stream: reading the stream itself
+12-18 11:14:57.293 Player: Tracks: video none; audio none
+12-18 11:14:57.298 Player: Playing playlist.m3u8
+12-18 11:15:04.147 Player: Tracks: video AVC 720×404, AVC 1280×720, AVC 1920×1080 *, AVC 512×288, AVC 384×216, AVC 384×216; audio AAC *; subtitles en
+12-18 11:15:05.906 Player: Playing playlist.m3u8
+12-18 11:16:11.424 Player: Tracks: video AVC 426×240, AVC 640×360, AVC 848×480, AVC 1280×720, AVC 1920×1080 *; audio AAC *; subtitles en
+12-18 11:16:12.664 Player: Playing playlist.m3u8
+12-18 11:16:17.438 Player: Tracks: video AVC 1920×1080 *, AVC 1280×720, AVC 960×540, AVC 640×360, AVC 480×270; audio AAC en *, AAC es; subtitles en, es
+12-18 11:16:17.448 Player: Tracks: video AVC 1920×1080 *, AVC 1280×720, AVC 960×540, AVC 640×360, AVC 480×270; audio AAC en *, AAC es; subtitles en *, es
+12-18 11:16:20.100 Player: Playing index.m3u8
+12-18 11:16:29.325 Player: Tracks: video AVC 1920×1080 *, AVC 1280×720, AVC 1024×576, AVC 640×360, AVC 384×216; audio AAC *; subtitles en, en
+12-18 11:16:32.759 Player: playlist.m3u8: HTTP 403 (ACCESS_DENIED), played=false — Response code: 403
+12-18 11:16:36.811 Player: Tracks: video AVC 1920×1080 *; audio AAC *
+12-18 11:16:37.551 Player: Playing index.m3u8
+12-18 11:16:52.949 Player: Tracks: video AVC 426×240, AVC 640×360, AVC 848×480, AVC 1280×720, AVC 1920×1080 *; audio AAC *; subtitles en
+12-18 11:16:53.612 Player: Playing playlist.m3u8
+12-18 11:17:09.811 Player: Tracks: video AVC 1920×1080 *, AVC 1280×720, AVC 960×540, AVC 640×360, AVC 384×216; audio AAC *; subtitles en
+12-18 11:17:10.825 Player: Playing playlist.m3u8
+12-18 11:17:56.891 Player: Tracks: video AVC 1920×1080 *, AVC 1280×720, AVC 960×540, AVC 640×360, AVC 384×216; audio AAC *; subtitles en
+12-18 11:17:57.941 Player: Playing playlist.m3u8
+12-18 11:19:01.113 Player: Tracks: video AVC 1920×1080 *, AVC 1280×720, AVC 960×540, AVC 640×360, AVC 384×216; audio AAC *; subtitles en
+12-18 11:19:02.091 Player: Playing playlist.m3u8
+12-18 11:19:10.370 Player: Tracks: video AVC 1280×720 *; audio AAC *
+12-18 11:19:11.106 Player: Playing index.m3u8
+12-18 11:19:32.202 Player: Tracks: video AVC 1920×1080 *, AVC 1280×720, AVC 1024×576, AVC 640×360, AVC 384×216; audio AAC *; subtitles en, en
+12-18 11:19:32.479 Player: Playing playlist.m3u8
+12-18 11:19:41.932 Player: Tracks: video AVC 384×216, AVC 384×216, AVC 640×360, AVC 960×540, AVC 1280×720, AVC 1920×1080 *; audio AAC *; subtitles en, en
+12-18 11:19:42.595 Player: Playing playlist.m3u8
+12-18 11:19:48.613 Player: playlist.m3u8: HTTP 403 (ACCESS_DENIED), played=false — Response code: 403
+12-18 11:19:53.039 Player: Tracks: video AVC 426×240, AVC 640×360, AVC 960×540, AVC 1280×720, AVC 1920×1080 *; audio AAC *; subtitles en
+12-18 11:19:58.158 Player: playlist.m3u8: HTTP 403 (ACCESS_DENIED), played=false — Response code: 403
+12-18 11:20:05.622 Player: playlist.m3u8: HTTP 403 (ACCESS_DENIED), played=false — Response code: 403
+12-18 11:20:08.274 Player: Tracks: video AVC 720×406 *; audio AAC Stereo und *; subtitles CEA-608
+12-18 11:20:10.937 Player: Playing 232.84.1.19:8088
+12-18 11:20:31.374 Player: Tracks: video AVC 1920×1080 *; audio AAC *
+12-18 11:20:32.282 Player: Playing index.m3u8
+12-18 11:20:41.368 Player: Tracks: video AVC 1280×720 *; audio AAC *
+12-18 11:20:42.124 Player: Playing index.m3u8
+12-18 11:20:51.545 Player: Tracks: video AVC 720×406 *; audio AAC Stereo und *; subtitles CEA-608
+12-18 11:20:52.622 Player: Playing 232.84.1.44:8244
+12-18 11:20:57.455 Player: Tracks: video AVC 1920×1080 *; audio AAC *
+12-18 11:20:58.335 Player: Playing index.m3u8
+12-18 11:21:08.326 Player: Tracks: video AVC 720×406 *; audio AAC Stereo und *; subtitles CEA-608
+12-18 11:21:08.516 Player: Playing 232.84.1.44:8244
+12-18 11:21:22.857 Player: Tracks: video AVC 960×540, AVC 960×540, AVC 1280×720 *, AVC 640×360; audio AAC *
+12-18 11:21:23.274 Player: Playing playlist.m3u8
+12-18 11:21:38.268 Player: playlist.m3u8: HTTP 403 (ACCESS_DENIED), played=false — Response code: 403
+12-18 11:21:44.431 Player: Tracks: video AVC 640×360, AVC 848×480, AVC 1280×720, AVC 1920×1080 *; audio AAC *; subtitles en
+12-18 11:21:45.823 Player: Playing playlist.m3u8
+12-18 11:21:49.148 Player: Tracks: video AVC 1920×1080 *; audio AAC *
+12-18 11:21:49.958 Player: Playing index.m3u8
+12-18 11:22:05.542 Player: Tracks: video AVC 854×480, AVC 1280×720 *; audio AAC *
+12-18 11:22:06.714 Player: Playing Boomerang.m3u8
+12-18 11:22:10.896 Player: Tracks: video AVC 768×432 *; audio AAC Stereo *; subtitles CEA-608
+12-18 11:22:10.997 Player: Playing VIDEO_3_1928000.m3u8
+12-18 11:22:16.307 Player: index.m3u8: HTTP 403 (ACCESS_DENIED), played=false — Response code: 403
+12-18 11:22:22.022 Player: index.m3u8: HTTP 403 (ACCESS_DENIED), played=false — Response code: 403
+12-18 11:22:50.114 Player: Tracks: video AVC 1920×1080 *; audio AAC *
+12-18 11:22:50.866 Player: Playing index.m3u8
+12-18 11:23:01.602 Player: Tracks: video AVC 1920×1080 *, AVC 640×360, AVC 416×234; audio AAC *
+12-18 11:23:02.366 Player: Playing playlist.m3u8
+12-18 11:23:13.282 Player: Tracks: video AVC 1280×720 *; audio AAC *
+12-18 11:23:14.198 Player: Playing gh.m3u8
+12-18 11:23:26.529 Player: Tracks: video AVC 768×432, AVC 1280×720, AVC 1920×1080 *, AVC 512×288, AVC 384×216, AVC 384×216; audio AAC *; subtitles en
+12-18 11:23:29.807 Player: Playing 1084.m3u8
+12-18 11:23:34.499 Player: Tracks: video AVC 1280×720 *; audio AAC *
+12-18 11:23:35.219 Player: Playing index.m3u8
+12-18 11:23:41.447 Player: Tracks: video AVC 640×360, AVC 848×480, AVC 1280×720, AVC 1920×1080 *; audio AAC *; subtitles en
+12-18 11:23:42.890 Player: Playing playlist.m3u8
+12-18 11:23:45.617 Player: Tracks: video AVC 1280×720 *; audio AAC *
+12-18 11:23:46.235 Player: Playing music.m3u8
+12-18 11:23:48.994 Player: Tracks: video AVC 426×240, AVC 640×360, AVC 848×480, AVC 1280×720, AVC 1920×1080 *; audio AAC *; subtitles en
+12-18 11:23:49.638 Player: Playing playlist.m3u8
+12-18 11:23:55.948 Player: Tracks: video AVC 400×224, AVC 512×288, AVC 640×360, AVC 768×432, AVC 960×540, AVC 1280×720, AVC 1920×1080 *; audio AAC *; subtitles en
+12-18 11:23:56.598 Player: Playing master.m3u8
+12-18 11:24:09.964 Player: Tracks: video AVC 640×360, AVC 1280×720 *; audio AAC Stereo *; subtitles CEA-608
+12-18 11:24:11.681 Player: Playing chunklist.m3u8
+12-18 11:24:30.014 Player: Tracks: video AVC 1920×1080 *; audio AAC *
+12-18 11:24:32.785 Player: Tracks: video AVC 1920×1080 *, AVC 1280×720, AVC 854×480, AVC 640×360; audio AAC Stereo *; subtitles CEA-608
+12-18 11:24:33.802 Player: Playing master.m3u8
+12-18 11:24:39.282 Player: amgplt0456.m3u8: HTTP 403 (ACCESS_DENIED), played=false — Response code: 403
+12-18 11:24:48.898 Player: Tracks: video AVC 1280×720 *; audio AAC Stereo *; subtitles CEA-608
+12-18 11:24:49.539 Player: Playing chunklist.m3u8
+12-18 11:25:01.065 Player: Tracks: video AVC 1280×720 *, AVC 854×480, AVC 640×360, AVC 426×240; audio AAC *
+12-18 11:25:02.236 Player: Playing 8.m3u8
+12-18 11:25:07.901 Player: Tracks: video AVC 852×480 *; audio AAC *
+12-18 11:25:08.408 Player: Playing i10004.m3u8
+12-18 11:25:10.306 Player: Tracks: video AVC 640×360, AVC 854×480, AVC 1280×720 *; audio AAC *
+12-18 11:25:18.796 Player: Tracks: video AVC 960×540, AVC 640×360, AVC 1280×720 *, AVC 960×540; audio AAC *
+12-18 11:25:19.196 Player: Playing playlist.m3u8
+12-18 11:25:23.895 Player: Tracks: video AVC 1280×720 *; audio AAC Stereo en *; subtitles CEA-608
+12-18 11:25:23.994 Player: Playing main.m3u8
+12-18 11:25:25.484 Player: Tracks: video AVC 640×360, AVC 848×480, AVC 1280×720, AVC 1920×1080 *; audio AAC *
+12-18 11:25:25.880 Player: Playing playlist.m3u8
+12-18 11:25:32.338 Player: Tracks: video AVC 1920×1080 *; audio AAC Mono en *; subtitles CEA-608
+12-18 11:25:32.472 Player: Playing index.m3u8
+12-18 11:25:37.165 Player: bbcradio.m3u8?station=•••&bitrate=320000: HTTP 401 (ACCESS_DENIED), played=false — Response code: 401
+12-18 11:25:42.365 Player: Tracks: video AVC 1280×720 *; audio AAC Stereo en *; subtitles CEA-608
+12-18 11:25:42.480 Player: Playing main.m3u8
+12-18 11:25:46.268 Player: Tracks: video AVC 426×240, AVC 640×360, AVC 848×480, AVC 1280×720, AVC 1920×1080 *; audio AAC *; subtitles en
+12-18 11:25:46.921 Player: Playing playlist.m3u8
+12-18 11:25:53.100 Player: Tracks: video AVC 960×540, AVC 640×360, AVC 1280×720 *, AVC 960×540; audio AAC *
+12-18 11:25:53.508 Player: Playing playlist.m3u8
+12-18 11:27:36.646 Player: Tracks: video AVC 960×540, AVC 640×360, AVC 1280×720 *, AVC 960×540; audio AAC *
+12-18 11:27:37.022 Player: Playing playlist.m3u8
+12-18 11:28:01.779 Player: Tracks: video AVC 1280×720 *, AVC 1024×576, AVC 640×360, AVC 512×288; audio AAC *; subtitles en
+12-18 11:28:02.033 Player: Playing index.m3u8
+12-18 11:28:07.282 Player: Tracks: video AVC 640×360, AVC 848×480, AVC 1280×720, AVC 1920×1080 *; audio AAC *; subtitles en
+12-18 11:28:08.392 Player: Playing playlist.m3u8
+12-18 11:28:16.181 Player: Tracks: video AVC 1920×1080 *; audio AAC *
+12-18 11:28:16.914 Player: Playing index.m3u8
+12-18 11:28:29.532 Player: Tracks: video AVC 1280×720 *, AVC 640×360; audio AAC Stereo en *; subtitles CEA-608
+12-18 11:28:30.328 Player: Playing 871.m3u8
+12-18 11:28:41.430 Player: Tracks: video AVC 1280×720 *; audio AAC Stereo en *; subtitles CEA-608
+12-18 11:28:48.535 Player: Playing 1053.m3u8
+12-18 11:28:54.131 Player: Tracks: video AVC 640×360, AVC 854×480, AVC 1280×720 *; audio AAC *
+12-18 11:30:35.402 Player: Tracks: video AVC 640×360, AVC 854×480, AVC 1280×720 *; audio AAC *
+12-18 11:35:30.388 Player: Tracks: video AVC 640×360, AVC 854×480, AVC 1280×720 *; audio AAC *
+12-18 11:35:33.690 Player: Tracks: video AVC 1920×1080 *, AVC 1280×720, AVC 854×480; audio AAC *
+12-18 11:35:35.151 Player: Tracks: video AVC 1280×720 *; audio AAC Stereo *; subtitles CEA-608
+12-18 11:35:35.468 Player: Playing chunklist_w268557525_b384000_sleng.m3u8
+12-18 11:35:44.551 Player: Tracks: video AVC 256×144 *; audio AAC Stereo und *; subtitles CEA-608
+12-18 11:35:45.274 Player: Tracks: video AVC 1280×720 *; audio AAC Stereo *; subtitles CEA-608
+12-18 11:35:45.376 Player: Playing chunklist_w1279679883_b384000_sleng.m3u8
+12-18 11:35:54.234 Player: Tracks: video AVC 1280×720 *; audio AAC Stereo *; subtitles CEA-608
+12-18 11:35:54.354 Player: Playing chunklist_w1279679883_b384000_sleng.m3u8
+12-18 11:36:02.345 Player: Tracks: video AVC 1280×720 *; audio AAC Stereo *; subtitles CEA-608
+12-18 11:36:02.469 Player: Playing chunklist_w1279679883_b384000_sleng.m3u8
+12-18 11:36:13.732 Player: Tracks: video AVC 480×360, AVC 1280×720 *; audio AAC *
+12-18 11:36:16.752 Player: Playing 14.m3u8
+12-18 11:36:19.943 Player: Tracks: video AVC 1280×720 *; audio AAC Stereo *; subtitles CEA-608
+12-18 11:36:20.674 Player: Playing chunklist_w1279679883_b384000_sleng.m3u8
+12-18 12:03:03.645 Player: Tracks: video AVC 1280×720 *; audio AAC Stereo *; subtitles CEA-608
+12-18 12:03:03.998 Player: Playing chunklist_w1279679883_b384000_sleng.m3u8
+12-18 12:03:11.325 Player: Tracks: video HEVC 1440×1080 *, ? 1440×1080 (can't play); audio AAC *
+12-18 12:03:12.144 Player: Playing master.m3u8
+12-18 12:03:18.694 Player: Tracks: video HEVC 1440×1080 *, ? 1440×1080 (can't play); audio AAC *
+12-18 12:03:19.647 Player: Playing master.m3u8
+12-18 12:03:21.224 Player: Tracks: video AVC 960×540, AVC 640×360, AVC 1280×720 *, AVC 960×540; audio AAC *
+12-18 12:03:21.665 Player: Playing playlist.m3u8
+12-18 12:38:58.002 Guide: source 5 (AUTO): 84407 programmes
+12-18 13:37:24.713 Player: Tracks: video AVC 1280×720 *; audio AAC Stereo *; subtitles CEA-608
+12-18 13:37:24.913 Player: Playing cctv9hd.m3u8
+12-18 13:37:55.331 Player: Tracks: video AVC 480×360, AVC 640×480 *; audio AAC *
+12-18 13:37:57.069 Player: Playing i10114.m3u8
+12-18 13:38:00.430 Player: Tracks: video AVC 1280×720 *; audio AAC Stereo en *; subtitles CEA-608
+12-18 13:38:00.570 Player: Playing playlist.m3u8
+12-18 13:38:03.334 Player: Tracks: video AVC 480×360, AVC 640×480 *; audio AAC *
+12-18 13:38:04.734 Player: Playing i10114.m3u8
+12-18 13:38:06.711 Player: Tracks: video AVC 640×360, AVC 960×540, AVC 1280×720, AVC 1920×1080 *; audio AAC *
+12-18 13:38:07.117 Player: Playing master.m3u8
+12-18 13:38:24.685 Player: Tracks: video AVC 1920×1080 *; audio AAC Stereo und *; subtitles CEA-608
+12-18 13:38:24.795 Player: Playing stream.m3u8
+12-18 13:38:28.484 Player: Tracks: video AVC 720×576 *; audio AAC Stereo de *; subtitles CEA-608
+12-18 13:38:28.625 Player: Playing playlist.m3u8
+12-18 13:38:30.279 Player: Tracks: video AVC 960×540, AVC 640×360, AVC 960×540 *; audio AAC *
+12-18 13:38:30.636 Player: Playing playlist.m3u8
+12-18 13:38:32.223 Player: Tracks: video AVC 426×240, AVC 640×360, AVC 854×480, AVC 1280×720, AVC 1920×1080 *; audio AAC Stereo *; subtitles CEA-608
+12-18 13:38:32.854 Player: Playing playlist.m3u8?id=5
+12-18 13:38:36.692 Player: Tracks: video AVC 426×240, AVC 640×360, AVC 854×480, AVC 1280×720 *; audio AAC ru *; subtitles ru
+12-18 13:38:37.061 Player: Playing playlist.m3u8?entity=•••&id=513&sign=•••
+12-18 13:38:41.161 Player: Tracks: video AVC 1280×720 *; audio AAC Stereo *; subtitles CEA-608
+12-18 13:38:41.646 Player: Playing rtv.m3u8
+12-18 13:38:58.112 Player: 23.m3u8 failed (HTTP 424); trying 23.ts
+12-18 13:38:59.872 Player: Tracks: video AVC 1280×720 *; audio AAC *
+12-18 13:39:01.581 Player: Playing playlist.m3u8
+12-18 13:39:09.448 Player: Tracks: video AVC 1280×720 *, AVC 640×360; audio AAC Stereo en *; subtitles CEA-608
+12-18 13:39:09.965 Player: Playing 871.m3u8
+12-18 13:39:13.368 Player: Tracks: video AVC 426×240, AVC 640×360, AVC 854×480, AVC 1280×720, AVC 1920×1080 *; audio AAC *
+12-18 13:39:17.290 Player: Playing Bengkulu.m3u8
+12-18 13:39:25.767 Player: Tracks: video AVC 854×480, AVC 1920×1080 *; audio AAC *
+12-18 13:39:27.158 Player: Playing 5474.m3u8
+12-18 13:39:54.423 Player: Tracks: video AVC 640×360, AVC 854×480, AVC 1280×720 *; audio AAC *
+12-18 13:40:07.336 Player: Tracks: video AVC 1280×720 *; audio AAC Stereo *; subtitles CEA-608
+12-18 13:40:07.894 Player: Playing surautv.m3u8
+12-18 13:40:30.209 Player: Tracks: video AVC 1280×720 *; audio AAC Stereo *; subtitles CEA-608
+12-18 13:40:30.579 Player: Playing chunklist_w268557525_b384000_sleng.m3u8
+12-18 13:40:36.619 Player: Tracks: video AVC 256×144 *; audio AAC Stereo und *; subtitles CEA-608
+12-18 13:40:36.708 Player: Playing 5106.m3u8
+12-18 13:40:41.326 Player: Tracks: video AVC 1920×1080 *, AVC 512×288, AVC 640×360, AVC 832×468, AVC 1024×576, AVC 1280×720; audio AAC ar *
+12-18 13:40:42.023 Player: Playing index.m3u8
+12-18 13:40:47.990 Player: Tracks: video HEVC 1440×1080 *, ? 1440×1080 (can't play); audio AAC *
+12-18 13:40:48.627 Player: Playing master.m3u8
+12-18 13:40:58.548 Player: Tracks: video AVC 1280×720 *; audio AAC Stereo und *; subtitles CEA-608
+12-18 13:40:58.666 Player: Playing index_4.m3u8
+12-18 13:41:00.844 Player: Tracks: video AVC 640×360, AVC 960×540, AVC 1280×720 *; audio AAC *; subtitles en, en
+12-18 13:41:01.327 Player: Playing playlist.m3u8
+12-18 13:41:16.863 Player: Tracks: video AVC 1920×1080 *, AVC 1280×720, AVC 640×360, AVC 960×540, AVC 960×540; audio AAC *
+12-18 13:41:17.126 Player: Playing playlist.m3u8
+12-18 13:41:25.437 Player: Tracks: video AVC 1920×1080 *; audio AAC Stereo *; subtitles CEA-608
+12-18 13:41:25.579 Player: Playing playlist.m3u8
+12-18 13:41:36.413 Player: Tracks: video AVC 640×360, AVC 960×540, AVC 1280×720 *; audio AAC *; subtitles en, en
+12-18 13:41:37.060 Player: Playing playlist.m3u8
+12-18 13:41:38.338 Player: Tracks: video AVC 426×240, AVC 640×360, AVC 960×540, AVC 1280×720, AVC 1920×1080 *; audio AAC *; subtitles en
+12-18 13:41:43.393 Player: playlist.m3u8: HTTP 403 (ACCESS_DENIED), played=false — Response code: 403
+12-18 13:41:50.393 Player: Tracks: video AVC 320×180, AVC 640×360, AVC 960×540, AVC 1280×720, AVC 1920×1080 *; audio AAC *
+12-18 13:41:52.331 Player: Playing playlist.m3u8
+12-18 13:42:00.097 Player: Tracks: video AVC 1920×1080 *, AVC 1920×1080; audio AAC Stereo en *, Dolby Digital+ 5.1 en
+12-18 13:42:01.796 Player: Playing master.m3u8
+12-18 13:42:08.511 Player: Tracks: video AVC 384×216, AVC 384×216, AVC 512×288, AVC 720×404, AVC 1280×720, AVC 1920×1080 *; audio AAC *; subtitles en
+12-18 13:42:09.892 Player: Playing playlist.m3u8
+12-18 13:42:16.437 Player: Tracks: video AVC 1920×1080 *; audio AAC Stereo und *; subtitles CEA-608
+12-18 13:42:16.907 Player: Playing live_1080p.m3u8
+12-18 16:50:36.287 Playlist: 5 failed: Playlist download failed: connection closed
+12-18 16:51:28.493 Guide: source 5 (AUTO): 131575 programmes
+12-18 16:51:28.834 Playlist: 5 loaded
+12-18 16:51:42.922 Guide: source 5 (AUTO): 131575 programmes
+12-18 16:52:00.231 Player: Tracks: video AVC 1920×1080 *; audio AAC Stereo und *; subtitles CEA-608
+12-18 16:52:03.024 Player: Playing live_1080p.m3u8
+12-18 16:52:12.638 Player: Tracks: video AVC 480×360, AVC 1280×720 *; audio AAC *
+12-18 16:52:14.677 Player: Playing index.m3u8
+12-18 19:35:02.195 Player: Tracks: video AVC 1920×1080 *; audio AAC es *, AAC en
+12-18 19:35:09.359 Player: Tracks: video AVC 1920×1080 *, AVC 1280×720, AVC 960×540; audio AAC *
+12-18 19:35:09.571 Player: Playing 476.m3u8
+12-18 19:36:16.242 Guide: source 5 (AUTO): 142249 programmes
+12-18 20:27:31.923 Player: Tracks: video AVC 1920×1080 *, AVC 1280×720, AVC 960×540; audio AAC *
+12-18 20:27:33.077 Player: Playing 476.m3u8
+12-18 23:32:29.920 Player: Tracks: video AVC 1047×576, AVC 1280×720, AVC 1920×1080 *; audio AAC Stereo en *
+12-18 23:32:31.285 Player: Playing CGTN_ENGLISH.m3u8
+12-18 23:32:38.469 Player: Tracks: video AVC 1280×720 *; audio AAC Stereo *; subtitles CEA-608
+12-18 23:32:38.686 Player: Playing cctv9hd.m3u8
+12-18 23:32:46.577 Player: Tracks: video AVC 480×360, AVC 640×480 *; audio AAC *
+12-18 23:32:48.994 Player: Tracks: video AVC 360×240, AVC 640×360, AVC 1280×600 *; audio AAC Stereo *; subtitles CEA-608
+12-18 23:32:49.886 Player: Playing playlist.m3u8
+12-18 23:35:23.586 Guide: source 5 (AUTO): 133201 programmes
+12-19 00:39:31.465 Guide: source 5 (AUTO): 18568 programmes
+12-19 07:41:07.804 Player: Tracks: video AVC 1920×1080 *; audio AAC Mono *; subtitles CEA-608
+12-19 07:41:08.636 Player: Playing zhpd.m3u8
+12-19 07:42:33.989 Guide: source 5 (AUTO): 107223 programmes
+12-19 12:40:33.007 Guide: source 5 (AUTO): 137734 programmes
+12-19 21:27:06.480 Player: index.m3u8: HTTP 403 (ACCESS_DENIED), played=false — Response code: 403
+12-19 21:27:09.378 Player: Tracks: video AVC 640×360, AVC 960×540, AVC 1280×720 *; audio AAC *; subtitles en
+12-19 21:27:10.274 Player: Playing playlist.m3u8
+12-19 21:27:20.101 Player: Tracks: video AVC 1024×576, AVC 1280×720, AVC 1920×1080 *, AVC 854×480, AVC 640×360, AVC 426×240; audio AAC *; subtitles en
+12-19 21:27:20.983 Player: Playing playlist.m3u8
+12-19 21:27:24.392 Player: Tracks: video AVC 768×432, AVC 640×360, AVC 1280×720, AVC 1280×720, AVC 1920×1080 *, AVC 426×240; audio AAC *; subtitles en, en
+12-19 21:27:26.211 Player: Playing master.m3u8?ads._fw_app_bundle=•••&ads._fw_app_store_url=&ads._fw_content_category=&ads._fw_content_genre=&ads._fw_content_language=•••&ads._fw_content_rating=&ads._fw_coppa=0&ads._fw_deviceMake=•••&ads._fw_deviceType=•••&ads._fw_device_model=•••&ads._fw_did=•••&ads._fw_is_lat=0&ads._fw_us_privacy=&ads._fw_vcid2=•••&ads.afid=405342864&ads.appName=•••&ads.appVersion=•••&ads.asnw=169843&ads.channelId=99951318&ads.csid=•••&ads.sfid=19647852&ads.xumo_channelId=99951318&ads.xumo_contentId=4063&ads.xumo_contentName=•••&ads.xumo_providerId=4063&ads.xumo_providerName=•••
+12-19 21:27:45.931 Player: Tracks: video AVC 960×540, AVC 960×540, AVC 1280×720 *, AVC 256×144, AVC 416×234, AVC 640×360; audio none
+12-19 21:27:45.932 Player: No sound track listed: reading the stream itself
+12-19 21:27:48.017 Player: Tracks: video AVC 960×540, AVC 960×540, AVC 1280×720 *, AVC 256×144, AVC 416×234, AVC 640×360; audio AAC Stereo en *; subtitles CEA-608
+12-19 21:27:49.452 Player: Playing playlist.m3u8?network_id=2247
+12-19 21:29:17.312 Guide: source 5 (AUTO): 108182 programmes
+12-20 01:44:48.330 Guide: source 5 (AUTO): 110280 programmes
+12-20 15:29:15.459 Guide: source 5 (AUTO): 136298 programmes
+12-21 03:30:29.659 Guide: source 5 (AUTO): 142438 programmes
+12-21 10:56:52.876 Player: Tracks: video AVC 640×360, AVC 960×540, AVC 1280×720, AVC 1920×1080 *; audio AAC *
+12-21 10:56:53.323 Player: Decoder: video c2.qti.avc.decoder
+12-21 10:56:53.356 Player: Decoder: audio c2.android.aac.decoder
+12-21 10:56:53.493 Player: Playing playlist.m3u8
+12-21 10:57:06.332 Player: Tracks: video AVC 640×360 *; audio AAC Stereo  *; subtitles CEA-608
+12-21 10:57:06.590 Player: Playing stream.m3u8
+12-21 10:57:19.426 Guide: source 5 (AUTO): 105896 programmes
+12-21 10:57:20.752 Player: Tracks: video AVC 480×360, AVC 1280×720 *; audio AAC *
+12-21 10:57:22.263 Player: Playing index.m3u8
+12-21 11:02:45.477 Player: Tracks: video AVC 1280×720 *; audio AAC Stereo en *; subtitles CEA-608
+12-21 11:02:45.538 Player: Decoder: video c2.qti.avc.decoder
+12-21 11:02:45.577 Player: Decoder: audio c2.android.aac.decoder
+12-21 11:02:46.177 Player: Playing 01.m3u8
+12-21 17:26:40.671 Guide: source 5 (AUTO): 102512 programmes
+12-21 18:46:46.263 Guide: source 5 (AUTO): 109501 programmes
+12-21 21:02:03.930 Player: Tracks: video AVC 1280×720 *; audio AAC *
+12-21 21:02:04.497 Player: Decoder: video c2.qti.avc.decoder
+12-21 21:02:04.524 Player: Decoder: audio c2.android.aac.decoder
+12-21 21:02:04.800 Player: Playing index.m3u8
+12-21 21:02:27.603 Assistant: MODEL: No model chosen
+12-21 21:03:05.756 Guide: source 5 (AUTO): 134356 programmes
+12-21 21:05:12.334 Assistant: OTHER: Tool call validation failed: tool call validation failed: parameters for tool whats_on did not match schema: errors: [`/channel_id`: expected integer, but got null]
+12-21 21:05:22.004 Assistant: CREDIT: Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m9jsy5tdesxsehfqhs7x4fbc` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 5990, Requested 7470. Please t
+12-21 21:05:56.666 Assistant: CREDIT: Request too large for model `qwen/qwen3.8-27b` in organization `org_01m9jsy5tdesxsehfqhs7x4fbc` service tier `on_demand` on input tokens per minute (ITPM): Limit 7000, Requested 8756, please reduce yo
+12-21 21:06:02.661 Assistant: CREDIT: Request too large for model `qwen/qwen3.8-27b` in organization `org_01m9jsy5tdesxsehfqhs7x4fbc` service tier `on_demand` on input tokens per minute (ITPM): Limit 7000, Requested 8761, please reduce yo
+12-21 21:06:31.406 Assistant: MODEL: `tool calling` is not supported with this model
+12-21 21:06:45.541 Assistant: MODEL: The model `canopylabs/orpheus-v1-english` requires terms acceptance. Please have the org admin accept the terms at https://console.groq.com/…
+12-21 21:06:58.684 Assistant: MODEL: `tool calling` is not supported with this model
+12-21 21:07:03.644 Assistant: MODEL: `tool calling` is not supported with this model
+12-21 21:07:17.468 Assistant: CREDIT: Request too large for model `openai/gpt-oss-safeguard-20b` in organization `org_01m9jsy5tdesxsehfqhs7x4fbc` service tier `on_demand` on tokens per minute (TPM): Limit 2000, Requested 7317, please redu
+12-21 21:07:29.716 Assistant: MODEL: The model `whisper-large-v3` does not support chat completions
+12-21 21:07:41.930 Assistant: MODEL: The model `whisper-large-v3-turbo` does not support chat completions
+12-21 21:07:56.235 Assistant: CREDIT: Request too large for model `openai/gpt-oss-120b` in organization `org_01m9jsy5tdesxsehfqhs7x4fbc` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 8390, please reduce your m
+12-21 21:08:01.783 Assistant: CREDIT: Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m9jsy5tdesxsehfqhs7x4fbc` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 6137, Requested 7423. Please t
+12-21 21:08:13.066 Assistant: CREDIT: Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m9jsy5tdesxsehfqhs7x4fbc` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 4614, Requested 7397. Please t
+12-21 21:08:15.714 Assistant: CREDIT: Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m9jsy5tdesxsehfqhs7x4fbc` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 4275, Requested 7398. Please t
+12-21 21:08:58.691 Player: Tracks: video AVC 480×360, AVC 1280×720 *; audio AAC *
+12-21 21:09:00.370 Player: Decoder: video c2.qti.avc.decoder
+12-21 21:09:00.393 Player: Decoder: audio c2.android.aac.decoder
+12-21 21:09:00.776 Player: Playing index.m3u8
+12-21 21:09:05.973 Assistant: CREDIT: Request too large for model `openai/gpt-oss-120b` in organization `org_01m9jsy5tdesxsehfqhs7x4fbc` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 8048, please reduce your m
+12-21 21:09:14.824 Player: Tracks: video AVC 480×360, AVC 1280×720 *; audio AAC *
+12-21 21:09:15.574 Player: Decoder: video c2.qti.avc.decoder
+12-21 21:09:15.584 Player: Decoder: audio c2.android.aac.decoder
+12-21 21:09:15.670 Player: Playing index.m3u8
+12-21 21:38:21.259 Guide: source 5 (AUTO): 128136 programmes
+12-21 21:38:21.683 Playlist: 5 loaded
+12-21 21:38:54.313 Guide: source 5 (AUTO): 128133 programmes
+12-21 21:39:04.229 Player: Tracks: video AVC 480×360, AVC 1280×720 *; audio AAC *
+12-21 21:39:05.908 Player: Decoder: video c2.qti.avc.decoder
+12-21 21:39:05.931 Player: Decoder: audio c2.android.aac.decoder
+12-21 21:39:06.472 Player: Playing index.m3u8
+12-21 21:39:57.114 Assistant: CREDIT: Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m9jsy5tdesxsehfqhs7x4fbc` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 6988, Requested 7798. Please t
+12-21 21:40:00.328 Player: Tracks: video AVC 480×360, AVC 1280×720 *; audio AAC *
+12-21 21:40:00.995 Player: Decoder: video c2.qti.avc.decoder
+12-21 21:40:01.008 Player: Decoder: audio c2.android.aac.decoder
+12-21 21:40:01.098 Player: Playing index.m3u8
+12-21 21:41:06.381 Player: Tracks: video AVC 1280×720 *; audio AAC Stereo en *; subtitles CEA-608
+12-21 21:41:06.398 Player: Decoder: audio c2.android.aac.decoder
+12-21 21:41:07.233 Player: Playing 1053.m3u8
+12-21 21:41:11.364 Player: Waiting for data 4 s after it started: 286 ms buffered, 205 frames shown, 1 dropped
+12-21 21:41:16.958 Player: Tracks: video AVC 640×360, AVC 854×480, AVC 1280×720 *; audio AAC *
+12-21 21:41:18.735 Player: Decoder: audio c2.android.aac.decoder
+12-21 21:41:19.184 Player: Playing 6.m3u8
+12-21 21:41:29.557 Player: Waiting for data 10 s after it started: 200 ms buffered, 256 frames shown, 0 dropped
+12-21 21:41:32.075 Player: Tracks: video AVC 640×360, AVC 384×216, AVC 960×540, AVC 1280×720, AVC 1920×1080 *; audio AAC *
+12-21 21:41:32.475 Player: Decoder: video c2.qti.avc.decoder
+12-21 21:41:32.619 Player: Playing playlist.m3u8
+12-22 04:48:25.973 Assistant: KEY: Access denied. Please check your network settings.
+12-22 04:58:57.543 Assistant: CREDIT: Request too large for model `openai/gpt-oss-120b` in organization `org_01m9jsy5tdesxsehfqhs7x4fbc` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 8549, please reduce your m
+12-22 05:16:10.491 Assistant: MODEL: `tool calling` is not supported with this model
+12-22 05:16:20.092 Assistant: MODEL: The model `canopylabs/orpheus-arabic-saudi` requires terms acceptance. Please have the org admin accept the terms at https://console.groq.com/…
+12-22 05:16:25.049 Guide: source 5 (AUTO): 134017 programmes
+12-22 05:16:35.090 Assistant: MODEL: The model `canopylabs/orpheus-v1-english` requires terms acceptance. Please have the org admin accept the terms at https://console.groq.com/…
+12-22 05:21:21.769 Assistant: CREDIT: Insufficient credits. This account never purchased credits. Make sure your key is on the correct account or org, and if so, purchase more at https://openrouter.ai/…
+12-22 05:21:27.270 Assistant: CREDIT: Insufficient credits. This account never purchased credits. Make sure your key is on the correct account or org, and if so, purchase more at https://openrouter.ai/…
+12-22 05:21:27.755 Report: sent as number 320
+12-22 05:21:50.590 Assistant: CREDIT: Insufficient credits. This account never purchased credits. Make sure your key is on the correct account or org, and if so, purchase more at https://openrouter.ai/…
+12-22 05:22:19.627 Assistant: CREDIT: Insufficient credits. This account never purchased credits. Make sure your key is on the correct account or org, and if so, purchase more at https://openrouter.ai/…
+12-22 05:22:42.539 Assistant: CREDIT: Insufficient credits. This account never purchased credits. Make sure your key is on the correct account or org, and if so, purchase more at https://openrouter.ai/…
+12-22 05:25:09.944 Assistant: CREDIT: Your account org-57e2510670534867bfddcfb54f812e01 <ak-feo6zud1b3ni11ent8wi> is suspended due to insufficient balance, please recharge your account or check your plan and billing details
+12-22 05:25:22.258 Assistant: CREDIT: Your account org-57e2510670534867bfddcfb54f812e01 <ak-feo6zud1b3ni11ent8wi> is suspended due to insufficient balance, please recharge your account or check your plan and billing details
+12-22 05:42:04.680 Assistant: CREDIT: Request too large for model `openai/gpt-oss-120b` in organization `org_01m9jsy5tdesxsehfqhs7x4fbc` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 8010, please reduce your m
+12-22 05:48:10.544 Assistant: CREDIT: Request too large for model `openai/gpt-oss-120b` in organization `org_01m9jsy5tdesxsehfqhs7x4fbc` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 8036, please reduce your m
+12-22 05:48:14.828 Assistant: CREDIT: Request too large for model `openai/gpt-oss-120b` in organization `org_01m9jsy5tdesxsehfqhs7x4fbc` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 8473, please reduce your m
+
+
+System log:
+.performTraversals:5287 android.view.ViewRootImpl.doTraversal:4255 android.view.ViewRootImpl$TraversalCallback.onVsync:13896 
+12-22 05:48:07.249 I/Surface (14268): Creating surface for consumer VRI[MainActivity]@7ca39f9#18(BLAST Consumer)18 with slotExpansion=1 for 64 slots
+12-22 05:48:07.249 I/VRI[MainActivity]@7ca39f9(14268): Relayout returned: old=(0,0,1080,2340) new=(0,0,1080,2340) relayoutAsync=true req=(1080,2340)0 dur=1 res=0x3 s={true 0xb400007e5e3a8340} ch=true seqId=1 syncSeqId=0
+12-22 05:48:07.249 D/VRI
+```

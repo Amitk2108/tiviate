@@ -310,7 +310,7 @@ class PlaylistSyncer(
                 ),
             )
         }
-        // shortcut: no guide from the portal itself (its get_epg_info); channels match an XMLTV link by their xmltv_id. Read the portal's guide if viewers ask.
+        // The portal's own guide comes with the guide update (EpgSyncer.PORTAL_GUIDE), unless the playlist names an XMLTV link.
         return PlaylistSyncResult(writer.count, 0, null)
     }
 

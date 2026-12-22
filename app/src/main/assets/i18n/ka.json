@@ -1152,5 +1152,10 @@
 "Couldn't reach the TV.": "ტელევიზორთან დაკავშირება ვერ მოხერხდა.",
 "Just above the bottom": "ოდნავ ქვედა კიდის ზემოთ",
 "Show the original above the translation": "ორიგინალის ჩვენება თარგმანის ზემოთ",
-"This channel's sound can't be played on this device: playing without it": "ამ არხის ხმა ამ მოწყობილობაზე ვერ ჟღერს: ირთვება ხმის გარეშე"
+"This channel's sound can't be played on this device: playing without it": "ამ არხის ხმა ამ მოწყობილობაზე ვერ ჟღერს: ირთვება ხმის გარეშე",
+"OpenRouter needs credits on your account for this model. Models ending in :free work without credits: choose one in Settings → AI assistant → Model.": "ამ მოდელისთვის OpenRouter-ს თქვენს ანგარიშზე კრედიტები სჭირდება. :free-ით დამთავრებული მოდელები კრედიტების გარეშე მუშაობს: აირჩიეთ ერთ-ერთი აქ: პარამეტრები → AI ასისტენტი → მოდელი.",
+"Also search descriptions, cast and directors": "ძებნა აღწერებში, მსახიობებსა და რეჟისორებშიც",
+"Programme descriptions and series' cast, director and story. Films are found by name: providers don't list their cast. Slower on very big guides.": "გადაცემების აღწერები და სერიალების მსახიობები, რეჟისორი და სიუჟეტი. ფილმები სახელით მოიძებნება: პროვაიდერები მათ მსახიობებს არ უთითებენ. ძალიან დიდ გზამკვლევებზე უფრო ნელია.",
+"Hide adult films and series": "ზრდასრულთა ფილმებისა და სერიალების დამალვა",
+"The ones the provider marks for adults, and the ones whose name or group says XXX, 18+ or Adult, in every group. Providers send no age ratings, so some may still show.": "ისინი, რომლებსაც პროვაიდერი ზრდასრულებისთვის ნიშნავს, და ისინი, რომელთა სახელი ან ჯგუფი შეიცავს XXX, 18+ ან Adult, ყველა ჯგუფში. პროვაიდერები ასაკობრივ რეიტინგს არ აგზავნიან, ამიტომ ზოგი შეიძლება მაინც გამოჩნდეს."
 }

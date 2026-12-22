@@ -1152,5 +1152,10 @@
 "Couldn't reach the TV.": "אין חיבור לטלוויזיה.",
 "Just above the bottom": "מעט מעל התחתית",
 "Show the original above the translation": "הצגת המקור מעל התרגום",
-"This channel's sound can't be played on this device: playing without it": "אי אפשר לנגן את הצליל של הערוץ במכשיר הזה: מנגן בלעדיו"
+"This channel's sound can't be played on this device: playing without it": "אי אפשר לנגן את הצליל של הערוץ במכשיר הזה: מנגן בלעדיו",
+"OpenRouter needs credits on your account for this model. Models ending in :free work without credits: choose one in Settings → AI assistant → Model.": "OpenRouter דורש קרדיטים בחשבון שלך עבור המודל הזה. מודלים שמסתיימים ב-:free עובדים בלי קרדיטים: בחר אחד ב-הגדרות → עוזר AI → מודל.",
+"Also search descriptions, cast and directors": "לחפש גם בתיאורים, בשחקנים ובבמאים",
+"Programme descriptions and series' cast, director and story. Films are found by name: providers don't list their cast. Slower on very big guides.": "תיאורי תוכניות, ושחקנים, במאי ועלילה של סדרות. סרטים נמצאים לפי השם: הספקים לא מפרטים את השחקנים שלהם. איטי יותר במדריכים גדולים מאוד.",
+"Hide adult films and series": "הסתרת סרטים וסדרות למבוגרים",
+"The ones the provider marks for adults, and the ones whose name or group says XXX, 18+ or Adult, in every group. Providers send no age ratings, so some may still show.": "אלה שהספק מסמן למבוגרים, ואלה שבשם או בקבוצה שלהם כתוב XXX, 18+ או Adult, בכל קבוצה. הספקים לא שולחים דירוגי גיל, כך שחלק עדיין עשויים להופיע."
 }

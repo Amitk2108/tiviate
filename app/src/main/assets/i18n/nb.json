@@ -1147,5 +1147,10 @@
 "Couldn't reach the TV.": "Fikk ikke kontakt med TV-en.",
 "Just above the bottom": "Rett over bunnen",
 "Show the original above the translation": "Vis originalen over oversettelsen",
-"This channel's sound can't be played on this device: playing without it": "Lyden på denne kanalen kan ikke spilles av på denne enheten: spiller uten lyd"
+"This channel's sound can't be played on this device: playing without it": "Lyden på denne kanalen kan ikke spilles av på denne enheten: spiller uten lyd",
+"OpenRouter needs credits on your account for this model. Models ending in :free work without credits: choose one in Settings → AI assistant → Model.": "OpenRouter krever kreditter på kontoen din for denne modellen. Modeller som slutter på :free, virker uten kreditter: velg en under Innstillinger → AI-assistent → Modell.",
+"Also search descriptions, cast and directors": "Søk også i beskrivelser, skuespillere og regissører",
+"Programme descriptions and series' cast, director and story. Films are found by name: providers don't list their cast. Slower on very big guides.": "Programbeskrivelser og seriers skuespillere, regissør og handling. Filmer finnes på navnet: leverandører oppgir ikke skuespillerne. Tregere med svært store guider.",
+"Hide adult films and series": "Skjul filmer og serier for voksne",
+"The ones the provider marks for adults, and the ones whose name or group says XXX, 18+ or Adult, in every group. Providers send no age ratings, so some may still show.": "De leverandøren merker for voksne, og de der navnet eller gruppen sier XXX, 18+ eller Adult, i alle grupper. Leverandører sender ingen aldersgrenser, så noen kan fortsatt vises."
 }

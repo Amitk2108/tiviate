@@ -1152,5 +1152,10 @@
 "Couldn't reach the TV.": "TV ತಲುಪಲಾಗಲಿಲ್ಲ.",
 "Just above the bottom": "ಕೆಳಗಿನಿಂದ ತುಸು ಮೇಲೆ",
 "Show the original above the translation": "ಅನುವಾದದ ಮೇಲೆ ಮೂಲ ಸಾಲು ತೋರಿಸಿ",
-"This channel's sound can't be played on this device: playing without it": "ಈ ಚಾನಲ್‌ನ ಧ್ವನಿ ಈ ಸಾಧನದಲ್ಲಿ ಪ್ಲೇ ಆಗುವುದಿಲ್ಲ: ಧ್ವನಿ ಇಲ್ಲದೆ ಪ್ಲೇ ಆಗುತ್ತಿದೆ"
+"This channel's sound can't be played on this device: playing without it": "ಈ ಚಾನಲ್‌ನ ಧ್ವನಿ ಈ ಸಾಧನದಲ್ಲಿ ಪ್ಲೇ ಆಗುವುದಿಲ್ಲ: ಧ್ವನಿ ಇಲ್ಲದೆ ಪ್ಲೇ ಆಗುತ್ತಿದೆ",
+"OpenRouter needs credits on your account for this model. Models ending in :free work without credits: choose one in Settings → AI assistant → Model.": "ಈ ಮಾದರಿಗೆ OpenRouter ಗೆ ನಿಮ್ಮ ಖಾತೆಯಲ್ಲಿ ಕ್ರೆಡಿಟ್ ಬೇಕು. :free ಎಂದು ಕೊನೆಗೊಳ್ಳುವ ಮಾದರಿಗಳು ಕ್ರೆಡಿಟ್ ಇಲ್ಲದೆ ಕೆಲಸ ಮಾಡುತ್ತವೆ: ಸೆಟ್ಟಿಂಗ್‌ಗಳು → AI ಸಹಾಯಕ → ಮಾದರಿ ನಲ್ಲಿ ಒಂದನ್ನು ಆರಿಸಿ.",
+"Also search descriptions, cast and directors": "ವಿವರಣೆ, ನಟರು ಮತ್ತು ನಿರ್ದೇಶಕರಲ್ಲೂ ಹುಡುಕಿ",
+"Programme descriptions and series' cast, director and story. Films are found by name: providers don't list their cast. Slower on very big guides.": "ಕಾರ್ಯಕ್ರಮಗಳ ವಿವರಣೆ ಮತ್ತು ಸರಣಿಗಳ ನಟರು, ನಿರ್ದೇಶಕರು ಮತ್ತು ಕಥೆ. ಚಲನಚಿತ್ರಗಳು ಹೆಸರಿನಿಂದ ಸಿಗುತ್ತವೆ: ಪೂರೈಕೆದಾರರು ಅವುಗಳ ನಟರನ್ನು ನೀಡುವುದಿಲ್ಲ. ತುಂಬಾ ದೊಡ್ಡ ಗೈಡ್‌ಗಳಲ್ಲಿ ನಿಧಾನ.",
+"Hide adult films and series": "ವಯಸ್ಕರ ಚಲನಚಿತ್ರಗಳು ಮತ್ತು ಸರಣಿಗಳನ್ನು ಮರೆಮಾಡಿ",
+"The ones the provider marks for adults, and the ones whose name or group says XXX, 18+ or Adult, in every group. Providers send no age ratings, so some may still show.": "ಪೂರೈಕೆದಾರರು ವಯಸ್ಕರಿಗೆಂದು ಗುರುತಿಸಿದವು, ಮತ್ತು ಹೆಸರು ಅಥವಾ ಗುಂಪಿನಲ್ಲಿ XXX, 18+ ಅಥವಾ Adult ಇರುವವು, ಎಲ್ಲಾ ಗುಂಪುಗಳಲ್ಲಿ. ಪೂರೈಕೆದಾರರು ವಯಸ್ಸಿನ ರೇಟಿಂಗ್ ಕಳುಹಿಸುವುದಿಲ್ಲ, ಆದ್ದರಿಂದ ಕೆಲವು ಇನ್ನೂ ಕಾಣಿಸಬಹುದು."
 }

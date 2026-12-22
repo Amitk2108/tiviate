@@ -310,6 +310,26 @@ class ChannelRepositoryTest {
         assertEquals(emptyList<String>(), repoAt.search(pid, "cricket").later.map { it.programme.title })
     }
 
+    /** Discussion #176: with "Also search descriptions" on, a word in a programme's description finds it too, after title matches. */
+    @Test
+    fun searchCanLookInDescriptions() = runBlocking {
+        val now = 10 * 86_400_000L
+        val repoAt = ChannelRepository(db, clock = { now })
+        val pid = seed()
+        val src = db.epg().insertSource(EpgSourceEntity(url = "e", name = "E", origin = EpgOrigin.MANUAL))
+        val c = db.channels().byKey(pid, "C")!!
+        db.channels().updateAllBlocking(listOf(c.copy(epgRef = "$src:C")))
+        fun hour(start: Long, title: String, description: String?) =
+            ProgrammeEntity(sourceId = src, epgRef = "$src:C", startMs = start, stopMs = start + 3_600_000, title = title, description = description, generation = 0)
+        db.epg().insertProgrammes(
+            listOf(hour(now + 3_600_000, "Evening Film", "With Tom Hanks as a pilot"), hour(now + 7_200_000, "Hanks Special", null)),
+        )
+        // Both start within three hours: the "on now and soon" part, in time order.
+        assertEquals("titles only by default", listOf("Hanks Special"), repoAt.search(pid, "hanks").programmes.map { it.programme.title })
+        assertEquals(listOf("Evening Film", "Hanks Special"), repoAt.search(pid, "hanks", details = true).programmes.map { it.programme.title })
+        assertEquals("two letters: titles only", emptyList<String>(), repoAt.search(pid, "pi", details = true).programmes.map { it.programme.title })
+    }
+
     @Test
     fun aGuideTimeOffsetMovesItsProgrammesAtOnce() = runBlocking {
         val src = db.epg().insertSource(EpgSourceEntity(url = "e", name = "E", origin = EpgOrigin.MANUAL))

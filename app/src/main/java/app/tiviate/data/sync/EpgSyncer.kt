@@ -46,6 +46,8 @@ class EpgSyncer(
     private val idOnlyMatch: suspend () -> Boolean = { false },
     /** Hold OK on a channel → Guide time (an imd-tv idea, 0.7.4): minutes by guide channel ("sourceId:xmltvId"). */
     private val channelOffsets: suspend () -> Map<String, Int> = { emptyMap() },
+    /** Stalker portals' own guides (GitHub #142), for portal playlists without a guide link. */
+    private val stalker: app.tiviate.data.stalker.StalkerPortal? = null,
 ) {
 
     /** A guide being read: how far into the file (when the server gives its size) and the programmes so far. */
@@ -131,6 +133,8 @@ class EpgSyncer(
             // Report 292: an M3U link with the panel's login in it, and no guide named: the panel's own guide.
             ?: playlist.url?.takeIf { playlist.type == app.tiviate.data.db.PlaylistType.M3U_URL }
                 ?.let { app.tiviate.core.xtream.xtreamCredentialsFromM3uUrl(it) }?.let(app.tiviate.core.xtream.XtreamUrls::xmltv)
+            // GitHub #142, report 322: a Stalker portal's own guide, as a MAG box shows it.
+            ?: "$PORTAL_GUIDE${playlist.id}".takeIf { playlist.type == app.tiviate.data.db.PlaylistType.STALKER && stalker != null }
             ?: return
         val existing = db.epg().autoSource(playlist.id)
         if (existing == null) {
@@ -175,6 +179,7 @@ class EpgSyncer(
         android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND)
         try { for (link in links) {
             try {
+                if (link.startsWith(PORTAL_GUIDE)) { portalGuide(link, handler); handler.linkDone(); continue }
                 guideHttp.getOrThrow(link, userAgent, "Guide").use { response ->
                     XmltvParser(newPullParser, windowStartMs = now - archiveMs, windowEndMs = now + futureMs)
                         .parse(Decompress.wrap(counted(response.body.byteStream(), response.body.contentLength())), handler)
@@ -203,6 +208,29 @@ class EpgSyncer(
         db.epg().swapGeneration(source.id, generation, now, now - pastMs, now - archiveMs, keepMissing = failure != null)
         db.epg().source(source.id)?.let { db.epg().updateSource(it.copy(lastSyncAt = now, lastError = null)) }
         return handler.count
+    }
+
+    /**
+     * A Stalker portal's own guide (GitHub #142: itv get_epg_info, as MAG boxes and Kodi's Stalker add-on read it), given to
+     * [handler] as an XMLTV file would be: each channel under its xmltv_id (or its portal id) with its names, so the usual
+     * matching links it.
+     */
+    private suspend fun portalGuide(link: String, handler: Writer) {
+        val p = link.removePrefix(PORTAL_GUIDE).toLongOrNull()?.let { db.playlists().get(it) } ?: throw SyncException("The portal's playlist is gone")
+        val portal = stalker ?: throw SyncException("No portal")
+        val entries = portal.guide(requireNotNull(p.url), requireNotNull(p.xtreamUser), p.userAgent, p.xtreamPass, PORTAL_GUIDE_HOURS)
+            ?: throw SyncException("The portal sends no TV guide")
+        val channels = db.channels().allInPlaylist(p.id).associateBy { it.stableKey.removePrefix("k:") }
+        fun guideId(portalId: String) = channels[portalId]?.tvgId?.ifBlank { null } ?: "portal-$portalId"
+        entries.map { it.first }.distinct().forEach { id ->
+            val c = channels[id] ?: return@forEach
+            handler.onChannel(XmltvChannel(guideId(id), listOfNotNull(c.originalName, c.name).distinct(), null))
+        }
+        for ((id, e) in entries) {
+            if (id !in channels || !handler.wantsChannel(guideId(id))) continue
+            handler.onProgramme(XmltvProgramme(guideId(id), e.startSec * 1000, e.stopSec * 1000, e.title, null, e.description, null, null, null))
+        }
+        app.tiviate.data.EventLog.note("Guide", "portal guide: ${entries.size} programmes for ${entries.map { it.first }.distinct().size} channels")
     }
 
     private inner class Writer(
@@ -296,6 +324,10 @@ class EpgSyncer(
 
     companion object {
         const val DAY = 86_400_000L
+        /** The guide link of a Stalker portal's own guide (GitHub #142): this prefix and the playlist's id. */
+        const val PORTAL_GUIDE = "stalker-guide:"
+        // shortcut: two days ahead, as Kodi's add-on asks a day at a time (more can run a portal out of memory); more if asked.
+        private const val PORTAL_GUIDE_HOURS = 48
         private const val BATCH = 500
         private const val BATCH_PAUSE_MS = 10L
         /** The guide's error while the device's clock isn't set (Settings shows it translated). */

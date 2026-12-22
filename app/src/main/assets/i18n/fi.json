@@ -1151,5 +1151,10 @@
 "Couldn't reach the TV.": "TV:hen ei saatu yhteyttä.",
 "Just above the bottom": "Juuri alareunan yläpuolella",
 "Show the original above the translation": "Näytä alkuperäinen käännöksen yläpuolella",
-"This channel's sound can't be played on this device: playing without it": "Kanavan ääntä ei voi toistaa tällä laitteella: toistetaan ilman ääntä"
+"This channel's sound can't be played on this device: playing without it": "Kanavan ääntä ei voi toistaa tällä laitteella: toistetaan ilman ääntä",
+"OpenRouter needs credits on your account for this model. Models ending in :free work without credits: choose one in Settings → AI assistant → Model.": "OpenRouter vaatii tälle mallille krediittejä tililläsi. :free-päätteiset mallit toimivat ilman krediittejä: valitse sellainen kohdassa Asetukset → Tekoälyavustaja → Malli.",
+"Also search descriptions, cast and directors": "Hae myös kuvauksista, näyttelijöistä ja ohjaajista",
+"Programme descriptions and series' cast, director and story. Films are found by name: providers don't list their cast. Slower on very big guides.": "Ohjelmien kuvaukset sekä sarjojen näyttelijät, ohjaaja ja juoni. Elokuvat löytyvät nimellä: palveluntarjoajat eivät kerro niiden näyttelijöitä. Hitaampi hyvin suurilla oppailla.",
+"Hide adult films and series": "Piilota aikuisten elokuvat ja sarjat",
+"The ones the provider marks for adults, and the ones whose name or group says XXX, 18+ or Adult, in every group. Providers send no age ratings, so some may still show.": "Ne, jotka palveluntarjoaja merkitsee aikuisille, ja ne, joiden nimessä tai ryhmässä lukee XXX, 18+ tai Adult, kaikissa ryhmissä. Palveluntarjoajat eivät lähetä ikärajoja, joten osa voi vielä näkyä."
 }

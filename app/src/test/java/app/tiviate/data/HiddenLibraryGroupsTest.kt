@@ -103,6 +103,39 @@ class HiddenLibraryGroupsTest {
         assertEquals(listOf("Alpha", "Delta", "Omega"), names(vod.movies(pid, true, null, "", 0)) { it.name })
     }
 
+    /**
+     * Discussion #177: "Hide adult films and series" takes the provider's marked titles and the ones named for adults out of
+     * every list, also inside an ordinary group (Comedy), and a whole group for adults; turned off, they're back.
+     */
+    @Test
+    fun adultTitlesLeaveEveryListWhileHidden() = runBlocking {
+        val pid = seed()
+        vod.upsertMoviesBlocking(
+            listOf(
+                MovieEntity(pid, 4, "Comedy XXX Night", "Comedy", null, null, "mp4", addedAt = 5, sortIndex = 4, syncStamp = 1),
+                MovieEntity(pid, 5, "Plain Comedy", "Comedy", null, null, "mp4", addedAt = 4, sortIndex = 5, syncStamp = 1),
+                MovieEntity(pid, 6, "Anything", "For Adults", null, null, "mp4", addedAt = 3, sortIndex = 6, syncStamp = 1),
+                MovieEntity(pid, 9, "Flagged By Provider", "Drama", null, null, "mp4", addedAt = 2, sortIndex = 9, syncStamp = 1),
+            ),
+        )
+        LibraryRepository.markAdult(db, pid, flaggedMovies = setOf(9L), flaggedSeries = emptySet(), stamp = 1)
+        val all = listOf("Alpha", "Delta", "Omega", "Comedy XXX Night", "Plain Comedy", "Anything", "Flagged By Provider")
+        assertEquals("off: all of them", all, names(vod.movies(pid, true, null, "", 0)) { it.name })
+
+        repo.hideAdult(true)
+        assertEquals(listOf("Alpha", "Delta", "Omega", "Plain Comedy"), names(vod.movies(pid, true, null, "", 0)) { it.name })
+        assertEquals("inside Comedy too", listOf("Plain Comedy"), names(vod.movies(pid, false, "Comedy", "", 0)) { it.name })
+        assertTrue("the group for adults is gone", vod.movieCategories(pid).first().none { it.name == "For Adults" })
+        assertTrue(vod.recentMovies(pid, 20).first().none { it.name in setOf("Comedy XXX Night", "Anything", "Flagged By Provider") })
+        assertEquals(emptyList<String>(), vod.moviesNamedLike(pid, "XXX").map { it.name })
+        // The next library update keeps the provider's marks and the names' ones.
+        LibraryRepository.markAdult(db, pid, flaggedMovies = setOf(9L), flaggedSeries = emptySet(), stamp = 2)
+        assertEquals(listOf("Alpha", "Delta", "Omega", "Plain Comedy"), names(vod.movies(pid, true, null, "", 0)) { it.name })
+
+        repo.hideAdult(false)
+        assertEquals(all, names(vod.movies(pid, true, null, "", 0)) { it.name })
+    }
+
     @Test
     fun seriesGroupsAreTheirOwn() = runBlocking {
         val pid = seed()

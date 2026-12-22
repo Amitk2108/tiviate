@@ -2,6 +2,20 @@
 
 All notable changes to Tiviate. Versions follow `versionName` in `app/build.gradle.kts`.
 
+## 0.9.15 — 2026-12-22
+
+### New
+- **Stalker portals' own TV guide** (#142, report 322): a portal playlist without a guide link now fills the TV guide from the portal itself, as a MAG box does.
+- **Settings → Parental control → "Hide adult films and series"** (discussion #177), off by default: films and series the provider marks for adults, and the ones whose name or group says XXX, 18+ or Adult, leave every list, also inside ordinary groups. Providers send no age ratings, so this goes by those marks.
+- **Settings → Appearance → "Also search descriptions, cast and directors"** (discussion #176), off by default: search also finds programmes by words in their description, and series by their cast, director and story.
+- **Recordings keep the stream's subtitles** (PR #178 by dav-hofmann): they show when the recording plays. A subtitle list that doesn't load is left out; picture and sound record as before.
+
+### Fixed
+- **A film or recording went black after the home screen** (#179): back in Tiviate, it goes on from where it was.
+- **Ask Tiviate on Groq's free plan** ("Request too large", report 321): asked again with a shorter list of settings, which fits the plan's limit.
+- **OpenRouter models that need credits** now say so, and that models ending in ":free" work without them (report 320).
+- **Panel transparency** now reaches the TV guide shown over the video (report 248).
+
 ## 0.9.14 — 2026-12-22
 
 ### Fixed

@@ -119,12 +119,30 @@ fun VodPlayerScreen(item: VodPlay) {
         val info = engine.seekInfo() ?: return
         graph.appScope.launch { graph.library.saveProgress(item, info.positionMs, info.durationMs) }
     }
+    // GitHub #179: leaving for the home screen stops playback (the provider's connection is freed); back on screen, the
+    // film or recording starts again where it was instead of leaving a black screen.
+    var startAt by remember(item) { mutableLongStateOf(item.startAtMs) }
+    var session by remember(item) { mutableIntStateOf(0) }
+    val lifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
+    DisposableEffect(lifecycle, item) {
+        var left = false
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+            when (event) {
+                // Before the app stops the player (MainActivity.onStop runs this first).
+                androidx.lifecycle.Lifecycle.Event.ON_STOP -> { left = true; engine.seekInfo()?.positionMs?.let { startAt = it }; save() }
+                androidx.lifecycle.Lifecycle.Event.ON_START -> if (left) { left = false; if (engine.state.value.channelKey == null) session++ }
+                else -> {}
+            }
+        }
+        lifecycle.addObserver(observer)
+        onDispose { lifecycle.removeObserver(observer) }
+    }
     // The player lives on the main thread; the lookup below may resume elsewhere (it did in tests).
-    LaunchedEffect(item) { kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main.immediate) {
+    LaunchedEffect(item, session) { kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main.immediate) {
         // A subtitle chosen from the internet for this title comes back with it.
         val saved = if (item.itemKey.startsWith("recording:")) null
             else graph.library.pref(item.playlistId, LibraryRepository.titleKey(item))?.subtitlePath?.let(::File)?.takeIf { it.exists() }
-        graph.player.playVod(item.url, item.itemKey, item.startAtMs, item.userAgent, saved?.let { ExternalSubtitle(it.path, null, ONLINE_LABEL) })
+        graph.player.playVod(item.url, item.itemKey, startAt, item.userAgent, saved?.let { ExternalSubtitle(it.path, null, ONLINE_LABEL) })
         while (true) { delay(10_000); save() }
     } }
     DisposableEffect(item) {

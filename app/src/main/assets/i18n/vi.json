@@ -1152,5 +1152,10 @@
 "Couldn't reach the TV.": "Không kết nối được với TV.",
 "Just above the bottom": "Ngay trên mép dưới",
 "Show the original above the translation": "Hiện bản gốc phía trên bản dịch",
-"This channel's sound can't be played on this device: playing without it": "Không phát được âm thanh của kênh này trên thiết bị: đang phát không có tiếng"
+"This channel's sound can't be played on this device: playing without it": "Không phát được âm thanh của kênh này trên thiết bị: đang phát không có tiếng",
+"OpenRouter needs credits on your account for this model. Models ending in :free work without credits: choose one in Settings → AI assistant → Model.": "OpenRouter cần tín dụng trong tài khoản của bạn cho mô hình này. Các mô hình kết thúc bằng :free chạy không cần tín dụng: chọn một mô hình trong Cài đặt → Trợ lý AI → Mô hình.",
+"Also search descriptions, cast and directors": "Tìm cả trong mô tả, diễn viên và đạo diễn",
+"Programme descriptions and series' cast, director and story. Films are found by name: providers don't list their cast. Slower on very big guides.": "Mô tả chương trình và diễn viên, đạo diễn, nội dung của phim bộ. Phim lẻ được tìm theo tên: nhà cung cấp không ghi diễn viên. Chậm hơn với lịch phát sóng rất lớn.",
+"Hide adult films and series": "Ẩn phim lẻ và phim bộ người lớn",
+"The ones the provider marks for adults, and the ones whose name or group says XXX, 18+ or Adult, in every group. Providers send no age ratings, so some may still show.": "Những phim nhà cung cấp đánh dấu dành cho người lớn và những phim có tên hoặc nhóm ghi XXX, 18+ hoặc Adult, trong mọi nhóm. Nhà cung cấp không gửi phân loại độ tuổi nên một số vẫn có thể hiện."
 }

@@ -52,6 +52,9 @@ data class StalkerSeason(val number: Int, val name: String, val cmd: String, val
 /** A programme in the portal's own guide: its id makes the archive link. */
 data class StalkerProgramme(val id: String, val startSec: Long, val stopSec: Long, val archived: Boolean)
 
+/** A programme of the portal's guide for its channels (get_epg_info, GitHub #142). */
+data class StalkerGuideEntry(val title: String, val description: String?, val startSec: Long, val stopSec: Long)
+
 /** One page of a portal list and how many items the whole list has. */
 data class StalkerPage<T>(val items: List<T>, val total: Int?, val perPage: Int?)
 
@@ -167,6 +170,46 @@ object StalkerJson {
 
     /** A page of the portal's guide for one channel (get_simple_data_table). */
     fun programmes(src: BufferedSource): StalkerPage<StalkerProgramme> = page(src) { r -> programme(r) } ?: StalkerPage(emptyList(), 0, null)
+
+    /**
+     * The portal's guide for every channel at once (itv get_epg_info, GitHub #142): {"js":{"data":{"<channel id>":[…]}}},
+     * as channel id and programme pairs; null when the answer isn't the portal's.
+     */
+    fun guide(src: BufferedSource): List<Pair<String, StalkerGuideEntry>>? = js(src) { r ->
+        val out = ArrayList<Pair<String, StalkerGuideEntry>>()
+        obj(r) { n ->
+            if (n != "data") return@obj false
+            if (r.peek() != JsonReader.Token.BEGIN_OBJECT) { r.skipValue(); return@obj true } // [] when the portal has none
+            r.beginObject()
+            while (r.hasNext()) {
+                val channel = r.nextName()
+                if (r.peek() != JsonReader.Token.BEGIN_ARRAY) { r.skipValue(); continue }
+                array(r) { guideEntry(r)?.let { out += channel to it } }
+            }
+            r.endObject()
+            true
+        }
+        out
+    }
+
+    private fun guideEntry(r: JsonReader): StalkerGuideEntry? {
+        var title: String? = null
+        var description: String? = null
+        var start: Long? = null
+        var stop: Long? = null
+        obj(r) { n ->
+            when (n) {
+                "name" -> { title = string(r)?.trim(); true }
+                "descr" -> { description = string(r)?.trim()?.ifEmpty { null }; true }
+                "start_timestamp" -> { start = long(r); true }
+                "stop_timestamp" -> { stop = long(r); true }
+                else -> false
+            }
+        }
+        val from = start ?: return null
+        val to = stop?.takeIf { it > from } ?: return null
+        return StalkerGuideEntry(title?.ifEmpty { null } ?: return null, description, from, to)
+    }
 
     /** The playable link create_link answers with. */
     fun link(src: BufferedSource): String? = js(src) { r ->

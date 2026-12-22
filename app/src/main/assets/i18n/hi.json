@@ -1152,5 +1152,10 @@
 "Couldn't reach the TV.": "TV तक नहीं पहुँच सके।",
 "Just above the bottom": "नीचे से ज़रा ऊपर",
 "Show the original above the translation": "अनुवाद के ऊपर मूल पंक्ति दिखाएँ",
-"This channel's sound can't be played on this device: playing without it": "इस चैनल की आवाज़ इस डिवाइस पर नहीं चल सकती: बिना आवाज़ के चल रहा है"
+"This channel's sound can't be played on this device: playing without it": "इस चैनल की आवाज़ इस डिवाइस पर नहीं चल सकती: बिना आवाज़ के चल रहा है",
+"OpenRouter needs credits on your account for this model. Models ending in :free work without credits: choose one in Settings → AI assistant → Model.": "इस मॉडल के लिए OpenRouter को आपके खाते में क्रेडिट चाहिए। :free पर ख़त्म होने वाले मॉडल बिना क्रेडिट के चलते हैं: सेटिंग्स → AI सहायक → मॉडल में कोई एक चुनें।",
+"Also search descriptions, cast and directors": "विवरण, कलाकारों और निर्देशकों में भी खोजें",
+"Programme descriptions and series' cast, director and story. Films are found by name: providers don't list their cast. Slower on very big guides.": "कार्यक्रमों के विवरण और सीरीज़ के कलाकार, निर्देशक और कहानी। फ़िल्में नाम से मिलती हैं: प्रदाता उनके कलाकार नहीं बताते। बहुत बड़ी गाइड पर धीमा।",
+"Hide adult films and series": "वयस्कों की फ़िल्में और सीरीज़ छिपाएँ",
+"The ones the provider marks for adults, and the ones whose name or group says XXX, 18+ or Adult, in every group. Providers send no age ratings, so some may still show.": "जिन्हें प्रदाता वयस्कों के लिए चिह्नित करता है, और जिनके नाम या ग्रुप में XXX, 18+ या Adult लिखा है, हर ग्रुप में। प्रदाता उम्र की रेटिंग नहीं भेजते, इसलिए कुछ अब भी दिख सकती हैं।"
 }

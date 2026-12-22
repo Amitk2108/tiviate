@@ -1150,5 +1150,10 @@
 "Couldn't reach the TV.": "Nevar sasniegt televizoru.",
 "Just above the bottom": "Tieši virs apakšas",
 "Show the original above the translation": "Rādīt oriģinālu virs tulkojuma",
-"This channel's sound can't be played on this device: playing without it": "Šī kanāla skaņu šajā ierīcē nevar atskaņot: rāda bez skaņas"
+"This channel's sound can't be played on this device: playing without it": "Šī kanāla skaņu šajā ierīcē nevar atskaņot: rāda bez skaņas",
+"OpenRouter needs credits on your account for this model. Models ending in :free work without credits: choose one in Settings → AI assistant → Model.": "OpenRouter šim modelim vajag kredītus jūsu kontā. Modeļi, kuru nosaukums beidzas ar :free, darbojas bez kredītiem: izvēlieties vienu sadaļā Iestatījumi → MI asistents → Modelis.",
+"Also search descriptions, cast and directors": "Meklēt arī aprakstos, aktieros un režisoros",
+"Programme descriptions and series' cast, director and story. Films are found by name: providers don't list their cast. Slower on very big guides.": "Raidījumu apraksti un seriālu aktieri, režisors un sižets. Filmas atrod pēc nosaukuma: piegādātāji nenorāda to aktierus. Lēnāk ar ļoti lieliem ceļvežiem.",
+"Hide adult films and series": "Slēpt filmas un seriālus pieaugušajiem",
+"The ones the provider marks for adults, and the ones whose name or group says XXX, 18+ or Adult, in every group. Providers send no age ratings, so some may still show.": "Tos, ko piegādātājs atzīmē pieaugušajiem, un tos, kuru nosaukumā vai grupā ir XXX, 18+ vai Adult, visās grupās. Piegādātāji nesūta vecuma ierobežojumus, tāpēc daži vēl var parādīties."
 }
