@@ -4,6 +4,8 @@ import java.io.IOException
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import okhttp3.HttpUrl
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -67,6 +69,11 @@ private suspend fun post(http: OkHttpClient, request: Request): JSONObject = wit
 private suspend fun get(http: OkHttpClient, request: Request): JSONObject = post(http, request)
 
 /** An HTTP error as one of [AiException.Kind], with the service's message ({"error": {"message": …}} on both kinds). */
+/** The service address and a path. A typed address that isn't a web address is an error to show, not a crash (reports 307, 308, 313). */
+internal fun aiUrl(address: String, path: String): HttpUrl =
+    "${address.trim().trimEnd('/')}/$path".toHttpUrlOrNull()
+        ?: throw AiException(AiException.Kind.NETWORK, "Not a web address: ${address.take(60)}")
+
 internal fun failure(code: Int, json: JSONObject?, text: String): AiException {
     val error = json?.opt("error")
     val message = when (error) {
@@ -127,7 +134,7 @@ internal class ClaudeChat(
         if (EFFORT_MODELS.containsMatchIn(model)) body.put("output_config", JSONObject().put("effort", "low"))
         val fallback = FALLBACK_MODELS.containsMatchIn(model)
         if (fallback) body.put("fallbacks", "default")
-        val request = Request.Builder().url("$address/messages")
+        val request = Request.Builder().url(aiUrl(address, "messages"))
             .header("x-api-key", key)
             .header("anthropic-version", API_VERSION)
             .apply { if (fallback) header("anthropic-beta", "server-side-fallback-2026-07-01") }
@@ -160,7 +167,7 @@ internal class ClaudeChat(
         private val FALLBACK_MODELS = Regex("claude-(opus-5-5|sonnet-5-5|fable-5-[12])")
 
         suspend fun models(http: OkHttpClient, key: String, address: String = AiService.CLAUDE.address!!): List<String> {
-            val request = Request.Builder().url("$address/models?limit=100").header("x-api-key", key).header("anthropic-version", API_VERSION).get().build()
+            val request = Request.Builder().url(aiUrl(address, "models?limit=100")).header("x-api-key", key).header("anthropic-version", API_VERSION).get().build()
             val data = get(http, request).optJSONArray("data") ?: JSONArray()
             return (0 until data.length()).mapNotNull { data.optJSONObject(it)?.optString("id")?.ifEmpty { null } }
         }
@@ -207,7 +214,7 @@ internal class OpenAiChat(
                     put("tool_choice", "auto")
                 }
             }
-        val request = Request.Builder().url("${address.trimEnd('/')}/chat/completions")
+        val request = Request.Builder().url(aiUrl(address, "chat/completions"))
             .apply { if (!key.isNullOrBlank()) header("Authorization", "Bearer $key") }
             // OpenRouter shows the app by these (optional elsewhere, ignored by the others).
             .header("X-Title", "Tiviate")
@@ -241,7 +248,7 @@ internal class OpenAiChat(
 
     companion object {
         suspend fun models(http: OkHttpClient, key: String?, address: String): List<String> {
-            val request = Request.Builder().url("${address.trimEnd('/')}/models").apply { if (!key.isNullOrBlank()) header("Authorization", "Bearer $key") }.get().build()
+            val request = Request.Builder().url(aiUrl(address, "models")).apply { if (!key.isNullOrBlank()) header("Authorization", "Bearer $key") }.get().build()
             val data = get(http, request).optJSONArray("data") ?: JSONArray()
             // Gemini names its models "models/…"; the chat request takes the same id it lists.
             return (0 until data.length()).mapNotNull { data.optJSONObject(it)?.optString("id")?.ifEmpty { null } }.sorted()

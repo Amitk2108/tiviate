@@ -143,7 +143,7 @@ object LiveCaptions : TeeAudioProcessor.AudioBufferSink {
             .addFormDataPart("response_format", "json")
             .addFormDataPart("file", "speech.wav", wav.toRequestBody("audio/wav".toMediaType()))
             .build()
-        val request = Request.Builder().url("$address/audio/transcriptions")
+        val request = Request.Builder().url(aiUrl(address, "audio/transcriptions"))
             .apply { if (!s.aiKey.isNullOrBlank()) header("Authorization", "Bearer ${s.aiKey}") }
             .post(body).build()
         val http = g.http.newBuilder().callTimeout(30, TimeUnit.SECONDS).build()

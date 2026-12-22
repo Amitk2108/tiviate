@@ -142,4 +142,23 @@ class AiChatTest {
         val gone = ClaudeChat(http, "k", "claude-haiku-5-5", "s", tools, "http://127.0.0.1:1/v1")
         try { gone.ask("hi"); fail("reached nothing") } catch (e: AiException) { assertEquals(AiException.Kind.NETWORK, e.kind) }
     }
+
+    @Test
+    fun anAddressThatIsNotAWebAddressIsAnErrorNotACrash() {
+        // Reports 307, 308, 313: "zee Ma…" or an empty address reached OkHttp, which threw IllegalArgumentException.
+        for (bad in listOf("", "zee Marathi", "192.168.1.2:11434/v1")) {
+            try {
+                runBlocking { OpenAiChat.models(OkHttpClient(), null, bad) }
+                fail("no error for '$bad'")
+            } catch (e: AiException) {
+                assertEquals(AiException.Kind.NETWORK, e.kind)
+            }
+        }
+        try {
+            runBlocking { ClaudeChat.models(OkHttpClient(), "k", "api.anthropic.com/v1") }
+            fail("no error")
+        } catch (e: AiException) {
+            assertEquals(AiException.Kind.NETWORK, e.kind)
+        }
+    }
 }
