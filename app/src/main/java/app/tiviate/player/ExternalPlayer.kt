@@ -24,15 +24,34 @@ object ExternalPlayer {
      * player"), so the picker shows only the first time. Without it the picker always shows, and its choice is remembered.
      */
     fun open(context: Context, url: String, title: String, useRemembered: Boolean = false): Boolean {
+        // Report 318: a portal channel's link ("stalker://…") means nothing to VLC. The portal's real link is asked for
+        // first (a network call: off the main thread), then handed over.
+        if (url.startsWith(app.tiviate.data.stalker.StalkerLinks.SCHEME + "://")) {
+            Thread {
+                val real = runCatching { app.tiviate.data.stalker.StalkerLinks.resolve(url) }.getOrNull()
+                android.os.Handler(android.os.Looper.getMainLooper()).post {
+                    if (real == null) app.tiviate.data.EventLog.note("Player", "Another player: the portal gave no link for $title")
+                    else hand(context, real, title, useRemembered, app.tiviate.data.stalker.StalkerLinks.headers(url) + ("User-Agent" to app.tiviate.data.stalker.StalkerPortal.MAG_AGENT))
+                }
+            }.start()
+            return true
+        }
+        return hand(context, url, title, useRemembered, emptyMap())
+    }
+
+    private fun hand(context: Context, url: String, title: String, useRemembered: Boolean, headers: Map<String, String>): Boolean {
         val intent = Intent(Intent.ACTION_VIEW)
             .setDataAndType(Uri.parse(url), "video/*")
             .putExtra("title", title)
+            // MX Player and Just Player read headers from here; a portal's stream server may refuse a request without them.
+            .apply { if (headers.isNotEmpty()) putExtra("headers", headers.flatMap { listOf(it.key, it.value) }.toTypedArray()) }
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         val saved = remembered(context)
         if (useRemembered && saved != null) {
             try {
                 context.startActivity(Intent(intent).setPackage(saved))
                 handedOff = true
+                app.tiviate.data.EventLog.note("Player", "Another player ($saved): ${app.tiviate.data.Logs.archiveForm(url)}")
                 return true
             } catch (e: ActivityNotFoundException) {
                 forget(context) // uninstalled: ask again
@@ -46,8 +65,10 @@ object ExternalPlayer {
         return try {
             context.startActivity(Intent.createChooser(intent, title, chosen.intentSender).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             handedOff = true
+            app.tiviate.data.EventLog.note("Player", "Another player (picker): ${app.tiviate.data.Logs.archiveForm(url)}")
             true
         } catch (e: ActivityNotFoundException) {
+            app.tiviate.data.EventLog.note("Player", "Another player: none installed")
             false
         }
     }

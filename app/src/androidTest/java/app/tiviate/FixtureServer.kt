@@ -612,6 +612,8 @@ class FixtureServer {
             )
         }
         val q = last.getString("content").lowercase()
+        // AI subtitles: a translation is the line, marked.
+        if (messages.getJSONObject(0).optString("content").startsWith("You translate TV subtitles")) return answer("[translated] " + last.getString("content"))
         return when {
             "subtitle" in q -> call("change_setting", org.json.JSONObject().put("id", "setting_subtitle_size").put("value", "LARGE"))
             "radar" in q -> call("setting_details", org.json.JSONObject().put("id", "setting_show_radar"))

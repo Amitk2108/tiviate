@@ -1145,5 +1145,7 @@
 "Speech model": "Talmodell",
 "Translate into": "Översätt till",
 "Type, or speak with your phone's microphone: the TV answers here and on screen.": "Skriv eller tala i telefonens mikrofon: tv:n svarar här och på skärmen.",
-"Couldn't reach the TV.": "Kunde inte nå tv:n."
+"Couldn't reach the TV.": "Kunde inte nå tv:n.",
+"Just above the bottom": "Strax ovanför nederkanten",
+"Show the original above the translation": "Visa originalet ovanför översättningen"
 }

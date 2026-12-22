@@ -1,0 +1,1 @@
+Fixed: archive on providers whose archive looks like live TV; Another player (VLC) on Stalker channels; FHD channels stuck loading; provider ids shown as episode numbers. New: description beside the small guide preview, audio and subtitle languages in channel details, original above AI-translated subtitles, a lower subtitle position.

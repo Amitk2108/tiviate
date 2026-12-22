@@ -1149,5 +1149,7 @@
 "Speech model": "Modelo de voz",
 "Translate into": "Traducir a",
 "Type, or speak with your phone's microphone: the TV answers here and on screen.": "Escribe o habla con el micrófono del móvil: la TV responde aquí y en pantalla.",
-"Couldn't reach the TV.": "No se pudo contactar con la TV."
+"Couldn't reach the TV.": "No se pudo contactar con la TV.",
+"Just above the bottom": "Justo por encima del borde inferior",
+"Show the original above the translation": "Mostrar el original encima de la traducción"
 }

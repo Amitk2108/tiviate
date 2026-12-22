@@ -22,6 +22,10 @@ class SubtitleTranslator(private val graph: AppGraph, private val clock: () -> L
     /** The line to show now (translated, or the original while it is being translated or when that failed). */
     val text: StateFlow<String?> = _text
 
+    private val _original = MutableStateFlow<String?>(null)
+    /** The line as the channel sends it, for "Show the original above the translation" (discussion #175). */
+    val original: StateFlow<String?> = _original
+
     private val cache = LruCache<String, String>(400)
     private var job: Job? = null
     private var current: String? = null
@@ -30,6 +34,7 @@ class SubtitleTranslator(private val graph: AppGraph, private val clock: () -> L
     /** From the player, on its thread, each time the subtitle lines change ([lines] null: none shown). */
     fun onCues(lines: String?) {
         current = lines
+        _original.value = lines?.takeIf { it.isNotBlank() }
         job?.cancel()
         if (lines.isNullOrBlank()) { _text.value = null; return }
         cache.get(lines)?.let { _text.value = it; return }
@@ -50,6 +55,7 @@ class SubtitleTranslator(private val graph: AppGraph, private val clock: () -> L
     fun clear() {
         job?.cancel()
         current = null
+        _original.value = null
         _text.value = null
     }
 

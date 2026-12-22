@@ -114,7 +114,8 @@ class PlaylistSyncer(
             throw e
         } catch (e: Exception) {
             if (panel == null) throw e
-            app.tiviate.data.EventLog.problem("Sync", "${p.name}: the M3U link failed (${e.message}); loading through the panel's API")
+            // A note, not a problem report: the provider's link failed and Tiviate carried on (report 312 was noise).
+            app.tiviate.data.EventLog.note("Sync", "${p.name}: the M3U link failed (${e.message}); loading through the panel's API")
             try {
                 // Keys as the M3U gives them, so favourites, numbers and hidden channels stay on their channels.
                 syncXtream(p, writer.restart(), panel, m3uKeys = true)
@@ -189,7 +190,7 @@ class PlaylistSyncer(
             val (alt, found) = backups.firstNotNullOfOrNull { b -> runCatching { b to account(creds.copy(server = b)) }.getOrNull() } ?: throw e
             creds = creds.copy(server = alt)
             db.playlists().moveServerBlocking(p.id, alt, (listOf(main) + backups.filter { it != alt }).joinToString(", "))
-            app.tiviate.data.EventLog.problem("Sync", "${p.name}: the server didn't answer (${e.message}); ${java.net.URI(alt).host} did, and is the server now")
+            app.tiviate.data.EventLog.note("Sync", "${p.name}: the server didn't answer (${e.message}); ${java.net.URI(alt).host} did, and is the server now")
             found
         }
         if (!account.authorized) throw SyncException("Xtream login failed — check the server, username and password")

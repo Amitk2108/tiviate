@@ -8,3 +8,6 @@
 -keep class androidx.media3.decoder.ffmpeg.FfmpegAudioRenderer {
     <init>(android.os.Handler, androidx.media3.exoplayer.audio.AudioRendererEventListener, androidx.media3.exoplayer.audio.AudioSink);
 }
+
+# Report 315: "None of the available extractors (b, b, d, …)": their real names make the log readable.
+-keepnames class * implements androidx.media3.extractor.Extractor

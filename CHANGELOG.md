@@ -2,6 +2,21 @@
 
 All notable changes to Tiviate. Versions follow `versionName` in `app/build.gradle.kts`.
 
+## 0.9.12 — 2026-12-22
+
+### Fixed
+- **Archive (catch-up) that never played** on providers whose archive link answers like live TV but starts at the programme (`?utc=`, `?offset=…&utcstart=`): Tiviate took it for live TV and gave up. It now checks where the list starts, or compares it with the channel's live list, and plays the archive (#105, discussion #99, reports 299, 315, 244).
+- **"Another player" (VLC, MX Player) did nothing on Stalker portal channels**: the portal's real link is now asked for first and handed over (report 318).
+- **FHD channels "stuck loading" with the stream already downloaded**: when a decoder takes data but gives nothing back, Tiviate now moves to the software one by itself (report 318).
+- **Numbers after the programme times in the TV guide** ("· 567390586"): those were the provider's own programme ids, now left out; real episode numbers still show (discussion #171).
+
+### New
+- **The programme's description** in the TV guide's header also beside the smaller video preview (discussion #171).
+- **Sound tracks and subtitles in the channel details**: "Audio: DE · EN" and "Subtitles: DE · EN" when a channel has them (discussion #173).
+- **Settings → AI assistant → "Show the original above the translation"** for AI subtitles, off by default (discussion #175).
+- **Subtitle position "Just above the bottom"**, between "At the bottom" and "A little higher" (#169).
+- **Clearer logs** for the developer: why an archive link was taken for live TV, which decoder a stall is in, the player a channel was handed to. Problems Tiviate handles itself (a playlist link that falls back to the panel) are no longer sent as automatic reports.
+
 ## 0.9.11 — 2026-12-22
 
 ### Fixed

@@ -224,7 +224,11 @@ class Media3Engine(
                         request = r.copy(url = next, originalUrl = next, forcedMime = null, alternatives = r.alternatives.drop(1))
                         startCurrent()
                     } else {
-                        app.tiviate.data.EventLog.note("Player", if (buffering) "Stuck loading for ${settings.stuckRestartSec} s (retry ${reconnector.attempt}, ${p.totalBufferedDuration} ms buffered)" else "Picture stuck for 10 s (retry ${reconnector.attempt})")
+                        app.tiviate.data.EventLog.note("Player", (if (buffering) "Stuck loading for ${settings.stuckRestartSec} s (retry ${reconnector.attempt}, ${p.totalBufferedDuration} ms buffered)" else "Picture stuck for 10 s (retry ${reconnector.attempt})") + "; " + decoderCounts(p))
+                        if (buffering && p.totalBufferedDuration >= 5_000 && stuckWithData(p)) {
+                            main.removeCallbacks(retryRunnable)
+                            reconnector.reset()
+                        }
                     }
                 }
                 // Tunnelled video shows frames the app can't check for a frozen picture; a software decoder in use has nothing to fall back to.
@@ -332,7 +336,12 @@ class Media3Engine(
             val video = tracks.selectedFormat(C.TRACK_TYPE_VIDEO)
             val audio = tracks.selectedFormat(C.TRACK_TYPE_AUDIO)
             _state.update {
-                it.copy(frameRate = video?.frameRate?.takeIf { f -> f > 0 } ?: it.frameRate, audioLabel = audio?.let(::audioBadge))
+                it.copy(
+                    frameRate = video?.frameRate?.takeIf { f -> f > 0 } ?: it.frameRate, audioLabel = audio?.let(::audioBadge),
+                    audioLanguages = tracks.formats(C.TRACK_TYPE_AUDIO).map { f -> f.language },
+                    // Not the closed captions Tiviate offers on every MPEG-TS channel: those may well be empty.
+                    subtitleLanguages = tracks.formats(C.TRACK_TYPE_TEXT).filterNot { f -> isClosedCaptions(f) && f.language == null }.map { f -> f.language },
+                )
             }
         }
 
@@ -689,6 +698,43 @@ class Media3Engine(
         rebuildAndResume()
     }
 
+    /** For the log: how much each decoder took in and gave out, which shows which one a stall is in (report 318). */
+    private fun decoderCounts(p: ExoPlayer): String {
+        fun of(name: String, c: androidx.media3.exoplayer.DecoderCounters?) =
+            c?.let { it.ensureUpdated(); "$name ${it.queuedInputBufferCount} in, ${it.renderedOutputBufferCount} out" } ?: "$name no decoder"
+        return of("picture", p.videoDecoderCounters) + ", " + of("sound", p.audioDecoderCounters)
+    }
+
+    /**
+     * Report 318 (Galaxy S25 Ultra, FHD channels with Dolby sound): "Stuck loading" with 13 s of the stream downloaded, so
+     * it isn't the network: a decoder isn't taking the data. The one stuck gives way to the software one, for this run of
+     * the app, as after a frozen picture or a failed sound decoder. False when nothing is left to try.
+     */
+    private fun stuckWithData(p: ExoPlayer): Boolean {
+        val video = p.videoDecoderCounters?.also { it.ensureUpdated() }
+        val pictureStuck = p.videoFormat != null && (video == null || video.renderedOutputBufferCount <= 1)
+        // The picture waits for the sound's clock: one stuck in the device's Dolby decoder stops both, and kaczi99 found
+        // "Prefer software video decoder" didn't help. Sound the device decodes itself, other than AAC, goes first.
+        val ownSound = !softwareAudio && !settings.preferSoftwareAudio && p.audioFormat?.sampleMimeType in DEVICE_DECODED_SOUND
+        when {
+            ownSound -> {
+                softwareAudio = true
+                app.tiviate.data.EventLog.note("Player", "Stuck with the stream downloaded: Tiviate's own sound decoder (${p.audioFormat?.sampleMimeType}) from now on")
+            }
+            pictureStuck && !softwareVideo && !settings.preferSoftwareDecoder && !settings.useTunneling -> {
+                softwareVideo = true
+                app.tiviate.data.EventLog.note("Player", "Stuck with the stream downloaded and no pictures out: software video decoder from now on")
+            }
+            !softwareAudio && !settings.preferSoftwareAudio && p.audioFormat != null -> {
+                softwareAudio = true
+                app.tiviate.data.EventLog.note("Player", "Stuck with the stream downloaded: Tiviate's own sound decoder (${p.audioFormat?.sampleMimeType}) from now on")
+            }
+            else -> return false
+        }
+        rebuildAndResume()
+        return true
+    }
+
     /** A new player with the decoders chosen now, carrying on where the stream was. */
     private fun rebuildAndResume() {
         player.removeListener(listener)
@@ -846,9 +892,40 @@ class Media3Engine(
         val window = timeline.getWindow(player.currentMediaItemIndex.coerceIn(0, timeline.windowCount - 1), androidx.media3.common.Timeline.Window())
         if (window.durationMs == C.TIME_UNSET || window.durationMs <= 0) return // not known yet: the next update
         request = r.copy(archiveChecked = true)
-        if (!archiveIgnored(r.url, archiveLive, window.isLive, window.durationMs, span.first, span.second, System.currentTimeMillis())) return
+        val now = System.currentTimeMillis()
+        val form = app.tiviate.data.Logs.archiveForm(r.url)
+        val list = archiveListNote(window.isLive, window.durationMs, window.windowStartTimeMs, span.first, now)
+        if (!archiveIgnored(r.url, archiveLive, window.isLive, window.durationMs, window.windowStartTimeMs, span.first, span.second, now)) {
+            app.tiviate.data.EventLog.note("Player", "$form: playing as the archive ($list)")
+            return
+        }
+        // No clock in the list: a timeshift server (?utc=, ?offset=&utcstart=) answers with a live-style list that starts at
+        // the programme, and one that ignored the query with its live list (#31): the live list itself tells them apart.
+        val live = archiveLive
+        val hls = player.currentManifest as? androidx.media3.exoplayer.hls.HlsManifest
+        if (window.windowStartTimeMs == C.TIME_UNSET && hls != null && live != null) {
+            val names = segmentNames(hls.mediaPlaylist.segments.map { it.url })
+            val headers = r.headers + ("User-Agent" to r.userAgent)
+            Thread {
+                val liveNames = runCatching { liveSegmentNames(http, live, headers) }.getOrNull()
+                main.post {
+                    if (request?.url != r.url) return@post
+                    when {
+                        liveNames == null -> archiveIsLive(r, "$list; the live list didn't load to compare")
+                        liveNames.none { it in names } -> app.tiviate.data.EventLog.note("Player", "$form: playing as the archive ($list, other segments than live TV: a timeshift from the programme)")
+                        else -> archiveIsLive(r, "$list, the same segments as live TV")
+                    }
+                }
+            }.start()
+            return
+        }
+        archiveIsLive(r, list)
+    }
+
+    /** The server ignored the archive link: the next form, or the caller plays the channel live. */
+    private fun archiveIsLive(r: Request, why: String) {
         val next = r.alternatives.firstOrNull()
-        app.tiviate.data.EventLog.note("Player", "${app.tiviate.data.Logs.archiveForm(r.url)}: the server sent live TV, not the archive" + (next?.let { "; next: ${app.tiviate.data.Logs.archiveForm(it)}" } ?: ""))
+        app.tiviate.data.EventLog.note("Player", "${app.tiviate.data.Logs.archiveForm(r.url)}: the server sent live TV, not the archive ($why)" + (next?.let { "; next: ${app.tiviate.data.Logs.archiveForm(it)}" } ?: ""))
         if (next != null) {
             request = r.copy(url = next, originalUrl = next, forcedMime = null, alternatives = r.alternatives.drop(1))
             startCurrent()
@@ -1113,6 +1190,11 @@ class Media3Engine(
         /** Live channels get a seek bar only when the provider keeps at least this much to rewind. */
         private const val MIN_REWIND_MS = 2 * 60_000L
         private const val LIVE_EDGE_MS = 10_000L
+        /** Sound formats whose device decoders were seen to stall (report 318: Samsung's c2.dolby with Dolby Digital). */
+        private val DEVICE_DECODED_SOUND = setOf(
+            MimeTypes.AUDIO_AC3, MimeTypes.AUDIO_E_AC3, MimeTypes.AUDIO_E_AC3_JOC, MimeTypes.AUDIO_AC4,
+            MimeTypes.AUDIO_DTS, MimeTypes.AUDIO_DTS_HD, MimeTypes.AUDIO_MPEG_L2,
+        )
         private const val BUSY_NOTICE = "Your account is busy on another device — waiting for it to free up…"
 
         private const val TS_PAYLOAD_READER_FLAGS =
@@ -1184,16 +1266,44 @@ private fun isEnglish(language: String?) = language?.lowercase()?.let { it == "e
  * sealed playseek answer comes as a "recording", then a fraction of the programme's length gives it away.
  */
 internal fun archiveIgnored(
-    formUrl: String, liveUrl: String?, isLive: Boolean, windowMs: Long, programmeStartMs: Long, programmeEndMs: Long, nowMs: Long,
+    formUrl: String, liveUrl: String?, isLive: Boolean, windowMs: Long, windowStartMs: Long, programmeStartMs: Long, programmeEndMs: Long, nowMs: Long,
 ): Boolean {
     if (liveUrl == null || formUrl == liveUrl || formUrl.substringBefore('?') != liveUrl.substringBefore('?')) return false
     val age = nowMs - programmeStartMs
     if (age < 10 * 60_000 || windowMs <= 0) return false
+    // A list with a clock (EXT-X-PROGRAM-DATE-TIME, DASH): live TV when it starts nearer now than the programme. A
+    // timeshift (Flussonic ?utc=) or a growing list (EDEM) starts at the programme, however short or live-style it is.
+    if (isLive && windowStartMs != C.TIME_UNSET) return windowStartMs > programmeStartMs + age / 2
     if (isLive) return windowMs < age / 2
     // A recording much shorter than the programme: live TV only when Tiviate sealed the list (a playseek link,
     // SealCatchupInterceptor); any other short recording is a short archive and plays.
     val sealed = formUrl.substringBefore('?').endsWith(".m3u8", ignoreCase = true) && Regex("""[?&]playseek=""").containsMatchIn(formUrl)
     return sealed && windowMs < (programmeEndMs - programmeStartMs) / 4
+}
+
+/** For the log (D#99): what the archive link answered, "live-style list, 1 min, starts 4 min ago (the programme 277 min ago)". */
+internal fun archiveListNote(isLive: Boolean, windowMs: Long, windowStartMs: Long, programmeStartMs: Long, nowMs: Long): String {
+    fun min(ms: Long) = if (ms < 120_000) "${ms / 1000} s" else "${ms / 60_000} min"
+    val kind = if (isLive) "live-style list" else "recording"
+    val start = if (windowStartMs == C.TIME_UNSET) "no clock" else "starts ${min(nowMs - windowStartMs)} ago"
+    return "$kind, ${min(windowMs)}, $start; the programme began ${min(nowMs - programmeStartMs)} ago"
+}
+
+/** A segment list's file names, without their queries (tokens change from one list to the next). */
+internal fun segmentNames(urls: List<String>): Set<String> = urls.map { it.substringBefore('?').substringAfterLast('/') }.filter { it.isNotEmpty() }.toSet()
+
+/** The segment names of the channel's live HLS list (its first variant when [url] is a master list); null when it isn't HLS. */
+internal fun liveSegmentNames(http: OkHttpClient, url: String, headers: Map<String, String>): Set<String>? {
+    val client = http.newBuilder().callTimeout(8, java.util.concurrent.TimeUnit.SECONDS).build()
+    fun get(u: String): String = client.newCall(okhttp3.Request.Builder().url(u).apply { headers.forEach { (k, v) -> header(k, v) } }.build()).execute().use { it.body?.string().orEmpty() }
+    fun lines(text: String) = text.lineSequence().map { it.trim() }.filter { it.isNotEmpty() && !it.startsWith("#") }.toList()
+    var text = get(url)
+    if (!text.trimStart().startsWith("#EXTM3U")) return null
+    if ("#EXT-X-STREAM-INF" in text) {
+        val variant = lines(text).firstOrNull() ?: return null
+        text = get(java.net.URI(url).resolve(variant).toString())
+    }
+    return segmentNames(lines(text))
 }
 
 /** The player's buffer limit for a heap of [heapMax] bytes: a quarter of it, between 16 MB and Media3's own ~144 MB. */
@@ -1242,6 +1352,10 @@ internal fun describeTracks(tracks: Tracks): String {
 
 internal fun autoSubtitles(audioLanguage: String?, enabled: Boolean, forAll: Boolean): Boolean =
     enabled && !forAll && isEnglish(audioLanguage)
+
+/** The playable tracks of one type. */
+internal fun androidx.media3.common.Tracks.formats(type: Int): List<Format> =
+    groups.filter { it.type == type }.flatMap { g -> (0 until g.length).filter(g::isTrackSupported).map(g::getTrackFormat) }
 
 internal fun isClosedCaptions(f: Format): Boolean =
     listOf(f.sampleMimeType, f.codecs).any { it == MimeTypes.APPLICATION_CEA608 || it == MimeTypes.APPLICATION_CEA708 }

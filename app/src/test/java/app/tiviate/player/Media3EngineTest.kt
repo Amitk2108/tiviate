@@ -223,8 +223,8 @@ class Media3EngineTest {
         val start = 0L
         val end = 30 * 60_000L // a 30-minute programme
         val now = 2 * 60 * 60_000L // that started two hours ago
-        fun ignored(form: String, isLive: Boolean, windowMs: Long, from: Long = start, to: Long = end) =
-            archiveIgnored(form, live, isLive, windowMs, from, to, now)
+        fun ignored(form: String, isLive: Boolean, windowMs: Long, from: Long = start, to: Long = end, windowStart: Long = androidx.media3.common.C.TIME_UNSET) =
+            archiveIgnored(form, live, isLive, windowMs, windowStart, from, to, now)
         assertTrue("live window of a minute", ignored("$live&utc=0&lutc=7200", isLive = true, windowMs = 60_000))
         assertTrue("the live window, sealed as a recording (playseek)", ignored("$live&playseek=0-1800", isLive = false, windowMs = 12_000))
         assertFalse("a growing list from the start (EDEM)", ignored("$live&utc=0&lutc=7200", isLive = true, windowMs = 7_000_000))
@@ -234,6 +234,30 @@ class Media3EngineTest {
         assertFalse("its own archive path", ignored("http://h/ch/timeshift_abs-0.m3u8", isLive = true, windowMs = 60_000))
         assertFalse("just started: can't tell yet", ignored("$live&utc=0", isLive = true, windowMs = 60_000, from = now - 5 * 60_000, to = now + 25 * 60_000))
         assertFalse("the live link itself", ignored(live, isLive = true, windowMs = 60_000))
+        // D#99, reports 299 315 244: with a clock in the list, where it starts decides, not how long it is.
+        assertFalse("a timeshift from the programme (Flussonic ?utc=)", ignored("$live&utc=0&lutc=7200", isLive = true, windowMs = 60_000, windowStart = start + 60_000))
+        assertTrue("the live window, with a clock", ignored("$live&utc=0&lutc=7200", isLive = true, windowMs = 60_000, windowStart = now - 60_000))
+        assertFalse("a growing list from the start (EDEM), with a clock", ignored("$live&utc=0", isLive = true, windowMs = 7_000_000, windowStart = start))
+    }
+
+    /** D#99: without a clock, the archive's segments against the live list's tell a timeshift from live TV. */
+    @Test
+    fun theLiveListsSegmentsAreReadForTheComparison() {
+        assertEquals(setOf("a.ts", "b.ts"), segmentNames(listOf("http://h/x/a.ts?token=1", "b.ts", "")))
+        val server = okhttp3.mockwebserver.MockWebServer()
+        server.dispatcher = object : okhttp3.mockwebserver.Dispatcher() {
+            override fun dispatch(request: okhttp3.mockwebserver.RecordedRequest) = when (request.path) {
+                "/ch/index.m3u8" -> okhttp3.mockwebserver.MockResponse().setBody("#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=1\nvariant/low.m3u8?t=1\n")
+                "/ch/variant/low.m3u8?t=1" -> okhttp3.mockwebserver.MockResponse().setBody("#EXTM3U\n#EXTINF:6,\nseg-100.ts?t=9\n#EXTINF:6,\nseg-101.ts\n")
+                else -> okhttp3.mockwebserver.MockResponse().setResponseCode(404)
+            }
+        }
+        server.start()
+        try {
+            assertEquals(setOf("seg-100.ts", "seg-101.ts"), liveSegmentNames(okhttp3.OkHttpClient(), server.url("/ch/index.m3u8").toString(), emptyMap()))
+        } finally {
+            server.shutdown()
+        }
     }
 
     /** A live channel on a local server, taken into the rewind buffer; returns once the player has been handed the local list. */

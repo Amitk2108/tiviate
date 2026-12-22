@@ -1149,5 +1149,7 @@
 "Speech model": "מודל דיבור",
 "Translate into": "לתרגם ל",
 "Type, or speak with your phone's microphone: the TV answers here and on screen.": "הקלידו או דברו במיקרופון של הטלפון: הטלוויזיה עונה כאן ועל המסך.",
-"Couldn't reach the TV.": "אין חיבור לטלוויזיה."
+"Couldn't reach the TV.": "אין חיבור לטלוויזיה.",
+"Just above the bottom": "מעט מעל התחתית",
+"Show the original above the translation": "הצגת המקור מעל התרגום"
 }

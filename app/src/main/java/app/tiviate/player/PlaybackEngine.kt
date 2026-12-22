@@ -41,6 +41,9 @@ data class PlaybackState(
     val videoHeight: Int = 0,
     val frameRate: Float? = null,
     val audioLabel: String? = null,
+    /** The languages of the sound tracks and of the subtitles the channel really sends (discussion #173); null: not said. */
+    val audioLanguages: List<String?> = emptyList(),
+    val subtitleLanguages: List<String?> = emptyList(),
     /** Counts track list changes: the pickers re-read the tracks instead of a snapshot from when they opened. */
     val tracksVersion: Int = 0,
     val retrying: Int = 0,

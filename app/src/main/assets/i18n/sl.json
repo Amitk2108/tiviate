@@ -1148,5 +1148,7 @@
 "Speech model": "Model govora",
 "Translate into": "Prevedi v",
 "Type, or speak with your phone's microphone: the TV answers here and on screen.": "Tipkajte ali govorite v mikrofon telefona: TV odgovori tukaj in na zaslonu.",
-"Couldn't reach the TV.": "TV-ja ni mogoče doseči."
+"Couldn't reach the TV.": "TV-ja ni mogoče doseči.",
+"Just above the bottom": "Tik nad dnom",
+"Show the original above the translation": "Prikaži izvirnik nad prevodom"
 }

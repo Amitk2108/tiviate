@@ -579,7 +579,7 @@ private fun GuideScreenBody() {
             val focusedChannel = withTick(tick) { if (listView) listChannel else channelAt(state.row) }
             withTick(tick) {
                 val listed = listProgrammes.getOrNull(listIndex)?.takeIf { listView }
-                FocusDetails(listed?.let { FocusBlock(it.startMs, it.stopMs, it) } ?: state.focused.takeIf { !listView }, focusedChannel, now, Modifier.weight(1f), description = !settings.guideSmallPreview)
+                FocusDetails(listed?.let { FocusBlock(it.startMs, it.stopMs, it) } ?: state.focused.takeIf { !listView }, focusedChannel, now, Modifier.weight(1f))
             }
             Clock(TextStyle(color = Tokens.Text, fontSize = Tokens.HeadingSize, fontWeight = FontWeight.Medium))
         }
@@ -771,8 +771,8 @@ internal fun dayLabel(ms: Long, now: Long): String = when {
 }
 
 @Composable
-/** [description]: off beside the smaller preview, where not even one line of it fits. */
-private fun FocusDetails(block: FocusBlock?, channel: app.tiviate.data.db.ChannelEntity?, now: Long, modifier: Modifier, description: Boolean = true) {
+/** The description fills what room is left under the times, beside either preview size (discussion #171). */
+private fun FocusDetails(block: FocusBlock?, channel: app.tiviate.data.db.ChannelEntity?, now: Long, modifier: Modifier) {
     val p = block?.programme
     val live = block != null && block.startMs <= now && now < block.stopMs
     // The card only where the details keep room beside it: with the side menu and groups open the guide is narrow,
@@ -797,7 +797,7 @@ private fun FocusDetails(block: FocusBlock?, channel: app.tiviate.data.db.Channe
                 }
             }
             // Discussion #132 (dav-hofmann): as much of it as the space below holds, not four lines with room left under them.
-            p?.description?.takeIf { description }?.let { Text(it, modifier = Modifier.weight(1f, fill = false).testTag("guide_description"), overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Text, fontSize = Tokens.CaptionSize)) }
+            p?.description?.let { Text(it, modifier = Modifier.weight(1f, fill = false).testTag("guide_description"), overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Text, fontSize = Tokens.CaptionSize)) }
         }
         // Design 4: the time left as a ring on a card, over the programme's picture or the channel's logo.
         if (card) {

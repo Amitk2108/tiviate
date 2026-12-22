@@ -1143,5 +1143,7 @@
 "Speech model": "Talemodel",
 "Translate into": "Oversæt til",
 "Type, or speak with your phone's microphone: the TV answers here and on screen.": "Skriv eller tal i telefonens mikrofon: tv'et svarer her og på skærmen.",
-"Couldn't reach the TV.": "Kunne ikke nå tv'et."
+"Couldn't reach the TV.": "Kunne ikke nå tv'et.",
+"Just above the bottom": "Lige over bunden",
+"Show the original above the translation": "Vis originalen over oversættelsen"
 }

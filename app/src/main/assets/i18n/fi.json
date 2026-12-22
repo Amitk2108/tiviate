@@ -1148,5 +1148,7 @@
 "Speech model": "Puhemalli",
 "Translate into": "Käännä kielelle",
 "Type, or speak with your phone's microphone: the TV answers here and on screen.": "Kirjoita tai puhu puhelimen mikrofoniin: TV vastaa täällä ja ruudulla.",
-"Couldn't reach the TV.": "TV:hen ei saatu yhteyttä."
+"Couldn't reach the TV.": "TV:hen ei saatu yhteyttä.",
+"Just above the bottom": "Juuri alareunan yläpuolella",
+"Show the original above the translation": "Näytä alkuperäinen käännöksen yläpuolella"
 }

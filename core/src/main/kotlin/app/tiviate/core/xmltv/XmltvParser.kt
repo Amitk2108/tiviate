@@ -81,8 +81,9 @@ class XmltvParser(
                 "icon" -> if (icon == null) icon = p.getAttributeValue(null, "src")?.trim()?.ifEmpty { null }
                 "new" -> isNew = true
                 "episode-num" -> {
-                    val onscreen = p.getAttributeValue(null, "system") == "onscreen"
-                    val text = readText(p).ifEmpty { null }
+                    val system = p.getAttributeValue(null, "system")
+                    val onscreen = system == null || system == "onscreen"
+                    val text = episodeLabel(system, readText(p))
                     if (text != null && (episode == null || (onscreen && !episodeIsOnscreen))) {
                         episode = text
                         episodeIsOnscreen = onscreen
@@ -138,5 +139,23 @@ class XmltvParser(
     private companion object {
         const val ONE_HOUR = 3_600_000L
         const val RELAXED = "http://xmlpull.org/v1/doc/features.html#relaxed"
+    }
+}
+
+/**
+ * An episode as viewers read it (discussion #171: a provider's programme id, "567390586", showed after every time).
+ * "onscreen" (XMLTV's default) as given, unless it is only a long number; "xmltv_ns" ("season.episode.part", counted
+ * from 0) as "S1 E5"; any other system ("dd_progid", "crid", a database's id) means nothing to a viewer: none.
+ */
+internal fun episodeLabel(system: String?, raw: String): String? {
+    val text = raw.trim().ifEmpty { return null }
+    return when (system?.trim()?.lowercase()) {
+        null, "", "onscreen" -> text.takeUnless { it.length >= 5 && it.all(Char::isDigit) }
+        "xmltv_ns" -> {
+            val parts = text.split('.')
+            fun n(i: Int) = parts.getOrNull(i)?.substringBefore('/')?.trim()?.toIntOrNull()?.plus(1)
+            listOfNotNull(n(0)?.let { "S$it" }, n(1)?.let { "E$it" }).joinToString(" ").ifEmpty { null }
+        }
+        else -> null
     }
 }

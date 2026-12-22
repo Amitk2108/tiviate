@@ -92,4 +92,18 @@ class XmltvParserTest {
         assertTrue(c.programmes.isEmpty())
         assertEquals(3, c.channels.size)
     }
+
+    @Test
+    fun onlyEpisodesAViewerCanReadAreKept() {
+        // Discussion #171: a provider's programme id in episode-num showed after every programme's time.
+        assertEquals(null, episodeLabel("dd_progid", "EP01234567.0012"))
+        assertEquals(null, episodeLabel(null, "567390586"))
+        assertEquals(null, episodeLabel("crid", "crid://example/1"))
+        assertEquals("S1E2", episodeLabel("onscreen", "S1E2"))
+        assertEquals("12", episodeLabel(null, " 12 "))
+        assertEquals("S3 E5", episodeLabel("xmltv_ns", "2.4."))
+        assertEquals("S3 E5", episodeLabel("xmltv_ns", "2/5 . 4/10 . 0/1"))
+        assertEquals("E7", episodeLabel("xmltv_ns", ".6."))
+        assertEquals(null, episodeLabel("xmltv_ns", ".."))
+    }
 }

@@ -683,6 +683,11 @@ private fun AiSection() {
                 tag = "setting_ai_subtitles",
                 caption = t("Subtitles that are on are translated as they appear. Each new line is one short question to the AI service, so a quick, cheap model is best. Subtitles sent as pictures stay as they are."),
             )
+            if (settings.aiSubtitles) ToggleRow(
+                t("Show the original above the translation"), settings.aiSubtitlesBilingual,
+                { scope.launch { graph.settings.update { it.copy(aiSubtitlesBilingual = !it.aiSubtitlesBilingual) } } },
+                tag = "setting_ai_subtitles_bilingual",
+            )
             ToggleRow(
                 t("Live subtitles from the sound (test)"), settings.aiLiveSubtitles,
                 { scope.launch { graph.settings.update { it.copy(aiLiveSubtitles = !it.aiLiveSubtitles) } } },

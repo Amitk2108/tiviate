@@ -1149,5 +1149,7 @@
 "Speech model": "Модель речи",
 "Translate into": "Переводить на",
 "Type, or speak with your phone's microphone: the TV answers here and on screen.": "Пишите или говорите в микрофон телефона: телевизор отвечает здесь и на экране.",
-"Couldn't reach the TV.": "Не удаётся связаться с телевизором."
+"Couldn't reach the TV.": "Не удаётся связаться с телевизором.",
+"Just above the bottom": "Сразу над нижним краем",
+"Show the original above the translation": "Показывать оригинал над переводом"
 }

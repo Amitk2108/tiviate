@@ -31,7 +31,8 @@ enum class SubtitleSize(override val english: String, val fraction: Float?) : La
 
 /** GitHub #165: the share of the picture kept free below subtitles (Media3's own is 0.08): higher clears the info bar. */
 enum class SubtitlePosition(override val english: String, val bottomFraction: Float) : Labelled {
-    BOTTOM("At the bottom", 0.08f), A_LITTLE_HIGHER("A little higher", 0.16f), HIGHER("Higher", 0.26f),
+    // #169: "A little higher" was too high on some channels: a step half as high before it.
+    BOTTOM("At the bottom", 0.08f), SLIGHTLY_HIGHER("Just above the bottom", 0.12f), A_LITTLE_HIGHER("A little higher", 0.16f), HIGHER("Higher", 0.26f),
 }
 
 /** GitHub #165: the box behind subtitles; TV = the TV's caption setting (and the channel's own box, when it sends one). */
@@ -411,6 +412,8 @@ data class AppSettings(
     val aiSubtitles: Boolean = false,
     /** The language they're translated into; null = the app's language. */
     val aiSubtitleLanguage: String? = null,
+    /** The original line above the translation (discussion #175); off: the translation only. */
+    val aiSubtitlesBilingual: Boolean = false,
     /** Live subtitles from the sound (a test, off by default): the channel's sound goes to the service's speech-to-text. */
     val aiLiveSubtitles: Boolean = false,
     /** Its speech-to-text model; null = the service's well-known one (OpenAI, Groq). */
@@ -705,6 +708,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
             p[AI_CHANGES] = next.aiChangesSettings
             p[AI_SUBTITLES] = next.aiSubtitles
             p.setOrRemove(AI_SUBTITLE_LANGUAGE, next.aiSubtitleLanguage)
+            p[AI_SUBTITLES_BILINGUAL] = next.aiSubtitlesBilingual
             p[AI_LIVE_SUBTITLES] = next.aiLiveSubtitles
             p.setOrRemove(AI_SPEECH_MODEL, next.aiSpeechModel)
             p[GROUP_COUNTS] = next.groupCounts
@@ -914,6 +918,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         aiChangesSettings = p[AI_CHANGES] ?: true,
         aiSubtitles = p[AI_SUBTITLES] ?: false,
         aiSubtitleLanguage = p[AI_SUBTITLE_LANGUAGE],
+        aiSubtitlesBilingual = p[AI_SUBTITLES_BILINGUAL] ?: false,
         aiLiveSubtitles = p[AI_LIVE_SUBTITLES] ?: false,
         aiSpeechModel = p[AI_SPEECH_MODEL],
         groupCounts = p[GROUP_COUNTS] ?: true,
@@ -1129,6 +1134,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         private val AI_CHANGES = booleanPreferencesKey("ai_changes_settings")
         private val AI_SUBTITLES = booleanPreferencesKey("ai_subtitles")
         private val AI_SUBTITLE_LANGUAGE = stringPreferencesKey("ai_subtitle_language")
+        private val AI_SUBTITLES_BILINGUAL = booleanPreferencesKey("ai_subtitles_bilingual")
         private val AI_LIVE_SUBTITLES = booleanPreferencesKey("ai_live_subtitles")
         private val AI_SPEECH_MODEL = stringPreferencesKey("ai_speech_model")
         private val GROUP_COUNTS = booleanPreferencesKey("group_counts")

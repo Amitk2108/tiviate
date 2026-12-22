@@ -1149,5 +1149,7 @@
 "Speech model": "Beszédmodell",
 "Translate into": "Fordítás erre:",
 "Type, or speak with your phone's microphone: the TV answers here and on screen.": "Gépelj vagy beszélj a telefon mikrofonjába: a tévé itt és a képernyőn válaszol.",
-"Couldn't reach the TV.": "A tévé nem érhető el."
+"Couldn't reach the TV.": "A tévé nem érhető el.",
+"Just above the bottom": "Épp az alsó szél felett",
+"Show the original above the translation": "Az eredeti a fordítás felett"
 }

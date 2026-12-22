@@ -3,7 +3,7 @@ package app.tiviate.data.ai
 
 import app.tiviate.data.*
 
-/** Every Settings row the assistant knows: 169 rows, 113 of them it can change. */
+/** Every Settings row the assistant knows: 171 rows, 114 of them it can change. */
 internal val SETTINGS_CATALOGUE: List<SettingInfo> = listOf(
     SettingInfo("setting_profiles", "Profiles", "Profiles", null, "Everyone who watches gets their own favourites, recent channels, Continue watching, My list and teams; Tiviate asks who's watching when it starts. A kids profile shows only the groups you choose, and leaving it needs the PIN."),
     SettingInfo("setting_add_profile", "Add profile", "Profiles", null, null),
@@ -13,6 +13,7 @@ internal val SETTINGS_CATALOGUE: List<SettingInfo> = listOf(
     SettingInfo("setting_ai_changes", "Let the assistant change settings", "AI assistant", null, "Each change shows Undo. Off: it only says where a setting is."),
     SettingInfo("setting_ai_open", "Talk to Tiviate now", "AI assistant", null, null),
     SettingInfo("setting_ai_subtitles", "Translate subtitles with AI", "AI assistant", null, "Subtitles that are on are translated as they appear. Each new line is one short question to the AI service, so a quick, cheap model is best. Subtitles sent as pictures stay as they are."),
+    SettingInfo("setting_ai_subtitles_bilingual", "Show the original above the translation", "AI assistant", null, null),
     SettingInfo("setting_ai_live_subtitles", "Live subtitles from the sound (test)", "AI assistant", null, "Turns what's said into subtitles, a few seconds behind the speech. While it's on, the channel's sound goes to the AI service's speech-to-text (OpenAI, Groq, or another that offers it; Claude has none)."),
     SettingInfo("setting_ai_subtitle_language", "Translate into", "AI assistant", null, null),
     SettingInfo("setting_language", "Language", "General", null, null),
@@ -113,7 +114,7 @@ internal val SETTINGS_CATALOGUE: List<SettingInfo> = listOf(
     SettingInfo("setting_software_audio", "Prefer software audio decoder", "Playback", "For all channels", "Turn on if a channel plays without sound or the sound stutters.", Change.Switch({ it.preferSoftwareAudio }, { s, v -> s.copy(preferSoftwareAudio = v) })),
     SettingInfo("setting_tunneling", "Tunneled playback", "Playback", "For all channels", null, Change.Switch({ it.tunneling }, { s, v -> s.copy(tunneling = v) })),
     SettingInfo("setting_texture_view", "Use TextureView for the video", "Playback", "For all channels", "Keeps the last picture on screen while switching (some TVs turn green without it); may cost HDR or overlays on others.", Change.Switch({ it.videoTextureView }, { s, v -> s.copy(videoTextureView = v) })),
-    SettingInfo("setting_sync_dvb_subs", "Sync DVB subtitles to the picture (beta)", "Playback", "For all channels", "Snaps DVB subtitle pages to the stream's own clock when the provider sends them on another one.", Change.Switch({ it.syncDvbSubtitles }, { s, v -> s.copy(syncDvbSubtitles = v) })),
+    SettingInfo("setting_sync_dvb_subs", "Sync DVB subtitles to the picture (beta)", "Playback", "For all channels", "On: subtitle pages from providers that send them on another clock are put back on the stream's clock. Off keeps the player exactly as before.", Change.Switch({ it.syncDvbSubtitles }, { s, v -> s.copy(syncDvbSubtitles = v) })),
     SettingInfo("setting_catchup_guess", "Try catch-up even when the playlist says nothing about it", "Playback", "For all channels", null, Change.Switch({ it.catchupGuess }, { s, v -> s.copy(catchupGuess = v) })),
     SettingInfo("setting_accent", "Accent colour", "Appearance", null, null, Change.Choice(choices(AccentColor.entries), { it.accent.name }, { s, v -> s.copy(accent = AccentColor.valueOf(v)) })),
     SettingInfo("setting_background", "Background", "Appearance", null, null, Change.Choice(choices(BackgroundTheme.entries), { it.backgroundTheme.name }, { s, v -> s.copy(backgroundTheme = BackgroundTheme.valueOf(v)) })),
