@@ -1,0 +1,1 @@
+Fixed: Continue watching dropping series when the provider was slow; the subtitle list showing the previous channel's tracks. New: My list tab in Movies & Series on TV; a beta setting to sync DVB subtitles to the picture.

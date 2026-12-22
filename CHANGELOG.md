@@ -2,6 +2,17 @@
 
 All notable changes to Tiviate. Versions follow `versionName` in `app/build.gradle.kts`.
 
+## 0.9.11 — 2026-12-22
+
+### Fixed
+- **Continue watching kept only some series**: when the provider was slow to say which episode comes next, the card was dropped. Each series watched keeps its card now (one that opens the series when the provider doesn't answer), and the next episode is remembered over a restart. Going back to Movies & Series is quicker: series on My list and films looked at keep their details on the device (TychoKamphuis, PR #166).
+- **The subtitle list could show the tracks of the channel before**: it now follows the tracks as they change (rodvieirasilva, PR #136).
+
+### New
+- **My list tab** in Movies & Series on TV, before Movies and Series: Continue watching and the titles on My list, without asking the provider (PR #166).
+- **Settings → Playback → "Sync DVB subtitles to the picture (beta)"**, off by default: for providers whose DVB subtitles run on another clock than the picture (PR #136).
+- Search shows a spinner while it is still looking (PR #166).
+
 ## 0.9.10 — 2026-12-22
 
 ### Fixed
