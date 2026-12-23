@@ -4,6 +4,7 @@ import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -131,5 +132,14 @@ class ArchiveSeekTest {
         InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand("screencap -p /sdcard/tiviate-tv/archive_options.png").close()
         Thread.sleep(600)
         assertTrue("Record is offered in the archive", rule.onAllNodesWithTagExists("option_record"))
+
+        // And it saves the programme on screen from the archive: a recording of its times, downloaded from the archive link.
+        rule.onNodeWithTag("option_record").activate()
+        val graphDb = graph.db.recordings()
+        rule.waitUntil(10_000) { runBlocking { graphDb.observeAll().first().any { it.url != null && it.startMs == programme.startMs && it.stopMs == programme.stopMs } } }
+        val saved = runBlocking { graphDb.observeAll().first().first { it.url != null && it.startMs == programme.startMs } }
+        rule.waitUntil(60_000) { runBlocking { graphDb.get(saved.id)?.let { it.bytes > 0 || it.status == app.tiviate.data.db.RecordingStatus.DONE } == true } }
+        val done = runBlocking { graphDb.get(saved.id)!! }
+        assertTrue("downloaded from the archive (${done.status}, ${done.bytes} bytes, ${done.error})", done.bytes > 0 && done.status != app.tiviate.data.db.RecordingStatus.FAILED)
     }
 }
