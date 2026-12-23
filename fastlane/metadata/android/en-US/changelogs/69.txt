@@ -1,0 +1,2 @@
+New: volume boost and night mode; wide home-screen cards; record from the archive; age ratings and actor search (TMDB); two more multi-view layouts; info bar transparency; AI subtitle colours; picture subtitle position.
+Fixed: Full HD channels with MP2 sound on Samsung phones; recordings started now no longer reach hours back; speed in the archive; a crash in Channels without a guide; names editor on TV; multi-view picker focus.

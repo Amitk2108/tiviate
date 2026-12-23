@@ -2,7 +2,7 @@
 
 All notable changes to Tiviate. Versions follow `versionName` in `app/build.gradle.kts`.
 
-## Unreleased (branch `testing`: code done, unit tests pass; emulator tests and release still to do)
+## 0.9.18 — 2026-12-23
 
 ### New
 - **Volume boost and Night mode** (Settings → Playback; Reddit, iAm_Dhillon), off by default: louder than the TV's maximum, or loud parts quieter and quiet speech louder. Decoded sound only (passthrough skips it).
