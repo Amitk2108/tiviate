@@ -403,11 +403,17 @@ internal data class BlockPlace(val start: Float, val width: Float, val hidden: F
  * measured and shortened again on every frame; the title moves along the part scrolled away, staying in view.
  */
 internal fun blockPlace(startMs: Long, stopMs: Long, viewStartMs: Long, windowMs: Long): BlockPlace {
+    // Reports 385, 386: a guide entry lasting weeks made a tile millions of pixels wide, more than Compose can measure (a
+    // crash). A tile is laid out at most [TILE_REACH] windows past each side of the view; ordinary programmes are untouched.
+    val first = maxOf(startMs, viewStartMs - TILE_REACH * windowMs)
+    val last = minOf(stopMs, viewStartMs + (1 + TILE_REACH) * windowMs)
     val from = maxOf(startMs, viewStartMs)
     val to = minOf(stopMs, viewStartMs + windowMs)
     val w = windowMs.toFloat()
-    return BlockPlace((startMs - viewStartMs) / w, (stopMs - startMs) / w, (from - startMs) / w, (to - from).coerceAtLeast(0) / w)
+    return BlockPlace((first - viewStartMs) / w, (last - first).coerceAtLeast(0) / w, (from - first).coerceAtLeast(0) / w, (to - from).coerceAtLeast(0) / w)
 }
+
+private const val TILE_REACH = 2L
 
 /** A sliver narrower than this shows no title: a lone "…" says nothing (GitHub #89). [compact]: a phone needs more room for words. */
 internal fun showsTitle(visibleDp: Float, compact: Boolean = false): Boolean = visibleDp >= if (compact) 60f else 36f

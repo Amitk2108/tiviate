@@ -1,0 +1,1 @@
+Fixed: the TV guide closed Tiviate when the guide had a programme lasting weeks.

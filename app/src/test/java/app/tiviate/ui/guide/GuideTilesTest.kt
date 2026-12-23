@@ -24,6 +24,16 @@ class GuideTilesTest {
         assertEquals(-5f / 120, c.start, 1e-6f)
     }
 
+    /** Reports 385, 386: an entry of weeks was laid out millions of pixels wide and crashed the guide. */
+    @Test
+    fun aProgrammeOfWeeksIsLaidOutAtMostTwoWindowsPastTheView() {
+        val p = blockPlace(startMs = -20 * 24 * 60 * min, stopMs = 30 * 24 * 60 * min, viewStartMs = 0, windowMs = window)
+        assertEquals(-2f, p.start, 1e-6f)
+        assertEquals(5f, p.width, 1e-6f)
+        assertEquals("the view is all of it", 1f, p.visible, 1e-6f)
+        assertEquals("the title follows the left edge", 2f, p.hidden, 1e-6f)
+    }
+
     @Test
     fun aSliverShowsNoTitle() {
         assertFalse(showsTitle(visibleDp = 20f))

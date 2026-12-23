@@ -2,6 +2,11 @@
 
 All notable changes to Tiviate. Versions follow `versionName` in `app/build.gradle.kts`.
 
+## 0.9.19 — 2026-12-23
+
+### Fixed
+- **The TV guide closed Tiviate** on a box whose guide had an entry lasting weeks (reports 385, 386): its tile was laid out millions of pixels wide, more than the screen system can measure. A tile now reaches at most two screens past the guide's view.
+
 ## 0.9.18 — 2026-12-23
 
 ### New
