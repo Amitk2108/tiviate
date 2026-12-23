@@ -286,6 +286,8 @@ class RecordingWorker(context: Context, params: WorkerParameters) : CoroutineWor
             Recordings.endCutShort(dao, r, earlier, RecordingStatus.FAILED)
             return Result.success()
         }
+        // It goes on from when its file last grew (read before the file is touched below); any other starts at its time.
+        val from = earlier?.lastModified()?.takeIf { it > 0 } ?: r.startMs
         // What the run cut short saved stays; the rest is added after it. A file that can't be written to now
         // (a read-only or remounted drive) ends the recording with what was saved.
         val before = if (earlier == null) 0L else runCatching { Recordings.trimToPackets(earlier) }.getOrElse {
@@ -366,6 +368,7 @@ class RecordingWorker(context: Context, params: WorkerParameters) : CoroutineWor
                     onProgress = onProgress,
                     // A FAT32 drive's files stop at 4 GB (discussion #180): the recording goes into a folder instead.
                     folder = earlier == null && Recordings.onFat32(dir).also { if (it) app.tiviate.data.EventLog.note("Recording", "FAT32 drive: kept as a folder") },
+                    fromMs = from,
                 )
             }
             dao.setFile(id, file?.path, bytes)

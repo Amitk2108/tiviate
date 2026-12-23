@@ -19,7 +19,11 @@ internal object Hls {
     data class Segment(val sequence: Long, val uri: String, val durationMs: Long = 0, val discontinuity: Boolean = false)
     /** A variant or an EXT-X-MEDIA rendition: its list and its tag line. */
     data class Rendition(val uri: String, val tag: String)
-    data class Media(val segments: List<Segment>, val targetDurationMs: Long, val ended: Boolean, val init: String?, val encrypted: Boolean) {
+    data class Media(
+        val segments: List<Segment>, val targetDurationMs: Long, val ended: Boolean, val init: String?, val encrypted: Boolean,
+        /** How far from the live end the server wants players to stay, when it says. */
+        val holdBackMs: Long? = null,
+    ) {
         /** fMP4 segments (with an init section) make an .mp4 file; MPEG-TS segments a .ts file. */
         val extension: String get() = if (init != null) "mp4" else "ts"
     }
@@ -97,6 +101,7 @@ internal object Hls {
         var ended = false
         var init: String? = null
         var encrypted = false
+        var holdBack: Long? = null
         val segments = ArrayList<Segment>()
         var inSegment = false
         var duration = 0L
@@ -108,6 +113,7 @@ internal object Hls {
                 line.startsWith("#EXT-X-MEDIA-SEQUENCE:") -> sequence = line.substringAfter(':').trim().toLongOrNull() ?: 0
                 line.startsWith("#EXT-X-TARGETDURATION:") -> target = ((line.substringAfter(':').trim().toDoubleOrNull() ?: 6.0) * 1000).toLong()
                 line.startsWith("#EXT-X-ENDLIST") -> ended = true
+                line.startsWith("#EXT-X-SERVER-CONTROL:") -> holdBack = attribute(line, "HOLD-BACK")?.toDoubleOrNull()?.let { (it * 1000).toLong() }
                 line.startsWith("#EXT-X-MAP:") -> init = Regex("""URI="([^"]+)"""").find(line)?.groupValues?.get(1)?.let { resolve(base, it) }
                 line.startsWith("#EXT-X-KEY:") -> encrypted = !line.contains("METHOD=NONE")
                 line.startsWith("#EXTINF") -> {
@@ -122,7 +128,7 @@ internal object Hls {
                 }
             }
         }
-        return Media(segments, target, ended, init, encrypted)
+        return Media(segments, target, ended, init, encrypted, holdBack)
     }
 
     fun resolve(base: String, ref: String): String = runCatching { URI(base).resolve(ref.replace(" ", "%20")).toString() }.getOrDefault(ref)
@@ -145,6 +151,8 @@ class StreamRecorder(
      * list's file, in a new folder of its own. [onProgress] gets the bytes written so far. Returns the bytes written.
      * [folder] (a FAT32 drive, whose files stop at 4 GB, discussion #180): every recording is kept as a folder, HLS
      * segment by segment and a plain stream in parts, each with a list that plays it as one recording.
+     * [fromMs]: the time the recording is wanted from. A live HLS list can hold hours for rewinding (issue #185): it is
+     * recorded from near its live end, or from further back when [fromMs] has passed (the box was off, or the run was cut short).
      */
     suspend fun record(
         url: String,
@@ -155,6 +163,7 @@ class StreamRecorder(
         openMaster: () -> File,
         onProgress: (Long) -> Unit = {},
         folder: Boolean = false,
+        fromMs: Long = clock(),
     ): Long = withContext(Dispatchers.IO) {
         val first = get(url, userAgent, headers)
         val source = first.body.source()
@@ -163,7 +172,7 @@ class StreamRecorder(
         val hls = url.substringBefore('?').endsWith(".m3u8") || first.header("Content-Type").orEmpty().contains("mpegurl", ignoreCase = true) || Hls.isPlaylist(head)
         if (hls) {
             val text = first.use { it.body.string() }
-            recordHls(url, text, userAgent, headers, untilMs, open, openMaster, onProgress, folder)
+            recordHls(url, text, userAgent, headers, untilMs, open, openMaster, onProgress, folder, fromMs)
         } else {
             recordPlain(url, first, userAgent, headers, untilMs, if (folder) Parts(openMaster(), partBytes, clock) else OneFile(open), onProgress)
         }
@@ -361,13 +370,14 @@ class StreamRecorder(
     private suspend fun recordHls(
         url: String, firstText: String, userAgent: String, headers: Map<String, String>, untilMs: Long,
         open: (String) -> OutputStream, openMaster: () -> File, onProgress: (Long) -> Unit, folder: Boolean = false,
+        fromMs: Long? = null, // null: all the list holds (a download)
     ): Long {
         var playlistUrl = url
         var text = firstText
         // Discussion #180: on a FAT32 drive a media list (no variants) is kept as a folder too, under a master list of one.
         if (folder && !Hls.isMaster(text)) {
             val tag = "#EXT-X-STREAM-INF:BANDWIDTH=1"
-            return recordHlsFolder("#EXTM3U\n$tag\n$url\n", Hls.Rendition(url, tag), emptyList(), emptyList(), userAgent, headers, untilMs, openMaster, onProgress)
+            return recordHlsFolder("#EXTM3U\n$tag\n$url\n", Hls.Rendition(url, tag), emptyList(), emptyList(), userAgent, headers, untilMs, openMaster, onProgress, fromMs)
         }
         if (Hls.isMaster(text)) {
             val variant = Hls.best(text, url) ?: throw IOException("The stream has no playable variant")
@@ -376,7 +386,7 @@ class StreamRecorder(
             val audio = Hls.attribute(variant.tag, "AUDIO")?.let { Hls.renditions(text, url, "AUDIO", it) }.orEmpty()
             val subtitles = Hls.attribute(variant.tag, "SUBTITLES")?.let { Hls.renditions(text, url, "SUBTITLES", it) }.orEmpty()
             if (folder || audio.isNotEmpty() || subtitles.isNotEmpty()) {
-                return recordHlsFolder(text, variant, audio, subtitles, userAgent, headers, untilMs, openMaster, onProgress)
+                return recordHlsFolder(text, variant, audio, subtitles, userAgent, headers, untilMs, openMaster, onProgress, fromMs)
             }
             playlistUrl = variant.uri
             text = getText(playlistUrl, userAgent, headers)
@@ -390,6 +400,7 @@ class StreamRecorder(
                 coroutineContext.ensureActive()
                 val media = Hls.media(text, playlistUrl)
                 if (media.encrypted) throw IOException("This stream is encrypted and can't be recorded")
+                if (fromMs != null && lastSequence < 0 && !media.ended) lastSequence = startOf(media, behind(media, fromMs)) - 1
                 val o = out ?: open(media.extension).also { o -> out = o; media.init?.let { total += copy(it, userAgent, headers, o) } }
                 for (segment in media.segments) {
                     if (segment.sequence <= lastSequence) continue
@@ -433,6 +444,7 @@ class StreamRecorder(
     private suspend fun recordHlsFolder(
         master: String, variant: Hls.Rendition, audio: List<Hls.Rendition>, subtitles: List<Hls.Rendition>,
         userAgent: String, headers: Map<String, String>, untilMs: Long, openMaster: () -> File, onProgress: (Long) -> Unit,
+        fromMs: Long?,
     ): Long {
         val masterFile = openMaster()
         val root = masterFile.parentFile ?: throw IOException("No folder for the recording")
@@ -445,10 +457,12 @@ class StreamRecorder(
             subtitleLists.zip(subtitleDirs) { (s, text), dir -> Track(s.uri, File(root, dir), subtitles = true).also { it.text = text } }
         tracks.forEach { if (!it.subtitles) it.text = getText(it.url, userAgent, headers) }
 
-        // Live windows of different lengths: each list starts as far back as the shortest one reaches, so the sound
-        // starts with the picture. Subtitle lists don't shorten it (they may reach less far): they follow it.
+        // Live windows of different lengths: each list starts as far back as the shortest one reaches (and no further
+        // than the recording is wanted from), so the sound starts with the picture.
+        // Subtitle lists don't shorten it (they may reach less far): they follow it.
         val medias = tracks.map { Hls.media(it.text, it.url) }
-        val reach = tracks.zip(medias).filterNot { (t, m) -> t.subtitles || m.ended }.minOfOrNull { (_, m) -> m.segments.sumOf { it.durationMs } }
+        val shortest = tracks.zip(medias).filterNot { (t, m) -> t.subtitles || m.ended }.minOfOrNull { (_, m) -> m.segments.sumOf { it.durationMs } }
+        val reach = if (shortest == null || fromMs == null || medias[0].ended) shortest else minOf(shortest, pictureReach(medias[0], fromMs))
         if (reach != null) tracks.zip(medias).forEach { (t, m) -> if (!m.ended) t.last = startOf(m, reach) - 1 }
 
         tracks.forEach { it.dir.mkdirs() }
@@ -509,6 +523,23 @@ class StreamRecorder(
         } finally {
             tracks.forEach { t -> t.list?.let { runCatching { it.append("#EXT-X-ENDLIST\n"); it.close() } } }
         }
+    }
+
+    /**
+     * How far back from its live end a [media] is recorded that is wanted from [fromMs] on: to that time, counted by the
+     * segments' lengths (so it needs no dates in the list), but at least to where a player joins, by the HLS standard
+     * three target durations when the server doesn't say.
+     */
+    private fun behind(media: Hls.Media, fromMs: Long): Long = maxOf(media.holdBackMs ?: (3 * media.targetDurationMs), clock() - fromMs)
+
+    /**
+     * How far back the lists of a folder start, by its [picture]: to the middle of the picture's first segment, as sound
+     * segments a few milliseconds shorter than the picture's would otherwise start one earlier.
+     */
+    private fun pictureReach(picture: Hls.Media, fromMs: Long): Long {
+        val first = startOf(picture, behind(picture, fromMs))
+        val kept = picture.segments.filter { it.sequence >= first }
+        return kept.sumOf { it.durationMs } - (kept.firstOrNull()?.durationMs ?: 0) / 2
     }
 
     /** The sequence of the segment from which [media] reaches [reachMs] back from its live end. */
