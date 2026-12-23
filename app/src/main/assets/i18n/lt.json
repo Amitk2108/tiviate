@@ -1171,5 +1171,7 @@
 "A small picture over a big one": "Mažas vaizdas virš didelio",
 "Sound off": "Be garso",
 "Sound on": "Su garsu",
-"Programme descriptions and series' cast, director and story; with a TMDB key (Settings → API keys), also films by actor or director. Slower on very big guides.": "Laidų aprašymai ir serialų aktoriai, režisierius bei siužetas; su TMDB raktu (Nustatymai → API raktai) ir filmai pagal aktorių ar režisierių. Lėčiau su labai dideliais gidais."
+"Programme descriptions and series' cast, director and story; with a TMDB key (Settings → API keys), also films by actor or director. Slower on very big guides.": "Laidų aprašymai ir serialų aktoriai, režisierius bei siužetas; su TMDB raktu (Nustatymai → API raktai) ir filmai pagal aktorių ar režisierių. Lėčiau su labai dideliais gidais.",
+"A new code each time": "Naujas kodas kiekvieną kartą",
+"6+ digits; empty: a new code each time": "6+ skaitmenys; tuščia: naujas kodas kiekvieną kartą"
 }

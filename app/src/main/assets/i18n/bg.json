@@ -1172,5 +1172,7 @@
 "A small picture over a big one": "Малка картина върху голяма",
 "Sound off": "Без звук",
 "Sound on": "Със звук",
-"Programme descriptions and series' cast, director and story; with a TMDB key (Settings → API keys), also films by actor or director. Slower on very big guides.": "Описания на предаванията и актьорите, режисьорът и сюжетът на сериалите; с ключ за TMDB (Настройки → API ключове) и филми по актьор или режисьор. По-бавно при много големи програми."
+"Programme descriptions and series' cast, director and story; with a TMDB key (Settings → API keys), also films by actor or director. Slower on very big guides.": "Описания на предаванията и актьорите, режисьорът и сюжетът на сериалите; с ключ за TMDB (Настройки → API ключове) и филми по актьор или режисьор. По-бавно при много големи програми.",
+"A new code each time": "Нов код всеки път",
+"6+ digits; empty: a new code each time": "6+ цифри; празно: нов код всеки път"
 }

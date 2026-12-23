@@ -1172,5 +1172,7 @@
 "A small picture over a big one": "პატარა სურათი დიდზე",
 "Sound off": "ხმა გამორთული",
 "Sound on": "ხმა ჩართული",
-"Programme descriptions and series' cast, director and story; with a TMDB key (Settings → API keys), also films by actor or director. Slower on very big guides.": "გადაცემების აღწერები და სერიალების მსახიობები, რეჟისორი და სიუჟეტი; TMDB გასაღებით (პარამეტრები → API გასაღებები) ფილმებიც მსახიობის ან რეჟისორის მიხედვით. ძალიან დიდ გზამკვლევებზე უფრო ნელია."
+"Programme descriptions and series' cast, director and story; with a TMDB key (Settings → API keys), also films by actor or director. Slower on very big guides.": "გადაცემების აღწერები და სერიალების მსახიობები, რეჟისორი და სიუჟეტი; TMDB გასაღებით (პარამეტრები → API გასაღებები) ფილმებიც მსახიობის ან რეჟისორის მიხედვით. ძალიან დიდ გზამკვლევებზე უფრო ნელია.",
+"A new code each time": "ყოველ ჯერზე ახალი კოდი",
+"6+ digits; empty: a new code each time": "6+ ციფრი; ცარიელი: ყოველ ჯერზე ახალი კოდი"
 }

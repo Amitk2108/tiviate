@@ -1168,5 +1168,7 @@
 "A small picture over a big one": "En liten bild över en stor",
 "Sound off": "Ljud av",
 "Sound on": "Ljud på",
-"Programme descriptions and series' cast, director and story; with a TMDB key (Settings → API keys), also films by actor or director. Slower on very big guides.": "Programbeskrivningar och seriers skådespelare, regissör och handling; med en TMDB-nyckel (Inställningar → API-nycklar) även filmer efter skådespelare eller regissör. Långsammare med mycket stora guider."
+"Programme descriptions and series' cast, director and story; with a TMDB key (Settings → API keys), also films by actor or director. Slower on very big guides.": "Programbeskrivningar och seriers skådespelare, regissör och handling; med en TMDB-nyckel (Inställningar → API-nycklar) även filmer efter skådespelare eller regissör. Långsammare med mycket stora guider.",
+"A new code each time": "En ny kod varje gång",
+"6+ digits; empty: a new code each time": "6+ siffror; tomt: en ny kod varje gång"
 }

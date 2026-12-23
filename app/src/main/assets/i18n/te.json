@@ -1172,5 +1172,7 @@
 "A small picture over a big one": "పెద్ద చిత్రంపై ఒక చిన్న చిత్రం",
 "Sound off": "ధ్వని ఆఫ్",
 "Sound on": "ధ్వని ఆన్",
-"Programme descriptions and series' cast, director and story; with a TMDB key (Settings → API keys), also films by actor or director. Slower on very big guides.": "కార్యక్రమాల వివరణలు, సిరీస్‌ల నటులు, దర్శకుడు, కథ; TMDB కీతో (సెట్టింగ్‌లు → API కీలు) నటుడు లేదా దర్శకుడి ద్వారా సినిమాలు కూడా. చాలా పెద్ద గైడ్‌లలో నెమ్మదిగా ఉంటుంది."
+"Programme descriptions and series' cast, director and story; with a TMDB key (Settings → API keys), also films by actor or director. Slower on very big guides.": "కార్యక్రమాల వివరణలు, సిరీస్‌ల నటులు, దర్శకుడు, కథ; TMDB కీతో (సెట్టింగ్‌లు → API కీలు) నటుడు లేదా దర్శకుడి ద్వారా సినిమాలు కూడా. చాలా పెద్ద గైడ్‌లలో నెమ్మదిగా ఉంటుంది.",
+"A new code each time": "ప్రతిసారీ కొత్త కోడ్",
+"6+ digits; empty: a new code each time": "6+ అంకెలు; ఖాళీ: ప్రతిసారీ కొత్త కోడ్"
 }

@@ -1171,5 +1171,7 @@
 "A small picture over a big one": "Mala slika preko velike",
 "Sound off": "Bez zvuka",
 "Sound on": "Sa zvukom",
-"Programme descriptions and series' cast, director and story; with a TMDB key (Settings → API keys), also films by actor or director. Slower on very big guides.": "Opisi emisija te glumci, redatelj i radnja serija; s TMDB ključem (Postavke → API ključevi) i filmovi po glumcu ili redatelju. Sporije s vrlo velikim vodičima."
+"Programme descriptions and series' cast, director and story; with a TMDB key (Settings → API keys), also films by actor or director. Slower on very big guides.": "Opisi emisija te glumci, redatelj i radnja serija; s TMDB ključem (Postavke → API ključevi) i filmovi po glumcu ili redatelju. Sporije s vrlo velikim vodičima.",
+"A new code each time": "Novi kôd svaki put",
+"6+ digits; empty: a new code each time": "6+ znamenki; prazno: novi kôd svaki put"
 }

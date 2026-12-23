@@ -1172,5 +1172,7 @@
 "A small picture over a big one": "വലിയ ചിത്രത്തിന് മുകളിൽ ഒരു ചെറിയ ചിത്രം",
 "Sound off": "ശബ്ദം ഓഫ്",
 "Sound on": "ശബ്ദം ഓൺ",
-"Programme descriptions and series' cast, director and story; with a TMDB key (Settings → API keys), also films by actor or director. Slower on very big guides.": "പരിപാടികളുടെ വിവരണങ്ങളും സീരീസുകളുടെ അഭിനേതാക്കളും സംവിധായകനും കഥയും; TMDB കീ ഉണ്ടെങ്കിൽ (ക്രമീകരണം → API കീകൾ) അഭിനേതാവോ സംവിധായകനോ വഴി സിനിമകളും. വളരെ വലിയ ഗൈഡുകളിൽ വേഗം കുറയും."
+"Programme descriptions and series' cast, director and story; with a TMDB key (Settings → API keys), also films by actor or director. Slower on very big guides.": "പരിപാടികളുടെ വിവരണങ്ങളും സീരീസുകളുടെ അഭിനേതാക്കളും സംവിധായകനും കഥയും; TMDB കീ ഉണ്ടെങ്കിൽ (ക്രമീകരണം → API കീകൾ) അഭിനേതാവോ സംവിധായകനോ വഴി സിനിമകളും. വളരെ വലിയ ഗൈഡുകളിൽ വേഗം കുറയും.",
+"A new code each time": "ഓരോ തവണയും പുതിയ കോഡ്",
+"6+ digits; empty: a new code each time": "6+ അക്കങ്ങൾ; ശൂന്യം: ഓരോ തവണയും പുതിയ കോഡ്"
 }

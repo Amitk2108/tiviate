@@ -1169,5 +1169,7 @@
 "A small picture over a big one": "Ein kleines Bild über einem großen",
 "Sound off": "Ton aus",
 "Sound on": "Ton an",
-"Programme descriptions and series' cast, director and story; with a TMDB key (Settings → API keys), also films by actor or director. Slower on very big guides.": "Sendungsbeschreibungen sowie Besetzung, Regie und Handlung von Serien; mit einem TMDB-Schlüssel (Einstellungen → API-Schlüssel) auch Filme nach Darsteller oder Regie. Langsamer bei sehr großen Programmführern."
+"Programme descriptions and series' cast, director and story; with a TMDB key (Settings → API keys), also films by actor or director. Slower on very big guides.": "Sendungsbeschreibungen sowie Besetzung, Regie und Handlung von Serien; mit einem TMDB-Schlüssel (Einstellungen → API-Schlüssel) auch Filme nach Darsteller oder Regie. Langsamer bei sehr großen Programmführern.",
+"A new code each time": "Jedes Mal ein neuer Code",
+"6+ digits; empty: a new code each time": "6+ Ziffern; leer: jedes Mal ein neuer Code"
 }

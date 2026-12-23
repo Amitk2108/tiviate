@@ -1166,5 +1166,7 @@
 "A small picture over a big one": "O imagine mică peste una mare",
 "Sound off": "Fără sunet",
 "Sound on": "Cu sunet",
-"Programme descriptions and series' cast, director and story; with a TMDB key (Settings → API keys), also films by actor or director. Slower on very big guides.": "Descrierile emisiunilor și distribuția, regizorul și povestea serialelor; cu o cheie TMDB (Setări → Chei API), și filme după actor sau regizor. Mai lent la ghiduri foarte mari."
+"Programme descriptions and series' cast, director and story; with a TMDB key (Settings → API keys), also films by actor or director. Slower on very big guides.": "Descrierile emisiunilor și distribuția, regizorul și povestea serialelor; cu o cheie TMDB (Setări → Chei API), și filme după actor sau regizor. Mai lent la ghiduri foarte mari.",
+"A new code each time": "Un cod nou de fiecare dată",
+"6+ digits; empty: a new code each time": "6+ cifre; gol: un cod nou de fiecare dată"
 }

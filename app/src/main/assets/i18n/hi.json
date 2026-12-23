@@ -1172,5 +1172,7 @@
 "A small picture over a big one": "बड़ी तस्वीर पर एक छोटी तस्वीर",
 "Sound off": "आवाज़ बंद",
 "Sound on": "आवाज़ चालू",
-"Programme descriptions and series' cast, director and story; with a TMDB key (Settings → API keys), also films by actor or director. Slower on very big guides.": "कार्यक्रमों के विवरण और सीरीज़ के कलाकार, निर्देशक और कहानी; TMDB कुंजी के साथ (सेटिंग्स → API कुंजियाँ) कलाकार या निर्देशक से फ़िल्में भी। बहुत बड़ी गाइड पर धीमा।"
+"Programme descriptions and series' cast, director and story; with a TMDB key (Settings → API keys), also films by actor or director. Slower on very big guides.": "कार्यक्रमों के विवरण और सीरीज़ के कलाकार, निर्देशक और कहानी; TMDB कुंजी के साथ (सेटिंग्स → API कुंजियाँ) कलाकार या निर्देशक से फ़िल्में भी। बहुत बड़ी गाइड पर धीमा।",
+"A new code each time": "हर बार नया कोड",
+"6+ digits; empty: a new code each time": "6+ अंक; खाली: हर बार नया कोड"
 }

@@ -1172,5 +1172,7 @@
 "A small picture over a big one": "பெரிய படத்தின் மேல் ஒரு சிறிய படம்",
 "Sound off": "ஒலி அணை",
 "Sound on": "ஒலி இயக்கு",
-"Programme descriptions and series' cast, director and story; with a TMDB key (Settings → API keys), also films by actor or director. Slower on very big guides.": "நிகழ்ச்சி விளக்கங்கள் மற்றும் தொடர்களின் நடிகர்கள், இயக்குநர், கதை; TMDB விசையுடன் (அமைப்புகள் → API விசைகள்) நடிகர் அல்லது இயக்குநர் வாரியாகத் திரைப்படங்களும். மிகப் பெரிய வழிகாட்டிகளில் மெதுவாக இருக்கும்."
+"Programme descriptions and series' cast, director and story; with a TMDB key (Settings → API keys), also films by actor or director. Slower on very big guides.": "நிகழ்ச்சி விளக்கங்கள் மற்றும் தொடர்களின் நடிகர்கள், இயக்குநர், கதை; TMDB விசையுடன் (அமைப்புகள் → API விசைகள்) நடிகர் அல்லது இயக்குநர் வாரியாகத் திரைப்படங்களும். மிகப் பெரிய வழிகாட்டிகளில் மெதுவாக இருக்கும்.",
+"A new code each time": "ஒவ்வொரு முறையும் புதிய குறியீடு",
+"6+ digits; empty: a new code each time": "6+ இலக்கங்கள்; காலி: ஒவ்வொரு முறையும் புதிய குறியீடு"
 }

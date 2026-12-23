@@ -1172,5 +1172,7 @@
 "A small picture over a big one": "Mały obraz na dużym",
 "Sound off": "Wyłącz dźwięk",
 "Sound on": "Włącz dźwięk",
-"Programme descriptions and series' cast, director and story; with a TMDB key (Settings → API keys), also films by actor or director. Slower on very big guides.": "Opisy programów oraz obsada, reżyser i fabuła seriali; z kluczem TMDB (Ustawienia → Klucze API) także filmy według aktora lub reżysera. Wolniej przy bardzo dużych przewodnikach."
+"Programme descriptions and series' cast, director and story; with a TMDB key (Settings → API keys), also films by actor or director. Slower on very big guides.": "Opisy programów oraz obsada, reżyser i fabuła seriali; z kluczem TMDB (Ustawienia → Klucze API) także filmy według aktora lub reżysera. Wolniej przy bardzo dużych przewodnikach.",
+"A new code each time": "Nowy kod za każdym razem",
+"6+ digits; empty: a new code each time": "6+ cyfr; puste: nowy kod za każdym razem"
 }

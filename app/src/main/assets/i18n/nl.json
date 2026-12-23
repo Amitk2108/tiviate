@@ -1165,5 +1165,7 @@
 "A small picture over a big one": "Een klein beeld over een groot",
 "Sound off": "Geluid uit",
 "Sound on": "Geluid aan",
-"Programme descriptions and series' cast, director and story; with a TMDB key (Settings → API keys), also films by actor or director. Slower on very big guides.": "Programmabeschrijvingen en de acteurs, regisseur en het verhaal van series; met een TMDB-sleutel (Instellingen → API-sleutels) ook films op acteur of regisseur. Trager bij zeer grote gidsen."
+"Programme descriptions and series' cast, director and story; with a TMDB key (Settings → API keys), also films by actor or director. Slower on very big guides.": "Programmabeschrijvingen en de acteurs, regisseur en het verhaal van series; met een TMDB-sleutel (Instellingen → API-sleutels) ook films op acteur of regisseur. Trager bij zeer grote gidsen.",
+"A new code each time": "Elke keer een nieuwe code",
+"6+ digits; empty: a new code each time": "6+ cijfers; leeg: elke keer een nieuwe code"
 }

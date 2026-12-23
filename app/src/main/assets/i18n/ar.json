@@ -1172,5 +1172,7 @@
 "A small picture over a big one": "صورة صغيرة فوق صورة كبيرة",
 "Sound off": "كتم الصوت",
 "Sound on": "تشغيل الصوت",
-"Programme descriptions and series' cast, director and story; with a TMDB key (Settings → API keys), also films by actor or director. Slower on very big guides.": "أوصاف البرامج، وممثلو المسلسلات ومخرجوها وقصتها؛ ومع مفتاح TMDB (الإعدادات ← مفاتيح API) أيضًا الأفلام حسب الممثل أو المخرج. أبطأ مع الأدلة الكبيرة جدًا."
+"Programme descriptions and series' cast, director and story; with a TMDB key (Settings → API keys), also films by actor or director. Slower on very big guides.": "أوصاف البرامج، وممثلو المسلسلات ومخرجوها وقصتها؛ ومع مفتاح TMDB (الإعدادات ← مفاتيح API) أيضًا الأفلام حسب الممثل أو المخرج. أبطأ مع الأدلة الكبيرة جدًا.",
+"A new code each time": "رمز جديد في كل مرة",
+"6+ digits; empty: a new code each time": "6 أرقام أو أكثر؛ فارغ: رمز جديد في كل مرة"
 }

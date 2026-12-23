@@ -1170,5 +1170,7 @@
 "A small picture over a big one": "大画面上的一个小画面",
 "Sound off": "静音",
 "Sound on": "取消静音",
-"Programme descriptions and series' cast, director and story; with a TMDB key (Settings → API keys), also films by actor or director. Slower on very big guides.": "节目简介，以及剧集的演员、导演和剧情；有 TMDB 密钥时（设置 → API 密钥）还可按演员或导演查找电影。节目指南很大时会较慢。"
+"Programme descriptions and series' cast, director and story; with a TMDB key (Settings → API keys), also films by actor or director. Slower on very big guides.": "节目简介，以及剧集的演员、导演和剧情；有 TMDB 密钥时（设置 → API 密钥）还可按演员或导演查找电影。节目指南很大时会较慢。",
+"A new code each time": "每次一个新验证码",
+"6+ digits; empty: a new code each time": "6 位以上数字；留空：每次一个新验证码"
 }

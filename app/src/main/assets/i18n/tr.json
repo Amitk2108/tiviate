@@ -1172,5 +1172,7 @@
 "A small picture over a big one": "Büyük resmin üstünde küçük bir resim",
 "Sound off": "Ses kapalı",
 "Sound on": "Ses açık",
-"Programme descriptions and series' cast, director and story; with a TMDB key (Settings → API keys), also films by actor or director. Slower on very big guides.": "Program açıklamaları ile dizilerin oyuncuları, yönetmeni ve konusu; TMDB anahtarıyla (Ayarlar → API anahtarları) oyuncu veya yönetmene göre filmler de. Çok büyük rehberlerde daha yavaş."
+"Programme descriptions and series' cast, director and story; with a TMDB key (Settings → API keys), also films by actor or director. Slower on very big guides.": "Program açıklamaları ile dizilerin oyuncuları, yönetmeni ve konusu; TMDB anahtarıyla (Ayarlar → API anahtarları) oyuncu veya yönetmene göre filmler de. Çok büyük rehberlerde daha yavaş.",
+"A new code each time": "Her seferinde yeni kod",
+"6+ digits; empty: a new code each time": "6+ hane; boş: her seferinde yeni kod"
 }

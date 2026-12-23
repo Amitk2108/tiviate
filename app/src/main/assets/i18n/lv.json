@@ -1170,5 +1170,7 @@
 "A small picture over a big one": "Mazs attēls virs liela",
 "Sound off": "Skaņa izslēgta",
 "Sound on": "Skaņa ieslēgta",
-"Programme descriptions and series' cast, director and story; with a TMDB key (Settings → API keys), also films by actor or director. Slower on very big guides.": "Raidījumu apraksti un seriālu aktieri, režisors un sižets; ar TMDB atslēgu (Iestatījumi → API atslēgas) arī filmas pēc aktiera vai režisora. Lēnāk ar ļoti lieliem ceļvežiem."
+"Programme descriptions and series' cast, director and story; with a TMDB key (Settings → API keys), also films by actor or director. Slower on very big guides.": "Raidījumu apraksti un seriālu aktieri, režisors un sižets; ar TMDB atslēgu (Iestatījumi → API atslēgas) arī filmas pēc aktiera vai režisora. Lēnāk ar ļoti lieliem ceļvežiem.",
+"A new code each time": "Jauns kods katru reizi",
+"6+ digits; empty: a new code each time": "6+ cipari; tukšs: jauns kods katru reizi"
 }

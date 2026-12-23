@@ -1171,5 +1171,7 @@
 "A small picture over a big one": "Pieni kuva ison päällä",
 "Sound off": "Ääni pois",
 "Sound on": "Ääni päälle",
-"Programme descriptions and series' cast, director and story; with a TMDB key (Settings → API keys), also films by actor or director. Slower on very big guides.": "Ohjelmien kuvaukset sekä sarjojen näyttelijät, ohjaaja ja juoni; TMDB-avaimella (Asetukset → API-avaimet) myös elokuvat näyttelijän tai ohjaajan mukaan. Hitaampi hyvin suurilla oppailla."
+"Programme descriptions and series' cast, director and story; with a TMDB key (Settings → API keys), also films by actor or director. Slower on very big guides.": "Ohjelmien kuvaukset sekä sarjojen näyttelijät, ohjaaja ja juoni; TMDB-avaimella (Asetukset → API-avaimet) myös elokuvat näyttelijän tai ohjaajan mukaan. Hitaampi hyvin suurilla oppailla.",
+"A new code each time": "Uusi koodi joka kerta",
+"6+ digits; empty: a new code each time": "6+ numeroa; tyhjä: uusi koodi joka kerta"
 }

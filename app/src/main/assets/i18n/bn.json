@@ -1172,5 +1172,7 @@
 "A small picture over a big one": "বড় ছবির উপর একটি ছোট ছবি",
 "Sound off": "শব্দ বন্ধ",
 "Sound on": "শব্দ চালু",
-"Programme descriptions and series' cast, director and story; with a TMDB key (Settings → API keys), also films by actor or director. Slower on very big guides.": "অনুষ্ঠানের বিবরণ এবং সিরিজের অভিনেতা, পরিচালক ও কাহিনি; TMDB কী থাকলে (সেটিংস → API কী) অভিনেতা বা পরিচালক দিয়ে ছবিও। খুব বড় গাইডে ধীর।"
+"Programme descriptions and series' cast, director and story; with a TMDB key (Settings → API keys), also films by actor or director. Slower on very big guides.": "অনুষ্ঠানের বিবরণ এবং সিরিজের অভিনেতা, পরিচালক ও কাহিনি; TMDB কী থাকলে (সেটিংস → API কী) অভিনেতা বা পরিচালক দিয়ে ছবিও। খুব বড় গাইডে ধীর।",
+"A new code each time": "প্রতিবার নতুন কোড",
+"6+ digits; empty: a new code each time": "৬+ সংখ্যা; খালি: প্রতিবার নতুন কোড"
 }
