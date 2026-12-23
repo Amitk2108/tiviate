@@ -37,6 +37,8 @@ class RecordingWorkerTest {
     private val dao get() = app.graph.db.recordings()
     private val server = MockWebServer()
     private val later = ByteArray(188 * 20) { 'B'.code.toByte() }
+    /** A live HLS list that keeps two hours for rewinding: 1800 segments of 4 s. */
+    private val rewindList = "#EXTM3U\n#EXT-X-TARGETDURATION:4\n" + (0 until 1800).joinToString("") { "#EXTINF:4,\ns$it.ts\n" }
     private var playlistId = 0L
     /** A recording the viewer stops as soon as the channel is asked for it (the run ends without waiting for its time). */
     private var stopWhenAsked: Long? = null
@@ -46,7 +48,9 @@ class RecordingWorkerTest {
         WorkManagerTestInitHelper.initializeTestWorkManager(app)
         server.dispatcher = object : Dispatcher() {
             override fun dispatch(request: RecordedRequest): MockResponse {
+                if (request.path == "/rewind.m3u8") return MockResponse().setBody(rewindList)
                 stopWhenAsked?.let { Recordings.stopping += it }
+                if (request.path!!.startsWith("/s")) return MockResponse().setBody("[${request.path}]")
                 return MockResponse().setBody(Buffer().write(later)).setHeader("Content-Type", "video/mp2t")
             }
         }
@@ -54,14 +58,14 @@ class RecordingWorkerTest {
         runBlocking {
             playlistId = app.graph.db.playlists().insert(PlaylistEntity(name = "P", type = PlaylistType.M3U_URL, url = "http://h/p.m3u"))
             app.graph.db.channels().insertAll(
-                listOf(
+                listOf("news" to "/live.ts", "rewind" to "/rewind.m3u8").map { (key, path) ->
                     ChannelEntity(
-                        playlistId = playlistId, stableKey = "news", number = 1, name = "News", groupName = null,
-                        logoUrl = null, streamUrl = server.url("/live.ts").toString(), tvgId = null, tvgName = null,
+                        playlistId = playlistId, stableKey = key, number = 1, name = "News", groupName = null,
+                        logoUrl = null, streamUrl = server.url(path).toString(), tvgId = null, tvgName = null,
                         userAgent = null, referrer = null, epgRef = null, logoFallback = null, catchupDays = null,
                         sortIndex = 1, syncStamp = 1,
-                    ),
-                ),
+                    )
+                },
             )
         }
     }
@@ -76,10 +80,10 @@ class RecordingWorkerTest {
     private fun earlierPart(): File =
         File(Recordings.folder(app, null), "News - Ten - part.ts").apply { writeBytes(ByteArray(188 * 10 + 50) { 'A'.code.toByte() }) }
 
-    private fun cutShort(stopMs: Long, path: String?, status: String = RecordingStatus.RECORDING): Long = runBlocking {
+    private fun cutShort(stopMs: Long, path: String?, status: String = RecordingStatus.RECORDING, key: String = "news"): Long = runBlocking {
         dao.insert(
             RecordingEntity(
-                playlistId = playlistId, stableKey = "news", channelName = "News", title = "Ten",
+                playlistId = playlistId, stableKey = key, channelName = "News", title = "Ten",
                 startMs = System.currentTimeMillis() - 60_000, stopMs = stopMs, status = status, path = path, bytes = 188L * 10,
             ),
         )
@@ -191,5 +195,25 @@ class RecordingWorkerTest {
         runAgain(id)
         assertEquals(RecordingStatus.FAILED, row(id).status)
         assertEquals("The channel is no longer in the playlist", row(id).error)
+    }
+
+    /** Issue #185: run again, it added the channel's whole rewind window to what was saved. */
+    @Test
+    fun aRecordingCutShortGoesOnFromWhereItWasSavedInALongRewindWindow() {
+        val part = earlierPart()
+        part.setLastModified(System.currentTimeMillis() - 38_000)
+        val id = cutShort(stopMs = System.currentTimeMillis() + 3_600_000, path = part.path, key = "rewind")
+        stopWhenAsked = id
+        runAgain(id)
+        assertEquals("38 s of 4 s segments", "[/s1790.ts]", part.readBytes().drop(188 * 10).toByteArray().toString(Charsets.UTF_8))
+    }
+
+    @Test
+    fun aBookedRecordingThatBeginsLateTakesTheProgrammeFromItsStart() {
+        val id = cutShort(stopMs = System.currentTimeMillis() + 3_600_000, path = null, status = RecordingStatus.SCHEDULED, key = "rewind")
+        stopWhenAsked = id
+        runAgain(id)
+        val saved = File(row(id).path!!).readText()
+        assertTrue("booked a minute ago: $saved", saved == "[/s1784.ts]" || saved == "[/s1783.ts]")
     }
 }

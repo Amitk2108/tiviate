@@ -36,10 +36,10 @@ class StreamRecorderTest {
 
     private fun body(text: String, type: String = "application/octet-stream") = MockResponse().setBody(text).setHeader("Content-Type", type)
 
-    private fun record(path: String, untilMs: Long): Pair<String, String> {
+    private fun record(path: String, untilMs: Long, fromMs: Long = now): Pair<String, String> {
         val out = ByteArrayOutputStream()
         var ext = ""
-        runBlocking { recorder.record(server.url(path).toString(), "Tiviate-test", emptyMap(), untilMs, open = { e -> ext = e; out }, openMaster = ::newMaster) }
+        runBlocking { recorder.record(server.url(path).toString(), "Tiviate-test", emptyMap(), untilMs, open = { e -> ext = e; out }, openMaster = ::newMaster, fromMs = fromMs) }
         return ext to out.toString(Charsets.UTF_8)
     }
 
@@ -291,6 +291,92 @@ class StreamRecorderTest {
         // No URI: the language is in the variant's own segments.
         org.junit.Assert.assertFalse(Hls.separateAudio("#EXTM3U\n#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID=\"a\",NAME=\"Main\"\n#EXT-X-STREAM-INF:BANDWIDTH=1,AUDIO=\"a\"\nv.m3u8\n"))
         org.junit.Assert.assertFalse(Hls.separateAudio("#EXTM3U\n#EXT-X-MEDIA:TYPE=SUBTITLES,GROUP-ID=\"s\",URI=\"en.m3u8\"\n#EXT-X-STREAM-INF:BANDWIDTH=1,SUBTITLES=\"s\"\nv.m3u8\n"))
+    }
+
+    /** A live list that keeps two hours for rewinding: 1800 segments of 4 s, s0 the oldest. Each segment holds its own name. */
+    private fun rewindList(dir: String, type: String = "ts", seconds: String = "4", tags: String = "", count: Int = 1800, end: String = "") {
+        routes["$dir/index.m3u8"] = {
+            body("#EXTM3U\n#EXT-X-TARGETDURATION:4\n$tags" + (0 until count).joinToString("") { "#EXTINF:$seconds,\ns$it.$type\n" } + end)
+        }
+        for (i in 0 until count) routes["$dir/s$i.$type"] = { body("[$i]") }
+    }
+
+    /** Issue #185: a channel with two hours of rewind was recorded from two hours ago. */
+    @Test
+    fun aRecordingStartedNowBeginsNearTheLiveEdgeOfALongRewindWindow() {
+        now = 10_000_000
+        rewindList("/w")
+        assertEquals("three segments back", "[1797][1798][1799]", record("/w/index.m3u8", untilMs = now + 1_000).second)
+        rewindList("/h", tags = "#EXT-X-SERVER-CONTROL:PART-HOLD-BACK=1.0,HOLD-BACK=20.0\n")
+        assertEquals("the list's own hold-back", "[1795][1796][1797][1798][1799]", record("/h/index.m3u8", untilMs = now + 1_000).second)
+        assertEquals("a start still to come (recorded early)", "[1797][1798][1799]", record("/w/index.m3u8", untilMs = now + 1_000, fromMs = now + 300_000).second)
+    }
+
+    /** The box was off when the programme began: what the channel still holds of it is kept. */
+    @Test
+    fun aRecordingThatBeginsLateTakesWhatTheRewindWindowHoldsFromItsStart() {
+        now = 10_000_000
+        rewindList("/w")
+        val late = record("/w/index.m3u8", untilMs = now + 1_000, fromMs = now - 60_000).second
+        assertEquals("a minute of 4 s segments", (1785..1799).joinToString("") { "[$it]" }, late)
+        rewindList("/short", count = 5)
+        assertEquals("a window that reaches less far is taken whole", "[0][1][2][3][4]", record("/short/index.m3u8", untilMs = now + 1_000, fromMs = now - 60_000).second)
+    }
+
+    @Test
+    fun afterItsStartALiveRecordingKeepsEveryNewSegment() {
+        now = 10_000_000
+        var calls = 0
+        // The list doesn't load for a while: then it has moved on by ten segments, more than a start reaches back.
+        routes["/r/index.m3u8"] = {
+            when (++calls) {
+                1 -> body("#EXTM3U\n#EXT-X-TARGETDURATION:4\n" + (0 until 100).joinToString("") { "#EXTINF:4,\ns$it.ts\n" })
+                2, 3 -> MockResponse().setResponseCode(503)
+                else -> body("#EXTM3U\n#EXT-X-TARGETDURATION:4\n#EXT-X-MEDIA-SEQUENCE:10\n" + (10 until 110).joinToString("") { "#EXTINF:4,\ns$it.ts\n" } + "#EXT-X-ENDLIST\n")
+            }
+        }
+        for (i in 0 until 110) routes["/r/s$i.ts"] = { body("[$i]") }
+        assertEquals((97 until 110).joinToString("") { "[$it]" }, record("/r/index.m3u8", untilMs = now + 60_000).second)
+    }
+
+    @Test
+    fun anEmptyListIsWaitedForAndAFinishedOneIsKeptWhole() {
+        now = 10_000_000
+        rewindList("/f", count = 10, end = "#EXT-X-ENDLIST\n")
+        assertEquals((0 until 10).joinToString("") { "[$it]" }, record("/f/index.m3u8", untilMs = now + 1_000).second)
+        rewindList("/w")
+        val full = routes.getValue("/w/index.m3u8")
+        var calls = 0
+        routes["/w/index.m3u8"] = { r -> if (++calls == 1) body("#EXTM3U\n#EXT-X-TARGETDURATION:4\n") else full(r) }
+        assertEquals("[1797][1798][1799]", record("/w/index.m3u8", untilMs = now + 2_500).second)
+    }
+
+    /** A download keeps everything its list has, also when the server leaves out the end mark. */
+    @Test
+    fun aDownloadIsTakenFromItsFirstSegment() {
+        now = 10_000_000
+        var calls = 0
+        val rows = (0 until 10).joinToString("") { "#EXTINF:4,\ns$it.ts\n" }
+        routes["/d/index.m3u8"] = { body("#EXTM3U\n#EXT-X-TARGETDURATION:4\n$rows" + if (++calls == 1) "" else "#EXT-X-ENDLIST\n") }
+        for (i in 0 until 10) routes["/d/s$i.ts"] = { body("[$i]") }
+        assertEquals((0 until 10).joinToString("") { "[$it]" }, download("/d/index.m3u8").second)
+    }
+
+    /** Issue #185, in a folder. Sound is cut a little shorter or longer than the picture, and must start at the same place. */
+    @Test
+    fun aRecordingKeptAsAFolderBeginsNearTheLiveEdgeWithItsSound() {
+        now = 10_000_000
+        routes["/m/master.m3u8"] = {
+            body("#EXTM3U\n#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID=\"a\",URI=\"sound/index.m3u8\"\n#EXT-X-STREAM-INF:BANDWIDTH=900000,AUDIO=\"a\"\nvideo/index.m3u8\n")
+        }
+        rewindList("/m/video")
+        for (seconds in listOf("3.989", "4", "4.011")) {
+            rewindList("/m/sound", type = "aac", seconds = seconds)
+            val root = recordFolder("/m/master.m3u8", untilMs = now + 1_000).parentFile!!
+            fun kept(dir: String) = File(root, dir).listFiles().orEmpty().filter { it.name != StreamRecorder.LIST }.map { it.readText() }.sorted()
+            assertEquals("picture", listOf("[1797]", "[1798]", "[1799]"), kept("video"))
+            assertEquals("sound of $seconds s segments", listOf("[1797]", "[1798]", "[1799]"), kept("audio0"))
+        }
     }
 
     @Test
