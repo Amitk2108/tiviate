@@ -1556,16 +1556,18 @@ private fun PlaylistCard(index: Int, p: PlaylistEntity, active: Boolean, movable
     ) {
         androidx.compose.runtime.CompositionLocalProvider(app.tiviate.ui.components.LocalRowLeft provides null) {
             val first = remember { androidx.compose.ui.focus.FocusRequester() }
+            val apply = remember { androidx.compose.ui.focus.FocusRequester() }
             LaunchedEffect(Unit) { app.tiviate.ui.player.focusSoon(first) }
             app.tiviate.ui.organise.DialogFrame(t("Names editor"), "names_editor_$index", onDismiss = { namesEditor = false }) {
                 Caption(t("Remove these from the start and end of channel names, separated by commas — for example \"UK:, IN |\" and \"| FHD, HEVC\"."))
                 TvTextField(t("Prefixes to remove"), prefixes, { prefixes = it }, Modifier.focusRequester(first), tag = "names_prefixes_$index")
-                TvTextField(t("Suffixes to remove"), suffixes, { suffixes = it }, tag = "names_suffixes_$index")
+                // Down from the wide field went to Cancel, the button nearer its middle: Apply is the one wanted.
+                TvTextField(t("Suffixes to remove"), suffixes, { suffixes = it }, Modifier.focusProperties { down = apply }, tag = "names_suffixes_$index")
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     ActionButton(t("Apply"), {
                         namesEditor = false
                         scope.launch { graph.playlists.setNameEditor(p.id, prefixes, suffixes) }
-                    }, primary = true, tag = "names_apply_$index")
+                    }, primary = true, tag = "names_apply_$index", modifier = Modifier.focusRequester(apply))
                     ActionButton(t("Cancel"), { namesEditor = false; prefixes = p.namePrefixes.orEmpty(); suffixes = p.nameSuffixes.orEmpty() }, tag = "names_cancel_$index")
                 }
             }

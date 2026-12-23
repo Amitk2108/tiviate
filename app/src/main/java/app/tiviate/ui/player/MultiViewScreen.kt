@@ -190,7 +190,9 @@ fun MultiViewScreen() {
                 tiles[1] = withinLimit(graph, extra, tiles.filterIndexed { i, _ -> i != 1 }.filterNotNull(), limits)
             }
         }
-        focusSoon(root)
+        // Retried until it takes: Compose 1.11 doesn't throw for a target not laid out yet, so focusSoon stopped at its
+        // first try and OK right after opening did nothing until an arrow was pressed. The root is a plain focus target.
+        repeat(60) { if (root.tryFocus()) return@LaunchedEffect; delay(16) }
     }
     if (LocalFormFactor.current == FormFactor.PHONE) {
         DisposableEffect(Unit) {
@@ -316,6 +318,7 @@ fun MultiViewScreen() {
             }
             if (at == null) { picking = false; root.requestFocusSafely() }
         }
+        var firstChannel = 0
         ChoiceDialog(
             listOfNotNull(
                 tf("Tile %d", selected + 1),
@@ -357,6 +360,8 @@ fun MultiViewScreen() {
                         add(Choice("${r.shownName} (${r.count})", r.name == tiles[selected]?.picked?.groupName) { at = PickAt.Channels(g.playlist, r.name) })
                     }
                 }
+                // An empty tile opens on its first channel, not on a layout row above it (OK there changed the layout).
+                firstChannel = size
                 channels.forEach { c ->
                     add(
                         Choice(c.name, c.id == tiles[selected]?.picked?.id) {
@@ -377,6 +382,7 @@ fun MultiViewScreen() {
             },
             empty = t("Loading channels…"),
             tag = "multiview_picker",
+            initial = if (at is PickAt.Channels) firstChannel else 0,
             message = if (at is PickAt.Channels) t("Back: the groups, then your playlists") else null,
             onDismiss = { picking = false },
         )

@@ -146,7 +146,9 @@ fun WelcomeScreen() {
                     Logo(76.dp)
                     Headline(46.sp, Modifier.padding(top = 14.dp))
                     Text(t("Add the playlist from your TV provider to start watching. Tiviate is a player only and includes no channels."), Modifier.padding(top = 16.dp).widthIn(max = 330.dp), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize, lineHeight = 22.sp))
-                    Row(Modifier.padding(top = 28.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) { restore() }
+                    // Wraps: with "Sync from another device" beside Restore, one row cut the last button's words.
+                    @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+                    androidx.compose.foundation.layout.FlowRow(Modifier.padding(top = 28.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) { restore() }
                     Text(caption, Modifier.padding(top = 10.dp, start = 4.dp).widthIn(max = 320.dp), style = TextStyle(color = Tokens.TextSecondary, fontSize = 12.5.sp, lineHeight = 18.sp))
                 }
                 Box(Modifier.weight(1.3f)) { sources(160.dp, false) }

@@ -30,6 +30,8 @@ All notable changes to Tiviate. Versions follow `versionName` in `app/build.grad
 - **Names editor**: the remote couldn't reach Apply (Reddit); the editor is its own window now.
 - **Ask Tiviate**: with no model chosen it takes one from the service's list (reports 333–335); a busy service is asked once more (326) and a retired model swapped for another (331).
 - **FLV channels**: the log names a picture format the player can't read in FLV, and why a stream wasn't read before it was tried as HLS (#174).
+- **Multi-view**: an empty picture's list opens on its first channel, not on a layout (OK there changed the layout), and OK right after opening Multi-view works without an arrow first.
+- **The first screen's buttons** wrap on the TV instead of cutting the last one's words.
 
 ## 0.9.17 — 2026-12-22
 

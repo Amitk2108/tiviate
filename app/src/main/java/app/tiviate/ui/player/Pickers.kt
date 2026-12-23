@@ -52,9 +52,11 @@ fun ChoiceDialog(
     message: String? = null,
     /** Phones: a tap above the sheet or dragging it down closes it (Back is the owner's, as on TV). */
     onDismiss: (() -> Unit)? = null,
+    /** The row focused when none is ticked (multi-view: the first channel, past its layout rows). */
+    initial: Int = 0,
 ) {
     val first = remember { FocusRequester() }
-    val start = choices.indexOfFirst { it.selected }.coerceAtLeast(0)
+    val start = choices.indexOfFirst { it.selected }.takeIf { it >= 0 } ?: initial.coerceIn(0, (choices.size - 1).coerceAtLeast(0))
     val listState = androidx.compose.foundation.lazy.rememberLazyListState()
     // Focus once the choices are there (multi-view's channels load after the list opens, GitHub #38; an "Empty" row
     // can be there before them), with the ticked row scrolled into the list first: a row far down isn't composed.

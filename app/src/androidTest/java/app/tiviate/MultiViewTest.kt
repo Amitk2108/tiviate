@@ -90,6 +90,9 @@ class MultiViewTest {
         rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("multiview_screen") && !rule.onAllNodesWithTagExists("multiview_big") }
         rule.waitForIdle()
         Remote.ok()
+        rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("multiview_picker") }
+        // The list opens on the tile's channel; the layouts are above it.
+        repeat(10) { if (!rule.textExists("One big picture and three small")) { Remote.up(); rule.waitForIdle() } }
         rule.waitUntil(5_000) { rule.textExists("One big picture and three small") }
         androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand("screencap -p /sdcard/tiviate-tv-multiview-layout.png").close(); Thread.sleep(800)
         rule.onNode(androidx.compose.ui.test.hasText("One big picture and three small")).activate()
@@ -142,5 +145,48 @@ class MultiViewTest {
         org.junit.Assert.assertTrue("no third picture", !rule.onAllNodesWithTagExists("multiview_tile_2"))
         androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand("screencap -p /sdcard/tiviate-tv/multiview_two.png").close(); Thread.sleep(800)
         runBlocking { graph.settings.update { it.copy(multiViewTwo = false) } }
+    }
+
+    private fun openMultiView() {
+        Remote.down()
+        rule.waitUntil(3_000) { rule.onAllNodesWithTagExists("options_panel") }
+        rule.waitForIdle()
+        repeat(20) { if (runCatching { rule.onNodeWithTag("option_multiview").assertIsFocused() }.isFailure) { Remote.right(); rule.waitForIdle() } }
+        Remote.ok()
+    }
+
+    /** Discussion #122: one big picture and two small down the right; Right, Down and OK fill the lower one. */
+    @Test
+    fun oneBigPictureAndTwoSmall() {
+        runBlocking { graph.settings.update { it.copy(multiViewLayout = "BIG_TWO") } }
+        openMultiView()
+        rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("multiview_big_two") }
+        rule.waitUntil(15_000) { tilePlaying(0) }
+        org.junit.Assert.assertFalse("three tiles only", rule.onAllNodesWithTagExists("multiview_tile_3"))
+        Remote.right()
+        Remote.down()
+        Remote.ok()
+        rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("multiview_picker") && rule.textExists("Tile 3") && rule.textExists("Beacon Sports") }
+        rule.onNodeWithTag("choice_Beacon Sports", useUnmergedTree = true).activate()
+        rule.waitUntil(15_000) { tilePlaying(2) && tilePlaying(0) }
+        InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand("screencap -p /sdcard/tiviate-tv/0918_multiview_big_two.png").close()
+        Thread.sleep(800)
+    }
+
+    /** Discussion #122: a small picture over a big one, the small one drawn on top. */
+    @Test
+    fun aSmallPictureOverABigOne() {
+        runBlocking { graph.settings.update { it.copy(multiViewLayout = "PIP") } }
+        openMultiView()
+        rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("multiview_pip") }
+        rule.waitUntil(15_000) { tilePlaying(0) }
+        Remote.right()
+        Remote.ok()
+        rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("multiview_picker") && rule.textExists("Tile 2") && rule.textExists("Beacon Sports") }
+        rule.onNodeWithTag("choice_Beacon Sports", useUnmergedTree = true).activate()
+        rule.waitUntil(15_000) { tilePlaying(1) && tilePlaying(0) }
+        Thread.sleep(1_500) // a few frames of both pictures
+        InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand("screencap -p /sdcard/tiviate-tv/0918_multiview_pip.png").close()
+        Thread.sleep(800)
     }
 }

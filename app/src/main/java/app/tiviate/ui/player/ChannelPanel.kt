@@ -401,13 +401,14 @@ fun ChannelPanel(
         }
         if (!categoriesFocused) focused?.let { ch ->
             if (programmes && ch.epgRef != null) {
+                val badges = if (ch.id == current?.id) currentBadges else emptyList()
                 ProgrammeColumn(
                     ch, now, programmeFocus, showDescription && !descriptionUnderVideo, { playable(ch, it) }, { onProgramme(ch, it) },
                     onLeft = { runCatching { rowHandles[ch.id]?.requestFocus() } },
                     onAbout = { about = it },
                     width = if (descriptionUnderVideo) screenWidth * PreviewLayout.PROGRAMMES else 360.dp,
+                    badges = if (descriptionUnderVideo && showDescription) emptyList() else badges,
                 )
-                val badges = if (ch.id == current?.id) currentBadges else emptyList()
                 if (descriptionUnderVideo && showDescription) DescriptionUnderVideo(about, badges)
             } else if (details) DetailsCard(ch, ch.epgRef?.let(nowNext::get), now, showDescription, Modifier.weight(1f), if (ch.id == current?.id) currentBadges else emptyList())
         }
@@ -475,6 +476,8 @@ private fun ProgrammeColumn(
     /** The programme described (the focused one, else the one on now), for a description shown elsewhere. */
     onAbout: (app.tiviate.data.db.ProgrammeEntity?) -> Unit = {},
     width: androidx.compose.ui.unit.Dp = 360.dp,
+    /** Discussion #173: the playing stream's tags, when [channel] is the one playing. */
+    badges: List<String> = emptyList(),
 ) {
     val graph = app.tiviate.ui.LocalGraph.current
     val archive = app.tiviate.core.catchup.Catchup.supported(channel.catchupType, channel.catchupSource)
@@ -570,10 +573,13 @@ private fun ProgrammeColumn(
         val about = shown ?: list.getOrNull(nowIndex)
         LaunchedEffect(about) { onAbout(about) }
         val aboutText = about?.description
-        if (showDescription && about != null && aboutText != null) aboutText.let {
+        if ((showDescription && about != null && aboutText != null) || badges.isNotEmpty()) {
             Column(Modifier.fillMaxWidth().background(Tokens.Surface, RoundedCornerShape(14.dp)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(about.title, maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Text, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.Bold))
-                Text(it, maxLines = 4, overflow = TextOverflow.Ellipsis, modifier = Modifier.testTag("channel_programme_about"), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize, lineHeight = 17.sp))
+                if (badges.isNotEmpty()) BadgeRow(badges, Modifier.testTag("channel_stream_badges"))
+                if (showDescription && about != null && aboutText != null) {
+                    Text(about.title, maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Text, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.Bold))
+                    Text(aboutText, maxLines = 4, overflow = TextOverflow.Ellipsis, modifier = Modifier.testTag("channel_programme_about"), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize, lineHeight = 17.sp))
+                }
             }
         }
     }
