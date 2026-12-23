@@ -283,7 +283,7 @@
 "Newest first": "નવી પહેલાં",
 "Most watched": "સૌથી વધુ જોયેલી",
 "My order": "મારો ક્રમ",
-"Cyan": "સાયન",
+"Cyan": "આસમાની",
 "Blue": "વાદળી",
 "Indigo": "ઇન્ડિગો",
 "Purple": "જાંબલી",
@@ -1174,5 +1174,15 @@
 "Sound on": "અવાજ ચાલુ",
 "Programme descriptions and series' cast, director and story; with a TMDB key (Settings → API keys), also films by actor or director. Slower on very big guides.": "કાર્યક્રમોના વર્ણન અને સિરીઝના કલાકારો, દિગ્દર્શક અને વાર્તા; TMDB કી સાથે (સેટિંગ → API કી) કલાકાર કે દિગ્દર્શક મુજબ ફિલ્મો પણ. ખૂબ મોટી ગાઇડમાં ધીમું.",
 "A new code each time": "દર વખતે નવો કોડ",
-"6+ digits; empty: a new code each time": "6+ અંક; ખાલી: દર વખતે નવો કોડ"
+"6+ digits; empty: a new code each time": "6+ અંક; ખાલી: દર વખતે નવો કોડ",
+"Info bar transparency": "માહિતી પટ્ટીની પારદર્શિતા",
+"Translation colour": "અનુવાદનો રંગ",
+"Each stays on one line, a little smaller when it's long.": "દરેક એક લીટીમાં રહે છે, લાંબી હોય ત્યારે થોડી નાની.",
+"White": "સફેદ",
+"Picture subtitles": "ચિત્ર સબટાઇટલ",
+"%d %% lower": "%d %% નીચે",
+"%d %% higher": "%d %% ઉપર",
+"Where the channel puts them": "ચેનલ જ્યાં મૂકે ત્યાં",
+"Subtitles some channels send as pictures (DVB) are placed by the channel; this moves them down or up.": "કેટલીક ચેનલો ચિત્ર રૂપે મોકલે છે તે સબટાઇટલ (DVB) ચેનલ ગોઠવે છે; આ તેમને નીચે કે ઉપર ખસેડે છે.",
+"Sync from another device": "બીજા ઉપકરણમાંથી સિંક"
 }

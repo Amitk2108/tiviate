@@ -106,6 +106,9 @@ interface ChannelDao {
     @Query("SELECT COUNT(*) FROM channel WHERE playlistId = :playlistId") suspend fun count(playlistId: Long): Int
 
     /** Shown channels the guide could not be matched to ("Channels without a guide"). */
+    // One transaction, as listRaw: a long list is read in several cursor windows, and a playlist update removing rows in
+    // between left a window short ("Couldn't read row 989" crash, report 332). The same for the other whole-list reads below.
+    @Transaction
     @Query("SELECT * FROM channel WHERE playlistId = :playlistId AND epgRef IS NULL AND hidden = 0 ORDER BY sortIndex")
     suspend fun withoutGuide(playlistId: Long): List<ChannelEntity>
 
@@ -246,6 +249,7 @@ interface ChannelDao {
     )
     suspend fun searchShortest(playlistId: Long, ftsQuery: String, limit: Int = 200): List<ChannelEntity>
 
+    @Transaction
     @Query("SELECT * FROM channel WHERE playlistId = :playlistId ORDER BY sortIndex")
     suspend fun allInPlaylist(playlistId: Long): List<ChannelEntity>
 
@@ -253,10 +257,12 @@ interface ChannelDao {
     suspend fun setEpg(id: Long, epgRef: String?, logoFallback: String?)
 
     /** The visible channels ([ChannelQuery.VISIBLE]) on these guide channels. */
+    @Transaction
     @Query("SELECT c.* FROM channel c WHERE c.playlistId = :playlistId AND c.epgRef IN (:refs) AND ${ChannelQuery.VISIBLE} ORDER BY c.sortIndex")
     suspend fun byEpgRefs(playlistId: Long, refs: List<String>): List<ChannelEntity>
 
     /** Visible channels in groups that may be the provider's events ("LIVE EVENTS", "PPV"…); EventChannels decides. */
+    @Transaction
     @Query(
         """SELECT c.* FROM channel c WHERE c.playlistId = :playlistId AND ${ChannelQuery.VISIBLE}
            AND (c.groupName LIKE '%event%' OR c.groupName LIKE '%ppv%' OR c.groupName LIKE '%pay per view%' OR c.groupName LIKE '%nement%')

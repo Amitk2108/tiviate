@@ -1173,5 +1173,15 @@
 "Sound on": "Ääni päälle",
 "Programme descriptions and series' cast, director and story; with a TMDB key (Settings → API keys), also films by actor or director. Slower on very big guides.": "Ohjelmien kuvaukset sekä sarjojen näyttelijät, ohjaaja ja juoni; TMDB-avaimella (Asetukset → API-avaimet) myös elokuvat näyttelijän tai ohjaajan mukaan. Hitaampi hyvin suurilla oppailla.",
 "A new code each time": "Uusi koodi joka kerta",
-"6+ digits; empty: a new code each time": "6+ numeroa; tyhjä: uusi koodi joka kerta"
+"6+ digits; empty: a new code each time": "6+ numeroa; tyhjä: uusi koodi joka kerta",
+"Info bar transparency": "Tietopalkin läpinäkyvyys",
+"Translation colour": "Käännöksen väri",
+"Each stays on one line, a little smaller when it's long.": "Kumpikin pysyy yhdellä rivillä, pitkänä hieman pienempänä.",
+"White": "Valkoinen",
+"Picture subtitles": "Kuvatekstitys",
+"%d %% lower": "%d %% alemmas",
+"%d %% higher": "%d %% ylemmäs",
+"Where the channel puts them": "Mihin kanava ne laittaa",
+"Subtitles some channels send as pictures (DVB) are placed by the channel; this moves them down or up.": "Tekstitykset, jotka jotkin kanavat lähettävät kuvina (DVB), kanava sijoittaa itse; tämä siirtää niitä alas tai ylös.",
+"Sync from another device": "Synkronoi toisesta laitteesta"
 }

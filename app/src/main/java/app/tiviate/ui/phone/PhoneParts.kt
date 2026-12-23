@@ -34,6 +34,7 @@ import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.LiveTv
 import androidx.compose.material.icons.rounded.Movie
 import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Tv
 import androidx.compose.runtime.Composable
@@ -252,27 +253,31 @@ private fun Pill(label: String, selected: Boolean, modifier: Modifier = Modifier
     }
 }
 
-/** Channels · This channel · TV guide: what the Live screen shows below the video. */
+/** One of the playing channel's own choices in [ViewChips] (Audio, Subtitles, Quality). */
+data class ChannelAction(val label: String, val tag: String, val onClick: () -> Unit)
+
+/**
+ * The row below the video: the playlist, This channel and the playing channel's own choices, then Ask Tiviate and search.
+ * GitHub #190 (trmdi): Channels and TV guide here did what the bottom bar's Live and TV guide do; the row now holds what
+ * is about the channel playing. Discussion #189 (AlexYangYH): Ask Tiviate one tap away, upright too.
+ */
 @Composable
-fun ViewChips(selected: PhoneView, guide: Boolean = true, leading: (@Composable () -> Unit)? = null, onSearch: (() -> Unit)? = null) {
-    // Owner, 15 Dec: the playlist first, then the views, then search. The ends stay put; the views between them
-    // slide sideways when a language's words (or a small phone) don't leave room for all three.
+fun ViewChips(
+    selected: PhoneView, leading: (@Composable () -> Unit)? = null, actions: List<ChannelAction> = emptyList(),
+    onAsk: (() -> Unit)? = null, onSearch: (() -> Unit)? = null,
+) {
+    // Owner, 15 Dec: the playlist first, then the chips, then search. The ends stay put; the chips between them slide
+    // sideways when a language's words (or a small phone) don't leave room for all.
     Row(Modifier.fillMaxWidth().background(Tokens.Background).padding(horizontal = 12.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
         leading?.invoke()
         Row(Modifier.weight(1f).horizontalScroll(androidx.compose.foundation.rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            for ((view, label, tag) in listOf(
-                Triple(PhoneView.CHANNELS, t("Channels"), "phone_view_channels"),
-                Triple(PhoneView.PROGRAMMES, t("This channel"), "phone_view_programmes"),
-                Triple(PhoneView.GUIDE, t("TV guide"), "phone_view_guide").takeIf { guide || selected == PhoneView.GUIDE },
-            ).filterNotNull()) {
-                // The view on screen slides into sight: TV guide, picked, sat past the edge where nobody saw it.
-                val bring = remember { androidx.compose.foundation.relocation.BringIntoViewRequester() }
-                if (view == selected) androidx.compose.runtime.LaunchedEffect(selected) { runCatching { bring.bringIntoView() } }
-                Pill(label, view == selected, Modifier.testTag(tag).then(if (view == selected) Modifier.bringIntoViewRequester(bring) else Modifier)) {
-                    if (view == PhoneView.PROGRAMMES) PhoneHomeView.showProgrammes(null) else PhoneHomeView.current = view
-                }
+            // A second tap goes back to the channels.
+            Pill(t("This channel"), selected == PhoneView.PROGRAMMES, Modifier.testTag("phone_view_programmes")) {
+                if (selected == PhoneView.PROGRAMMES) PhoneHomeView.current = PhoneView.CHANNELS else PhoneHomeView.showProgrammes(null)
             }
+            actions.forEach { a -> Pill(a.label, false, Modifier.testTag(a.tag), onClick = a.onClick) }
         }
+        if (onAsk != null) RoundIcon(Icons.Rounded.AutoAwesome, t("Ask Tiviate"), "phone_ask", onAsk)
         // Owner, 15 Dec: finding a channel right here, the video still playing above.
         if (onSearch != null) RoundIcon(Icons.Rounded.Search, t("Search"), "phone_channel_search", onSearch)
     }

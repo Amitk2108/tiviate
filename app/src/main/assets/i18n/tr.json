@@ -1174,5 +1174,15 @@
 "Sound on": "Ses açık",
 "Programme descriptions and series' cast, director and story; with a TMDB key (Settings → API keys), also films by actor or director. Slower on very big guides.": "Program açıklamaları ile dizilerin oyuncuları, yönetmeni ve konusu; TMDB anahtarıyla (Ayarlar → API anahtarları) oyuncu veya yönetmene göre filmler de. Çok büyük rehberlerde daha yavaş.",
 "A new code each time": "Her seferinde yeni kod",
-"6+ digits; empty: a new code each time": "6+ hane; boş: her seferinde yeni kod"
+"6+ digits; empty: a new code each time": "6+ hane; boş: her seferinde yeni kod",
+"Info bar transparency": "Bilgi çubuğu saydamlığı",
+"Translation colour": "Çeviri rengi",
+"Each stays on one line, a little smaller when it's long.": "Her biri tek satırda kalır, uzunsa biraz küçülür.",
+"White": "Beyaz",
+"Picture subtitles": "Resim altyazılar",
+"%d %% lower": "%%%d daha aşağı",
+"%d %% higher": "%%%d daha yukarı",
+"Where the channel puts them": "Kanalın koyduğu yerde",
+"Subtitles some channels send as pictures (DVB) are placed by the channel; this moves them down or up.": "Bazı kanalların resim olarak gönderdiği altyazıları (DVB) kanal yerleştirir; bu onları aşağı veya yukarı taşır.",
+"Sync from another device": "Başka bir cihazdan eşitle"
 }

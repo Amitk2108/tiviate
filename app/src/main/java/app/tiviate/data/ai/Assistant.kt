@@ -121,18 +121,30 @@ class Assistant internal constructor(
         if (q.isEmpty()) return Turn(q, "")
         val effects = mutableListOf<Effect>()
         val turn = try {
-            val s = graph.settings.settings.first()
             if (graph.profiles.kidsOn.first()) throw AiException(AiException.Kind.OTHER, app.tiviate.ui.t("The assistant isn't available in a kids profile."))
+            var s = withModel(graph.settings.settings.first())
             var chat = chatFor(s, device)
             _working.value = app.tiviate.ui.t("Thinking…")
             var reply = try {
                 chat.ask(context(q, onScreen))
             } catch (e: AiException) {
                 val service = "${s.aiService}|${s.aiModel ?: s.aiService.defaultModel}|${s.aiAddress?.ifBlank { null } ?: s.aiService.address}"
-                if (!tooLarge(e) || compactFor == service) throw e
-                // Report 321: too large for this service's plan: asked again with the settings' names only, and so from now on.
-                EventLog.note("Assistant", "too large for ${s.aiService}: asking with the short settings list")
-                compactFor = service
+                // Report 331: the chosen model was retired ("no longer available"): another from the service's list, kept.
+                val other = if (e.kind == AiException.Kind.MODEL && s.aiService.defaultModel == null) withModel(s.copy(aiModel = null), avoid = s.aiModel) else null
+                when {
+                    // Report 326: Gemini "experiencing high demand" passes in seconds: asked once more before giving up.
+                    e.kind == AiException.Kind.BUSY -> {
+                        EventLog.note("Assistant", "busy: asking once more")
+                        kotlinx.coroutines.delay(BUSY_RETRY_MS)
+                    }
+                    other?.aiModel != null && other.aiModel != s.aiModel -> s = other
+                    !tooLarge(e) || compactFor == service -> throw e
+                    else -> {
+                        // Report 321: too large for this service's plan: asked again with the settings' names only, and so from now on.
+                        EventLog.note("Assistant", "too large for ${s.aiService}: asking with the short settings list")
+                        compactFor = service
+                    }
+                }
                 this.chat = null
                 chat = chatFor(s, device)
                 chat.ask(context(q, onScreen))
@@ -186,6 +198,21 @@ class Assistant internal constructor(
         graph.settings.update { s -> apply(info, s, changed.from) ?: s }
         info.after?.let { runCatching { it(graph, context, graph.settings.settings.first()) } }
         _turns.value = _turns.value.map { t -> t.copy(effects = t.effects.map { if (it == changed) changed.copy(undone = true) else it }) }
+    }
+
+    /**
+     * Reports 333–335 (Groq, "No model chosen" three times): a service without a default model, none picked yet, takes the
+     * likeliest chat model from the service's own list, saved as the viewer's choice. [avoid]: one that just failed.
+     */
+    private suspend fun withModel(s: AppSettings, avoid: String? = null): AppSettings {
+        if (s.aiModel != null || s.aiService.defaultModel != null || s.aiService == AiService.OFF) return s
+        val address = s.aiAddress?.ifBlank { null } ?: s.aiService.address ?: return s
+        if (s.aiService.needsKey && s.aiKey.isNullOrBlank()) return s
+        val models = runCatching { OpenAiChat.models(graph.http, s.aiKey, address) }.getOrDefault(emptyList())
+        val pick = pickModel(models, avoid) ?: return s
+        EventLog.note("Assistant", "${if (avoid == null) "no model chosen" else "$avoid unavailable"}: using $pick")
+        graph.settings.update { it.copy(aiModel = pick) }
+        return s.copy(aiModel = pick)
     }
 
     private fun chatFor(s: AppSettings, device: String): AiChat {
@@ -905,6 +932,7 @@ class Assistant internal constructor(
     }
 
     companion object {
+        private const val BUSY_RETRY_MS = 3_000L
         private const val MAX_ROUNDS = 8
         private const val MAX_KEPT_TURNS = 30
         /** A longer conversation isn't carried on after a restart (its turns still show): each question would cost more. */
@@ -1057,3 +1085,12 @@ class Assistant internal constructor(
     }
 }
 
+/**
+ * The likeliest chat model in a service's [models] list, not [avoid]: speech, picture, embedding and safety models left out,
+ * then a fast general one ("flash", "versatile", "mini", "chat") first, else the first left.
+ */
+internal fun pickModel(models: List<String>, avoid: String? = null): String? {
+    val skip = listOf("whisper", "tts", "embed", "guard", "image", "audio", "moderation", "transcribe", "speech", "imagen", "veo", "aqa", "dall", "realtime", "search", "safeguard", "orpheus", "playai")
+    val chat = models.filter { m -> m != avoid && skip.none { it in m.lowercase() } }
+    return chat.firstOrNull { m -> listOf("flash", "versatile", "mini", "chat").any { it in m.lowercase() } && "lite" !in m.lowercase() } ?: chat.firstOrNull()
+}

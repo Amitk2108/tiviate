@@ -1173,5 +1173,15 @@
 "Sound on": "Z zvokom",
 "Programme descriptions and series' cast, director and story; with a TMDB key (Settings → API keys), also films by actor or director. Slower on very big guides.": "Opisi oddaj ter igralci, režiser in zgodba serij; s ključem TMDB (Nastavitve → Ključi API) tudi filmi po igralcu ali režiserju. Počasneje pri zelo velikih vodnikih.",
 "A new code each time": "Nova koda vsakič",
-"6+ digits; empty: a new code each time": "6+ števk; prazno: nova koda vsakič"
+"6+ digits; empty: a new code each time": "6+ števk; prazno: nova koda vsakič",
+"Info bar transparency": "Prosojnost informacijske vrstice",
+"Translation colour": "Barva prevoda",
+"Each stays on one line, a little smaller when it's long.": "Vsak ostane v eni vrstici, ko je dolg, nekoliko manjši.",
+"White": "Bela",
+"Picture subtitles": "Podnapisi kot slike",
+"%d %% lower": "%d %% nižje",
+"%d %% higher": "%d %% višje",
+"Where the channel puts them": "Kamor jih postavi kanal",
+"Subtitles some channels send as pictures (DVB) are placed by the channel; this moves them down or up.": "Podnapise, ki jih nekateri kanali pošiljajo kot slike (DVB), postavi kanal; to jih premakne navzdol ali navzgor.",
+"Sync from another device": "Sinhroniziraj iz druge naprave"
 }

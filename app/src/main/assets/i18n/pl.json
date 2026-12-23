@@ -1174,5 +1174,15 @@
 "Sound on": "Włącz dźwięk",
 "Programme descriptions and series' cast, director and story; with a TMDB key (Settings → API keys), also films by actor or director. Slower on very big guides.": "Opisy programów oraz obsada, reżyser i fabuła seriali; z kluczem TMDB (Ustawienia → Klucze API) także filmy według aktora lub reżysera. Wolniej przy bardzo dużych przewodnikach.",
 "A new code each time": "Nowy kod za każdym razem",
-"6+ digits; empty: a new code each time": "6+ cyfr; puste: nowy kod za każdym razem"
+"6+ digits; empty: a new code each time": "6+ cyfr; puste: nowy kod za każdym razem",
+"Info bar transparency": "Przezroczystość paska informacji",
+"Translation colour": "Kolor tłumaczenia",
+"Each stays on one line, a little smaller when it's long.": "Każdy zostaje w jednej linii, nieco mniejszy, gdy jest długi.",
+"White": "Biały",
+"Picture subtitles": "Napisy w obrazach",
+"%d %% lower": "%d %% niżej",
+"%d %% higher": "%d %% wyżej",
+"Where the channel puts them": "Tam, gdzie umieszcza je kanał",
+"Subtitles some channels send as pictures (DVB) are placed by the channel; this moves them down or up.": "Napisy, które niektóre kanały wysyłają jako obrazy (DVB), umieszcza kanał; to przesuwa je w dół lub w górę.",
+"Sync from another device": "Synchronizuj z innego urządzenia"
 }

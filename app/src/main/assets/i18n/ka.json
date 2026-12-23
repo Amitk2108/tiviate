@@ -283,7 +283,7 @@
 "Newest first": "ჯერ ახალი",
 "Most watched": "ყველაზე ნანახი",
 "My order": "ჩემი რიგი",
-"Cyan": "ციანი",
+"Cyan": "ცისფერი",
 "Blue": "ლურჯი",
 "Indigo": "ინდიგო",
 "Purple": "იისფერი",
@@ -1174,5 +1174,15 @@
 "Sound on": "ხმა ჩართული",
 "Programme descriptions and series' cast, director and story; with a TMDB key (Settings → API keys), also films by actor or director. Slower on very big guides.": "გადაცემების აღწერები და სერიალების მსახიობები, რეჟისორი და სიუჟეტი; TMDB გასაღებით (პარამეტრები → API გასაღებები) ფილმებიც მსახიობის ან რეჟისორის მიხედვით. ძალიან დიდ გზამკვლევებზე უფრო ნელია.",
 "A new code each time": "ყოველ ჯერზე ახალი კოდი",
-"6+ digits; empty: a new code each time": "6+ ციფრი; ცარიელი: ყოველ ჯერზე ახალი კოდი"
+"6+ digits; empty: a new code each time": "6+ ციფრი; ცარიელი: ყოველ ჯერზე ახალი კოდი",
+"Info bar transparency": "ინფოზოლის გამჭვირვალობა",
+"Translation colour": "თარგმანის ფერი",
+"Each stays on one line, a little smaller when it's long.": "თითოეული ერთ ხაზზე რჩება, გრძელისას ცოტა პატარა.",
+"White": "თეთრი",
+"Picture subtitles": "სურათად მოსული სუბტიტრები",
+"%d %% lower": "%d %%-ით დაბლა",
+"%d %% higher": "%d %%-ით მაღლა",
+"Where the channel puts them": "სადაც არხი სვამს",
+"Subtitles some channels send as pictures (DVB) are placed by the channel; this moves them down or up.": "სუბტიტრებს, რომლებსაც ზოგი არხი სურათებად აგზავნის (DVB), არხი ათავსებს; ეს მათ ქვემოთ ან ზემოთ გადაწევს.",
+"Sync from another device": "სინქრონიზაცია სხვა მოწყობილობიდან"
 }

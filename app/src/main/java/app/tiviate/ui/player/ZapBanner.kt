@@ -57,7 +57,7 @@ fun ZapBanner(
     Box(
         modifier
             .fillMaxWidth()
-            .background(if (app.tiviate.ui.theme.ThemeState.solidInfoBar) Brush.verticalGradient(listOf(Color.Black, Color.Black)) else Brush.verticalGradient(0f to Color.Transparent, 0.3f to Tokens.Scrim, 1f to Tokens.Scrim))
+            .background(if (app.tiviate.ui.theme.ThemeState.solidInfoBar) Brush.verticalGradient(listOf(Color.Black, Color.Black)) else Brush.verticalGradient(0f to Color.Transparent, 0.3f to Tokens.InfoScrim, 1f to Tokens.InfoScrim))
             // ↑ Dark behind all the words, fading only above them: the even fade left the channel name on its faintest part (Reddit, Tokyotree).
             .padding(start = Tokens.SafeMargin, end = Tokens.SafeMargin, top = 64.dp, bottom = 36.dp)
             .testTag("zap_banner"),
@@ -111,17 +111,24 @@ fun ChannelInfo(channel: ChannelEntity, info: NowNext?, playback: PlaybackState,
     }
 }
 
+/** The playing stream's quality, frame rate, sound and its sound and subtitle languages, as tags. */
 @Composable
-private fun Badges(p: PlaybackState) {
-    val labels = buildList {
-        if (p.videoHeight > 0) add(resolutionLabel(p.videoHeight))
-        p.frameRate?.let { add("${"%.0f".format(it)} fps") }
-        p.audioLabel?.let { add(it) }
-        // Discussion #173: which sound tracks and subtitles the channel has.
-        if (p.audioLanguages.size >= 2) add("${t("Audio")}: ${languagesBadge(p.audioLanguages)}")
-        if (p.subtitleLanguages.isNotEmpty()) add("${t("Subtitles")}: ${languagesBadge(p.subtitleLanguages)}")
-    }
-    Row(Modifier.testTag("stream_badges"), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+internal fun streamBadges(p: PlaybackState): List<String> = buildList {
+    if (p.videoHeight > 0) add(resolutionLabel(p.videoHeight, p.videoWidth))
+    p.frameRate?.let { add("${"%.0f".format(it)} fps") }
+    p.audioLabel?.let { add(it) }
+    // Discussion #173: which sound tracks and subtitles the channel has.
+    if (p.audioLanguages.size >= 2) add("${t("Audio")}: ${languagesBadge(p.audioLanguages)}")
+    if (p.subtitleLanguages.isNotEmpty()) add("${t("Subtitles")}: ${languagesBadge(p.subtitleLanguages)}")
+}
+
+@Composable
+private fun Badges(p: PlaybackState) = BadgeRow(streamBadges(p), Modifier.testTag("stream_badges"))
+
+@Composable
+internal fun BadgeRow(labels: List<String>, modifier: Modifier = Modifier) {
+    @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+    androidx.compose.foundation.layout.FlowRow(modifier, horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         labels.forEach {
             Text(
                 it,
@@ -137,10 +144,17 @@ internal fun languagesBadge(languages: List<String?>): String =
     languages.mapNotNull { l -> l?.let { java.util.Locale.forLanguageTag(it).language.uppercase().takeIf { s -> s.length in 2..3 && s != "UND" && s != "MUL" } } }
         .distinct().joinToString(" · ").ifEmpty { languages.size.toString() }
 
-fun resolutionLabel(height: Int) = when {
-    height >= 2000 -> "4K"
-    height >= 1000 -> "1080p"
-    height >= 700 -> "720p"
-    height >= 540 -> "576p"
-    else -> "${height}p"
+/**
+ * The nearest usual name for a picture [height] high (and [width] wide, when known): GitHub #186 had 1216×684 called
+ * "576p". A wide film letterboxed in the stream (1920×800) is named by its width.
+ */
+fun resolutionLabel(height: Int, width: Int = 0): String {
+    val h = maxOf(height, width * 9 / 16)
+    return when {
+        h >= 1800 -> "4K"
+        h >= 900 -> "1080p"
+        h >= 648 -> "720p"
+        h >= 528 -> "576p"
+        else -> "${height}p"
+    }
 }

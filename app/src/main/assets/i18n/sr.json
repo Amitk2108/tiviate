@@ -283,7 +283,7 @@
 "Newest first": "Прво најновије",
 "Most watched": "Најгледаније",
 "My order": "Мој редослед",
-"Cyan": "Цијан",
+"Cyan": "Cijan",
 "Blue": "Плава",
 "Indigo": "Индиго",
 "Purple": "Љубичаста",
@@ -1174,5 +1174,15 @@
 "Sound on": "Sa zvukom",
 "Programme descriptions and series' cast, director and story; with a TMDB key (Settings → API keys), also films by actor or director. Slower on very big guides.": "Opisi emisija i glumci, režiser i radnja serija; sa TMDB ključem (Подешавања → API кључеви) i filmovi po glumcu ili režiseru. Sporije sa veoma velikim vodičima.",
 "A new code each time": "Нови код сваки пут",
-"6+ digits; empty: a new code each time": "6+ цифара; празно: нови код сваки пут"
+"6+ digits; empty: a new code each time": "6+ цифара; празно: нови код сваки пут",
+"Info bar transparency": "Providnost informacione trake",
+"Translation colour": "Boja prevoda",
+"Each stays on one line, a little smaller when it's long.": "Svaki ostaje u jednom redu, malo manji kad je dug.",
+"White": "Bela",
+"Picture subtitles": "Titlovi kao slike",
+"%d %% lower": "%d %% niže",
+"%d %% higher": "%d %% više",
+"Where the channel puts them": "Gde ih kanal stavi",
+"Subtitles some channels send as pictures (DVB) are placed by the channel; this moves them down or up.": "Titlove koje neki kanali šalju kao slike (DVB) postavlja kanal; ovo ih pomera dole ili gore.",
+"Sync from another device": "Sinhronizuj sa drugog uređaja"
 }

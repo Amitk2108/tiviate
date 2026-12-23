@@ -1174,5 +1174,15 @@
 "Sound on": "ஒலி இயக்கு",
 "Programme descriptions and series' cast, director and story; with a TMDB key (Settings → API keys), also films by actor or director. Slower on very big guides.": "நிகழ்ச்சி விளக்கங்கள் மற்றும் தொடர்களின் நடிகர்கள், இயக்குநர், கதை; TMDB விசையுடன் (அமைப்புகள் → API விசைகள்) நடிகர் அல்லது இயக்குநர் வாரியாகத் திரைப்படங்களும். மிகப் பெரிய வழிகாட்டிகளில் மெதுவாக இருக்கும்.",
 "A new code each time": "ஒவ்வொரு முறையும் புதிய குறியீடு",
-"6+ digits; empty: a new code each time": "6+ இலக்கங்கள்; காலி: ஒவ்வொரு முறையும் புதிய குறியீடு"
+"6+ digits; empty: a new code each time": "6+ இலக்கங்கள்; காலி: ஒவ்வொரு முறையும் புதிய குறியீடு",
+"Info bar transparency": "தகவல் பட்டையின் ஒளிபுகுதன்மை",
+"Translation colour": "மொழிபெயர்ப்பின் நிறம்",
+"Each stays on one line, a little smaller when it's long.": "ஒவ்வொன்றும் ஒரே வரியில், நீளமாக இருந்தால் சற்று சிறியதாக.",
+"White": "வெள்ளை",
+"Picture subtitles": "பட வசனங்கள்",
+"%d %% lower": "%d %% கீழே",
+"%d %% higher": "%d %% மேலே",
+"Where the channel puts them": "சேனல் வைக்கும் இடத்தில்",
+"Subtitles some channels send as pictures (DVB) are placed by the channel; this moves them down or up.": "சில சேனல்கள் படங்களாக அனுப்பும் வசனங்களை (DVB) சேனலே வைக்கிறது; இது அவற்றை கீழே அல்லது மேலே நகர்த்தும்.",
+"Sync from another device": "வேறு சாதனத்திலிருந்து ஒத்திசை"
 }

@@ -60,11 +60,14 @@ object RemoteButtons {
     const val CHANNEL_DOWN = "channel_down"
     const val NEXT_PLAYLIST = "next_playlist"
     const val PREVIOUS_PLAYLIST = "previous_playlist"
+    /** Discussion #184: Sports on a button (the channel's programmes and archive are the Archive card's). */
+    const val SPORTS = "sports"
 
     /** The actions: a few of the player's own, then its option cards (by tag), which run exactly as the card does. */
     val ACTIONS: List<Pair<String, String>> = listOf(
         NOTHING to "Nothing", OPTIONS to "Player options", INFO to "Info bar", GROUPS to "Groups", LIBRARY to "Movies & Series", EXIT to "Exit Tiviate",
         CHANNEL_UP to "Next channel", CHANNEL_DOWN to "Previous channel in the list", NEXT_PLAYLIST to "Next playlist", PREVIOUS_PLAYLIST to "Previous playlist",
+        SPORTS to "Sports",
     ) +
         listOf(
             "option_channels", "option_guide", "option_archive", "option_previous", "option_playpause", "option_audio", "option_subtitles", "option_audio_sync",

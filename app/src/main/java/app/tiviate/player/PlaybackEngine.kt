@@ -44,6 +44,8 @@ data class PlaybackState(
     /** The languages of the sound tracks and of the subtitles the channel really sends (discussion #173); null: not said. */
     val audioLanguages: List<String?> = emptyList(),
     val subtitleLanguages: List<String?> = emptyList(),
+    /** The channel's subtitles came as pictures (DVB): [app.tiviate.data.AppSettings.pictureSubtitleShift] moves them. */
+    val pictureSubtitles: Boolean = false,
     /** Counts track list changes: the pickers re-read the tracks instead of a snapshot from when they opened. */
     val tracksVersion: Int = 0,
     val retrying: Int = 0,

@@ -1173,5 +1173,15 @@
 "Sound on": "Su garsu",
 "Programme descriptions and series' cast, director and story; with a TMDB key (Settings → API keys), also films by actor or director. Slower on very big guides.": "Laidų aprašymai ir serialų aktoriai, režisierius bei siužetas; su TMDB raktu (Nustatymai → API raktai) ir filmai pagal aktorių ar režisierių. Lėčiau su labai dideliais gidais.",
 "A new code each time": "Naujas kodas kiekvieną kartą",
-"6+ digits; empty: a new code each time": "6+ skaitmenys; tuščia: naujas kodas kiekvieną kartą"
+"6+ digits; empty: a new code each time": "6+ skaitmenys; tuščia: naujas kodas kiekvieną kartą",
+"Info bar transparency": "Informacijos juostos skaidrumas",
+"Translation colour": "Vertimo spalva",
+"Each stays on one line, a little smaller when it's long.": "Kiekvienas lieka vienoje eilutėje, ilgas – šiek tiek mažesnis.",
+"White": "Balta",
+"Picture subtitles": "Paveikslėlių subtitrai",
+"%d %% lower": "%d %% žemiau",
+"%d %% higher": "%d %% aukščiau",
+"Where the channel puts them": "Kur juos deda kanalas",
+"Subtitles some channels send as pictures (DVB) are placed by the channel; this moves them down or up.": "Subtitrus, kuriuos kai kurie kanalai siunčia paveikslėliais (DVB), išdėsto kanalas; tai juos perkelia žemyn arba aukštyn.",
+"Sync from another device": "Sinchronizuoti iš kito įrenginio"
 }

@@ -1169,5 +1169,16 @@
 "Sound on": "Lyd på",
 "Programme descriptions and series' cast, director and story; with a TMDB key (Settings → API keys), also films by actor or director. Slower on very big guides.": "Programbeskrivelser og seriers skuespillere, regissør og handling; med en TMDB-nøkkel (Innstillinger → API-nøkler) også filmer etter skuespiller eller regissør. Tregere med svært store guider.",
 "A new code each time": "En ny kode hver gang",
-"6+ digits; empty: a new code each time": "6+ sifre; tomt: en ny kode hver gang"
+"6+ digits; empty: a new code each time": "6+ sifre; tomt: en ny kode hver gang",
+"Info bar transparency": "Infolinjens gjennomsiktighet",
+"Translation colour": "Oversettelsens farge",
+"Each stays on one line, a little smaller when it's long.": "Hver blir på én linje, litt mindre når den er lang.",
+"White": "Hvit",
+"Cyan": "Cyan",
+"Picture subtitles": "Bildeundertekster",
+"%d %% lower": "%d %% lavere",
+"%d %% higher": "%d %% høyere",
+"Where the channel puts them": "Der kanalen plasserer dem",
+"Subtitles some channels send as pictures (DVB) are placed by the channel; this moves them down or up.": "Undertekster som noen kanaler sender som bilder (DVB), plasseres av kanalen; dette flytter dem ned eller opp.",
+"Sync from another device": "Synkroniser fra en annen enhet"
 }

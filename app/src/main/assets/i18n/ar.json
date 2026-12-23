@@ -1174,5 +1174,15 @@
 "Sound on": "تشغيل الصوت",
 "Programme descriptions and series' cast, director and story; with a TMDB key (Settings → API keys), also films by actor or director. Slower on very big guides.": "أوصاف البرامج، وممثلو المسلسلات ومخرجوها وقصتها؛ ومع مفتاح TMDB (الإعدادات ← مفاتيح API) أيضًا الأفلام حسب الممثل أو المخرج. أبطأ مع الأدلة الكبيرة جدًا.",
 "A new code each time": "رمز جديد في كل مرة",
-"6+ digits; empty: a new code each time": "6 أرقام أو أكثر؛ فارغ: رمز جديد في كل مرة"
+"6+ digits; empty: a new code each time": "6 أرقام أو أكثر؛ فارغ: رمز جديد في كل مرة",
+"Info bar transparency": "شفافية شريط المعلومات",
+"Translation colour": "لون الترجمة",
+"Each stays on one line, a little smaller when it's long.": "يبقى كل منهما في سطر واحد، أصغر قليلًا حين يطول.",
+"White": "أبيض",
+"Picture subtitles": "الترجمات المصوّرة",
+"%d %% lower": "أخفض بنسبة %d %%",
+"%d %% higher": "أعلى بنسبة %d %%",
+"Where the channel puts them": "حيث تضعها القناة",
+"Subtitles some channels send as pictures (DVB) are placed by the channel; this moves them down or up.": "الترجمات التي ترسلها بعض القنوات كصور (DVB) تضعها القناة؛ هذا الخيار يحرّكها لأسفل أو لأعلى.",
+"Sync from another device": "المزامنة من جهاز آخر"
 }

@@ -688,7 +688,12 @@ private fun AiSection() {
                 t("Show the original above the translation"), settings.aiSubtitlesBilingual,
                 { scope.launch { graph.settings.update { it.copy(aiSubtitlesBilingual = !it.aiSubtitlesBilingual) } } },
                 tag = "setting_ai_subtitles_bilingual",
+                caption = if (settings.aiSubtitlesBilingual) t("Each stays on one line, a little smaller when it's long.") else null,
             )
+            // Discussion #175: the translation in its own colour, so the two lines are easy to tell apart.
+            if (settings.aiSubtitles) ValueRow(t("Translation colour"), t(settings.aiTranslationColor.english), "setting_ai_translation_color") {
+                scope.launch { graph.settings.update { it.copy(aiTranslationColor = app.tiviate.data.SubtitleColor.entries.after(it.aiTranslationColor)) } }
+            }
             ToggleRow(
                 t("Live subtitles from the sound (test)"), settings.aiLiveSubtitles,
                 { scope.launch { graph.settings.update { it.copy(aiLiveSubtitles = !it.aiLiveSubtitles) } } },
@@ -1037,6 +1042,9 @@ private fun StatePill(text: String, color: androidx.compose.ui.graphics.Color, t
 }
 
 private fun <T> List<T>.after(current: T): T = this[(indexOf(current).coerceAtLeast(0) + 1) % size]
+
+/** GitHub #172: picture subtitles' steps, down (+) then up (−), in % of the picture's height. */
+private val PICTURE_SHIFTS = listOf(0, 5, 10, 15, 20, 25, -5, -10)
 
 @Composable
 private fun GeneralSection() {
@@ -1539,15 +1547,29 @@ private fun PlaylistCard(index: Int, p: PlaylistEntity, active: Boolean, movable
         }
     }, tag = "playlist_refresh_$index", icon = Icons.Rounded.Refresh)
     NavRow(t("Edit"), { nav.push(Screen.AddPlaylist(p.type, editId = p.id)) }, tag = "playlist_edit_$index", icon = Icons.Rounded.Edit)
-    NavRow(t("Names editor"), { namesEditor = !namesEditor }, tag = "playlist_names_$index", icon = Icons.Rounded.TextFields)
-    if (namesEditor) {
-        Caption(t("Remove these from the start and end of channel names, separated by commas — for example \"UK:, IN |\" and \"| FHD, HEVC\"."))
-        TvTextField(t("Prefixes to remove"), prefixes, { prefixes = it }, tag = "names_prefixes_$index")
-        TvTextField(t("Suffixes to remove"), suffixes, { suffixes = it }, tag = "names_suffixes_$index")
-        ActionButton(t("Apply"), {
-            namesEditor = false
-            scope.launch { graph.playlists.setNameEditor(p.id, prefixes, suffixes) }
-        }, primary = true, tag = "names_apply_$index")
+    NavRow(t("Names editor"), { namesEditor = true }, tag = "playlist_names_$index", icon = Icons.Rounded.TextFields)
+    // Reddit (ariadri): in the scrolling list the remote couldn't get from the fields to Apply. Its own window, as
+    // "Choose countries": the fields and the buttons together, Back cancels.
+    if (namesEditor) androidx.compose.ui.window.Dialog(
+        { namesEditor = false },
+        androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
+    ) {
+        androidx.compose.runtime.CompositionLocalProvider(app.tiviate.ui.components.LocalRowLeft provides null) {
+            val first = remember { androidx.compose.ui.focus.FocusRequester() }
+            LaunchedEffect(Unit) { app.tiviate.ui.player.focusSoon(first) }
+            app.tiviate.ui.organise.DialogFrame(t("Names editor"), "names_editor_$index", onDismiss = { namesEditor = false }) {
+                Caption(t("Remove these from the start and end of channel names, separated by commas — for example \"UK:, IN |\" and \"| FHD, HEVC\"."))
+                TvTextField(t("Prefixes to remove"), prefixes, { prefixes = it }, Modifier.focusRequester(first), tag = "names_prefixes_$index")
+                TvTextField(t("Suffixes to remove"), suffixes, { suffixes = it }, tag = "names_suffixes_$index")
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    ActionButton(t("Apply"), {
+                        namesEditor = false
+                        scope.launch { graph.playlists.setNameEditor(p.id, prefixes, suffixes) }
+                    }, primary = true, tag = "names_apply_$index")
+                    ActionButton(t("Cancel"), { namesEditor = false; prefixes = p.namePrefixes.orEmpty(); suffixes = p.nameSuffixes.orEmpty() }, tag = "names_cancel_$index")
+                }
+            }
+        }
     }
     if (hasLibrary) {
         NavRow(
@@ -1873,6 +1895,17 @@ private fun PlayerSection() {
         ValueRow(t("Subtitle position"), settings.subtitlePosition.label, "setting_subtitle_position") {
             update { it.copy(subtitlePosition = app.tiviate.data.SubtitlePosition.entries.after(it.subtitlePosition)) }
         }
+        // GitHub #172: DVB picture subtitles are placed by the channel, often a third of the way up: these move them.
+        ValueRow(
+            t("Picture subtitles"),
+            when {
+                settings.pictureSubtitleShift > 0 -> tf("%d %% lower", settings.pictureSubtitleShift)
+                settings.pictureSubtitleShift < 0 -> tf("%d %% higher", -settings.pictureSubtitleShift)
+                else -> t("Where the channel puts them")
+            },
+            "setting_picture_subtitle_shift",
+            caption = t("Subtitles some channels send as pictures (DVB) are placed by the channel; this moves them down or up."),
+        ) { update { it.copy(pictureSubtitleShift = PICTURE_SHIFTS.after(it.pictureSubtitleShift)) } }
         ValueRow(t("Subtitle background"), settings.subtitleBackground.label, "setting_subtitle_background", caption = t("Subtitles sent as pictures keep their own look.")) {
             update { it.copy(subtitleBackground = app.tiviate.data.SubtitleBackground.entries.after(it.subtitleBackground)) }
         }
@@ -1964,6 +1997,8 @@ private fun AppearanceSection() {
         }
         ValueRow(t("Panel transparency"), "${settings.panelTransparency} %", "setting_transparency") { update { it.copy(panelTransparency = listOf(0, 20, 40, 60).after(it.panelTransparency)) } }
         ToggleRow(t("Solid black info bar"), settings.solidInfoBar, { update { it.copy(solidInfoBar = !it.solidInfoBar) } }, tag = "setting_solid_info_bar")
+        // Discussion #183: the info bar's words stay readable when the panels are made see-through for the guide.
+        if (!settings.solidInfoBar) ValueRow(t("Info bar transparency"), "${settings.infoBarTransparency} %", "setting_info_bar_transparency") { update { it.copy(infoBarTransparency = listOf(0, 20, 40, 60).after(it.infoBarTransparency)) } }
         ToggleRow(t("Animations"), settings.animations, { update { it.copy(animations = !it.animations) } }, tag = "setting_animations")
         ToggleRow(t("Loading spinner"), settings.loadingSpinner, { update { it.copy(loadingSpinner = !it.loadingSpinner) } }, tag = "setting_loading_spinner", caption = t("The spinning wheel while a channel opens or changes."))
         Heading(t("Channels"))

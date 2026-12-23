@@ -11,6 +11,25 @@ All notable changes to Tiviate. Versions follow `versionName` in `app/build.grad
 - **Age ratings** (discussion #177): a film's or series' rating on its page (TMDB key), and Parental control → "Ask for the PIN for titles rated" (12+, 16+, 18+).
 - **Search by actor or director** (discussion #176): with "Also search descriptions, cast and directors" on and a TMDB key, their films and series in your library.
 - **Multi-view**: one big picture and two small, a small picture over a big one, and Sound off (discussion #122).
+- **Info bar transparency** (Settings → Appearance; discussion #183): the info bar's own setting, dark by default. "Panel transparency" made for the guide no longer thins it over bright pictures.
+- **Translation colour** for AI subtitles (discussion #175), and the TV's caption colour used when the subtitle look is "TV setting". With the original shown too, each line stays on one line, a little smaller when long, instead of four lines over the picture.
+- **Picture subtitles position** (Settings → Playback; #172): DVB subtitles sent as pictures moved down or up from where the channel puts them.
+- **Phones**: the row below the video holds This channel and the playing channel's Audio, Subtitles and Quality, and Ask Tiviate (#190, discussion #189); Channels and TV guide were the bottom bar's buttons again.
+- **"Sync from another device"** on the first screen (Reddit): set up one box, then sync the others before adding any playlist.
+- **Sports** as an action for a remote button (discussion #184).
+- **Recording**: a recording started now begins at the live edge, not hours back in the channel's rewind window; a late booking takes the programme from its start (#185, PR #187 by rburns51).
+- **Match TV refresh rate**: the frame rate is measured right for streams with timestamps in whole milliseconds (PR #188 by rburns51).
+- **Phone link**: the fixed code opens on phones, sits last in Remote control and is edited in a dialog (PR #182 by rodvieirasilva).
+
+### Fixed
+- **Full HD channels that never started on Samsung phones** (reports 327, 336): their MP2 sound went to Samsung's own decoder, which held them. Tiviate's FFmpeg decoder takes MP2 there now, as VLC and Kodi do. A channel left loading now notes which decoder held it.
+- **Speed in the archive did nothing** on some boxes (discussion #184): passthrough sound and tunnelling play only at 1×, so another speed decodes the sound until the next channel.
+- **A crash opening "Channels without a guide"** while a playlist updated (report 332).
+- **The resolution tag** said 576p for 1216×684 (#186): it now names the nearest usual size.
+- **The channel list's details** show the playing channel's quality, sound and its audio and subtitle languages (discussion #173; they were only in the info bar).
+- **Names editor**: the remote couldn't reach Apply (Reddit); the editor is its own window now.
+- **Ask Tiviate**: with no model chosen it takes one from the service's list (reports 333–335); a busy service is asked once more (326) and a retired model swapped for another (331).
+- **FLV channels**: the log names a picture format the player can't read in FLV, and why a stream wasn't read before it was tried as HLS (#174).
 
 ## 0.9.17 — 2026-12-22
 

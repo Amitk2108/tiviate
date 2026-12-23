@@ -326,6 +326,7 @@ fun PlayerScreen() {
             RemoteButtons.GROUPS -> openPanel(categories = true)
             RemoteButtons.EXIT -> (context as? Activity)?.finish()
             RemoteButtons.LIBRARY -> if (!kidsProfile) { vm.close(); nav.push(Screen.Library) } // a viewer's email: no key went there
+            RemoteButtons.SPORTS -> if (!kidsProfile) { vm.close(); nav.push(Screen.Sports) }
             RemoteButtons.CHANNEL_UP -> vm.zap(forward = true)
             RemoteButtons.CHANNEL_DOWN -> vm.zap(forward = false)
             RemoteButtons.NEXT_PLAYLIST, RemoteButtons.PREVIOUS_PLAYLIST -> {
@@ -693,6 +694,7 @@ fun PlayerScreen() {
                     programmes = settings.programmesBesideList && app.tiviate.ui.LocalFormFactor.current != app.tiviate.ui.FormFactor.PHONE,
                     details = settings.detailsBesideList,
                     descriptionUnderVideo = settings.listPreview,
+                    currentBadges = streamBadges(playback),
                     playable = { c, p ->
                         app.tiviate.core.catchup.Catchup.available(
                             app.tiviate.core.catchup.Catchup.effectiveType(c.catchupType, c.catchupSource, settings.catchupGuess), c.catchupSource, c.catchupDays,

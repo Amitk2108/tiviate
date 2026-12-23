@@ -268,6 +268,8 @@ class Media3Engine(
 
     private val listener = object : Player.Listener {
         override fun onCues(cueGroup: androidx.media3.common.text.CueGroup) {
+            // GitHub #172: once a channel's subtitles come as pictures, the picture-subtitle position applies (until the next channel).
+            if (!_state.value.pictureSubtitles && cueGroup.cues.any { it.bitmap != null }) _state.update { it.copy(pictureSubtitles = true) }
             val send = onCueText ?: return
             // Text only: subtitles sent as pictures (DVB) have no words to translate.
             send(cueGroup.cues.mapNotNull { it.text?.toString()?.trim()?.ifEmpty { null } }.joinToString("\n").ifEmpty { null })
@@ -433,7 +435,7 @@ class Media3Engine(
     }
 
     // Hardware tunneling bypasses PCM processing. Preserve the user's preference for later.
-    private val AppSettings.useTunneling get() = tunneling && !videoTextureView && !stereoUpmix && volumeBoostDb == 0 && !nightMode
+    private val AppSettings.useTunneling get() = tunneling && !videoTextureView && !stereoUpmix && volumeBoostDb == 0 && !nightMode && !speedChanged
 
     private fun buildPlayer(s: AppSettings): ExoPlayer {
         val renderers = object : DefaultRenderersFactory(context) {
@@ -441,7 +443,7 @@ class Media3Engine(
             override fun buildAudioSink(context: Context, enableFloatOutput: Boolean, enableAudioOutputPlaybackParams: Boolean): AudioSink? {
                 // Without a Context the sink defaults to PCM only, forcing Dolby/DTS decoding.
                 @Suppress("DEPRECATION")
-                val builder = if (s.audioPassthrough) DefaultAudioSink.Builder(context) else DefaultAudioSink.Builder()
+                val builder = if (s.audioPassthrough && !speedChanged) DefaultAudioSink.Builder(context) else DefaultAudioSink.Builder()
                 val processors = mutableListOf<androidx.media3.common.audio.AudioProcessor>()
                 // Volume boost and night mode: only in the chain while one is on, so the sound path is unchanged otherwise.
                 if (s.volumeBoostDb > 0 || s.nightMode) processors += Loudness(s.volumeBoostDb, s.nightMode)
@@ -476,8 +478,11 @@ class Media3Engine(
             // FFmpeg audio only when the device has no decoder for the track (AC3/DTS on many TV chips).
             .setExtensionRendererMode(if (s.preferSoftwareAudio || softwareAudio) DefaultRenderersFactory.EXTENSION_RENDERER_MODE_PREFER else DefaultRenderersFactory.EXTENSION_RENDERER_MODE_ON)
         val softwareFirst = s.preferSoftwareDecoder || softwareVideo
-        if (softwareFirst || avoidedDecoders.isNotEmpty()) renderers.setMediaCodecSelector { mimeType, secure, tunneling ->
+        renderers.setMediaCodecSelector { mimeType, secure, tunneling ->
             val all = MediaCodecUtil.getDecoderInfos(mimeType, secure, tunneling)
+            // Reports 327 and 336 (Galaxy S24/S25): every Full HD channel with MP2 sound stayed loading on Samsung's own MP2
+            // decoder, while 720p channels with AAC played. FFmpeg's takes MP2 there, as VLC and Kodi decode it.
+            if (mimeType == MimeTypes.AUDIO_MPEG_L2 && FFMPEG_MP2) return@setMediaCodecSelector all.filterNot { it.name.startsWith(SAMSUNG_CODEC) }
             val ordered = if (softwareFirst) all.sortedBy { it.hardwareAccelerated } else all
             ordered.filterNot { it.name in avoidedDecoders }.ifEmpty { ordered }
         }
@@ -576,6 +581,13 @@ class Media3Engine(
         alternatives: List<String>, subtitle: ExternalSubtitle?, quick: Boolean,
     ) {
         main.removeCallbacks(retryRunnable)
+        // Reports 327, 336: viewers left channels that never started before the 20 s check, so the log never said which
+        // decoder held them. Now a channel left loading after 3 s or more notes how far each decoder got.
+        val waited = SystemClock.elapsedRealtime() - requestedAtMs
+        if (request?.played == false && player.playbackState == Player.STATE_BUFFERING && waited >= 3_000) {
+            app.tiviate.data.EventLog.note("Player", "Left after ${waited / 1000} s without starting (${player.totalBufferedDuration} ms loaded); ${decoderCounts(player)}")
+        }
+        requestedAtMs = SystemClock.elapsedRealtime()
         plutoSid = java.util.UUID.randomUUID().toString()
         request = Request(
             workingUrl[channelKey]?.takeIf { StreamFallback.otherFormat(it) == url } ?: url, headers, userAgent, channelKey,
@@ -605,6 +617,7 @@ class Media3Engine(
         frameRateMeter.reset()
         tunnelledRate.reset()
         if (player.playbackParameters.speed != 1f) player.setPlaybackSpeed(1f) // a film's speed never carries over
+        if (speedChanged) { speedChanged = false; rebuildBeforeStart = true } // the viewer's sound and tunnelling again
         _state.value = PlaybackState(channelKey = channelKey, isBuffering = true)
         startCurrent()
     }
@@ -614,6 +627,14 @@ class Media3Engine(
 
     private fun startCurrent(keepPlace: Boolean = false) {
         val r = request ?: return
+        if (rebuildBeforeStart) {
+            rebuildBeforeStart = false
+            player.removeListener(listener)
+            player.release()
+            player = buildPlayer(settings)
+            applyPreferences(settings)
+            boundView?.player = player
+        }
         // An archive that can't seek would start over (Media3 plays such a stream from its start): it reopens at its place.
         if (keepPlace && archiveUnseekable && player.playbackState != Player.STATE_ENDED) {
             archiveLinkAt(r, archiveOffsetMs + player.currentPosition)?.let { request = it; return startCurrent() }
@@ -721,6 +742,9 @@ class Media3Engine(
             startCurrent()
         }
     }
+
+    /** When the current channel was asked for (elapsed realtime). */
+    private var requestedAtMs = 0L
 
     /** The box's own sound decoder failed: FFmpeg's from now on, for this run of the app (GitHub #88). */
     private var softwareAudio = false
@@ -835,7 +859,9 @@ class Media3Engine(
                 return
             }
             error.errorCode == PlaybackException.ERROR_CODE_PARSING_CONTAINER_UNSUPPORTED && r.forcedMime == null && !r.played -> {
-                // URL without an extension that is actually HLS: retry once as HLS.
+                // URL without an extension that is actually HLS: retry once as HLS. Logged: when the HLS try failed too, only
+                // "does not start with #EXTM3U" was left in the log, not why the stream itself wasn't read (GitHub #174).
+                app.tiviate.data.EventLog.note("Player", "${app.tiviate.data.Logs.archiveForm(r.url)}: not a stream the player reads (${generateSequence<Throwable>(error) { it.cause }.last().message?.take(160)}); trying it as an HLS list")
                 request = r.copy(forcedMime = MimeTypes.APPLICATION_M3U8)
                 startCurrent()
                 return
@@ -1146,7 +1172,22 @@ class Media3Engine(
         seekInfo()?.let { seekTo(it.positionMs + deltaMs) }
     }
 
-    override fun setSpeed(speed: Float) = player.setPlaybackSpeed(speed)
+    /**
+     * Discussion #184: a speed other than 1× did nothing on some boxes. Sound passed through to the amplifier (on by
+     * default) and tunnelled video play at 1× only, so for another speed the player is built again with the sound decoded
+     * and no tunnelling; the next channel goes back to the viewer's settings.
+     */
+    private var speedChanged = false
+    private var rebuildBeforeStart = false
+
+    override fun setSpeed(speed: Float) {
+        if (speed != 1f && !speedChanged && (settings.audioPassthrough || settings.tunneling)) {
+            speedChanged = true
+            app.tiviate.data.EventLog.note("Player", "Speed ${speed}×: sound decoded, no tunnelling, until the next channel")
+            rebuildAndResume()
+        }
+        player.setPlaybackSpeed(speed)
+    }
 
     override val speed: Float get() = player.playbackParameters.speed
 
@@ -1372,6 +1413,11 @@ class Media3Engine(
             MimeTypes.AUDIO_AC3, MimeTypes.AUDIO_E_AC3, MimeTypes.AUDIO_E_AC3_JOC, MimeTypes.AUDIO_AC4,
             MimeTypes.AUDIO_DTS, MimeTypes.AUDIO_DTS_HD, MimeTypes.AUDIO_MPEG_L2,
         )
+        private const val SAMSUNG_CODEC = "c2.sec."
+        /** Whether the FFmpeg extension in this build decodes MP2 (it falls back to the device's decoder when not). */
+        private val FFMPEG_MP2: Boolean by lazy {
+            runCatching { androidx.media3.decoder.ffmpeg.FfmpegLibrary.supportsFormat(MimeTypes.AUDIO_MPEG_L2) }.getOrDefault(false)
+        }
         private const val BUSY_NOTICE = "Your account is busy on another device — waiting for it to free up…"
 
         private const val TS_PAYLOAD_READER_FLAGS =

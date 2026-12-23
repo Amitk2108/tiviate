@@ -26,6 +26,7 @@ import androidx.compose.material.icons.rounded.Description
 import androidx.compose.material.icons.rounded.Key
 import androidx.compose.material.icons.rounded.Link
 import androidx.compose.material.icons.rounded.Restore
+import androidx.compose.material.icons.rounded.Sync
 import androidx.compose.material.icons.rounded.Router
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -94,6 +95,8 @@ fun WelcomeScreen() {
         }
         // TVs: Tiviate's own folders, which the remote can use (Reddit, Sir-3842: Fire TV's picker showed the file but couldn't select it).
         ActionButton(t("Restore a backup"), { if (onTv) browsing = true else openPicker() }, tag = "welcome_restore", icon = Icons.Rounded.Restore)
+        // Reddit (NoAmoeba3464): set up one box, then sync the others, without adding a playlist on each first.
+        ActionButton(t("Sync from another device"), { app.tiviate.ui.settings.settingsOpenSection("Sync"); nav.push(Screen.Settings) }, tag = "welcome_sync", icon = Icons.Rounded.Sync)
     }
     if (browsing) BackupBrowserDialog({ browsing = false; graph.restoreRequest.value = it }, { browsing = false }) { browsing = false; openPicker() }
     val caption = note ?: t("New device or a reinstall? Your playlists and settings come back.")

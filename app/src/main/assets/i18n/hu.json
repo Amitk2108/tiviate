@@ -283,7 +283,7 @@
 "Newest first": "Legújabb elöl",
 "Most watched": "Legnézettebb",
 "My order": "Saját sorrend",
-"Cyan": "Cián",
+"Cyan": "Ciánkék",
 "Blue": "Kék",
 "Indigo": "Indigó",
 "Purple": "Lila",
@@ -1174,5 +1174,15 @@
 "Sound on": "Hang be",
 "Programme descriptions and series' cast, director and story; with a TMDB key (Settings → API keys), also films by actor or director. Slower on very big guides.": "Műsorleírások, valamint a sorozatok szereplői, rendezője és története; TMDB-kulccsal (Beállítások → API-kulcsok) filmek is színész vagy rendező szerint. Nagyon nagy műsorújságnál lassabb.",
 "A new code each time": "Minden alkalommal új kód",
-"6+ digits; empty: a new code each time": "6+ számjegy; üres: minden alkalommal új kód"
+"6+ digits; empty: a new code each time": "6+ számjegy; üres: minden alkalommal új kód",
+"Info bar transparency": "Az infósáv átlátszósága",
+"Translation colour": "A fordítás színe",
+"Each stays on one line, a little smaller when it's long.": "Mindkettő egy sorban marad, hosszan kicsit kisebben.",
+"White": "Fehér",
+"Picture subtitles": "Képként érkező feliratok",
+"%d %% lower": "%d %%-kal lejjebb",
+"%d %% higher": "%d %%-kal feljebb",
+"Where the channel puts them": "Ahová a csatorna teszi",
+"Subtitles some channels send as pictures (DVB) are placed by the channel; this moves them down or up.": "A képként érkező feliratokat (DVB) a csatorna helyezi el; ez lejjebb vagy feljebb viszi őket.",
+"Sync from another device": "Szinkronizálás másik eszközről"
 }

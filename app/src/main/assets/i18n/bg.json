@@ -283,7 +283,7 @@
 "Newest first": "Първо най-новите",
 "Most watched": "Най-гледани",
 "My order": "Моят ред",
-"Cyan": "Циан",
+"Cyan": "Синьозелено",
 "Blue": "Син",
 "Indigo": "Индиго",
 "Purple": "Лилав",
@@ -1174,5 +1174,15 @@
 "Sound on": "Със звук",
 "Programme descriptions and series' cast, director and story; with a TMDB key (Settings → API keys), also films by actor or director. Slower on very big guides.": "Описания на предаванията и актьорите, режисьорът и сюжетът на сериалите; с ключ за TMDB (Настройки → API ключове) и филми по актьор или режисьор. По-бавно при много големи програми.",
 "A new code each time": "Нов код всеки път",
-"6+ digits; empty: a new code each time": "6+ цифри; празно: нов код всеки път"
+"6+ digits; empty: a new code each time": "6+ цифри; празно: нов код всеки път",
+"Info bar transparency": "Прозрачност на лентата с информация",
+"Translation colour": "Цвят на превода",
+"Each stays on one line, a little smaller when it's long.": "Всеки остава на един ред, малко по-малък, когато е дълъг.",
+"White": "Бяло",
+"Picture subtitles": "Субтитри като картини",
+"%d %% lower": "%d %% по-ниско",
+"%d %% higher": "%d %% по-високо",
+"Where the channel puts them": "Където ги слага каналът",
+"Subtitles some channels send as pictures (DVB) are placed by the channel; this moves them down or up.": "Субтитрите, които някои канали пращат като картини (DVB), се поставят от канала; това ги мести надолу или нагоре.",
+"Sync from another device": "Синхронизиране от друго устройство"
 }

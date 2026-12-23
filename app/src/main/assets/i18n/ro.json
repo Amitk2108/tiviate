@@ -1168,5 +1168,16 @@
 "Sound on": "Cu sunet",
 "Programme descriptions and series' cast, director and story; with a TMDB key (Settings → API keys), also films by actor or director. Slower on very big guides.": "Descrierile emisiunilor și distribuția, regizorul și povestea serialelor; cu o cheie TMDB (Setări → Chei API), și filme după actor sau regizor. Mai lent la ghiduri foarte mari.",
 "A new code each time": "Un cod nou de fiecare dată",
-"6+ digits; empty: a new code each time": "6+ cifre; gol: un cod nou de fiecare dată"
+"6+ digits; empty: a new code each time": "6+ cifre; gol: un cod nou de fiecare dată",
+"Info bar transparency": "Transparența barei de informații",
+"Translation colour": "Culoarea traducerii",
+"Each stays on one line, a little smaller when it's long.": "Fiecare rămâne pe un rând, puțin mai mic când e lung.",
+"White": "Alb",
+"Cyan": "Cyan",
+"Picture subtitles": "Subtitrări ca imagini",
+"%d %% lower": "Cu %d %% mai jos",
+"%d %% higher": "Cu %d %% mai sus",
+"Where the channel puts them": "Unde le pune canalul",
+"Subtitles some channels send as pictures (DVB) are placed by the channel; this moves them down or up.": "Subtitrările pe care unele canale le trimit ca imagini (DVB) sunt așezate de canal; asta le mută în jos sau în sus.",
+"Sync from another device": "Sincronizează de pe alt dispozitiv"
 }

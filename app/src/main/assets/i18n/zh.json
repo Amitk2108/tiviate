@@ -1172,5 +1172,15 @@
 "Sound on": "取消静音",
 "Programme descriptions and series' cast, director and story; with a TMDB key (Settings → API keys), also films by actor or director. Slower on very big guides.": "节目简介，以及剧集的演员、导演和剧情；有 TMDB 密钥时（设置 → API 密钥）还可按演员或导演查找电影。节目指南很大时会较慢。",
 "A new code each time": "每次一个新验证码",
-"6+ digits; empty: a new code each time": "6 位以上数字；留空：每次一个新验证码"
+"6+ digits; empty: a new code each time": "6 位以上数字；留空：每次一个新验证码",
+"Info bar transparency": "信息栏透明度",
+"Translation colour": "译文颜色",
+"Each stays on one line, a little smaller when it's long.": "每行保持一行，过长时字体稍小。",
+"White": "白色",
+"Picture subtitles": "图片字幕",
+"%d %% lower": "向下 %d %%",
+"%d %% higher": "向上 %d %%",
+"Where the channel puts them": "按频道位置",
+"Subtitles some channels send as pictures (DVB) are placed by the channel; this moves them down or up.": "部分频道以图片发送的字幕（DVB）由频道决定位置；此项可将其下移或上移。",
+"Sync from another device": "从另一台设备同步"
 }

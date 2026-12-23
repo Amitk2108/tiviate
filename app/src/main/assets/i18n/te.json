@@ -1174,5 +1174,15 @@
 "Sound on": "ధ్వని ఆన్",
 "Programme descriptions and series' cast, director and story; with a TMDB key (Settings → API keys), also films by actor or director. Slower on very big guides.": "కార్యక్రమాల వివరణలు, సిరీస్‌ల నటులు, దర్శకుడు, కథ; TMDB కీతో (సెట్టింగ్‌లు → API కీలు) నటుడు లేదా దర్శకుడి ద్వారా సినిమాలు కూడా. చాలా పెద్ద గైడ్‌లలో నెమ్మదిగా ఉంటుంది.",
 "A new code each time": "ప్రతిసారీ కొత్త కోడ్",
-"6+ digits; empty: a new code each time": "6+ అంకెలు; ఖాళీ: ప్రతిసారీ కొత్త కోడ్"
+"6+ digits; empty: a new code each time": "6+ అంకెలు; ఖాళీ: ప్రతిసారీ కొత్త కోడ్",
+"Info bar transparency": "సమాచార పట్టీ పారదర్శకత",
+"Translation colour": "అనువాదం రంగు",
+"Each stays on one line, a little smaller when it's long.": "ప్రతిదీ ఒకే వరుసలో, పొడవుగా ఉంటే కొంచెం చిన్నగా.",
+"White": "తెలుపు",
+"Picture subtitles": "చిత్ర ఉపశీర్షికలు",
+"%d %% lower": "%d %% కిందకు",
+"%d %% higher": "%d %% పైకి",
+"Where the channel puts them": "ఛానెల్ ఉంచిన చోట",
+"Subtitles some channels send as pictures (DVB) are placed by the channel; this moves them down or up.": "కొన్ని ఛానెల్‌లు చిత్రాలుగా పంపే ఉపశీర్షికలను (DVB) ఛానెల్ ఉంచుతుంది; ఇది వాటిని కిందకు లేదా పైకి జరుపుతుంది.",
+"Sync from another device": "మరో పరికరం నుండి సింక్"
 }

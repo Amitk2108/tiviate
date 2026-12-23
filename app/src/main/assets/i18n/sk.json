@@ -1174,5 +1174,15 @@
 "Sound on": "Zapnúť zvuk",
 "Programme descriptions and series' cast, director and story; with a TMDB key (Settings → API keys), also films by actor or director. Slower on very big guides.": "Popisy relácií a herci, režisér a dej seriálov; s kľúčom TMDB (Nastavenia → Kľúče API) aj filmy podľa herca alebo režiséra. Pomalšie pri veľmi veľkých sprievodcoch.",
 "A new code each time": "Nový kód zakaždým",
-"6+ digits; empty: a new code each time": "6+ číslic; prázdne: nový kód zakaždým"
+"6+ digits; empty: a new code each time": "6+ číslic; prázdne: nový kód zakaždým",
+"Info bar transparency": "Priehľadnosť informačnej lišty",
+"Translation colour": "Farba prekladu",
+"Each stays on one line, a little smaller when it's long.": "Každý zostane na jednom riadku, pri dlhom trochu menší.",
+"White": "Biela",
+"Picture subtitles": "Obrazové titulky",
+"%d %% lower": "O %d %% nižšie",
+"%d %% higher": "O %d %% vyššie",
+"Where the channel puts them": "Tam, kam ich dá kanál",
+"Subtitles some channels send as pictures (DVB) are placed by the channel; this moves them down or up.": "Titulky, ktoré niektoré kanály posielajú ako obrázky (DVB), umiestňuje kanál; týmto ich posuniete nadol alebo nahor.",
+"Sync from another device": "Synchronizovať z iného zariadenia"
 }

@@ -283,7 +283,7 @@
 "Newest first": "החדשים קודם",
 "Most watched": "הנצפים ביותר",
 "My order": "הסדר שלי",
-"Cyan": "ציאן",
+"Cyan": "טורקיז",
 "Blue": "כחול",
 "Indigo": "אינדיגו",
 "Purple": "סגול",
@@ -1174,5 +1174,15 @@
 "Sound on": "עם קול",
 "Programme descriptions and series' cast, director and story; with a TMDB key (Settings → API keys), also films by actor or director. Slower on very big guides.": "תיאורי תוכניות, ושחקנים, במאי ועלילה של סדרות; עם מפתח TMDB (הגדרות ← מפתחות API) גם סרטים לפי שחקן או במאי. איטי יותר במדריכים גדולים מאוד.",
 "A new code each time": "קוד חדש בכל פעם",
-"6+ digits; empty: a new code each time": "6+ ספרות; ריק: קוד חדש בכל פעם"
+"6+ digits; empty: a new code each time": "6+ ספרות; ריק: קוד חדש בכל פעם",
+"Info bar transparency": "שקיפות סרגל המידע",
+"Translation colour": "צבע התרגום",
+"Each stays on one line, a little smaller when it's long.": "כל אחת נשארת בשורה אחת, קצת קטנה יותר כשהיא ארוכה.",
+"White": "לבן",
+"Picture subtitles": "כתוביות כתמונות",
+"%d %% lower": "נמוך יותר ב-%d %%",
+"%d %% higher": "גבוה יותר ב-%d %%",
+"Where the channel puts them": "היכן שהערוץ שם אותן",
+"Subtitles some channels send as pictures (DVB) are placed by the channel; this moves them down or up.": "כתוביות שערוצים מסוימים שולחים כתמונות (DVB) ממוקמות על ידי הערוץ; זה מזיז אותן למטה או למעלה.",
+"Sync from another device": "סנכרון ממכשיר אחר"
 }

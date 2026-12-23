@@ -281,7 +281,7 @@
 "Newest first": "Mới nhất trước",
 "Most watched": "Xem nhiều nhất",
 "My order": "Thứ tự của tôi",
-"Cyan": "Lục lam",
+"Cyan": "Xanh lơ",
 "Blue": "Xanh dương",
 "Indigo": "Chàm",
 "Purple": "Tím",
@@ -1174,5 +1174,15 @@
 "Sound on": "Bật tiếng",
 "Programme descriptions and series' cast, director and story; with a TMDB key (Settings → API keys), also films by actor or director. Slower on very big guides.": "Mô tả chương trình và diễn viên, đạo diễn, nội dung phim bộ; với khóa TMDB (Cài đặt → Khóa API), cả phim lẻ theo diễn viên hoặc đạo diễn. Chậm hơn với lịch phát sóng rất lớn.",
 "A new code each time": "Mã mới mỗi lần",
-"6+ digits; empty: a new code each time": "6+ chữ số; trống: mã mới mỗi lần"
+"6+ digits; empty: a new code each time": "6+ chữ số; trống: mã mới mỗi lần",
+"Info bar transparency": "Độ trong suốt của thanh thông tin",
+"Translation colour": "Màu bản dịch",
+"Each stays on one line, a little smaller when it's long.": "Mỗi dòng giữ trên một hàng, nhỏ hơn một chút khi dài.",
+"White": "Trắng",
+"Picture subtitles": "Phụ đề dạng hình",
+"%d %% lower": "Thấp hơn %d %%",
+"%d %% higher": "Cao hơn %d %%",
+"Where the channel puts them": "Ở chỗ kênh đặt",
+"Subtitles some channels send as pictures (DVB) are placed by the channel; this moves them down or up.": "Phụ đề một số kênh gửi dưới dạng hình (DVB) do kênh tự đặt vị trí; mục này dời chúng xuống hoặc lên.",
+"Sync from another device": "Đồng bộ từ thiết bị khác"
 }

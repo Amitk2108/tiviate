@@ -38,6 +38,7 @@ object ThemeState {
     var clockShowDate by mutableStateOf(false)
     var showStreamBadges by mutableStateOf(true)
     var solidInfoBar by mutableStateOf(false)
+    var infoBarTransparency by mutableStateOf(0)
     var loadingSpinner by mutableStateOf(true)
     var guideLogosFirst by mutableStateOf(false)
     var bigLogos by mutableStateOf(false)
@@ -57,6 +58,7 @@ object ThemeState {
         clockShowDate = s.clockShowDate
         showStreamBadges = s.showStreamBadges
         solidInfoBar = s.solidInfoBar
+        infoBarTransparency = s.infoBarTransparency.coerceIn(0, 60)
     }
 }
 
@@ -100,6 +102,8 @@ object Tokens {
     /** Panel backgrounds over video; "UI transparency" makes them more see-through. */
     // Neutral black (not the navy background) so panels over the video never tint the picture blue.
     val Scrim: Color get() = Color.Black.copy(alpha = 0.86f * (1f - ThemeState.transparency / 100f))
+    /** Behind the info bar's words: its own transparency (discussion #183), not the panels'. */
+    val InfoScrim: Color get() = Color.Black.copy(alpha = 0.86f * (1f - ThemeState.infoBarTransparency / 100f))
     val ScrimSoft: Color get() = Color.Black.copy(alpha = 0.58f * (1f - ThemeState.transparency / 100f))
 
     val BrandGradient: Brush get() = Brush.horizontalGradient(listOf(Blue, Cyan))

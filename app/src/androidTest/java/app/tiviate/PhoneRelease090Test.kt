@@ -97,7 +97,7 @@ class PhoneRelease090Test {
     @Test
     fun thePhoneGuideShowsStartTimes() {
         launch()
-        rule.onNodeWithTag("phone_view_guide").performClick()
+        rule.onNodeWithTag("tab_guide").performClick() // GitHub #190: the bottom bar's TV guide (the chip was the same)
         rule.waitUntil(10_000) { rule.textExists("Aurora News Show 3") }
         shot("31-guide-times")
     }

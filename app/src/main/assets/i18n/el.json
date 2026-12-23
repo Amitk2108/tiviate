@@ -1174,5 +1174,15 @@
 "Sound on": "Με ήχο",
 "Programme descriptions and series' cast, director and story; with a TMDB key (Settings → API keys), also films by actor or director. Slower on very big guides.": "Περιγραφές εκπομπών και ηθοποιοί, σκηνοθέτης και υπόθεση σειρών· με κλειδί TMDB (Ρυθμίσεις → Κλειδιά API) και ταινίες ανά ηθοποιό ή σκηνοθέτη. Πιο αργό σε πολύ μεγάλους οδηγούς.",
 "A new code each time": "Νέος κωδικός κάθε φορά",
-"6+ digits; empty: a new code each time": "6+ ψηφία· κενό: νέος κωδικός κάθε φορά"
+"6+ digits; empty: a new code each time": "6+ ψηφία· κενό: νέος κωδικός κάθε φορά",
+"Info bar transparency": "Διαφάνεια γραμμής πληροφοριών",
+"Translation colour": "Χρώμα μετάφρασης",
+"Each stays on one line, a little smaller when it's long.": "Κάθε μία μένει σε μία γραμμή, λίγο μικρότερη όταν είναι μεγάλη.",
+"White": "Λευκό",
+"Picture subtitles": "Υπότιτλοι ως εικόνες",
+"%d %% lower": "%d %% χαμηλότερα",
+"%d %% higher": "%d %% ψηλότερα",
+"Where the channel puts them": "Όπου τους βάζει το κανάλι",
+"Subtitles some channels send as pictures (DVB) are placed by the channel; this moves them down or up.": "Τους υπότιτλους που κάποια κανάλια στέλνουν ως εικόνες (DVB) τους τοποθετεί το κανάλι· αυτό τους μετακινεί κάτω ή πάνω.",
+"Sync from another device": "Συγχρονισμός από άλλη συσκευή"
 }

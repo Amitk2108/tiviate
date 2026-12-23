@@ -283,7 +283,7 @@
 "Newest first": "Сначала новые",
 "Most watched": "Чаще всего смотрю",
 "My order": "Мой порядок",
-"Cyan": "Бирюзовый",
+"Cyan": "Голубой",
 "Blue": "Синий",
 "Indigo": "Индиго",
 "Purple": "Фиолетовый",
@@ -1174,5 +1174,15 @@
 "Sound on": "Со звуком",
 "Programme descriptions and series' cast, director and story; with a TMDB key (Settings → API keys), also films by actor or director. Slower on very big guides.": "Описания передач, а также актёры, режиссёр и сюжет сериалов; с ключом TMDB (Настройки → Ключи API) и фильмы по актёру или режиссёру. Медленнее на очень больших телегидах.",
 "A new code each time": "Новый код каждый раз",
-"6+ digits; empty: a new code each time": "6+ цифр; пусто: новый код каждый раз"
+"6+ digits; empty: a new code each time": "6+ цифр; пусто: новый код каждый раз",
+"Info bar transparency": "Прозрачность информационной панели",
+"Translation colour": "Цвет перевода",
+"Each stays on one line, a little smaller when it's long.": "Каждая остаётся в одну строку, чуть мельче, если длинная.",
+"White": "Белый",
+"Picture subtitles": "Субтитры-картинки",
+"%d %% lower": "На %d %% ниже",
+"%d %% higher": "На %d %% выше",
+"Where the channel puts them": "Как ставит канал",
+"Subtitles some channels send as pictures (DVB) are placed by the channel; this moves them down or up.": "Субтитры, которые некоторые каналы присылают картинками (DVB), размещает сам канал; здесь их можно сдвинуть вниз или вверх.",
+"Sync from another device": "Синхронизация с другого устройства"
 }

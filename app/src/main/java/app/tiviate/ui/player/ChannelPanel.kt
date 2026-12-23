@@ -204,6 +204,8 @@ fun ChannelPanel(
     onProgramme: (ChannelEntity, app.tiviate.data.db.ProgrammeEntity) -> Unit = { _, _ -> },
     /** "Preview in the channel list" (the video in a window at the top right): the programme's description goes under it. */
     descriptionUnderVideo: Boolean = false,
+    /** Discussion #173: the playing stream's tags (quality, sound, its languages), shown with [current]'s details. */
+    currentBadges: List<String> = emptyList(),
 ) {
     val programmeFocus = remember { FocusRequester() }
     // The programme the programmes column describes, for the space under the video window (discussion #121).
@@ -405,8 +407,9 @@ fun ChannelPanel(
                     onAbout = { about = it },
                     width = if (descriptionUnderVideo) screenWidth * PreviewLayout.PROGRAMMES else 360.dp,
                 )
-                if (descriptionUnderVideo && showDescription) DescriptionUnderVideo(about)
-            } else if (details) DetailsCard(ch, ch.epgRef?.let(nowNext::get), now, showDescription, Modifier.weight(1f))
+                val badges = if (ch.id == current?.id) currentBadges else emptyList()
+                if (descriptionUnderVideo && showDescription) DescriptionUnderVideo(about, badges)
+            } else if (details) DetailsCard(ch, ch.epgRef?.let(nowNext::get), now, showDescription, Modifier.weight(1f), if (ch.id == current?.id) currentBadges else emptyList())
         }
     }
 }
@@ -437,21 +440,25 @@ internal object PreviewLayout {
  * description had four lines at the bottom of the programmes. Window and description are [PreviewLayout.videoWidth] wide.
  */
 @Composable
-private fun androidx.compose.foundation.layout.RowScope.DescriptionUnderVideo(p: app.tiviate.data.db.ProgrammeEntity?) {
+private fun androidx.compose.foundation.layout.RowScope.DescriptionUnderVideo(p: app.tiviate.data.db.ProgrammeEntity?, badges: List<String> = emptyList()) {
     androidx.compose.foundation.layout.BoxWithConstraints(Modifier.weight(1f).fillMaxHeight()) {
         val screenWidth = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp.dp
         val width = PreviewLayout.videoWidth(screenWidth)
         val top = Tokens.SafeMargin + width * 9f / 16f + 16.dp
-        val text = p?.description ?: return@BoxWithConstraints
+        val text = p?.description
+        if (text == null && badges.isEmpty()) return@BoxWithConstraints
         Column(
             Modifier.align(Alignment.TopEnd).padding(top = top, end = Tokens.SafeMargin, bottom = Tokens.SafeMargin)
                 .width(minOf(maxWidth - Tokens.SafeMargin, width))
                 .background(panelBackground(), RoundedCornerShape(16.dp)).padding(18.dp).testTag("channel_programme_about_wide"),
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            Text(p.title, maxLines = 2, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize, fontWeight = FontWeight.Bold))
-            Text("${formatTime(p.startMs)} – ${formatTime(p.stopMs)}" + (p.episode?.let { "  ·  $it" } ?: ""), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
-            Text(text, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Text, fontSize = Tokens.CaptionSize, lineHeight = 18.sp))
+            if (p != null) {
+                Text(p.title, maxLines = 2, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize, fontWeight = FontWeight.Bold))
+                Text("${formatTime(p.startMs)} – ${formatTime(p.stopMs)}" + (p.episode?.let { "  ·  $it" } ?: ""), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
+            }
+            if (badges.isNotEmpty()) BadgeRow(badges, Modifier.testTag("channel_stream_badges"))
+            text?.let { Text(it, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Text, fontSize = Tokens.CaptionSize, lineHeight = 18.sp)) }
         }
     }
 }
@@ -644,7 +651,7 @@ internal fun ChannelRow(
 }
 
 @Composable
-private fun DetailsCard(channel: ChannelEntity, info: NowNext?, now: Long, showDescription: Boolean, modifier: Modifier) {
+private fun DetailsCard(channel: ChannelEntity, info: NowNext?, now: Long, showDescription: Boolean, modifier: Modifier, badges: List<String> = emptyList()) {
     Box(modifier.fillMaxHeight().padding(Tokens.SafeMargin).testTag("channel_details"), contentAlignment = Alignment.BottomEnd) {
         Column(
             Modifier.width(440.dp).background(panelBackground(), RoundedCornerShape(22.dp)).padding(20.dp),
@@ -655,6 +662,7 @@ private fun DetailsCard(channel: ChannelEntity, info: NowNext?, now: Long, showD
                 RemoteImage(url, contentScale = androidx.compose.ui.layout.ContentScale.Fit, modifier = Modifier.fillMaxWidth().height(200.dp).background(Tokens.Raised, Tokens.SmallShape)) // whole (#97)
             }
             Text(channel.name, style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
+            if (badges.isNotEmpty()) BadgeRow(badges, Modifier.testTag("channel_stream_badges"))
             if (p != null) {
                 Text(p.title, style = TextStyle(color = Tokens.Text, fontSize = Tokens.HeadingSize, fontWeight = FontWeight.SemiBold), maxLines = 2, overflow = TextOverflow.Ellipsis)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {

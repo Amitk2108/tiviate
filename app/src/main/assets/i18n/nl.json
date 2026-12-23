@@ -1167,5 +1167,15 @@
 "Sound on": "Geluid aan",
 "Programme descriptions and series' cast, director and story; with a TMDB key (Settings → API keys), also films by actor or director. Slower on very big guides.": "Programmabeschrijvingen en de acteurs, regisseur en het verhaal van series; met een TMDB-sleutel (Instellingen → API-sleutels) ook films op acteur of regisseur. Trager bij zeer grote gidsen.",
 "A new code each time": "Elke keer een nieuwe code",
-"6+ digits; empty: a new code each time": "6+ cijfers; leeg: elke keer een nieuwe code"
+"6+ digits; empty: a new code each time": "6+ cijfers; leeg: elke keer een nieuwe code",
+"Info bar transparency": "Transparantie van de infobalk",
+"Translation colour": "Kleur van de vertaling",
+"Each stays on one line, a little smaller when it's long.": "Elk blijft op één regel, iets kleiner als hij lang is.",
+"White": "Wit",
+"Picture subtitles": "Ondertitels als beeld",
+"%d %% lower": "%d %% lager",
+"%d %% higher": "%d %% hoger",
+"Where the channel puts them": "Waar de zender ze zet",
+"Subtitles some channels send as pictures (DVB) are placed by the channel; this moves them down or up.": "Ondertitels die sommige zenders als beelden sturen (DVB), plaatst de zender zelf; dit verschuift ze omlaag of omhoog.",
+"Sync from another device": "Synchroniseren vanaf een ander apparaat"
 }

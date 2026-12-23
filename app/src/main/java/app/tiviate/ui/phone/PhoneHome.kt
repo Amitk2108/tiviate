@@ -184,7 +184,17 @@ fun PhoneHome() {
         fun closeSearch() { searching = false; query = "" }
         androidx.activity.compose.BackHandler(enabled = searching) { closeSearch() }
         val switcher: (@Composable () -> Unit)? = if (playlists.count { it.enabled } > 1) ({ PlaylistSwitcher(playlist?.name ?: t("Playlists")) { pickingPlaylist = true } }) else null
-        if (searching) ChannelSearchBar(query, { query = it }, ::closeSearch) else ViewChips(view, guide = settings.guideScreen, leading = switcher) { searching = true }
+        val nav = app.tiviate.ui.LocalNavigator.current
+        val kids by graph.profiles.kidsOn.collectAsStateWithLifecycle(false)
+        // The playing channel's own choices open over the fullscreen video, as Options does (GitHub #190).
+        fun picker(kind: app.tiviate.ui.player.PickerKind) = { vm.open(app.tiviate.ui.player.Overlay.Picker(kind)); fullscreen() }
+        val actions = if (playback.channelKey == null) emptyList() else listOf(
+            ChannelAction(t("Audio"), "phone_action_audio", picker(app.tiviate.ui.player.PickerKind.AUDIO)),
+            ChannelAction(t("Subtitles"), "phone_action_subtitles", picker(app.tiviate.ui.player.PickerKind.SUBTITLES)),
+            ChannelAction(t("Quality"), "phone_action_quality", picker(app.tiviate.ui.player.PickerKind.QUALITY)),
+        )
+        val ask = if (settings.aiService != app.tiviate.data.ai.AiService.OFF && !kids) ({ nav.push(app.tiviate.ui.Screen.Assistant) }) else null
+        if (searching) ChannelSearchBar(query, { query = it }, ::closeSearch) else ViewChips(view, leading = switcher, actions = actions, onAsk = ask) { searching = true }
         if (searching) {
             val q = query.trim()
             val found by androidx.compose.runtime.produceState(emptyList<app.tiviate.data.db.ChannelEntity>(), q, playlist?.id) {

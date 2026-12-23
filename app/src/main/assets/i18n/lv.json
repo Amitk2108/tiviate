@@ -1172,5 +1172,15 @@
 "Sound on": "Skaņa ieslēgta",
 "Programme descriptions and series' cast, director and story; with a TMDB key (Settings → API keys), also films by actor or director. Slower on very big guides.": "Raidījumu apraksti un seriālu aktieri, režisors un sižets; ar TMDB atslēgu (Iestatījumi → API atslēgas) arī filmas pēc aktiera vai režisora. Lēnāk ar ļoti lieliem ceļvežiem.",
 "A new code each time": "Jauns kods katru reizi",
-"6+ digits; empty: a new code each time": "6+ cipari; tukšs: jauns kods katru reizi"
+"6+ digits; empty: a new code each time": "6+ cipari; tukšs: jauns kods katru reizi",
+"Info bar transparency": "Informācijas joslas caurspīdīgums",
+"Translation colour": "Tulkojuma krāsa",
+"Each stays on one line, a little smaller when it's long.": "Katrs paliek vienā rindā, garš – nedaudz mazāks.",
+"White": "Balta",
+"Picture subtitles": "Attēlu subtitri",
+"%d %% lower": "%d %% zemāk",
+"%d %% higher": "%d %% augstāk",
+"Where the channel puts them": "Kur tos liek kanāls",
+"Subtitles some channels send as pictures (DVB) are placed by the channel; this moves them down or up.": "Subtitrus, ko daži kanāli sūta kā attēlus (DVB), izvieto kanāls; šis tos pārvieto uz leju vai augšu.",
+"Sync from another device": "Sinhronizēt no citas ierīces"
 }

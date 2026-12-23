@@ -38,6 +38,11 @@ enum class SubtitlePosition(override val english: String, val bottomFraction: Fl
 /** GitHub #165: the box behind subtitles; TV = the TV's caption setting (and the channel's own box, when it sends one). */
 enum class SubtitleBackground(override val english: String) : Labelled { TV("TV setting"), NONE("None"), BLACK("Black"), SEE_THROUGH("See-through") }
 
+/** Discussion #175: the AI translation's colour; TV setting = the TV's caption colour (Settings → Accessibility → Captions). */
+enum class SubtitleColor(override val english: String, val argb: Long?) : Labelled {
+    TV("TV setting", null), WHITE("White", 0xFFFFFFFF), YELLOW("Yellow", 0xFFFFEB3B), CYAN("Cyan", 0xFF4DD0E1), GREEN("Green", 0xFF81C784),
+}
+
 /** Buffer size: minimum/maximum buffer and how much must be buffered to start / restart after a stall. */
 enum class BufferPreset(override val english: String, val minMs: Int, val maxMs: Int, val startMs: Int, val restartMs: Int) : Labelled {
     SMALL("Small (fastest start)", 5_000, 20_000, 750, 2_000),
@@ -412,6 +417,8 @@ data class AppSettings(
     /** Subtitle look (GitHub #165): each over the TV's caption setting, which stays the default. */
     val subtitleSize: SubtitleSize = SubtitleSize.TV,
     val subtitlePosition: SubtitlePosition = SubtitlePosition.BOTTOM,
+    /** GitHub #172: subtitles sent as pictures (DVB) moved down (+) or up (−), in % of the picture's height. */
+    val pictureSubtitleShift: Int = 0,
     val subtitleBackground: SubtitleBackground = SubtitleBackground.TV,
     /** The AI assistant (owner, 21 Dec 2026): the viewer's own AI service and key; off until the viewer picks one. */
     val aiService: app.tiviate.data.ai.AiService = app.tiviate.data.ai.AiService.OFF,
@@ -428,6 +435,8 @@ data class AppSettings(
     val aiSubtitleLanguage: String? = null,
     /** The original line above the translation (discussion #175); off: the translation only. */
     val aiSubtitlesBilingual: Boolean = false,
+    /** Discussion #175: the translated line's colour, apart from the original's. */
+    val aiTranslationColor: SubtitleColor = SubtitleColor.TV,
     /** Live subtitles from the sound (a test, off by default): the channel's sound goes to the service's speech-to-text. */
     val aiLiveSubtitles: Boolean = false,
     /** Its speech-to-text model; null = the service's well-known one (OpenAI, Groq). */
@@ -462,6 +471,8 @@ data class AppSettings(
     val showStreamBadges: Boolean = true,
     /** The info bar on solid black instead of a fade over the picture (Reddit, Academic-Chance4660). */
     val solidInfoBar: Boolean = false,
+    /** Discussion #183: the info bar's own see-through, 0 (dark) to 60 %. "Panel transparency" thinned it with the guide's. */
+    val infoBarTransparency: Int = 0,
     val clockCorner: ClockCorner = ClockCorner.OFF,
     val logoStyle: LogoStyle = LogoStyle.ROUNDED,
     val twoLineNames: Boolean = false,
@@ -725,6 +736,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
             p[STUCK_RESTART] = next.stuckRestartSec
             p[SUBTITLE_SIZE] = next.subtitleSize.name
             p[SUBTITLE_POSITION] = next.subtitlePosition.name
+            p[PICTURE_SUBTITLE_SHIFT] = next.pictureSubtitleShift
             p[SUBTITLE_BACKGROUND] = next.subtitleBackground.name
             p[AI_SERVICE] = next.aiService.name
             p.setOrRemove(AI_KEY, next.aiKey)
@@ -734,6 +746,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
             p[AI_SUBTITLES] = next.aiSubtitles
             p.setOrRemove(AI_SUBTITLE_LANGUAGE, next.aiSubtitleLanguage)
             p[AI_SUBTITLES_BILINGUAL] = next.aiSubtitlesBilingual
+            p[AI_TRANSLATION_COLOR] = next.aiTranslationColor.name
             p[AI_LIVE_SUBTITLES] = next.aiLiveSubtitles
             p.setOrRemove(AI_SPEECH_MODEL, next.aiSpeechModel)
             p[GROUP_COUNTS] = next.groupCounts
@@ -753,6 +766,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
             p[CLOCK_DATE] = next.clockShowDate
             p[STREAM_BADGES] = next.showStreamBadges
             p[SOLID_INFO_BAR] = next.solidInfoBar
+            p[INFO_BAR_TRANSPARENCY] = next.infoBarTransparency
             p[CLOCK_CORNER] = next.clockCorner.name
             p[LOGO_STYLE] = next.logoStyle.name
             p[TWO_LINE_NAMES] = next.twoLineNames
@@ -942,6 +956,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         stuckRestartSec = p[STUCK_RESTART] ?: 20,
         subtitleSize = p[SUBTITLE_SIZE]?.let { runCatching { SubtitleSize.valueOf(it) }.getOrNull() } ?: SubtitleSize.TV,
         subtitlePosition = p[SUBTITLE_POSITION]?.let { runCatching { SubtitlePosition.valueOf(it) }.getOrNull() } ?: SubtitlePosition.BOTTOM,
+        pictureSubtitleShift = p[PICTURE_SUBTITLE_SHIFT] ?: 0,
         subtitleBackground = p[SUBTITLE_BACKGROUND]?.let { runCatching { SubtitleBackground.valueOf(it) }.getOrNull() } ?: SubtitleBackground.TV,
         aiService = enumOr(p[AI_SERVICE], app.tiviate.data.ai.AiService.OFF),
         aiKey = p[AI_KEY],
@@ -951,6 +966,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         aiSubtitles = p[AI_SUBTITLES] ?: false,
         aiSubtitleLanguage = p[AI_SUBTITLE_LANGUAGE],
         aiSubtitlesBilingual = p[AI_SUBTITLES_BILINGUAL] ?: false,
+        aiTranslationColor = enumOr(p[AI_TRANSLATION_COLOR], SubtitleColor.TV),
         aiLiveSubtitles = p[AI_LIVE_SUBTITLES] ?: false,
         aiSpeechModel = p[AI_SPEECH_MODEL],
         groupCounts = p[GROUP_COUNTS] ?: true,
@@ -970,6 +986,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         clockShowDate = p[CLOCK_DATE] ?: false,
         showStreamBadges = p[STREAM_BADGES] ?: true,
         solidInfoBar = p[SOLID_INFO_BAR] ?: false,
+        infoBarTransparency = p[INFO_BAR_TRANSPARENCY] ?: 0,
         clockCorner = enumOr(p[CLOCK_CORNER], ClockCorner.OFF),
         logoStyle = enumOr(p[LOGO_STYLE], LogoStyle.ROUNDED),
         twoLineNames = p[TWO_LINE_NAMES] ?: false,
@@ -1166,6 +1183,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         private val STUCK_RESTART = intPreferencesKey("stuck_restart_sec")
         private val SUBTITLE_SIZE = stringPreferencesKey("subtitle_size")
         private val SUBTITLE_POSITION = stringPreferencesKey("subtitle_position")
+        private val PICTURE_SUBTITLE_SHIFT = intPreferencesKey("picture_subtitle_shift")
         private val SUBTITLE_BACKGROUND = stringPreferencesKey("subtitle_background")
         private val AI_SERVICE = stringPreferencesKey("ai_service")
         private val AI_KEY = stringPreferencesKey("ai_key")
@@ -1175,6 +1193,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         private val AI_SUBTITLES = booleanPreferencesKey("ai_subtitles")
         private val AI_SUBTITLE_LANGUAGE = stringPreferencesKey("ai_subtitle_language")
         private val AI_SUBTITLES_BILINGUAL = booleanPreferencesKey("ai_subtitles_bilingual")
+        private val AI_TRANSLATION_COLOR = stringPreferencesKey("ai_translation_color")
         private val AI_LIVE_SUBTITLES = booleanPreferencesKey("ai_live_subtitles")
         private val AI_SPEECH_MODEL = stringPreferencesKey("ai_speech_model")
         private val GROUP_COUNTS = booleanPreferencesKey("group_counts")
@@ -1199,6 +1218,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         private val CLOCK_DATE = booleanPreferencesKey("clock_show_date")
         private val STREAM_BADGES = booleanPreferencesKey("show_stream_badges")
         private val SOLID_INFO_BAR = booleanPreferencesKey("solid_info_bar")
+        private val INFO_BAR_TRANSPARENCY = intPreferencesKey("info_bar_transparency")
         private val CLOCK_CORNER = stringPreferencesKey("clock_corner")
         private val LOGO_STYLE = stringPreferencesKey("logo_style")
         private val TWO_LINE_NAMES = booleanPreferencesKey("two_line_names")

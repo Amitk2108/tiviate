@@ -32,6 +32,8 @@ internal class FlvFlagsFix(private val flv: Extractor) : Extractor {
             flags = FlvTags.missingFlags(input)
             checked = true
             flags?.let { app.tiviate.data.EventLog.note("Player", "FLV: the header leaves out the ${if (it and FlvTags.AUDIO != 0) "sound" else "picture"} it carries: read anyway") }
+            // GitHub #174: Media3 reads FLV pictures in H.264 only; a stream in another format failed without saying which.
+            FlvTags.videoFormat(input)?.takeIf { it != "H.264" }?.let { app.tiviate.data.EventLog.note("Player", "FLV: the picture is $it, which the player reads in FLV only as H.264") }
         }
         val f = flags ?: return flv.read(input, seekPosition)
         return flv.read(FlagsInput(input, f), seekPosition)
@@ -86,6 +88,36 @@ internal object FlvTags {
     const val VIDEO = 0x01
     private const val MAX_TAGS = 24
     private const val MAX_BYTES = 2 * 1024 * 1024
+
+    /** The first video tag's format ("H.264", "H.265 (codec 12)", or an enhanced FLV's FourCC), or null. Peeks only. */
+    fun videoFormat(input: ExtractorInput): String? {
+        try {
+            val header = ByteArray(9)
+            if (!input.peekFully(header, 0, 9, true)) return null
+            val dataOffset = ((header[5].toInt() and 0xFF) shl 24) or ((header[6].toInt() and 0xFF) shl 16) or
+                ((header[7].toInt() and 0xFF) shl 8) or (header[8].toInt() and 0xFF)
+            if (dataOffset < 9 || dataOffset > 1024 || !input.advancePeekPosition(dataOffset - 9 + 4, true)) return null
+            val tag = ByteArray(16)
+            var bytes = 0
+            for (i in 0 until MAX_TAGS) {
+                if (!input.peekFully(tag, 0, 11, true)) return null
+                val type = tag[0].toInt() and 0x1F
+                val size = ((tag[1].toInt() and 0xFF) shl 16) or ((tag[2].toInt() and 0xFF) shl 8) or (tag[3].toInt() and 0xFF)
+                if (type == 9 && size >= 5) {
+                    if (!input.peekFully(tag, 11, 5, true)) return null
+                    val first = tag[11].toInt() and 0xFF
+                    // Enhanced FLV: the top bit set, then a FourCC ("hvc1", "av01", "vp09").
+                    if (first and 0x80 != 0) return String(tag, 12, 4, Charsets.US_ASCII)
+                    return when (val codec = first and 0x0F) { 7 -> "H.264"; 12 -> "H.265 (codec 12)"; else -> "codec $codec" }
+                }
+                bytes += 11 + size + 4
+                if (bytes > MAX_BYTES || !input.advancePeekPosition(size + 4, true)) return null
+            }
+            return null
+        } finally {
+            input.resetPeekPosition()
+        }
+    }
 
     /**
      * The flags the header leaves out although the first tags carry that track's setup (AAC or AVC sequence header),

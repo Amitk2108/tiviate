@@ -570,7 +570,7 @@ private fun GuideScreenBody() {
                 // Discussion #107: the playing channel's picture quality, as the info bar shows it.
                 if (playback.videoHeight > 0 && playback.issue == null) {
                     Text(
-                        app.tiviate.ui.player.resolutionLabel(playback.videoHeight),
+                        app.tiviate.ui.player.resolutionLabel(playback.videoHeight, playback.videoWidth),
                         modifier = Modifier.align(Alignment.BottomEnd).padding(8.dp).background(Tokens.Scrim, Tokens.SmallShape)
                             .padding(horizontal = 8.dp, vertical = 2.dp).testTag("guide_preview_quality"),
                         style = TextStyle(color = Tokens.Text, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold),
