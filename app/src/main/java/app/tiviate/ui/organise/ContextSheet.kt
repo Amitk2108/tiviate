@@ -204,7 +204,7 @@ fun ChannelSheet(
             app.tiviate.ui.player.ChoiceDialog(
                 tf("Guide time for %s", ch.name),
                 app.tiviate.data.GuideOffsets.STEPS.map { m ->
-                    app.tiviate.ui.player.Choice(if (m == 0) t("As the guide says") else (if (m > 0) "+" else "−") + tf("%d min", kotlin.math.abs(m)), m == now) {
+                    app.tiviate.ui.player.Choice(guideTimeLabel(m), m == now) {
                         scope.launch {
                             graph.channels.shiftGuide(ref, now, m)
                             graph.settings.update { it.copy(guideOffsets = app.tiviate.data.GuideOffsets.with(it.guideOffsets, ref, m)) }
@@ -334,7 +334,10 @@ fun ChannelSheet(
             add(SheetItem.Row("sheet_number", t("Change number"), value = ch.number.toString()) { dialog = SheetDialog.ChannelNumber })
             if (ch.renamed) add(SheetItem.Row("sheet_restore_name", t("Restore channel name")) { scope.launch { graph.channels.restoreChannelName(ch); onClose() } })
             add(SheetItem.Row("sheet_assign_guide", t("Assign guide")) { dialog = SheetDialog.AssignGuide })
-            if (ch.epgRef != null) add(SheetItem.Row("sheet_guide_time", t("Guide time")) { dialog = SheetDialog.GuideTime })
+            ch.epgRef?.let { ref ->
+                val shift = app.tiviate.data.GuideOffsets.decode(settings.guideOffsets)[ref]
+                add(SheetItem.Row("sheet_guide_time", t("Guide time"), value = shift?.let(::guideTimeLabel)) { dialog = SheetDialog.GuideTime })
+            }
             add(SheetItem.Row("sheet_add_to_group", t("Add to group")) { dialog = SheetDialog.AddToGroup })
             if (cat is Category.Custom) {
                 add(SheetItem.Row("sheet_remove_from_group", tf("Remove from %s", cat.name)) {
@@ -514,6 +517,10 @@ private val SHEET_ICONS: Map<String, ImageVector> = mapOf(
     "sheet_create_group" to Icons.Rounded.CreateNewFolder,
     "sheet_manage_groups" to Icons.Rounded.Tune,
 )
+
+/** A Guide time step: "+5 min", "−45 min", or "As the guide says" for 0. */
+private fun guideTimeLabel(minutes: Int): String =
+    if (minutes == 0) t("As the guide says") else (if (minutes > 0) "+" else "−") + tf("%d min", kotlin.math.abs(minutes))
 
 /** "45 min", "3 h 12 min": a channel's total watch time. */
 internal fun watchTimeLabel(seconds: Int): String {

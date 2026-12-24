@@ -4,8 +4,8 @@ package app.tiviate.data
 object GuideOffsets {
     private const val US = "\u001F"
 
-    /** The steps offered, in minutes. */
-    val STEPS = listOf(-180, -120, -90, -60, -30, 0, 30, 60, 90, 120, 180)
+    /** The steps offered, in minutes; Reddit (ex58): a few channels of a guide are only minutes off, so small steps too. */
+    val STEPS = listOf(-180, -120, -90, -60, -45, -30, -15, -10, -5, 0, 5, 10, 15, 30, 45, 60, 90, 120, 180)
 
     fun decode(stored: Set<String>): Map<String, Int> =
         stored.mapNotNull { e -> e.split(US).takeIf { it.size == 2 }?.let { (ref, min) -> min.toIntOrNull()?.let { ref to it } } }.toMap()
