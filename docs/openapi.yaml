@@ -328,6 +328,12 @@ components:
         ai:
           type: string
           description: Keys page - the AI service's key.
+        drive_id:
+          type: string
+          description: Keys page - the client ID of the viewer's own Google key, for Sync with Google Drive.
+        drive_secret:
+          type: string
+          description: Keys page - the client secret of that Google key.
     ApiForm:
       type: object
       required: [code, action]

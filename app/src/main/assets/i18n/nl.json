@@ -1202,5 +1202,9 @@
 "Combat sports": "Vechtsporten",
 "Cycling": "Wielrennen",
 "Football": "Voetbal",
-"Other sports": "Andere sporten"
+"Other sports": "Andere sporten",
+"Favorites: channel %d": "Favorieten: zender %d",
+"Favorites has no channel %d": "Favorieten heeft geen zender %d",
+"Google Drive client ID": "Client-ID voor Google Drive",
+"Google Drive client secret": "Clientgeheim voor Google Drive"
 }

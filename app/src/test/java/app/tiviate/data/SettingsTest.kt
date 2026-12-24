@@ -250,6 +250,17 @@ class SettingsTest {
         assertNull("back to the country's leagues", store.settings.first().sportsLeagues)
     }
 
+    /** GitHub #197: keys sent from a phone replace the ones given, the Drive key included; empty fields leave the rest. */
+    @Test
+    fun keysFromAPhoneReplaceOnlyTheOnesGiven() {
+        val before = AppSettings(tmdbKey = "old-tmdb", aiKey = "old-ai", syncDriveClientId = "old-id")
+        val after = before.withPhoneKeys(mapOf("drive_id" to " new-id ", "drive_secret" to "new-secret", "tmdb" to "", "ai" to "new-ai"))
+        assertEquals("new-id", after.syncDriveClientId)
+        assertEquals("new-secret", after.syncDriveClientSecret)
+        assertEquals("new-ai", after.aiKey)
+        assertEquals("an empty field leaves the key", "old-tmdb", after.tmdbKey)
+    }
+
     /** GitHub #198: the side menu's order and hidden entries, and the Back path, are kept; entries added later appear. */
     @Test
     fun theSideMenuAndTheBackPathPersist() = runBlocking {

@@ -355,7 +355,17 @@ fun PlayerScreen() {
                     ?: vm.showToast(t("There is no other playlist"))
             }
             "option_guide" -> openGuide() // the channel list when the guide is turned off
-            else -> optionItems(subtitle = "").firstOrNull { it.tag == action }?.onClick?.invoke()
+            else -> RemoteButtons.favoritePlace(action)?.let { place ->
+                // GitHub #172: the channel in that place of Favorites, in the order Favorites shows.
+                keyScope.launch {
+                    val pid = settings.activePlaylistId ?: return@launch
+                    val channel = graph.channels.channelAt(pid, Category.Favorites, place)
+                    // The lookup comes back on a database thread; the player is only ever touched on the main one.
+                    kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
+                        if (channel != null) vm.tune(channel) else vm.showToast(tf("Favorites has no channel %d", place))
+                    }
+                }
+            } ?: optionItems(subtitle = "").firstOrNull { it.tag == action }?.onClick?.invoke()
         }
     }
 

@@ -1209,5 +1209,9 @@
 "Combat sports": "ספורט קרבי",
 "Cycling": "רכיבה על אופניים",
 "Football": "כדורגל",
-"Other sports": "ענפי ספורט אחרים"
+"Other sports": "ענפי ספורט אחרים",
+"Favorites: channel %d": "מועדפים: ערוץ %d",
+"Favorites has no channel %d": "אין ערוץ %d במועדפים",
+"Google Drive client ID": "מזהה לקוח של Google Drive",
+"Google Drive client secret": "סוד לקוח של Google Drive"
 }

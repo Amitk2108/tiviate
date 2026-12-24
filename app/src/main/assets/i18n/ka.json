@@ -1209,5 +1209,9 @@
 "Combat sports": "საბრძოლო სპორტი",
 "Cycling": "ველოსპორტი",
 "Football": "ფეხბურთი",
-"Other sports": "სხვა სპორტი"
+"Other sports": "სხვა სპორტი",
+"Favorites: channel %d": "რჩეულები: არხი %d",
+"Favorites has no channel %d": "რჩეულებში არ არის არხი %d",
+"Google Drive client ID": "Google Drive-ის კლიენტის ID",
+"Google Drive client secret": "Google Drive-ის კლიენტის საიდუმლო"
 }

@@ -63,12 +63,21 @@ object RemoteButtons {
     /** Discussion #184: Sports on a button (the channel's programmes and archive are the Archive card's). */
     const val SPORTS = "sports"
 
+    /** "favorite_3": the channel in place 3 of Favorites (GitHub #172: a button for a channel, on boxes without number keys). */
+    const val FAVORITE = "favorite_"
+
+    /** The place in Favorites a "favorite_N" action plays, or null for any other action. */
+    fun favoritePlace(action: String?): Int? = action?.takeIf { it.startsWith(FAVORITE) }?.removePrefix(FAVORITE)?.toIntOrNull()
+
+    /** [action] as the viewer reads it, translated. */
+    fun shown(action: String?): String = favoritePlace(action)?.let { app.tiviate.ui.tf("Favorites: channel %d", it) } ?: app.tiviate.ui.t(label(action))
+
     /** The actions: a few of the player's own, then its option cards (by tag), which run exactly as the card does. */
     val ACTIONS: List<Pair<String, String>> = listOf(
         NOTHING to "Nothing", OPTIONS to "Player options", INFO to "Info bar", GROUPS to "Groups", LIBRARY to "Movies & Series", EXIT to "Exit Tiviate",
         CHANNEL_UP to "Next channel", CHANNEL_DOWN to "Previous channel in the list", NEXT_PLAYLIST to "Next playlist", PREVIOUS_PLAYLIST to "Previous playlist",
         SPORTS to "Sports",
-    ) +
+    ) + (1..9).map { "$FAVORITE$it" to "Favorites: channel $it" } +
         listOf(
             "option_channels", "option_guide", "option_archive", "option_previous", "option_playpause", "option_audio", "option_subtitles", "option_audio_sync",
             "option_display", "option_zoom", "option_quality", "option_stats", "option_sleep", "option_screen_off", "option_multiview", "option_record",

@@ -1209,5 +1209,9 @@
 "Combat sports": "Бойни спортове",
 "Cycling": "Колоездене",
 "Football": "Футбол",
-"Other sports": "Други спортове"
+"Other sports": "Други спортове",
+"Favorites: channel %d": "Любими: канал %d",
+"Favorites has no channel %d": "В Любими няма канал %d",
+"Google Drive client ID": "Клиентски ID за Google Drive",
+"Google Drive client secret": "Клиентска тайна за Google Drive"
 }

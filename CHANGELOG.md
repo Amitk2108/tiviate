@@ -2,6 +2,18 @@
 
 All notable changes to Tiviate. Versions follow `versionName` in `app/build.gradle.kts`.
 
+## 0.9.24 — 2026-12-24
+
+### New
+- **A remote button for a channel** (GitHub #172): Settings → Remote control → Remote buttons → a button can play "Favorites: channel 1" to "channel 9", the channel in that place of your Favorites. Handy on boxes without number keys.
+- **The Google Drive key from your phone** (GitHub #197): on a TV, Settings → Sync → Google Drive has "Easier with your phone": paste the client ID and secret on the phone instead of typing them with the remote.
+- **Movies & Series: switch playlists on phones and tablets** (GitHub #201, found by djjuniord-boop): with two playlists or more that have films or series, the playlist chip sits next to Manage groups.
+
+### Fixed
+- **Subtitles picked on a live channel went back to CC seconds later** (report 410): some live streams list their tracks anew now and then; the subtitles and sound picked are put back on the new list.
+- **Some channels took 5 seconds to switch with "Every sound track" on** (report 409): a channel whose stream can't be read that way plays the usual way until Tiviate restarts, also when its link changes each time.
+- **Manage groups' Hide all and Show all were out of reach on a phone held upright** (GitHub #201): the buttons wrap onto a second line.
+
 ## 0.9.23 — 2026-12-24
 
 ### New

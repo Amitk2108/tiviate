@@ -210,7 +210,9 @@ class PhoneLink(
                 <div id="stalker" class="hide">${field(t("Portal address"), "portal", "url", "http://portal.example/c/")}${field(t("MAC address"), "mac", "text", "00:1A:79:12:34:56")}${field(t("Serial number (optional)"), "sn")}${field(t("Device ID (optional)"), "device_id")}</div>
                 ${field(t("Name (optional)"), "name")}
             """
-            Form.KEYS -> field("TMDB", "tmdb") + field("OMDb", "omdb") + field("OpenSubtitles", "opensubtitles") + field(t("AI key"), "ai")
+            Form.KEYS -> field("TMDB", "tmdb") + field("OMDb", "omdb") + field("OpenSubtitles", "opensubtitles") + field(t("AI key"), "ai") +
+                // GitHub #197 (Romerski): the Google key for Sync, long to type with a remote on each TV.
+                field(t("Google Drive client ID"), "drive_id") + field(t("Google Drive client secret"), "drive_secret", "password")
             Form.ORGANISE, Form.SYNC, Form.ASK -> ""
         }
         val intro = if (form == Form.PLAYLIST) t("Send a playlist to your TV: your provider's login, a playlist link or an M3U file.")

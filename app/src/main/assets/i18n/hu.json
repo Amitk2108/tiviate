@@ -1209,5 +1209,9 @@
 "Combat sports": "Küzdősportok",
 "Cycling": "Kerékpározás",
 "Football": "Labdarúgás",
-"Other sports": "Egyéb sportok"
+"Other sports": "Egyéb sportok",
+"Favorites: channel %d": "Kedvencek: %d. csatorna",
+"Favorites has no channel %d": "A kedvencek között nincs %d. csatorna",
+"Google Drive client ID": "Google Drive ügyfélazonosító",
+"Google Drive client secret": "Google Drive ügyfél titkos kulcsa"
 }

@@ -1207,5 +1207,9 @@
 "Combat sports": "格斗运动",
 "Cycling": "自行车",
 "Football": "足球",
-"Other sports": "其他运动"
+"Other sports": "其他运动",
+"Favorites: channel %d": "收藏：第 %d 个频道",
+"Favorites has no channel %d": "收藏中没有第 %d 个频道",
+"Google Drive client ID": "Google 云端硬盘客户端 ID",
+"Google Drive client secret": "Google 云端硬盘客户端密钥"
 }

@@ -1205,5 +1205,9 @@
 "Combat sports": "Kampsport",
 "Cycling": "Sykling",
 "Football": "Fotball",
-"Other sports": "Andre idretter"
+"Other sports": "Andre idretter",
+"Favorites: channel %d": "Favoritter: kanal %d",
+"Favorites has no channel %d": "Favoritter har ingen kanal %d",
+"Google Drive client ID": "Klient-ID for Google Disk",
+"Google Drive client secret": "Klienthemmelighet for Google Disk"
 }

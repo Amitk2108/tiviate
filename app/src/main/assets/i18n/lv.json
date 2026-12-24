@@ -1207,5 +1207,9 @@
 "Combat sports": "Cīņas sporta veidi",
 "Cycling": "Riteņbraukšana",
 "Football": "Futbols",
-"Other sports": "Citi sporta veidi"
+"Other sports": "Citi sporta veidi",
+"Favorites: channel %d": "Izlase: kanāls %d",
+"Favorites has no channel %d": "Izlasē nav kanāla %d",
+"Google Drive client ID": "Google Drive klienta ID",
+"Google Drive client secret": "Google Drive klienta noslēpums"
 }

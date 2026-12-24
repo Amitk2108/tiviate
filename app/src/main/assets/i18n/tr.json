@@ -1209,5 +1209,9 @@
 "Combat sports": "Dövüş sporları",
 "Cycling": "Bisiklet",
 "Football": "Futbol",
-"Other sports": "Diğer sporlar"
+"Other sports": "Diğer sporlar",
+"Favorites: channel %d": "Favoriler: %d. kanal",
+"Favorites has no channel %d": "Favorilerde %d. kanal yok",
+"Google Drive client ID": "Google Drive istemci kimliği",
+"Google Drive client secret": "Google Drive istemci gizli anahtarı"
 }

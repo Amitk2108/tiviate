@@ -1209,5 +1209,9 @@
 "Combat sports": "الرياضات القتالية",
 "Cycling": "الدراجات",
 "Football": "كرة القدم",
-"Other sports": "رياضات أخرى"
+"Other sports": "رياضات أخرى",
+"Favorites: channel %d": "المفضلة: القناة %d",
+"Favorites has no channel %d": "لا توجد قناة %d في المفضلة",
+"Google Drive client ID": "معرّف العميل لـ Google Drive",
+"Google Drive client secret": "سر العميل لـ Google Drive"
 }

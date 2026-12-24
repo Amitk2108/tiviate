@@ -69,7 +69,8 @@ private fun ManagerFrame(title: String, hint: String, tag: String, actions: @Com
     Column(Modifier.fillMaxSize().background(Tokens.Background).padding(Tokens.SafeMargin).testTag(tag), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(title, style = TextStyle(color = Tokens.Text, fontSize = Tokens.TitleSize, fontWeight = FontWeight.SemiBold))
         Text(hint, style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) { actions() }
+        // GitHub #201 (djjuniord-boop): on a phone held upright Hide all / Show all ran off the edge, out of reach: they wrap.
+        androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) { actions() }
         content()
     }
 }
@@ -600,7 +601,7 @@ fun RemoteButtonsScreen() {
                     )
                 }
                 itemsIndexed(keys, key = { _, k -> k.first }) { _, (code, label) ->
-                    val set = kinds.mapNotNull { (k, name) -> actionsOf(settings, k)[code]?.let { "${t(name)}: ${t(buttons.label(it))}" } }
+                    val set = kinds.mapNotNull { (k, name) -> actionsOf(settings, k)[code]?.let { "${t(name)}: ${buttons.shown(it)}" } }
                     FocusSurface(
                         onClick = { picking = code },
                         modifier = Modifier.focusRequester(rows.getValue(code)).fillMaxWidth().testTag("button_row_$code"),
@@ -637,7 +638,7 @@ fun RemoteButtonsScreen() {
             code != null && k == null -> app.tiviate.ui.player.ChoiceDialog(
                 title = t(keys.firstOrNull { it.first == code }?.second ?: ""),
                 choices = kinds.map { (kk, name) ->
-                    app.tiviate.ui.player.Choice("${t(name)}: ${t(buttons.label(actionsOf(settings, kk)[code]))}", false) { kind = kk }
+                    app.tiviate.ui.player.Choice("${t(name)}: ${buttons.shown(actionsOf(settings, kk)[code])}", false) { kind = kk }
                 },
                 tag = "button_presses",
                 onDismiss = { closeAll() },
@@ -647,7 +648,7 @@ fun RemoteButtonsScreen() {
                 app.tiviate.ui.player.ChoiceDialog(
                     title = "${t(keys.firstOrNull { it.first == code }?.second ?: "")} · ${t(kinds.first { it.first == k }.second)}",
                     choices = listOf(app.tiviate.ui.player.Choice(t("Default"), current == null) { choose(code, k, null) }) +
-                        buttons.ACTIONS.map { (a, l) -> app.tiviate.ui.player.Choice(t(l), current == a) { choose(code, k, a) } },
+                        buttons.ACTIONS.map { (a, _) -> app.tiviate.ui.player.Choice(buttons.shown(a), current == a) { choose(code, k, a) } },
                     tag = "button_actions",
                     onDismiss = { kind = null },
                 )

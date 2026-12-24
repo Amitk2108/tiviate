@@ -1,0 +1,1 @@
+New: a remote button can play a channel from Favorites; the Google Drive key can come from your phone; Movies & Series can switch playlists on phones. Fixed: subtitles picked on live channels going back to CC, slow switching with Every sound track on, and Manage groups buttons cut off on phones.

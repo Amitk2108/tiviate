@@ -1209,5 +1209,9 @@
 "Combat sports": "Bojové športy",
 "Cycling": "Cyklistika",
 "Football": "Futbal",
-"Other sports": "Ďalšie športy"
+"Other sports": "Ďalšie športy",
+"Favorites: channel %d": "Obľúbené: kanál %d",
+"Favorites has no channel %d": "V obľúbených nie je kanál %d",
+"Google Drive client ID": "ID klienta pre Disk Google",
+"Google Drive client secret": "Tajný kľúč klienta pre Disk Google"
 }

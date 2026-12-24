@@ -1209,5 +1209,9 @@
 "Combat sports": "పోరాట క్రీడలు",
 "Cycling": "సైక్లింగ్",
 "Football": "ఫుట్‌బాల్",
-"Other sports": "ఇతర క్రీడలు"
+"Other sports": "ఇతర క్రీడలు",
+"Favorites: channel %d": "ఇష్టమైనవి: ఛానెల్ %d",
+"Favorites has no channel %d": "ఇష్టమైనవాటిలో ఛానెల్ %d లేదు",
+"Google Drive client ID": "Google Drive క్లయింట్ ID",
+"Google Drive client secret": "Google Drive క్లయింట్ సీక్రెట్"
 }

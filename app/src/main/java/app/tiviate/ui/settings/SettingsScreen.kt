@@ -78,6 +78,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import app.tiviate.data.withPhoneKeys
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.runtime.mutableIntStateOf
@@ -658,7 +659,8 @@ private fun AiSection() {
             // Long keys are easier to paste on a phone.
             if (LocalFormFactor.current == FormFactor.TV) {
                 app.tiviate.ui.components.PhonePanel(app.tiviate.data.PhoneLink.Form.KEYS, { f ->
-                    f["ai"]?.trim()?.ifEmpty { null }?.let { v -> key = v; graph.settings.update { it.copy(aiKey = v) }; check() }
+                    graph.settings.update { it.withPhoneKeys(f) }
+                f["ai"]?.trim()?.ifEmpty { null }?.let { v -> key = v; check() }
                 }, Modifier.fillMaxWidth())
             }
             if (!service.isClaude || settings.aiAddress != null) {
@@ -807,8 +809,7 @@ private fun ApiKeysSection() {
         // Long keys are easier to paste on a phone.
         if (LocalFormFactor.current == FormFactor.TV) {
             app.tiviate.ui.components.PhonePanel(app.tiviate.data.PhoneLink.Form.KEYS, { f ->
-                fun given(name: String) = f[name]?.trim()?.ifEmpty { null }
-                graph.settings.update { it.copy(tmdbKey = given("tmdb") ?: it.tmdbKey, omdbKey = given("omdb") ?: it.omdbKey, openSubtitlesKey = given("opensubtitles") ?: it.openSubtitlesKey, aiKey = given("ai") ?: it.aiKey) }
+                graph.settings.update { it.withPhoneKeys(f) }
                 checking = true
                 results = app.tiviate.data.MetaRepository.Service.entries.associateWith { graph.meta.check(it) }
                 checking = false

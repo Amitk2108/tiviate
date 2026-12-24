@@ -1208,5 +1208,9 @@
 "Combat sports": "Kovos sportas",
 "Cycling": "Dviračių sportas",
 "Football": "Futbolas",
-"Other sports": "Kitos sporto šakos"
+"Other sports": "Kitos sporto šakos",
+"Favorites: channel %d": "Mėgstami: kanalas %d",
+"Favorites has no channel %d": "Mėgstamuose nėra kanalo %d",
+"Google Drive client ID": "Google Drive kliento ID",
+"Google Drive client secret": "Google Drive kliento paslaptis"
 }

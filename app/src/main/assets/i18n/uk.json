@@ -1209,5 +1209,9 @@
 "Combat sports": "Єдиноборства",
 "Cycling": "Велоспорт",
 "Football": "Футбол",
-"Other sports": "Інші види спорту"
+"Other sports": "Інші види спорту",
+"Favorites: channel %d": "Вибране: канал %d",
+"Favorites has no channel %d": "У вибраному немає каналу %d",
+"Google Drive client ID": "ID клієнта Google Диска",
+"Google Drive client secret": "Секрет клієнта Google Диска"
 }

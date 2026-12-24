@@ -18,6 +18,15 @@ class RemoteButtonsTest {
         assertEquals(emptyMap<Int, String>(), RemoteButtons.decode(setOf("183=option_gone", "x=option_guide", "184")))
     }
 
+    /** GitHub #172: a button can play the channel in a place of Favorites, 1 to 9. */
+    @Test
+    fun aButtonCanPlayAFavoritesPlace() {
+        assertEquals(3, RemoteButtons.favoritePlace("favorite_3"))
+        assertEquals(null, RemoteButtons.favoritePlace("option_guide"))
+        assertEquals(null, RemoteButtons.favoritePlace(null))
+        assertEquals((1..9).map { "favorite_$it" }, RemoteButtons.ACTIONS.map { it.first }.filter { it.startsWith(RemoteButtons.FAVORITE) })
+    }
+
     /** OK, the arrows, Back, CH± and the digits are never offered, so moving around can't be lost. */
     @Test
     fun navigationKeysAreNeverRemappable() {

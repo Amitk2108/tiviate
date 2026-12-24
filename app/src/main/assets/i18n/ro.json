@@ -1204,5 +1204,9 @@
 "Combat sports": "Sporturi de luptă",
 "Cycling": "Ciclism",
 "Football": "Fotbal",
-"Other sports": "Alte sporturi"
+"Other sports": "Alte sporturi",
+"Favorites: channel %d": "Favorite: canalul %d",
+"Favorites has no channel %d": "Favorite nu are canalul %d",
+"Google Drive client ID": "ID client Google Drive",
+"Google Drive client secret": "Secret client Google Drive"
 }

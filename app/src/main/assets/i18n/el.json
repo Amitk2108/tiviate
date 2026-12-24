@@ -1209,5 +1209,9 @@
 "Combat sports": "Μαχητικά αθλήματα",
 "Cycling": "Ποδηλασία",
 "Football": "Ποδόσφαιρο",
-"Other sports": "Άλλα αθλήματα"
+"Other sports": "Άλλα αθλήματα",
+"Favorites: channel %d": "Αγαπημένα: κανάλι %d",
+"Favorites has no channel %d": "Τα Αγαπημένα δεν έχουν κανάλι %d",
+"Google Drive client ID": "Αναγνωριστικό πελάτη Google Drive",
+"Google Drive client secret": "Μυστικό πελάτη Google Drive"
 }

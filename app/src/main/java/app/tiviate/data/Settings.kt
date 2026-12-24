@@ -1272,6 +1272,18 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
 }
 
 /** The viewer's card order, with cards added in an update slotted in at their default position. */
+/**
+ * Keys sent from a phone ("Easier with your phone"): each field filled in replaces the saved key, the empty ones leave it.
+ * Every screen with that panel saves them all, so a key typed on the page isn't lost on the "wrong" screen.
+ */
+fun AppSettings.withPhoneKeys(fields: Map<String, String>): AppSettings {
+    fun given(name: String) = fields[name]?.trim()?.ifEmpty { null }
+    return copy(
+        tmdbKey = given("tmdb") ?: tmdbKey, omdbKey = given("omdb") ?: omdbKey, openSubtitlesKey = given("opensubtitles") ?: openSubtitlesKey,
+        aiKey = given("ai") ?: aiKey, syncDriveClientId = given("drive_id") ?: syncDriveClientId, syncDriveClientSecret = given("drive_secret") ?: syncDriveClientSecret,
+    )
+}
+
 fun mergeCardOrder(saved: List<String>, defaults: List<String>): List<String> {
     val out = saved.filter { it in defaults }.toMutableList()
     defaults.forEachIndexed { i, card -> if (card !in out) out.add(i.coerceAtMost(out.size), card) }

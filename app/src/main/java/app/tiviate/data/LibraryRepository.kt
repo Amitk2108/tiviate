@@ -72,6 +72,9 @@ class LibraryRepository(
      */
     fun libraryPlaylist(activeId: Long?): Flow<Long?> = activeId?.let { db.vod().libraryPlaylist(it).distinctUntilChanged() } ?: flowOf(null)
 
+    /** The enabled playlists that have films or series (GitHub #201). */
+    fun libraryPlaylists(): Flow<List<PlaylistEntity>> = db.vod().libraryPlaylists().distinctUntilChanged()
+
     /** How many films and series Movies & Series show for [activeId] ([libraryPlaylist]'s). */
     @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
     fun shownCount(activeId: Long?): Flow<Int> = libraryPlaylist(activeId).flatMapLatest { it?.let(::count) ?: flowOf(0) }

@@ -1206,5 +1206,9 @@
 "Combat sports": "Kampsport",
 "Cycling": "Cykling",
 "Football": "Fotboll",
-"Other sports": "Andra sporter"
+"Other sports": "Andra sporter",
+"Favorites: channel %d": "Favoriter: kanal %d",
+"Favorites has no channel %d": "Favoriter har ingen kanal %d",
+"Google Drive client ID": "Klient-ID för Google Drive",
+"Google Drive client secret": "Klienthemlighet för Google Drive"
 }

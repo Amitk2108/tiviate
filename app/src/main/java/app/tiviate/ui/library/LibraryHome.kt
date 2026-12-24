@@ -195,7 +195,17 @@ fun LibraryScreen() {
                 // "Manage groups" was out of reach. A button here instead.
                 if (!tv && !savedTab && search.isEmpty()) {
                     val nav = app.tiviate.ui.LocalNavigator.current
-                    Chip(t("Manage groups"), false, "library_manage_groups_touch") { nav.push(app.tiviate.ui.Screen.ManageLibraryGroups(pid, seriesTab)) }
+                    // GitHub #201 (djjuniord-boop): another playlist's films meant going to Live TV to switch and coming back.
+                    // The playlist chip, as on Live TV, when two playlists or more have films or series; it lists only those.
+                    val withTitles by remember { graph.library.libraryPlaylists() }.collectAsStateWithLifecycle(emptyList())
+                    var pickingPlaylist by remember { mutableStateOf(false) }
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                        if (withTitles.size > 1) app.tiviate.ui.phone.PlaylistSwitcher(withTitles.firstOrNull { it.id == pid }?.name ?: t("Playlists")) { pickingPlaylist = true }
+                        Chip(t("Manage groups"), false, "library_manage_groups_touch") { nav.push(app.tiviate.ui.Screen.ManageLibraryGroups(pid, seriesTab)) }
+                    }
+                    if (pickingPlaylist) app.tiviate.ui.phone.PlaylistPicker(withTitles, pid, { p ->
+                        graph.appScope.launch { graph.settings.update { it.copy(activePlaylistId = p.id, lastChannelKey = null, lastGroup = null) } }
+                    }) { pickingPlaylist = false }
                 }
                 if (search.isNotEmpty()) {
                     LibraryGrid(pid, seriesTab, all = true, category = null, search = search, sort = VodSort.PROVIDER, modifier = Modifier.weight(1f), onSearching = { searchBusy = it })

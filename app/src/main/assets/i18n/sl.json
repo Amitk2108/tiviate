@@ -1208,5 +1208,9 @@
 "Combat sports": "Borilni športi",
 "Cycling": "Kolesarstvo",
 "Football": "Nogomet",
-"Other sports": "Drugi športi"
+"Other sports": "Drugi športi",
+"Favorites: channel %d": "Priljubljene: kanal %d",
+"Favorites has no channel %d": "Med priljubljenimi ni kanala %d",
+"Google Drive client ID": "ID odjemalca za Google Drive",
+"Google Drive client secret": "Skrivnost odjemalca za Google Drive"
 }

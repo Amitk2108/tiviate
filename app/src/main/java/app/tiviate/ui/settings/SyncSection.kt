@@ -14,6 +14,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import app.tiviate.data.withPhoneKeys
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -171,6 +172,14 @@ private fun DriveSync() {
     Caption(t("Your setup goes to a \"Tiviate\" folder in your own Google Drive; the app sees only the files it made. It needs a free key from your own Google account: see \"Sync with Google Drive\" in docs/API_KEYS.md on the project page."))
     TvTextField(t("Client ID"), clientId, { clientId = it.trim() }, tag = "sync_drive_client_id")
     TvTextField(t("Client secret"), secret, { secret = it.trim() }, tag = "sync_drive_secret", password = true)
+    // GitHub #197 (Romerski): the client ID and secret are long to type with a remote, on each TV: from the phone instead.
+    if (settings.syncDriveRefresh == null && app.tiviate.ui.LocalFormFactor.current == app.tiviate.ui.FormFactor.TV) {
+        app.tiviate.ui.components.PhonePanel(app.tiviate.data.PhoneLink.Form.KEYS, { f ->
+            graph.settings.update { it.withPhoneKeys(f) }
+            f["drive_id"]?.trim()?.ifEmpty { null }?.let { clientId = it }
+            f["drive_secret"]?.trim()?.ifEmpty { null }?.let { secret = it }
+        }, Modifier.fillMaxWidth())
+    }
     if (settings.syncDriveRefresh == null) {
         ActionButton(t("Sign in with Google"), {
             graph.appScope.launch {

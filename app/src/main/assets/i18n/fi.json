@@ -1208,5 +1208,9 @@
 "Combat sports": "Kamppailulajit",
 "Cycling": "Pyöräily",
 "Football": "Jalkapallo",
-"Other sports": "Muut lajit"
+"Other sports": "Muut lajit",
+"Favorites: channel %d": "Suosikit: kanava %d",
+"Favorites has no channel %d": "Suosikeissa ei ole kanavaa %d",
+"Google Drive client ID": "Google Driven asiakastunnus",
+"Google Drive client secret": "Google Driven asiakassalaisuus"
 }

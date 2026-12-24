@@ -1209,5 +1209,9 @@
 "Combat sports": "Võ thuật đối kháng",
 "Cycling": "Đua xe đạp",
 "Football": "Bóng đá",
-"Other sports": "Môn thể thao khác"
+"Other sports": "Môn thể thao khác",
+"Favorites: channel %d": "Yêu thích: kênh %d",
+"Favorites has no channel %d": "Mục yêu thích không có kênh %d",
+"Google Drive client ID": "ID ứng dụng khách Google Drive",
+"Google Drive client secret": "Mật khẩu ứng dụng khách Google Drive"
 }
