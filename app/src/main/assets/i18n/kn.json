@@ -963,7 +963,6 @@
 "Sync with %s": "%s ಜೊತೆ ಸಿಂಕ್",
 "The code %s shows": "%s ತೋರಿಸುವ ಕೋಡ್",
 "Sync": "ಸಿಂಕ್",
-"Your setup goes to a hidden folder in your own Google Drive that only this app can see. It needs a free key from your own Google account: see \"Sync with Google Drive\" in docs/API_KEYS.md on the project page.": "ನಿಮ್ಮ ಸೆಟಪ್ ನಿಮ್ಮದೇ Google Drive ನ ಒಂದು ಮರೆಮಾಡಿದ ಫೋಲ್ಡರ್‌ಗೆ ಹೋಗುತ್ತದೆ, ಅದನ್ನು ಈ ಆ್ಯಪ್ ಮಾತ್ರ ನೋಡಬಲ್ಲದು. ಇದಕ್ಕೆ ನಿಮ್ಮ Google ಖಾತೆಯಿಂದ ಉಚಿತ ಕೀ ಬೇಕು: ಪ್ರಾಜೆಕ್ಟ್ ಪುಟದಲ್ಲಿ docs/API_KEYS.md ನಲ್ಲಿ \"Sync with Google Drive\" ನೋಡಿ.",
 "Client ID": "ಕ್ಲೈಂಟ್ ID",
 "Client secret": "ಕ್ಲೈಂಟ್ ಸೀಕ್ರೆಟ್",
 "Sign in with Google": "Google ಮೂಲಕ ಸೈನ್ ಇನ್",
@@ -1184,5 +1183,10 @@
 "%d %% higher": "%d %% ಮೇಲೆ",
 "Where the channel puts them": "ಚಾನಲ್ ಇಡುವಲ್ಲಿ",
 "Subtitles some channels send as pictures (DVB) are placed by the channel; this moves them down or up.": "ಕೆಲವು ಚಾನಲ್‌ಗಳು ಚಿತ್ರಗಳಾಗಿ ಕಳುಹಿಸುವ ಉಪಶೀರ್ಷಿಕೆಗಳನ್ನು (DVB) ಚಾನಲ್ ಇರಿಸುತ್ತದೆ; ಇದು ಅವುಗಳನ್ನು ಕೆಳಗೆ ಅಥವಾ ಮೇಲೆ ಸರಿಸುತ್ತದೆ.",
-"Sync from another device": "ಇನ್ನೊಂದು ಸಾಧನದಿಂದ ಸಿಂಕ್"
+"Sync from another device": "ಇನ್ನೊಂದು ಸಾಧನದಿಂದ ಸಿಂಕ್",
+"Deleting…": "ಅಳಿಸಲಾಗುತ್ತಿದೆ…",
+"Filter models": "ಮಾಡೆಲ್‌ಗಳನ್ನು ಫಿಲ್ಟರ್ ಮಾಡಿ",
+"Every sound track on HLS channels": "HLS ಚಾನಲ್‌ಗಳಲ್ಲಿ ಎಲ್ಲಾ ಧ್ವನಿ ಟ್ರ್ಯಾಕ್‌ಗಳು",
+"For live channels that show one sound track where other players show more. Not while Rewind live TV is on.": "ಇತರ ಪ್ಲೇಯರ್‌ಗಳು ಹೆಚ್ಚು ತೋರಿಸುವಾಗ ಒಂದೇ ಧ್ವನಿ ಟ್ರ್ಯಾಕ್ ತೋರಿಸುವ ಲೈವ್ ಚಾನಲ್‌ಗಳಿಗೆ. ಲೈವ್ ಟಿವಿ ಹಿಂದಕ್ಕೆ ಆನ್ ಇರುವಾಗ ಅಲ್ಲ.",
+"Your setup goes to a \"Tiviate\" folder in your own Google Drive; the app sees only the files it made. It needs a free key from your own Google account: see \"Sync with Google Drive\" in docs/API_KEYS.md on the project page.": "ನಿಮ್ಮ ಸೆಟಪ್ ನಿಮ್ಮ ಸ್ವಂತ Google Drive‌ನ \"Tiviate\" ಫೋಲ್ಡರ್‌ಗೆ ಹೋಗುತ್ತದೆ; ಆ್ಯಪ್ ತಾನು ಮಾಡಿದ ಫೈಲ್‌ಗಳನ್ನು ಮಾತ್ರ ನೋಡುತ್ತದೆ. ನಿಮ್ಮ Google ಖಾತೆಯ ಉಚಿತ ಕೀ ಬೇಕು: ಪ್ರಾಜೆಕ್ಟ್ ಪುಟದಲ್ಲಿ docs/API_KEYS.md ನಲ್ಲಿ \"Sync with Google Drive\" ನೋಡಿ."
 }

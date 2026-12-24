@@ -963,7 +963,6 @@
 "Sync with %s": "%s-മായി സിങ്ക്",
 "The code %s shows": "%s കാണിക്കുന്ന കോഡ്",
 "Sync": "സിങ്ക്",
-"Your setup goes to a hidden folder in your own Google Drive that only this app can see. It needs a free key from your own Google account: see \"Sync with Google Drive\" in docs/API_KEYS.md on the project page.": "നിങ്ങളുടെ സജ്ജീകരണം നിങ്ങളുടെ സ്വന്തം Google Drive-ലെ, ഈ ആപ്പിന് മാത്രം കാണാവുന്ന ഒരു മറഞ്ഞ ഫോൾഡറിലേക്ക് പോകുന്നു. ഇതിന് നിങ്ങളുടെ Google അക്കൗണ്ടിൽ നിന്ന് ഒരു സൗജന്യ കീ വേണം: പ്രോജക്റ്റ് പേജിൽ docs/API_KEYS.md-ൽ \"Sync with Google Drive\" കാണുക.",
 "Client ID": "ക്ലയന്റ് ID",
 "Client secret": "ക്ലയന്റ് സീക്രട്ട്",
 "Sign in with Google": "Google ഉപയോഗിച്ച് സൈൻ ഇൻ",
@@ -1184,5 +1183,10 @@
 "%d %% higher": "%d %% മുകളിൽ",
 "Where the channel puts them": "ചാനൽ വയ്ക്കുന്നിടത്ത്",
 "Subtitles some channels send as pictures (DVB) are placed by the channel; this moves them down or up.": "ചില ചാനലുകൾ ചിത്രങ്ങളായി അയയ്ക്കുന്ന സബ്ടൈറ്റിലുകളുടെ (DVB) സ്ഥാനം ചാനൽ നിശ്ചയിക്കുന്നു; ഇത് അവയെ താഴേക്കോ മുകളിലേക്കോ നീക്കുന്നു.",
-"Sync from another device": "മറ്റൊരു ഉപകരണത്തിൽ നിന്ന് സിങ്ക്"
+"Sync from another device": "മറ്റൊരു ഉപകരണത്തിൽ നിന്ന് സിങ്ക്",
+"Deleting…": "ഇല്ലാതാക്കുന്നു…",
+"Filter models": "മോഡലുകൾ ഫിൽട്ടർ ചെയ്യുക",
+"Every sound track on HLS channels": "HLS ചാനലുകളിലെ എല്ലാ ശബ്ദ ട്രാക്കുകളും",
+"For live channels that show one sound track where other players show more. Not while Rewind live TV is on.": "മറ്റ് പ്ലേയറുകൾ കൂടുതൽ കാണിക്കുമ്പോൾ ഒരു ശബ്ദ ട്രാക്ക് മാത്രം കാണിക്കുന്ന ലൈവ് ചാനലുകൾക്ക്. ലൈവ് ടിവി പിന്നോട്ട് ഓണായിരിക്കുമ്പോൾ അല്ല.",
+"Your setup goes to a \"Tiviate\" folder in your own Google Drive; the app sees only the files it made. It needs a free key from your own Google account: see \"Sync with Google Drive\" in docs/API_KEYS.md on the project page.": "നിങ്ങളുടെ സജ്ജീകരണം നിങ്ങളുടെ സ്വന്തം Google Drive-ലെ \"Tiviate\" ഫോൾഡറിലേക്ക് പോകുന്നു; ആപ്പ് സ്വയം ഉണ്ടാക്കിയ ഫയലുകൾ മാത്രം കാണുന്നു. നിങ്ങളുടെ Google അക്കൗണ്ടിൽ നിന്നുള്ള സൗജന്യ കീ വേണം: പ്രോജക്റ്റ് പേജിൽ docs/API_KEYS.md-ൽ \"Sync with Google Drive\" കാണുക."
 }

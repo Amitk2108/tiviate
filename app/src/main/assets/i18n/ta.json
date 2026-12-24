@@ -963,7 +963,6 @@
 "Sync with %s": "%s உடன் ஒத்திசை",
 "The code %s shows": "%s காட்டும் குறியீடு",
 "Sync": "ஒத்திசைவு",
-"Your setup goes to a hidden folder in your own Google Drive that only this app can see. It needs a free key from your own Google account: see \"Sync with Google Drive\" in docs/API_KEYS.md on the project page.": "உங்கள் அமைப்பு உங்கள் சொந்த Google Drive-இல் இந்த ஆப் மட்டுமே பார்க்கக்கூடிய ஒரு மறைந்த கோப்புறைக்குச் செல்லும். இதற்கு உங்கள் Google கணக்கிலிருந்து ஒரு இலவச விசை தேவை: திட்டப் பக்கத்தில் docs/API_KEYS.md-இல் \"Sync with Google Drive\" பார்க்கவும்.",
 "Client ID": "கிளையண்ட் ID",
 "Client secret": "கிளையண்ட் ரகசியம்",
 "Sign in with Google": "Google மூலம் உள்நுழை",
@@ -1184,5 +1183,10 @@
 "%d %% higher": "%d %% மேலே",
 "Where the channel puts them": "சேனல் வைக்கும் இடத்தில்",
 "Subtitles some channels send as pictures (DVB) are placed by the channel; this moves them down or up.": "சில சேனல்கள் படங்களாக அனுப்பும் வசனங்களை (DVB) சேனலே வைக்கிறது; இது அவற்றை கீழே அல்லது மேலே நகர்த்தும்.",
-"Sync from another device": "வேறு சாதனத்திலிருந்து ஒத்திசை"
+"Sync from another device": "வேறு சாதனத்திலிருந்து ஒத்திசை",
+"Deleting…": "நீக்கப்படுகிறது…",
+"Filter models": "மாடல்களை வடிகட்டு",
+"Every sound track on HLS channels": "HLS சேனல்களில் எல்லா ஒலித் தடங்களும்",
+"For live channels that show one sound track where other players show more. Not while Rewind live TV is on.": "மற்ற பிளேயர்கள் அதிகம் காட்டும்போது ஒரே ஒலித் தடத்தைக் காட்டும் நேரலைச் சேனல்களுக்கு. நேரலை டிவியை பின்னோக்கி இயக்குதல் இயக்கத்தில் இருக்கும்போது அல்ல.",
+"Your setup goes to a \"Tiviate\" folder in your own Google Drive; the app sees only the files it made. It needs a free key from your own Google account: see \"Sync with Google Drive\" in docs/API_KEYS.md on the project page.": "உங்கள் அமைப்பு உங்கள் சொந்த Google Drive-இல் \"Tiviate\" கோப்புறைக்குச் செல்கிறது; ஆப் தான் உருவாக்கிய கோப்புகளை மட்டுமே பார்க்கும். உங்கள் Google கணக்கிலிருந்து இலவச விசை தேவை: திட்டப் பக்கத்தில் docs/API_KEYS.md இல் \"Sync with Google Drive\" பார்க்கவும்."
 }

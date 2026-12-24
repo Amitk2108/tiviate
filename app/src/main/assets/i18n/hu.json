@@ -963,7 +963,6 @@
 "Sync with %s": "Szinkronizálás ezzel: %s",
 "The code %s shows": "A kód, amit %s mutat",
 "Sync": "Szinkronizálás",
-"Your setup goes to a hidden folder in your own Google Drive that only this app can see. It needs a free key from your own Google account: see \"Sync with Google Drive\" in docs/API_KEYS.md on the project page.": "A beállításaid a saját Google Drive-od egy rejtett mappájába kerülnek, amelyet csak ez az alkalmazás lát. Ehhez ingyenes kulcs kell a saját Google-fiókodból: lásd \"Sync with Google Drive\" a docs/API_KEYS.md fájlban a projekt oldalán.",
 "Client ID": "Ügyfélazonosító",
 "Client secret": "Ügyfél titkos kulcsa",
 "Sign in with Google": "Bejelentkezés Google-fiókkal",
@@ -1184,5 +1183,10 @@
 "%d %% higher": "%d %%-kal feljebb",
 "Where the channel puts them": "Ahová a csatorna teszi",
 "Subtitles some channels send as pictures (DVB) are placed by the channel; this moves them down or up.": "A képként érkező feliratokat (DVB) a csatorna helyezi el; ez lejjebb vagy feljebb viszi őket.",
-"Sync from another device": "Szinkronizálás másik eszközről"
+"Sync from another device": "Szinkronizálás másik eszközről",
+"Deleting…": "Törlés…",
+"Filter models": "Modellek szűrése",
+"Every sound track on HLS channels": "Minden hangsáv a HLS csatornákon",
+"For live channels that show one sound track where other players show more. Not while Rewind live TV is on.": "Élő csatornákhoz, amelyek egy hangsávot mutatnak, míg más lejátszók többet. Nem, amíg az élő adás visszatekerése be van kapcsolva.",
+"Your setup goes to a \"Tiviate\" folder in your own Google Drive; the app sees only the files it made. It needs a free key from your own Google account: see \"Sync with Google Drive\" in docs/API_KEYS.md on the project page.": "A beállításaid egy „Tiviate\" mappába kerülnek a saját Google Drive-odon; az alkalmazás csak az általa létrehozott fájlokat látja. Ehhez ingyenes kulcs kell a saját Google-fiókodból: lásd \"Sync with Google Drive\" a docs/API_KEYS.md fájlban a projekt oldalán."
 }

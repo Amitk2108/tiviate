@@ -961,7 +961,6 @@
 "Sync with %s": "Sincronizar com %s",
 "The code %s shows": "O código que %s mostra",
 "Sync": "Sincronizar",
-"Your setup goes to a hidden folder in your own Google Drive that only this app can see. It needs a free key from your own Google account: see \"Sync with Google Drive\" in docs/API_KEYS.md on the project page.": "Sua configuração vai para uma pasta oculta no seu próprio Google Drive que só este app vê. É preciso uma chave gratuita da sua própria conta Google: veja \"Sync with Google Drive\" em docs/API_KEYS.md na página do projeto.",
 "Client ID": "ID do cliente",
 "Client secret": "Chave secreta do cliente",
 "Sign in with Google": "Entrar com o Google",
@@ -1182,5 +1181,10 @@
 "%d %% higher": "%d %% mais acima",
 "Where the channel puts them": "Onde o canal as coloca",
 "Subtitles some channels send as pictures (DVB) are placed by the channel; this moves them down or up.": "As legendas que alguns canais enviam como imagens (DVB) são posicionadas pelo canal; isto as move para baixo ou para cima.",
-"Sync from another device": "Sincronizar de outro dispositivo"
+"Sync from another device": "Sincronizar de outro dispositivo",
+"Deleting…": "Excluindo…",
+"Filter models": "Filtrar modelos",
+"Every sound track on HLS channels": "Todas as faixas de áudio em canais HLS",
+"For live channels that show one sound track where other players show more. Not while Rewind live TV is on.": "Para canais ao vivo que mostram uma faixa de áudio onde outros players mostram mais. Não enquanto voltar a TV ao vivo estiver ligado.",
+"Your setup goes to a \"Tiviate\" folder in your own Google Drive; the app sees only the files it made. It needs a free key from your own Google account: see \"Sync with Google Drive\" in docs/API_KEYS.md on the project page.": "Sua configuração vai para uma pasta \"Tiviate\" no seu próprio Google Drive; o app só vê os arquivos que criou. Precisa de uma chave gratuita da sua própria conta Google: veja \"Sync with Google Drive\" em docs/API_KEYS.md na página do projeto."
 }

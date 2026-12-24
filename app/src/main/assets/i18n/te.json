@@ -963,7 +963,6 @@
 "Sync with %s": "%sతో సింక్",
 "The code %s shows": "%s చూపే కోడ్",
 "Sync": "సింక్",
-"Your setup goes to a hidden folder in your own Google Drive that only this app can see. It needs a free key from your own Google account: see \"Sync with Google Drive\" in docs/API_KEYS.md on the project page.": "మీ సెటప్ మీ సొంత Google Driveలో ఈ యాప్ మాత్రమే చూడగలిగే దాచిన ఫోల్డర్‌కు వెళ్తుంది. దీనికి మీ Google ఖాతా నుండి ఉచిత కీ కావాలి: ప్రాజెక్ట్ పేజీలో docs/API_KEYS.mdలో \"Sync with Google Drive\" చూడండి.",
 "Client ID": "క్లయింట్ ID",
 "Client secret": "క్లయింట్ సీక్రెట్",
 "Sign in with Google": "Googleతో సైన్ ఇన్",
@@ -1184,5 +1183,10 @@
 "%d %% higher": "%d %% పైకి",
 "Where the channel puts them": "ఛానెల్ ఉంచిన చోట",
 "Subtitles some channels send as pictures (DVB) are placed by the channel; this moves them down or up.": "కొన్ని ఛానెల్‌లు చిత్రాలుగా పంపే ఉపశీర్షికలను (DVB) ఛానెల్ ఉంచుతుంది; ఇది వాటిని కిందకు లేదా పైకి జరుపుతుంది.",
-"Sync from another device": "మరో పరికరం నుండి సింక్"
+"Sync from another device": "మరో పరికరం నుండి సింక్",
+"Deleting…": "తొలగిస్తోంది…",
+"Filter models": "మోడల్‌లను ఫిల్టర్ చేయండి",
+"Every sound track on HLS channels": "HLS ఛానెల్‌లలో అన్ని ధ్వని ట్రాక్‌లు",
+"For live channels that show one sound track where other players show more. Not while Rewind live TV is on.": "ఇతర ప్లేయర్‌లు ఎక్కువ చూపిస్తుండగా ఒకే ధ్వని ట్రాక్ చూపే లైవ్ ఛానెల్‌ల కోసం. లైవ్ టీవీ వెనక్కి ఆన్‌లో ఉన్నప్పుడు కాదు.",
+"Your setup goes to a \"Tiviate\" folder in your own Google Drive; the app sees only the files it made. It needs a free key from your own Google account: see \"Sync with Google Drive\" in docs/API_KEYS.md on the project page.": "మీ సెటప్ మీ స్వంత Google Driveలోని \"Tiviate\" ఫోల్డర్‌కి వెళ్తుంది; యాప్ తాను చేసిన ఫైల్‌లను మాత్రమే చూస్తుంది. మీ Google ఖాతా నుండి ఉచిత కీ కావాలి: ప్రాజెక్ట్ పేజీలో docs/API_KEYS.mdలో \"Sync with Google Drive\" చూడండి."
 }

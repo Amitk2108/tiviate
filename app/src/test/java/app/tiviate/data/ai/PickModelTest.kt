@@ -39,4 +39,13 @@ class PickModelTest {
         assertNull(pickModel(listOf("whisper-1", "tts-1")))
         assertNull(pickModel(emptyList()))
     }
+
+    /** GitHub #192: words typed narrow OpenRouter's long list. */
+    @Test
+    fun theFilterKeepsModelsWithEveryWord() {
+        val all = listOf("deepseek/deepseek-chat:free", "deepseek/deepseek-r1", "meta-llama/llama-3.3-70b:free", "openai/gpt-5-mini")
+        assertEquals(all, app.tiviate.ui.settings.filterModels(all, " "))
+        assertEquals(listOf("deepseek/deepseek-chat:free", "meta-llama/llama-3.3-70b:free"), app.tiviate.ui.settings.filterModels(all, "FREE"))
+        assertEquals(listOf("deepseek/deepseek-chat:free"), app.tiviate.ui.settings.filterModels(all, "deepseek, free"))
+    }
 }

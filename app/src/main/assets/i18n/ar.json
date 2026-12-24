@@ -963,7 +963,6 @@
 "Sync with %s": "زامن مع %s",
 "The code %s shows": "الرمز الذي يعرضه %s",
 "Sync": "المزامنة",
-"Your setup goes to a hidden folder in your own Google Drive that only this app can see. It needs a free key from your own Google account: see \"Sync with Google Drive\" in docs/API_KEYS.md on the project page.": "يذهب إعدادك إلى مجلد مخفي في Google Drive الخاص بك لا يراه إلا هذا التطبيق. يحتاج إلى مفتاح مجاني من حسابك في Google: راجع \"Sync with Google Drive\" في docs/API_KEYS.md على صفحة المشروع.",
 "Client ID": "معرّف العميل",
 "Client secret": "سر العميل",
 "Sign in with Google": "تسجيل الدخول باستخدام Google",
@@ -1184,5 +1183,10 @@
 "%d %% higher": "أعلى بنسبة %d %%",
 "Where the channel puts them": "حيث تضعها القناة",
 "Subtitles some channels send as pictures (DVB) are placed by the channel; this moves them down or up.": "الترجمات التي ترسلها بعض القنوات كصور (DVB) تضعها القناة؛ هذا الخيار يحرّكها لأسفل أو لأعلى.",
-"Sync from another device": "المزامنة من جهاز آخر"
+"Sync from another device": "المزامنة من جهاز آخر",
+"Deleting…": "جارٍ الحذف…",
+"Filter models": "تصفية النماذج",
+"Every sound track on HLS channels": "كل المسارات الصوتية في قنوات HLS",
+"For live channels that show one sound track where other players show more. Not while Rewind live TV is on.": "للقنوات المباشرة التي تُظهر مسارًا صوتيًا واحدًا بينما تُظهر مشغلات أخرى أكثر. لا يعمل مع إرجاع البث المباشر.",
+"Your setup goes to a \"Tiviate\" folder in your own Google Drive; the app sees only the files it made. It needs a free key from your own Google account: see \"Sync with Google Drive\" in docs/API_KEYS.md on the project page.": "يُحفظ إعدادك في مجلد \"Tiviate\" في Google Drive الخاص بك؛ لا يرى التطبيق إلا الملفات التي أنشأها. يحتاج إلى مفتاح مجاني من حسابك على Google: راجع \"Sync with Google Drive\" في docs/API_KEYS.md على صفحة المشروع."
 }

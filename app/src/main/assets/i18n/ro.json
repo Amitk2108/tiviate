@@ -957,7 +957,6 @@
 "Sync with %s": "Sincronizează cu %s",
 "The code %s shows": "Codul afișat de %s",
 "Sync": "Sincronizare",
-"Your setup goes to a hidden folder in your own Google Drive that only this app can see. It needs a free key from your own Google account: see \"Sync with Google Drive\" in docs/API_KEYS.md on the project page.": "Configurarea ta merge într-un dosar ascuns din propriul tău Google Drive, pe care îl vede doar această aplicație. E nevoie de o cheie gratuită din propriul cont Google: vezi \"Sync with Google Drive\" în docs/API_KEYS.md pe pagina proiectului.",
 "Client ID": "ID client",
 "Client secret": "Secret client",
 "Sign in with Google": "Conectează-te cu Google",
@@ -1179,5 +1178,10 @@
 "%d %% higher": "Cu %d %% mai sus",
 "Where the channel puts them": "Unde le pune canalul",
 "Subtitles some channels send as pictures (DVB) are placed by the channel; this moves them down or up.": "Subtitrările pe care unele canale le trimit ca imagini (DVB) sunt așezate de canal; asta le mută în jos sau în sus.",
-"Sync from another device": "Sincronizează de pe alt dispozitiv"
+"Sync from another device": "Sincronizează de pe alt dispozitiv",
+"Deleting…": "Se șterge…",
+"Filter models": "Filtrează modelele",
+"Every sound track on HLS channels": "Toate pistele audio pe canalele HLS",
+"For live channels that show one sound track where other players show more. Not while Rewind live TV is on.": "Pentru canalele live care arată o pistă audio unde alte playere arată mai multe. Nu cât timp derularea înapoi a TV live e pornită.",
+"Your setup goes to a \"Tiviate\" folder in your own Google Drive; the app sees only the files it made. It needs a free key from your own Google account: see \"Sync with Google Drive\" in docs/API_KEYS.md on the project page.": "Configurarea ta merge într-un dosar \"Tiviate\" din propriul Google Drive; aplicația vede doar fișierele create de ea. E nevoie de o cheie gratuită din propriul cont Google: vezi \"Sync with Google Drive\" în docs/API_KEYS.md pe pagina proiectului."
 }

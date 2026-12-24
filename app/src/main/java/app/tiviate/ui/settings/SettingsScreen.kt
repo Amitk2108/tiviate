@@ -611,6 +611,8 @@ private fun AiSection() {
     var pickingService by remember { mutableStateOf(false) }
     var models by remember(service) { mutableStateOf<List<String>?>(null) }
     var pickingModel by remember { mutableStateOf(false) }
+    // GitHub #192 (trmdi): OpenRouter lists hundreds of models; words typed here ("free", "deepseek") narrow the list.
+    var modelFilter by remember(service) { mutableStateOf("") }
     var pickingLanguage by remember { mutableStateOf(false) }
     var status by remember(service) { mutableStateOf<Pair<String, Boolean>?>(null) }
     var checking by remember { mutableStateOf(false) }
@@ -661,6 +663,12 @@ private fun AiSection() {
             }
             if (!service.isClaude || settings.aiAddress != null) {
                 TvTextField(t("Service address"), address, { address = it }, Modifier.fillMaxWidth(), tag = "ai_address", hint = service.address ?: "http://…/v1")
+            }
+            if (service == app.tiviate.data.ai.AiService.OPENROUTER || (models?.size ?: 0) > 12) {
+                TvTextField(
+                    t("Filter models"), modelFilter, { modelFilter = it }, Modifier.fillMaxWidth(), tag = "ai_model_filter",
+                    hint = "free, deepseek…", keyboardType = androidx.compose.ui.text.input.KeyboardType.Text,
+                )
             }
             ValueRow(t("Model"), settings.aiModel ?: service.defaultModel ?: t("Choose one"), "setting_ai_model") {
                 scope.launch {
@@ -748,7 +756,7 @@ private fun AiSection() {
     if (pickingModel) {
         app.tiviate.ui.player.ChoiceDialog(
             t("Model"),
-            models.orEmpty().map { m ->
+            filterModels(models.orEmpty(), modelFilter).map { m ->
                 app.tiviate.ui.player.Choice(m, m == (settings.aiModel ?: service.defaultModel)) {
                     pickingModel = false
                     scope.launch { graph.settings.update { it.copy(aiModel = m) } }
@@ -757,6 +765,12 @@ private fun AiSection() {
             empty = t("No models found"), tag = "ai_model_dialog", onDismiss = { pickingModel = false },
         )
     }
+}
+
+/** [models] holding every word of [filter] (any case); all of them for an empty filter. */
+internal fun filterModels(models: List<String>, filter: String): List<String> {
+    val words = filter.lowercase().split(' ', ',').filter { it.isNotBlank() }
+    return if (words.isEmpty()) models else models.filter { m -> words.all { it in m.lowercase() } }
 }
 
 /** An assistant problem in plain words (also on its screen). */

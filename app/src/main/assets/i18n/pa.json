@@ -963,7 +963,6 @@
 "Sync with %s": "%s ਨਾਲ ਸਿੰਕ",
 "The code %s shows": "%s ਜੋ ਕੋਡ ਦਿਖਾਉਂਦੀ ਹੈ",
 "Sync": "ਸਿੰਕ",
-"Your setup goes to a hidden folder in your own Google Drive that only this app can see. It needs a free key from your own Google account: see \"Sync with Google Drive\" in docs/API_KEYS.md on the project page.": "ਤੁਹਾਡਾ ਸੈੱਟਅੱਪ ਤੁਹਾਡੀ ਆਪਣੀ Google Drive ਦੇ ਇੱਕ ਲੁਕੇ ਫੋਲਡਰ ਵਿੱਚ ਜਾਂਦਾ ਹੈ, ਜਿਸਨੂੰ ਸਿਰਫ਼ ਇਹ ਐਪ ਦੇਖ ਸਕਦੀ ਹੈ। ਇਸ ਲਈ ਤੁਹਾਡੇ Google ਖਾਤੇ ਤੋਂ ਇੱਕ ਮੁਫ਼ਤ ਕੁੰਜੀ ਚਾਹੀਦੀ ਹੈ: ਪ੍ਰੋਜੈਕਟ ਪੰਨੇ 'ਤੇ docs/API_KEYS.md ਵਿੱਚ \"Sync with Google Drive\" ਦੇਖੋ।",
 "Client ID": "ਕਲਾਇੰਟ ID",
 "Client secret": "ਕਲਾਇੰਟ ਸੀਕ੍ਰੇਟ",
 "Sign in with Google": "Google ਨਾਲ ਸਾਈਨ ਇਨ",
@@ -1184,5 +1183,10 @@
 "%d %% higher": "%d %% ਉੱਪਰ",
 "Where the channel puts them": "ਜਿੱਥੇ ਚੈਨਲ ਰੱਖਦਾ ਹੈ",
 "Subtitles some channels send as pictures (DVB) are placed by the channel; this moves them down or up.": "ਕੁਝ ਚੈਨਲ ਜੋ ਸਬਟਾਈਟਲ ਤਸਵੀਰਾਂ ਵਜੋਂ ਭੇਜਦੇ ਹਨ (DVB), ਉਹਨਾਂ ਦੀ ਥਾਂ ਚੈਨਲ ਤੈਅ ਕਰਦਾ ਹੈ; ਇਹ ਉਹਨਾਂ ਨੂੰ ਹੇਠਾਂ ਜਾਂ ਉੱਪਰ ਕਰਦਾ ਹੈ।",
-"Sync from another device": "ਕਿਸੇ ਹੋਰ ਡਿਵਾਈਸ ਤੋਂ ਸਿੰਕ"
+"Sync from another device": "ਕਿਸੇ ਹੋਰ ਡਿਵਾਈਸ ਤੋਂ ਸਿੰਕ",
+"Deleting…": "ਮਿਟਾਇਆ ਜਾ ਰਿਹਾ ਹੈ…",
+"Filter models": "ਮਾਡਲ ਫਿਲਟਰ ਕਰੋ",
+"Every sound track on HLS channels": "HLS ਚੈਨਲਾਂ 'ਤੇ ਸਾਰੇ ਸਾਊਂਡ ਟਰੈਕ",
+"For live channels that show one sound track where other players show more. Not while Rewind live TV is on.": "ਉਹਨਾਂ ਲਾਈਵ ਚੈਨਲਾਂ ਲਈ ਜੋ ਇੱਕ ਸਾਊਂਡ ਟਰੈਕ ਦਿਖਾਉਂਦੇ ਹਨ ਜਦਕਿ ਹੋਰ ਪਲੇਅਰ ਵੱਧ ਦਿਖਾਉਂਦੇ ਹਨ। ਲਾਈਵ ਟੀਵੀ ਪਿੱਛੇ ਕਰਨਾ ਚਾਲੂ ਹੋਵੇ ਤਾਂ ਨਹੀਂ।",
+"Your setup goes to a \"Tiviate\" folder in your own Google Drive; the app sees only the files it made. It needs a free key from your own Google account: see \"Sync with Google Drive\" in docs/API_KEYS.md on the project page.": "ਤੁਹਾਡਾ ਸੈੱਟਅੱਪ ਤੁਹਾਡੀ ਆਪਣੀ Google Drive ਵਿੱਚ \"Tiviate\" ਫੋਲਡਰ ਵਿੱਚ ਜਾਂਦਾ ਹੈ; ਐਪ ਸਿਰਫ਼ ਆਪਣੀਆਂ ਬਣਾਈਆਂ ਫਾਈਲਾਂ ਦੇਖਦੀ ਹੈ। ਇਸ ਲਈ ਤੁਹਾਡੇ Google ਖਾਤੇ ਦੀ ਮੁਫ਼ਤ ਕੁੰਜੀ ਚਾਹੀਦੀ ਹੈ: ਪ੍ਰੋਜੈਕਟ ਪੰਨੇ 'ਤੇ docs/API_KEYS.md ਵਿੱਚ \"Sync with Google Drive\" ਦੇਖੋ।"
 }

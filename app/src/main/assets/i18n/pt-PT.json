@@ -961,7 +961,6 @@
 "Sync with %s": "Sincronizar com %s",
 "The code %s shows": "O código que %s mostra",
 "Sync": "Sincronizar",
-"Your setup goes to a hidden folder in your own Google Drive that only this app can see. It needs a free key from your own Google account: see \"Sync with Google Drive\" in docs/API_KEYS.md on the project page.": "A sua configuração vai para uma pasta oculta no seu próprio Google Drive que só esta app vê. É preciso uma chave gratuita da sua própria conta Google: veja \"Sync with Google Drive\" em docs/API_KEYS.md na página do projeto.",
 "Client ID": "ID de cliente",
 "Client secret": "Segredo do cliente",
 "Sign in with Google": "Iniciar sessão com o Google",
@@ -1182,5 +1181,10 @@
 "%d %% higher": "%d %% mais acima",
 "Where the channel puts them": "Onde o canal as coloca",
 "Subtitles some channels send as pictures (DVB) are placed by the channel; this moves them down or up.": "As legendas que alguns canais enviam como imagens (DVB) são colocadas pelo canal; isto move-as para baixo ou para cima.",
-"Sync from another device": "Sincronizar a partir de outro dispositivo"
+"Sync from another device": "Sincronizar a partir de outro dispositivo",
+"Deleting…": "A eliminar…",
+"Filter models": "Filtrar modelos",
+"Every sound track on HLS channels": "Todas as faixas de áudio nos canais HLS",
+"For live channels that show one sound track where other players show more. Not while Rewind live TV is on.": "Para canais em direto que mostram uma faixa de áudio onde outros leitores mostram mais. Não enquanto recuar a TV em direto estiver ativo.",
+"Your setup goes to a \"Tiviate\" folder in your own Google Drive; the app sees only the files it made. It needs a free key from your own Google account: see \"Sync with Google Drive\" in docs/API_KEYS.md on the project page.": "A sua configuração vai para uma pasta \"Tiviate\" no seu próprio Google Drive; a app só vê os ficheiros que criou. Precisa de uma chave gratuita da sua própria conta Google: veja \"Sync with Google Drive\" em docs/API_KEYS.md na página do projeto."
 }

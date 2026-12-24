@@ -75,13 +75,21 @@ class PhoneRelease0918Test {
         assertFalse(rule.onAllNodesWithTagExists("phone_view_channels"))
         assertFalse(rule.onAllNodesWithTagExists("phone_view_guide"))
         assertTrue(rule.onAllNodesWithTagExists("phone_view_programmes"))
-        assertTrue(rule.onAllNodesWithTagExists("phone_ask"))
+        assertTrue("Ask Tiviate in the bottom bar (#190)", rule.onAllNodesWithTagExists("tab_ask"))
         rule.onNodeWithTag("phone_channel_0").performClick()
         rule.waitUntil(15_000) { graph.player.engine.state.value.isPlaying }
         rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("phone_action_audio") }
         assertTrue(rule.onAllNodesWithTagExists("phone_action_subtitles"))
         assertTrue(rule.onAllNodesWithTagExists("phone_action_quality"))
         shot("0918_row_below_video")
+        // #190: the choices open as a sheet here, upright, not in fullscreen.
+        rule.onNodeWithTag("phone_action_audio").performClick()
+        rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("track_dialog") }
+        shot("0920_audio_sheet_upright")
+        org.junit.Assert.assertEquals("still upright", android.content.res.Configuration.ORIENTATION_PORTRAIT,
+            androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().targetContext.resources.configuration.orientation)
+        androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().uiAutomation.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK)
+        rule.waitUntil(5_000) { !rule.onAllNodesWithTagExists("track_dialog") }
 
         // This channel, and again back to the channels.
         rule.onNodeWithTag("phone_view_programmes").performClick()
@@ -91,7 +99,7 @@ class PhoneRelease0918Test {
         rule.waitUntil(5_000) { app.tiviate.ui.phone.PhoneHomeView.current == app.tiviate.ui.phone.PhoneView.CHANNELS }
 
         // Ask Tiviate, one tap away.
-        rule.onNodeWithTag("phone_ask").performClick()
+        rule.onNodeWithTag("tab_ask").performClick()
         rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("assistant_screen") }
         shot("0918_ask_from_the_row")
     }
@@ -99,7 +107,7 @@ class PhoneRelease0918Test {
     @Test
     fun withoutAnAiServiceThereIsNoAskButton() {
         launch()
-        assertFalse(rule.onAllNodesWithTagExists("phone_ask"))
+        assertFalse(rule.onAllNodesWithTagExists("tab_ask"))
     }
 
     @Test

@@ -963,7 +963,6 @@
 "Sync with %s": "სინქრონიზაცია: %s",
 "The code %s shows": "კოდი, რომელსაც %s აჩვენებს",
 "Sync": "სინქრონიზაცია",
-"Your setup goes to a hidden folder in your own Google Drive that only this app can see. It needs a free key from your own Google account: see \"Sync with Google Drive\" in docs/API_KEYS.md on the project page.": "თქვენი პარამეტრები ინახება თქვენი Google Drive-ის დამალულ საქაღალდეში, რომელსაც მხოლოდ ეს აპი ხედავს. საჭიროა უფასო გასაღები თქვენი Google ანგარიშიდან: იხილეთ \"Sync with Google Drive\" ფაილში docs/API_KEYS.md პროექტის გვერდზე.",
 "Client ID": "კლიენტის ID",
 "Client secret": "კლიენტის საიდუმლო",
 "Sign in with Google": "შესვლა Google-ით",
@@ -1184,5 +1183,10 @@
 "%d %% higher": "%d %%-ით მაღლა",
 "Where the channel puts them": "სადაც არხი სვამს",
 "Subtitles some channels send as pictures (DVB) are placed by the channel; this moves them down or up.": "სუბტიტრებს, რომლებსაც ზოგი არხი სურათებად აგზავნის (DVB), არხი ათავსებს; ეს მათ ქვემოთ ან ზემოთ გადაწევს.",
-"Sync from another device": "სინქრონიზაცია სხვა მოწყობილობიდან"
+"Sync from another device": "სინქრონიზაცია სხვა მოწყობილობიდან",
+"Deleting…": "იშლება…",
+"Filter models": "მოდელების გაფილტვრა",
+"Every sound track on HLS channels": "ყველა ხმის ბილიკი HLS არხებზე",
+"For live channels that show one sound track where other players show more. Not while Rewind live TV is on.": "პირდაპირი არხებისთვის, რომლებიც ერთ ხმის ბილიკს აჩვენებენ, მაშინ როცა სხვა პლეერები მეტს. არა, სანამ პირდაპირი ეთერის უკან გადახვევა ჩართულია.",
+"Your setup goes to a \"Tiviate\" folder in your own Google Drive; the app sees only the files it made. It needs a free key from your own Google account: see \"Sync with Google Drive\" in docs/API_KEYS.md on the project page.": "თქვენი პარამეტრები ინახება საქაღალდეში \"Tiviate\" თქვენს Google Drive-ში; აპი ხედავს მხოლოდ საკუთარ ფაილებს. საჭიროა უფასო გასაღები თქვენი Google ანგარიშიდან: იხილეთ \"Sync with Google Drive\" ფაილში docs/API_KEYS.md პროექტის გვერდზე."
 }

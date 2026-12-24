@@ -959,7 +959,6 @@
 "Sync with %s": "Synkronisera med %s",
 "The code %s shows": "Koden som %s visar",
 "Sync": "Synkronisering",
-"Your setup goes to a hidden folder in your own Google Drive that only this app can see. It needs a free key from your own Google account: see \"Sync with Google Drive\" in docs/API_KEYS.md on the project page.": "Dina inställningar hamnar i en dold mapp i din egen Google Drive som bara den här appen ser. Det behövs en gratis nyckel från ditt eget Google-konto: se \"Sync with Google Drive\" i docs/API_KEYS.md på projektsidan.",
 "Client ID": "Klient-ID",
 "Client secret": "Klienthemlighet",
 "Sign in with Google": "Logga in med Google",
@@ -1181,5 +1180,10 @@
 "%d %% higher": "%d %% högre",
 "Where the channel puts them": "Där kanalen placerar dem",
 "Subtitles some channels send as pictures (DVB) are placed by the channel; this moves them down or up.": "Undertexter som vissa kanaler skickar som bilder (DVB) placeras av kanalen; det här flyttar dem ned eller upp.",
-"Sync from another device": "Synka från en annan enhet"
+"Sync from another device": "Synka från en annan enhet",
+"Deleting…": "Tar bort…",
+"Filter models": "Filtrera modeller",
+"Every sound track on HLS channels": "Alla ljudspår på HLS-kanaler",
+"For live channels that show one sound track where other players show more. Not while Rewind live TV is on.": "För livekanaler som visar ett ljudspår där andra spelare visar fler. Inte medan tillbakaspolning av live-tv är på.",
+"Your setup goes to a \"Tiviate\" folder in your own Google Drive; the app sees only the files it made. It needs a free key from your own Google account: see \"Sync with Google Drive\" in docs/API_KEYS.md on the project page.": "Din inställning sparas i en mapp \"Tiviate\" i din egen Google Drive; appen ser bara filerna den själv skapat. Den behöver en gratis nyckel från ditt eget Google-konto: se \"Sync with Google Drive\" i docs/API_KEYS.md på projektsidan."
 }

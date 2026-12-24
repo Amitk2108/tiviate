@@ -962,7 +962,6 @@
 "Sync with %s": "Synchronizovat s %s",
 "The code %s shows": "Kód, který ukazuje %s",
 "Sync": "Synchronizace",
-"Your setup goes to a hidden folder in your own Google Drive that only this app can see. It needs a free key from your own Google account: see \"Sync with Google Drive\" in docs/API_KEYS.md on the project page.": "Vaše nastavení jde do skryté složky ve vašem Disku Google, kterou vidí jen tato aplikace. Potřebuje bezplatný klíč z vašeho účtu Google: viz \"Sync with Google Drive\" v docs/API_KEYS.md na stránce projektu.",
 "Client ID": "ID klienta",
 "Client secret": "Tajný klíč klienta",
 "Sign in with Google": "Přihlásit se přes Google",
@@ -1183,5 +1182,10 @@
 "%d %% higher": "O %d %% výš",
 "Where the channel puts them": "Tam, kam je dá kanál",
 "Subtitles some channels send as pictures (DVB) are placed by the channel; this moves them down or up.": "Titulky, které některé kanály posílají jako obrázky (DVB), umisťuje kanál; tímto je posunete dolů nebo nahoru.",
-"Sync from another device": "Synchronizovat z jiného zařízení"
+"Sync from another device": "Synchronizovat z jiného zařízení",
+"Deleting…": "Mazání…",
+"Filter models": "Filtrovat modely",
+"Every sound track on HLS channels": "Všechny zvukové stopy u kanálů HLS",
+"For live channels that show one sound track where other players show more. Not while Rewind live TV is on.": "Pro živé kanály, které ukazují jednu zvukovou stopu, kdežto jiné přehrávače více. Ne při zapnutém přetáčení živého vysílání.",
+"Your setup goes to a \"Tiviate\" folder in your own Google Drive; the app sees only the files it made. It needs a free key from your own Google account: see \"Sync with Google Drive\" in docs/API_KEYS.md on the project page.": "Vaše nastavení se uloží do složky \"Tiviate\" na vašem Disku Google; aplikace vidí jen soubory, které sama vytvořila. Potřebuje bezplatný klíč z vašeho účtu Google: viz \"Sync with Google Drive\" v docs/API_KEYS.md na stránce projektu."
 }

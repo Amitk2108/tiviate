@@ -765,145 +765,7 @@ fun PlayerScreen() {
                 )
             }
             is Overlay.Picker -> {
-                fun done() = vm.open(Overlay.Options)
-                fun save(change: (AppSettings) -> AppSettings) { graph.appScope.launch { graph.settings.update(change) } }
-                when (o.kind) {
-                    PickerKind.AUDIO -> {
-                        val tracks = remember(o, playback.channelKey) { engine.audioTracks() }
-                        val forAll = settings.preferredAudioLanguage != null
-                        ChoiceDialog(
-                            title = t("Audio"),
-                            choices = tracks.map { t ->
-                                Choice(t.label, t.selected) {
-                                    engine.selectAudio(t)
-                                    if (forAll && t.language != null) save { it.copy(preferredAudioLanguage = t.language) }
-                                    done()
-                                }
-                            },
-                            toggle = ToggleChoice(t("Use this language for all channels"), forAll) { on ->
-                                val lang = tracks.firstOrNull { it.selected }?.language
-                                when {
-                                    !on -> save { it.copy(preferredAudioLanguage = null) }
-                                    lang != null -> save { it.copy(preferredAudioLanguage = lang) }
-                                    else -> vm.showToast(t("This track has no language set"))
-                                }
-                            },
-                            empty = t("This channel has only one audio track."),
-                            tag = "track_dialog", onDismiss = { done() },
-                        )
-                    }
-                    PickerKind.SUBTITLES -> {
-                        val tracks = remember(o, playback.channelKey, playback.tracksVersion) { engine.textTracks() }
-                        ChoiceDialog(
-                            title = t("Subtitles"),
-                            // No tracks: say so, rather than a lone "Off" that can't be changed (Reddit, 5 Dec 2026).
-                            choices = if (tracks.isEmpty()) emptyList() else listOf(
-                                Choice(t("Off"), tracks.none { it.selected }) {
-                                    engine.selectText(null)
-                                    if (settings.subtitlesForAll) save { it.copy(subtitlesForAll = false) }
-                                    done()
-                                },
-                            ) + tracks.map { t ->
-                                Choice(t.label, t.selected) {
-                                    engine.selectText(t)
-                                    if (settings.subtitlesForAll) save { it.copy(preferredTextLanguage = t.language) }
-                                    done()
-                                }
-                            },
-                            toggle = ToggleChoice(t("Turn on for all channels"), settings.subtitlesForAll) { on ->
-                                // No track chosen yet and no language saved: use the first track with a language (or the
-                                // first undetermined track, which selectUndeterminedTextLanguage picks), so switching on
-                                // actually selects a subtitle track instead of only enabling the track type.
-                                val selected = tracks.firstOrNull { it.selected }
-                                val lang = if (selected != null) selected.language
-                                    else settings.preferredTextLanguage
-                                        ?: tracks.firstOrNull { it.language != null }?.language
-                                save { it.copy(subtitlesForAll = on, preferredTextLanguage = if (on) lang else it.preferredTextLanguage) }
-                            },
-                            empty = t("This channel sends no subtitles."),
-                            tag = "track_dialog", onDismiss = { done() },
-                        )
-                    }
-                    PickerKind.DISPLAY -> {
-                        val key = current?.let { "${it.playlistId}:${it.stableKey}" }
-                        var applyAll by remember(o) { mutableStateOf(key == null || key !in settings.channelDisplayModes) }
-                        val effective = settings.displayModeFor(key)
-                        ChoiceDialog(
-                            title = t("Display"),
-                            choices = DisplayMode.entries.map { m ->
-                                Choice(m.label, m == effective) {
-                                    save { s ->
-                                        if (applyAll || key == null) s.copy(displayMode = m, channelDisplayModes = s.channelDisplayModes - (key ?: ""))
-                                        else s.copy(channelDisplayModes = s.channelDisplayModes + (key to m))
-                                    }
-                                    done()
-                                }
-                            },
-                            toggle = key?.let {
-                                ToggleChoice(t("Apply to all channels"), applyAll) { on ->
-                                    applyAll = on
-                                    if (on) save { s -> s.copy(channelDisplayModes = s.channelDisplayModes - it) }
-                                }
-                            },
-                            tag = "display_dialog", onDismiss = { done() },
-                        )
-                    }
-                    PickerKind.ZOOM -> ChoiceDialog(
-                        title = t("Zoom (all channels)"),
-                        choices = ZOOM_STEPS.map { z -> Choice("$z%", z == settings.zoomPercent) { save { it.copy(zoomPercent = z) }; done() } },
-                        tag = "zoom_dialog", onDismiss = { done() },
-                    )
-                    PickerKind.QUALITY -> {
-                        val tracks = remember(o, playback.channelKey) { engine.videoTracks() }
-                        val auto = remember(o) { engine.isAutoQuality() }
-                        ChoiceDialog(
-                            title = t("Quality"),
-                            choices = listOf(Choice(t("Automatic"), auto) { engine.selectVideo(null); done() }) +
-                                tracks.map { t -> Choice(t.label, !auto && t.selected) { engine.selectVideo(t); done() } },
-                            tag = "quality_dialog", onDismiss = { done() },
-                        )
-                    }
-                    PickerKind.AUDIO_SYNC -> ChoiceDialog(
-                        title = t("Audio sync (all channels)"),
-                        choices = AUDIO_SYNC_STEPS.map { ms -> Choice(audioSyncLabel(ms), ms == settings.audioOffsetMs) { save { it.copy(audioOffsetMs = ms) }; done() } },
-                        tag = "audio_sync_dialog", onDismiss = { done() },
-                    )
-                    PickerKind.SOURCES -> {
-                        val ch = current
-                        val sources = produceState<List<PlaylistChannel>?>(null, o, playback.channelKey) {
-                            value = ch?.let { vm.sources(it) }
-                        }
-                        // Nothing until the links are looked up (closing here would shut the list before it opens).
-                        sources.value?.let { list ->
-                            ChoiceDialog(
-                                title = t("Sources"),
-                                // Discussion #167 (puxxi2003): "Link 1…4" alone said nothing; each source shows its name, playlist and the
-                                // size it played at (once played this session), as "Other versions" does.
-                                choices = list.mapIndexed { i, src ->
-                                    val height = vm.seenHeights[src.channel.stableKey] ?: vm.seenHeights["${src.channel.playlistId}:${src.channel.stableKey}"]
-                                    Choice(
-                                        src.channel.name.ifBlank { tf("Link %d", i + 1) },
-                                        playback.channelKey == src.channel.stableKey || playback.channelKey == "${src.channel.playlistId}:${src.channel.stableKey}",
-                                        detail = listOfNotNull(tf("Link %d", i + 1), src.playlist.name, height?.let(::resolutionLabel)).joinToString("  ·  "),
-                                    ) { vm.playSource(src); done() }
-                                },
-                                empty = t("This channel has only one link."),
-                                tag = "sources_dialog", onDismiss = { done() },
-                            )
-                        }
-                    }
-                    PickerKind.SPEED -> ChoiceDialog(
-                        title = t("Speed"),
-                        choices = app.tiviate.ui.library.SPEEDS.map { v -> Choice(app.tiviate.ui.library.speedLabel(v), v == engine.speed) { engine.setSpeed(v); done() } },
-                        tag = "speed_dialog", onDismiss = { done() },
-                    )
-                    PickerKind.SLEEP -> ChoiceDialog(
-                        title = t("Sleep timer"),
-                        choices = listOf(Choice(t("Off"), sleepMinutes == null) { graph.player.setSleepTimer(null); done() }) +
-                            SLEEP_STEPS.map { m -> Choice(tf("%d min", m), false) { graph.player.setSleepTimer(m); vm.showToast(tf("Tiviate will stop in %d min", m)); done() } },
-                        tag = "sleep_dialog", onDismiss = { done() },
-                    )
-                }
+                PlayerPicker(o, vm) { vm.open(Overlay.Options) }
             }
         }
 
@@ -1084,5 +946,157 @@ internal fun Modifier.sideSwipes(sides: Boolean, onLevel: (Pair<Int, Float>) -> 
                 else -> total += dy
             }
         }
+    }
+}
+
+/**
+ * The player's pickers (audio, subtitles, quality, display, zoom, sources, speed, sleep…). Also over the phone's upright
+ * screen, as a sheet, without going fullscreen (GitHub #190, trmdi). [done]: the picker is closed or a choice made.
+ */
+@Composable
+internal fun PlayerPicker(o: Overlay.Picker, vm: PlayerViewModel, done: () -> Unit) {
+    val graph = LocalGraph.current
+    val engine = graph.player.engine
+    val settings by graph.settings.screenSettings.collectAsStateWithLifecycle(AppSettings())
+    val playback by engine.state.collectAsStateWithLifecycle()
+    val current by vm.current.collectAsStateWithLifecycle()
+    val sleepMinutes by graph.player.sleepMinutes.collectAsStateWithLifecycle()
+    fun save(change: (AppSettings) -> AppSettings) { graph.appScope.launch { graph.settings.update(change) } }
+    when (o.kind) {
+        PickerKind.AUDIO -> {
+            val tracks = remember(o, playback.channelKey) { engine.audioTracks() }
+            val forAll = settings.preferredAudioLanguage != null
+            ChoiceDialog(
+                title = t("Audio"),
+                choices = tracks.map { t ->
+                    Choice(t.label, t.selected) {
+                        engine.selectAudio(t)
+                        if (forAll && t.language != null) save { it.copy(preferredAudioLanguage = t.language) }
+                        done()
+                    }
+                },
+                toggle = ToggleChoice(t("Use this language for all channels"), forAll) { on ->
+                    val lang = tracks.firstOrNull { it.selected }?.language
+                    when {
+                        !on -> save { it.copy(preferredAudioLanguage = null) }
+                        lang != null -> save { it.copy(preferredAudioLanguage = lang) }
+                        else -> vm.showToast(t("This track has no language set"))
+                    }
+                },
+                empty = t("This channel has only one audio track."),
+                tag = "track_dialog", onDismiss = { done() },
+            )
+        }
+        PickerKind.SUBTITLES -> {
+            val tracks = remember(o, playback.channelKey, playback.tracksVersion) { engine.textTracks() }
+            ChoiceDialog(
+                title = t("Subtitles"),
+                // No tracks: say so, rather than a lone "Off" that can't be changed (Reddit, 5 Dec 2026).
+                choices = if (tracks.isEmpty()) emptyList() else listOf(
+                    Choice(t("Off"), tracks.none { it.selected }) {
+                        engine.selectText(null)
+                        if (settings.subtitlesForAll) save { it.copy(subtitlesForAll = false) }
+                        done()
+                    },
+                ) + tracks.map { t ->
+                    Choice(t.label, t.selected) {
+                        engine.selectText(t)
+                        if (settings.subtitlesForAll) save { it.copy(preferredTextLanguage = t.language) }
+                        done()
+                    }
+                },
+                toggle = ToggleChoice(t("Turn on for all channels"), settings.subtitlesForAll) { on ->
+                    // No track chosen yet and no language saved: use the first track with a language (or the
+                    // first undetermined track, which selectUndeterminedTextLanguage picks), so switching on
+                    // actually selects a subtitle track instead of only enabling the track type.
+                    val selected = tracks.firstOrNull { it.selected }
+                    val lang = if (selected != null) selected.language
+                        else settings.preferredTextLanguage
+                            ?: tracks.firstOrNull { it.language != null }?.language
+                    save { it.copy(subtitlesForAll = on, preferredTextLanguage = if (on) lang else it.preferredTextLanguage) }
+                },
+                empty = t("This channel sends no subtitles."),
+                tag = "track_dialog", onDismiss = { done() },
+            )
+        }
+        PickerKind.DISPLAY -> {
+            val key = current?.let { "${it.playlistId}:${it.stableKey}" }
+            var applyAll by remember(o) { mutableStateOf(key == null || key !in settings.channelDisplayModes) }
+            val effective = settings.displayModeFor(key)
+            ChoiceDialog(
+                title = t("Display"),
+                choices = DisplayMode.entries.map { m ->
+                    Choice(m.label, m == effective) {
+                        save { s ->
+                            if (applyAll || key == null) s.copy(displayMode = m, channelDisplayModes = s.channelDisplayModes - (key ?: ""))
+                            else s.copy(channelDisplayModes = s.channelDisplayModes + (key to m))
+                        }
+                        done()
+                    }
+                },
+                toggle = key?.let {
+                    ToggleChoice(t("Apply to all channels"), applyAll) { on ->
+                        applyAll = on
+                        if (on) save { s -> s.copy(channelDisplayModes = s.channelDisplayModes - it) }
+                    }
+                },
+                tag = "display_dialog", onDismiss = { done() },
+            )
+        }
+        PickerKind.ZOOM -> ChoiceDialog(
+            title = t("Zoom (all channels)"),
+            choices = ZOOM_STEPS.map { z -> Choice("$z%", z == settings.zoomPercent) { save { it.copy(zoomPercent = z) }; done() } },
+            tag = "zoom_dialog", onDismiss = { done() },
+        )
+        PickerKind.QUALITY -> {
+            val tracks = remember(o, playback.channelKey) { engine.videoTracks() }
+            val auto = remember(o) { engine.isAutoQuality() }
+            ChoiceDialog(
+                title = t("Quality"),
+                choices = listOf(Choice(t("Automatic"), auto) { engine.selectVideo(null); done() }) +
+                    tracks.map { t -> Choice(t.label, !auto && t.selected) { engine.selectVideo(t); done() } },
+                tag = "quality_dialog", onDismiss = { done() },
+            )
+        }
+        PickerKind.AUDIO_SYNC -> ChoiceDialog(
+            title = t("Audio sync (all channels)"),
+            choices = AUDIO_SYNC_STEPS.map { ms -> Choice(audioSyncLabel(ms), ms == settings.audioOffsetMs) { save { it.copy(audioOffsetMs = ms) }; done() } },
+            tag = "audio_sync_dialog", onDismiss = { done() },
+        )
+        PickerKind.SOURCES -> {
+            val ch = current
+            val sources = produceState<List<PlaylistChannel>?>(null, o, playback.channelKey) {
+                value = ch?.let { vm.sources(it) }
+            }
+            // Nothing until the links are looked up (closing here would shut the list before it opens).
+            sources.value?.let { list ->
+                ChoiceDialog(
+                    title = t("Sources"),
+                    // Discussion #167 (puxxi2003): "Link 1…4" alone said nothing; each source shows its name, playlist and the
+                    // size it played at (once played this session), as "Other versions" does.
+                    choices = list.mapIndexed { i, src ->
+                        val height = vm.seenHeights[src.channel.stableKey] ?: vm.seenHeights["${src.channel.playlistId}:${src.channel.stableKey}"]
+                        Choice(
+                            src.channel.name.ifBlank { tf("Link %d", i + 1) },
+                            playback.channelKey == src.channel.stableKey || playback.channelKey == "${src.channel.playlistId}:${src.channel.stableKey}",
+                            detail = listOfNotNull(tf("Link %d", i + 1), src.playlist.name, height?.let(::resolutionLabel)).joinToString("  ·  "),
+                        ) { vm.playSource(src); done() }
+                    },
+                    empty = t("This channel has only one link."),
+                    tag = "sources_dialog", onDismiss = { done() },
+                )
+            }
+        }
+        PickerKind.SPEED -> ChoiceDialog(
+            title = t("Speed"),
+            choices = app.tiviate.ui.library.SPEEDS.map { v -> Choice(app.tiviate.ui.library.speedLabel(v), v == engine.speed) { engine.setSpeed(v); done() } },
+            tag = "speed_dialog", onDismiss = { done() },
+        )
+        PickerKind.SLEEP -> ChoiceDialog(
+            title = t("Sleep timer"),
+            choices = listOf(Choice(t("Off"), sleepMinutes == null) { graph.player.setSleepTimer(null); done() }) +
+                SLEEP_STEPS.map { m -> Choice(tf("%d min", m), false) { graph.player.setSleepTimer(m); vm.showToast(tf("Tiviate will stop in %d min", m)); done() } },
+            tag = "sleep_dialog", onDismiss = { done() },
+        )
     }
 }

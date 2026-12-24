@@ -960,7 +960,6 @@
 "Sync with %s": "Mit %s synchronisieren",
 "The code %s shows": "Der Code, den %s zeigt",
 "Sync": "Synchronisieren",
-"Your setup goes to a hidden folder in your own Google Drive that only this app can see. It needs a free key from your own Google account: see \"Sync with Google Drive\" in docs/API_KEYS.md on the project page.": "Deine Einrichtung landet in einem versteckten Ordner in deinem eigenen Google Drive, den nur diese App sieht. Dafür brauchst du einen kostenlosen Schlüssel aus deinem eigenen Google-Konto: siehe \"Sync with Google Drive\" in docs/API_KEYS.md auf der Projektseite.",
 "Client ID": "Client-ID",
 "Client secret": "Clientschlüssel",
 "Sign in with Google": "Mit Google anmelden",
@@ -1182,5 +1181,10 @@
 "%d %% higher": "%d %% höher",
 "Where the channel puts them": "Wo der Sender sie hinsetzt",
 "Subtitles some channels send as pictures (DVB) are placed by the channel; this moves them down or up.": "Untertitel, die manche Sender als Bilder schicken (DVB), platziert der Sender; das hier verschiebt sie nach unten oder oben.",
-"Sync from another device": "Von einem anderen Gerät synchronisieren"
+"Sync from another device": "Von einem anderen Gerät synchronisieren",
+"Deleting…": "Wird gelöscht…",
+"Filter models": "Modelle filtern",
+"Every sound track on HLS channels": "Alle Tonspuren bei HLS-Sendern",
+"For live channels that show one sound track where other players show more. Not while Rewind live TV is on.": "Für Live-Sender, die eine Tonspur zeigen, wo andere Player mehr zeigen. Nicht, solange Live-TV zurückspulen an ist.",
+"Your setup goes to a \"Tiviate\" folder in your own Google Drive; the app sees only the files it made. It needs a free key from your own Google account: see \"Sync with Google Drive\" in docs/API_KEYS.md on the project page.": "Deine Einrichtung landet in einem Ordner „Tiviate\" in deinem eigenen Google Drive; die App sieht nur die Dateien, die sie selbst angelegt hat. Dafür brauchst du einen kostenlosen Schlüssel aus deinem eigenen Google-Konto: siehe \"Sync with Google Drive\" in docs/API_KEYS.md auf der Projektseite."
 }

@@ -961,7 +961,6 @@
 "Sync with %s": "与 %s 同步",
 "The code %s shows": "%s 显示的代码",
 "Sync": "同步",
-"Your setup goes to a hidden folder in your own Google Drive that only this app can see. It needs a free key from your own Google account: see \"Sync with Google Drive\" in docs/API_KEYS.md on the project page.": "你的设置保存在你自己的 Google 云端硬盘中一个只有本应用能看到的隐藏文件夹里。需要你自己的 Google 账户提供一个免费密钥：请查看项目页面 docs/API_KEYS.md 中的 \"Sync with Google Drive\"。",
 "Client ID": "客户端 ID",
 "Client secret": "客户端密钥",
 "Sign in with Google": "使用 Google 登录",
@@ -1182,5 +1181,10 @@
 "%d %% higher": "向上 %d %%",
 "Where the channel puts them": "按频道位置",
 "Subtitles some channels send as pictures (DVB) are placed by the channel; this moves them down or up.": "部分频道以图片发送的字幕（DVB）由频道决定位置；此项可将其下移或上移。",
-"Sync from another device": "从另一台设备同步"
+"Sync from another device": "从另一台设备同步",
+"Deleting…": "正在删除…",
+"Filter models": "筛选模型",
+"Every sound track on HLS channels": "HLS 频道的所有音轨",
+"For live channels that show one sound track where other players show more. Not while Rewind live TV is on.": "适用于只显示一条音轨、而其他播放器显示多条的直播频道。开启直播回看时不可用。",
+"Your setup goes to a \"Tiviate\" folder in your own Google Drive; the app sees only the files it made. It needs a free key from your own Google account: see \"Sync with Google Drive\" in docs/API_KEYS.md on the project page.": "你的设置保存在你自己 Google 云端硬盘的“Tiviate”文件夹中；应用只能看到它自己创建的文件。需要你自己的 Google 账户提供一个免费密钥：请查看项目页面 docs/API_KEYS.md 中的 \"Sync with Google Drive\"。"
 }

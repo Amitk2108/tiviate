@@ -120,6 +120,12 @@ fun PhoneBottomBar(selected: PhoneTab, onHome: Boolean = false) {
                 if (selected != PhoneTab.SERIES) { nav.replaceAll(Screen.Player); nav.push(Screen.Library) }
             }
         }
+        // GitHub #190 (trmdi), discussion #189: Ask Tiviate in the bar, as it answers about everything, not one channel.
+        val aiOn by graph.settings.screenSettings.map { it.aiService != app.tiviate.data.ai.AiService.OFF }.collectAsState(initial = false)
+        val kids by graph.profiles.kidsOn.collectAsState(initial = false)
+        if (aiOn && !kids) {
+            BarItem(Icons.Rounded.AutoAwesome, t("Ask Tiviate"), false, "tab_ask") { nav.push(Screen.Assistant) }
+        }
         // Tabs like the others (owner, 15 Dec: the bar stays on Search and Settings): lit there, and Back goes to Live.
         BarItem(Icons.Rounded.Search, t("Search"), selected == PhoneTab.SEARCH, "tab_search") {
             if (selected != PhoneTab.SEARCH) { nav.replaceAll(Screen.Player); nav.push(Screen.Search) }
@@ -257,14 +263,14 @@ private fun Pill(label: String, selected: Boolean, modifier: Modifier = Modifier
 data class ChannelAction(val label: String, val tag: String, val onClick: () -> Unit)
 
 /**
- * The row below the video: the playlist, This channel and the playing channel's own choices, then Ask Tiviate and search.
+ * The row below the video: the playlist, This channel and the playing channel's own choices, then search.
  * GitHub #190 (trmdi): Channels and TV guide here did what the bottom bar's Live and TV guide do; the row now holds what
- * is about the channel playing. Discussion #189 (AlexYangYH): Ask Tiviate one tap away, upright too.
+ * is about the channel playing. Ask Tiviate (discussion #189) is in the bottom bar.
  */
 @Composable
 fun ViewChips(
     selected: PhoneView, leading: (@Composable () -> Unit)? = null, actions: List<ChannelAction> = emptyList(),
-    onAsk: (() -> Unit)? = null, onSearch: (() -> Unit)? = null,
+    onSearch: (() -> Unit)? = null,
 ) {
     // Owner, 15 Dec: the playlist first, then the chips, then search. The ends stay put; the chips between them slide
     // sideways when a language's words (or a small phone) don't leave room for all.
@@ -277,7 +283,6 @@ fun ViewChips(
             }
             actions.forEach { a -> Pill(a.label, false, Modifier.testTag(a.tag), onClick = a.onClick) }
         }
-        if (onAsk != null) RoundIcon(Icons.Rounded.AutoAwesome, t("Ask Tiviate"), "phone_ask", onAsk)
         // Owner, 15 Dec: finding a channel right here, the video still playing above.
         if (onSearch != null) RoundIcon(Icons.Rounded.Search, t("Search"), "phone_channel_search", onSearch)
     }

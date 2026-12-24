@@ -963,7 +963,6 @@
 "Sync with %s": "סנכרון עם %s",
 "The code %s shows": "הקוד ש-%s מציג",
 "Sync": "סנכרון",
-"Your setup goes to a hidden folder in your own Google Drive that only this app can see. It needs a free key from your own Google account: see \"Sync with Google Drive\" in docs/API_KEYS.md on the project page.": "ההגדרות שלכם נשמרות בתיקייה מוסתרת ב-Google Drive שלכם שרק האפליקציה הזו רואה. נדרש מפתח חינמי מחשבון Google שלכם: ראו \"Sync with Google Drive\" בקובץ docs/API_KEYS.md בדף הפרויקט.",
 "Client ID": "מזהה לקוח",
 "Client secret": "סוד לקוח",
 "Sign in with Google": "כניסה עם Google",
@@ -1184,5 +1183,10 @@
 "%d %% higher": "גבוה יותר ב-%d %%",
 "Where the channel puts them": "היכן שהערוץ שם אותן",
 "Subtitles some channels send as pictures (DVB) are placed by the channel; this moves them down or up.": "כתוביות שערוצים מסוימים שולחים כתמונות (DVB) ממוקמות על ידי הערוץ; זה מזיז אותן למטה או למעלה.",
-"Sync from another device": "סנכרון ממכשיר אחר"
+"Sync from another device": "סנכרון ממכשיר אחר",
+"Deleting…": "מוחק…",
+"Filter models": "סינון מודלים",
+"Every sound track on HLS channels": "כל רצועות השמע בערוצי HLS",
+"For live channels that show one sound track where other players show more. Not while Rewind live TV is on.": "לערוצים חיים שמציגים רצועת שמע אחת כשנגנים אחרים מציגים יותר. לא כשהחזרת שידור חי פעילה.",
+"Your setup goes to a \"Tiviate\" folder in your own Google Drive; the app sees only the files it made. It needs a free key from your own Google account: see \"Sync with Google Drive\" in docs/API_KEYS.md on the project page.": "ההגדרות שלך נשמרות בתיקייה \"Tiviate\" ב-Google Drive שלך; האפליקציה רואה רק את הקבצים שיצרה. נדרש מפתח חינמי מחשבון Google שלך: ראה \"Sync with Google Drive\" ב-docs/API_KEYS.md בדף הפרויקט."
 }

@@ -961,7 +961,6 @@
 "Sync with %s": "Sinhronizēt ar %s",
 "The code %s shows": "Kods, ko rāda %s",
 "Sync": "Sinhronizācija",
-"Your setup goes to a hidden folder in your own Google Drive that only this app can see. It needs a free key from your own Google account: see \"Sync with Google Drive\" in docs/API_KEYS.md on the project page.": "Jūsu iestatījumi nonāk slēptā mapē jūsu Google Drive, ko redz tikai šī lietotne. Vajadzīga bezmaksas atslēga no jūsu Google konta: skatiet \"Sync with Google Drive\" failā docs/API_KEYS.md projekta lapā.",
 "Client ID": "Klienta ID",
 "Client secret": "Klienta noslēpums",
 "Sign in with Google": "Pierakstīties ar Google",
@@ -1182,5 +1181,10 @@
 "%d %% higher": "%d %% augstāk",
 "Where the channel puts them": "Kur tos liek kanāls",
 "Subtitles some channels send as pictures (DVB) are placed by the channel; this moves them down or up.": "Subtitrus, ko daži kanāli sūta kā attēlus (DVB), izvieto kanāls; šis tos pārvieto uz leju vai augšu.",
-"Sync from another device": "Sinhronizēt no citas ierīces"
+"Sync from another device": "Sinhronizēt no citas ierīces",
+"Deleting…": "Dzēš…",
+"Filter models": "Filtrēt modeļus",
+"Every sound track on HLS channels": "Visi skaņas celiņi HLS kanālos",
+"For live channels that show one sound track where other players show more. Not while Rewind live TV is on.": "Tiešraides kanāliem, kas rāda vienu skaņas celiņu, kad citi atskaņotāji rāda vairāk. Ne, kamēr ieslēgta tiešraides attīšana.",
+"Your setup goes to a \"Tiviate\" folder in your own Google Drive; the app sees only the files it made. It needs a free key from your own Google account: see \"Sync with Google Drive\" in docs/API_KEYS.md on the project page.": "Jūsu iestatījumi tiek saglabāti mapē \"Tiviate\" jūsu Google Drive; lietotne redz tikai pašas izveidotos failus. Vajag bezmaksas atslēgu no jūsu Google konta: skatiet \"Sync with Google Drive\" failā docs/API_KEYS.md projekta lapā."
 }

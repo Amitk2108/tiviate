@@ -963,7 +963,6 @@
 "Sync with %s": "Sincronizar con %s",
 "The code %s shows": "El código que muestra %s",
 "Sync": "Sincronizar",
-"Your setup goes to a hidden folder in your own Google Drive that only this app can see. It needs a free key from your own Google account: see \"Sync with Google Drive\" in docs/API_KEYS.md on the project page.": "Tu configuración va a una carpeta oculta de tu propio Google Drive que solo ve esta app. Necesita una clave gratuita de tu propia cuenta de Google: consulta \"Sync with Google Drive\" en docs/API_KEYS.md en la página del proyecto.",
 "Client ID": "ID de cliente",
 "Client secret": "Secreto de cliente",
 "Sign in with Google": "Iniciar sesión con Google",
@@ -1184,5 +1183,10 @@
 "%d %% higher": "%d %% más arriba",
 "Where the channel puts them": "Donde los pone el canal",
 "Subtitles some channels send as pictures (DVB) are placed by the channel; this moves them down or up.": "Los subtítulos que algunos canales envían como imágenes (DVB) los coloca el canal; esto los mueve hacia abajo o hacia arriba.",
-"Sync from another device": "Sincronizar desde otro dispositivo"
+"Sync from another device": "Sincronizar desde otro dispositivo",
+"Deleting…": "Borrando…",
+"Filter models": "Filtrar modelos",
+"Every sound track on HLS channels": "Todas las pistas de audio en canales HLS",
+"For live channels that show one sound track where other players show more. Not while Rewind live TV is on.": "Para canales en directo que muestran una pista de audio donde otros reproductores muestran más. No mientras esté activo retroceder la TV en directo.",
+"Your setup goes to a \"Tiviate\" folder in your own Google Drive; the app sees only the files it made. It needs a free key from your own Google account: see \"Sync with Google Drive\" in docs/API_KEYS.md on the project page.": "Tu configuración se guarda en una carpeta \"Tiviate\" de tu propio Google Drive; la app solo ve los archivos que creó. Necesita una clave gratuita de tu propia cuenta de Google: consulta \"Sync with Google Drive\" en docs/API_KEYS.md en la página del proyecto."
 }

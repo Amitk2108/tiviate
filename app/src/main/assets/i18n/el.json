@@ -963,7 +963,6 @@
 "Sync with %s": "Συγχρονισμός με %s",
 "The code %s shows": "Ο κωδικός που δείχνει η %s",
 "Sync": "Συγχρονισμός",
-"Your setup goes to a hidden folder in your own Google Drive that only this app can see. It needs a free key from your own Google account: see \"Sync with Google Drive\" in docs/API_KEYS.md on the project page.": "Οι ρυθμίσεις σας πηγαίνουν σε έναν κρυφό φάκελο στο δικό σας Google Drive που βλέπει μόνο αυτή η εφαρμογή. Χρειάζεται ένα δωρεάν κλειδί από τον δικό σας λογαριασμό Google: δείτε \"Sync with Google Drive\" στο docs/API_KEYS.md στη σελίδα του έργου.",
 "Client ID": "Αναγνωριστικό πελάτη",
 "Client secret": "Μυστικό πελάτη",
 "Sign in with Google": "Σύνδεση με Google",
@@ -1184,5 +1183,10 @@
 "%d %% higher": "%d %% ψηλότερα",
 "Where the channel puts them": "Όπου τους βάζει το κανάλι",
 "Subtitles some channels send as pictures (DVB) are placed by the channel; this moves them down or up.": "Τους υπότιτλους που κάποια κανάλια στέλνουν ως εικόνες (DVB) τους τοποθετεί το κανάλι· αυτό τους μετακινεί κάτω ή πάνω.",
-"Sync from another device": "Συγχρονισμός από άλλη συσκευή"
+"Sync from another device": "Συγχρονισμός από άλλη συσκευή",
+"Deleting…": "Διαγραφή…",
+"Filter models": "Φιλτράρισμα μοντέλων",
+"Every sound track on HLS channels": "Όλα τα κομμάτια ήχου στα κανάλια HLS",
+"For live channels that show one sound track where other players show more. Not while Rewind live TV is on.": "Για ζωντανά κανάλια που δείχνουν ένα κομμάτι ήχου ενώ άλλα προγράμματα δείχνουν περισσότερα. Όχι όσο είναι ενεργή η επαναφορά ζωντανής TV.",
+"Your setup goes to a \"Tiviate\" folder in your own Google Drive; the app sees only the files it made. It needs a free key from your own Google account: see \"Sync with Google Drive\" in docs/API_KEYS.md on the project page.": "Οι ρυθμίσεις σας πηγαίνουν σε φάκελο \"Tiviate\" στο δικό σας Google Drive· η εφαρμογή βλέπει μόνο τα αρχεία που δημιούργησε. Χρειάζεται δωρεάν κλειδί από τον δικό σας λογαριασμό Google: δείτε \"Sync with Google Drive\" στο docs/API_KEYS.md στη σελίδα του έργου."
 }

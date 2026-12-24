@@ -184,17 +184,29 @@ fun PhoneHome() {
         fun closeSearch() { searching = false; query = "" }
         androidx.activity.compose.BackHandler(enabled = searching) { closeSearch() }
         val switcher: (@Composable () -> Unit)? = if (playlists.count { it.enabled } > 1) ({ PlaylistSwitcher(playlist?.name ?: t("Playlists")) { pickingPlaylist = true } }) else null
-        val nav = app.tiviate.ui.LocalNavigator.current
-        val kids by graph.profiles.kidsOn.collectAsStateWithLifecycle(false)
-        // The playing channel's own choices open over the fullscreen video, as Options does (GitHub #190).
-        fun picker(kind: app.tiviate.ui.player.PickerKind) = { vm.open(app.tiviate.ui.player.Overlay.Picker(kind)); fullscreen() }
-        val actions = if (playback.channelKey == null) emptyList() else listOf(
+        // The playing channel's own choices (GitHub #190, trmdi): a sheet over this upright screen, the video playing on above.
+        var phonePicker by remember { mutableStateOf<app.tiviate.ui.player.PickerKind?>(null) }
+        phonePicker?.let { kind ->
+            androidx.compose.ui.window.Dialog({ phonePicker = null }, androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+                app.tiviate.ui.player.PlayerPicker(app.tiviate.ui.player.Overlay.Picker(kind), vm) { phonePicker = null }
+            }
+        }
+        fun picker(kind: app.tiviate.ui.player.PickerKind) = { phonePicker = kind }
+        val actions = if (playback.channelKey == null) emptyList() else listOfNotNull(
             ChannelAction(t("Audio"), "phone_action_audio", picker(app.tiviate.ui.player.PickerKind.AUDIO)),
             ChannelAction(t("Subtitles"), "phone_action_subtitles", picker(app.tiviate.ui.player.PickerKind.SUBTITLES)),
             ChannelAction(t("Quality"), "phone_action_quality", picker(app.tiviate.ui.player.PickerKind.QUALITY)),
+            ChannelAction(t("Sleep timer"), "phone_action_sleep", picker(app.tiviate.ui.player.PickerKind.SLEEP)),
+            ChannelAction(t("Picture-in-picture"), "phone_action_pip") {
+                if ((context as? app.tiviate.MainActivity)?.enterPip() != true) vm.showToast(t("This TV doesn't support picture-in-picture"))
+            },
+            current?.let { c ->
+                ChannelAction(t("Other player"), "phone_action_external") {
+                    if (!app.tiviate.player.ExternalPlayer.open(context, c.streamUrl, c.name)) vm.showToast(t("No other video player is installed"))
+                }
+            },
         )
-        val ask = if (settings.aiService != app.tiviate.data.ai.AiService.OFF && !kids) ({ nav.push(app.tiviate.ui.Screen.Assistant) }) else null
-        if (searching) ChannelSearchBar(query, { query = it }, ::closeSearch) else ViewChips(view, leading = switcher, actions = actions, onAsk = ask) { searching = true }
+        if (searching) ChannelSearchBar(query, { query = it }, ::closeSearch) else ViewChips(view, leading = switcher, actions = actions) { searching = true }
         if (searching) {
             val q = query.trim()
             val found by androidx.compose.runtime.produceState(emptyList<app.tiviate.data.db.ChannelEntity>(), q, playlist?.id) {

@@ -191,6 +191,12 @@ fun LibraryScreen() {
                     }
                 }
                 if (phone) SearchField(query, searchBusy && search.isNotEmpty()) { query = it }
+                // Reddit (pruebasa, Xiaomi Pad 5): the groups menu opens with the remote's Left only, so on a touch screen
+                // "Manage groups" was out of reach. A button here instead.
+                if (!tv && !savedTab && search.isEmpty()) {
+                    val nav = app.tiviate.ui.LocalNavigator.current
+                    Chip(t("Manage groups"), false, "library_manage_groups_touch") { nav.push(app.tiviate.ui.Screen.ManageLibraryGroups(pid, seriesTab)) }
+                }
                 if (search.isNotEmpty()) {
                     LibraryGrid(pid, seriesTab, all = true, category = null, search = search, sort = VodSort.PROVIDER, modifier = Modifier.weight(1f), onSearching = { searchBusy = it })
                 } else {

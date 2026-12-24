@@ -963,7 +963,6 @@
 "Sync with %s": "%s સાથે સિંક",
 "The code %s shows": "%s જે કોડ બતાવે છે",
 "Sync": "સિંક",
-"Your setup goes to a hidden folder in your own Google Drive that only this app can see. It needs a free key from your own Google account: see \"Sync with Google Drive\" in docs/API_KEYS.md on the project page.": "તમારું સેટઅપ તમારા પોતાના Google Driveના એક છુપા ફોલ્ડરમાં જાય છે, જે ફક્ત આ એપ જોઈ શકે છે. તેને તમારા Google એકાઉન્ટમાંથી એક મફત કીની જરૂર છે: પ્રોજેક્ટ પેજ પર docs/API_KEYS.mdમાં \"Sync with Google Drive\" જુઓ.",
 "Client ID": "ક્લાયન્ટ ID",
 "Client secret": "ક્લાયન્ટ સિક્રેટ",
 "Sign in with Google": "Google વડે સાઇન ઇન",
@@ -1184,5 +1183,10 @@
 "%d %% higher": "%d %% ઉપર",
 "Where the channel puts them": "ચેનલ જ્યાં મૂકે ત્યાં",
 "Subtitles some channels send as pictures (DVB) are placed by the channel; this moves them down or up.": "કેટલીક ચેનલો ચિત્ર રૂપે મોકલે છે તે સબટાઇટલ (DVB) ચેનલ ગોઠવે છે; આ તેમને નીચે કે ઉપર ખસેડે છે.",
-"Sync from another device": "બીજા ઉપકરણમાંથી સિંક"
+"Sync from another device": "બીજા ઉપકરણમાંથી સિંક",
+"Deleting…": "કાઢી રહ્યું છે…",
+"Filter models": "મોડેલ ફિલ્ટર કરો",
+"Every sound track on HLS channels": "HLS ચેનલ પર બધા સાઉન્ડ ટ્રેક",
+"For live channels that show one sound track where other players show more. Not while Rewind live TV is on.": "જે લાઇવ ચેનલ એક સાઉન્ડ ટ્રેક બતાવે છે જ્યારે બીજા પ્લેયર વધુ બતાવે છે. લાઇવ ટીવી પાછળ લેવાનું ચાલુ હોય ત્યારે નહીં.",
+"Your setup goes to a \"Tiviate\" folder in your own Google Drive; the app sees only the files it made. It needs a free key from your own Google account: see \"Sync with Google Drive\" in docs/API_KEYS.md on the project page.": "તમારું સેટઅપ તમારા પોતાના Google Driveમાં \"Tiviate\" ફોલ્ડરમાં જાય છે; ઍપ ફક્ત પોતે બનાવેલી ફાઇલો જ જુએ છે. તેને તમારા Google એકાઉન્ટની મફત કી જોઈએ: પ્રોજેક્ટ પેજ પર docs/API_KEYS.mdમાં \"Sync with Google Drive\" જુઓ."
 }

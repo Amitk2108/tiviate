@@ -963,7 +963,6 @@
 "Sync with %s": "%s ile eşitle",
 "The code %s shows": "%s cihazının gösterdiği kod",
 "Sync": "Eşitleme",
-"Your setup goes to a hidden folder in your own Google Drive that only this app can see. It needs a free key from your own Google account: see \"Sync with Google Drive\" in docs/API_KEYS.md on the project page.": "Ayarlarınız kendi Google Drive'ınızda yalnızca bu uygulamanın görebildiği gizli bir klasöre gider. Kendi Google hesabınızdan ücretsiz bir anahtar gerekir: proje sayfasındaki docs/API_KEYS.md dosyasında \"Sync with Google Drive\" bölümüne bakın.",
 "Client ID": "İstemci kimliği",
 "Client secret": "İstemci gizli anahtarı",
 "Sign in with Google": "Google ile oturum aç",
@@ -1184,5 +1183,10 @@
 "%d %% higher": "%%%d daha yukarı",
 "Where the channel puts them": "Kanalın koyduğu yerde",
 "Subtitles some channels send as pictures (DVB) are placed by the channel; this moves them down or up.": "Bazı kanalların resim olarak gönderdiği altyazıları (DVB) kanal yerleştirir; bu onları aşağı veya yukarı taşır.",
-"Sync from another device": "Başka bir cihazdan eşitle"
+"Sync from another device": "Başka bir cihazdan eşitle",
+"Deleting…": "Siliniyor…",
+"Filter models": "Modelleri filtrele",
+"Every sound track on HLS channels": "HLS kanallarında tüm ses parçaları",
+"For live channels that show one sound track where other players show more. Not while Rewind live TV is on.": "Başka oynatıcılar daha fazla gösterirken tek ses parçası gösteren canlı kanallar için. Canlı TV'yi geri sarma açıkken değil.",
+"Your setup goes to a \"Tiviate\" folder in your own Google Drive; the app sees only the files it made. It needs a free key from your own Google account: see \"Sync with Google Drive\" in docs/API_KEYS.md on the project page.": "Ayarlarınız kendi Google Drive'ınızdaki \"Tiviate\" klasörüne gider; uygulama yalnızca kendi oluşturduğu dosyaları görür. Kendi Google hesabınızdan ücretsiz bir anahtar gerekir: proje sayfasında docs/API_KEYS.md içindeki \"Sync with Google Drive\" bölümüne bakın."
 }

@@ -963,7 +963,6 @@
 "Sync with %s": "Синхронизуј са %s",
 "The code %s shows": "Кôд који приказује %s",
 "Sync": "Синхронизација",
-"Your setup goes to a hidden folder in your own Google Drive that only this app can see. It needs a free key from your own Google account: see \"Sync with Google Drive\" in docs/API_KEYS.md on the project page.": "Ваша подешавања иду у скривену фасциклу на вашем Google Drive-у коју види само ова апликација. Потребан је бесплатан кључ са вашег Google налога: погледајте \"Sync with Google Drive\" у docs/API_KEYS.md на страници пројекта.",
 "Client ID": "ИД клијента",
 "Client secret": "Тајна клијента",
 "Sign in with Google": "Пријава преко Google-а",
@@ -1184,5 +1183,10 @@
 "%d %% higher": "%d %% više",
 "Where the channel puts them": "Gde ih kanal stavi",
 "Subtitles some channels send as pictures (DVB) are placed by the channel; this moves them down or up.": "Titlove koje neki kanali šalju kao slike (DVB) postavlja kanal; ovo ih pomera dole ili gore.",
-"Sync from another device": "Sinhronizuj sa drugog uređaja"
+"Sync from another device": "Sinhronizuj sa drugog uređaja",
+"Deleting…": "Brisanje…",
+"Filter models": "Filtriraj modele",
+"Every sound track on HLS channels": "Svi zvučni zapisi na HLS kanalima",
+"For live channels that show one sound track where other players show more. Not while Rewind live TV is on.": "Za kanale uživo koji pokazuju jedan zvučni zapis dok drugi plejeri pokazuju više. Ne dok je uključeno premotavanje TV-a uživo.",
+"Your setup goes to a \"Tiviate\" folder in your own Google Drive; the app sees only the files it made. It needs a free key from your own Google account: see \"Sync with Google Drive\" in docs/API_KEYS.md on the project page.": "Vaša podešavanja idu u fasciklu \"Tiviate\" na vašem Google disku; aplikacija vidi samo datoteke koje je sama napravila. Potreban je besplatan ključ sa vašeg Google naloga: pogledajte \"Sync with Google Drive\" u docs/API_KEYS.md na stranici projekta."
 }

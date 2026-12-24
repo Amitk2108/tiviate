@@ -963,7 +963,6 @@
 "Sync with %s": "Đồng bộ với %s",
 "The code %s shows": "Mã mà %s hiển thị",
 "Sync": "Đồng bộ",
-"Your setup goes to a hidden folder in your own Google Drive that only this app can see. It needs a free key from your own Google account: see \"Sync with Google Drive\" in docs/API_KEYS.md on the project page.": "Thiết lập của bạn được lưu vào một thư mục ẩn trong Google Drive của chính bạn mà chỉ ứng dụng này thấy được. Cần một khóa miễn phí từ tài khoản Google của bạn: xem \"Sync with Google Drive\" trong docs/API_KEYS.md trên trang dự án.",
 "Client ID": "ID ứng dụng khách",
 "Client secret": "Mật khẩu ứng dụng khách",
 "Sign in with Google": "Đăng nhập bằng Google",
@@ -1184,5 +1183,10 @@
 "%d %% higher": "Cao hơn %d %%",
 "Where the channel puts them": "Ở chỗ kênh đặt",
 "Subtitles some channels send as pictures (DVB) are placed by the channel; this moves them down or up.": "Phụ đề một số kênh gửi dưới dạng hình (DVB) do kênh tự đặt vị trí; mục này dời chúng xuống hoặc lên.",
-"Sync from another device": "Đồng bộ từ thiết bị khác"
+"Sync from another device": "Đồng bộ từ thiết bị khác",
+"Deleting…": "Đang xóa…",
+"Filter models": "Lọc mô hình",
+"Every sound track on HLS channels": "Mọi bản âm thanh trên kênh HLS",
+"For live channels that show one sound track where other players show more. Not while Rewind live TV is on.": "Cho kênh trực tiếp chỉ hiện một bản âm thanh trong khi trình phát khác hiện nhiều hơn. Không dùng khi bật tua lại truyền hình trực tiếp.",
+"Your setup goes to a \"Tiviate\" folder in your own Google Drive; the app sees only the files it made. It needs a free key from your own Google account: see \"Sync with Google Drive\" in docs/API_KEYS.md on the project page.": "Thiết lập của bạn được lưu vào thư mục \"Tiviate\" trong Google Drive của chính bạn; ứng dụng chỉ thấy các tệp do nó tạo. Cần một khóa miễn phí từ tài khoản Google của bạn: xem \"Sync with Google Drive\" trong docs/API_KEYS.md trên trang dự án."
 }

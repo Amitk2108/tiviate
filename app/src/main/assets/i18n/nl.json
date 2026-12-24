@@ -959,7 +959,6 @@
 "Sync with %s": "Synchroniseren met %s",
 "The code %s shows": "De code die %s toont",
 "Sync": "Synchroniseren",
-"Your setup goes to a hidden folder in your own Google Drive that only this app can see. It needs a free key from your own Google account: see \"Sync with Google Drive\" in docs/API_KEYS.md on the project page.": "Je instellingen gaan naar een verborgen map in je eigen Google Drive die alleen deze app ziet. Er is een gratis sleutel van je eigen Google-account nodig: zie \"Sync with Google Drive\" in docs/API_KEYS.md op de projectpagina.",
 "Client ID": "Client-ID",
 "Client secret": "Clientgeheim",
 "Sign in with Google": "Inloggen met Google",
@@ -1177,5 +1176,10 @@
 "%d %% higher": "%d %% hoger",
 "Where the channel puts them": "Waar de zender ze zet",
 "Subtitles some channels send as pictures (DVB) are placed by the channel; this moves them down or up.": "Ondertitels die sommige zenders als beelden sturen (DVB), plaatst de zender zelf; dit verschuift ze omlaag of omhoog.",
-"Sync from another device": "Synchroniseren vanaf een ander apparaat"
+"Sync from another device": "Synchroniseren vanaf een ander apparaat",
+"Deleting…": "Verwijderen…",
+"Filter models": "Modellen filteren",
+"Every sound track on HLS channels": "Alle geluidssporen op HLS-zenders",
+"For live channels that show one sound track where other players show more. Not while Rewind live TV is on.": "Voor livezenders die één geluidsspoor tonen waar andere spelers er meer tonen. Niet zolang live-tv terugspoelen aan staat.",
+"Your setup goes to a \"Tiviate\" folder in your own Google Drive; the app sees only the files it made. It needs a free key from your own Google account: see \"Sync with Google Drive\" in docs/API_KEYS.md on the project page.": "Je instellingen gaan naar een map \"Tiviate\" in je eigen Google Drive; de app ziet alleen de bestanden die hij zelf maakte. Hij heeft een gratis sleutel van je eigen Google-account nodig: zie \"Sync with Google Drive\" in docs/API_KEYS.md op de projectpagina."
 }

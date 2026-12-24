@@ -962,7 +962,6 @@
 "Sync with %s": "Synkronoi laitteen %s kanssa",
 "The code %s shows": "Koodi, jonka %s näyttää",
 "Sync": "Synkronointi",
-"Your setup goes to a hidden folder in your own Google Drive that only this app can see. It needs a free key from your own Google account: see \"Sync with Google Drive\" in docs/API_KEYS.md on the project page.": "Asetuksesi menevät piilotettuun kansioon omassa Google Drivessasi, jonka vain tämä sovellus näkee. Se tarvitsee ilmaisen avaimen omalta Google-tililtäsi: katso \"Sync with Google Drive\" tiedostosta docs/API_KEYS.md projektin sivulla.",
 "Client ID": "Asiakastunnus",
 "Client secret": "Asiakassalaisuus",
 "Sign in with Google": "Kirjaudu Googlella",
@@ -1183,5 +1182,10 @@
 "%d %% higher": "%d %% ylemmäs",
 "Where the channel puts them": "Mihin kanava ne laittaa",
 "Subtitles some channels send as pictures (DVB) are placed by the channel; this moves them down or up.": "Tekstitykset, jotka jotkin kanavat lähettävät kuvina (DVB), kanava sijoittaa itse; tämä siirtää niitä alas tai ylös.",
-"Sync from another device": "Synkronoi toisesta laitteesta"
+"Sync from another device": "Synkronoi toisesta laitteesta",
+"Deleting…": "Poistetaan…",
+"Filter models": "Suodata malleja",
+"Every sound track on HLS channels": "Kaikki ääniraidat HLS-kanavilla",
+"For live channels that show one sound track where other players show more. Not while Rewind live TV is on.": "Suorille kanaville, joilla näkyy yksi ääniraita, kun muut soittimet näyttävät useamman. Ei, kun suoran tv:n kelaus on päällä.",
+"Your setup goes to a \"Tiviate\" folder in your own Google Drive; the app sees only the files it made. It needs a free key from your own Google account: see \"Sync with Google Drive\" in docs/API_KEYS.md on the project page.": "Asetuksesi tallentuvat \"Tiviate\"-kansioon omaan Google Driveesi; sovellus näkee vain itse tekemänsä tiedostot. Se tarvitsee ilmaisen avaimen omalta Google-tililtäsi: katso \"Sync with Google Drive\" tiedostosta docs/API_KEYS.md projektin sivulla."
 }
