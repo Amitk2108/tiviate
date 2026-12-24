@@ -1265,5 +1265,19 @@
 "Subtitles %s s later": "Subtitrai %s s vėliau",
 "Subtitles %s s earlier": "Subtitrai %s s anksčiau",
 "Apply to all": "Taikyti visiems",
-"Reset": "Atstatyti"
+"Reset": "Atstatyti",
+"MCP server": "MCP serveris",
+"Lets an external AI assistant on your Wi-Fi configure and control Tiviate using your fixed code. Off by default; turn off when not needed.": "Leidžia išoriniam DI asistentui jūsų „Wi-Fi“ tinkle konfigūruoti ir valdyti „Tiviate“ naudojant jūsų fiksuotą kodą. Pagal numatytuosius nustatymus išjungta; išjunkite, kai nereikia.",
+"Set a fixed code first (at least 6 digits).": "Pirmiausia nustatykite fiksuotą kodą (bent 6 skaitmenys).",
+"MCP URL: %s": "MCP URL: %s",
+"Waiting for Wi-Fi…": "Laukiama „Wi-Fi“…",
+"Send your fixed code as Authorization: Bearer <code>.": "Siųskite fiksuotą kodą kaip Authorization: Bearer <code>.",
+"Apply synced setup?": "Taikyti sinchronizuotus nustatymus?",
+"Local AI server": "Vietinis DI serveris",
+"Skill server (REST API)": "Įgūdžių serveris (REST API)",
+"Exposes all tools over REST (/api/tools) and serves SKILL.md for AI agents that use skills instead of MCP. Requires a fixed code.": "Pateikia visus įrankius per REST (/api/tools) ir teikia SKILL.md DI agentams, naudojantiems įgūdžius vietoj MCP. Reikia fiksuoto kodo.",
+"Skill file": "Įgūdžio failas",
+"REST API: %s": "REST API: %s",
+"Scan the QR code or open this link to get SKILL.md for your AI agent (also in docs/SKILL.md on GitHub). Send your fixed code as Authorization: Bearer <code>.": "Nuskaitykite QR kodą arba atidarykite šią nuorodą, kad gautumėte SKILL.md savo DI agentui (taip pat docs/SKILL.md „GitHub“). Siųskite fiksuotą kodą kaip Authorization: Bearer <code>.",
+"Set a fixed code (6+ digits) to turn on the local AI server": "Nustatykite fiksuotą kodą (6+ skaitmenys), kad įjungtumėte vietinį DI serverį"
 }

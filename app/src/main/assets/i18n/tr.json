@@ -1266,5 +1266,19 @@
 "Subtitles %s s later": "Altyazılar %s sn sonra",
 "Subtitles %s s earlier": "Altyazılar %s sn önce",
 "Apply to all": "Tümüne uygula",
-"Reset": "Sıfırla"
+"Reset": "Sıfırla",
+"MCP server": "MCP sunucusu",
+"Lets an external AI assistant on your Wi-Fi configure and control Tiviate using your fixed code. Off by default; turn off when not needed.": "Wi-Fi ağınızdaki harici bir yapay zeka asistanının sabit kodunuzla Tiviate'i yapılandırmasını ve kontrol etmesini sağlar. Varsayılan olarak kapalıdır; gerekmediğinde kapatın.",
+"Set a fixed code first (at least 6 digits).": "Önce sabit bir kod belirleyin (en az 6 hane).",
+"MCP URL: %s": "MCP adresi: %s",
+"Waiting for Wi-Fi…": "Wi-Fi bekleniyor…",
+"Send your fixed code as Authorization: Bearer <code>.": "Sabit kodunuzu Authorization: Bearer <code> olarak gönderin.",
+"Apply synced setup?": "Eşitlenen kurulum uygulansın mı?",
+"Local AI server": "Yerel yapay zeka sunucusu",
+"Skill server (REST API)": "Skill sunucusu (REST API)",
+"Exposes all tools over REST (/api/tools) and serves SKILL.md for AI agents that use skills instead of MCP. Requires a fixed code.": "Tüm araçları REST (/api/tools) üzerinden sunar ve MCP yerine skill kullanan yapay zeka ajanları için SKILL.md sağlar. Sabit kod gerektirir.",
+"Skill file": "Skill dosyası",
+"REST API: %s": "REST API: %s",
+"Scan the QR code or open this link to get SKILL.md for your AI agent (also in docs/SKILL.md on GitHub). Send your fixed code as Authorization: Bearer <code>.": "Yapay zeka ajanınız için SKILL.md dosyasını almak üzere QR kodu tarayın veya bu bağlantıyı açın (GitHub'daki docs/SKILL.md içinde de bulunur). Sabit kodunuzu Authorization: Bearer <code> olarak gönderin.",
+"Set a fixed code (6+ digits) to turn on the local AI server": "Yerel yapay zeka sunucusunu açmak için sabit kod (6+ hane) belirleyin"
 }

@@ -1266,5 +1266,19 @@
 "Subtitles %s s later": "הכתוביות מאוחרות יותר ב-%s שנ׳",
 "Subtitles %s s earlier": "הכתוביות מוקדמות יותר ב-%s שנ׳",
 "Apply to all": "החלה על הכול",
-"Reset": "איפוס"
+"Reset": "איפוס",
+"MCP server": "שרת MCP",
+"Lets an external AI assistant on your Wi-Fi configure and control Tiviate using your fixed code. Off by default; turn off when not needed.": "מאפשר לעוזר AI חיצוני ברשת ה-Wi-Fi להגדיר ולשלוט ב-Tiviate באמצעות הקוד הקבוע שלך. כבוי כברירת מחדל; כבה כשאין בו צורך.",
+"Set a fixed code first (at least 6 digits).": "הגדר תחילה קוד קבוע (לפחות 6 ספרות).",
+"MCP URL: %s": "כתובת MCP: %s",
+"Waiting for Wi-Fi…": "ממתין ל-Wi-Fi…",
+"Send your fixed code as Authorization: Bearer <code>.": "שלח את הקוד הקבוע בתור Authorization: Bearer <code>.",
+"Apply synced setup?": "להחיל את ההגדרות המסונכרנות?",
+"Local AI server": "שרת AI מקומי",
+"Skill server (REST API)": "שרת Skill ‏(REST API)",
+"Exposes all tools over REST (/api/tools) and serves SKILL.md for AI agents that use skills instead of MCP. Requires a fixed code.": "חושף את כל הכלים דרך REST ‏(/api/tools) ומגיש את SKILL.md עבור סוכני AI המשתמשים ב-skills במקום MCP. דורש קוד קבוע.",
+"Skill file": "קובץ Skill",
+"REST API: %s": "REST API: %s",
+"Scan the QR code or open this link to get SKILL.md for your AI agent (also in docs/SKILL.md on GitHub). Send your fixed code as Authorization: Bearer <code>.": "סרוק את קוד ה-QR או פתח קישור זה כדי לקבל את SKILL.md לסוכן ה-AI שלך (גם ב-docs/SKILL.md ב-GitHub). שלח את הקוד הקבוע בתור Authorization: Bearer <code>.",
+"Set a fixed code (6+ digits) to turn on the local AI server": "הגדר קוד קבוע (6+ ספרות) כדי להפעיל את שרת ה-AI המקומי"
 }

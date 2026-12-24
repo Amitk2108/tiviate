@@ -1266,5 +1266,19 @@
 "Subtitles %s s later": "সাবটাইটেল %s সে পরে",
 "Subtitles %s s earlier": "সাবটাইটেল %s সে আগে",
 "Apply to all": "সবগুলোতে প্রয়োগ করুন",
-"Reset": "রিসেট"
+"Reset": "রিসেট",
+"MCP server": "MCP সার্ভার",
+"Lets an external AI assistant on your Wi-Fi configure and control Tiviate using your fixed code. Off by default; turn off when not needed.": "আপনার Wi-Fi-তে থাকা বাহ্যিক AI সহায়ককে আপনার নির্দিষ্ট কোড ব্যবহার করে Tiviate কনফিগার ও নিয়ন্ত্রণ করতে দেয়। ডিফল্টভাবে বন্ধ; প্রয়োজন না হলে বন্ধ করুন।",
+"Set a fixed code first (at least 6 digits).": "প্রথমে একটি নির্দিষ্ট কোড সেট করুন (কমপক্ষে 6 অঙ্ক)।",
+"MCP URL: %s": "MCP URL: %s",
+"Waiting for Wi-Fi…": "Wi-Fi-এর জন্য অপেক্ষা করা হচ্ছে…",
+"Send your fixed code as Authorization: Bearer <code>.": "আপনার নির্দিষ্ট কোড Authorization: Bearer <code> হিসেবে পাঠান।",
+"Apply synced setup?": "সিঙ্ক করা সেটআপ প্রয়োগ করবেন?",
+"Local AI server": "স্থানীয় AI সার্ভার",
+"Skill server (REST API)": "স্কিল সার্ভার (REST API)",
+"Exposes all tools over REST (/api/tools) and serves SKILL.md for AI agents that use skills instead of MCP. Requires a fixed code.": "REST (/api/tools)-এর মাধ্যমে সব টুল উন্মুক্ত করে এবং MCP-এর পরিবর্তে স্কিল ব্যবহারকারী AI এজেন্টদের জন্য SKILL.md পরিবেশন করে। একটি নির্দিষ্ট কোড প্রয়োজন।",
+"Skill file": "স্কিল ফাইল",
+"REST API: %s": "REST API: %s",
+"Scan the QR code or open this link to get SKILL.md for your AI agent (also in docs/SKILL.md on GitHub). Send your fixed code as Authorization: Bearer <code>.": "আপনার AI এজেন্টের জন্য SKILL.md পেতে QR কোড স্ক্যান করুন বা এই লিঙ্ক খুলুন (GitHub-এ docs/SKILL.md-এও রয়েছে)। আপনার নির্দিষ্ট কোড Authorization: Bearer <code> হিসেবে পাঠান।",
+"Set a fixed code (6+ digits) to turn on the local AI server": "স্থানীয় AI সার্ভার চালু করতে একটি নির্দিষ্ট কোড (6+ অঙ্ক) সেট করুন"
 }

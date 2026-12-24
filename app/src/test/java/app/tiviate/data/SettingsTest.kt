@@ -1,7 +1,9 @@
 package app.tiviate.data
 
+import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import app.tiviate.data.ai.McpServer
 import java.io.File
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -105,6 +107,26 @@ class SettingsTest {
         assertEquals("123456", store.settings.first().phoneFixedCode)
         store.update { it.copy(phoneFixedCode = null) }
         assertNull(store.settings.first().phoneFixedCode)
+    }
+
+    /** Local MCP server (GitHub #140): off by default, configurable port, and kept device-local out of backups/sync. */
+    @Test
+    fun mcpSettingsAreOffByDefaultAndDeviceOnly() = runBlocking {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val store = SettingsStore.forFile(File(context.filesDir, "settings-mcp-${System.nanoTime()}.preferences_pb"))
+        val d = store.settings.first()
+        assertFalse("MCP server is off by default", d.mcpEnabled)
+        assertFalse("Skill server is off by default", d.skillServerEnabled)
+        assertEquals(McpServer.DEFAULT_PORT, d.mcpPort)
+        assertTrue(SettingsStore.deviceOnly("mcp_enabled"))
+        assertTrue(SettingsStore.deviceOnly("mcp_skill_enabled"))
+        assertTrue(SettingsStore.deviceOnly("mcp_port"))
+
+        store.update { it.copy(mcpEnabled = true, skillServerEnabled = true, mcpPort = 9090) }
+        val updated = store.settings.first()
+        assertTrue(updated.mcpEnabled)
+        assertTrue(updated.skillServerEnabled)
+        assertEquals(9090, updated.mcpPort)
     }
 
     @Test

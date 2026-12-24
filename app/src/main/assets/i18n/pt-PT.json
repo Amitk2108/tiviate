@@ -1264,5 +1264,19 @@
 "Subtitles %s s later": "Legendas %s s depois",
 "Subtitles %s s earlier": "Legendas %s s antes",
 "Apply to all": "Aplicar a todos",
-"Reset": "Repor"
+"Reset": "Repor",
+"MCP server": "Servidor MCP",
+"Lets an external AI assistant on your Wi-Fi configure and control Tiviate using your fixed code. Off by default; turn off when not needed.": "Permite que um assistente de IA externo na sua rede Wi-Fi configure e controle o Tiviate com o seu código fixo. Desativado por predefinição; desative quando não precisar.",
+"Set a fixed code first (at least 6 digits).": "Defina primeiro um código fixo (pelo menos 6 dígitos).",
+"MCP URL: %s": "URL MCP: %s",
+"Waiting for Wi-Fi…": "A aguardar Wi-Fi…",
+"Send your fixed code as Authorization: Bearer <code>.": "Envie o código fixo como Authorization: Bearer <code>.",
+"Apply synced setup?": "Aplicar a configuração sincronizada?",
+"Local AI server": "Servidor de IA local",
+"Skill server (REST API)": "Servidor de skill (API REST)",
+"Exposes all tools over REST (/api/tools) and serves SKILL.md for AI agents that use skills instead of MCP. Requires a fixed code.": "Expõe todas as ferramentas via REST (/api/tools) e disponibiliza SKILL.md para agentes de IA que usam skills em vez de MCP. Requer um código fixo.",
+"Skill file": "Ficheiro skill",
+"REST API: %s": "API REST: %s",
+"Scan the QR code or open this link to get SKILL.md for your AI agent (also in docs/SKILL.md on GitHub). Send your fixed code as Authorization: Bearer <code>.": "Leia o código QR ou abra esta ligação para obter SKILL.md para o seu agente de IA (também em docs/SKILL.md no GitHub). Envie o código fixo como Authorization: Bearer <code>.",
+"Set a fixed code (6+ digits) to turn on the local AI server": "Defina um código fixo (6+ dígitos) para ativar o servidor de IA local"
 }

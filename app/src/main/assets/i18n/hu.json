@@ -1266,5 +1266,19 @@
 "Subtitles %s s later": "Feliratok %s mp-cel később",
 "Subtitles %s s earlier": "Feliratok %s mp-cel korábban",
 "Apply to all": "Alkalmazás mindenre",
-"Reset": "Visszaállítás"
+"Reset": "Visszaállítás",
+"MCP server": "MCP szerver",
+"Lets an external AI assistant on your Wi-Fi configure and control Tiviate using your fixed code. Off by default; turn off when not needed.": "Lehetővé teszi a Wi-Fi-n lévő külső AI-asszisztensnek, hogy a fix kódoddal beállítsa és vezérelje a Tiviate-et. Alapból kikapcsolva; kapcsold ki, ha nincs rá szükség.",
+"Set a fixed code first (at least 6 digits).": "Először állíts be egy fix kódot (legalább 6 számjegy).",
+"MCP URL: %s": "MCP URL: %s",
+"Waiting for Wi-Fi…": "Várakozás a Wi-Fi-re…",
+"Send your fixed code as Authorization: Bearer <code>.": "Küldd el a fix kódot így: Authorization: Bearer <code>.",
+"Apply synced setup?": "Alkalmazod a szinkronizált beállításokat?",
+"Local AI server": "Helyi AI szerver",
+"Skill server (REST API)": "Skill szerver (REST API)",
+"Exposes all tools over REST (/api/tools) and serves SKILL.md for AI agents that use skills instead of MCP. Requires a fixed code.": "Minden eszközt elérhetővé tesz REST-en (/api/tools), és kiszolgálja a SKILL.md fájlt az MCP helyett skilleket használó AI ügynököknek. Fix kód szükséges.",
+"Skill file": "Skill fájl",
+"REST API: %s": "REST API: %s",
+"Scan the QR code or open this link to get SKILL.md for your AI agent (also in docs/SKILL.md on GitHub). Send your fixed code as Authorization: Bearer <code>.": "Olvasd be a QR-kódot vagy nyisd meg ezt a linket az AI ügynököd SKILL.md fájljához (GitHubon a docs/SKILL.md alatt is elérhető). Küldd el a fix kódot így: Authorization: Bearer <code>.",
+"Set a fixed code (6+ digits) to turn on the local AI server": "Állíts be egy fix kódot (6+ számjegy) a helyi AI szerver bekapcsolásához"
 }

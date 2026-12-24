@@ -1265,5 +1265,19 @@
 "Subtitles %s s later": "Podnapisi %s s pozneje",
 "Subtitles %s s earlier": "Podnapisi %s s prej",
 "Apply to all": "Uporabi za vse",
-"Reset": "Ponastavi"
+"Reset": "Ponastavi",
+"MCP server": "Strežnik MCP",
+"Lets an external AI assistant on your Wi-Fi configure and control Tiviate using your fixed code. Off by default; turn off when not needed.": "Zunanjemu pomočniku UI v vašem omrežju Wi-Fi omogoči nastavljanje in upravljanje Tiviate s stalno kodo. Privzeto izklopljeno; izklopite, ko ni potrebno.",
+"Set a fixed code first (at least 6 digits).": "Najprej nastavite stalno kodo (vsaj 6 števk).",
+"MCP URL: %s": "URL MCP: %s",
+"Waiting for Wi-Fi…": "Čakanje na Wi-Fi…",
+"Send your fixed code as Authorization: Bearer <code>.": "Stalno kodo pošljite kot Authorization: Bearer <code>.",
+"Apply synced setup?": "Uporabim sinhronizirane nastavitve?",
+"Local AI server": "Lokalni strežnik UI",
+"Skill server (REST API)": "Strežnik veščin (REST API)",
+"Exposes all tools over REST (/api/tools) and serves SKILL.md for AI agents that use skills instead of MCP. Requires a fixed code.": "Ponuja vsa orodja prek REST (/api/tools) in streže SKILL.md za agente UI, ki uporabljajo veščine namesto MCP. Zahteva stalno kodo.",
+"Skill file": "Datoteka veščine",
+"REST API: %s": "REST API: %s",
+"Scan the QR code or open this link to get SKILL.md for your AI agent (also in docs/SKILL.md on GitHub). Send your fixed code as Authorization: Bearer <code>.": "Skenirajte kodo QR ali odprite to povezavo za pridobitev SKILL.md za vašega agenta UI (tudi v docs/SKILL.md na GitHubu). Stalno kodo pošljite kot Authorization: Bearer <code>.",
+"Set a fixed code (6+ digits) to turn on the local AI server": "Nastavite stalno kodo (6+ števk) za vklop lokalnega strežnika UI"
 }

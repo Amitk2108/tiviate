@@ -1266,5 +1266,19 @@
 "Subtitles %s s later": "სუბტიტრები %s წმ-ით გვიან",
 "Subtitles %s s earlier": "სუბტიტრები %s წმ-ით ადრე",
 "Apply to all": "ყველაზე გავრცელება",
-"Reset": "განულება"
+"Reset": "განულება",
+"MCP server": "MCP სერვერი",
+"Lets an external AI assistant on your Wi-Fi configure and control Tiviate using your fixed code. Off by default; turn off when not needed.": "საშუალებას აძლევს გარე AI ასისტენტს თქვენს Wi-Fi-ზე დააკონფიგურიროს და მართოს Tiviate ფიქსირებული კოდით. ნაგულისხმევად გამორთულია; გამორთეთ, როცა არ გჭირდებათ.",
+"Set a fixed code first (at least 6 digits).": "ჯერ დააყენეთ ფიქსირებული კოდი (მინიმუმ 6 ციფრი).",
+"MCP URL: %s": "MCP URL: %s",
+"Waiting for Wi-Fi…": "Wi-Fi-ს მოლოდინში…",
+"Send your fixed code as Authorization: Bearer <code>.": "გაგზავნეთ ფიქსირებული კოდი როგორც Authorization: Bearer <code>.",
+"Apply synced setup?": "გამოვიყენოთ სინქრონიზებული პარამეტრები?",
+"Local AI server": "ლოკალური AI სერვერი",
+"Skill server (REST API)": "Skill სერვერი (REST API)",
+"Exposes all tools over REST (/api/tools) and serves SKILL.md for AI agents that use skills instead of MCP. Requires a fixed code.": "ხსნის ყველა ინსტრუმენტს REST-ით (/api/tools) და აწვდის SKILL.md-ს AI აგენტებს, რომლებიც MCP-ის ნაცვლად skill-ებს იყენებენ. საჭიროებს ფიქსირებულ კოდს.",
+"Skill file": "Skill ფაილი",
+"REST API: %s": "REST API: %s",
+"Scan the QR code or open this link to get SKILL.md for your AI agent (also in docs/SKILL.md on GitHub). Send your fixed code as Authorization: Bearer <code>.": "დაასკანერეთ QR კოდი ან გახსენით ეს ბმული თქვენი AI აგენტისთვის SKILL.md-ის მისაღებად (ასევე docs/SKILL.md GitHub-ზე). გაგზავნეთ ფიქსირებული კოდი როგორც Authorization: Bearer <code>.",
+"Set a fixed code (6+ digits) to turn on the local AI server": "დააყენეთ ფიქსირებული კოდი (6+ ციფრი) ლოკალური AI სერვერის ჩასართავად"
 }

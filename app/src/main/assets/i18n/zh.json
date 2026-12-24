@@ -1264,5 +1264,19 @@
 "Subtitles %s s later": "字幕延后 %s 秒",
 "Subtitles %s s earlier": "字幕提前 %s 秒",
 "Apply to all": "应用到全部",
-"Reset": "重置"
+"Reset": "重置",
+"MCP server": "MCP 服务器",
+"Lets an external AI assistant on your Wi-Fi configure and control Tiviate using your fixed code. Off by default; turn off when not needed.": "允许同一 Wi-Fi 下的外部 AI 助手使用固定验证码配置和控制 Tiviate。默认关闭；不需要时请关闭。",
+"Set a fixed code first (at least 6 digits).": "请先设置固定验证码（至少 6 位数字）。",
+"MCP URL: %s": "MCP 地址：%s",
+"Waiting for Wi-Fi…": "正在等待 Wi-Fi…",
+"Send your fixed code as Authorization: Bearer <code>.": "请将固定验证码作为 Authorization: Bearer <code> 发送。",
+"Apply synced setup?": "应用同步的设置？",
+"Local AI server": "本地 AI 服务器",
+"Skill server (REST API)": "Skill 服务器（REST API）",
+"Exposes all tools over REST (/api/tools) and serves SKILL.md for AI agents that use skills instead of MCP. Requires a fixed code.": "通过 REST（/api/tools）公开所有工具，并为使用 Skill 而非 MCP 的 AI 代理提供 SKILL.md。需要固定验证码。",
+"Skill file": "Skill 文件",
+"REST API: %s": "REST API：%s",
+"Scan the QR code or open this link to get SKILL.md for your AI agent (also in docs/SKILL.md on GitHub). Send your fixed code as Authorization: Bearer <code>.": "扫描二维码或打开此链接获取适用于您 AI 代理的 SKILL.md（也可在 GitHub 的 docs/SKILL.md 查看）。请将固定验证码作为 Authorization: Bearer <code> 发送。",
+"Set a fixed code (6+ digits) to turn on the local AI server": "设置固定验证码（6 位以上数字）以开启本地 AI 服务器"
 }

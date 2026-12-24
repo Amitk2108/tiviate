@@ -1266,5 +1266,19 @@
 "Subtitles %s s later": "تأخير الترجمة %s ث",
 "Subtitles %s s earlier": "تقديم الترجمة %s ث",
 "Apply to all": "تطبيق على الكل",
-"Reset": "إعادة تعيين"
+"Reset": "إعادة تعيين",
+"MCP server": "خادم MCP",
+"Lets an external AI assistant on your Wi-Fi configure and control Tiviate using your fixed code. Off by default; turn off when not needed.": "يتيح لمساعد ذكاء اصطناعي خارجي على شبكة Wi-Fi تهيئة Tiviate والتحكم فيه باستخدام الرمز الثابت. متوقف افتراضياً؛ أوقفه عند عدم الحاجة.",
+"Set a fixed code first (at least 6 digits).": "عيّن رمزاً ثابتاً أولاً (6 أرقام على الأقل).",
+"MCP URL: %s": "عنوان MCP: %s",
+"Waiting for Wi-Fi…": "في انتظار Wi-Fi…",
+"Send your fixed code as Authorization: Bearer <code>.": "أرسل الرمز الثابت كـ Authorization: Bearer <code>.",
+"Apply synced setup?": "تطبيق الإعدادات المتزامنة؟",
+"Local AI server": "خادم ذكاء اصطناعي محلي",
+"Skill server (REST API)": "خادم المهارات (REST API)",
+"Exposes all tools over REST (/api/tools) and serves SKILL.md for AI agents that use skills instead of MCP. Requires a fixed code.": "يعرض جميع الأدوات عبر REST (/api/tools) ويقدّم SKILL.md لوكلاء الذكاء الاصطناعي الذين يستخدمون المهارات بدلاً من MCP. يتطلب رمزاً ثابتاً.",
+"Skill file": "ملف المهارة",
+"REST API: %s": "واجهة REST: %s",
+"Scan the QR code or open this link to get SKILL.md for your AI agent (also in docs/SKILL.md on GitHub). Send your fixed code as Authorization: Bearer <code>.": "امسح رمز QR أو افتح هذا الرابط للحصول على SKILL.md لوكيل الذكاء الاصطناعي (موجود أيضاً في docs/SKILL.md على GitHub). أرسل الرمز الثابت كـ Authorization: Bearer <code>.",
+"Set a fixed code (6+ digits) to turn on the local AI server": "عيّن رمزاً ثابتاً (6+ أرقام) لتشغيل خادم الذكاء الاصطناعي المحلي"
 }

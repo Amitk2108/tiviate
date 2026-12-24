@@ -10,6 +10,7 @@ import app.tiviate.data.db.ChannelEntity
 import app.tiviate.data.db.ProgrammeEntity
 import app.tiviate.ui.I18n
 import app.tiviate.ui.Screen
+import app.tiviate.ui.t
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
@@ -256,6 +257,26 @@ class Assistant internal constructor(
             else -> "On it…"
         },
     )
+
+    /** Result of running a single assistant tool directly (used by the local MCP server and tests). */
+    internal data class DirectToolResult(val content: String, val error: Boolean, val effects: List<Effect>)
+
+    /** Runs one tool from [TOOLS] directly, respecting the kids profile and parental settings lock. */
+    internal suspend fun runTool(name: String, input: JSONObject): DirectToolResult {
+        if (graph.profiles.kidsOn.first()) {
+            return DirectToolResult(t("The assistant isn't available in a kids profile."), error = true, effects = emptyList())
+        }
+        val s = graph.settings.settings.first()
+        val effects = mutableListOf<Effect>()
+        val result = runCatching { run(ToolCall("direct", name, input), s, effects) }.getOrElse { e ->
+            val safe = withoutServers(e.message ?: e.javaClass.simpleName)
+            EventLog.note("Assistant", "$name failed: $safe")
+            ToolResult("direct", "Failed: $safe", error = true)
+        }
+        return DirectToolResult(result.content, result.error, effects)
+    }
+
+    internal fun isSettingsLocked(s: AppSettings): Boolean = locked(s)
 
     // ---- The tools ----------------------------------------------------------------------------------------------
 
@@ -1100,16 +1121,16 @@ class Assistant internal constructor(
         )
 
         /** [props]: name to "type[?]:description", "?" = optional; "enum:a,b:description" for a fixed set. */
-        private fun tool(name: String, description: String, vararg props: Pair<String, String>): AiTool {
+        internal fun tool(name: String, description: String, vararg props: Pair<String, String>): AiTool {
             val properties = JSONObject()
             val required = JSONArray()
             props.forEach { (prop, spec) ->
                 val type = spec.substringBefore(':')
                 val rest = spec.substringAfter(':')
                 val p = JSONObject()
-                if (type == "integer[]") {
+                if (type == "integer[]" || type == "integer[]?") {
                     p.put("type", "array").put("items", JSONObject().put("type", "integer")).put("description", rest)
-                    required.put(prop)
+                    if (!type.endsWith("?")) required.put(prop)
                 } else if (type == "enum" || type == "enum?") {
                     p.put("type", "string").put("enum", JSONArray(rest.substringBefore(':').split(','))).put("description", rest.substringAfter(':'))
                     if (!type.endsWith("?")) required.put(prop)

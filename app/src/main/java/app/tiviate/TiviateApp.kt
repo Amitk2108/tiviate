@@ -5,6 +5,7 @@ import app.tiviate.ui.images.buildImageLoader
 import coil3.ImageLoader
 import coil3.PlatformContext
 import coil3.SingletonImageLoader
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -59,6 +60,12 @@ class TiviateApp : Application(), SingletonImageLoader.Factory {
                     )
                 }
                 said = high
+            }
+        }
+        // Optional local MCP / Skill REST server (GitHub #140): runs only while switched on with a fixed code (6+ digits).
+        graph.appScope.launch(Dispatchers.IO) {
+            graph.settings.settings.map { listOf(it.mcpEnabled, it.skillServerEnabled, it.mcpPort, it.phoneFixedCode) }.distinctUntilChanged().collect {
+                graph.mcp.sync(graph.settings.settings.first())
             }
         }
     }
