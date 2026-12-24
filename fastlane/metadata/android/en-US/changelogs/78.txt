@@ -1,0 +1,1 @@
+New: subtitle sync. When subtitles come too early or too late, Options → Subtitle sync moves them later or earlier in 100 ms steps, up to a minute either way, for one channel, film or series, or for all. Also in Settings → Playback and through Ask Tiviate. Thanks to rodvieirasilva (GitHub #207).

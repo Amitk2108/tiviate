@@ -2,6 +2,14 @@
 
 All notable changes to Tiviate. Versions follow `versionName` in `app/build.gradle.kts`.
 
+## 0.9.27 — 2026-12-25
+
+### New
+- **Subtitle sync** (GitHub #207, by rodvieirasilva): when subtitles come too early or too late, Options → Subtitle
+  sync moves them later or earlier in 100 ms steps, up to a minute either way. It's kept for that channel, film or
+  series, or for everything with "Apply to all". Also in Settings → Playback and through Ask Tiviate.
+  After a seek with a delay set, a line from just before the new spot can be missed.
+
 ## 0.9.26 — 2026-12-24
 
 ### New
