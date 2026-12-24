@@ -240,8 +240,17 @@ class McpServerTest {
             }
             assertEquals("HTTP/1.1 403 Forbidden", sock.getInputStream().bufferedReader().readLine())
         }
-        // Real user with valid Host is NOT locked out!
+        // Real user with valid Host (IP literal or *.home.arpa) is NOT locked out!
         assertEquals(200, post(s, """{"jsonrpc":"2.0","id":1,"method":"ping"}""", token = "123456").first)
+        Socket("127.0.0.1", s.port).use { sock ->
+            sock.soTimeout = 5_000
+            val payload = """{"jsonrpc":"2.0","id":2,"method":"ping"}"""
+            sock.getOutputStream().apply {
+                write("POST /mcp HTTP/1.1\r\nHost: tv.home.arpa:8787\r\nAuthorization: Bearer 123456\r\nContent-Length: ${payload.length}\r\n\r\n$payload".toByteArray())
+                flush()
+            }
+            assertEquals("HTTP/1.1 200 OK", sock.getInputStream().bufferedReader().readLine())
+        }
     }
 
     @Test
@@ -456,11 +465,12 @@ class McpServerTest {
         assertFalse(McpServer.isLocalAddress(InetAddress.getByName("1.1.1.1")))
         assertFalse(McpServer.isLocalAddress(InetAddress.getByName("2001:4860:4860::8888")))
 
-        // Host header validation accepts ONLY local IP literals, localhost, and *.local
+        // Host header validation accepts ONLY local IP literals, localhost, *.local, and *.home.arpa
         assertTrue(McpServer.isAllowedHostHeader("192.168.1.20:8787"))
         assertTrue(McpServer.isAllowedHostHeader("127.0.0.1"))
         assertTrue(McpServer.isAllowedHostHeader("localhost:8787"))
         assertTrue(McpServer.isAllowedHostHeader("tv.local:8787"))
+        assertTrue(McpServer.isAllowedHostHeader("tv.home.arpa:8787"))
         assertTrue(McpServer.isAllowedHostHeader("[fd00::1]:8787"))
         assertTrue(McpServer.isAllowedHostHeader("[::1]:8787"))
         assertFalse(McpServer.isAllowedHostHeader("evil.example"))
@@ -469,6 +479,8 @@ class McpServerTest {
         assertFalse(McpServer.isAllowedHostHeader("100.64.1.2:8787"))
         assertFalse(McpServer.isAllowedHostHeader(".local"))
         assertFalse(McpServer.isAllowedHostHeader("a..local"))
+        assertFalse(McpServer.isAllowedHostHeader(".home.arpa"))
+        assertFalse(McpServer.isAllowedHostHeader("a..home.arpa"))
         assertFalse(McpServer.isAllowedHostHeader("""192.168.1.1";curl evil.example"""))
         assertFalse(McpServer.isAllowedHostHeader("tv.local\r\nInjected: 1"))
     }

@@ -772,7 +772,7 @@ class McpServer internal constructor(
 
         /**
          * Strictly validates HTTP `Host` headers against DNS rebinding: allows ONLY local IP literals (IPv4 or
-         * bracketed IPv6), `localhost`, or `*.local` (each with an optional valid port).
+         * bracketed IPv6), `localhost`, `*.local` (RFC 6762), or `*.home.arpa` (RFC 8375), each with an optional valid port.
          */
         internal fun isAllowedHostHeader(host: String): Boolean {
             if (host.isBlank() || host.length > 255) return false
@@ -800,7 +800,7 @@ class McpServer internal constructor(
                 val p = portStr.toIntOrNull() ?: return false
                 if (p !in 1..65535 || portStr != p.toString()) return false
             }
-            return isLocalHostName(hostname.lowercase(), allowHomeArpa = false)
+            return isLocalHostName(hostname.lowercase())
         }
 
         /** Accepts loopback, RFC 1918 private LAN, link-local, and IPv6 ULA peers only (no CGNAT 100.64/10). */
@@ -836,13 +836,13 @@ class McpServer internal constructor(
             }
         }
 
-        private fun isLocalHostName(host: String, allowHomeArpa: Boolean): Boolean {
+        private fun isLocalHostName(host: String): Boolean {
             if (host == "localhost" || host == "127.0.0.1" || host == "::1") return true
             if (host.endsWith(".local")) {
                 val labels = host.removeSuffix(".local").split('.')
                 return labels.isNotEmpty() && labels.all { MDNS_LABEL.matches(it) }
             }
-            if (allowHomeArpa && host.endsWith(".home.arpa")) {
+            if (host.endsWith(".home.arpa")) {
                 val labels = host.removeSuffix(".home.arpa").split('.')
                 return labels.isNotEmpty() && labels.all { MDNS_LABEL.matches(it) }
             }
@@ -864,7 +864,7 @@ class McpServer internal constructor(
         /** Accepts localhost, private/LAN IPv4, link-local, or local mDNS/home.arpa origins to block DNS rebinding. */
         internal fun isLocalOrigin(origin: String): Boolean {
             val host = runCatching { URI(origin).host?.lowercase()?.trim('[', ']') }.getOrNull() ?: return false
-            return isLocalHostName(host, allowHomeArpa = true)
+            return isLocalHostName(host)
         }
     }
 }
