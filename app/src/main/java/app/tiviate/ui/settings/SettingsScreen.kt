@@ -1948,6 +1948,13 @@ private fun PlayerSection() {
                 tag = "setting_sync_dvb_subs",
                 caption = t("On: subtitle pages from providers that send them on another clock are put back on the stream's clock. Off keeps the player exactly as before."),
             )
+            // Reports 278, 279, 330: off by default, as it changes how live HLS channels are read.
+            ToggleRow(
+                t("Every sound track on HLS channels"), settings.hlsAllAudio,
+                { update { it.copy(hlsAllAudio = !it.hlsAllAudio) } },
+                tag = "setting_hls_all_audio",
+                caption = t("For live channels that show one sound track where other players show more. Not while Rewind live TV is on."),
+            )
             ToggleRow(t("Try catch-up even when the playlist says nothing about it"), settings.catchupGuess, { update { it.copy(catchupGuess = !it.catchupGuess) } }, tag = "setting_catchup_guess")
         }
     }

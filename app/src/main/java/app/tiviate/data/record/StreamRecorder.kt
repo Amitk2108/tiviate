@@ -131,6 +131,16 @@ internal object Hls {
         return Media(segments, target, ended, init, encrypted, holdBack)
     }
 
+    /** The sequence of the segment from which [media] reaches [reachMs] back from its live end. */
+    fun startOf(media: Media, reachMs: Long): Long {
+        var covered = 0L
+        for (s in media.segments.asReversed()) {
+            covered += s.durationMs
+            if (covered >= reachMs) return s.sequence
+        }
+        return media.segments.firstOrNull()?.sequence ?: 0
+    }
+
     fun resolve(base: String, ref: String): String = runCatching { URI(base).resolve(ref.replace(" ", "%20")).toString() }.getOrDefault(ref)
 }
 
@@ -400,7 +410,7 @@ class StreamRecorder(
                 coroutineContext.ensureActive()
                 val media = Hls.media(text, playlistUrl)
                 if (media.encrypted) throw IOException("This stream is encrypted and can't be recorded")
-                if (fromMs != null && lastSequence < 0 && !media.ended) lastSequence = startOf(media, behind(media, fromMs)) - 1
+                if (fromMs != null && lastSequence < 0 && !media.ended) lastSequence = Hls.startOf(media, behind(media, fromMs)) - 1
                 val o = out ?: open(media.extension).also { o -> out = o; media.init?.let { total += copy(it, userAgent, headers, o) } }
                 for (segment in media.segments) {
                     if (segment.sequence <= lastSequence) continue
@@ -463,7 +473,7 @@ class StreamRecorder(
         val medias = tracks.map { Hls.media(it.text, it.url) }
         val shortest = tracks.zip(medias).filterNot { (t, m) -> t.subtitles || m.ended }.minOfOrNull { (_, m) -> m.segments.sumOf { it.durationMs } }
         val reach = if (shortest == null || fromMs == null || medias[0].ended) shortest else minOf(shortest, pictureReach(medias[0], fromMs))
-        if (reach != null) tracks.zip(medias).forEach { (t, m) -> if (!m.ended) t.last = startOf(m, reach) - 1 }
+        if (reach != null) tracks.zip(medias).forEach { (t, m) -> if (!m.ended) t.last = Hls.startOf(m, reach) - 1 }
 
         tracks.forEach { it.dir.mkdirs() }
         masterFile.writeText(
@@ -537,19 +547,9 @@ class StreamRecorder(
      * segments a few milliseconds shorter than the picture's would otherwise start one earlier.
      */
     private fun pictureReach(picture: Hls.Media, fromMs: Long): Long {
-        val first = startOf(picture, behind(picture, fromMs))
+        val first = Hls.startOf(picture, behind(picture, fromMs))
         val kept = picture.segments.filter { it.sequence >= first }
         return kept.sumOf { it.durationMs } - (kept.firstOrNull()?.durationMs ?: 0) / 2
-    }
-
-    /** The sequence of the segment from which [media] reaches [reachMs] back from its live end. */
-    private fun startOf(media: Hls.Media, reachMs: Long): Long {
-        var covered = 0L
-        for (s in media.segments.asReversed()) {
-            covered += s.durationMs
-            if (covered >= reachMs) return s.sequence
-        }
-        return media.segments.firstOrNull()?.sequence ?: 0
     }
 
     private fun segmentType(uri: String, fmp4: Boolean, subtitles: Boolean): String =
