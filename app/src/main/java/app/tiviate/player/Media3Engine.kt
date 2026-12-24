@@ -119,6 +119,9 @@ class Media3Engine(
     internal val rewindBufferAlive: Boolean get() = liveBuffer?.alive == true
     /** An HLS link that listed no sound: started again reading the stream itself instead of trusting its playlist. */
     private var hlsReadStream: String? = null
+    /** Reports 278, 279, 330: the source playing reads an HLS list as one TS stream ([HlsAsTsDataSource]); and the link that failed so. */
+    private var allAudioPath = false
+    private var allAudioFailed: String? = null
     private val bufferScope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.Main.immediate)
 
     /** Reddit (Mi Box S): MPEG-TS streams don't state their frame rate, so "Match refresh rate" measures it. */
@@ -216,7 +219,8 @@ class Media3Engine(
                 // Logged: these restarts were silent, and a loop of them (report #234) left nothing to go on.
                 if (reconnector.onSample(SystemClock.elapsedRealtime(), p.isPlaying, buffering, p.currentPosition)) {
                     val r = request
-                    if (r != null && archiveSpan != null && !r.played && r.alternatives.isNotEmpty()) {
+                    if (r != null && leaveAllAudioPath(r, "stuck loading for ${settings.stuckRestartSec} s")) Unit
+                    else if (r != null && archiveSpan != null && !r.played && r.alternatives.isNotEmpty()) {
                         // GitHub #105 (iLook): archive-…m3u8 answered with a list that then never loaded, and only that link was
                         // tried again; timeshift_rel-… worked. An archive link that never started gives way to the next form.
                         main.removeCallbacks(retryRunnable)
@@ -312,6 +316,7 @@ class Media3Engine(
                             if (settings.nightMode) "night mode" else null,
                             if (settings.audioPassthrough) null else "passthrough off", if (settings.preferSoftwareAudio) "software audio" else null,
                             if (settings.matchRefreshRate) "refresh rate match" else null,
+                            if (allAudioPath) "every sound track" else null,
                         ).joinToString(", ")
                         app.tiviate.data.EventLog.note("Player", "Playing ${app.tiviate.data.Logs.archiveForm(it.url)}" + if (how.isEmpty()) "" else " ($how)")
                         playingSinceMs = SystemClock.elapsedRealtime()
@@ -547,6 +552,7 @@ class Media3Engine(
             newSettings.videoTextureView != settings.videoTextureView ||
             // The subtitle clock is chosen when the media source is built: rebuild to apply it now.
             newSettings.syncDvbSubtitles != settings.syncDvbSubtitles ||
+            newSettings.hlsAllAudio != settings.hlsAllAudio ||
             newSettings.aiLiveSubtitles != settings.aiLiveSubtitles
         val prefsChanged = newSettings.preferredAudioLanguage != settings.preferredAudioLanguage ||
             newSettings.subtitlesForAll != settings.subtitlesForAll ||
@@ -627,6 +633,7 @@ class Media3Engine(
 
     private fun startCurrent(keepPlace: Boolean = false) {
         val r = request ?: return
+        allAudioPath = false // set again below, once the source is built
         if (rebuildBeforeStart) {
             rebuildBeforeStart = false
             player.removeListener(listener)
@@ -691,12 +698,19 @@ class Media3Engine(
         val live = archiveSpan == null && !r.channelKey.startsWith(VOD_KEY) && StreamType.lengthIsMadeUp(r.url)
         // Beta setting (Settings → Playback): off keeps main's extractors exactly; on adds the subtitle clock guard (SubtitleClock.kt).
         val syncSubtitleClock = settings.syncDvbSubtitles
-        val factory = DefaultMediaSourceFactory(if (live) androidx.media3.datasource.DataSource.Factory { LengthUnknown(dataSource.createDataSource()) } else dataSource, FlvFixingExtractors(if (syncSubtitleClock) GUARDED_EXTRACTORS else EXTRACTORS))
+        val extractors = FlvFixingExtractors(if (syncSubtitleClock) GUARDED_EXTRACTORS else EXTRACTORS)
+        val factory = DefaultMediaSourceFactory(if (live) androidx.media3.datasource.DataSource.Factory { LengthUnknown(dataSource.createDataSource()) } else dataSource, extractors)
         r.drm?.let { spec -> val manager = DrmSupport.sessionManager(spec, network); factory.setDrmSessionManagerProvider { manager } }
         // A kind of link this build has no player part for (rtsp://, Smooth Streaming): the error card, not a crash (report #132).
         val isHls = item.localConfiguration?.mimeType == androidx.media3.common.MimeTypes.APPLICATION_M3U8
+        // Reports 278, 279, 330 (setting, off by default): a live HLS channel read as one TS stream, so every sound PID is a track.
+        // Not archives, films, DRM or the rewind buffer; a link that failed so before it played goes back to the HLS player.
+        allAudioPath = settings.hlsAllAudio && isHls && live && local == null && r.drm == null && allAudioFailed != r.url
         val source = try {
-            if (hlsReadStream == r.url && r.drm == null && isHls) {
+            if (allAudioPath) {
+                androidx.media3.exoplayer.source.ProgressiveMediaSource.Factory({ HlsAsTsDataSource(dataSource.createDataSource()) }, extractors)
+                    .createMediaSource(item.buildUpon().setMimeType(MimeTypes.VIDEO_MP2T).build())
+            } else if (hlsReadStream == r.url && r.drm == null && isHls) {
                 // Second try without trusting the playlist's CODECS; the subtitle clock guard when the setting is on.
                 androidx.media3.exoplayer.hls.HlsMediaSource.Factory(dataSource).setAllowChunklessPreparation(false)
                     .setExtractorFactory(if (syncSubtitleClock) SubtitleClockHlsExtractorFactory(ignorePlaylistCodecs = true) else HlsIgnoringPlaylistCodecs)
@@ -812,8 +826,21 @@ class Media3Engine(
         startCurrent(keepPlace = true)
     }
 
+    /** Reports 278, 279, 330: a list read as one stream failed or stalled before it played: once, the usual HLS player instead. */
+    private fun leaveAllAudioPath(r: Request, why: String): Boolean {
+        if (!allAudioPath || r.played) return false
+        allAudioFailed = r.url
+        app.tiviate.data.EventLog.note("Player", "${app.tiviate.data.Logs.archiveForm(r.url)}: every sound track failed (${app.tiviate.data.Logs.clean(why).take(160)}); the usual HLS player instead")
+        main.removeCallbacks(retryRunnable)
+        reconnector.reset()
+        _state.update { it.copy(retrying = 0, notice = null) }
+        startCurrent()
+        return true
+    }
+
     private fun handleError(error: PlaybackException) {
         val r = request ?: return
+        if (leaveAllAudioPath(r, generateSequence<Throwable>(error) { it.cause }.last().let { it.message ?: it.javaClass.simpleName })) return
         // A portal's link refused before it played (report 305: create_link's answered 404 every time): the channel's own
         // link, or back to create_link's, once each.
         val refused = httpStatus(error)

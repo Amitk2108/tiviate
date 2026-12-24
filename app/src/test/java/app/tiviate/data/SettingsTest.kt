@@ -129,6 +129,7 @@ class SettingsTest {
         assertFalse(d.subtitlesForAll)
         assertNull(d.preferredTextLanguage)
         assertFalse(d.syncDvbSubtitles)
+        assertFalse("every HLS sound track is off by default", d.hlsAllAudio)
         assertEquals(DisplayMode.FIT, d.displayMode)
         assertEquals(100, d.zoomPercent)
         assertFalse(d.autoStartOnBoot)
@@ -139,7 +140,7 @@ class SettingsTest {
         store.update {
             it.copy(
                 confirmExit = false, upDownMode = UpDownMode.ZAP, preferredAudioLanguage = "hi", subtitlesForAll = true,
-                preferredTextLanguage = "en", syncDvbSubtitles = true, displayMode = DisplayMode.RATIO_16_9, zoomPercent = 120, autoStartOnBoot = true,
+                preferredTextLanguage = "en", syncDvbSubtitles = true, hlsAllAudio = true, displayMode = DisplayMode.RATIO_16_9, zoomPercent = 120, autoStartOnBoot = true,
                 epgPastDays = 3, updateOnStart = false, updateIntervalHours = 24,
             )
         }
@@ -150,6 +151,7 @@ class SettingsTest {
         assertTrue(s.subtitlesForAll)
         assertEquals("en", s.preferredTextLanguage)
         assertTrue(s.syncDvbSubtitles)
+        assertTrue(s.hlsAllAudio)
         assertEquals(DisplayMode.RATIO_16_9, s.displayMode)
         assertEquals(120, s.zoomPercent)
         assertTrue(s.autoStartOnBoot)

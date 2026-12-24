@@ -213,6 +213,8 @@ data class AppSettings(
     val preferredTextLanguage: String? = null,
     /** Beta: put DVB subtitle pages on the stream's own clock (see SubtitleClock.kt). Off keeps main's extractors. */
     val syncDvbSubtitles: Boolean = false,
+    /** Reports 278, 279, 330: live HLS channels of plain TS segments read as one stream, so every sound track shows (HlsAsTsDataSource). */
+    val hlsAllAudio: Boolean = false,
     val displayMode: DisplayMode = DisplayMode.FIT,
     val zoomPercent: Int = 100,
     val autoStartOnBoot: Boolean = false,
@@ -615,6 +617,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
             p[SUBS_FOR_ALL] = next.subtitlesForAll
             p.setOrRemove(TEXT_LANG, next.preferredTextLanguage)
             p[SYNC_DVB_SUBS] = next.syncDvbSubtitles
+            p[HLS_ALL_AUDIO] = next.hlsAllAudio
             p[DISPLAY_MODE] = next.displayMode.name
             p[ZOOM] = next.zoomPercent
             p[AUTO_START] = next.autoStartOnBoot
@@ -830,6 +833,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         subtitlesForAll = p[SUBS_FOR_ALL] ?: false,
         preferredTextLanguage = p[TEXT_LANG],
         syncDvbSubtitles = p[SYNC_DVB_SUBS] ?: false,
+        hlsAllAudio = p[HLS_ALL_AUDIO] ?: false,
         displayMode = p[DISPLAY_MODE]?.let { runCatching { DisplayMode.valueOf(it) }.getOrNull() } ?: DisplayMode.FIT,
         zoomPercent = p[ZOOM] ?: 100,
         autoStartOnBoot = p[AUTO_START] ?: false,
@@ -1056,6 +1060,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         private val SUBS_FOR_ALL = booleanPreferencesKey("subtitles_for_all")
         private val TEXT_LANG = stringPreferencesKey("preferred_text_language")
         private val SYNC_DVB_SUBS = booleanPreferencesKey("sync_dvb_subtitles")
+        private val HLS_ALL_AUDIO = booleanPreferencesKey("hls_all_audio")
         private val DISPLAY_MODE = stringPreferencesKey("display_mode")
         private val ZOOM = intPreferencesKey("zoom_percent")
         private val AUTO_START = booleanPreferencesKey("auto_start_on_boot")
