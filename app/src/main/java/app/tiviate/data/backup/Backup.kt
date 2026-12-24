@@ -139,6 +139,9 @@ class Backup(private val db: TiviateDatabase, private val settings: SettingsStor
     }
 
     /** Hidden, sorted, renamed channels, their guide links and own numbers: once the channels are there. */
+    /** Only the channel choices of a synced setup, on the channels there are (one whose playlist loaded later). */
+    suspend fun applyChannelChoices(json: String) = applyChannelChoices(JSONObject(json))
+
     private suspend fun applyChannelChoices(root: JSONObject) {
         val channels = root.optJSONArray("channels") ?: JSONArray()
         val oldAutoSource = HashMap<Long, Long>() // old guide source id -> its playlist

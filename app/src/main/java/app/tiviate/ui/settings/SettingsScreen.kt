@@ -650,6 +650,12 @@ private fun AiSection() {
     SectionColumn {
         Caption(t("Ask Tiviate in your own words: play a channel, find what's on, record, change a setting, or ask how something works and why a channel won't play. It uses your own AI key, so each question costs a little on that AI account."))
         ValueRow(t("AI service"), service.label, "setting_ai_service") { pickingService = true }
+        // GitHub #200 (trmdi): the buttons go, the key and its other uses (subtitles) stay. Also without a service chosen.
+        ToggleRow(
+            t("Show Ask Tiviate"), settings.assistantShown,
+            { scope.launch { graph.settings.update { it.copy(assistantShown = !it.assistantShown) } } },
+            tag = "setting_assistant_shown", caption = t("Off hides its buttons in the side menu, the options, Search and the phone's bar. Your key stays."),
+        )
         if (service != app.tiviate.data.ai.AiService.OFF) {
             TvTextField(
                 t("Key"), key, { key = it },

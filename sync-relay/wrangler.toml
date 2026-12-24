@@ -1,0 +1,24 @@
+# Tiviate's sync relay (see src/index.js and README.md).
+name = "tiviate-sync"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+# One row per sync code: the token's SHA-256 and the setup as the app sealed it (schema.sql).
+[[d1_databases]]
+binding = "DB"
+database_name = "tiviate-sync"
+database_id = "5c4051da-1d25-45e3-8b6a-1a3ab8cbcc3b"
+
+# Daily: deletes setups no device opened for 180 days.
+[triggers]
+crons = ["17 3 * * *"]
+
+# At most 60 requests a minute from one address (a household's TVs together stay far below it).
+[[ratelimits]]
+name = "LIMITER"
+namespace_id = "1002"
+
+  [ratelimits.simple]
+  limit = 60
+  period = 60

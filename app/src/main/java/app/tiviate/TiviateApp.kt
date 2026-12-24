@@ -31,6 +31,8 @@ class TiviateApp : Application(), SingletonImageLoader.Factory {
             }
         }
         // Parental control's "Hide adult films and series" (discussion #177): the film and series lists read it from the database.
+        // Settings → Sync → "Sync by itself": changes made here go out soon after (GitHub #203).
+        graph.deviceSync.watchChanges()
         graph.appScope.launch(kotlinx.coroutines.Dispatchers.IO) {
             graph.settings.settings.map { it.hideAdult }.distinctUntilChanged().collect { graph.library.hideAdult(it) }
         }

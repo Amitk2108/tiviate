@@ -418,6 +418,8 @@ class PhoneFeaturesTest {
         try {
             start(xtream = false, awaitHome = false) { it.copy(startFullscreen = true, guideScreen = true) }
             rule.waitUntil(15_000) { graph.player.current.value != null && graph.player.engine.state.value.isPlaying }
+            // The channel's banner first goes by itself (a Back while it shows closes it, as on a TV).
+            rule.waitUntil(15_000) { !rule.onAllNodesWithTagExists("zap_banner") }
             rule.waitForIdle()
             Remote.back()
             // The guide in the layout the screen gets (the phone one on a phone-sized screen), not a turn upright that never comes.

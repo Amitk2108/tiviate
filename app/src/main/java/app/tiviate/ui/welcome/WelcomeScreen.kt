@@ -88,6 +88,7 @@ fun WelcomeScreen() {
         runCatching { pick.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) }.onFailure { note = t("This device can't pick a file.") }
     }
     var browsing by remember { mutableStateOf(false) }
+    var joining by remember { mutableStateOf(false) }
     val onTv = app.tiviate.ui.LocalFormFactor.current == app.tiviate.ui.FormFactor.TV
     val restore: @Composable () -> Unit = {
         latest?.let { f ->
@@ -95,9 +96,12 @@ fun WelcomeScreen() {
         }
         // TVs: Tiviate's own folders, which the remote can use (Reddit, Sir-3842: Fire TV's picker showed the file but couldn't select it).
         ActionButton(t("Restore a backup"), { if (onTv) browsing = true else openPicker() }, tag = "welcome_restore", icon = Icons.Rounded.Restore)
+        // Cloud sync (owner, 24 Dec): the other devices' setup, encrypted, from their sync code.
+        ActionButton(t("Restore with a sync code"), { joining = true }, tag = "welcome_sync_code", icon = Icons.Rounded.Key)
         // Reddit (NoAmoeba3464): set up one box, then sync the others, without adding a playlist on each first.
         ActionButton(t("Sync from another device"), { app.tiviate.ui.settings.settingsOpenSection("Sync"); nav.push(Screen.Settings) }, tag = "welcome_sync", icon = Icons.Rounded.Sync)
     }
+    if (joining) app.tiviate.ui.settings.SyncCodeDialog { joining = false }
     if (browsing) BackupBrowserDialog({ browsing = false; graph.restoreRequest.value = it }, { browsing = false }) { browsing = false; openPicker() }
     val caption = note ?: t("New device or a reinstall? Your playlists and settings come back.")
     val sources: @Composable (Dp, Boolean) -> Unit = { height, phone ->

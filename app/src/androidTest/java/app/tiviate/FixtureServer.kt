@@ -43,7 +43,41 @@ class FixtureServer {
     /** Reports posted to the stand-in relay (/report), as sent. */
     val reports = java.util.concurrent.CopyOnWriteArrayList<String>()
 
-    fun start(): FixtureServer {
+    /** The sync relay's stand-in (sync-relay/src/index.js): by the token's SHA-256, a version and the sealed setup (null once deleted). */
+    val relay = HashMap<String, Pair<Int, ByteArray?>>()
+
+    private fun syncRelay(request: RecordedRequest): MockResponse {
+        val token = Regex("^Bearer ([A-Za-z0-9_-]{43})$").find(request.getHeader("Authorization").orEmpty())?.groupValues?.get(1)
+            ?: return MockResponse().setResponseCode(401)
+        val id = java.security.MessageDigest.getInstance("SHA-256").digest(token.toByteArray()).joinToString("") { "%02x".format(it) }
+        synchronized(relay) {
+            val e = relay[id]
+            return when (request.method) {
+                "GET" -> when {
+                    e == null -> MockResponse().setResponseCode(404)
+                    e.second == null -> MockResponse().setResponseCode(410)
+                    else -> MockResponse().setHeader("ETag", "\"${e.first}\"").setBody(Buffer().write(e.second!!))
+                }
+                "PUT" -> {
+                    val body = request.body.readByteArray()
+                    val ifMatch = request.getHeader("If-Match")
+                    when {
+                        e != null && e.second == null -> MockResponse().setResponseCode(410)
+                        request.getHeader("If-None-Match") == "*" ->
+                            if (e != null) MockResponse().setResponseCode(412) else { relay[id] = 1 to body; MockResponse().setHeader("ETag", "\"1\"") }
+                        ifMatch == null -> MockResponse().setResponseCode(428)
+                        e == null || ifMatch != "\"${e.first}\"" -> MockResponse().setResponseCode(412)
+                        else -> { relay[id] = e.first + 1 to body; MockResponse().setHeader("ETag", "\"${e.first + 1}\"") }
+                    }
+                }
+                "DELETE" -> { relay[id] = (e?.first ?: 0) + 1 to null; MockResponse().setResponseCode(204) }
+                else -> MockResponse().setResponseCode(405)
+            }
+        }
+    }
+
+    /** [port] 0 picks a free one; a fixed one gives two devices the same playlist links (LiveSyncCheck). */
+    fun start(port: Int = 0): FixtureServer {
         server.dispatcher = object : Dispatcher() {
             override fun dispatch(request: RecordedRequest): MockResponse {
                 val path = request.requestUrl?.encodedPath.orEmpty()
@@ -52,6 +86,7 @@ class FixtureServer {
                 val seriesId = request.requestUrl?.queryParameter("series_id")?.toLongOrNull()
                 return when {
                     path == "/portal.php" -> stalker(request)
+                    path == "/v1/sync" -> syncRelay(request)
                     // The report relay (report-relay/): it files the report and answers with its number.
                     path == "/report" && request.method == "POST" -> { reports += request.body.readUtf8(); MockResponse().setBody("""{"number":7}""") }
                     path == "/player_api.php" && query == "get_live_categories" ->
@@ -283,7 +318,7 @@ class FixtureServer {
                 }
             }
         }
-        server.start()
+        server.start(port)
         return this
     }
 

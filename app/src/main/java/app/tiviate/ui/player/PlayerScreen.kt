@@ -331,7 +331,7 @@ fun PlayerScreen() {
             OptionItem("option_search", t("Search"), null) { vm.close(); nav.push(Screen.Search) },
             OptionItem("option_settings", t("Settings"), null) { vm.close(); nav.push(Screen.Settings) },
             // Ask Tiviate as an option card, so a remote button can open it too (Settings → Remote control → Remote buttons).
-            if (!kidsOn) OptionItem("option_assistant", t("Ask Tiviate"), null) { vm.close(); nav.push(Screen.Assistant) } else null,
+            if (!kidsOn && settings.assistantShown) OptionItem("option_assistant", t("Ask Tiviate"), null) { vm.close(); nav.push(Screen.Assistant) } else null,
         )
     }
 

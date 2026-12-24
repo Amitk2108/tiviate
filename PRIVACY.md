@@ -1,6 +1,7 @@
 # Privacy
 
-Tiviate has no accounts, no ads and no tracking. Your playlists, logins and settings stay on your device.
+Tiviate has no accounts, no ads and no tracking. Your playlists, logins and settings stay on your device (with
+**Sync code** on, a copy locked on the device goes to a relay that can't open it; see below).
 
 Tiviate only connects to the servers you add (your playlists and TV guides), to GitHub to check for updates, and to the
 services you turn on yourself (film details, subtitles, sports scores, an AI assistant).
@@ -26,6 +27,28 @@ can carry on after a restart; **New conversation** deletes it.
 It never sends your logins, passwords, playlist or guide links, or the PIN. That service's own privacy policy applies to
 what it receives, and its charges go to your account with it. Your key stays on this device: it isn't in backups or in
 sync between devices. **Report this answer** sends the question and the answer to the developer as a report (see below).
+
+## Sync with a code
+
+**Settings → Sync → Sync code** (off until you turn it on) keeps your setup the same on your devices without an account,
+the way Brave's sync chain works. Your devices share a 16-character code; the code never leaves them.
+
+- From the code (16 random characters), each device makes two things, with PBKDF2-SHA256 (100,000 rounds) and then
+  HKDF-SHA256: a key, and a token that names your setup on the relay. They can't be worked out from each other, and
+  neither gives the code away.
+- Before your setup leaves the device it is compressed and locked with that key (AES-256-GCM). Only a device with the
+  code can open it; the relay and the developer can't.
+- The relay keeps, per code, only the locked setup, a version number, the date it was last used, and a keyed hash
+  (HMAC-SHA256, with a secret only the relay has) of the token, not the token. Nothing in it says whose a setup is. Its code is public in this repository
+  ([sync-relay/](sync-relay/src/index.js)); it runs on Cloudflare Workers with a Cloudflare D1 database, and logs nothing.
+  Like any web server, Cloudflare sees the address a request comes from.
+- What's in the locked setup: your playlists (names and servers), favourites, recent channels, own groups, profiles,
+  hidden, renamed and renumbered channels, guide links, watch progress and watched marks, settings (with the film and
+  subtitle keys you added), and the names of the devices that use the code (so you can see and remove them). Playlist logins
+  (usernames, passwords, playlist links) are left out unless you turn on **Sync playlist logins**; your AI key and this
+  device's own sync settings are never in it.
+- A setup no device opened for 180 days is deleted. **Delete from the server** deletes it at once for all your devices.
+  **Change the sync code** moves it to a new code and the old one stops working, for when a code got out.
 
 ## Reports to the developer
 

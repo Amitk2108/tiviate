@@ -2,6 +2,37 @@
 
 All notable changes to Tiviate. Versions follow `versionName` in `app/build.gradle.kts`.
 
+## 0.9.26 — 2026-12-24
+
+### New
+- **Sync with a code** (asked for by many): Settings → Sync → Sync code (encrypted) keeps one setup on all your TVs,
+  phones and tablets across the internet, without an account, the way Brave's sync chain works. Your setup is locked
+  on the device (AES-256-GCM, with a key made from the code) before it leaves; the server keeps only the locked bytes
+  and can't read them. See the devices that use the code and remove one, change the code if it got out (the old one
+  stops working at once), or delete it from the server. Playlist logins stay on each device unless you turn on
+  "Sync playlist logins". The server's code is in `sync-relay/`; what it keeps is in PRIVACY.md.
+- **Restore with a sync code** on the first screen: a new device gets the playlists, favourites, channel names and
+  numbers and settings of your others. On a TV, the code can be sent from your phone.
+- **Changes sync soon after you make them** (GitHub #203, Romerski): with "Sync by itself" on, a favourite, a group, a
+  channel choice or a setting changed on one device goes to the others about half a minute later, not only when the
+  app is opened or left.
+- **Show Ask Tiviate** (GitHub #200, trmdi): Settings → AI assistant → Show Ask Tiviate off hides its buttons in the side
+  menu, the options, Search and the phone's bar. Your key stays.
+- **The Sources card can be hidden and moved** (GitHub #206, zlxyc): Settings → Remote control → Option cards now lists
+  it like the other cards.
+
+### Fixed
+- **Tvheadend links with a login** (discussion #208, SileC): a link like `http://user:pass@host:9981/playlist/auth/channels`
+  now also logs in where the server asks for a Digest login (Tvheadend's default), not only Basic.
+- **Sync could undo another device's channel choices**: a device whose playlist hadn't loaded (its login wasn't entered
+  yet) sent its empty channel list with any other change, and the other devices' hidden, renamed and renumbered
+  channels went back. Each device now sends only what it changed; the choices it couldn't apply arrive once its
+  channels have loaded. Also for Google Drive, WebDAV and folder sync.
+- **The channel list opened a few rows above the playing channel** in a long group: it opens on the playing channel
+  again, also before the list has finished loading.
+- **Save to Downloads copied only a tiny list file** for a recording kept as HLS parts (0.9.25): those aren't offered
+  until they can be saved whole.
+
 ## 0.9.25 — 2026-12-24
 
 ### New

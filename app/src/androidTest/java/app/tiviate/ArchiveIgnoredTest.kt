@@ -46,7 +46,8 @@ class ArchiveIgnoredTest {
         Remote.left()
         rule.waitForIdle()
         Remote.ok()
-        rule.waitUntil(20_000) { rule.textExists("No archive for this programme: the channel's server sent live TV") }
+        // "programme", or "program" where the TV is set to US English.
+        rule.waitUntil(20_000) { rule.textExists("the channel's server sent live TV") }
         rule.waitUntil(10_000) { graph.player.catchup.value == null && graph.player.engine.state.value.isPlaying }
     }
 }

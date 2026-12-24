@@ -12,6 +12,7 @@ internal val SETTINGS_CATALOGUE: List<SettingInfo> = listOf(
     SettingInfo("setting_ai_model", "Model", "AI assistant", null, null),
     SettingInfo("setting_ai_changes", "Let the assistant change settings", "AI assistant", null, "Each change shows Undo. Off: it only says where a setting is."),
     SettingInfo("setting_ai_open", "Talk to Tiviate now", "AI assistant", null, null),
+    SettingInfo("setting_assistant_shown", "Show Ask Tiviate", "AI assistant", null, "Off hides its buttons in the side menu, the options, Search and the phone's bar. Your key stays."),
     SettingInfo("setting_ai_subtitles", "Translate subtitles with AI", "AI assistant", null, "Subtitles that are on are translated as they appear. Each new line is one short question to the AI service, so a quick, cheap model is best. Subtitles sent as pictures stay as they are."),
     SettingInfo("setting_ai_subtitles_bilingual", "Show the original above the translation", "AI assistant", null, null),
     SettingInfo("setting_ai_translation_color", "Translation colour", "AI assistant", null, null),

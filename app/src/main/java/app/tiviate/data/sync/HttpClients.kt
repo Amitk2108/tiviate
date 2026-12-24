@@ -29,10 +29,42 @@ object HttpClients {
         .dns(Ipv4FirstDns())
         .cookieJar(SessionCookies())
         .addInterceptor { chain ->
-            val req = withUrlLogin(chain.request())
-            chain.proceed(if (req.header("User-Agent") == null) req.newBuilder().header("User-Agent", userAgent).build() else req)
+            val original = chain.request()
+            val req = withUrlLogin(original).let { if (it.header("User-Agent") == null) it.newBuilder().header("User-Agent", userAgent).build() else it }
+            val response = chain.proceed(req)
+            // Discussion #208 (SileC): Tvheadend asks for Digest by default, not Basic: answered once with the address's login.
+            val challenge = response.headers("WWW-Authenticate").firstOrNull { it.startsWith("Digest", ignoreCase = true) }
+            val url = original.url
+            if (response.code != 401 || challenge == null || url.username.isEmpty() || original.header("Authorization") != null) return@addInterceptor response
+            response.close()
+            val path = req.url.encodedPath + (req.url.encodedQuery?.let { "?$it" } ?: "")
+            chain.proceed(req.newBuilder().header("Authorization", digestLogin(challenge, req.method, path, url.username, url.password)).build())
         }
         .build()
+
+    /** The answer to a Digest challenge (RFC 7616: MD5 or SHA-256, qop "auth" or none). */
+    internal fun digestLogin(
+        challenge: String, method: String, uri: String, user: String, password: String,
+        cnonce: String = java.util.UUID.randomUUID().toString().replace("-", "").take(16), nc: String = "00000001",
+    ): String {
+        val p = Regex("""(\w+)=(?:"([^"]*)"|([^,\s]*))""").findAll(challenge.substringAfter(' '))
+            .associate { it.groupValues[1].lowercase() to it.groupValues[2].ifEmpty { it.groupValues[3] } }
+        val realm = p["realm"].orEmpty()
+        val nonce = p["nonce"].orEmpty()
+        val qop = p["qop"]?.split(',')?.map { it.trim() }?.firstOrNull { it == "auth" }
+        val algorithm = p["algorithm"]
+        val digest = java.security.MessageDigest.getInstance(if (algorithm?.startsWith("SHA-256", ignoreCase = true) == true) "SHA-256" else "MD5")
+        fun h(s: String) = digest.digest(s.toByteArray()).joinToString("") { "%02x".format(it) }
+        val ha1 = h("$user:$realm:$password")
+        val ha2 = h("$method:$uri")
+        val response = if (qop != null) h("$ha1:$nonce:$nc:$cnonce:$qop:$ha2") else h("$ha1:$nonce:$ha2")
+        return buildString {
+            append("Digest username=\"$user\", realm=\"$realm\", nonce=\"$nonce\", uri=\"$uri\", response=\"$response\"")
+            if (qop != null) append(", qop=$qop, nc=$nc, cnonce=\"$cnonce\"")
+            p["opaque"]?.let { append(", opaque=\"$it\"") }
+            algorithm?.let { append(", algorithm=$it") }
+        }
+    }
 
     /**
      * GitHub #193 (zlxyc, a Tvheadend link "http://user:pass@host:9981/playlist/auth/channels"): the login in the address

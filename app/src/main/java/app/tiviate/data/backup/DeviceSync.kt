@@ -19,6 +19,8 @@ interface SyncSide {
     suspend fun apply(json: String)
     /** No playlist yet: a new device takes the setup without asking. */
     suspend fun isEmpty(): Boolean
+    /** Only the channel choices of [json] (hidden, renamed, own numbers…), on the channels this device has. */
+    suspend fun applyChannels(json: String) {}
 }
 
 /** What this device's setup and the store's were, part by part ([SyncEngine.parts]), after the last sync with each store. */
@@ -30,9 +32,12 @@ interface SyncBases {
 enum class SyncResult { IN_SYNC, SENT, RECEIVED, MERGED, CHOOSE, FAILED }
 
 /** Why a sync failed, in words a viewer can act on (GitHub #92: "check the connection and the login" said nothing). */
-enum class SyncProblem { WRONG_CODE, UNREACHABLE, OTHER }
+enum class SyncProblem { WRONG_CODE, UNREACHABLE, OTHER, NO_SETUP, CODE_CHANGED, REMOVED }
 
 fun syncProblem(e: Throwable): SyncProblem = when {
+    e is CloudMissing -> SyncProblem.NO_SETUP
+    e is CloudGone -> SyncProblem.CODE_CHANGED
+    e is CloudRemoved -> SyncProblem.REMOVED
     // 429: the other device refuses every code for a while after too many wrong ones (PhoneLink).
     e.message?.contains("HTTP 403") == true || e.message?.contains("HTTP 401") == true ||
         e.message?.contains("HTTP 429") == true -> SyncProblem.WRONG_CODE
@@ -73,24 +78,40 @@ class SyncEngine(private val side: SyncSide, private val bases: SyncBases) {
             else -> {
                 val (bl, br) = bases.get(store.id)
                 if (bl == null || br == null) return@runCatching if (side.isEmpty()) done(take(remote), remote, SyncResult.RECEIVED) else SyncResult.CHOOSE
-                val l = parts(local); val r = parts(remote); val baseL = hashes(bl); val baseR = hashes(br)
+                var current = local
+                var l = parts(current)
+                val r = parts(remote); val baseL = hashes(bl).toMutableMap(); val baseR = hashes(br)
+                // Channel choices this device couldn't apply (their playlist hadn't loaded: its login was entered later) go
+                // on once the channels are there. Not a change of this device's: what it couldn't apply stays the store's.
+                if (CHANNELS in r && l[CHANNELS] == baseL[CHANNELS] && r[CHANNELS] == baseR[CHANNELS] && l[CHANNELS] != r[CHANNELS]) {
+                    side.applyChannels(remote)
+                    current = side.snapshot()
+                    l = parts(current)
+                    l[CHANNELS]?.let { baseL[CHANNELS] = it }
+                }
                 val all = l.keys + r.keys
                 // A part that differs only because a device keeps it its own way (neither side changed it) stays as it is.
                 val take = all.filter { l[it] == baseL[it] && r[it] != baseR[it] && l[it] != r[it] }.toSet()
                 val send = all.any { l[it] != baseL[it] && l[it] != r[it] }
-                val newLocal = if (take.isEmpty()) local else take(merge(local, remote, take))
+                val newLocal = if (take.isEmpty()) current else take(merge(current, remote, take))
                 val result = when {
                     take.isEmpty() && !send -> SyncResult.IN_SYNC
                     take.isEmpty() -> SyncResult.SENT
                     !send -> SyncResult.RECEIVED
                     else -> SyncResult.MERGED
                 }
-                if (send) { store.write(newLocal); done(newLocal, newLocal, result) } else done(newLocal, remote, result)
+                // What goes to the store: this device's changes, and the store's own version of every part this device
+                // didn't change. A phone without a playlist's login has no channel choices; its other change mustn't wipe
+                // the TV's renamed and renumbered channels.
+                val keep = all.filter { it !in take && l[it] == baseL[it] && l[it] != r[it] }.toSet()
+                val written = if (keep.isEmpty()) newLocal else merge(newLocal, remote, keep)
+                if (send) { store.write(written); done(newLocal, written, result) } else done(newLocal, remote, result)
             }
         }
     }.getOrElse { if (it is kotlinx.coroutines.CancellationException) throw it; onFailure(it); SyncResult.FAILED }
 
     companion object {
+        private const val CHANNELS = "channels"
         private val HEADER = listOf("app", "format", "version", "createdAt")
         /** Tables that only make sense together (ids pointing at each other) are one part. */
         private val TOGETHER = mapOf(
@@ -114,6 +135,13 @@ class SyncEngine(private val side: SyncSide, private val bases: SyncBases) {
         fun parts(json: String): Map<String, String> =
             slots(json).entries.groupBy({ TOGETHER[it.key] ?: it.key }, { it.key + "=" + canonical(it.value) })
                 .mapValues { (_, v) -> sha256(v.joinToString("\n")).take(16) }
+
+        /** Whether [json]'s parts differ from [base] (one side of a [SyncBases] entry), leaving out [ignoring]. */
+        fun changed(json: String, base: String, ignoring: Set<String> = emptySet()): Boolean {
+            val now = parts(json)
+            val then = hashes(base)
+            return (now.keys + then.keys).any { it !in ignoring && now[it] != then[it] }
+        }
 
         private fun hashes(json: String): Map<String, String> = JSONObject(json).let { o -> o.keys().asSequence().associateWith { o.getString(it) } }
 

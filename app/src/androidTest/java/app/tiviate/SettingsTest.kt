@@ -230,7 +230,9 @@ class SettingsTest {
         Remote.ok()
         rule.waitForIdle()
         Remote.right()
-        rule.downUntilFocused("Organise from your phone", tries = 25)
+        // By its tag: the TV may show "Organize" (US English), and each playlist card takes several presses.
+        repeat(40) { if (runCatching { rule.onNodeWithTag("setting_organise_phone").assertIsFocused() }.isFailure) { Remote.down(); rule.waitForIdle() } }
+        rule.onNodeWithTag("setting_organise_phone").assertIsFocused()
         Remote.ok()
         rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("phone_code") }
         val screen = rule.onRoot().fetchSemanticsNode().size.height

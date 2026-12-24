@@ -105,6 +105,7 @@ fun PhonePanel(
         Step(4, when (form) {
             PhoneLink.Form.PLAYLIST -> t("Send your login, a link or an M3U file. The playlist then loads here.")
             PhoneLink.Form.KEYS -> t("Paste your keys and send them. They're saved and checked here.")
+            PhoneLink.Form.SYNC_CODE -> t("Type or paste your sync code and send it.")
             PhoneLink.Form.ORGANISE, PhoneLink.Form.SYNC -> t("Hide, rename and move groups and channels on the phone; changes show here at once.")
             PhoneLink.Form.ASK -> t("Type, or speak with your phone's microphone: the TV answers here and on screen.")
         })

@@ -121,7 +121,7 @@ fun PhoneBottomBar(selected: PhoneTab, onHome: Boolean = false) {
             }
         }
         // GitHub #190 (trmdi), discussion #189: Ask Tiviate in the bar, as it answers about everything, not one channel.
-        val aiOn by graph.settings.screenSettings.map { it.aiService != app.tiviate.data.ai.AiService.OFF }.collectAsState(initial = false)
+        val aiOn by graph.settings.screenSettings.map { it.aiService != app.tiviate.data.ai.AiService.OFF && it.assistantShown }.collectAsState(initial = false)
         val kids by graph.profiles.kidsOn.collectAsState(initial = false)
         if (aiOn && !kids) {
             BarItem(Icons.Rounded.AutoAwesome, t("Ask Tiviate"), false, "tab_ask") { nav.push(Screen.Assistant) }

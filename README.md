@@ -150,6 +150,9 @@ Your login is saved on the TV only and can be edited or removed in *Settings →
 Typing with the remote is slow: **Easier with your phone** on the same screen shows a QR code. Scan it with your
 phone (same Wi-Fi), and send the login, a link or an M3U file from the phone; the playlist then loads on the TV.
 
+Already set up on another TV or phone? **Restore with a sync code** on the first screen brings its playlists,
+favorites, channel names and numbers and settings (see [Sync with a code](#-sync-with-a-code)).
+
 ---
 
 ## ✨ Features
@@ -231,6 +234,45 @@ server of ours and there's still no account. Off until you turn it on.
   keys, and deletes nothing; locked Settings and channels still ask for the PIN; not in a kids profile. Your key stays
   on the device (not in backups). Each question costs a little on your AI account — a fast, cheap model works well.
   What is sent: [PRIVACY.md](PRIVACY.md)
+
+### 🔐 Sync with a code
+One setup on all your TVs, phones and tablets, across the internet, **without an account**: the way Brave's sync chain
+works. *Settings → Sync → Sync code (encrypted)* → **Start syncing with a new code**, then enter that code on your other
+devices (or **Restore with a sync code** on a new one's first screen; on a TV the code can come from your phone).
+
+- **Locked before it leaves the device.** From the code, each device makes a key and a separate token
+  (PBKDF2-SHA256 with 100,000 rounds, then HKDF-SHA256). Your setup is compressed and encrypted with the key
+  (AES-256-GCM) on the device; the server only ever gets those locked bytes. It files them under a keyed hash (HMAC) of
+  the token, with a secret only the server has, so it can't open them, can't tell whose they are, and never sees the code.
+- **Can someone guess or work out a code?** No. A code is 16 random characters from Android's secure random generator
+  (about 10²⁴ possibilities), not made from your device, account or the time, so the public source code doesn't help
+  anyone predict one. The server answers 60 requests a minute per address at most; guessing a code that way would take
+  far longer than the age of the universe. Even a stolen copy of the server's database is no use for guessing, since it
+  holds only keyed hashes and locked bytes.
+- **Everything syncs**: favorites, recent channels, your groups, hidden, renamed and renumbered channels, guide links,
+  watch progress and all settings. Changes go to your other devices when an app opens, when you leave it and about
+  half a minute after you change something.
+- **Playlist logins stay on each device by default.** Turn on *Sync playlist logins* to send usernames, passwords
+  and playlist links too, locked like the rest. Off, a new device gets the playlists and asks for their logins once.
+- **You stay in control**: see the devices that use the code and remove one; **Change the sync code** if it got out
+  (the old code stops working on every device at once); **Delete from the server** at any time. A setup no device
+  opened for 180 days is deleted.
+- **Open code**: the app side is [CloudSync.kt](app/src/main/java/app/tiviate/data/backup/CloudSync.kt), the whole
+  server is about 100 lines in [sync-relay/](sync-relay/src/index.js) (a Cloudflare Worker). What it stores:
+  [PRIVACY.md](PRIVACY.md#sync-with-a-code).
+
+|  | Brave sync chain | Tiviate sync code |
+| --- | --- | --- |
+| Account needed | No | No |
+| How a device joins | A 24-word code or its QR code | A 16-character code, typed or sent from a phone |
+| Encrypted on the device before upload | Yes | Yes (AES-256-GCM, key made from the code) |
+| The server can read your data | No | No: it keeps locked bytes and a keyed hash of a token |
+| See and remove devices | Yes | Yes |
+| A code that got out | Delete the chain and set it up again | *Change the sync code*: the old one stops at once |
+| Passwords / logins | Optional | Playlist logins optional, off by default |
+| Server code public | Yes | Yes ([sync-relay/](sync-relay/)) |
+
+Rather not use a server at all? The same Wi-Fi, your own Google Drive, WebDAV or a synced folder still work as before.
 
 ### 📱 Phones and tablets
 - **Touch everywhere**: tap, long-press and scroll on every screen, with haptic feedback
@@ -335,7 +377,7 @@ server of ours and there's still no account. Off until you turn it on.
   renamed / reordered channels, guide links, where you stopped in films and episodes, watched marks and all settings in one file in `Download/Tiviate` (or Tiviate's own folder on TVs that don't allow it); restore from
   the list, pick any backup file, or open one from a file manager, for example after reinstalling
 - **Sync between devices** (Settings → Sync): playlists, favorites, groups, watch progress and settings stay the same on
-  your TVs and phones, with no account with us: over the same Wi-Fi (no server), through a hidden folder in your own
+  your TVs and phones, with no account with us: with a [sync code](#-sync-with-a-code) (end-to-end encrypted), over the same Wi-Fi (no server), through a hidden folder in your own
   Google Drive (with your own free key, see [API_KEYS.md](docs/API_KEYS.md)), a WebDAV folder (Nextcloud, a NAS) or a
   folder another app keeps in step (Syncthing, Dropbox, a USB drive); a change on one device and a different change on
   the other are both kept

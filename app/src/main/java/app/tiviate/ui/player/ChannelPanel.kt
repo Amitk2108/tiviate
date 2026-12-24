@@ -272,13 +272,20 @@ fun ChannelPanel(
     // An empty group (Catch-up without archives, Favorites before the first one) has no row to focus: its message takes
     // the focus so Left and OK still lead back to the groups (Reddit: an empty group kept the remote stuck).
     val emptyFocus = remember { FocusRequester() }
-    LaunchedEffect(categoriesFocused, channels.itemCount, targetLoaded, initialIndex) {
-        if (!categoriesFocused) {
-            val target = if (channels.itemCount > 0) rowFocus else emptyFocus
-            repeat(10) {
-                if (runCatching { target.requestFocus() }.isSuccess) return@LaunchedEffect
-                delay(16)
+    // DeepListTest: the list opens before its rows load. Taken for an empty group, the message got the focus, and when the
+    // rows came it fell to the first one on screen, 4 above the playing channel. The message waits until loading is over,
+    // and the start row is asked again (requestFocus() doesn't throw for a row not laid out yet, Compose 1.11) until a row
+    // has the focus; then it stops, so a viewer already moving isn't pulled back.
+    LaunchedEffect(categoriesFocused, initialIndex, channels) {
+        if (categoriesFocused) return@LaunchedEffect
+        repeat(120) {
+            val loading = channels.loadState.refresh is androidx.paging.LoadState.Loading
+            when {
+                channels.itemCount > 0 -> runCatching { rowFocus.requestFocus() }
+                !loading -> { runCatching { emptyFocus.requestFocus() }; return@LaunchedEffect }
             }
+            delay(16)
+            if (focusedIndex >= 0) return@LaunchedEffect
         }
     }
 

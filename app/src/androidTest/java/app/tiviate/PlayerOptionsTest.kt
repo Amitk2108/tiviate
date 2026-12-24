@@ -67,7 +67,8 @@ class PlayerOptionsTest {
             rule.waitForIdle()
         }
         // Cards left of the starting card (e.g. Pause) are reached by going to the start first.
-        repeat(14) { i ->
+        // Room for every card: more were added since (From the start, Speed…), and Sleep timer sits far along.
+        repeat(32) { i ->
             if (runCatching { rule.onNodeWithTag(tag).assertIsFocused() }.isSuccess) {
                 Remote.ok()
                 return

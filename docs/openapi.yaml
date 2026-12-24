@@ -334,6 +334,9 @@ components:
         drive_secret:
           type: string
           description: Keys page - the client secret of that Google key.
+        sync_code:
+          type: string
+          description: Sync code page - the 16-character sync code (dashes and spaces allowed), for joining the setup of the viewer's other devices.
     ApiForm:
       type: object
       required: [code, action]

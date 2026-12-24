@@ -565,7 +565,11 @@ class MoviesSeriesTest {
             runBlocking { graph.db.recordings().observeAll().first() }.any { it.url != null && it.status == app.tiviate.data.db.RecordingStatus.DONE && it.bytes > 0 }
         }
         val saved = runBlocking { graph.db.recordings().observeAll().first() }.single()
-        org.junit.Assert.assertTrue("the whole film is in the file", java.io.File(saved.path!!).length() == saved.bytes)
+        val file = java.io.File(saved.path!!)
+        // An HLS film is kept as its local list beside its parts (StreamRecorder): the parts add up to what was counted.
+        val onDisk = if (file.name.endsWith(".m3u8")) file.parentFile!!.walk().filter { it.isFile && !it.name.endsWith(".m3u8") }.sumOf { it.length() } else file.length()
+        org.junit.Assert.assertEquals("the whole film is on disk (${file.name})", saved.bytes, onDisk)
+        org.junit.Assert.assertFalse("a list beside its parts isn't offered as one file to save", file.name.endsWith(".m3u8") && app.tiviate.data.record.Recordings.savable(saved))
         onMain { graph.player.engine.play(java.io.File(saved.path!!).toURI().toString(), emptyMap(), "test", "download") }
         rule.waitUntil(15_000) { graph.player.engine.state.value.isPlaying }
     }

@@ -215,13 +215,17 @@ object Recordings {
      */
     suspend fun saveToDownloads(context: Context, r: RecordingEntity): String = withContext(kotlinx.coroutines.Dispatchers.IO) {
         val file = File(requireNotNull(r.path) { "no file" })
-        require(file.isFile) { "kept as a folder" }
+        require(savable(r)) { "kept as a folder" }
         val mime = android.webkit.MimeTypeMap.getSingleton().getMimeTypeFromExtension(file.extension.lowercase()) ?: "video/mp2t"
         app.tiviate.data.backup.BackupFiles.saveFile(context, file.name, mime) { out -> file.inputStream().use { it.copyTo(out, 1 shl 16) } }
     }
 
-    /** True when [r] can be saved with [saveToDownloads]: finished and kept as one file. */
-    fun savable(r: RecordingEntity): Boolean = r.status == RecordingStatus.DONE && r.path?.let { File(it).isFile } == true
+    /**
+     * True when [r] can be saved with [saveToDownloads]: finished and kept as one file. An HLS copy (a film downloaded from
+     * an HLS link, or any recording on a FAT32 stick) points at its local list, a small file beside its parts: not that.
+     */
+    fun savable(r: RecordingEntity): Boolean =
+        r.status == RecordingStatus.DONE && r.path?.let { File(it).isFile && !it.endsWith(".m3u8", ignoreCase = true) } == true
 
     /** Removes a recording and its file. */
     suspend fun delete(context: Context, id: Long) {

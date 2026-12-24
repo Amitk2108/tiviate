@@ -227,6 +227,8 @@ fun SearchScreen(sports: Boolean = false, radar: Boolean = false) {
     var titles by remember { mutableStateOf<List<Triple<String, String, Screen>>>(emptyList()) }
     // A kids profile (Settings → Profiles): channels of its groups only, no films or series.
     val kids by graph.profiles.kidsOn.collectAsStateWithLifecycle(false)
+    // Not in a kids profile, nor with Ask Tiviate's buttons turned off (GitHub #200).
+    val askShown = !kids && graph.settings.screenSettings.map { it.assistantShown }.collectAsStateWithLifecycle(true).value
     LaunchedEffect(text, searchSettings.searchFavoritesFirst, searchSettings.searchLibrary, searchSettings.searchDetails, kids) {
         searching = text.isNotBlank()
         delay(300) // debounce typing
@@ -518,13 +520,13 @@ fun SearchScreen(sports: Boolean = false, radar: Boolean = false) {
                     "", text, { text = it }, Modifier.fillMaxWidth().focusRequester(field),
                     tag = "search_field", hint = t("Channel or programme"), keyboardType = KeyboardType.Text,
                     onSearch = { }, clearable = true, pill = true, leadingIcon = androidx.compose.material.icons.Icons.Rounded.Search,
-                    endRoom = (if (canSpeak) 56.dp else 0.dp) + (if (!kids) 52.dp else 0.dp),
+                    endRoom = (if (canSpeak) 56.dp else 0.dp) + (if (askShown) 52.dp else 0.dp),
                     // The guide's programmes can take seconds after the channels: the field shows the search still runs.
                     busy = searching,
                 )
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     // "Ask Tiviate": what's typed goes to the AI assistant (not in a kids profile).
-                    if (!kids) {
+                    if (askShown) {
                         val ask = t("Ask Tiviate")
                         FocusSurface(
                             onClick = { app.tiviate.ui.assistant.AssistantDraft.set(text); nav.push(Screen.Assistant) },
@@ -674,7 +676,7 @@ fun SearchScreen(sports: Boolean = false, radar: Boolean = false) {
         if (text.isNotBlank() && result.channels.isEmpty() && result.programmes.isEmpty() && result.later.isEmpty() && result.archive.isEmpty() && titles.isEmpty()) {
             Text(if (searching) t("Searching…") else tf("Nothing found for “%s”", text), modifier = Modifier.testTag("search_status"), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize))
             // Nothing by name: the assistant can still understand it ("the football tonight", "something like Friends").
-            if (!searching && !kids) app.tiviate.ui.components.ActionButton(
+            if (!searching && askShown) app.tiviate.ui.components.ActionButton(
                 tf("Ask Tiviate about “%s”", text.trim()),
                 { app.tiviate.ui.assistant.AssistantDraft.set(text); nav.push(Screen.Assistant) },
                 icon = androidx.compose.material.icons.Icons.Rounded.AutoAwesome, tag = "search_ask_assistant",

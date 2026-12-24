@@ -1,0 +1,1 @@
+New: sync with a code across the internet, end-to-end encrypted and without an account; restore with a sync code on the first screen; changes sync soon after you make them; hide Ask Tiviate; hide or move the Sources card. Fixed: Tvheadend links with a login; sync could undo another device's channel choices; the channel list opened a few rows above the playing channel.

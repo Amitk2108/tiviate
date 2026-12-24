@@ -40,6 +40,11 @@ class DeepListTest {
         rule.waitForIdle()
     }
 
+    /** The list's focus is on [name]: the player's own banner shows the playing channel's name before the list has the focus. */
+    private fun focusedOn(name: String) = rule.waitUntil(5_000) {
+        rule.onAllNodes(androidx.compose.ui.test.isFocused() and androidx.compose.ui.test.hasText(name, substring = true)).fetchSemanticsNodes().isNotEmpty()
+    }
+
     @After
     fun tearDown() {
         scenario.close()
@@ -54,8 +59,7 @@ class DeepListTest {
         repeat(20) { if (runCatching { rule.onNodeWithTag("option_channels").assertIsFocused() }.isFailure) { Remote.left(); rule.waitForIdle() } }
         Remote.ok()
         rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("channel_panel") }
-        rule.waitUntil(5_000) { rule.textExists("Big 350") }
-        Thread.sleep(500) // let the list settle and focus land
+        focusedOn("Big 350")
         Remote.down()
         Remote.ok() // tunes the focused row: only right if focus started on Big 350
         runCatching { rule.waitUntil(8_000) { graph.player.current.value?.name == "Big 351" } }
@@ -70,8 +74,7 @@ class DeepListTest {
         repeat(20) { if (runCatching { rule.onNodeWithTag("option_channels").assertIsFocused() }.isFailure) { Remote.left(); rule.waitForIdle() } }
         Remote.ok()
         rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("channel_panel") }
-        rule.waitUntil(5_000) { rule.textExists("Big 350") }
-        Thread.sleep(500)
+        focusedOn("Big 350")
         Remote.press(android.view.KeyEvent.KEYCODE_PAGE_DOWN)
         Remote.ok()
         rule.waitUntil(8_000) { (graph.player.current.value?.number ?: 0) >= 353 }
