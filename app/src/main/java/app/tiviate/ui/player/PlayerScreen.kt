@@ -284,7 +284,7 @@ fun PlayerScreen() {
                 "option_quality", t("Quality"),
                 if (playback.videoHeight > 0) "${playback.videoWidth} × ${playback.videoHeight}" else t("Automatic"),
             ) { pick("option_quality", PickerKind.QUALITY) },
-            if (catchup == null && settings.repeatsAsSources) OptionItem("option_sources", t("Sources"), sourceCount.takeIf { it > 1 }?.let { tf("Link %d / %d", vm.currentLine(), it) } ?: tf("Link %d", vm.currentLine())) {
+            if (catchup == null && (settings.repeatsAsSources || playlists.count { it.enabled } > 1)) OptionItem("option_sources", t("Sources"), sourceCount.takeIf { it > 1 }?.let { tf("Link %d / %d", vm.currentLine(), it) } ?: tf("Link %d", vm.currentLine())) {
                 pick("option_sources", PickerKind.SOURCES)
             } else null,
             OptionItem("option_stats", t("Stats"), if (showStats) t("On") else t("Off")) { vm.lastOptionTag = "option_stats"; vm.toggleStats() },
@@ -689,6 +689,8 @@ fun PlayerScreen() {
                         }
                     },
                     onOpenRail = { vm.open(Overlay.Panel(categoriesFocused = true)) },
+                    // GitHub #198: Left past the groups opens the guide's side menu (Movies & Series, Recordings…) in one step.
+                    onMenu = if (formFactor == app.tiviate.ui.FormFactor.TV) ({ vm.close(); app.tiviate.ui.guide.GuideLaunch.openMenu = true; showGuide() }) else null,
                     onCloseRail = {
                         // Right straight after moving to a group: show that group (the debounce hadn't fired yet).
                         val c = browsing
@@ -1078,7 +1080,8 @@ internal fun PlayerPicker(o: Overlay.Picker, vm: PlayerViewModel, done: () -> Un
                         val height = vm.seenHeights[src.channel.stableKey] ?: vm.seenHeights["${src.channel.playlistId}:${src.channel.stableKey}"]
                         Choice(
                             src.channel.name.ifBlank { tf("Link %d", i + 1) },
-                            playback.channelKey == src.channel.stableKey || playback.channelKey == "${src.channel.playlistId}:${src.channel.stableKey}",
+                            // A bare key is the channel's own playlist playing: another playlist's same channel has the same key (Reddit).
+                            (src.channel.playlistId == current?.playlistId && playback.channelKey == src.channel.stableKey) || playback.channelKey == "${src.channel.playlistId}:${src.channel.stableKey}",
                             detail = listOfNotNull(tf("Link %d", i + 1), src.playlist.name, height?.let(::resolutionLabel)).joinToString("  ·  "),
                         ) { vm.playSource(src); done() }
                     },

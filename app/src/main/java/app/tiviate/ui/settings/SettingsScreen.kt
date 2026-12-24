@@ -1105,6 +1105,8 @@ private fun GeneralSection() {
         Heading(t("Back"))
         // GitHub #63 (trmdi): Back from the guide back to the channel, not out of Tiviate.
         ToggleRow(t("Back in the TV guide returns to the channel"), settings.guideBackToVideo, { update { it.copy(guideBackToVideo = !it.guideBackToVideo) } }, tag = "setting_guide_back_to_video", caption = t("Back then goes between the channel and the TV guide; leave Tiviate with Exit Tiviate in the options."))
+        // GitHub #198: Back walks out the way Left goes in: the guide, its groups, the side menu, then out.
+        ToggleRow(t("Back opens the menus"), settings.backThroughMenus, { update { it.copy(backThroughMenus = !it.backThroughMenus) } }, tag = "setting_back_through_menus", caption = t("In the TV guide, Back opens the groups, then the side menu, then leaves Tiviate."))
         ToggleRow(t("Confirm exit with a second Back"), settings.confirmExit, { update { it.copy(confirmExit = !it.confirmExit) } }, tag = "setting_confirm_exit")
         ToggleRow(t("Keep the channel playing in Settings"), settings.playInSettings, { update { it.copy(playInSettings = !it.playInSettings) } }, tag = "setting_play_in_settings", caption = t("To lock Settings with a PIN: Parental control → Lock Settings too."))
         Heading(t("Connection"))
@@ -1160,6 +1162,8 @@ private fun RemoteSection() {
         }, tag = "setting_left_archive", caption = t("Channels with an archive, in the TV guide and the channel list: Left goes to the programmes you can watch again. Hold Left for the groups."))
         val nav = LocalNavigator.current
         NavRow(t("Option cards (show, hide, order)"), { nav.push(Screen.OptionCards) }, tag = "setting_option_cards")
+        // GitHub #198: hide Ask Tiviate, Recordings… from the TV side menu, and order it.
+        if (app.tiviate.ui.LocalFormFactor.current == app.tiviate.ui.FormFactor.TV) NavRow(t("Side menu (show, hide, order)"), { nav.push(Screen.SideMenu) }, tag = "setting_side_menu")
         NavRow(t("Remote buttons"), { nav.push(Screen.RemoteButtonSettings) }, tag = "setting_remote_buttons")
         // Fixed code (GitHub #140, the issue's first part): unset, the TV shows a new random code each time.
         ValueRow(

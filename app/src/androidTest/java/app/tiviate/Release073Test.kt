@@ -71,7 +71,8 @@ class Release073Test {
         repeat(20) { if (!rule.onAllNodesWithTagExists("option_sources")) { Remote.right(); rule.waitForIdle() } }
         rule.onNodeWithTag("option_sources").activate()
         rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("sources_dialog") && rule.textExists("Link 2") }
-        rule.onNode(hasText("Link 2")).activate()
+        // Each row reads "Link 2 · Fixture · 180p" since 0.9.9 (discussion #167): part of its text, and the row itself.
+        rule.onAllNodes(hasText("Link 2", substring = true) and hasClickAction())[0].activate()
         rule.waitUntil(15_000) { graph.player.engine.currentUrl.orEmpty().endsWith("src=2") && graph.player.engine.state.value.isPlaying }
     }
 

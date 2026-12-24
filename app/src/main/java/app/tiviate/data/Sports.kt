@@ -12,8 +12,11 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 
-/** A game (or other sport) in the guide and the channels showing it: favourites first, then list order, one per guide channel. */
-data class SportsGame(val programme: ProgrammeEntity, val channels: List<ChannelEntity>)
+/**
+ * A game (or other sport) in the guide and the channels showing it: favourites first, then list order, one per guide
+ * channel; [sport] names its sport for Sports' chips (discussion #199), null when nothing says.
+ */
+data class SportsGame(val programme: ProgrammeEntity, val channels: List<ChannelEntity>, val sport: String? = null)
 
 /**
  * Games on now and in the next 12 hours, each by start (a real matchup first among those starting together), and the
@@ -85,7 +88,10 @@ internal class SportsFinder(private val db: TiviateDatabase, private val clock: 
         // The same game on several guide channels is one game; the best placed channel's programme stands for it.
         return hits.sortedWith(compareBy(order) { it.second.first() })
             .groupBy { (p, _) -> SportsDetector.gameKey(p.title) to p.startMs }.values
-            .map { same -> SportsGame(same.first().first, same.flatMap { it.second }.sortedWith(order).distinctBy { it.epgRef }) }
+            .map { same ->
+                val p = same.first().first
+                SportsGame(p, same.flatMap { it.second }.sortedWith(order).distinctBy { it.epgRef }, SportsDetector.sportOf(p.title, p.category?.split(SEP).orEmpty()))
+            }
             // By start; at the same start a real matchup ("A v B") comes before the rest.
             .map { it to SportsDetector.isMatchup(it.programme.title, sportsChannel = true) }
             .sortedWith(compareBy({ it.first.programme.startMs }, { !it.second }))

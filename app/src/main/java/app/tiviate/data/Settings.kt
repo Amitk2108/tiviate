@@ -106,6 +106,10 @@ val DEFAULT_OPTION_CARDS = listOf(
     "option_external", "option_search", "option_assistant", "option_settings",
 )
 
+/** The TV side menu's entries that can be hidden or moved, in their default order (GitHub #198). The playlist, the
+ *  profile and Settings stay where they are. */
+val DEFAULT_MENU_ENTRIES = listOf("rail_search", "rail_assistant", "rail_tv", "rail_sports", "rail_radar", "rail_library", "rail_recordings")
+
 /** How the TV guide marks programmes on air. */
 enum class GuideHighlight(override val english: String) : Labelled { ON_AIR("On-air programmes"), PROGRESS("Progress only"), NONE("None") }
 
@@ -178,6 +182,8 @@ data class AppSettings(
     val confirmExit: Boolean = true,
     /** Back in the TV guide goes to the playing channel instead of leaving Tiviate (GitHub #63, trmdi). */
     val guideBackToVideo: Boolean = false,
+    /** Back in the TV guide opens the groups, then the side menu, then leaves Tiviate (GitHub #198). */
+    val backThroughMenus: Boolean = false,
     val upDownMode: UpDownMode = UpDownMode.UP_NEXT_DOWN_OPTIONS,
     /** Left/Right in fullscreen switch to the previous/next channel (instead of groups / TV guide). */
     val leftRightZap: Boolean = false,
@@ -255,6 +261,9 @@ data class AppSettings(
     // --- B2: player
     val optionCards: List<String> = DEFAULT_OPTION_CARDS,
     val hiddenOptionCards: Set<String> = emptySet(),
+    /** The TV side menu's entries in the viewer's order, and the hidden ones (GitHub #198); TV always shows. */
+    val menuEntries: List<String> = DEFAULT_MENU_ENTRIES,
+    val hiddenMenuEntries: Set<String> = emptySet(),
     /** Subtitles on by default when the channel's sound is English (Hindi and other channels stay off). */
     val englishSubtitles: Boolean = true,
     /** Look for a new Tiviate on GitHub Releases once a day. */
@@ -597,6 +606,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
             p.setOrRemove(PHONE_FIXED_CODE, next.phoneFixedCode)
             p[CONFIRM_EXIT] = next.confirmExit
             p[GUIDE_BACK_TO_VIDEO] = next.guideBackToVideo
+            p[BACK_THROUGH_MENUS] = next.backThroughMenus
             p[UP_DOWN] = next.upDownMode.name
             p[LEFT_RIGHT_ZAP] = next.leftRightZap
             p[INVERT_CHANNEL_KEYS] = next.invertChannelKeys
@@ -644,6 +654,8 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
             p[AUTOPLAY] = next.autoplayDelaySec
             p[OPTION_CARDS] = next.optionCards.joinToString(",")
             p[HIDDEN_CARDS] = next.hiddenOptionCards
+            p[MENU_ENTRIES] = next.menuEntries.joinToString(",")
+            p[HIDDEN_MENU] = next.hiddenMenuEntries
             p[PREFER_SURROUND] = next.preferSurround
             p[ENGLISH_SUBTITLES] = next.englishSubtitles
             p[CHECK_UPDATES] = next.checkUpdates
@@ -813,6 +825,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         phoneFixedCode = p[PHONE_FIXED_CODE],
         confirmExit = p[CONFIRM_EXIT] ?: true,
         guideBackToVideo = p[GUIDE_BACK_TO_VIDEO] ?: false,
+        backThroughMenus = p[BACK_THROUGH_MENUS] ?: false,
         upDownMode = p[UP_DOWN]?.let { runCatching { UpDownMode.valueOf(it) }.getOrNull() } ?: UpDownMode.UP_NEXT_DOWN_OPTIONS,
         leftRightZap = p[LEFT_RIGHT_ZAP] ?: false,
         invertChannelKeys = p[INVERT_CHANNEL_KEYS] ?: false,
@@ -865,6 +878,8 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
             mergeCardOrder(saved, DEFAULT_OPTION_CARDS) // new cards appear where they sit by default
         } ?: DEFAULT_OPTION_CARDS,
         hiddenOptionCards = p[HIDDEN_CARDS] ?: emptySet(),
+        menuEntries = p[MENU_ENTRIES]?.split(',')?.filter { it.isNotBlank() }?.let { mergeCardOrder(it, DEFAULT_MENU_ENTRIES) } ?: DEFAULT_MENU_ENTRIES,
+        hiddenMenuEntries = p[HIDDEN_MENU] ?: emptySet(),
         preferSurround = p[PREFER_SURROUND] ?: false,
         englishSubtitles = p[ENGLISH_SUBTITLES] ?: true,
         checkUpdates = p[CHECK_UPDATES] ?: true,
@@ -1040,6 +1055,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         private val PHONE_FIXED_CODE = stringPreferencesKey("phone_fixed_code")
         private val CONFIRM_EXIT = booleanPreferencesKey("confirm_exit")
         private val GUIDE_BACK_TO_VIDEO = booleanPreferencesKey("guide_back_to_video")
+        private val BACK_THROUGH_MENUS = booleanPreferencesKey("back_through_menus")
         private val UP_DOWN = stringPreferencesKey("up_down_mode")
         private val LEFT_RIGHT_ZAP = booleanPreferencesKey("left_right_zap")
         private val INVERT_CHANNEL_KEYS = booleanPreferencesKey("invert_channel_keys")
@@ -1087,6 +1103,8 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         private val AUTOPLAY = intPreferencesKey("autoplay_delay_sec")
         private val OPTION_CARDS = stringPreferencesKey("option_cards")
         private val HIDDEN_CARDS = stringSetPreferencesKey("hidden_option_cards")
+        private val MENU_ENTRIES = stringPreferencesKey("menu_entries")
+        private val HIDDEN_MENU = stringSetPreferencesKey("hidden_menu_entries")
         private val PREFER_SURROUND = booleanPreferencesKey("prefer_surround")
         private val ENGLISH_SUBTITLES = booleanPreferencesKey("english_subtitles")
         private val CHECK_UPDATES = booleanPreferencesKey("check_updates")

@@ -120,9 +120,9 @@ private fun GuideScreenBody() {
     val backToVideo = remember { GuideLaunch.fromVideo }
     LaunchedEffect(Unit) { GuideLaunch.fromVideo = false }
     // Back from Movies & Series (opened from the menu) comes back to the menu, on Movies & Series (a viewer's email).
-    var side by remember { mutableStateOf(if (GuideLaunch.menuOnLibrary) SideNav.RAIL else SideNav.GRID) }
+    var side by remember { mutableStateOf(if (GuideLaunch.menuOnLibrary || GuideLaunch.openMenu) SideNav.RAIL else SideNav.GRID) }
     var railStart by remember { mutableStateOf(if (GuideLaunch.menuOnLibrary) RailItem.LIBRARY else RailItem.TV) }
-    LaunchedEffect(Unit) { GuideLaunch.menuOnLibrary = false }
+    LaunchedEffect(Unit) { GuideLaunch.menuOnLibrary = false; GuideLaunch.openMenu = false }
     LaunchedEffect(side) { if (side == SideNav.GRID) railStart = RailItem.TV }
     val playlists by vm.playlists.collectAsStateWithLifecycle()
     val playlist by vm.playlist.collectAsStateWithLifecycle()
@@ -441,18 +441,8 @@ private fun GuideScreenBody() {
     var lastBackAt by remember { mutableStateOf(0L) }
     var toast by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(toast) { if (toast != null) { kotlinx.coroutines.delay(2_000); toast = null } }
-    BackHandler(enabled = LocalScreenActive.current) {
+    fun leave() {
         when {
-            upcoming != null -> upcoming = null
-            sheet != null -> sheet = null
-            pickingPlaylist -> pickingPlaylist = false
-            details != null -> details = null
-            side == SideNav.RAIL -> side = SideNav.GROUPS
-            side == SideNav.GROUPS -> { commitBrowse(); side = SideNav.GRID }
-            listView || tabsFocused -> { listView = false; tabsFocused = false; tick++ }
-            // Moved back (or ahead) in time: Back returns to what is on now first.
-            !state.followsNow -> { state.backToNow(System.currentTimeMillis(), rowProgrammes(state.row)); tick++ }
-            backToVideo -> nav.back()
             // "Back in the TV guide returns to the channel" (Settings, GitHub #63): Back goes between the video and the guide.
             settings.guideBackToVideo && current != null -> nav.replaceAll(app.tiviate.ui.Screen.Player)
             !settings.confirmExit || System.currentTimeMillis() - lastBackAt < 2_000 -> activity?.finish()
@@ -460,6 +450,24 @@ private fun GuideScreenBody() {
                 lastBackAt = System.currentTimeMillis()
                 toast = t("Press Back again to exit")
             }
+        }
+    }
+    // "Back opens the menus" (Settings, GitHub #198): Back walks out the way Left goes in, guide → groups → side menu → out.
+    val backOut = settings.backThroughMenus
+    BackHandler(enabled = LocalScreenActive.current) {
+        when {
+            upcoming != null -> upcoming = null
+            sheet != null -> sheet = null
+            pickingPlaylist -> pickingPlaylist = false
+            details != null -> details = null
+            side == SideNav.RAIL -> { if (backOut) leave() else side = SideNav.GROUPS }
+            side == SideNav.GROUPS -> { if (backOut) side = SideNav.RAIL else { commitBrowse(); side = SideNav.GRID } }
+            listView || tabsFocused -> { listView = false; tabsFocused = false; tick++ }
+            // Moved back (or ahead) in time: Back returns to what is on now first.
+            !state.followsNow -> { state.backToNow(System.currentTimeMillis(), rowProgrammes(state.row)); tick++ }
+            backOut -> side = SideNav.GROUPS
+            backToVideo -> nav.back()
+            else -> leave()
         }
     }
     LaunchedEffect(details, side, sheet, upcoming) { if (details == null && sheet == null && upcoming == null && side == SideNav.GRID && initialised) focusSoon(gridFocus) }
@@ -506,6 +514,7 @@ private fun GuideScreenBody() {
                     profileName = if (settings.profiles) activeProfile?.name ?: t("Profiles") else null,
                     onProfile = { graph.askProfile.value = true },
                     focusFirst = railStart,
+                    order = settings.menuEntries, hidden = settings.hiddenMenuEntries,
                 )
             }
             GroupsColumn(
@@ -896,4 +905,7 @@ object GuideLaunch {
 
     /** Movies & Series was opened from the side menu: coming back opens the menu on it. */
     var menuOnLibrary = false
+
+    /** Left past the channel list's groups (GitHub #198): the guide opens with its side menu open, on TV. */
+    var openMenu = false
 }

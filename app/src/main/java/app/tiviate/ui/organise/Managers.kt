@@ -457,34 +457,76 @@ val OPTION_CARD_TITLES = mapOf(
 @Composable
 fun OptionCardsScreen() {
     val graph = LocalGraph.current
-    val scope = rememberCoroutineScope()
     val settings by graph.settings.settings.collectAsState(initial = app.tiviate.data.AppSettings())
+    ShowHideOrder(
+        t("Option cards"), "option_cards", "cards_mode", "card_row_", settings.optionCards, settings.hiddenOptionCards, OPTION_CARD_TITLES,
+        showHint = t("OK shows or hides a card in the fullscreen options (Down / Menu)."),
+        orderHint = t("OK picks a card; Up/Down move it; Left/Right send it to the start or end; OK again puts it down."),
+        showLabel = t("Show or hide cards"),
+        saveOrder = { order -> graph.settings.update { it.copy(optionCards = order) } },
+        toggle = { tag -> graph.settings.update { it.copy(hiddenOptionCards = if (tag in it.hiddenOptionCards) it.hiddenOptionCards - tag else it.hiddenOptionCards + tag) } },
+    )
+}
+
+/** Names of the TV side menu's entries, for Settings → Side menu. */
+val MENU_ENTRY_TITLES = mapOf(
+    "rail_search" to "Search", "rail_assistant" to "Ask Tiviate", "rail_tv" to "TV", "rail_sports" to "Sports", "rail_radar" to "Radar",
+    "rail_library" to "Movies & Series", "rail_recordings" to "Recordings",
+)
+
+/** GitHub #198: which entries the TV side menu shows, and in what order. TV always shows. */
+@Composable
+fun SideMenuScreen() {
+    val graph = LocalGraph.current
+    val settings by graph.settings.settings.collectAsState(initial = app.tiviate.data.AppSettings())
+    ShowHideOrder(
+        t("Side menu"), "side_menu", "menu_mode", "menu_row_", settings.menuEntries, settings.hiddenMenuEntries, MENU_ENTRY_TITLES,
+        showHint = t("OK shows or hides an entry in the TV side menu."),
+        orderHint = t("OK picks an entry; Up/Down move it; Left/Right send it to the start or end; OK again puts it down."),
+        showLabel = t("Show or hide entries"),
+        fixed = setOf("rail_tv"),
+        saveOrder = { order -> graph.settings.update { it.copy(menuEntries = order) } },
+        toggle = { tag -> graph.settings.update { it.copy(hiddenMenuEntries = if (tag in it.hiddenMenuEntries) it.hiddenMenuEntries - tag else it.hiddenMenuEntries + tag) } },
+    )
+}
+
+/** A list of things to show or hide with OK, or to put in order ([ReorderList]); [fixed] ones always show. */
+@Composable
+private fun ShowHideOrder(
+    title: String, tag: String, modeTag: String, rowTag: String,
+    order: List<String>, hidden: Set<String>, names: Map<String, String>,
+    showHint: String, orderHint: String, showLabel: String, fixed: Set<String> = emptySet(),
+    saveOrder: suspend (List<String>) -> Unit, toggle: suspend (String) -> Unit,
+) {
+    val scope = rememberCoroutineScope()
     var reorder by remember { mutableStateOf(false) }
     val list = remember { mutableStateListOf<Pair<String, String>>() }
-    LaunchedEffect(reorder) { if (reorder) { list.clear(); list.addAll(settings.optionCards.map { it to t(OPTION_CARD_TITLES[it] ?: it) }) } }
+    LaunchedEffect(reorder) { if (reorder) { list.clear(); list.addAll(order.map { it to t(names[it] ?: it) }) } }
     val first = remember { FocusRequester() }
     LaunchedEffect(reorder) { if (!reorder) focusSoon(first) }
     ManagerFrame(
-        t("Option cards"),
-        if (reorder) t("OK picks a card; Up/Down move it; Left/Right send it to the start or end; OK again puts it down.") else t("OK shows or hides a card in the fullscreen options (Down / Menu)."),
-        "option_cards",
-        actions = { ActionButton(if (reorder) t("Show or hide cards") else t("Change the order"), { reorder = !reorder }, tag = "cards_mode") },
+        title, if (reorder) orderHint else showHint, tag,
+        actions = { ActionButton(if (reorder) showLabel else t("Change the order"), { reorder = !reorder }, tag = modeTag) },
     ) {
         if (reorder) {
-            ReorderList(list, onDrop = { ordered -> scope.launch { graph.settings.update { it.copy(optionCards = ordered.map { p -> p.first }) } } })
+            ReorderList(list, onDrop = { ordered -> scope.launch { saveOrder(ordered.map { p -> p.first }) } })
         } else {
             LazyColumn(verticalArrangement = Arrangement.spacedBy(4.dp), contentPadding = ListFocusRoom) {
-                itemsIndexed(settings.optionCards, key = { _, t -> t }) { i, tag ->
-                    val hidden = tag in settings.hiddenOptionCards
+                itemsIndexed(order, key = { _, t -> t }) { i, item ->
+                    val always = item in fixed
+                    val off = !always && item in hidden
                     FocusSurface(
-                        onClick = { scope.launch { graph.settings.update { it.copy(hiddenOptionCards = if (hidden) it.hiddenOptionCards - tag else it.hiddenOptionCards + tag) } } },
-                        modifier = (if (i == 0) Modifier.focusRequester(first) else Modifier).fillMaxWidth().testTag("card_row_$tag"),
+                        onClick = { if (!always) scope.launch { toggle(item) } },
+                        modifier = (if (i == 0) Modifier.focusRequester(first) else Modifier).fillMaxWidth().testTag("$rowTag$item"),
                         container = Color.Transparent,
                         scale = 1.01f,
                     ) {
                         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Text(t(OPTION_CARD_TITLES[tag] ?: tag), modifier = Modifier.weight(1f), style = TextStyle(color = if (hidden) Tokens.TextSecondary else Tokens.Text, fontSize = Tokens.BodySize))
-                            Text(if (hidden) t("Hidden") else t("Shown"), style = TextStyle(color = if (hidden) Tokens.TextSecondary else Tokens.Cyan, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold))
+                            Text(t(names[item] ?: item), modifier = Modifier.weight(1f), style = TextStyle(color = if (off) Tokens.TextSecondary else Tokens.Text, fontSize = Tokens.BodySize))
+                            Text(
+                                if (always) t("Always shown") else if (off) t("Hidden") else t("Shown"),
+                                style = TextStyle(color = if (off || always) Tokens.TextSecondary else Tokens.Cyan, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold),
+                            )
                         }
                     }
                 }

@@ -188,6 +188,8 @@ fun ChannelPanel(
     onOpenRail: () -> Unit,
     onCloseRail: () -> Unit,
     onBrowse: (Category) -> Unit = {},
+    /** GitHub #198: Left past the groups (and the other playlists) opens the side menu; null: Left stops there. */
+    onMenu: (() -> Unit)? = null,
     /** Raised by one when the channel menu closes: the row highlighted last (the one held) gets the focus back. */
     refocus: Int = 0,
     /** "Loop lists": a single Down on the last row goes to the first, Up on the first to the last. */
@@ -282,7 +284,7 @@ fun ChannelPanel(
 
     val screenWidth = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp.dp
     Row(Modifier.fillMaxSize()) {
-        if (categoriesFocused) CategoriesRail(railEntries, category, onRail, onCloseRail, onBrowse, onGroupMenu)
+        if (categoriesFocused) CategoriesRail(railEntries, category, onRail, onCloseRail, onBrowse, onGroupMenu, onMenu)
         Column(
             Modifier
                 .width(if (descriptionUnderVideo) screenWidth * PreviewLayout.CHANNELS else 400.dp)
@@ -732,7 +734,7 @@ internal fun rememberSettledBrowse(onBrowse: (Category) -> Unit): SettledBrowse 
 @Composable
 private fun CategoriesRail(
     entries: List<RailEntry>, selected: Category, onRail: (RailEntry) -> Unit, onClose: () -> Unit, onBrowse: (Category) -> Unit,
-    onHold: (Category) -> Unit,
+    onHold: (Category) -> Unit, onMenu: (() -> Unit)? = null,
 ) {
     val counts = groupCountsShown()
     // Playlists as sections ([railTree]): OK on the open one closes it, and opens it again.
@@ -748,6 +750,7 @@ private fun CategoriesRail(
     // Left keeps going (Reddit, Tokyotree): channel list, groups, then the other playlists at the end of the rail.
     val playlistsAt = shown.indexOfFirst { it is RailEntry.SwitchPlaylist }
     val playlistFocus = remember { FocusRequester() }
+    var focusedAt by remember { androidx.compose.runtime.mutableIntStateOf(-1) }
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     val browse = rememberSettledBrowse(onBrowse)
     LaunchedEffect(Unit) {
@@ -770,10 +773,12 @@ private fun CategoriesRail(
                     e.type != KeyEventType.KeyDown -> false
                     e.key == Key.DirectionRight -> { browse.flush(); onClose(); true }
                     // A fresh press only: the held Left that opened the rail mustn't run on into the playlists.
-                    e.key == Key.DirectionLeft && playlistsAt >= 0 && e.nativeKeyEvent.repeatCount == 0 -> {
+                    e.key == Key.DirectionLeft && playlistsAt >= 0 && focusedAt < playlistsAt && e.nativeKeyEvent.repeatCount == 0 -> {
                         scope.launch { state.scrollToItem(playlistsAt); focusSoon(playlistFocus) }
                         true
                     }
+                    // GitHub #198: one more Left (from the playlists, or the groups without them) opens the side menu.
+                    e.key == Key.DirectionLeft && onMenu != null && e.nativeKeyEvent.repeatCount == 0 -> { browse.flush(); onMenu(); true }
                     else -> false
                 }
             },
@@ -825,7 +830,7 @@ private fun CategoriesRail(
                     // A section's lists sit a little in from its title.
                     .padding(start = if (tree && entry is RailEntry.Pick) 12.dp else 0.dp)
                     .fillMaxWidth()
-                    .onFocusChanged { if (it.isFocused && entry is RailEntry.Pick) browse.focus(entry.category) },
+                    .onFocusChanged { if (it.isFocused) { focusedAt = i; if (entry is RailEntry.Pick) browse.focus(entry.category) } },
                 container = app.tiviate.ui.guide.groupRowColor(highlight),
                 shape = Tokens.PillShape,
                 scale = 1.02f,

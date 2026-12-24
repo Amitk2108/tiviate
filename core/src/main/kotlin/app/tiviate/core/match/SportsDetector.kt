@@ -63,6 +63,37 @@ object SportsDetector {
     /** True when one programme's [categories] name a sport and none says film or series. */
     fun isSportCategory(categories: List<String>): Boolean = categories.map(::fold).let { c -> c.none(::saysFilm) && c.any(::namesSport) }
 
+    /**
+     * The sport a programme shows, a plain-English name for t() (discussion #199: pick a sport on Sports), from its title
+     * and categories; null when nothing names one. Leagues and the longer names come first, so "NFL" is American football
+     * whatever the category says. shortcut: a US guide's bare "Football" category reads as football (soccer); the
+     * game's league in its title ("NFL", "NCAAF") puts it right.
+     */
+    fun sportOf(title: String, categories: List<String>): String? {
+        val text = fold(title + " " + categories.joinToString(" "))
+        return KINDS.firstOrNull { (_, words) -> words.foundIn(text) }?.first
+    }
+
+    private val KINDS: List<Pair<String, List<String>>> = listOf(
+        "American football" to words("nfl", "ncaaf", "college football", "american football", "super bowl", "cfl"),
+        "Basketball" to words("nba", "wnba", "ncaab", "college basketball", "euroleague", "basketball", "basket", "baloncesto", "pallacanestro", "basquete", "баскетбол"),
+        "Ice hockey" to words("nhl", "khl", "ice hockey", "eishockey", "hockey", "хоккей"),
+        "Baseball" to words("mlb", "baseball", "beisbol"),
+        "Cricket" to words("cricket", "ipl", "big bash", "test match", "odi", "t20"),
+        "Tennis" to words("tennis", "atp", "wta", "wimbledon", "roland garros", "теннис"),
+        "Golf" to words("golf", "pga", "lpga", "ryder cup"),
+        "Rugby" to words("rugby", "six nations", "nrl", "super rugby", "top 14"),
+        "Darts" to words("darts"),
+        "Snooker" to words("snooker"),
+        "Motorsport" to words("formula 1", "f1", "grand prix", "motogp", "nascar", "indycar", "motorsport", "motorsports", "rally"),
+        "Combat sports" to words("ufc", "mma", "boxing", "boxen", "boxeo", "wrestling", "wwe", "kickboxing"),
+        "Cycling" to words("cycling", "tour de france", "giro d italia", "la vuelta"),
+        "Football" to words(
+            "football", "soccer", "fussball", "futbol", "calcio", "voetbal", "futebol", "футбол", "premier league", "champions league",
+            "europa league", "laliga", "la liga", "serie a", "bundesliga", "ligue 1", "mls", "eredivisie", "fa cup", "copa del rey", "libertadores",
+        ),
+    )
+
     /** "A v B", "A vs. B", "A @ B", "A at B", "A x B"; on a sports channel also "A - B", "A – B" and "A / B". */
     fun isMatchup(title: String, sportsChannel: Boolean): Boolean =
         VERSUS.containsMatchIn(title) || (sportsChannel && DASH.containsMatchIn(title))

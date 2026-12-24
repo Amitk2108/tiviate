@@ -163,6 +163,7 @@ private val SETTING_ICONS: Map<String, ImageVector> = mapOf(
     "setting_autostart" to Icons.Rounded.PowerSettingsNew,
     "setting_guide_back_to_video" to Icons.AutoMirrored.Rounded.Undo,
     "setting_confirm_exit" to Icons.AutoMirrored.Rounded.ExitToApp,
+    "setting_back_through_menus" to Icons.AutoMirrored.Rounded.Undo,
     "setting_play_in_settings" to Icons.Rounded.SmartDisplay,
     // Profiles
     "setting_profiles" to Icons.Rounded.People,
@@ -180,6 +181,7 @@ private val SETTING_ICONS: Map<String, ImageVector> = mapOf(
     "setting_media_buttons" to Icons.Rounded.Headphones,
     "setting_left_archive" to Icons.Rounded.History,
     "setting_option_cards" to Icons.Rounded.Dashboard,
+    "setting_side_menu" to Icons.Rounded.Dashboard,
     "setting_remote_buttons" to Icons.Rounded.SettingsRemote,
     // Recording
     "setting_recording_allowed" to Icons.Rounded.FiberManualRecord,

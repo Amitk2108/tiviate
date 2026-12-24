@@ -55,4 +55,20 @@ class SportsDetectorTest {
         assertTrue(SportsDetector.isMatchup("Lakers @ Celtics", sportsChannel = false))
         assertFalse(SportsDetector.isMatchup("Inter - Milan", sportsChannel = false))
     }
+
+    /** Discussion #199: Sports' chips name each game's sport, from its title first, then its categories. */
+    @Test
+    fun eachGameGetsItsSport() {
+        assertEquals("Ice hockey", SportsDetector.sportOf("NHL: Rangers at Bruins", emptyList()))
+        assertEquals("the league decides over a bare Football category", "American football", SportsDetector.sportOf("NFL: Bills at Jets", listOf("Football")))
+        assertEquals("Basketball", SportsDetector.sportOf("Lakers vs Celtics", listOf("Sports", "Basketball")))
+        assertEquals("Football", SportsDetector.sportOf("Premier League: Arsenal v Chelsea", emptyList()))
+        assertEquals("Football", SportsDetector.sportOf("Inter - Milan", listOf("Calcio")))
+        assertEquals("Football", SportsDetector.sportOf("Bayern - Dortmund", listOf("Fußball")))
+        assertEquals("darts before the motor racing's Grand Prix", "Darts", SportsDetector.sportOf("World Grand Prix Darts", emptyList()))
+        assertEquals("Baseball", SportsDetector.sportOf("MLB: Yankees at Red Sox", emptyList()))
+        assertEquals("Combat sports", SportsDetector.sportOf("UFC 312", listOf("Sports")))
+        assertEquals("a word inside another word doesn't count", null, SportsDetector.sportOf("Basketcase", listOf("Sports")))
+        assertEquals("nothing names a sport", null, SportsDetector.sportOf("Sports Tonight", listOf("Sports")))
+    }
 }

@@ -250,6 +250,27 @@ class SettingsTest {
         assertNull("back to the country's leagues", store.settings.first().sportsLeagues)
     }
 
+    /** GitHub #198: the side menu's order and hidden entries, and the Back path, are kept; entries added later appear. */
+    @Test
+    fun theSideMenuAndTheBackPathPersist() = runBlocking {
+        val context = ApplicationProvider.getApplicationContext<android.content.Context>()
+        val store = SettingsStore.forFile(File(context.filesDir, "settings-menu-${System.nanoTime()}.preferences_pb"))
+        store.settings.first().let {
+            assertEquals(DEFAULT_MENU_ENTRIES, it.menuEntries)
+            assertTrue(it.hiddenMenuEntries.isEmpty())
+            assertFalse(it.backThroughMenus)
+        }
+        val order = listOf("rail_tv", "rail_library", "rail_search", "rail_assistant", "rail_sports", "rail_radar", "rail_recordings")
+        store.update { it.copy(menuEntries = order, hiddenMenuEntries = setOf("rail_assistant", "rail_recordings"), backThroughMenus = true) }
+        store.settings.first().let {
+            assertEquals(order, it.menuEntries)
+            assertEquals(setOf("rail_assistant", "rail_recordings"), it.hiddenMenuEntries)
+            assertTrue(it.backThroughMenus)
+        }
+        // An entry an update adds lands in its default place.
+        assertEquals(listOf("rail_search", "rail_new", "rail_tv"), mergeCardOrder(listOf("rail_search", "rail_tv"), listOf("rail_search", "rail_new", "rail_tv")))
+    }
+
     @Test
     fun failoverToOtherPlaylistsIsOnByDefaultAndPersists() = runBlocking {
         val context = ApplicationProvider.getApplicationContext<android.content.Context>()

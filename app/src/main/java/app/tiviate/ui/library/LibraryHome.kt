@@ -278,6 +278,7 @@ private fun LibraryDrawer(pid: Long, series: Boolean, onClose: () -> Unit) {
             onProfile = { graph.askProfile.value = true },
             here = app.tiviate.ui.guide.RailItem.LIBRARY, focusFirst = null,
             onRight = { runCatching { first.requestFocus() } },
+            order = settings.menuEntries, hidden = settings.hiddenMenuEntries,
         )
         Column(
             Modifier.fillMaxHeight().width(360.dp).background(Tokens.Surface)

@@ -392,16 +392,24 @@ fun NavRail(
     here: RailItem = RailItem.TV, focusFirst: RailItem? = RailItem.TV,
     /** Right: by default the groups beside it ([onTv]). */
     onRight: () -> Unit = onTv,
+    /** The viewer's order of the entries and the hidden ones (Settings → Side menu, GitHub #198). */
+    order: List<String> = app.tiviate.data.DEFAULT_MENU_ENTRIES,
+    hidden: Set<String> = emptySet(),
 ) {
+    val movable = buildMap {
+        put("rail_search", RailEntryRow(Icons.Rounded.Search, t("Search"), "rail_search", onSearch))
+        onAssistant?.let { put("rail_assistant", RailEntryRow(Icons.Rounded.AutoAwesome, t("Ask Tiviate"), "rail_assistant", it)) }
+        put("rail_tv", RailEntryRow(Icons.Rounded.LiveTv, "TV", "rail_tv", onTv, selected = here == RailItem.TV))
+        onSports?.let { put("rail_sports", RailEntryRow(Icons.Rounded.SportsSoccer, t("Sports"), "rail_sports", it)) }
+        onRadar?.let { put("rail_radar", RailEntryRow(Icons.Rounded.Radar, t("Radar"), "rail_radar", it)) }
+        onLibrary?.let { put("rail_library", RailEntryRow(Icons.Rounded.Movie, t("Movies & Series"), "rail_library", it, selected = here == RailItem.LIBRARY)) }
+        put("rail_recordings", RailEntryRow(Icons.Rounded.FiberManualRecord, t("Recordings"), "rail_recordings", onRecordings))
+    }
+    // TV and the screen the menu is on never hide: the menu would lose its way back.
+    val kept = setOf("rail_tv", if (here == RailItem.LIBRARY) "rail_library" else "rail_tv")
     val top = buildList {
         onPlaylists?.let { add(RailEntryRow(Icons.Rounded.PlaylistPlay, playlistName ?: t("Playlists"), "rail_playlists", it)) }
-        add(RailEntryRow(Icons.Rounded.Search, t("Search"), "rail_search", onSearch))
-        onAssistant?.let { add(RailEntryRow(Icons.Rounded.AutoAwesome, t("Ask Tiviate"), "rail_assistant", it)) }
-        add(RailEntryRow(Icons.Rounded.LiveTv, "TV", "rail_tv", onTv, selected = here == RailItem.TV))
-        onSports?.let { add(RailEntryRow(Icons.Rounded.SportsSoccer, t("Sports"), "rail_sports", it)) }
-        onRadar?.let { add(RailEntryRow(Icons.Rounded.Radar, t("Radar"), "rail_radar", it)) }
-        onLibrary?.let { add(RailEntryRow(Icons.Rounded.Movie, t("Movies & Series"), "rail_library", it, selected = here == RailItem.LIBRARY)) }
-        add(RailEntryRow(Icons.Rounded.FiberManualRecord, t("Recordings"), "rail_recordings", onRecordings))
+        order.filter { it in kept || it !in hidden }.mapNotNullTo(this) { movable[it] }
     }
     val bottom = buildList {
         profileName?.let { add(RailEntryRow(Icons.Rounded.Person, it, "rail_profile", onProfile)) }

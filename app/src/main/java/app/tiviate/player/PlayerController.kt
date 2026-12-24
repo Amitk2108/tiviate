@@ -242,7 +242,7 @@ class PlayerController(
         copies = 0
     }
 
-    private fun allowed(c: ChannelEntity) = unlocked.value || !app.tiviate.data.Parental.locked(settings, c)
+    internal fun allowed(c: ChannelEntity) = unlocked.value || !app.tiviate.data.Parental.locked(settings, c)
 
     /**
      * The engine gave up on the live channel: the same channel from another playlist plays, or the own link once

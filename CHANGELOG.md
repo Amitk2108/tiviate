@@ -2,7 +2,17 @@
 
 All notable changes to Tiviate. Versions follow `versionName` in `app/build.gradle.kts`.
 
-## 0.9.21 — 2026-12-25
+## 0.9.22 — 2026-12-24
+
+### New
+- **The TV side menu your way** (GitHub #198): Settings → Remote control → Side menu (show, hide, order) hides entries such as Ask Tiviate or Recordings and puts the rest in your order. TV always stays.
+- **Left reaches the side menu from the video** (GitHub #198): in fullscreen, Left opens the channel list, then the groups (then your other playlists), and one more Left opens the side menu for Movies & Series, Sports, Recordings and the rest.
+- **Back opens the menus** (Settings → General → Back, off by default; GitHub #198): in the TV guide, Back opens the groups, then the side menu, then leaves Tiviate.
+- **Pick a sport** (discussion #199): Sports has a chip per sport (Football, Basketball, Ice hockey, American football…) above the games from your TV guide; a chip shows only that sport's games.
+- **Sources from your other playlists** (Reddit): the player's Sources also lists the same channel in your other playlists, one per provider, to pick a link yourself instead of waiting for one to fail. It shows with two playlists or more.
+- **The phone link's API is documented** (PR #196, #140): `docs/openapi.yaml`, kept true by a test.
+
+## 0.9.21 — 2026-12-24
 
 ### Fixed
 - **The time and battery sometimes stayed over a film or series held sideways on a phone**: the bars were hidden once, as the player opened, and nothing hid them again when something brought them back (turning the screen, the notification shade, Home and back, a call or an app on top). They are hidden again after each of those.

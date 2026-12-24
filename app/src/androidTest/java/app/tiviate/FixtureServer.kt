@@ -608,13 +608,15 @@ class FixtureServer {
                 val category = if (name == "Beacon Sports") "<category>Sports</category>" else ""
                 for (k in 0 until programmes) {
                     val s = start + k * slot
+                    // Discussion #199: one of Beacon Sports' later shows is basketball too, so Sports has two sports to pick.
+                    val kind = if (name == "Beacon Sports" && k == 6) "<category>Basketball</category>" else ""
                     // The scores tests' live game: on Beacon Sports now and for at least the next hour.
                     val sub = if (name == "Beacon Sports" && k in 1..4) "<sub-title>Arsenal v Chelsea</sub-title>" else ""
                     // Aurora News' show on now is a first showing (the guide's "New").
                     val isNew = if (name == "Aurora News" && k == 2) "<new/>" else ""
                     // GitHub #102: Aurora News' programmes have a picture.
                     val icon = if (name == "Aurora News") """<icon src="${url("/img/prog_$k.png")}"/>""" else ""
-                    appendLine("""<programme start="${fmt(s)}" stop="${fmt(s + slot)}" channel="$id"><title>$name Show ${k + 1}</title>$sub$category<desc>Episode ${k + 1} of $name.</desc>$isNew$icon</programme>""")
+                    appendLine("""<programme start="${fmt(s)}" stop="${fmt(s + slot)}" channel="$id"><title>$name Show ${k + 1}</title>$sub$category$kind<desc>Episode ${k + 1} of $name.</desc>$isNew$icon</programme>""")
                 }
             }
             appendLine("</tv>")

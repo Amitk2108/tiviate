@@ -1,0 +1,1 @@
+New: hide and order the TV side menu's entries; Left from the video reaches the side menu; Back can open the menus (setting); a chip per sport on Sports; Sources lists the same channel in your other playlists.
