@@ -1,0 +1,402 @@
+openapi: 3.0.3
+info:
+  title: Tiviate phone link
+  version: "1"
+  license:
+    name: GPL-3.0
+    url: https://www.gnu.org/licenses/gpl-3.0.html
+  description: |
+    The small HTTP API the Tiviate TV app serves on the local network while a
+    screen shows "Easier with your phone": the address, the QR code and the
+    code are on the TV.
+
+    - It listens on the TV, on the first free port from 8765 to 8775, and only
+      while that page is shown.
+    - Writes ask for the code shown on the TV: 4 digits, or the fixed code
+      (6+ digits) chosen in Settings → Remote control → Fixed code. Without a
+      fixed code the TV shows a new random code each time the page opens.
+    - Five wrong codes lock every code out for 30 s, twice as long after each
+      five more (up to an hour), even the right one.
+    - There are no headers or cookies: `code` travels in each form body.
+    - It is plain HTTP on the local network: use it only on a network you trust.
+
+    The body is limited to 40 MiB (an M3U with tens of thousands of channels).
+    `GET /` is the page itself; the rest is for phones, scripts and tools.
+servers:
+  - url: http://{address}:{port}
+    description: The address and port the TV shows on the phone page.
+    variables:
+      address:
+        default: 192.168.1.20
+        description: The TV's IPv4 address on the home network.
+      port:
+        default: "8765"
+        description: The first free port from 8765 to 8775.
+# No header or cookie login: the code travels in each form body (see the request schemas).
+security: []
+tags:
+  - name: page
+    description: The page the phone opens.
+  - name: send
+    description: Sending a playlist or API keys to the TV.
+  - name: api
+    description: Commands for the organise, ask and sync pages.
+paths:
+  /:
+    get:
+      tags: [page]
+      operationId: getPhonePage
+      summary: The phone page
+      description: |
+        The HTML page for this screen: the code field, then the playlist form
+        (Xtream, M3U link, M3U file or Stalker portal), the API key fields, or
+        the organise / ask page that calls `POST /api`.
+      parameters:
+        - name: code
+          in: query
+          required: false
+          description: Fills the code field in (the QR code on the TV carries it).
+          schema:
+            type: string
+      responses:
+        "200":
+          description: The page, in the TV's language.
+          content:
+            text/html:
+              schema:
+                type: string
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /send:
+    post:
+      tags: [send]
+      operationId: sendToTv
+      summary: Send a playlist or API keys to the TV
+      description: |
+        On the playlist page (Welcome, Add playlist) and the keys page
+        (Settings → API keys, Settings → AI assistant). `type` chooses the
+        playlist fields; the keys page takes the four key fields.
+
+        On the organise, ask and sync pages this is accepted but does nothing.
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/SendForm"
+      responses:
+        "200":
+          description: Taken; the TV shows it (a playlist then loads).
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Ok"
+              example: {"ok": true}
+        "403":
+          $ref: "#/components/responses/WrongCode"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "413":
+          $ref: "#/components/responses/TooLarge"
+        "429":
+          $ref: "#/components/responses/Locked"
+  /api:
+    post:
+      tags: [api]
+      operationId: runCommand
+      summary: Run a command on the TV
+      description: |
+        Only on pages that offer it: Organise from your phone (Settings →
+        Playlists), Ask Tiviate (assistant, from the phone) and Wi-Fi sync
+        (Settings → Sync). On the playlist and keys pages it answers 404.
+
+        A right code always answers 200, with the action's JSON. An action
+        that needs a field it didn't get answers `{"error":"failed"}`, and an
+        action the page doesn't know `{"error":"unknown"}` (organise) or
+        `{"ok":true}` / `{}` (ask / sync).
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/ApiForm"
+      responses:
+        "200":
+          description: |
+            The action's JSON answer (see `action` in the request schema): GroupsAnswer,
+            ChannelsAnswer or FavoriteAnswer for the organiser's lists, Ok for the changes,
+            Answer for ask, SyncError when sync_put fails, or a backup / setup JSON.
+          content:
+            application/json:
+              schema:
+                anyOf:
+                  - $ref: "#/components/schemas/GroupsAnswer"
+                  - $ref: "#/components/schemas/ChannelsAnswer"
+                  - $ref: "#/components/schemas/FavoriteAnswer"
+                  - $ref: "#/components/schemas/Ok"
+                  - $ref: "#/components/schemas/Answer"
+                  - $ref: "#/components/schemas/ErrorAnswer"
+                  - $ref: "#/components/schemas/SyncError"
+                description: A backup or a setup JSON for `backup` and `sync_get`.
+        "403":
+          $ref: "#/components/responses/WrongCode"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "413":
+          $ref: "#/components/responses/TooLarge"
+        "429":
+          $ref: "#/components/responses/Locked"
+components:
+  responses:
+    WrongCode:
+      description: The code is not the one on the TV. Nothing was done.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/NotOk"
+          example: {"ok": false}
+    Locked:
+      description: Too many wrong codes; every code, even the right one, is refused until the wait ends.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Wait"
+          example: {"ok": false, "wait": 30}
+    TooLarge:
+      description: The body is over 40 MiB.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/NotOk"
+          example: {"ok": false}
+    NotFound:
+      description: No such path (or `/api` on a page that doesn't offer it).
+      content:
+        text/plain:
+          schema:
+            type: string
+          example: Not found
+  schemas:
+    Code:
+      type: string
+      pattern: "^[0-9]{4,12}$"
+      description: The code shown on the TV (4 digits, or the fixed code of 6+ digits).
+    Ok:
+      type: object
+      properties:
+        ok:
+          type: boolean
+          example: true
+    NotOk:
+      type: object
+      properties:
+        ok:
+          type: boolean
+          example: false
+    Wait:
+      type: object
+      properties:
+        ok:
+          type: boolean
+          example: false
+        wait:
+          type: integer
+          description: Seconds left before codes are checked again.
+          example: 30
+    Group:
+      type: object
+      description: A group in the groups answer.
+      properties:
+        name:
+          type: string
+          description: Its name, as the actions take it.
+        label:
+          type: string
+          description: What the TV shows (the name unless renamed).
+        hidden:
+          type: boolean
+        count:
+          type: integer
+          description: Its channels.
+    GroupsAnswer:
+      type: object
+      properties:
+        groups:
+          type: array
+          items:
+            $ref: "#/components/schemas/Group"
+    Channel:
+      type: object
+      description: A channel in the channels answer (hidden ones too).
+      properties:
+        key:
+          type: string
+          description: Its key, as the actions take it.
+        name:
+          type: string
+        hidden:
+          type: boolean
+        favorite:
+          type: boolean
+    ChannelsAnswer:
+      type: object
+      properties:
+        channels:
+          type: array
+          items:
+            $ref: "#/components/schemas/Channel"
+    FavoriteAnswer:
+      type: object
+      properties:
+        favorite:
+          type: boolean
+          description: It is a favourite now (it was toggled).
+    Answer:
+      type: object
+      description: Ask Tiviate's answer, as shown on the phone.
+      properties:
+        answer:
+          type: string
+    ErrorAnswer:
+      type: object
+      description: The action failed (a field it needs is missing) or the page doesn't know it.
+      properties:
+        error:
+          type: string
+          enum: [failed, unknown]
+    SyncError:
+      type: object
+      description: sync_put's answer when the setup couldn't be applied.
+      properties:
+        ok:
+          type: boolean
+        error:
+          type: string
+    SendForm:
+      type: object
+      required: [code]
+      properties:
+        code:
+          $ref: "#/components/schemas/Code"
+        type:
+          type: string
+          enum: [xtream, m3u, file, stalker]
+          default: xtream
+          description: Playlist page only - what is being sent.
+        server:
+          type: string
+          description: "xtream: the provider's address, as http://provider.example:8080"
+        username:
+          type: string
+          description: "xtream: the account's user."
+        password:
+          type: string
+          description: "xtream: the account's password."
+        url:
+          type: string
+          description: "m3u: the playlist address (http or https)."
+        m3u:
+          type: string
+          description: "file: the M3U file's text (the page reads the picked file)."
+        filename:
+          type: string
+          description: "file: the picked file's name, for the playlist's name."
+        portal:
+          type: string
+          description: "stalker: the portal address, as http://portal.example/c/"
+        mac:
+          type: string
+          description: "stalker: the MAC address, as 00:1A:79:12:34:56."
+        sn:
+          type: string
+          description: "stalker: the serial number (optional)."
+        device_id:
+          type: string
+          description: "stalker: the device ID (optional)."
+        name:
+          type: string
+          description: The playlist's name (optional; a name from the address or file otherwise).
+        tmdb:
+          type: string
+          description: Keys page - the TMDB key.
+        omdb:
+          type: string
+          description: Keys page - the OMDb key.
+        opensubtitles:
+          type: string
+          description: Keys page - the OpenSubtitles key.
+        ai:
+          type: string
+          description: Keys page - the AI service's key.
+    ApiForm:
+      type: object
+      required: [code, action]
+      properties:
+        code:
+          $ref: "#/components/schemas/Code"
+        action:
+          type: string
+          description: |
+            Organise from your phone (Settings → Playlists):
+
+            - `groups` - the groups: `{"groups":[{"name","label","hidden","count"}]}`.
+            - `hideGroup` with `name` and `hidden` (`1` hides, `0` shows).
+            - `renameGroup` with `name` and `label` (empty: the original name).
+            - `moveGroup` with `name` and `by` (`-1` up, `1` down).
+            - `channels` with `group` - its channels, hidden ones too: `{"channels":[{"key","name","hidden","favorite"}]}`.
+            - `hideChannel` with `key` and `hidden`; `renameChannel` with `key` and `name` (empty: the original);
+              `favorite` with `key` - `{"favorite":true|false}`.
+            - `backup` - the TV's backup JSON, to restore on another TV: `restore` with `json`.
+            - `addGuide` with `url` - a TV guide (XMLTV) link, http or https.
+
+            Ask Tiviate: `ask` with `q` - `{"answer":"..."}` (as shown on the phone).
+            Anything else (the page's `hello`) answers `{"ok":true}`.
+
+            Wi-Fi sync (Settings → Sync on both devices): `sync_get` - this TV's setup JSON;
+            `sync_put` with `data` - `{"ok":true}`, or `{"ok":false,"error":"..."}`.
+          enum:
+            - groups
+            - hideGroup
+            - renameGroup
+            - moveGroup
+            - channels
+            - hideChannel
+            - renameChannel
+            - favorite
+            - backup
+            - restore
+            - addGuide
+            - ask
+            - sync_get
+            - sync_put
+        name:
+          type: string
+          description: "Organise: a group's name (hideGroup, renameGroup, moveGroup)."
+        label:
+          type: string
+          description: "renameGroup: the new name."
+        hidden:
+          type: string
+          enum: ["0", "1"]
+          description: "hideGroup, hideChannel: 1 hides, 0 shows."
+        by:
+          type: integer
+          description: "moveGroup: -1 moves it up, 1 down."
+        group:
+          type: string
+          description: "channels: the group's name."
+        key:
+          type: string
+          description: "hideChannel, renameChannel, favorite: the channel's key (as in channels)."
+        json:
+          type: string
+          description: "restore: the backup JSON."
+        url:
+          type: string
+          description: "addGuide: the guide link (http or https)."
+        q:
+          type: string
+          description: "ask: the question (1000 characters at most)."
+        data:
+          type: string
+          description: "sync_put: the other TV's setup JSON (from sync_get)."

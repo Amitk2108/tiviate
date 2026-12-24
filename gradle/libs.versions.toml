@@ -78,6 +78,10 @@ kxml2 = { module = "net.sf.kxml:kxml2", version.ref = "kxml2" }
 coroutines-android = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-android", version.ref = "coroutines" }
 coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "coroutines" }
 junit = { module = "junit:junit", version.ref = "junit" }
+# Reads docs/openapi.yaml in a unit test, to keep the phone link's API document true (GitHub #140).
+snakeyaml = { module = "org.yaml:snakeyaml", version = "2.6" }
+# Checks docs/openapi.yaml against the OpenAPI contract itself (structure and $refs) in that test.
+swagger-parser = { module = "io.swagger.parser.v3:swagger-parser", version = "2.1.49" }
 # QR codes on "Easier with your phone".
 zxing-core = { module = "com.google.zxing:core", version = "3.5.3" }
 robolectric = { module = "org.robolectric:robolectric", version.ref = "robolectric" }
