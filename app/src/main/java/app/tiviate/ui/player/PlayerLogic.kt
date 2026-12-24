@@ -80,3 +80,6 @@ fun archiveStepSec(heldMs: Long, skipSec: Int): Int = when {
     heldMs < 4_000 -> maxOf(skipSec, 60)
     else -> maxOf(skipSec, 300)
 }
+
+/** Holding − / + in Subtitle sync starts at 100 ms and accelerates to 500 ms after 1.2 s (no limit). */
+fun subtitleSyncStepMs(heldMs: Long): Int = if (heldMs < 1_200L) 100 else 500

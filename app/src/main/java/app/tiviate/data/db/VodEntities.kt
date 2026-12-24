@@ -88,6 +88,7 @@ data class TitlePrefEntity(
     val introEndMs: Long? = null,
     val seenAt: Long? = null,
     val subtitlePath: String? = null,
+    val subtitleOffsetMs: Int? = null,
 )
 
 /** Answers of online services (TMDB, OMDb), kept for a while: [kind] says which question, [query] its key. */

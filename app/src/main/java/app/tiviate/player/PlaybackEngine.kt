@@ -96,4 +96,7 @@ interface PlaybackEngine {
     /** Films' Speed button (Settings → Playback); every new stream starts at normal speed. */
     fun setSpeed(speed: Float)
     val speed: Float
+    /** Subtitles against picture, ms (+ = later, - = earlier); applied live without reconnecting. */
+    fun setSubtitleOffsetMs(offsetMs: Int)
+    val subtitleOffsetMs: Int
 }

@@ -1259,5 +1259,12 @@
 "Remove %s? It stops syncing. To keep it out for good, change the code too.": "წაიშალოს %s? ის შეწყვეტს სინქრონიზაციას. სამუდამოდ რომ დარჩეს გარეთ, კოდიც შეცვალეთ.",
 "When the app opens, when you leave it, and soon after you change something.": "აპის გახსნისას, დატოვებისას და რამის შეცვლიდან ცოტა ხანში.",
 "Show Ask Tiviate": "\"ჰკითხე Tiviate-ს\" ჩვენება",
-"Off hides its buttons in the side menu, the options, Search and the phone's bar. Your key stays.": "გამორთვისას მისი ღილაკები იმალება გვერდით მენიუში, ოფციებში, ძიებასა და ტელეფონის ზოლში. თქვენი გასაღები რჩება."
+"Off hides its buttons in the side menu, the options, Search and the phone's bar. Your key stays.": "გამორთვისას მისი ღილაკები იმალება გვერდით მენიუში, ოფციებში, ძიებასა და ტელეფონის ზოლში. თქვენი გასაღები რჩება.",
+"Subtitle sync": "სუბტიტრების სინქრონიზაცია",
+"Subtitles %d ms later": "სუბტიტრები %d მწმ-ით გვიან",
+"Subtitles %d ms earlier": "სუბტიტრები %d მწმ-ით ადრე",
+"Subtitles %s s later": "სუბტიტრები %s წმ-ით გვიან",
+"Subtitles %s s earlier": "სუბტიტრები %s წმ-ით ადრე",
+"Apply to all": "ყველაზე გავრცელება",
+"Reset": "განულება"
 }

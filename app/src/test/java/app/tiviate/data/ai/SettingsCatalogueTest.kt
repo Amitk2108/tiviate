@@ -101,4 +101,18 @@ class SettingsCatalogueTest {
         }
         assertEquals(Assistant.TOOLS.size, Assistant.TOOLS.map { it.name }.toSet().size)
     }
+
+    @Test
+    fun subtitleSyncToolSchemaIsOptionalWithScopeEnum() {
+        val sync = Assistant.TOOLS.first { it.name == "subtitle_sync" }
+        val props = sync.schema.getJSONObject("properties")
+        val required = sync.schema.getJSONArray("required")
+        assertEquals(0, required.length())
+        assertEquals("integer", props.getJSONObject("offset_ms").getString("type"))
+        assertEquals("integer", props.getJSONObject("delta_ms").getString("type"))
+        val scope = props.getJSONObject("scope")
+        assertEquals("string", scope.getString("type"))
+        val values = scope.getJSONArray("enum")
+        assertEquals(listOf("current", "all"), (0 until values.length()).map { values.getString(it) })
+    }
 }

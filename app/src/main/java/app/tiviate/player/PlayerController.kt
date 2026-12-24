@@ -83,11 +83,43 @@ class PlayerController(
 
     /** A film or episode is playing (Movies & Series); live channels are off meanwhile. */
     @Volatile private var vodActive = false
+    /** Session-only subtitle sync override while playing VOD; null = use the global setting. */
+    private var vodSubtitleOffsetMs: Int? = null
+    /** Active VOD title reference (playlistId, titleKey) for persisting subtitle sync from tools. */
+    @Volatile private var vodTitleRef: Pair<Long, String>? = null
     /** The film or episode reached its end. */
     val vodEnded = MutableStateFlow(false)
 
+    val isVodActive: Boolean get() = vodActive
+    val currentVodSubtitleOffsetMs: Int? get() = vodSubtitleOffsetMs
+    val currentVodTitleRef: Pair<Long, String>? get() = vodTitleRef
+
+    /** Sets a session-only subtitle sync for the VOD title playing (null = fall back to global setting). */
+    fun setVodSubtitleOffset(offsetMs: Int?) {
+        vodSubtitleOffsetMs = offsetMs
+        syncSubtitleOffset()
+    }
+
+    private fun syncSubtitleOffset() {
+        val offsetMs = if (vodActive) {
+            vodSubtitleOffsetMs ?: settings.subtitleOffsetMs
+        } else {
+            val key = _current.value?.let { "${it.playlistId}:${it.stableKey}" }
+            settings.subtitleOffsetFor(key)
+        }
+        engineOrNull?.setSubtitleOffsetMs(offsetMs)
+    }
+
     /** Plays a film or episode from [startAtMs]; the live channel stops (it comes back on the live screens). */
-    fun playVod(url: String, key: String, startAtMs: Long, userAgent: String?, subtitle: ExternalSubtitle? = null) {
+    fun playVod(
+        url: String,
+        key: String,
+        startAtMs: Long,
+        userAgent: String?,
+        subtitle: ExternalSubtitle? = null,
+        subtitleOffsetMs: Int? = null,
+        titleRef: Pair<Long, String>? = null,
+    ) {
         if (!foreground) return
         rowJob?.cancel()
         historyJob?.cancel()
@@ -96,6 +128,9 @@ class PlayerController(
         engineOrNull?.archiveSpan = null
         _playingFrom.value = null
         vodActive = true
+        vodTitleRef = titleRef
+        vodSubtitleOffsetMs = subtitleOffsetMs
+        syncSubtitleOffset()
         vodEnded.value = false
         engine.play(url, emptyMap(), userAgent ?: settings.defaultUserAgent ?: HttpClients.defaultUserAgent, "$VOD_KEY$key", startAtMs, subtitle = subtitle)
     }
@@ -104,6 +139,9 @@ class PlayerController(
     fun stopVod() {
         if (!vodActive) return
         vodActive = false
+        vodTitleRef = null
+        vodSubtitleOffsetMs = null
+        syncSubtitleOffset()
         engineOrNull?.stop()
     }
 
@@ -146,7 +184,14 @@ class PlayerController(
         get() {
             engineOrNull?.let { return it }
             if (Looper.myLooper() == Looper.getMainLooper()) {
-                return Media3Engine(context, http, settings).also { engineOrNull = it; it.onEnded = ::archiveEnded; it.onGiveUp = ::failover; it.onArchiveIgnored = ::archiveIgnored; it.onNotice = { text -> notices.tryEmit(text) } }
+                return Media3Engine(context, http, settings).also {
+                    engineOrNull = it
+                    it.onEnded = ::archiveEnded
+                    it.onGiveUp = ::failover
+                    it.onArchiveIgnored = ::archiveIgnored
+                    it.onNotice = { text -> notices.tryEmit(text) }
+                    syncSubtitleOffset()
+                }
             }
             val created = java.util.concurrent.CompletableFuture<Media3Engine>()
             Handler(Looper.getMainLooper()).post { created.complete(engine) }
@@ -158,6 +203,7 @@ class PlayerController(
             settingsStore.settings.collect { s ->
                 settings = s
                 engineOrNull?.reconfigure(s)
+                syncSubtitleOffset()
             }
         }
     }
@@ -180,6 +226,9 @@ class PlayerController(
         _catchup.value = null
         engineOrNull?.archiveSpan = null
         vodActive = false
+        vodTitleRef = null
+        vodSubtitleOffsetMs = null
+        syncSubtitleOffset()
         resetChain()
         if (!servers.containsKey(channel.playlistId)) scope.launch {
             channels.playlist(channel.playlistId)?.let { p -> servers[p.id] = p.xtreamServer.orEmpty() to p.xtreamBackupServers.orEmpty() }
@@ -334,6 +383,9 @@ class PlayerController(
         }
         _playingFrom.value = null
         vodActive = false
+        vodTitleRef = null
+        vodSubtitleOffsetMs = null
+        syncSubtitleOffset()
         catchupUserAgent = playlist?.userAgent
         engine.play(
             urls.first(), headers(channel), userAgent(channel, playlist?.userAgent), "${channel.stableKey}@$startMs",

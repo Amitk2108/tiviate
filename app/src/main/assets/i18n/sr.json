@@ -1259,5 +1259,12 @@
 "Remove %s? It stops syncing. To keep it out for good, change the code too.": "Уклонити %s? Престаје да се синхронизује. Да остане ван заувек, промените и код.",
 "When the app opens, when you leave it, and soon after you change something.": "Кад се апликација отвори, кад је напустите и убрзо после сваке промене.",
 "Show Ask Tiviate": "Прикажи \"Питај Tiviate\"",
-"Off hides its buttons in the side menu, the options, Search and the phone's bar. Your key stays.": "Искључено сакрива његова дугмад у бочном менију, опцијама, претрази и траци телефона. Ваш кључ остаје."
+"Off hides its buttons in the side menu, the options, Search and the phone's bar. Your key stays.": "Искључено сакрива његова дугмад у бочном менију, опцијама, претрази и траци телефона. Ваш кључ остаје.",
+"Subtitle sync": "Синхронизација титлова",
+"Subtitles %d ms later": "Титлови %d мс касније",
+"Subtitles %d ms earlier": "Титлови %d мс раније",
+"Subtitles %s s later": "Титлови %s с касније",
+"Subtitles %s s earlier": "Титлови %s с раније",
+"Apply to all": "Примени на све",
+"Reset": "Ресетуј"
 }

@@ -1257,5 +1257,12 @@
 "Remove %s? It stops syncing. To keep it out for good, change the code too.": "Retirar %s? Deixa de sincronizar. Para o manter de fora para sempre, mude também o código.",
 "When the app opens, when you leave it, and soon after you change something.": "Quando a app abre, quando sai dela e pouco depois de qualquer alteração.",
 "Show Ask Tiviate": "Mostrar \"Pergunte ao Tiviate\"",
-"Off hides its buttons in the side menu, the options, Search and the phone's bar. Your key stays.": "Desligado oculta os botões no menu lateral, nas opções, na Pesquisa e na barra do telemóvel. A sua chave mantém-se."
+"Off hides its buttons in the side menu, the options, Search and the phone's bar. Your key stays.": "Desligado oculta os botões no menu lateral, nas opções, na Pesquisa e na barra do telemóvel. A sua chave mantém-se.",
+"Subtitle sync": "Sincronia das legendas",
+"Subtitles %d ms later": "Legendas %d ms depois",
+"Subtitles %d ms earlier": "Legendas %d ms antes",
+"Subtitles %s s later": "Legendas %s s depois",
+"Subtitles %s s earlier": "Legendas %s s antes",
+"Apply to all": "Aplicar a todos",
+"Reset": "Repor"
 }

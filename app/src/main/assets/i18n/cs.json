@@ -1258,5 +1258,12 @@
 "Remove %s? It stops syncing. To keep it out for good, change the code too.": "Odebrat %s? Přestane synchronizovat. Aby zůstalo venku natrvalo, změňte i kód.",
 "When the app opens, when you leave it, and soon after you change something.": "Při otevření aplikace, při odchodu z ní a krátce po každé změně.",
 "Show Ask Tiviate": "Zobrazit \"Zeptat se Tiviate\"",
-"Off hides its buttons in the side menu, the options, Search and the phone's bar. Your key stays.": "Vypnuto skryje jeho tlačítka v bočním menu, možnostech, hledání a liště telefonu. Váš klíč zůstane."
+"Off hides its buttons in the side menu, the options, Search and the phone's bar. Your key stays.": "Vypnuto skryje jeho tlačítka v bočním menu, možnostech, hledání a liště telefonu. Váš klíč zůstane.",
+"Subtitle sync": "Synchronizace titulků",
+"Subtitles %d ms later": "Titulky o %d ms později",
+"Subtitles %d ms earlier": "Titulky o %d ms dříve",
+"Subtitles %s s later": "Titulky o %s s později",
+"Subtitles %s s earlier": "Titulky o %s s dříve",
+"Apply to all": "Použít pro vše",
+"Reset": "Obnovit"
 }

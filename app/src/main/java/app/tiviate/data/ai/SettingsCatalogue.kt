@@ -3,7 +3,7 @@ package app.tiviate.data.ai
 
 import app.tiviate.data.*
 
-/** Every Settings row the assistant knows: 177 rows, 116 of them it can change. */
+/** Every Settings row the assistant knows: 178 rows, 116 of them it can change. */
 internal val SETTINGS_CATALOGUE: List<SettingInfo> = listOf(
     SettingInfo("setting_profiles", "Profiles", "Profiles", null, "Everyone who watches gets their own favourites, recent channels, Continue watching, My list and teams; Tiviate asks who's watching when it starts. A kids profile shows only the groups you choose, and leaving it needs the PIN."),
     SettingInfo("setting_add_profile", "Add profile", "Profiles", null, null),
@@ -95,6 +95,7 @@ internal val SETTINGS_CATALOGUE: List<SettingInfo> = listOf(
     SettingInfo("setting_stereo_upmix", "Upmix stereo to 5.1", "Playback", "Picture and sound", "Requires 5.1 PCM output. Passthrough skips the effect. Tunneling is suspended while upmix is on.", Change.Choice(choices(StereoUpmixMode.entries), { it.stereoUpmixMode.name }, { s, v -> s.copy(stereoUpmixMode = StereoUpmixMode.valueOf(v)) })),
     SettingInfo("setting_passthrough", "Audio passthrough (Dolby, DTS)", "Playback", "Picture and sound", "Surround sound goes to the TV, soundbar or receiver as it is, when it can take it. Turn off if one gives no sound: Tiviate then decodes it.", Change.Switch({ it.audioPassthrough }, { s, v -> s.copy(audioPassthrough = v) })),
     SettingInfo("setting_audio_sync", "Audio sync", "Playback", "Picture and sound", null, Change.Choice(listOf("0", "50", "100", "150", "200", "300", "400", "500", "-500", "-400", "-300", "-200", "-150", "-100", "-50").map { it to it }, { it.audioOffsetMs.toString() }, { s, v -> s.copy(audioOffsetMs = v.toInt()) })),
+    SettingInfo("setting_subtitle_sync", "Subtitle sync", "Playback", "Picture and sound", null),
     SettingInfo("setting_live_rewind", "Rewind live TV", "Playback", "Live TV and the archive", null, Change.Switch({ it.liveRewind }, { s, v -> s.copy(liveRewind = v) })),
     SettingInfo("setting_live_rewind_minutes", "Keep the last", "Playback", "Live TV and the archive", null, Change.Choice(listOf("15", "30", "60", "120").map { it to it }, { it.liveRewindMinutes.toString() }, { s, v -> s.copy(liveRewindMinutes = v.toInt()) })),
     SettingInfo("setting_archive_skip", "Skip with Left/Right in the archive", "Playback", "Live TV and the archive", null, Change.Choice(listOf("5", "10", "15", "30", "60", "120", "300").map { it to it }, { it.archiveSkipSec.toString() }, { s, v -> s.copy(archiveSkipSec = v.toInt()) })),

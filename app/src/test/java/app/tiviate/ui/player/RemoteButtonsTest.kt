@@ -37,4 +37,11 @@ class RemoteButtonsTest {
         )
         assertTrue(RemoteButtons.KEYS.none { it.first in fixed })
     }
+
+    @Test
+    fun subtitleSyncActionIsAvailableAndSurvivesRoundTrip() {
+        assertEquals("Subtitle sync", RemoteButtons.label("option_subtitle_sync"))
+        val map = mapOf(KeyEvent.KEYCODE_CAPTIONS to "option_subtitle_sync")
+        assertEquals(map, RemoteButtons.decode(RemoteButtons.encode(map)))
+    }
 }

@@ -1259,5 +1259,12 @@
 "Remove %s? It stops syncing. To keep it out for good, change the code too.": "Gỡ %s? Thiết bị sẽ ngừng đồng bộ. Để chặn hẳn, hãy đổi cả mã.",
 "When the app opens, when you leave it, and soon after you change something.": "Khi mở ứng dụng, khi rời ứng dụng và ngay sau khi bạn thay đổi điều gì đó.",
 "Show Ask Tiviate": "Hiện \"Hỏi Tiviate\"",
-"Off hides its buttons in the side menu, the options, Search and the phone's bar. Your key stays.": "Tắt sẽ ẩn các nút của nó ở menu bên, tùy chọn, Tìm kiếm và thanh của điện thoại. Khóa của bạn vẫn giữ."
+"Off hides its buttons in the side menu, the options, Search and the phone's bar. Your key stays.": "Tắt sẽ ẩn các nút của nó ở menu bên, tùy chọn, Tìm kiếm và thanh của điện thoại. Khóa của bạn vẫn giữ.",
+"Subtitle sync": "Đồng bộ phụ đề",
+"Subtitles %d ms later": "Phụ đề chậm hơn %d ms",
+"Subtitles %d ms earlier": "Phụ đề sớm hơn %d ms",
+"Subtitles %s s later": "Phụ đề chậm hơn %s giây",
+"Subtitles %s s earlier": "Phụ đề sớm hơn %s giây",
+"Apply to all": "Áp dụng cho tất cả",
+"Reset": "Đặt lại"
 }

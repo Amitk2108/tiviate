@@ -1866,6 +1866,23 @@ private fun PlayerSection() {
         ValueRow(t("Audio sync"), app.tiviate.ui.player.audioSyncLabel(settings.audioOffsetMs), "setting_audio_sync") {
             update { it.copy(audioOffsetMs = listOf(0, 50, 100, 150, 200, 300, 400, 500, -500, -400, -300, -200, -150, -100, -50).after(it.audioOffsetMs)) }
         }
+        var subtitleSyncOpen by remember { mutableStateOf(false) }
+        ValueRow(t("Subtitle sync"), app.tiviate.ui.player.subtitleSyncDeltaLabel(settings.subtitleOffsetMs), "setting_subtitle_sync") {
+            subtitleSyncOpen = true
+        }
+        if (subtitleSyncOpen) {
+            androidx.compose.ui.window.Dialog(
+                onDismissRequest = { subtitleSyncOpen = false },
+                properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
+            ) {
+                app.tiviate.ui.player.SubtitleSyncDialog(
+                    offsetMs = settings.subtitleOffsetMs,
+                    onOffsetChange = { ms -> update { it.copy(subtitleOffsetMs = ms) } },
+                    tag = "setting_subtitle_sync_dialog",
+                    onDismiss = { subtitleSyncOpen = false },
+                )
+            }
+        }
         Heading(t("Live TV and the archive"))
         ToggleRow(t("Rewind live TV"), settings.liveRewind, { update { it.copy(liveRewind = !it.liveRewind) } }, tag = "setting_live_rewind")
         if (settings.liveRewind) {

@@ -1254,5 +1254,12 @@
 "Remove %s? It stops syncing. To keep it out for good, change the code too.": "Scoateți %s? Se oprește din sincronizare. Ca să rămână afară definitiv, schimbați și codul.",
 "When the app opens, when you leave it, and soon after you change something.": "La deschiderea aplicației, la ieșirea din ea și la scurt timp după orice schimbare.",
 "Show Ask Tiviate": "Afișați \"Întreabă Tiviate\"",
-"Off hides its buttons in the side menu, the options, Search and the phone's bar. Your key stays.": "Oprit ascunde butoanele lui din meniul lateral, opțiuni, Căutare și bara telefonului. Cheia dvs. rămâne."
+"Off hides its buttons in the side menu, the options, Search and the phone's bar. Your key stays.": "Oprit ascunde butoanele lui din meniul lateral, opțiuni, Căutare și bara telefonului. Cheia dvs. rămâne.",
+"Subtitle sync": "Sincronizare subtitrări",
+"Subtitles %d ms later": "Subtitrări cu %d ms mai târziu",
+"Subtitles %d ms earlier": "Subtitrări cu %d ms mai devreme",
+"Subtitles %s s later": "Subtitrări cu %s s mai târziu",
+"Subtitles %s s earlier": "Subtitrări cu %s s mai devreme",
+"Apply to all": "Aplicați pentru toate",
+"Reset": "Resetare"
 }

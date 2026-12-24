@@ -1259,5 +1259,12 @@
 "Remove %s? It stops syncing. To keep it out for good, change the code too.": "%s हटाएँ? यह सिंक बंद कर देगा। इसे हमेशा के लिए बाहर रखने के लिए कोड भी बदलें।",
 "When the app opens, when you leave it, and soon after you change something.": "ऐप खुलने पर, उसे छोड़ने पर और कुछ बदलने के थोड़ी देर बाद।",
 "Show Ask Tiviate": "\"Tiviate से पूछें\" दिखाएँ",
-"Off hides its buttons in the side menu, the options, Search and the phone's bar. Your key stays.": "बंद करने पर साइड मेनू, विकल्प, सर्च और फ़ोन के बार से इसके बटन छिप जाते हैं। आपकी कुंजी बनी रहती है।"
+"Off hides its buttons in the side menu, the options, Search and the phone's bar. Your key stays.": "बंद करने पर साइड मेनू, विकल्प, सर्च और फ़ोन के बार से इसके बटन छिप जाते हैं। आपकी कुंजी बनी रहती है।",
+"Subtitle sync": "सबटाइटल सिंक",
+"Subtitles %d ms later": "सबटाइटल %d ms बाद में",
+"Subtitles %d ms earlier": "सबटाइटल %d ms पहले",
+"Subtitles %s s later": "सबटाइटल %s से बाद में",
+"Subtitles %s s earlier": "सबटाइटल %s से पहले",
+"Apply to all": "सभी पर लागू करें",
+"Reset": "रीसेट करें"
 }

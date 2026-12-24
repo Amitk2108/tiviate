@@ -1259,5 +1259,12 @@
 "Remove %s? It stops syncing. To keep it out for good, change the code too.": "Αφαίρεση %s; Σταματά να συγχρονίζεται. Για να μείνει εκτός οριστικά, αλλάξτε και τον κωδικό.",
 "When the app opens, when you leave it, and soon after you change something.": "Όταν ανοίγει η εφαρμογή, όταν τη φεύγετε και λίγο μετά από κάθε αλλαγή.",
 "Show Ask Tiviate": "Εμφάνιση του \"Ρώτα το Tiviate\"",
-"Off hides its buttons in the side menu, the options, Search and the phone's bar. Your key stays.": "Ανενεργό: κρύβει τα κουμπιά του στο πλαϊνό μενού, τις επιλογές, την αναζήτηση και τη γραμμή του κινητού. Το κλειδί σας μένει."
+"Off hides its buttons in the side menu, the options, Search and the phone's bar. Your key stays.": "Ανενεργό: κρύβει τα κουμπιά του στο πλαϊνό μενού, τις επιλογές, την αναζήτηση και τη γραμμή του κινητού. Το κλειδί σας μένει.",
+"Subtitle sync": "Συγχρονισμός υποτίτλων",
+"Subtitles %d ms later": "Υπότιτλοι %d ms αργότερα",
+"Subtitles %d ms earlier": "Υπότιτλοι %d ms νωρίτερα",
+"Subtitles %s s later": "Υπότιτλοι %s δ αργότερα",
+"Subtitles %s s earlier": "Υπότιτλοι %s δ νωρίτερα",
+"Apply to all": "Εφαρμογή σε όλα",
+"Reset": "Επαναφορά"
 }

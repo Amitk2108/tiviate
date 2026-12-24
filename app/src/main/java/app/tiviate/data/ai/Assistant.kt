@@ -270,6 +270,12 @@ class Assistant internal constructor(
             "favourite" -> favourite(i.optLong("channel_id"), i.optBoolean("add", true))
             "groups" -> groups(i.optString("group"))
             "player" -> player(i.optString("action"), i.optString("value"), effects)
+            "subtitle_sync" -> subtitleSync(
+                offsetMs = if (i.has("offset_ms") && !i.isNull("offset_ms")) i.optInt("offset_ms") else null,
+                deltaMs = if (i.has("delta_ms") && !i.isNull("delta_ms")) i.optInt("delta_ms") else null,
+                scope = i.optString("scope").ifBlank { null },
+                s = s,
+            )
             "remind" -> remind(i.optLong("channel_id"), i.optLong("start_ms"))
             "record" -> record(i.optLong("channel_id"), i.optLong("start_ms", 0).takeIf { it > 0 }, s, i.optBoolean("every_episode", false))
             "recordings_and_reminders" -> recordingsAndReminders(s)
@@ -579,6 +585,7 @@ class Assistant internal constructor(
                 "tracks" -> JSONObject()
                     .put("sound", JSONArray(e.audioTracks().map { (if (it.selected) "* " else "") + it.label }))
                     .put("subtitles", JSONArray(e.textTracks().map { (if (it.selected) "* " else "") + it.label }))
+                    .put("subtitle_offset_ms", e.subtitleOffsetMs)
                     .put("note", "* = on now").toString()
                 "sound" -> pick(e.audioTracks(), value)?.let { t -> e.selectAudio(t); "Sound: ${t.label}." }
                     ?: "No sound track like \"$value\": ${e.audioTracks().joinToString { it.label }}."
@@ -622,6 +629,91 @@ class Assistant internal constructor(
                 else -> "No player action $action."
             }
         }
+    }
+
+    /** Read or adjust subtitle sync (per-channel, per-VOD title, or global). */
+    internal suspend fun subtitleSync(offsetMs: Int?, deltaMs: Int?, scope: String?, s: AppSettings): String {
+        val c = graph.player.current.value
+        val vod = graph.player.isVodActive
+        val chKey = c?.let { "${it.playlistId}:${it.stableKey}" }
+        val active = when {
+            vod -> graph.player.currentVodSubtitleOffsetMs ?: s.subtitleOffsetMs
+            chKey != null -> s.subtitleOffsetFor(chKey)
+            else -> s.subtitleOffsetMs
+        }
+        val activeScope = when {
+            vod && graph.player.currentVodSubtitleOffsetMs != null -> "vod"
+            chKey != null && chKey in s.channelSubtitleOffsets -> "channel"
+            else -> "all"
+        }
+        if (offsetMs == null && deltaMs == null) {
+            return JSONObject()
+                .put("active_offset_ms", active)
+                .put("global_offset_ms", s.subtitleOffsetMs)
+                .put("scope", activeScope)
+                .apply { c?.let { put("channel", it.name) } }
+                .put("label", app.tiviate.ui.player.subtitleSyncDeltaLabel(active))
+                .toString()
+        }
+        val targetScope = scope?.lowercase(Locale.ROOT) ?: "current"
+        if (targetScope != "current" && targetScope != "all") {
+            return "Invalid scope \"$scope\" (use \"current\" or \"all\")."
+        }
+        val next = (offsetMs?.toLong() ?: (active.toLong() + deltaMs!!.toLong()))
+            .coerceIn(Int.MIN_VALUE.toLong(), Int.MAX_VALUE.toLong()).toInt()
+        if (targetScope == "all") {
+            if (!s.aiChangesSettings) return "The viewer turned off settings changes by the assistant."
+            if (locked(s)) return "Settings are locked with a PIN."
+            if (vod) {
+                graph.player.currentVodTitleRef?.let { (pid, titleKey) ->
+                    graph.library.updatePref(pid, titleKey) { it.copy(subtitleOffsetMs = null) }
+                }
+                withContext(Dispatchers.Main) { graph.player.setVodSubtitleOffset(null) }
+            }
+            graph.settings.update { cur ->
+                cur.copy(
+                    subtitleOffsetMs = next,
+                    channelSubtitleOffsets = if (chKey != null) cur.channelSubtitleOffsets - chKey else cur.channelSubtitleOffsets,
+                )
+            }
+            withContext(Dispatchers.Main) { graph.player.engine.setSubtitleOffsetMs(next) }
+            return JSONObject()
+                .put("active_offset_ms", next)
+                .put("global_offset_ms", next)
+                .put("scope", "all")
+                .put("label", app.tiviate.ui.player.subtitleSyncDeltaLabel(next))
+                .toString()
+        }
+        // scope == "current"
+        if (vod) {
+            withContext(Dispatchers.Main) { graph.player.setVodSubtitleOffset(next) }
+            graph.player.currentVodTitleRef?.let { (pid, titleKey) ->
+                graph.library.updatePref(pid, titleKey) { it.copy(subtitleOffsetMs = next) }
+            }
+            return JSONObject()
+                .put("active_offset_ms", next)
+                .put("global_offset_ms", s.subtitleOffsetMs)
+                .put("scope", "vod")
+                .put("label", app.tiviate.ui.player.subtitleSyncDeltaLabel(next))
+                .toString()
+        }
+        if (c == null || chKey == null) {
+            return "Nothing is playing. Pass scope=\"all\" to change the default for all channels."
+        }
+        graph.settings.update { cur ->
+            cur.copy(
+                channelSubtitleOffsets = if (next == cur.subtitleOffsetMs) cur.channelSubtitleOffsets - chKey
+                else cur.channelSubtitleOffsets + (chKey to next),
+            )
+        }
+        withContext(Dispatchers.Main) { graph.player.engine.setSubtitleOffsetMs(next) }
+        return JSONObject()
+            .put("active_offset_ms", next)
+            .put("global_offset_ms", s.subtitleOffsetMs)
+            .put("scope", "channel")
+            .put("channel", c.name)
+            .put("label", app.tiviate.ui.player.subtitleSyncDeltaLabel(next))
+            .toString()
     }
 
     private fun pick(tracks: List<app.tiviate.player.TrackOption>, wanted: String): app.tiviate.player.TrackOption? {
@@ -978,6 +1070,7 @@ class Assistant internal constructor(
             tool("favourite", "Add a channel to Favorites, or take it out.", "channel_id" to "integer:The channel_id", "add" to "boolean:true to add, false to remove"),
             tool("groups", "Without group: the playlist's groups with their channel counts. With group: that group's channels and what's on them.", "group" to "string?:A group name"),
             tool("player", "Control what's playing: pause, resume, tracks (lists sound and subtitle tracks), sound (pick a sound track by language or name), subtitles (a language or name, or off), sleep_timer (minutes, or off), restart (the programme on now from its start, from the archive), seek (seconds, negative = back), speed (0.5 to 2, films and archive only), reload, pip (picture-in-picture), other_player (open it in VLC or another installed player), next_source (try the channel's next link).", "action" to "enum:pause,resume,tracks,sound,subtitles,sleep_timer,restart,seek,speed,reload,pip,other_player,next_source:What to do", "value" to "string?:The language, track name, minutes, seconds or speed"),
+            tool("subtitle_sync", "Read or adjust subtitle sync in milliseconds (positive = subtitles later, negative = subtitles earlier, 0 = reset). With no offset_ms or delta_ms, returns the current sync. Applies to the current channel/title by default, or all channels when scope=all.", "offset_ms" to "integer?:Exact subtitle offset in ms (0 resets)", "delta_ms" to "integer?:Relative shift in ms to add to the current offset (e.g. 500 or -200)", "scope" to "enum?:current,all:Whether to apply to the current channel/title (default) or all channels"),
             tool("play_recording", "Play a recording (ids from recordings_and_reminders).", "id" to "string:The recording's id"),
             tool("play_title", "Play a film (from where the viewer stopped, unless from_start) or a series' next or unfinished episode; a series without one opens its page.", "id" to "string:An id like movie:1:123 or series:1:45", "from_start" to "boolean?:Start the film from the beginning"),
             tool("multi_view", "Watch up to four channels at once in multi-view.", "channel_ids" to "integer[]:The channel_id of each, the one heard first"),
@@ -1017,9 +1110,9 @@ class Assistant internal constructor(
                 if (type == "integer[]") {
                     p.put("type", "array").put("items", JSONObject().put("type", "integer")).put("description", rest)
                     required.put(prop)
-                } else if (type == "enum") {
+                } else if (type == "enum" || type == "enum?") {
                     p.put("type", "string").put("enum", JSONArray(rest.substringBefore(':').split(','))).put("description", rest.substringAfter(':'))
-                    required.put(prop)
+                    if (!type.endsWith("?")) required.put(prop)
                 } else {
                     p.put("type", type.removeSuffix("?")).put("description", rest)
                     if (!type.endsWith("?")) required.put(prop)
@@ -1055,7 +1148,7 @@ class Assistant internal constructor(
                 - Never ask for or repeat passwords, keys, playlist links or the PIN. You can't change the PIN, parental control, profiles, keys or this assistant's settings, and you can't delete anything: say where the viewer can do it.
 
                 How Tiviate works (for questions that aren't about one setting):
-                - TV remote, watching fullscreen: OK (or Menu, or a long OK) opens the option cards: Channels, TV guide, Movies & Series, Recordings, Archive, Back to live, Reload, Audio, Subtitles, Speed, Last channel, Audio sync, Picture-in-picture, Display, Zoom, Sources, Stats, Sleep timer, Multi-view, Favorite, Other player, Channel options, Search, Settings. Up/Down change channel, Left opens the channel list, then the groups, then the side menu, Back opens the TV guide, number keys tune a channel.
+                - TV remote, watching fullscreen: OK (or Menu, or a long OK) opens the option cards: Channels, TV guide, Movies & Series, Recordings, Archive, Back to live, Reload, Audio, Subtitles, Speed, Last channel, Audio sync, Subtitle sync, Picture-in-picture, Display, Zoom, Sources, Stats, Sleep timer, Multi-view, Favorite, Other player, Channel options, Search, Settings. Up/Down change channel, Left opens the channel list, then the groups, then the side menu, Back opens the TV guide, number keys tune a channel.
                 - TV guide: Left opens the groups, Left again the side menu (Search, Ask Tiviate, TV, Sports, Radar, Movies & Series, Recordings, Settings; Settings › Remote control › Side menu hides and orders them). OK on a channel previews it, OK again goes fullscreen; ↺ marks programmes that can be watched again from the archive; holding OK on a channel or programme opens its menu (favourite, hide, rename, move, guide, reminder, record, record every episode).
                 - Phones: tabs at the bottom (Live, Guide, Movies, Series, Search, Settings); a long press does what holding OK does on a TV.
                 - Playlists are added in Settings › Playlists (M3U link, Xtream Codes, Stalker portal, a file, or from a phone by its QR code); TV guides (XMLTV links) in Settings › TV guide; groups and channels are hidden, renamed and ordered by holding OK on them, in Settings › Appearance › Manage groups, or from a phone (Settings › Playlists › Organise from your phone).

@@ -1259,5 +1259,12 @@
 "Remove %s? It stops syncing. To keep it out for good, change the code too.": "%s తీసివేయాలా? అది సింక్ ఆపుతుంది. శాశ్వతంగా బయట ఉంచడానికి కోడ్ కూడా మార్చండి.",
 "When the app opens, when you leave it, and soon after you change something.": "యాప్ తెరిచినప్పుడు, వదిలినప్పుడు, ఏదైనా మార్చిన కొద్దిసేపటికి.",
 "Show Ask Tiviate": "\"Tiviate ను అడగండి\" చూపించు",
-"Off hides its buttons in the side menu, the options, Search and the phone's bar. Your key stays.": "ఆఫ్ చేస్తే సైడ్ మెనూ, ఎంపికలు, శోధన, ఫోన్ బార్ నుండి దాని బటన్‌లు దాగిపోతాయి. మీ కీ అలాగే ఉంటుంది."
+"Off hides its buttons in the side menu, the options, Search and the phone's bar. Your key stays.": "ఆఫ్ చేస్తే సైడ్ మెనూ, ఎంపికలు, శోధన, ఫోన్ బార్ నుండి దాని బటన్‌లు దాగిపోతాయి. మీ కీ అలాగే ఉంటుంది.",
+"Subtitle sync": "ఉపశీర్షికల సింక్",
+"Subtitles %d ms later": "ఉపశీర్షికలు %d ms ఆలస్యంగా",
+"Subtitles %d ms earlier": "ఉపశీర్షికలు %d ms ముందుగా",
+"Subtitles %s s later": "ఉపశీర్షికలు %s సె ఆలస్యంగా",
+"Subtitles %s s earlier": "ఉపశీర్షికలు %s సె ముందుగా",
+"Apply to all": "అన్నింటికీ వర్తింపజేయి",
+"Reset": "రీసెట్ చేయి"
 }

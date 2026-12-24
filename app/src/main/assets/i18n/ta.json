@@ -1259,5 +1259,12 @@
 "Remove %s? It stops syncing. To keep it out for good, change the code too.": "%s ஐ நீக்கவா? அது ஒத்திசைவை நிறுத்தும். நிரந்தரமாக வெளியே வைக்கக் குறியீட்டையும் மாற்றுங்கள்.",
 "When the app opens, when you leave it, and soon after you change something.": "ஆப் திறக்கும்போது, விட்டுச் செல்லும்போது, எதையாவது மாற்றிய சிறிது நேரத்தில்.",
 "Show Ask Tiviate": "\"Tiviate-இடம் கேளுங்கள்\" காட்டு",
-"Off hides its buttons in the side menu, the options, Search and the phone's bar. Your key stays.": "அணைத்தால் பக்க மெனு, விருப்பங்கள், தேடல், ஃபோன் பட்டி ஆகியவற்றிலிருந்து அதன் பொத்தான்கள் மறையும். உங்கள் விசை இருக்கும்."
+"Off hides its buttons in the side menu, the options, Search and the phone's bar. Your key stays.": "அணைத்தால் பக்க மெனு, விருப்பங்கள், தேடல், ஃபோன் பட்டி ஆகியவற்றிலிருந்து அதன் பொத்தான்கள் மறையும். உங்கள் விசை இருக்கும்.",
+"Subtitle sync": "வசன ஒத்திசைவு",
+"Subtitles %d ms later": "வசனங்கள் %d ms தாமதமாக",
+"Subtitles %d ms earlier": "வசனங்கள் %d ms முன்னதாக",
+"Subtitles %s s later": "வசனங்கள் %s வி தாமதமாக",
+"Subtitles %s s earlier": "வசனங்கள் %s வி முன்னதாக",
+"Apply to all": "அனைத்திற்கும் பயன்படுத்து",
+"Reset": "மீட்டமை"
 }

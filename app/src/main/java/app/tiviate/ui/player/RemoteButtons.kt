@@ -79,7 +79,7 @@ object RemoteButtons {
         SPORTS to "Sports",
     ) + (1..9).map { "$FAVORITE$it" to "Favorites: channel $it" } +
         listOf(
-            "option_channels", "option_guide", "option_archive", "option_previous", "option_playpause", "option_audio", "option_subtitles", "option_audio_sync",
+            "option_channels", "option_guide", "option_archive", "option_previous", "option_playpause", "option_audio", "option_subtitles", "option_subtitle_sync", "option_audio_sync",
             "option_display", "option_zoom", "option_quality", "option_stats", "option_sleep", "option_screen_off", "option_multiview", "option_record",
             "option_favorite", "option_pip", "option_external", "option_channel", "option_search", "option_settings", "option_reload",
             "option_assistant",
