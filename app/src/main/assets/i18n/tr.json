@@ -1213,5 +1213,12 @@
 "Favorites: channel %d": "Favoriler: %d. kanal",
 "Favorites has no channel %d": "Favorilerde %d. kanal yok",
 "Google Drive client ID": "Google Drive istemci kimliği",
-"Google Drive client secret": "Google Drive istemci gizli anahtarı"
+"Google Drive client secret": "Google Drive istemci gizli anahtarı",
+"Order of the leagues": "Liglerin sırası",
+"OK picks a league; Up/Down move it; Left/Right send it to the start or end; OK again puts it down.": "OK bir lig seçer; Yukarı/Aşağı onu taşır; Sol/Sağ onu başa veya sona gönderir; tekrar OK onu bırakır.",
+"Leagues with a game on now still come first.": "Şu an maçı olan ligler yine önce gelir.",
+"Save to Downloads": "İndirilenlere kaydet",
+"Saving…": "Kaydediliyor…",
+"Saved in %s": "Şuraya kaydedildi: %s",
+"Couldn't save: %s": "Kaydedilemedi: %s"
 }

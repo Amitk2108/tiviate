@@ -56,6 +56,18 @@ class SportsDetectorTest {
         assertFalse(SportsDetector.isMatchup("Inter - Milan", sportsChannel = false))
     }
 
+    /** Discussion #184 (drnks1-rgb): "Live events only" leaves out replays and highlights, whatever the guide's language. */
+    @Test
+    fun replaysAreKnownInManyLanguages() {
+        assertTrue(SportsDetector.isReplay("Benfica - Porto (Repetição)", null))
+        assertTrue(SportsDetector.isReplay("Real Madrid vs Barcelona", "Diferido"))
+        assertTrue(SportsDetector.isReplay("Premier League Highlights", null))
+        assertTrue(SportsDetector.isReplay("Bundesliga: Wiederholung", null))
+        assertTrue(SportsDetector.isReplay("PSG - OM", "Rediffusion"))
+        assertFalse("a live game", SportsDetector.isReplay("Arsenal v Chelsea", "Live"))
+        assertFalse("a word inside another word doesn't count", SportsDetector.isReplay("Repeaters FC v United", null))
+    }
+
     /** Discussion #199: Sports' chips name each game's sport, from its title first, then its categories. */
     @Test
     fun eachGameGetsItsSport() {

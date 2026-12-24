@@ -1208,5 +1208,12 @@
 "Favorites: channel %d": "Favoritter: kanal %d",
 "Favorites has no channel %d": "Favoritter har ingen kanal %d",
 "Google Drive client ID": "Klient-id til Google Drev",
-"Google Drive client secret": "Klienthemmelighed til Google Drev"
+"Google Drive client secret": "Klienthemmelighed til Google Drev",
+"Order of the leagues": "Ligaernes rækkefølge",
+"OK picks a league; Up/Down move it; Left/Right send it to the start or end; OK again puts it down.": "OK vælger en liga; Op/Ned flytter den; Venstre/Højre sender den til starten eller slutningen; OK igen sætter den på plads.",
+"Leagues with a game on now still come first.": "Ligaer med en kamp i gang kommer stadig først.",
+"Save to Downloads": "Gem i Overførsler",
+"Saving…": "Gemmer…",
+"Saved in %s": "Gemt i %s",
+"Couldn't save: %s": "Kunne ikke gemme: %s"
 }

@@ -1213,5 +1213,12 @@
 "Favorites: channel %d": "מועדפים: ערוץ %d",
 "Favorites has no channel %d": "אין ערוץ %d במועדפים",
 "Google Drive client ID": "מזהה לקוח של Google Drive",
-"Google Drive client secret": "סוד לקוח של Google Drive"
+"Google Drive client secret": "סוד לקוח של Google Drive",
+"Order of the leagues": "סדר הליגות",
+"OK picks a league; Up/Down move it; Left/Right send it to the start or end; OK again puts it down.": "OK בוחר ליגה; למעלה/למטה מזיזים אותה; שמאלה/ימינה שולחים אותה להתחלה או לסוף; OK נוסף מניח אותה.",
+"Leagues with a game on now still come first.": "ליגות עם משחק שמתקיים עכשיו עדיין מופיעות ראשונות.",
+"Save to Downloads": "שמירה בהורדות",
+"Saving…": "שומר…",
+"Saved in %s": "נשמר ב-%s",
+"Couldn't save: %s": "השמירה נכשלה: %s"
 }

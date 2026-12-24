@@ -1213,5 +1213,12 @@
 "Favorites: channel %d": "Вибране: канал %d",
 "Favorites has no channel %d": "У вибраному немає каналу %d",
 "Google Drive client ID": "ID клієнта Google Диска",
-"Google Drive client secret": "Секрет клієнта Google Диска"
+"Google Drive client secret": "Секрет клієнта Google Диска",
+"Order of the leagues": "Порядок ліг",
+"OK picks a league; Up/Down move it; Left/Right send it to the start or end; OK again puts it down.": "OK вибирає лігу; Вгору/Вниз переміщують її; Ліворуч/Праворуч відправляють на початок або в кінець; ще раз OK відпускає.",
+"Leagues with a game on now still come first.": "Ліги, де зараз триває матч, і далі йдуть першими.",
+"Save to Downloads": "Зберегти в Завантаження",
+"Saving…": "Збереження…",
+"Saved in %s": "Збережено в %s",
+"Couldn't save: %s": "Не вдалося зберегти: %s"
 }

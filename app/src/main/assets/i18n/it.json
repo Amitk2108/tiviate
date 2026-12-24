@@ -1207,5 +1207,12 @@
 "Favorites: channel %d": "Preferiti: canale %d",
 "Favorites has no channel %d": "Nei preferiti non c'è il canale %d",
 "Google Drive client ID": "ID client di Google Drive",
-"Google Drive client secret": "Segreto client di Google Drive"
+"Google Drive client secret": "Segreto client di Google Drive",
+"Order of the leagues": "Ordine dei campionati",
+"OK picks a league; Up/Down move it; Left/Right send it to the start or end; OK again puts it down.": "OK sceglie un campionato; Su/Giù lo spostano; Sinistra/Destra lo portano all'inizio o alla fine; di nuovo OK lo lascia.",
+"Leagues with a game on now still come first.": "I campionati con una partita in corso restano in cima.",
+"Save to Downloads": "Salva in Download",
+"Saving…": "Salvataggio…",
+"Saved in %s": "Salvato in %s",
+"Couldn't save: %s": "Impossibile salvare: %s"
 }

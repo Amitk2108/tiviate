@@ -250,6 +250,17 @@ class SettingsTest {
         assertNull("back to the country's leagues", store.settings.first().sportsLeagues)
     }
 
+    /** Discussion #184 (drnks1-rgb): the viewer's order of the leagues is kept, and Sports follows it; the rest come after. */
+    @Test
+    fun theLeaguesKeepTheViewersOrder() = runBlocking {
+        val context = ApplicationProvider.getApplicationContext<android.content.Context>()
+        val store = SettingsStore.forFile(File(context.filesDir, "settings-leagues-${System.nanoTime()}.preferences_pb"))
+        store.update { it.copy(sportsLeagues = setOf("soccer/eng.1", "basketball/nba", "hockey/nhl"), sportsLeagueOrder = listOf("hockey/nhl", "soccer/eng.1")) }
+        val s = store.settings.first()
+        assertEquals(listOf("hockey/nhl", "soccer/eng.1"), s.sportsLeagueOrder)
+        assertEquals(listOf("hockey/nhl", "soccer/eng.1", "basketball/nba"), SportsScores.orderedLeagues(s, "US").map { it.id })
+    }
+
     /** GitHub #197: keys sent from a phone replace the ones given, the Drive key included; empty fields leave the rest. */
     @Test
     fun keysFromAPhoneReplaceOnlyTheOnesGiven() {

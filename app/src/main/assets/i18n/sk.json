@@ -1213,5 +1213,12 @@
 "Favorites: channel %d": "Obľúbené: kanál %d",
 "Favorites has no channel %d": "V obľúbených nie je kanál %d",
 "Google Drive client ID": "ID klienta pre Disk Google",
-"Google Drive client secret": "Tajný kľúč klienta pre Disk Google"
+"Google Drive client secret": "Tajný kľúč klienta pre Disk Google",
+"Order of the leagues": "Poradie líg",
+"OK picks a league; Up/Down move it; Left/Right send it to the start or end; OK again puts it down.": "OK vyberie ligu; Hore/Dole ju posúva; Vľavo/Vpravo ju pošle na začiatok alebo koniec; ďalšie OK ju položí.",
+"Leagues with a game on now still come first.": "Ligy s práve prebiehajúcim zápasom zostávajú prvé.",
+"Save to Downloads": "Uložiť do Stiahnutých",
+"Saving…": "Ukladá sa…",
+"Saved in %s": "Uložené do %s",
+"Couldn't save: %s": "Nedá sa uložiť: %s"
 }

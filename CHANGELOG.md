@@ -2,6 +2,15 @@
 
 All notable changes to Tiviate. Versions follow `versionName` in `app/build.gradle.kts`.
 
+## 0.9.25 — 2026-12-24
+
+### New
+- **Save a recording to Downloads** (GitHub #105, Denio-7): Recordings → Save to Downloads copies a finished recording to the Download/Tiviate folder, where a file manager can move it to a USB drive or share it. (Recordings kept as a folder on a FAT32 stick aren't offered yet.)
+- **Order of the leagues** (discussion #184, drnks1-rgb): Settings → Sports → Order of the leagues puts the leagues in your order in Sports; those with a game on now still come first.
+
+### Fixed
+- **"Live events only" showed replays** (discussion #184): it now also leaves out replays, delayed showings and highlights on now, in the guide's own language (Repetição, Diferido, Wiederholung, Rediffusion, Highlights…).
+
 ## 0.9.24 — 2026-12-24
 
 ### New

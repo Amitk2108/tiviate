@@ -129,7 +129,7 @@ class SportsScores(
     private suspend fun build(s: AppSettings, playlistId: Long?, day: SportsDay): SportsBoard {
         val now = clock()
         val tz = zone()
-        val picked = leagues(s, country()).let { ids -> Leagues.ALL.filter { it.id in ids } }
+        val picked = orderedLeagues(s, country())
         val follows = followed(s)
         fun midnight(days: Int) = Calendar.getInstance(tz).run {
             timeInMillis = now
@@ -316,6 +316,11 @@ class SportsScores(
         }.sortedBy { it.name }
 
         fun leagues(s: AppSettings, country: String): Set<String> = s.sportsLeagues ?: Leagues.defaults(country)
+
+        /** The leagues picked, in the viewer's order; those never put in order follow, as Settings lists them. */
+        fun orderedLeagues(s: AppSettings, country: String): List<League> = leagues(s, country).let { ids ->
+            Leagues.ALL.filter { it.id in ids }.sortedBy { s.sportsLeagueOrder.indexOf(it.id).let { i -> if (i < 0) Int.MAX_VALUE else i } }
+        }
 
         private fun league(g: Game) = Leagues.byId(g.league)!!
 

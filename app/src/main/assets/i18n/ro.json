@@ -1208,5 +1208,12 @@
 "Favorites: channel %d": "Favorite: canalul %d",
 "Favorites has no channel %d": "Favorite nu are canalul %d",
 "Google Drive client ID": "ID client Google Drive",
-"Google Drive client secret": "Secret client Google Drive"
+"Google Drive client secret": "Secret client Google Drive",
+"Order of the leagues": "Ordinea ligilor",
+"OK picks a league; Up/Down move it; Left/Right send it to the start or end; OK again puts it down.": "OK alege o ligă; Sus/Jos o mută; Stânga/Dreapta o trimit la început sau la sfârșit; încă un OK o fixează.",
+"Leagues with a game on now still come first.": "Ligile cu un meci în desfășurare rămân primele.",
+"Save to Downloads": "Salvați în Descărcări",
+"Saving…": "Se salvează…",
+"Saved in %s": "Salvat în %s",
+"Couldn't save: %s": "Salvarea nu a reușit: %s"
 }

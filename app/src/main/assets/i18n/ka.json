@@ -1213,5 +1213,12 @@
 "Favorites: channel %d": "რჩეულები: არხი %d",
 "Favorites has no channel %d": "რჩეულებში არ არის არხი %d",
 "Google Drive client ID": "Google Drive-ის კლიენტის ID",
-"Google Drive client secret": "Google Drive-ის კლიენტის საიდუმლო"
+"Google Drive client secret": "Google Drive-ის კლიენტის საიდუმლო",
+"Order of the leagues": "ლიგების რიგი",
+"OK picks a league; Up/Down move it; Left/Right send it to the start or end; OK again puts it down.": "OK ირჩევს ლიგას; ზემოთ/ქვემოთ გადააადგილებს მას; მარცხნივ/მარჯვნივ გადააქვს დასაწყისში ან ბოლოში; ხელახლა OK ათავსებს მას.",
+"Leagues with a game on now still come first.": "ლიგები, სადაც ახლა მატჩი მიმდინარეობს, კვლავ პირველია.",
+"Save to Downloads": "ჩამოტვირთვებში შენახვა",
+"Saving…": "ინახება…",
+"Saved in %s": "შენახულია: %s",
+"Couldn't save: %s": "შენახვა ვერ მოხერხდა: %s"
 }

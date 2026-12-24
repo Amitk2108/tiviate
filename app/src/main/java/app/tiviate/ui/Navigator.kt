@@ -26,6 +26,7 @@ sealed interface Screen {
     data class ManageLibraryGroups(val playlistId: Long, val series: Boolean) : Screen
     data object OptionCards : Screen
     data object SideMenu : Screen
+    data object LeagueOrder : Screen
     /** Settings → Remote buttons. */
     data object RemoteButtonSettings : Screen
     /** Movies & Series (Xtream accounts). */
@@ -81,5 +82,5 @@ val LocalNavigator = staticCompositionLocalOf<Navigator> { error("Navigator not 
 val LocalScreenActive = androidx.compose.runtime.compositionLocalOf { true }
 
 /** Settings and the screens it opens (Remote buttons, Option cards, the group and channel managers). */
-fun Screen.isPartOfSettings(): Boolean = this == Screen.Settings || this == Screen.RemoteButtonSettings || this == Screen.OptionCards || this == Screen.SideMenu ||
+fun Screen.isPartOfSettings(): Boolean = this == Screen.Settings || this == Screen.RemoteButtonSettings || this == Screen.OptionCards || this == Screen.SideMenu || this == Screen.LeagueOrder ||
     this is Screen.ManageGroups || this is Screen.ManageChannels || this is Screen.ManageLibraryGroups

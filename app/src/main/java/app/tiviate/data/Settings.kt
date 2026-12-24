@@ -458,6 +458,8 @@ data class AppSettings(
     val playlistSections: Boolean = true,
     /** The leagues picked (ids from [app.tiviate.core.sports.Leagues]); null = the device country's, empty = none. */
     val sportsLeagues: Set<String>? = null,
+    /** Discussion #184 (drnks1-rgb): the leagues in the viewer's order (live ones still come first); the rest after, as listed. */
+    val sportsLeagueOrder: List<String> = emptyList(),
     /** Followed teams, each "league␟teamId␟name" (␟ = \u001F). */
     val sportsTeams: Set<String> = emptySet(),
     /** A game's channels list 4K first, then FHD, HD, the untagged and SD, as their names say. */
@@ -767,6 +769,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
             p[GROUP_COUNTS] = next.groupCounts
             p[PLAYLIST_SECTIONS] = next.playlistSections
             p.setOrRemove(SPORTS_LEAGUES, next.sportsLeagues)
+            p[SPORTS_LEAGUE_ORDER] = next.sportsLeagueOrder.joinToString(",")
             p[SPORTS_TEAMS] = next.sportsTeams
             p[SPORTS_BEST_QUALITY] = next.sportsBestQuality
             p[SPORTS_HIDE_SCORES] = next.sportsHideScores.name
@@ -991,6 +994,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         groupCounts = p[GROUP_COUNTS] ?: true,
         playlistSections = p[PLAYLIST_SECTIONS] ?: true,
         sportsLeagues = p[SPORTS_LEAGUES],
+        sportsLeagueOrder = p[SPORTS_LEAGUE_ORDER]?.split(',')?.filter { it.isNotBlank() } ?: emptyList(),
         sportsTeams = p[SPORTS_TEAMS] ?: emptySet(),
         sportsBestQuality = p[SPORTS_BEST_QUALITY] ?: true,
         sportsHideScores = enumOr(p[SPORTS_HIDE_SCORES], ScoreSpoilers.OFF),
@@ -1232,6 +1236,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         private val REPEATS_AS_SOURCES = booleanPreferencesKey("repeats_as_sources")
         private val SPORTS_SCORES = booleanPreferencesKey("sports_scores")
         private val SPORTS_LEAGUES = stringSetPreferencesKey("sports_leagues")
+        private val SPORTS_LEAGUE_ORDER = stringPreferencesKey("sports_league_order")
         private val SPORTS_TEAMS = stringSetPreferencesKey("sports_teams")
         private val SPORTS_BEST_QUALITY = booleanPreferencesKey("sports_best_quality")
         private val SPORTS_HIDE_SCORES = stringPreferencesKey("sports_hide_scores")

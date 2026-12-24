@@ -1206,5 +1206,12 @@
 "Favorites: channel %d": "Favorieten: zender %d",
 "Favorites has no channel %d": "Favorieten heeft geen zender %d",
 "Google Drive client ID": "Client-ID voor Google Drive",
-"Google Drive client secret": "Clientgeheim voor Google Drive"
+"Google Drive client secret": "Clientgeheim voor Google Drive",
+"Order of the leagues": "Volgorde van de competities",
+"OK picks a league; Up/Down move it; Left/Right send it to the start or end; OK again puts it down.": "OK kiest een competitie; Omhoog/Omlaag verplaatsen hem; Links/Rechts zetten hem aan het begin of eind; nog eens OK zet hem neer.",
+"Leagues with a game on now still come first.": "Competities met een wedstrijd bezig komen nog steeds eerst.",
+"Save to Downloads": "Opslaan in Downloads",
+"Saving…": "Opslaan…",
+"Saved in %s": "Opgeslagen in %s",
+"Couldn't save: %s": "Opslaan mislukt: %s"
 }

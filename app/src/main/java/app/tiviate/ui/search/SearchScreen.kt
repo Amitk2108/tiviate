@@ -615,7 +615,8 @@ fun SearchScreen(sports: Boolean = false, radar: Boolean = false) {
                     sports && !withBoard && found.onNow.isEmpty() && found.events.isEmpty() && (found.later.isEmpty() || liveOnly) ->
                         Text(t("No sports in your TV guide right now. Games show here when the guide lists them."), style = secondary)
                     else -> {
-                        val shownNow = found.onNow.filter { it.programme.id !in seen }
+                        // Discussion #184: "Live events only" also leaves out a replay or highlights on now.
+                        val shownNow = found.onNow.filter { it.programme.id !in seen && !(liveOnly && app.tiviate.core.match.SportsDetector.isReplay(it.programme.title, it.programme.subtitle)) }
                         val shownLater = if (liveOnly) emptyList() else found.later.filter { it.programme.id !in seen }
                         // Discussion #199 (DonRQ): a chip per sport, the most games first, to see one sport's games only;
                         // they show with two sports or more. Games no sport is named for go under "Other sports", last.

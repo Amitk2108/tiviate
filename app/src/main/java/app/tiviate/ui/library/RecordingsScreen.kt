@@ -54,6 +54,11 @@ fun RecordingsScreen() {
     LaunchedEffect(recordings.isNotEmpty()) { focusSoon(first) }
     // GitHub #191: a delete can take a while on a USB drive; the row says so instead of looking stuck.
     var deleting by remember { mutableStateOf(emptySet<Long>()) }
+    // GitHub #105: a copy to Download (a big file takes a while), and where it went or why not.
+    var saving by remember { mutableStateOf(emptySet<Long>()) }
+    var notice by remember { mutableStateOf<String?>(null) }
+    // Android 9 and older: Download needs the storage permission, asked as Back up now asks it; OK again saves.
+    val writePermission = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { }
 
     fun play(r: RecordingEntity) {
         val path = r.path ?: return
@@ -62,6 +67,7 @@ fun RecordingsScreen() {
 
     Column(Modifier.fillMaxSize().padding(Tokens.SafeMargin).testTag("recordings_screen"), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Text(t("Recordings"), style = TextStyle(color = Tokens.Text, fontSize = Tokens.TitleSize, fontWeight = FontWeight.SemiBold))
+        notice?.let { Text(it, modifier = Modifier.testTag("recordings_notice"), style = TextStyle(color = Tokens.Cyan, fontSize = Tokens.BodySize)) }
         if (recordings.isEmpty()) {
             Text(
                 t("Nothing recorded yet. In the TV guide, long-press OK on a programme and pick Record; while watching, open the options and pick Record."),
@@ -84,6 +90,22 @@ fun RecordingsScreen() {
                             RecordingStatus.DONE -> ActionButton(t("Play"), { play(r) }, firstModifier, primary = true, tag = "recording_play_$i")
                             RecordingStatus.RECORDING -> ActionButton(if (r.url != null) t("Stop download") else t("Stop recording"), { graph.appScope.launch { Recordings.stop(context, r.id) } }, firstModifier, tag = "recording_stop_$i")
                             RecordingStatus.SCHEDULED -> ActionButton(t("Cancel"), { graph.appScope.launch { Recordings.stop(context, r.id) } }, firstModifier, tag = "recording_cancel_$i")
+                        }
+                        if (Recordings.savable(r)) {
+                            val busy = r.id in saving
+                            ActionButton(if (busy) t("Saving…") else t("Save to Downloads"), {
+                                if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.Q &&
+                                    androidx.core.content.ContextCompat.checkSelfPermission(context, android.Manifest.permission.WRITE_EXTERNAL_STORAGE) != android.content.pm.PackageManager.PERMISSION_GRANTED
+                                ) {
+                                    writePermission.launch(android.Manifest.permission.WRITE_EXTERNAL_STORAGE)
+                                } else if (!busy) {
+                                    saving = saving + r.id
+                                    graph.appScope.launch {
+                                        notice = try { tf("Saved in %s", Recordings.saveToDownloads(context, r)) } catch (e: Exception) { tf("Couldn't save: %s", e.message ?: e.javaClass.simpleName) }
+                                        saving = saving - r.id
+                                    }
+                                }
+                            }, tag = "recording_save_$i")
                         }
                         if (r.status != RecordingStatus.RECORDING) {
                             val busy = r.id in deleting

@@ -1213,5 +1213,12 @@
 "Favorites: channel %d": "Αγαπημένα: κανάλι %d",
 "Favorites has no channel %d": "Τα Αγαπημένα δεν έχουν κανάλι %d",
 "Google Drive client ID": "Αναγνωριστικό πελάτη Google Drive",
-"Google Drive client secret": "Μυστικό πελάτη Google Drive"
+"Google Drive client secret": "Μυστικό πελάτη Google Drive",
+"Order of the leagues": "Σειρά των πρωταθλημάτων",
+"OK picks a league; Up/Down move it; Left/Right send it to the start or end; OK again puts it down.": "Το OK επιλέγει ένα πρωτάθλημα. Πάνω/Κάτω: μετακίνηση. Αριστερά/Δεξιά: στην αρχή ή στο τέλος. Ξανά OK: απόθεση.",
+"Leagues with a game on now still come first.": "Τα πρωταθλήματα με αγώνα σε εξέλιξη έρχονται πάντα πρώτα.",
+"Save to Downloads": "Αποθήκευση στις Λήψεις",
+"Saving…": "Αποθήκευση…",
+"Saved in %s": "Αποθηκεύτηκε στο %s",
+"Couldn't save: %s": "Δεν ήταν δυνατή η αποθήκευση: %s"
 }

@@ -208,6 +208,21 @@ object Recordings {
 
     private const val TS_PACKET = 188L
 
+    /**
+     * GitHub #105 (Denio-7): a copy of a finished recording in Download/<app>, where a file manager can move it to a USB
+     * drive or share it. Returns where it went. shortcut: one-file recordings only; a FAT32 folder of HLS parts would
+     * need joining into one file first.
+     */
+    suspend fun saveToDownloads(context: Context, r: RecordingEntity): String = withContext(kotlinx.coroutines.Dispatchers.IO) {
+        val file = File(requireNotNull(r.path) { "no file" })
+        require(file.isFile) { "kept as a folder" }
+        val mime = android.webkit.MimeTypeMap.getSingleton().getMimeTypeFromExtension(file.extension.lowercase()) ?: "video/mp2t"
+        app.tiviate.data.backup.BackupFiles.saveFile(context, file.name, mime) { out -> file.inputStream().use { it.copyTo(out, 1 shl 16) } }
+    }
+
+    /** True when [r] can be saved with [saveToDownloads]: finished and kept as one file. */
+    fun savable(r: RecordingEntity): Boolean = r.status == RecordingStatus.DONE && r.path?.let { File(it).isFile } == true
+
     /** Removes a recording and its file. */
     suspend fun delete(context: Context, id: Long) {
         val graph = (context.applicationContext as TiviateApp).graph

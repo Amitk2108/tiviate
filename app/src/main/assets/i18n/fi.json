@@ -1212,5 +1212,12 @@
 "Favorites: channel %d": "Suosikit: kanava %d",
 "Favorites has no channel %d": "Suosikeissa ei ole kanavaa %d",
 "Google Drive client ID": "Google Driven asiakastunnus",
-"Google Drive client secret": "Google Driven asiakassalaisuus"
+"Google Drive client secret": "Google Driven asiakassalaisuus",
+"Order of the leagues": "Sarjojen järjestys",
+"OK picks a league; Up/Down move it; Left/Right send it to the start or end; OK again puts it down.": "OK valitsee sarjan; Ylös/Alas siirtää sitä; Vasen/Oikea siirtää sen alkuun tai loppuun; OK uudelleen jättää sen paikalleen.",
+"Leagues with a game on now still come first.": "Sarjat, joissa on käynnissä ottelu, tulevat yhä ensin.",
+"Save to Downloads": "Tallenna Latauksiin",
+"Saving…": "Tallennetaan…",
+"Saved in %s": "Tallennettu kohteeseen %s",
+"Couldn't save: %s": "Tallennus epäonnistui: %s"
 }

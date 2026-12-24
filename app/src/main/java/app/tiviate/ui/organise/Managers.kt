@@ -469,6 +469,21 @@ fun OptionCardsScreen() {
     )
 }
 
+/** Discussion #184 (drnks1-rgb): the order of the leagues in Sports; leagues with a live game still come first. */
+@Composable
+fun LeagueOrderScreen() {
+    val graph = LocalGraph.current
+    val scope = rememberCoroutineScope()
+    val list = remember { mutableStateListOf<Pair<String, String>>() }
+    LaunchedEffect(Unit) {
+        val country = java.util.Locale.getDefault().country
+        list.addAll(app.tiviate.data.SportsScores.orderedLeagues(graph.settings.latest, country).map { it.id to t(it.name) })
+    }
+    ManagerFrame(t("Order of the leagues"), t("OK picks a league; Up/Down move it; Left/Right send it to the start or end; OK again puts it down."), "league_order") {
+        ReorderList(list, onDrop = { ordered -> scope.launch { graph.settings.update { it.copy(sportsLeagueOrder = ordered.map { p -> p.first }) } } })
+    }
+}
+
 /** Names of the TV side menu's entries, for Settings → Side menu. */
 val MENU_ENTRY_TITLES = mapOf(
     "rail_search" to "Search", "rail_assistant" to "Ask Tiviate", "rail_tv" to "TV", "rail_sports" to "Sports", "rail_radar" to "Radar",

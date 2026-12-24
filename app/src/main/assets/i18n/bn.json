@@ -1213,5 +1213,12 @@
 "Favorites: channel %d": "পছন্দের: চ্যানেল %d",
 "Favorites has no channel %d": "পছন্দের তালিকায় চ্যানেল %d নেই",
 "Google Drive client ID": "Google Drive ক্লায়েন্ট আইডি",
-"Google Drive client secret": "Google Drive ক্লায়েন্ট সিক্রেট"
+"Google Drive client secret": "Google Drive ক্লায়েন্ট সিক্রেট",
+"Order of the leagues": "লিগের ক্রম",
+"OK picks a league; Up/Down move it; Left/Right send it to the start or end; OK again puts it down.": "OK দিয়ে লিগ বাছুন; উপর/নিচ দিয়ে সরান; বাঁ/ডান দিয়ে শুরুতে বা শেষে পাঠান; আবার OK দিয়ে রাখুন।",
+"Leagues with a game on now still come first.": "এখন খেলা চলছে এমন লিগ এখনও প্রথমে থাকে।",
+"Save to Downloads": "ডাউনলোডে সেভ করুন",
+"Saving…": "সেভ হচ্ছে…",
+"Saved in %s": "%s-এ সেভ হয়েছে",
+"Couldn't save: %s": "সেভ করা যায়নি: %s"
 }

@@ -1213,5 +1213,12 @@
 "Favorites: channel %d": "المفضلة: القناة %d",
 "Favorites has no channel %d": "لا توجد قناة %d في المفضلة",
 "Google Drive client ID": "معرّف العميل لـ Google Drive",
-"Google Drive client secret": "سر العميل لـ Google Drive"
+"Google Drive client secret": "سر العميل لـ Google Drive",
+"Order of the leagues": "ترتيب الدوريات",
+"OK picks a league; Up/Down move it; Left/Right send it to the start or end; OK again puts it down.": "OK لاختيار دوري؛ أعلى/أسفل لتحريكه؛ يسار/يمين لنقله إلى البداية أو النهاية؛ OK مرة أخرى لوضعه.",
+"Leagues with a game on now still come first.": "الدوريات التي فيها مباراة الآن تأتي أولًا دائمًا.",
+"Save to Downloads": "حفظ في التنزيلات",
+"Saving…": "جارٍ الحفظ…",
+"Saved in %s": "تم الحفظ في %s",
+"Couldn't save: %s": "تعذّر الحفظ: %s"
 }

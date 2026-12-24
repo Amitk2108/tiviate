@@ -1213,5 +1213,12 @@
 "Favorites: channel %d": "பிடித்தவை: சேனல் %d",
 "Favorites has no channel %d": "பிடித்தவையில் சேனல் %d இல்லை",
 "Google Drive client ID": "Google Drive கிளையண்ட் ID",
-"Google Drive client secret": "Google Drive கிளையண்ட் ரகசியம்"
+"Google Drive client secret": "Google Drive கிளையண்ட் ரகசியம்",
+"Order of the leagues": "லீக்குகளின் வரிசை",
+"OK picks a league; Up/Down move it; Left/Right send it to the start or end; OK again puts it down.": "OK மூலம் லீகைத் தேர்ந்தெடுக்கவும்; மேல்/கீழ் மூலம் நகர்த்தவும்; இடது/வலது மூலம் தொடக்கத்துக்கு அல்லது முடிவுக்கு அனுப்பவும்; மீண்டும் OK அழுத்தி வைக்கவும்.",
+"Leagues with a game on now still come first.": "இப்போது போட்டி நடக்கும் லீக்குகள் இன்னும் முதலில் வரும்.",
+"Save to Downloads": "பதிவிறக்கங்களில் சேமி",
+"Saving…": "சேமிக்கிறது…",
+"Saved in %s": "%s இல் சேமிக்கப்பட்டது",
+"Couldn't save: %s": "சேமிக்க முடியவில்லை: %s"
 }

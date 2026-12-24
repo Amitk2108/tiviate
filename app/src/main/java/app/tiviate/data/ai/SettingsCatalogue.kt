@@ -76,6 +76,7 @@ internal val SETTINGS_CATALOGUE: List<SettingInfo> = listOf(
     SettingInfo("setting_show_radar", "Show Radar", "TV guide", "Updates", null, Change.Switch({ it.showRadar }, { s, v -> s.copy(showRadar = v) })),
     SettingInfo("setting_update_on_start", "Update the guide when Tiviate starts", "TV guide", "Updates", null, Change.Switch({ it.updateOnStart }, { s, v -> s.copy(updateOnStart = v) })),
     SettingInfo("setting_update_interval", "Update the guide every", "TV guide", "Updates", null),
+    SettingInfo("setting_league_order", "Order of the leagues", "Sports", "Leagues", "Leagues with a game on now still come first."),
     SettingInfo("setting_show_sports", "Show Sports", "Sports", null, "Off takes Sports out of the menus and the games out of an empty Search. Turn it back on here.", Change.Switch({ it.showSports }, { s, v -> s.copy(showSports = v) })),
     SettingInfo("setting_sports_scores", "Scores and fixtures from the internet", "Sports", null, "Downloads public scores and schedules from ESPN for the leagues below, only while Sports is open. ESPN sees your IP address, the app and Android versions, and which leagues and days are asked for. Nothing about your channels or playlists is sent.", Change.Switch({ it.sportsScores }, { s, v -> s.copy(sportsScores = v) })),
     SettingInfo("setting_sports_best_quality", "Best quality first", "Sports", null, "A game's channels list 4K first, then FHD, HD and SD, as their names say.", Change.Switch({ it.sportsBestQuality }, { s, v -> s.copy(sportsBestQuality = v) })),

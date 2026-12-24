@@ -1211,5 +1211,12 @@
 "Favorites: channel %d": "收藏：第 %d 个频道",
 "Favorites has no channel %d": "收藏中没有第 %d 个频道",
 "Google Drive client ID": "Google 云端硬盘客户端 ID",
-"Google Drive client secret": "Google 云端硬盘客户端密钥"
+"Google Drive client secret": "Google 云端硬盘客户端密钥",
+"Order of the leagues": "联赛顺序",
+"OK picks a league; Up/Down move it; Left/Right send it to the start or end; OK again puts it down.": "按 OK 选中联赛；按上/下移动；按左/右移到开头或末尾；再按 OK 放下。",
+"Leagues with a game on now still come first.": "正在进行比赛的联赛仍排在最前。",
+"Save to Downloads": "保存到下载",
+"Saving…": "正在保存…",
+"Saved in %s": "已保存到 %s",
+"Couldn't save: %s": "无法保存：%s"
 }

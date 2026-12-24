@@ -1211,5 +1211,12 @@
 "Favorites: channel %d": "Favoritos: canal %d",
 "Favorites has no channel %d": "Favoritos não tem o canal %d",
 "Google Drive client ID": "ID do cliente do Google Drive",
-"Google Drive client secret": "Chave secreta do cliente do Google Drive"
+"Google Drive client secret": "Chave secreta do cliente do Google Drive",
+"Order of the leagues": "Ordem das ligas",
+"OK picks a league; Up/Down move it; Left/Right send it to the start or end; OK again puts it down.": "OK escolhe uma liga; Cima/Baixo a movem; Esquerda/Direita a levam ao início ou ao fim; OK de novo a solta.",
+"Leagues with a game on now still come first.": "Ligas com um jogo em andamento continuam vindo primeiro.",
+"Save to Downloads": "Salvar em Downloads",
+"Saving…": "Salvando…",
+"Saved in %s": "Salvo em %s",
+"Couldn't save: %s": "Não foi possível salvar: %s"
 }

@@ -1213,5 +1213,12 @@
 "Favorites: channel %d": "Yêu thích: kênh %d",
 "Favorites has no channel %d": "Mục yêu thích không có kênh %d",
 "Google Drive client ID": "ID ứng dụng khách Google Drive",
-"Google Drive client secret": "Mật khẩu ứng dụng khách Google Drive"
+"Google Drive client secret": "Mật khẩu ứng dụng khách Google Drive",
+"Order of the leagues": "Thứ tự các giải đấu",
+"OK picks a league; Up/Down move it; Left/Right send it to the start or end; OK again puts it down.": "OK để chọn giải đấu; Lên/Xuống để di chuyển; Trái/Phải để đưa về đầu hoặc cuối; OK lần nữa để đặt xuống.",
+"Leagues with a game on now still come first.": "Giải đấu có trận đang diễn ra vẫn đứng đầu.",
+"Save to Downloads": "Lưu vào Tải xuống",
+"Saving…": "Đang lưu…",
+"Saved in %s": "Đã lưu vào %s",
+"Couldn't save: %s": "Không lưu được: %s"
 }

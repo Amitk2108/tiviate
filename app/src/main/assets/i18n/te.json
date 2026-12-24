@@ -1213,5 +1213,12 @@
 "Favorites: channel %d": "ఇష్టమైనవి: ఛానెల్ %d",
 "Favorites has no channel %d": "ఇష్టమైనవాటిలో ఛానెల్ %d లేదు",
 "Google Drive client ID": "Google Drive క్లయింట్ ID",
-"Google Drive client secret": "Google Drive క్లయింట్ సీక్రెట్"
+"Google Drive client secret": "Google Drive క్లయింట్ సీక్రెట్",
+"Order of the leagues": "లీగ్‌ల క్రమం",
+"OK picks a league; Up/Down move it; Left/Right send it to the start or end; OK again puts it down.": "OKతో లీగ్‌ను ఎంచుకోండి; పైకి/కిందికి బటన్‌లతో జరపండి; ఎడమ/కుడితో ప్రారంభానికి లేదా చివరికి పంపండి; మళ్లీ OKతో ఉంచండి.",
+"Leagues with a game on now still come first.": "ఇప్పుడు మ్యాచ్ జరుగుతున్న లీగ్‌లు ఇప్పటికీ ముందు వస్తాయి.",
+"Save to Downloads": "డౌన్‌లోడ్‌లలో సేవ్ చేయి",
+"Saving…": "సేవ్ అవుతోంది…",
+"Saved in %s": "%sలో సేవ్ అయింది",
+"Couldn't save: %s": "సేవ్ చేయలేకపోయాం: %s"
 }

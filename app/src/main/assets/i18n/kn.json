@@ -1213,5 +1213,12 @@
 "Favorites: channel %d": "ಮೆಚ್ಚಿನವು: ಚಾನಲ್ %d",
 "Favorites has no channel %d": "ಮೆಚ್ಚಿನವುಗಳಲ್ಲಿ ಚಾನಲ್ %d ಇಲ್ಲ",
 "Google Drive client ID": "Google Drive ಕ್ಲೈಂಟ್ ID",
-"Google Drive client secret": "Google Drive ಕ್ಲೈಂಟ್ ಸೀಕ್ರೆಟ್"
+"Google Drive client secret": "Google Drive ಕ್ಲೈಂಟ್ ಸೀಕ್ರೆಟ್",
+"Order of the leagues": "ಲೀಗ್‌ಗಳ ಕ್ರಮ",
+"OK picks a league; Up/Down move it; Left/Right send it to the start or end; OK again puts it down.": "OK ಮೂಲಕ ಲೀಗ್ ಆಯ್ಕೆಮಾಡಿ; ಮೇಲೆ/ಕೆಳಗೆ ಮೂಲಕ ಸರಿಸಿ; ಎಡ/ಬಲ ಮೂಲಕ ಆರಂಭಕ್ಕೆ ಅಥವಾ ಕೊನೆಗೆ ಕಳುಹಿಸಿ; ಮತ್ತೆ OK ಒತ್ತಿ ಇರಿಸಿ.",
+"Leagues with a game on now still come first.": "ಈಗ ಪಂದ್ಯ ನಡೆಯುತ್ತಿರುವ ಲೀಗ್‌ಗಳು ಈಗಲೂ ಮೊದಲು ಬರುತ್ತವೆ.",
+"Save to Downloads": "ಡೌನ್‌ಲೋಡ್‌ಗಳಿಗೆ ಉಳಿಸಿ",
+"Saving…": "ಉಳಿಸಲಾಗುತ್ತಿದೆ…",
+"Saved in %s": "%s ನಲ್ಲಿ ಉಳಿಸಲಾಗಿದೆ",
+"Couldn't save: %s": "ಉಳಿಸಲಾಗಲಿಲ್ಲ: %s"
 }

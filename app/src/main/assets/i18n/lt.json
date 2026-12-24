@@ -1212,5 +1212,12 @@
 "Favorites: channel %d": "Mėgstami: kanalas %d",
 "Favorites has no channel %d": "Mėgstamuose nėra kanalo %d",
 "Google Drive client ID": "Google Drive kliento ID",
-"Google Drive client secret": "Google Drive kliento paslaptis"
+"Google Drive client secret": "Google Drive kliento paslaptis",
+"Order of the leagues": "Lygų tvarka",
+"OK picks a league; Up/Down move it; Left/Right send it to the start or end; OK again puts it down.": "OK pasirenka lygą; Aukštyn/Žemyn ją perkelia; Kairėn/Dešinėn nusiunčia į pradžią ar pabaigą; dar kartą OK ją padeda.",
+"Leagues with a game on now still come first.": "Lygos, kuriose dabar vyksta rungtynės, vis tiek būna pirmos.",
+"Save to Downloads": "Išsaugoti atsisiuntimuose",
+"Saving…": "Išsaugoma…",
+"Saved in %s": "Išsaugota: %s",
+"Couldn't save: %s": "Nepavyko išsaugoti: %s"
 }

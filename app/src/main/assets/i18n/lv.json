@@ -1211,5 +1211,12 @@
 "Favorites: channel %d": "Izlase: kanāls %d",
 "Favorites has no channel %d": "Izlasē nav kanāla %d",
 "Google Drive client ID": "Google Drive klienta ID",
-"Google Drive client secret": "Google Drive klienta noslēpums"
+"Google Drive client secret": "Google Drive klienta noslēpums",
+"Order of the leagues": "Līgu secība",
+"OK picks a league; Up/Down move it; Left/Right send it to the start or end; OK again puts it down.": "OK izvēlas līgu; Augšup/Lejup to pārvieto; Pa kreisi/Pa labi to nosūta uz sākumu vai beigām; vēlreiz OK to novieto.",
+"Leagues with a game on now still come first.": "Līgas, kurās tagad notiek spēle, joprojām ir pirmās.",
+"Save to Downloads": "Saglabāt lejupielādēs",
+"Saving…": "Saglabā…",
+"Saved in %s": "Saglabāts: %s",
+"Couldn't save: %s": "Neizdevās saglabāt: %s"
 }

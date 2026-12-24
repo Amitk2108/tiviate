@@ -51,21 +51,44 @@ object BackupFiles {
         }
     }
 
-    private fun saveInDocuments(context: Context, name: String, json: String): String {
+    /**
+     * GitHub #105 (Denio-7): any file, as backups go, to Download/<app>/[name] or else Documents/<app>/[name], where file
+     * managers and other apps find it. Returns where it went; throws when neither takes it.
+     */
+    fun saveFile(context: Context, name: String, mime: String, write: (java.io.OutputStream) -> Unit): String = try {
+        saveIn(context, Environment.DIRECTORY_DOWNLOADS, name, mime, write)
+    } catch (e: Exception) {
+        saveIn(context, Environment.DIRECTORY_DOCUMENTS, name, mime, write).also { app.tiviate.data.EventLog.note("Files", "Download refused (${e.message}); saved in Documents") }
+    }
+
+    private fun saveInDocuments(context: Context, name: String, json: String): String =
+        saveIn(context, Environment.DIRECTORY_DOCUMENTS, name, "application/json") { it.write(json.toByteArray()) }
+
+    /** [folder] is Download or Documents. Hidden from other apps until it is whole (a big file takes a while); none is left half-written. */
+    private fun saveIn(context: Context, folder: String, name: String, mime: String, write: (java.io.OutputStream) -> Unit): String {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             val values = ContentValues().apply {
                 put(MediaStore.MediaColumns.DISPLAY_NAME, name)
-                put(MediaStore.MediaColumns.MIME_TYPE, "application/json")
-                put(MediaStore.MediaColumns.RELATIVE_PATH, "${Environment.DIRECTORY_DOCUMENTS}/$FOLDER")
+                put(MediaStore.MediaColumns.MIME_TYPE, mime)
+                put(MediaStore.MediaColumns.RELATIVE_PATH, "$folder/$FOLDER")
+                put(MediaStore.MediaColumns.IS_PENDING, 1)
             }
-            val uri = context.contentResolver.insert(filesUri, values) ?: error("Cannot create file")
-            context.contentResolver.openOutputStream(uri)!!.use { it.write(json.toByteArray()) }
+            val collection = if (folder == Environment.DIRECTORY_DOWNLOADS) MediaStore.Downloads.EXTERNAL_CONTENT_URI else filesUri
+            val uri = context.contentResolver.insert(collection, values) ?: error("Cannot create file")
+            try {
+                context.contentResolver.openOutputStream(uri)!!.use(write)
+                context.contentResolver.update(uri, ContentValues().apply { put(MediaStore.MediaColumns.IS_PENDING, 0) }, null, null)
+            } catch (e: Exception) {
+                runCatching { context.contentResolver.delete(uri, null, null) }
+                throw e
+            }
         } else {
             @Suppress("DEPRECATION")
-            val dir = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOCUMENTS), FOLDER).apply { mkdirs() }
-            File(dir, name).writeText(json)
+            val dir = File(Environment.getExternalStoragePublicDirectory(folder), FOLDER).apply { mkdirs() }
+            val file = File(dir, name)
+            try { file.outputStream().use(write) } catch (e: Exception) { file.delete(); throw e }
         }
-        return "${Environment.DIRECTORY_DOCUMENTS}/$FOLDER/$name"
+        return "$folder/$FOLDER/$name"
     }
 
     private val filesUri: Uri get() = MediaStore.Files.getContentUri("external")
@@ -73,22 +96,8 @@ object BackupFiles {
     /** Where backups go when Download is refused; uninstalling Tiviate removes it. */
     private fun ownFolder(context: Context) = File(context.getExternalFilesDir(null) ?: context.filesDir, FOLDER)
 
-    private fun saveInDownload(context: Context, name: String, json: String): String {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            val values = ContentValues().apply {
-                put(MediaStore.Downloads.DISPLAY_NAME, name)
-                put(MediaStore.Downloads.MIME_TYPE, "application/json")
-                put(MediaStore.Downloads.RELATIVE_PATH, "${Environment.DIRECTORY_DOWNLOADS}/$FOLDER")
-            }
-            val uri = context.contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values) ?: error("Cannot create file")
-            context.contentResolver.openOutputStream(uri)!!.use { it.write(json.toByteArray()) }
-        } else {
-            @Suppress("DEPRECATION")
-            val dir = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), FOLDER).apply { mkdirs() }
-            File(dir, name).writeText(json)
-        }
-        return "${Environment.DIRECTORY_DOWNLOADS}/$FOLDER/$name"
-    }
+    private fun saveInDownload(context: Context, name: String, json: String): String =
+        saveIn(context, Environment.DIRECTORY_DOWNLOADS, name, "application/json") { it.write(json.toByteArray()) }
 
     /** Backups in Download/<name> and in the app's own folder (this name's, then the others'), newest first. */
     suspend fun list(context: Context): List<BackupFile> = withContext(Dispatchers.IO) {

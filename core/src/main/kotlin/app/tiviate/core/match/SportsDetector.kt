@@ -94,6 +94,19 @@ object SportsDetector {
         ),
     )
 
+    /**
+     * Discussion #184 (drnks1-rgb): "Live events only" showed replays on now too, in guides that say so in their own
+     * language. A title or subtitle naming a replay, a delayed showing or highlights is one.
+     */
+    fun isReplay(title: String, subtitle: String?): Boolean = REPLAYS.foundIn(fold(title + " " + subtitle.orEmpty()))
+
+    private val REPLAYS = words(
+        "replay", "re air", "reair", "rerun", "re run", "repeat", "rpt", "highlights", "delayed", "classic match",
+        "repeticao", "reposicao", "resumo", "diferido", "repeticion", "resumen", "rediffusion", "differe", "resume du match", "temps forts",
+        "replica", "differita", "sintesi", "wiederholung", "zusammenfassung", "herhaling", "samenvatting", "powtorka", "skrot",
+        "tekrar", "ozet", "повтор", "обзор", "repriza", "snimka", "zaznam", "sestrih", "reluare", "rezumat", "επαναληψη", "اعادة", "ملخص",
+    )
+
     /** "A v B", "A vs. B", "A @ B", "A at B", "A x B"; on a sports channel also "A - B", "A – B" and "A / B". */
     fun isMatchup(title: String, sportsChannel: Boolean): Boolean =
         VERSUS.containsMatchIn(title) || (sportsChannel && DASH.containsMatchIn(title))

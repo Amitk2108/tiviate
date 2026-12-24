@@ -1213,5 +1213,12 @@
 "Favorites: channel %d": "Омиљено: канал %d",
 "Favorites has no channel %d": "У Омиљеном нема канала %d",
 "Google Drive client ID": "ИД клијента за Google диск",
-"Google Drive client secret": "Тајна клијента за Google диск"
+"Google Drive client secret": "Тајна клијента за Google диск",
+"Order of the leagues": "Редослед лига",
+"OK picks a league; Up/Down move it; Left/Right send it to the start or end; OK again puts it down.": "OK бира лигу; Горе/Доле је померају; Лево/Десно је шаљу на почетак или крај; поново OK је спушта.",
+"Leagues with a game on now still come first.": "Лиге са утакмицом у току и даље су прве.",
+"Save to Downloads": "Сачувај у Преузимања",
+"Saving…": "Чување…",
+"Saved in %s": "Сачувано у %s",
+"Couldn't save: %s": "Чување није успело: %s"
 }
