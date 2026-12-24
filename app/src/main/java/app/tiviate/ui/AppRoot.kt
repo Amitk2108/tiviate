@@ -62,7 +62,23 @@ fun AppRoot() {
     // "Show the status bar when the phone is upright" off (GitHub #73, Sofiane by email): hidden on every screen, kept hidden
     // after fullscreen video too (showing all bars on the way back brought it back).
     val statusBar by remember { graph.settings.settings.map { it.statusBarUpright } }.collectAsState(true)
-    LaunchedEffect(immersive, formFactor, statusBar) {
+    // The owner, 25 Dec: now and then the time and battery stayed over a film held sideways. The bars were hidden once, as
+    // the player opened; whatever brought them back (Home and back, the notification shade, a call, an app on top, the
+    // window losing focus) left them there. They are hidden again on every return and every turn of the screen.
+    var barsAgain by remember { mutableStateOf(0) }
+    val lifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
+    androidx.compose.runtime.DisposableEffect(lifecycle, context) {
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, e -> if (e == androidx.lifecycle.Lifecycle.Event.ON_RESUME) barsAgain++ }
+        lifecycle.addObserver(observer)
+        val decor = (context as? android.app.Activity)?.window?.decorView
+        val focus = android.view.ViewTreeObserver.OnWindowFocusChangeListener { has -> if (has) barsAgain++ }
+        decor?.viewTreeObserver?.addOnWindowFocusChangeListener(focus)
+        onDispose {
+            lifecycle.removeObserver(observer)
+            decor?.viewTreeObserver?.takeIf { it.isAlive }?.removeOnWindowFocusChangeListener(focus)
+        }
+    }
+    LaunchedEffect(immersive, formFactor, statusBar, config.orientation, barsAgain) {
         if (formFactor == FormFactor.TV) return@LaunchedEffect
         val window = (context as? android.app.Activity)?.window ?: return@LaunchedEffect
         androidx.core.view.WindowCompat.getInsetsController(window, window.decorView).apply {

@@ -1,0 +1,1 @@
+Fixed: on phones, the time and battery sometimes stayed over a film or series held sideways.

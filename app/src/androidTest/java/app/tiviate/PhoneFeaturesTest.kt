@@ -692,6 +692,51 @@ class PhoneFeaturesTest {
     }
 
     @Test
+    fun aFilmPlayedSidewaysHidesTheStatusBar() {
+        start(xtream = true)
+        rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("tab_library") }
+        rule.onNodeWithTag("tab_library").performClick()
+        rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("library_screen") && rule.onAllNodesWithTagExists("library_rows") }
+        rule.onNodeWithTag("library_rows").performScrollToKey("c:Films")
+        rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("library_row_Films_item_0") }
+        rule.onNodeWithTag("library_row_Films_item_0").performClick()
+        rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("movie_play") }
+        rule.onNodeWithTag("movie_play").performClick()
+        rule.waitUntil(15_000) { rule.onAllNodesWithTagExists("vod_player") && graph.player.engine.state.value.isPlaying }
+        fun statusBarShown(): Boolean {
+            var shown = true
+            scenario!!.onActivity { a ->
+                shown = androidx.core.view.ViewCompat.getRootWindowInsets(a.window.decorView)
+                    ?.isVisible(androidx.core.view.WindowInsetsCompat.Type.statusBars()) ?: true
+            }
+            return shown
+        }
+        rule.waitUntil(5_000) { !statusBarShown() }
+        // The owner, 25 Dec: turned sideways like a film is watched, the time and battery stayed at the top.
+        InstrumentationRegistry.getInstrumentation().uiAutomation.setRotation(UiAutomation.ROTATION_FREEZE_90)
+        Thread.sleep(2_000)
+        rule.waitForIdle()
+        InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand("screencap -p /sdcard/tiviate-phone/film_sideways.png").close()
+        Thread.sleep(600)
+        rule.waitUntil(5_000) { !statusBarShown() }
+        // The notification shade pulled down and closed, then Home and back: the bars must not stay.
+        val ui = InstrumentationRegistry.getInstrumentation().uiAutomation
+        ui.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_NOTIFICATIONS)
+        Thread.sleep(1_500)
+        ui.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK)
+        Thread.sleep(1_500)
+        rule.waitUntil(5_000) { !statusBarShown() }
+        scenario!!.moveToState(androidx.lifecycle.Lifecycle.State.STARTED)
+        Thread.sleep(800)
+        scenario!!.moveToState(androidx.lifecycle.Lifecycle.State.RESUMED)
+        Thread.sleep(1_500)
+        rule.waitForIdle()
+        ui.executeShellCommand("screencap -p /sdcard/tiviate-phone/film_after_return.png").close()
+        Thread.sleep(600)
+        rule.waitUntil(5_000) { !statusBarShown() }
+    }
+
+    @Test
     fun moviesAndSeriesFromTheBottomBar() {
         start(xtream = true)
         rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("tab_library") }

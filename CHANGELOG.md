@@ -2,6 +2,11 @@
 
 All notable changes to Tiviate. Versions follow `versionName` in `app/build.gradle.kts`.
 
+## 0.9.21 — 2026-12-25
+
+### Fixed
+- **The time and battery sometimes stayed over a film or series held sideways on a phone**: the bars were hidden once, as the player opened, and nothing hid them again when something brought them back (turning the screen, the notification shade, Home and back, a call or an app on top). They are hidden again after each of those.
+
 ## 0.9.20 — 2026-12-24
 
 ### New
