@@ -573,6 +573,7 @@ class Media3Engine(
             newSettings.highestQuality != settings.highestQuality
         val subtitlesForAllChanged = newSettings.subtitlesForAll != settings.subtitlesForAll
         audioOffsetUs = newSettings.audioOffsetMs * 1_000L
+        if (newSettings.subtitleOffsetMs != settings.subtitleOffsetMs) subtitleOffsetUs = newSettings.subtitleOffsetMs * 1_000L
         watchdog.bufferingLimitMs = newSettings.stuckRestartSec * 1_000L
         rearSpeakerPercent = newSettings.rearSpeakerPercent
         settings = newSettings

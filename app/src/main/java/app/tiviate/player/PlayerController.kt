@@ -383,6 +383,7 @@ class PlayerController(
         }
         _playingFrom.value = null
         vodActive = false
+        vodTitleRef = null
         vodSubtitleOffsetMs = null
         syncSubtitleOffset()
         catchupUserAgent = playlist?.userAgent

@@ -662,6 +662,7 @@ class Assistant internal constructor(
         val next = (offsetMs?.toLong() ?: (active.toLong() + deltaMs!!.toLong()))
             .coerceIn(Int.MIN_VALUE.toLong(), Int.MAX_VALUE.toLong()).toInt()
         if (targetScope == "all") {
+            if (!s.aiChangesSettings) return "The viewer turned off settings changes by the assistant."
             if (locked(s)) return "Settings are locked with a PIN."
             if (vod) {
                 graph.player.currentVodTitleRef?.let { (pid, titleKey) ->
