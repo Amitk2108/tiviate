@@ -391,7 +391,7 @@ fun VodPlayerScreen(item: VodPlay) {
                         }
                     },
                     tag = "vod_subtitle_sync_picker",
-                    onDismiss = { picker = null; touched() },
+                    onDismiss = { picker = null; touched(); if (controls) toButtons++ },
                 )
             }
         }

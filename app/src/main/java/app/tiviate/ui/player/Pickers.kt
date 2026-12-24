@@ -198,6 +198,9 @@ fun SubtitleSyncDialog(
             localOffset = offsetMs
         }
     }
+    val plusFocus = remember { FocusRequester() }
+    LaunchedEffect(Unit) { focusSoon(plusFocus) }
+
     val latestOnChange by rememberUpdatedState(onOffsetChange)
     fun nudge(deltaMs: Int) {
         val next = (localOffset.toLong() + deltaMs.toLong()).coerceIn(Int.MIN_VALUE.toLong(), Int.MAX_VALUE.toLong()).toInt()
@@ -209,10 +212,8 @@ fun SubtitleSyncDialog(
         dirty = true
         localOffset = 0
         latestOnChange(0)
+        runCatching { plusFocus.requestFocus() }
     }
-
-    val plusFocus = remember { FocusRequester() }
-    LaunchedEffect(Unit) { focusSoon(plusFocus) }
 
     val portraitPhone = LocalConfiguration.current.orientation == Configuration.ORIENTATION_PORTRAIT &&
         app.tiviate.ui.LocalFormFactor.current != app.tiviate.ui.FormFactor.TV
@@ -375,6 +376,7 @@ private fun SyncStepButton(
     val scope = rememberCoroutineScope()
     val latestOnStep by rememberUpdatedState(onStep)
     var touchRepeated by remember { mutableStateOf(false) }
+    var keyDown by remember { mutableStateOf(false) }
     var keyDownAt by remember { mutableLongStateOf(0L) }
 
     FocusSurface(
@@ -385,6 +387,7 @@ private fun SyncStepButton(
             .width(if (compact) 64.dp else 72.dp)
             .height(if (compact) 42.dp else 52.dp)
             .testTag(tag)
+            .onFocusChanged { if (!it.isFocused) keyDown = false }
             .pointerInput(Unit) {
                 awaitEachGesture {
                     awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
@@ -404,19 +407,23 @@ private fun SyncStepButton(
                 }
             }
             .onPreviewKeyEvent { e ->
-                if (e.key != Key.DirectionCenter && e.key != Key.Enter) return@onPreviewKeyEvent false
+                if (e.key != Key.DirectionCenter && e.key != Key.Enter && e.key != Key.NumPadEnter) return@onPreviewKeyEvent false
                 when (e.type) {
                     KeyEventType.KeyDown -> {
                         val now = android.os.SystemClock.uptimeMillis()
                         if (e.nativeKeyEvent.repeatCount == 0) {
+                            keyDown = true
                             keyDownAt = now
                             latestOnStep(100)
-                        } else {
+                        } else if (keyDown) {
                             latestOnStep(subtitleSyncStepMs(now - keyDownAt))
                         }
                         true
                     }
-                    KeyEventType.KeyUp -> true
+                    KeyEventType.KeyUp -> {
+                        keyDown = false
+                        true
+                    }
                     else -> false
                 }
             },
