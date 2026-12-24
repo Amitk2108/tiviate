@@ -1220,5 +1220,12 @@
 "Save to Downloads": "Lưu vào Tải xuống",
 "Saving…": "Đang lưu…",
 "Saved in %s": "Đã lưu vào %s",
-"Couldn't save: %s": "Không lưu được: %s"
+"Couldn't save: %s": "Không lưu được: %s",
+"Subtitle sync": "Đồng bộ phụ đề",
+"Subtitles %d ms later": "Phụ đề chậm hơn %d ms",
+"Subtitles %d ms earlier": "Phụ đề sớm hơn %d ms",
+"Subtitles %s s later": "Phụ đề chậm hơn %s giây",
+"Subtitles %s s earlier": "Phụ đề sớm hơn %s giây",
+"Apply to all": "Áp dụng cho tất cả",
+"Reset": "Đặt lại"
 }

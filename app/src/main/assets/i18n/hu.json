@@ -1220,5 +1220,12 @@
 "Save to Downloads": "Mentés a Letöltésekbe",
 "Saving…": "Mentés…",
 "Saved in %s": "Mentve ide: %s",
-"Couldn't save: %s": "Nem sikerült menteni: %s"
+"Couldn't save: %s": "Nem sikerült menteni: %s",
+"Subtitle sync": "Feliratszinkron",
+"Subtitles %d ms later": "Feliratok %d ms-mal később",
+"Subtitles %d ms earlier": "Feliratok %d ms-mal korábban",
+"Subtitles %s s later": "Feliratok %s mp-cel később",
+"Subtitles %s s earlier": "Feliratok %s mp-cel korábban",
+"Apply to all": "Alkalmazás mindenre",
+"Reset": "Visszaállítás"
 }

@@ -1217,5 +1217,12 @@
 "Save to Downloads": "Spara i Hämtade filer",
 "Saving…": "Sparar…",
 "Saved in %s": "Sparad i %s",
-"Couldn't save: %s": "Kunde inte spara: %s"
+"Couldn't save: %s": "Kunde inte spara: %s",
+"Subtitle sync": "Synkronisering av undertexter",
+"Subtitles %d ms later": "Undertexter %d ms senare",
+"Subtitles %d ms earlier": "Undertexter %d ms tidigare",
+"Subtitles %s s later": "Undertexter %s s senare",
+"Subtitles %s s earlier": "Undertexter %s s tidigare",
+"Apply to all": "Tillämpa på alla",
+"Reset": "Återställ"
 }

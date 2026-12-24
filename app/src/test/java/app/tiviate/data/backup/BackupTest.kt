@@ -217,15 +217,22 @@ class BackupTest {
         source.openHelper.writableDatabase.run {
             execSQL("INSERT INTO watch_progress (playlistId, itemKey, title, poster, positionMs, durationMs, updatedAt, finished) VALUES ($pid, 'movie:7', 'Film', NULL, 600000, 5400000, 1, 0)")
             execSQL("INSERT INTO vod_mark (playlistId, itemKey, kind, addedAt) VALUES ($pid, 'movie:7', 1, 2)")
-            execSQL("INSERT INTO title_pref (playlistId, titleKey, audioLang, textLang) VALUES ($pid, 'movie:7', 'tr', 'en')")
+            execSQL("INSERT INTO title_pref (playlistId, titleKey, audioLang, textLang, subtitleOffsetMs) VALUES ($pid, 'movie:7', 'tr', 'en', -1500)")
         }
-        val json = Backup(source, newSettings(), "0.8.4").toJson(nowMs = 42)
-        Backup(target, newSettings(), "0.8.4").restore(json) {}
+        val settings = newSettings().also {
+            it.update { s -> s.copy(subtitleOffsetMs = 400, channelSubtitleOffsets = mapOf("$pid:ch1" to -800, "$pid:k=v" to 2500)) }
+        }
+        val json = Backup(source, settings, "0.8.4").toJson(nowMs = 42)
+        val restoredSettings = newSettings()
+        Backup(target, restoredSettings, "0.8.4").restore(json) {}
 
         fun count(sql: String) = target.openHelper.readableDatabase.query(sql).use { it.moveToFirst(); it.getInt(0) }
         assertEquals("where the film was stopped", 1, count("SELECT COUNT(*) FROM watch_progress WHERE itemKey = 'movie:7' AND positionMs = 600000"))
         assertEquals("its mark", 1, count("SELECT COUNT(*) FROM vod_mark WHERE itemKey = 'movie:7'"))
-        assertEquals("its audio and subtitle choice", 1, count("SELECT COUNT(*) FROM title_pref WHERE titleKey = 'movie:7' AND audioLang = 'tr' AND textLang = 'en'"))
+        assertEquals("its audio, subtitle and sync choice", 1, count("SELECT COUNT(*) FROM title_pref WHERE titleKey = 'movie:7' AND audioLang = 'tr' AND textLang = 'en' AND subtitleOffsetMs = -1500"))
+        val rs = restoredSettings.settings.first()
+        assertEquals(400, rs.subtitleOffsetMs)
+        assertEquals(mapOf("$pid:ch1" to -800, "$pid:k=v" to 2500), rs.channelSubtitleOffsets)
     }
 
     /** GitHub #45: a restore cut short (the app closed, the provider slow) leaves its playlists to load at the next start. */

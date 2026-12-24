@@ -1220,5 +1220,12 @@
 "Save to Downloads": "שמירה בהורדות",
 "Saving…": "שומר…",
 "Saved in %s": "נשמר ב-%s",
-"Couldn't save: %s": "השמירה נכשלה: %s"
+"Couldn't save: %s": "השמירה נכשלה: %s",
+"Subtitle sync": "סנכרון כתוביות",
+"Subtitles %d ms later": "הכתוביות מאוחרות יותר ב-%d ms",
+"Subtitles %d ms earlier": "הכתוביות מוקדמות יותר ב-%d ms",
+"Subtitles %s s later": "הכתוביות מאוחרות יותר ב-%s שנ׳",
+"Subtitles %s s earlier": "הכתוביות מוקדמות יותר ב-%s שנ׳",
+"Apply to all": "החלה על הכול",
+"Reset": "איפוס"
 }

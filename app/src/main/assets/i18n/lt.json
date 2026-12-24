@@ -1219,5 +1219,12 @@
 "Save to Downloads": "Išsaugoti atsisiuntimuose",
 "Saving…": "Išsaugoma…",
 "Saved in %s": "Išsaugota: %s",
-"Couldn't save: %s": "Nepavyko išsaugoti: %s"
+"Couldn't save: %s": "Nepavyko išsaugoti: %s",
+"Subtitle sync": "Subtitrų sinchronizavimas",
+"Subtitles %d ms later": "Subtitrai %d ms vėliau",
+"Subtitles %d ms earlier": "Subtitrai %d ms anksčiau",
+"Subtitles %s s later": "Subtitrai %s s vėliau",
+"Subtitles %s s earlier": "Subtitrai %s s anksčiau",
+"Apply to all": "Taikyti visiems",
+"Reset": "Atstatyti"
 }

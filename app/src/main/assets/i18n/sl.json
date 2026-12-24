@@ -1219,5 +1219,12 @@
 "Save to Downloads": "Shrani v Prenose",
 "Saving…": "Shranjevanje…",
 "Saved in %s": "Shranjeno v %s",
-"Couldn't save: %s": "Shranjevanje ni uspelo: %s"
+"Couldn't save: %s": "Shranjevanje ni uspelo: %s",
+"Subtitle sync": "Sinhronizacija podnapisov",
+"Subtitles %d ms later": "Podnapisi %d ms pozneje",
+"Subtitles %d ms earlier": "Podnapisi %d ms prej",
+"Subtitles %s s later": "Podnapisi %s s pozneje",
+"Subtitles %s s earlier": "Podnapisi %s s prej",
+"Apply to all": "Uporabi za vse",
+"Reset": "Ponastavi"
 }

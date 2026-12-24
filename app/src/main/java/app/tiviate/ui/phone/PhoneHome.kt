@@ -97,7 +97,7 @@ fun PhoneHome() {
     val favorites by vm.favoriteKeys.collectAsStateWithLifecycle()
     val customGroups by vm.customGroups.collectAsStateWithLifecycle()
     val toast by vm.toast.collectAsStateWithLifecycle()
-    val settings by graph.settings.screenSettings.collectAsStateWithLifecycle(AppSettings())
+    val settings by graph.settings.screenSettings.collectAsStateWithLifecycle(graph.settings.latest)
     val showCatchup = app.tiviate.ui.guide.rememberShowCatchup(playlist?.id, settings.showCatchupGroup)
     FollowCustomGroup(category, customGroups) { vm.selectCategory(it) }
     val channels = vm.channels.collectAsLazyPagingItems()
@@ -188,6 +188,12 @@ fun PhoneHome() {
         var phonePicker by remember { mutableStateOf<app.tiviate.ui.player.PickerKind?>(null) }
         phonePicker?.let { kind ->
             androidx.compose.ui.window.Dialog({ phonePicker = null }, androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+                if (kind == app.tiviate.ui.player.PickerKind.SUBTITLE_SYNC) {
+                    val view = androidx.compose.ui.platform.LocalView.current
+                    androidx.compose.runtime.SideEffect {
+                        (view.parent as? androidx.compose.ui.window.DialogWindowProvider)?.window?.setDimAmount(0f)
+                    }
+                }
                 app.tiviate.ui.player.PlayerPicker(app.tiviate.ui.player.Overlay.Picker(kind), vm) { phonePicker = null }
             }
         }
@@ -195,6 +201,7 @@ fun PhoneHome() {
         val actions = if (playback.channelKey == null) emptyList() else listOfNotNull(
             ChannelAction(t("Audio"), "phone_action_audio", picker(app.tiviate.ui.player.PickerKind.AUDIO)),
             ChannelAction(t("Subtitles"), "phone_action_subtitles", picker(app.tiviate.ui.player.PickerKind.SUBTITLES)),
+            ChannelAction(t("Subtitle sync"), "phone_action_subtitle_sync", picker(app.tiviate.ui.player.PickerKind.SUBTITLE_SYNC)),
             ChannelAction(t("Quality"), "phone_action_quality", picker(app.tiviate.ui.player.PickerKind.QUALITY)),
             ChannelAction(t("Sleep timer"), "phone_action_sleep", picker(app.tiviate.ui.player.PickerKind.SLEEP)),
             ChannelAction(t("Picture-in-picture"), "phone_action_pip") {

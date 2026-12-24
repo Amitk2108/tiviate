@@ -1220,5 +1220,12 @@
 "Save to Downloads": "பதிவிறக்கங்களில் சேமி",
 "Saving…": "சேமிக்கிறது…",
 "Saved in %s": "%s இல் சேமிக்கப்பட்டது",
-"Couldn't save: %s": "சேமிக்க முடியவில்லை: %s"
+"Couldn't save: %s": "சேமிக்க முடியவில்லை: %s",
+"Subtitle sync": "வசன ஒத்திசைவு",
+"Subtitles %d ms later": "வசனங்கள் %d ms தாமதமாக",
+"Subtitles %d ms earlier": "வசனங்கள் %d ms முன்னதாக",
+"Subtitles %s s later": "வசனங்கள் %s வி தாமதமாக",
+"Subtitles %s s earlier": "வசனங்கள் %s வி முன்னதாக",
+"Apply to all": "அனைத்திற்கும் பயன்படுத்து",
+"Reset": "மீட்டமை"
 }

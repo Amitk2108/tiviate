@@ -1220,5 +1220,12 @@
 "Save to Downloads": "İndirilenlere kaydet",
 "Saving…": "Kaydediliyor…",
 "Saved in %s": "Şuraya kaydedildi: %s",
-"Couldn't save: %s": "Kaydedilemedi: %s"
+"Couldn't save: %s": "Kaydedilemedi: %s",
+"Subtitle sync": "Altyazı senkronu",
+"Subtitles %d ms later": "Altyazılar %d ms sonra",
+"Subtitles %d ms earlier": "Altyazılar %d ms önce",
+"Subtitles %s s later": "Altyazılar %s sn sonra",
+"Subtitles %s s earlier": "Altyazılar %s sn önce",
+"Apply to all": "Tümüne uygula",
+"Reset": "Sıfırla"
 }

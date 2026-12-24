@@ -1220,5 +1220,12 @@
 "Save to Downloads": "Сачувај у Преузимања",
 "Saving…": "Чување…",
 "Saved in %s": "Сачувано у %s",
-"Couldn't save: %s": "Чување није успело: %s"
+"Couldn't save: %s": "Чување није успело: %s",
+"Subtitle sync": "Синхронизација титлова",
+"Subtitles %d ms later": "Титлови %d мс касније",
+"Subtitles %d ms earlier": "Титлови %d мс раније",
+"Subtitles %s s later": "Титлови %s с касније",
+"Subtitles %s s earlier": "Титлови %s с раније",
+"Apply to all": "Примени на све",
+"Reset": "Ресетуј"
 }

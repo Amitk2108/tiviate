@@ -1213,5 +1213,12 @@
 "Save to Downloads": "Opslaan in Downloads",
 "Saving…": "Opslaan…",
 "Saved in %s": "Opgeslagen in %s",
-"Couldn't save: %s": "Opslaan mislukt: %s"
+"Couldn't save: %s": "Opslaan mislukt: %s",
+"Subtitle sync": "Ondertitelsynchronisatie",
+"Subtitles %d ms later": "Ondertitels %d ms later",
+"Subtitles %d ms earlier": "Ondertitels %d ms eerder",
+"Subtitles %s s later": "Ondertitels %s s later",
+"Subtitles %s s earlier": "Ondertitels %s s eerder",
+"Apply to all": "Toepassen op alles",
+"Reset": "Herstellen"
 }

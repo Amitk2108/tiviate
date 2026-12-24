@@ -1216,5 +1216,12 @@
 "Save to Downloads": "Enregistrer dans Téléchargements",
 "Saving…": "Enregistrement…",
 "Saved in %s": "Enregistré dans %s",
-"Couldn't save: %s": "Impossible d'enregistrer : %s"
+"Couldn't save: %s": "Impossible d'enregistrer : %s",
+"Subtitle sync": "Synchro sous-titres",
+"Subtitles %d ms later": "Sous-titres %d ms plus tard",
+"Subtitles %d ms earlier": "Sous-titres %d ms plus tôt",
+"Subtitles %s s later": "Sous-titres %s s plus tard",
+"Subtitles %s s earlier": "Sous-titres %s s plus tôt",
+"Apply to all": "Appliquer à tout",
+"Reset": "Réinitialiser"
 }

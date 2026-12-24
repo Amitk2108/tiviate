@@ -1215,5 +1215,12 @@
 "Save to Downloads": "Salvați în Descărcări",
 "Saving…": "Se salvează…",
 "Saved in %s": "Salvat în %s",
-"Couldn't save: %s": "Salvarea nu a reușit: %s"
+"Couldn't save: %s": "Salvarea nu a reușit: %s",
+"Subtitle sync": "Sincronizare subtitrări",
+"Subtitles %d ms later": "Subtitrări cu %d ms mai târziu",
+"Subtitles %d ms earlier": "Subtitrări cu %d ms mai devreme",
+"Subtitles %s s later": "Subtitrări cu %s s mai târziu",
+"Subtitles %s s earlier": "Subtitrări cu %s s mai devreme",
+"Apply to all": "Aplicați pentru toate",
+"Reset": "Resetare"
 }

@@ -1218,5 +1218,12 @@
 "Save to Downloads": "Guardar em Transferências",
 "Saving…": "A guardar…",
 "Saved in %s": "Guardado em %s",
-"Couldn't save: %s": "Não foi possível guardar: %s"
+"Couldn't save: %s": "Não foi possível guardar: %s",
+"Subtitle sync": "Sincronia das legendas",
+"Subtitles %d ms later": "Legendas %d ms depois",
+"Subtitles %d ms earlier": "Legendas %d ms antes",
+"Subtitles %s s later": "Legendas %s s depois",
+"Subtitles %s s earlier": "Legendas %s s antes",
+"Apply to all": "Aplicar a todos",
+"Reset": "Repor"
 }

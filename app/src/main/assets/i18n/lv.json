@@ -1218,5 +1218,12 @@
 "Save to Downloads": "Saglabāt lejupielādēs",
 "Saving…": "Saglabā…",
 "Saved in %s": "Saglabāts: %s",
-"Couldn't save: %s": "Neizdevās saglabāt: %s"
+"Couldn't save: %s": "Neizdevās saglabāt: %s",
+"Subtitle sync": "Subtitru sinhronizācija",
+"Subtitles %d ms later": "Subtitri par %d ms vēlāk",
+"Subtitles %d ms earlier": "Subtitri par %d ms agrāk",
+"Subtitles %s s later": "Subtitri par %s s vēlāk",
+"Subtitles %s s earlier": "Subtitri par %s s agrāk",
+"Apply to all": "Lietot visiem",
+"Reset": "Atiestatīt"
 }

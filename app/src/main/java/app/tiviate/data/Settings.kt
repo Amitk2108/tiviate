@@ -102,7 +102,7 @@ enum class LogoStyle(override val english: String) : Labelled { ROUNDED("Rounded
 /** The fullscreen options cards, in their default order. */
 val DEFAULT_OPTION_CARDS = listOf(
     "option_channels", "option_guide", "option_exit", "option_library", "option_recordings", "option_archive", "option_start_over", "option_playpause", "option_reload", "option_previous", "option_audio", "option_speed", "option_subtitles", "option_display", "option_zoom",
-    "option_quality", "option_audio_sync", "option_stats", "option_sleep", "option_screen_off", "option_record", "option_multiview", "option_favorite", "option_channel", "option_pip",
+    "option_quality", "option_audio_sync", "option_subtitle_sync", "option_stats", "option_sleep", "option_screen_off", "option_record", "option_multiview", "option_favorite", "option_channel", "option_pip",
     "option_external", "option_search", "option_assistant", "option_settings",
 )
 
@@ -244,6 +244,8 @@ data class AppSettings(
     val panelTimeoutSec: Int = 10,
     /** Display mode chosen for single channels ("<playlistId>:<stableKey>"), overriding [displayMode]. */
     val channelDisplayModes: Map<String, DisplayMode> = emptyMap(),
+    /** Subtitle delay (ms) chosen for single channels ("<playlistId>:<stableKey>"), overriding [subtitleOffsetMs]. */
+    val channelSubtitleOffsets: Map<String, Int> = emptyMap(),
     // --- B2: organising
     val channelSort: ChannelSort = ChannelSort.PLAYLIST,
     val playlistUpdate: PlaylistUpdate = PlaylistUpdate.DAILY,
@@ -313,6 +315,8 @@ data class AppSettings(
     val preferSurround: Boolean = false,
     /** Audio delay against the picture, ms (+ = sound later). */
     val audioOffsetMs: Int = 0,
+    /** Subtitle delay against the picture, ms (+ = subtitles later, - = earlier). */
+    val subtitleOffsetMs: Int = 0,
     val pipOnHome: Boolean = false,
     /** Phones and tablets: leaving Tiviate or turning the screen off keeps the sound playing (notification controls). */
     val backgroundPlayback: Boolean = false,
@@ -523,6 +527,8 @@ data class AppSettings(
     val stereoUpmix: Boolean get() = stereoUpmixMode != StereoUpmixMode.OFF
 
     fun displayModeFor(channelKey: String?): DisplayMode = channelKey?.let { channelDisplayModes[it] } ?: displayMode
+
+    fun subtitleOffsetFor(channelKey: String?): Int = channelKey?.let { channelSubtitleOffsets[it] } ?: subtitleOffsetMs
 }
 
 class SettingsStore private constructor(private val store: DataStore<Preferences>) {
@@ -646,6 +652,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
             p[GUIDE_HIGHLIGHT] = next.guideHighlight.name
             p[PANEL_TIMEOUT] = next.panelTimeoutSec
             p[CHANNEL_DISPLAY] = next.channelDisplayModes.map { (k, v) -> "${v.name}=$k" }.toSet()
+            p[CHANNEL_SUBTITLE_OFFSETS] = next.channelSubtitleOffsets.map { (k, v) -> "$v=$k" }.toSet()
             p[CHANNEL_SORT] = next.channelSort.name
             p[PLAYLIST_UPDATE] = next.playlistUpdate.name
             p[OPEN_ON] = next.openPlaylistOn.name
@@ -687,6 +694,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
             p.setOrRemove(SYNC_LAST_RESULT, next.syncLastResult)
             p.setOrRemove(SKIPPED_UPDATE, next.skippedUpdate)
             p[AUDIO_OFFSET] = next.audioOffsetMs
+            p[SUBTITLE_OFFSET] = next.subtitleOffsetMs
             p[PIP_ON_HOME] = next.pipOnHome
             p[BACKGROUND_PLAYBACK] = next.backgroundPlayback
             p[BUTTON_ACTIONS] = app.tiviate.ui.player.RemoteButtons.encode(next.buttonActions)
@@ -869,6 +877,11 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
             val mode = runCatching { DisplayMode.valueOf(entry.substringBefore('=')) }.getOrNull() ?: return@mapNotNull null
             entry.substringAfter('=') to mode
         }.toMap(),
+        channelSubtitleOffsets = p[CHANNEL_SUBTITLE_OFFSETS].orEmpty().mapNotNull { entry ->
+            val ms = entry.substringBefore('=').toIntOrNull() ?: return@mapNotNull null
+            val k = entry.substringAfter('=', "")
+            if (k.isEmpty()) null else k to ms
+        }.toMap(),
         channelSort = enumOr(p[CHANNEL_SORT], ChannelSort.PLAYLIST),
         playlistUpdate = enumOr(p[PLAYLIST_UPDATE], PlaylistUpdate.DAILY),
         openPlaylistOn = enumOr(p[OPEN_ON], OpenOn.ALL),
@@ -912,6 +925,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         syncLastResult = p[SYNC_LAST_RESULT],
         skippedUpdate = p[SKIPPED_UPDATE],
         audioOffsetMs = p[AUDIO_OFFSET] ?: 0,
+        subtitleOffsetMs = p[SUBTITLE_OFFSET] ?: 0,
         pipOnHome = p[PIP_ON_HOME] ?: false,
         backgroundPlayback = p[BACKGROUND_PLAYBACK] ?: false,
         buttonActions = app.tiviate.ui.player.RemoteButtons.decode(p[BUTTON_ACTIONS].orEmpty()),
@@ -1097,6 +1111,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         private val GUIDE_HIGHLIGHT = stringPreferencesKey("guide_highlight")
         private val PANEL_TIMEOUT = intPreferencesKey("panel_timeout_sec")
         private val CHANNEL_DISPLAY = stringSetPreferencesKey("channel_display_modes")
+        private val CHANNEL_SUBTITLE_OFFSETS = stringSetPreferencesKey("channel_subtitle_offsets")
         private val CHANNEL_SORT = stringPreferencesKey("channel_sort")
         private val PLAYLIST_UPDATE = stringPreferencesKey("playlist_update")
         private val OPEN_ON = stringPreferencesKey("open_playlist_on")
@@ -1152,6 +1167,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         )
         private val SKIPPED_UPDATE = stringPreferencesKey("skipped_update")
         private val AUDIO_OFFSET = intPreferencesKey("audio_offset_ms")
+        private val SUBTITLE_OFFSET = intPreferencesKey("subtitle_offset_ms")
         private val PIP_ON_HOME = booleanPreferencesKey("pip_on_home")
         private val BACKGROUND_PLAYBACK = booleanPreferencesKey("background_playback")
         private val BUTTON_ACTIONS = stringSetPreferencesKey("button_actions")

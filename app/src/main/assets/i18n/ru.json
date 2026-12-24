@@ -1220,5 +1220,12 @@
 "Save to Downloads": "Сохранить в Загрузки",
 "Saving…": "Сохранение…",
 "Saved in %s": "Сохранено в %s",
-"Couldn't save: %s": "Не удалось сохранить: %s"
+"Couldn't save: %s": "Не удалось сохранить: %s",
+"Subtitle sync": "Синхронизация субтитров",
+"Subtitles %d ms later": "Субтитры на %d мс позже",
+"Subtitles %d ms earlier": "Субтитры на %d мс раньше",
+"Subtitles %s s later": "Субтитры на %s с позже",
+"Subtitles %s s earlier": "Субтитры на %s с раньше",
+"Apply to all": "Применить ко всем",
+"Reset": "Сбросить"
 }

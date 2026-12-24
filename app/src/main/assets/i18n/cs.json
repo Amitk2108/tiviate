@@ -1219,5 +1219,12 @@
 "Save to Downloads": "Uložit do Stažených",
 "Saving…": "Ukládání…",
 "Saved in %s": "Uloženo do %s",
-"Couldn't save: %s": "Nelze uložit: %s"
+"Couldn't save: %s": "Nelze uložit: %s",
+"Subtitle sync": "Synchronizace titulků",
+"Subtitles %d ms later": "Titulky o %d ms později",
+"Subtitles %d ms earlier": "Titulky o %d ms dříve",
+"Subtitles %s s later": "Titulky o %s s později",
+"Subtitles %s s earlier": "Titulky o %s s dříve",
+"Apply to all": "Použít pro vše",
+"Reset": "Obnovit"
 }

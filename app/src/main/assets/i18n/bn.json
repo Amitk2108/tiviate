@@ -1220,5 +1220,12 @@
 "Save to Downloads": "ডাউনলোডে সেভ করুন",
 "Saving…": "সেভ হচ্ছে…",
 "Saved in %s": "%s-এ সেভ হয়েছে",
-"Couldn't save: %s": "সেভ করা যায়নি: %s"
+"Couldn't save: %s": "সেভ করা যায়নি: %s",
+"Subtitle sync": "সাবটাইটেল সিঙ্ক",
+"Subtitles %d ms later": "সাবটাইটেল %d ms পরে",
+"Subtitles %d ms earlier": "সাবটাইটেল %d ms আগে",
+"Subtitles %s s later": "সাবটাইটেল %s সে পরে",
+"Subtitles %s s earlier": "সাবটাইটেল %s সে আগে",
+"Apply to all": "সবগুলোতে প্রয়োগ করুন",
+"Reset": "রিসেট"
 }

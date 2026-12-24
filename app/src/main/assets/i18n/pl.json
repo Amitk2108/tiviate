@@ -1220,5 +1220,12 @@
 "Save to Downloads": "Zapisz w Pobranych",
 "Saving…": "Zapisywanie…",
 "Saved in %s": "Zapisano w %s",
-"Couldn't save: %s": "Nie udało się zapisać: %s"
+"Couldn't save: %s": "Nie udało się zapisać: %s",
+"Subtitle sync": "Synchronizacja napisów",
+"Subtitles %d ms later": "Napisy %d ms później",
+"Subtitles %d ms earlier": "Napisy %d ms wcześniej",
+"Subtitles %s s later": "Napisy %s s później",
+"Subtitles %s s earlier": "Napisy %s s wcześniej",
+"Apply to all": "Zastosuj do wszystkich",
+"Reset": "Resetuj"
 }

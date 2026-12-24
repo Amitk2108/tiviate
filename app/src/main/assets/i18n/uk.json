@@ -1220,5 +1220,12 @@
 "Save to Downloads": "Зберегти в Завантаження",
 "Saving…": "Збереження…",
 "Saved in %s": "Збережено в %s",
-"Couldn't save: %s": "Не вдалося зберегти: %s"
+"Couldn't save: %s": "Не вдалося зберегти: %s",
+"Subtitle sync": "Синхронізація субтитрів",
+"Subtitles %d ms later": "Субтитри на %d мс пізніше",
+"Subtitles %d ms earlier": "Субтитри на %d мс раніше",
+"Subtitles %s s later": "Субтитри на %s с пізніше",
+"Subtitles %s s earlier": "Субтитри на %s с раніше",
+"Apply to all": "Застосувати до всіх",
+"Reset": "Скинути"
 }

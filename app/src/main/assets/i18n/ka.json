@@ -1220,5 +1220,12 @@
 "Save to Downloads": "ჩამოტვირთვებში შენახვა",
 "Saving…": "ინახება…",
 "Saved in %s": "შენახულია: %s",
-"Couldn't save: %s": "შენახვა ვერ მოხერხდა: %s"
+"Couldn't save: %s": "შენახვა ვერ მოხერხდა: %s",
+"Subtitle sync": "სუბტიტრების სინქრონიზაცია",
+"Subtitles %d ms later": "სუბტიტრები %d მწმ-ით გვიან",
+"Subtitles %d ms earlier": "სუბტიტრები %d მწმ-ით ადრე",
+"Subtitles %s s later": "სუბტიტრები %s წმ-ით გვიან",
+"Subtitles %s s earlier": "სუბტიტრები %s წმ-ით ადრე",
+"Apply to all": "ყველაზე გავრცელება",
+"Reset": "განულება"
 }

@@ -1215,5 +1215,12 @@
 "Save to Downloads": "Gem i Overførsler",
 "Saving…": "Gemmer…",
 "Saved in %s": "Gemt i %s",
-"Couldn't save: %s": "Kunne ikke gemme: %s"
+"Couldn't save: %s": "Kunne ikke gemme: %s",
+"Subtitle sync": "Synkronisering af undertekster",
+"Subtitles %d ms later": "Undertekster %d ms senere",
+"Subtitles %d ms earlier": "Undertekster %d ms tidligere",
+"Subtitles %s s later": "Undertekster %s s senere",
+"Subtitles %s s earlier": "Undertekster %s s tidligere",
+"Apply to all": "Anvend på alle",
+"Reset": "Nulstil"
 }

@@ -1218,5 +1218,12 @@
 "Save to Downloads": "In Downloads speichern",
 "Saving…": "Wird gespeichert…",
 "Saved in %s": "Gespeichert in %s",
-"Couldn't save: %s": "Speichern fehlgeschlagen: %s"
+"Couldn't save: %s": "Speichern fehlgeschlagen: %s",
+"Subtitle sync": "Untertitel-Synchronisation",
+"Subtitles %d ms later": "Untertitel %d ms später",
+"Subtitles %d ms earlier": "Untertitel %d ms früher",
+"Subtitles %s s later": "Untertitel %s s später",
+"Subtitles %s s earlier": "Untertitel %s s früher",
+"Apply to all": "Auf alle anwenden",
+"Reset": "Zurücksetzen"
 }

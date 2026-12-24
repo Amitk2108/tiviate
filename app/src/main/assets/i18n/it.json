@@ -1214,5 +1214,12 @@
 "Save to Downloads": "Salva in Download",
 "Saving…": "Salvataggio…",
 "Saved in %s": "Salvato in %s",
-"Couldn't save: %s": "Impossibile salvare: %s"
+"Couldn't save: %s": "Impossibile salvare: %s",
+"Subtitle sync": "Sincronia sottotitoli",
+"Subtitles %d ms later": "Sottotitoli %d ms dopo",
+"Subtitles %d ms earlier": "Sottotitoli %d ms prima",
+"Subtitles %s s later": "Sottotitoli %s s dopo",
+"Subtitles %s s earlier": "Sottotitoli %s s prima",
+"Apply to all": "Applica a tutti",
+"Reset": "Ripristina"
 }

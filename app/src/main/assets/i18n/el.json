@@ -1220,5 +1220,12 @@
 "Save to Downloads": "Αποθήκευση στις Λήψεις",
 "Saving…": "Αποθήκευση…",
 "Saved in %s": "Αποθηκεύτηκε στο %s",
-"Couldn't save: %s": "Δεν ήταν δυνατή η αποθήκευση: %s"
+"Couldn't save: %s": "Δεν ήταν δυνατή η αποθήκευση: %s",
+"Subtitle sync": "Συγχρονισμός υποτίτλων",
+"Subtitles %d ms later": "Υπότιτλοι %d ms αργότερα",
+"Subtitles %d ms earlier": "Υπότιτλοι %d ms νωρίτερα",
+"Subtitles %s s later": "Υπότιτλοι %s δ αργότερα",
+"Subtitles %s s earlier": "Υπότιτλοι %s δ νωρίτερα",
+"Apply to all": "Εφαρμογή σε όλα",
+"Reset": "Επαναφορά"
 }

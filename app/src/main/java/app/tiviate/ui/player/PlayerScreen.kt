@@ -135,7 +135,7 @@ fun PlayerScreen() {
             r.status == app.tiviate.data.db.RecordingStatus.RECORDING && listOfNotNull(c, served).any { r.playlistId == it.playlistId && r.stableKey == it.stableKey }
         }
     }
-    val settings by graph.settings.screenSettings.collectAsStateWithLifecycle(AppSettings())
+    val settings by graph.settings.screenSettings.collectAsStateWithLifecycle(graph.settings.latest)
     val showCatchup = app.tiviate.ui.guide.rememberShowCatchup(playlist?.id, settings.showCatchupGroup)
 
     val rootFocus = remember { FocusRequester() }
@@ -210,6 +210,7 @@ fun PlayerScreen() {
     fun optionItems(subtitle: String): List<OptionItem> {
         fun pick(tag: String, kind: PickerKind) { vm.lastOptionTag = tag; vm.open(Overlay.Picker(kind)) }
         val ch = current
+        val chKey = ch?.let { "${it.playlistId}:${it.stableKey}" }
         val onAir = catchup?.let { it.stopMs > System.currentTimeMillis() } == true // played from its start (discussion #184)
         return listOfNotNull(
             OptionItem("option_channels", t("Channels"), null) { vm.lastOptionTag = "option_channels"; openPanel(categories = false) },
@@ -272,13 +273,14 @@ fun PlayerScreen() {
                 OptionItem("option_recent_${i + 1}", t("Recent"), c.name) { vm.lastOptionTag = "option_recent_${i + 1}"; vm.close(); vm.playEarlier(c) }
             }.toTypedArray(),
             OptionItem("option_subtitles", t("Subtitles"), subtitle) { pick("option_subtitles", PickerKind.SUBTITLES) },
+            OptionItem("option_subtitle_sync", t("Subtitle sync"), subtitleSyncDeltaLabel(settings.subtitleOffsetFor(chKey))) { pick("option_subtitle_sync", PickerKind.SUBTITLE_SYNC) },
             OptionItem("option_audio_sync", t("Audio sync"), audioSyncLabel(settings.audioOffsetMs)) { pick("option_audio_sync", PickerKind.AUDIO_SYNC) },
             OptionItem("option_pip", t("Picture-in-picture"), null) {
                 vm.lastOptionTag = "option_pip"
                 vm.close()
                 if ((context as? app.tiviate.MainActivity)?.enterPip() != true) vm.showToast(t("This TV doesn't support picture-in-picture"))
             },
-            OptionItem("option_display", t("Display"), settings.displayModeFor(ch?.let { "${it.playlistId}:${it.stableKey}" }).label) { pick("option_display", PickerKind.DISPLAY) },
+            OptionItem("option_display", t("Display"), settings.displayModeFor(chKey).label) { pick("option_display", PickerKind.DISPLAY) },
             OptionItem("option_zoom", t("Zoom"), "${settings.zoomPercent}%") { pick("option_zoom", PickerKind.ZOOM) },
             OptionItem(
                 "option_quality", t("Quality"),
@@ -891,6 +893,50 @@ fun audioSyncLabel(ms: Int): String = when {
     else -> tf("Sound %d ms earlier", -ms)
 }
 
+/** Compact numeric delta for the − / + readout: "0 ms", "+300 ms", "−1.5 s", "+1m 05.0s". */
+fun subtitleSyncDeltaLabel(ms: Int): String {
+    if (ms == 0) return "0 ms"
+    val sign = if (ms > 0) "+" else "−"
+    val absMs = kotlin.math.abs(ms.toLong())
+    return when {
+        absMs < 1_000L -> "$sign$absMs ms"
+        absMs < 60_000L -> {
+            val sec = java.text.NumberFormat.getInstance().apply {
+                minimumFractionDigits = 1
+                maximumFractionDigits = 1
+            }.format(absMs / 1_000.0)
+            "$sign$sec s"
+        }
+        else -> {
+            val mins = absMs / 60_000L
+            val remSec = (absMs % 60_000L) / 1_000.0
+            val sec = java.text.NumberFormat.getInstance().apply {
+                minimumIntegerDigits = 2
+                minimumFractionDigits = 1
+                maximumFractionDigits = 1
+            }.format(remSec)
+            "${sign}${mins}m ${sec}s"
+        }
+    }
+}
+
+/** "0 ms", "Subtitles 200 ms later", "Subtitles 1.5 s earlier". */
+fun subtitleSyncLabel(ms: Int): String = when {
+    ms == 0 -> "0 ms"
+    ms >= 1_000 -> tf("Subtitles %s s later", formatSubtitleOffsetSeconds(ms.toLong()))
+    ms > 0 -> tf("Subtitles %d ms later", ms)
+    ms <= -1_000 -> tf("Subtitles %s s earlier", formatSubtitleOffsetSeconds(-ms.toLong()))
+    else -> tf("Subtitles %d ms earlier", -ms)
+}
+
+private fun formatSubtitleOffsetSeconds(absMs: Long): String {
+    if (absMs % 1_000L == 0L) return "${absMs / 1_000L}"
+    return java.text.NumberFormat.getInstance().apply {
+        minimumFractionDigits = 1
+        maximumFractionDigits = 1
+    }.format(absMs / 1_000.0)
+}
+
 /**
  * Position of an option card: the viewer's order; "Back to live" sits right after Pause and a phone's "Exit fullscreen"
  * right after TV guide (GitHub #48); unknown cards go last.
@@ -969,7 +1015,7 @@ internal fun Modifier.sideSwipes(sides: Boolean, onLevel: (Pair<Int, Float>) -> 
 internal fun PlayerPicker(o: Overlay.Picker, vm: PlayerViewModel, done: () -> Unit) {
     val graph = LocalGraph.current
     val engine = graph.player.engine
-    val settings by graph.settings.screenSettings.collectAsStateWithLifecycle(AppSettings())
+    val settings by graph.settings.screenSettings.collectAsStateWithLifecycle(graph.settings.latest)
     val playback by engine.state.collectAsStateWithLifecycle()
     val current by vm.current.collectAsStateWithLifecycle()
     val sleepMinutes by graph.player.sleepMinutes.collectAsStateWithLifecycle()
@@ -1075,6 +1121,32 @@ internal fun PlayerPicker(o: Overlay.Picker, vm: PlayerViewModel, done: () -> Un
             choices = AUDIO_SYNC_STEPS.map { ms -> Choice(audioSyncLabel(ms), ms == settings.audioOffsetMs) { save { it.copy(audioOffsetMs = ms) }; done() } },
             tag = "audio_sync_dialog", onDismiss = { done() },
         )
+        PickerKind.SUBTITLE_SYNC -> {
+            val key = current?.let { "${it.playlistId}:${it.stableKey}" }
+            var applyAll by remember(o) { mutableStateOf(key == null || (key !in settings.channelSubtitleOffsets && settings.subtitleOffsetMs != 0)) }
+            val effective = settings.subtitleOffsetFor(key)
+            SubtitleSyncDialog(
+                offsetMs = effective,
+                onOffsetChange = { ms ->
+                    engine.setSubtitleOffsetMs(ms)
+                    save { s ->
+                        if (applyAll || key == null) s.copy(subtitleOffsetMs = ms, channelSubtitleOffsets = s.channelSubtitleOffsets - (key ?: ""))
+                        else s.copy(channelSubtitleOffsets = if (ms == s.subtitleOffsetMs) s.channelSubtitleOffsets - key else s.channelSubtitleOffsets + (key to ms))
+                    }
+                },
+                toggle = key?.let {
+                    ToggleChoice(t("Apply to all channels"), applyAll) { on ->
+                        applyAll = on
+                        if (on) save { s ->
+                            val promote = if (s.subtitleOffsetMs == 0) s.channelSubtitleOffsets[it] ?: 0 else s.subtitleOffsetMs
+                            s.copy(subtitleOffsetMs = promote, channelSubtitleOffsets = s.channelSubtitleOffsets - it)
+                        }
+                    }
+                },
+                tag = "subtitle_sync_dialog",
+                onDismiss = { done() },
+            )
+        }
         PickerKind.SOURCES -> {
             val ch = current
             val sources = produceState<List<PlaylistChannel>?>(null, o, playback.channelKey) {

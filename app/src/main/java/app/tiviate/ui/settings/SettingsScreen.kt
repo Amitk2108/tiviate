@@ -1860,6 +1860,11 @@ private fun PlayerSection() {
         ValueRow(t("Audio sync"), app.tiviate.ui.player.audioSyncLabel(settings.audioOffsetMs), "setting_audio_sync") {
             update { it.copy(audioOffsetMs = listOf(0, 50, 100, 150, 200, 300, 400, 500, -500, -400, -300, -200, -150, -100, -50).after(it.audioOffsetMs)) }
         }
+        StepperRow(
+            "${t("Subtitle sync")} (${app.tiviate.ui.player.subtitleSyncDeltaLabel(settings.subtitleOffsetMs)})", "setting_subtitle_sync",
+            "−100 ms", "setting_subtitle_sync_minus", { update { it.copy(subtitleOffsetMs = it.subtitleOffsetMs - 100) } },
+            "+100 ms", "setting_subtitle_sync_plus", { update { it.copy(subtitleOffsetMs = it.subtitleOffsetMs + 100) } },
+        )
         Heading(t("Live TV and the archive"))
         ToggleRow(t("Rewind live TV"), settings.liveRewind, { update { it.copy(liveRewind = !it.liveRewind) } }, tag = "setting_live_rewind")
         if (settings.liveRewind) {

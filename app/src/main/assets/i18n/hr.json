@@ -1219,5 +1219,12 @@
 "Save to Downloads": "Spremi u Preuzimanja",
 "Saving…": "Spremanje…",
 "Saved in %s": "Spremljeno u %s",
-"Couldn't save: %s": "Spremanje nije uspjelo: %s"
+"Couldn't save: %s": "Spremanje nije uspjelo: %s",
+"Subtitle sync": "Sinkronizacija titlova",
+"Subtitles %d ms later": "Titlovi %d ms kasnije",
+"Subtitles %d ms earlier": "Titlovi %d ms ranije",
+"Subtitles %s s later": "Titlovi %s s kasnije",
+"Subtitles %s s earlier": "Titlovi %s s ranije",
+"Apply to all": "Primijeni na sve",
+"Reset": "Poništi"
 }

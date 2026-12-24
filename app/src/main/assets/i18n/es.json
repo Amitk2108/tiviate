@@ -1220,5 +1220,12 @@
 "Save to Downloads": "Guardar en Descargas",
 "Saving…": "Guardando…",
 "Saved in %s": "Guardado en %s",
-"Couldn't save: %s": "No se pudo guardar: %s"
+"Couldn't save: %s": "No se pudo guardar: %s",
+"Subtitle sync": "Sincronización de subtítulos",
+"Subtitles %d ms later": "Subtítulos %d ms más tarde",
+"Subtitles %d ms earlier": "Subtítulos %d ms antes",
+"Subtitles %s s later": "Subtítulos %s s más tarde",
+"Subtitles %s s earlier": "Subtítulos %s s antes",
+"Apply to all": "Aplicar a todos",
+"Reset": "Restablecer"
 }

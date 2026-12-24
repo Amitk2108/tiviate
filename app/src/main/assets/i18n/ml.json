@@ -1220,5 +1220,12 @@
 "Save to Downloads": "ഡൗൺലോഡുകളിൽ സേവ് ചെയ്യുക",
 "Saving…": "സേവ് ചെയ്യുന്നു…",
 "Saved in %s": "%s-ൽ സേവ് ചെയ്തു",
-"Couldn't save: %s": "സേവ് ചെയ്യാനായില്ല: %s"
+"Couldn't save: %s": "സേവ് ചെയ്യാനായില്ല: %s",
+"Subtitle sync": "സബ്ടൈറ്റിൽ സിങ്ക്",
+"Subtitles %d ms later": "സബ്ടൈറ്റിലുകൾ %d ms വൈകി",
+"Subtitles %d ms earlier": "സബ്ടൈറ്റിലുകൾ %d ms നേരത്തെ",
+"Subtitles %s s later": "സബ്ടൈറ്റിലുകൾ %s സെ വൈകി",
+"Subtitles %s s earlier": "സബ്ടൈറ്റിലുകൾ %s സെ നേരത്തെ",
+"Apply to all": "എല്ലാത്തിനും ബാധകമാക്കുക",
+"Reset": "പുനഃസജ്ജമാക്കുക"
 }

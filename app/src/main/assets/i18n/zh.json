@@ -1218,5 +1218,12 @@
 "Save to Downloads": "保存到下载",
 "Saving…": "正在保存…",
 "Saved in %s": "已保存到 %s",
-"Couldn't save: %s": "无法保存：%s"
+"Couldn't save: %s": "无法保存：%s",
+"Subtitle sync": "字幕同步",
+"Subtitles %d ms later": "字幕延后 %d 毫秒",
+"Subtitles %d ms earlier": "字幕提前 %d 毫秒",
+"Subtitles %s s later": "字幕延后 %s 秒",
+"Subtitles %s s earlier": "字幕提前 %s 秒",
+"Apply to all": "应用到全部",
+"Reset": "重置"
 }

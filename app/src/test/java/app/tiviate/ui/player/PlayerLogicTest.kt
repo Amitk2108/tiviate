@@ -102,3 +102,52 @@ class KeptVideoSizeTest {
         assertEquals(1920, phone.width)
     }
 }
+
+class SubtitleSyncTest {
+    @Test
+    fun heldStepAcceleratesFrom100MsTo500Ms() {
+        assertEquals(100, subtitleSyncStepMs(heldMs = 0))
+        assertEquals(100, subtitleSyncStepMs(heldMs = 1_199))
+        assertEquals(500, subtitleSyncStepMs(heldMs = 1_200))
+        assertEquals(500, subtitleSyncStepMs(heldMs = 10_000))
+    }
+
+    @Test
+    fun deltaLabelFormatsMillisecondsSecondsAndMinutesWithoutLimit() {
+        val prev = java.util.Locale.getDefault()
+        try {
+            java.util.Locale.setDefault(java.util.Locale.US)
+            assertEquals("0 ms", subtitleSyncDeltaLabel(0))
+            assertEquals("+100 ms", subtitleSyncDeltaLabel(100))
+            assertEquals("−900 ms", subtitleSyncDeltaLabel(-900))
+            assertEquals("+1.0 s", subtitleSyncDeltaLabel(1_000))
+            assertEquals("−1.5 s", subtitleSyncDeltaLabel(-1_500))
+            assertEquals("+45.0 s", subtitleSyncDeltaLabel(45_000))
+            assertEquals("+1m 05.0s", subtitleSyncDeltaLabel(65_000))
+            assertEquals("−2m 03.5s", subtitleSyncDeltaLabel(-123_500))
+        } finally {
+            java.util.Locale.setDefault(prev)
+        }
+    }
+
+    @Test
+    fun labelFormatsZeroMillisecondsAndSeconds() {
+        val prev = java.util.Locale.getDefault()
+        try {
+            java.util.Locale.setDefault(java.util.Locale.US)
+            assertEquals("0 ms", subtitleSyncLabel(0))
+            assertEquals("Subtitles 100 ms later", subtitleSyncLabel(100))
+            assertEquals("Subtitles 900 ms later", subtitleSyncLabel(900))
+            assertEquals("Subtitles 100 ms earlier", subtitleSyncLabel(-100))
+            assertEquals("Subtitles 900 ms earlier", subtitleSyncLabel(-900))
+            assertEquals("Subtitles 1 s later", subtitleSyncLabel(1_000))
+            assertEquals("Subtitles 1 s earlier", subtitleSyncLabel(-1_000))
+            assertEquals("Subtitles 1.5 s later", subtitleSyncLabel(1_500))
+            assertEquals("Subtitles 1.5 s earlier", subtitleSyncLabel(-1_500))
+            assertEquals("Subtitles 65 s later", subtitleSyncLabel(65_000))
+            assertEquals("Subtitles 65.5 s earlier", subtitleSyncLabel(-65_500))
+        } finally {
+            java.util.Locale.setDefault(prev)
+        }
+    }
+}

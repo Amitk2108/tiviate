@@ -1220,5 +1220,12 @@
 "Save to Downloads": "حفظ في التنزيلات",
 "Saving…": "جارٍ الحفظ…",
 "Saved in %s": "تم الحفظ في %s",
-"Couldn't save: %s": "تعذّر الحفظ: %s"
+"Couldn't save: %s": "تعذّر الحفظ: %s",
+"Subtitle sync": "مزامنة الترجمة",
+"Subtitles %d ms later": "تأخير الترجمة %d مللي ثانية",
+"Subtitles %d ms earlier": "تقديم الترجمة %d مللي ثانية",
+"Subtitles %s s later": "تأخير الترجمة %s ث",
+"Subtitles %s s earlier": "تقديم الترجمة %s ث",
+"Apply to all": "تطبيق على الكل",
+"Reset": "إعادة تعيين"
 }

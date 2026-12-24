@@ -1220,5 +1220,12 @@
 "Save to Downloads": "ಡೌನ್‌ಲೋಡ್‌ಗಳಿಗೆ ಉಳಿಸಿ",
 "Saving…": "ಉಳಿಸಲಾಗುತ್ತಿದೆ…",
 "Saved in %s": "%s ನಲ್ಲಿ ಉಳಿಸಲಾಗಿದೆ",
-"Couldn't save: %s": "ಉಳಿಸಲಾಗಲಿಲ್ಲ: %s"
+"Couldn't save: %s": "ಉಳಿಸಲಾಗಲಿಲ್ಲ: %s",
+"Subtitle sync": "ಉಪಶೀರ್ಷಿಕೆ ಸಿಂಕ್",
+"Subtitles %d ms later": "ಉಪಶೀರ್ಷಿಕೆಗಳು %d ms ತಡವಾಗಿ",
+"Subtitles %d ms earlier": "ಉಪಶೀರ್ಷಿಕೆಗಳು %d ms ಮುಂಚಿತವಾಗಿ",
+"Subtitles %s s later": "ಉಪಶೀರ್ಷಿಕೆಗಳು %s ಸೆ ತಡವಾಗಿ",
+"Subtitles %s s earlier": "ಉಪಶೀರ್ಷಿಕೆಗಳು %s ಸೆ ಮುಂಚಿತವಾಗಿ",
+"Apply to all": "ಎಲ್ಲಕ್ಕೂ ಅನ್ವಯಿಸಿ",
+"Reset": "ಮರುಹೊಂದಿಸಿ"
 }

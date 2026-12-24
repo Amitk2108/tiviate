@@ -1220,5 +1220,12 @@
 "Save to Downloads": "Запазване в Изтегляния",
 "Saving…": "Запазване…",
 "Saved in %s": "Запазено в %s",
-"Couldn't save: %s": "Неуспешно запазване: %s"
+"Couldn't save: %s": "Неуспешно запазване: %s",
+"Subtitle sync": "Синхронизация на субтитрите",
+"Subtitles %d ms later": "Субтитри с %d мс по-късно",
+"Subtitles %d ms earlier": "Субтитри с %d мс по-рано",
+"Subtitles %s s later": "Субтитри с %s с по-късно",
+"Subtitles %s s earlier": "Субтитри с %s с по-рано",
+"Apply to all": "Прилагане за всички",
+"Reset": "Нулиране"
 }

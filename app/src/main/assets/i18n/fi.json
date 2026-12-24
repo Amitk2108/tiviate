@@ -1219,5 +1219,12 @@
 "Save to Downloads": "Tallenna Latauksiin",
 "Saving…": "Tallennetaan…",
 "Saved in %s": "Tallennettu kohteeseen %s",
-"Couldn't save: %s": "Tallennus epäonnistui: %s"
+"Couldn't save: %s": "Tallennus epäonnistui: %s",
+"Subtitle sync": "Tekstityksen synkronointi",
+"Subtitles %d ms later": "Tekstitys %d ms myöhemmin",
+"Subtitles %d ms earlier": "Tekstitys %d ms aiemmin",
+"Subtitles %s s later": "Tekstitys %s s myöhemmin",
+"Subtitles %s s earlier": "Tekstitys %s s aiemmin",
+"Apply to all": "Käytä kaikissa",
+"Reset": "Nollaa"
 }

@@ -1220,5 +1220,12 @@
 "Save to Downloads": "డౌన్‌లోడ్‌లలో సేవ్ చేయి",
 "Saving…": "సేవ్ అవుతోంది…",
 "Saved in %s": "%sలో సేవ్ అయింది",
-"Couldn't save: %s": "సేవ్ చేయలేకపోయాం: %s"
+"Couldn't save: %s": "సేవ్ చేయలేకపోయాం: %s",
+"Subtitle sync": "ఉపశీర్షికల సింక్",
+"Subtitles %d ms later": "ఉపశీర్షికలు %d ms ఆలస్యంగా",
+"Subtitles %d ms earlier": "ఉపశీర్షికలు %d ms ముందుగా",
+"Subtitles %s s later": "ఉపశీర్షికలు %s సె ఆలస్యంగా",
+"Subtitles %s s earlier": "ఉపశీర్షికలు %s సె ముందుగా",
+"Apply to all": "అన్నింటికీ వర్తింపజేయి",
+"Reset": "రీసెట్ చేయి"
 }

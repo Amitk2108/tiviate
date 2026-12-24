@@ -94,6 +94,8 @@ class Media3Engine(
 
     /** Sound against picture, µs (+ = sound later); read by the audio sink on the playback thread. */
     @Volatile private var audioOffsetUs: Long = settings.audioOffsetMs * 1_000L
+    /** Subtitles against picture, µs (+ = subtitles later); read by the subtitle stream wrapper on the playback thread. */
+    @Volatile private var subtitleOffsetUs: Long = settings.subtitleOffsetMs * 1_000L
     @Volatile private var rearSpeakerPercent = settings.rearSpeakerPercent
     private var surroundChecked = false
     private var subtitlesChecked = false
@@ -326,6 +328,7 @@ class Media3Engine(
                             if (settings.audioPassthrough) null else "passthrough off", if (settings.preferSoftwareAudio) "software audio" else null,
                             if (settings.matchRefreshRate) "refresh rate match" else null,
                             if (allAudioPath) "every sound track" else null,
+                            if (subtitleOffsetMs != 0) "subtitle sync ${if (subtitleOffsetMs > 0) "+" else ""}${subtitleOffsetMs} ms" else null,
                         ).joinToString(", ")
                         app.tiviate.data.EventLog.note("Player", "Playing ${app.tiviate.data.Logs.archiveForm(it.url)}" + if (how.isEmpty()) "" else " ($how)")
                         playingSinceMs = SystemClock.elapsedRealtime()
@@ -719,7 +722,7 @@ class Media3Engine(
         // Reports 278, 279, 330 (setting, off by default): a live HLS channel read as one TS stream, so every sound PID is a track.
         // Not archives, films, DRM or the rewind buffer; a link that failed so before it played goes back to the HLS player.
         allAudioPath = settings.hlsAllAudio && isHls && live && local == null && r.drm == null && r.channelKey !in allAudioFailed
-        val source = try {
+        val rawSource = try {
             if (allAudioPath) {
                 androidx.media3.exoplayer.source.ProgressiveMediaSource.Factory({ HlsAsTsDataSource(dataSource.createDataSource()) }, extractors)
                     .createMediaSource(item.buildUpon().setMimeType(MimeTypes.VIDEO_MP2T).build())
@@ -739,6 +742,7 @@ class Media3Engine(
             showIssue(PlaybackIssue.UNSUPPORTED_FORMAT, "$kind://")
             return
         }
+        val source = SubtitleOffsetMediaSource(rawSource) { subtitleOffsetUs }
         if (place != null) player.setMediaSource(source, place) else player.setMediaSource(source, /* resetPosition = */ true)
         player.prepare()
         if (pausedAtMs == null) player.play() else player.pause()
@@ -1268,6 +1272,12 @@ class Media3Engine(
     }
 
     override val speed: Float get() = player.playbackParameters.speed
+
+    override fun setSubtitleOffsetMs(offsetMs: Int) {
+        subtitleOffsetUs = offsetMs * 1_000L
+    }
+
+    override val subtitleOffsetMs: Int get() = (subtitleOffsetUs / 1_000L).toInt()
 
     override fun stop() {
         // Callers may arrive from a background coroutine (e.g. after a playlist sync): the player only runs on its own thread.

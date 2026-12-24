@@ -1220,5 +1220,12 @@
 "Save to Downloads": "ડાઉનલોડ્સમાં સાચવો",
 "Saving…": "સાચવી રહ્યું છે…",
 "Saved in %s": "%s માં સાચવ્યું",
-"Couldn't save: %s": "સાચવી શકાયું નહીં: %s"
+"Couldn't save: %s": "સાચવી શકાયું નહીં: %s",
+"Subtitle sync": "સબટાઇટલ સિંક",
+"Subtitles %d ms later": "સબટાઇટલ %d ms પછી",
+"Subtitles %d ms earlier": "સબટાઇટલ %d ms પહેલાં",
+"Subtitles %s s later": "સબટાઇટલ %s સે પછી",
+"Subtitles %s s earlier": "સબટાઇટલ %s સે પહેલાં",
+"Apply to all": "બધા પર લાગુ કરો",
+"Reset": "રીસેટ કરો"
 }
