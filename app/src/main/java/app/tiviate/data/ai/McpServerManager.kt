@@ -19,9 +19,10 @@ data class McpState(
 )
 
 /**
- * Owns the app's optional local [McpServer] lifecycle: starts it when MCP or Skill/REST API is switched on with a
- * valid fixed code (6+ digits), restarts it when the port changes, and stops it immediately when both are turned off
- * or when the fixed code is cleared.
+ * Owns the app's optional local [McpServer] lifecycle: starts it ONLY while Tiviate is in the foreground and MCP or
+ * Skill/REST API is switched on with a valid fixed code (6+ digits) on Wi-Fi/Ethernet, restarts it when the port
+ * changes, and stops it immediately when the app leaves the foreground, both toggles are turned off, or the fixed
+ * code is cleared.
  */
 class McpServerManager(
     private val graph: AppGraph,
@@ -38,14 +39,23 @@ class McpServerManager(
     private val _state = MutableStateFlow(McpState())
     val state: StateFlow<McpState> = _state
 
-    fun sync(settings: AppSettings) {
+    fun sync(settings: AppSettings, foreground: Boolean = true) {
         synchronized(lock) {
+            val prevCode = currentCode
             val code = settings.phoneFixedCode?.takeIf { it.length >= PhoneLink.MIN_FIXED_CODE }
+            if (code != prevCode) {
+                PhoneLink.sharedFixedCodeLockout.reset()
+            }
             currentCode = code
             allowMcp = settings.mcpEnabled
             allowRest = settings.skillServerEnabled
-            val wantRunning = (settings.mcpEnabled || settings.skillServerEnabled) && code != null
+            val wantRunning = foreground && (settings.mcpEnabled || settings.skillServerEnabled) && code != null
             if (!wantRunning) {
+                stopLocked()
+                return
+            }
+            val bindAddr = McpServer.localBindAddress()
+            if (bindAddr == null) {
                 stopLocked()
                 return
             }
@@ -66,11 +76,11 @@ class McpServerManager(
                 restEnabled = { allowRest },
             )
             val range = wantedPort..(wantedPort + 10).coerceAtMost(McpServer.MAX_PORT)
-            if (next.start(range)) {
+            if (next.start(range, bindAddress = bindAddr)) {
                 server = next
                 requestedPort = wantedPort
                 publishState(next)
-                EventLog.note("MCP", "listening on port ${next.port}")
+                EventLog.note("MCP", "listening on ${bindAddr.hostAddress}:${next.port}")
             } else {
                 _state.value = McpState(running = false, error = "Port unavailable")
                 EventLog.note("MCP", "could not start on port $wantedPort")

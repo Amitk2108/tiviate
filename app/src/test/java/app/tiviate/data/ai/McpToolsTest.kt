@@ -1,20 +1,20 @@
 package app.tiviate.data.ai
 
 import android.content.Context
+import android.os.Looper
 import androidx.test.core.app.ApplicationProvider
 import app.tiviate.AppGraph
 import app.tiviate.TiviateApp
 import app.tiviate.data.AppSettings
-import app.tiviate.data.MetaEndpoints
 import app.tiviate.data.Parental
 import app.tiviate.data.db.ChannelEntity
 import app.tiviate.data.db.PlaylistEntity
 import app.tiviate.data.db.PlaylistType
 import java.io.File
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
-import okhttp3.mockwebserver.MockResponse
-import okhttp3.mockwebserver.MockWebServer
 import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.After
@@ -27,6 +27,7 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows
 
 @RunWith(RobolectricTestRunner::class)
 class McpToolsTest {
@@ -42,6 +43,7 @@ class McpToolsTest {
             graph.settings.update { AppSettings() }
             graph.restoreJsonRequest.value = null
             graph.player.unlocked.value = false
+            graph.player.foreground = true
         }
         mcpTools = McpTools(graph, context, clock = { 1_700_000_000_000L })
     }
@@ -56,12 +58,16 @@ class McpToolsTest {
         val names = mcpTools.tools.map { it.name }
         assertEquals("unique tool names", names.size, names.toSet().size)
         Assistant.TOOLS.forEach { t -> assertTrue("includes assistant tool ${t.name}", t.name in names) }
+        assertTrue("includes subtitle_sync", "subtitle_sync" in names)
         listOf(
-            "now_playing", "list_settings", "add_playlist", "set_api_keys", "list_all_groups",
+            "now_playing", "list_settings", "add_playlist", "list_all_groups",
             "list_group_channels", "move_group", "add_guide", "epg_sources", "backup",
-            "restore_backup", "sync_get", "sync_put", "ask", "favorites", "recent_channels",
+            "restore_backup", "sync_get", "sync_put", "favorites", "recent_channels",
             "custom_groups", "profiles", "set_channel_number", "restore_channel_name", "restore_group_name",
         ).forEach { expected -> assertTrue("includes $expected", expected in names) }
+
+        assertFalse("set_api_keys must not be exposed", "set_api_keys" in names)
+        assertFalse("ask must not be exposed", "ask" in names)
 
         mcpTools.tools.forEach { tool ->
             assertEquals(tool.name, "object", tool.schema.getString("type"))
@@ -81,6 +87,13 @@ class McpToolsTest {
         val obj = JSONObject(listRes.text)
         assertTrue(obj.getInt("count") > 0)
 
+        // Subtitle sync setting is discoverable via list_settings
+        val subSettings = JSONObject(mcpTools.call("list_settings", JSONObject().put("section", "Playback").put("query", "subtitle")).text)
+        val subIds = (0 until subSettings.getJSONArray("settings").length()).map {
+            subSettings.getJSONArray("settings").getJSONObject(it).getString("id")
+        }
+        assertTrue("setting_subtitle_sync should be discoverable", "setting_subtitle_sync" in subIds)
+
         val changeRes = mcpTools.call("change_setting", JSONObject().put("id", "setting_show_radar").put("value", "off"))
         assertFalse(changeRes.isError)
         assertFalse(graph.settings.settings.first().showRadar)
@@ -89,6 +102,131 @@ class McpToolsTest {
         val protectedRes = mcpTools.call("change_setting", JSONObject().put("id", "setting_mcp_enabled").put("value", "on"))
         assertFalse(graph.settings.settings.first().mcpEnabled)
         assertTrue(protectedRes.text.contains("can't be changed"))
+    }
+
+    @Test
+    fun subtitleSyncWorksViaMcpTools() {
+        val io = Executors.newSingleThreadExecutor()
+        fun <T> runWithMainLooper(block: suspend () -> T): T {
+            val future = io.submit<T> { runBlocking { block() } }
+            val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(10)
+            while (!future.isDone && System.nanoTime() < deadline) {
+                Shadows.shadowOf(Looper.getMainLooper()).idle()
+                Thread.sleep(5)
+            }
+            Shadows.shadowOf(Looper.getMainLooper()).idle()
+            return future.get(1, TimeUnit.SECONDS)
+        }
+        try {
+            // Initial read
+            val initial = JSONObject(runWithMainLooper { mcpTools.call("subtitle_sync", JSONObject()) }.text)
+            assertEquals(0, initial.getInt("active_offset_ms"))
+            assertEquals(0, initial.getInt("global_offset_ms"))
+            assertEquals("all", initial.getString("scope"))
+
+            // Set global offset
+            val setAll = JSONObject(runWithMainLooper { mcpTools.call("subtitle_sync", JSONObject().put("offset_ms", 500).put("scope", "all")) }.text)
+            assertEquals(500, setAll.getInt("active_offset_ms"))
+            assertEquals(500, setAll.getInt("global_offset_ms"))
+            assertEquals("all", setAll.getString("scope"))
+            assertEquals(500, runBlocking { graph.settings.settings.first().subtitleOffsetMs })
+
+            // now_playing reflects active subtitle_offset_ms
+            val np = JSONObject(runWithMainLooper { mcpTools.call("now_playing", JSONObject()) }.text)
+            assertEquals(500, np.getInt("subtitle_offset_ms"))
+
+            // Relative shift with delta_ms
+            val shifted = JSONObject(runWithMainLooper { mcpTools.call("subtitle_sync", JSONObject().put("delta_ms", -250).put("scope", "all")) }.text)
+            assertEquals(250, shifted.getInt("active_offset_ms"))
+            assertEquals(250, runBlocking { graph.settings.settings.first().subtitleOffsetMs })
+
+            // Clamps to +/-60,000 ms (SUBTITLE_SYNC_LIMIT_MS)
+            val clamped = JSONObject(runWithMainLooper { mcpTools.call("subtitle_sync", JSONObject().put("offset_ms", 999_999).put("scope", "all")) }.text)
+            assertEquals(60_000, clamped.getInt("active_offset_ms"))
+            assertEquals(60_000, runBlocking { graph.settings.settings.first().subtitleOffsetMs })
+
+            // Reset to 0
+            val reset = JSONObject(runWithMainLooper { mcpTools.call("subtitle_sync", JSONObject().put("offset_ms", 0).put("scope", "all")) }.text)
+            assertEquals(0, reset.getInt("active_offset_ms"))
+            assertEquals(0, runBlocking { graph.settings.settings.first().subtitleOffsetMs })
+        } finally {
+            io.shutdownNow()
+        }
+    }
+
+    @Test
+    fun backupAndSyncGetStripAllSecretsEvenWithoutSettingsLock() = runBlocking {
+        graph.db.playlists().insert(
+            PlaylistEntity(
+                name = "My Xtream",
+                type = PlaylistType.XTREAM,
+                xtreamServer = "http://xtream.example:8080",
+                xtreamUser = "secret-xtream-user",
+                xtreamPass = "secret-xtream-pass",
+                epgUrl = "http://epg.example/xmltv.php?username=u1&password=p1",
+                detectedEpgUrl = "http://xtream.example:8080/xmltv.php?username=secret-xtream-user&password=secret-xtream-pass",
+            ),
+        )
+        graph.db.playlists().insert(
+            PlaylistEntity(
+                name = "My M3U",
+                type = PlaylistType.M3U_URL,
+                url = "https://secret-provider.example/get.php?token=super-secret-m3u",
+            ),
+        )
+        graph.db.playlists().insert(
+            PlaylistEntity(
+                name = "My Stalker",
+                type = PlaylistType.STALKER,
+                url = "http://portal.example/c/",
+                xtreamUser = "00:1A:79:DE:AD:BE",
+                xtreamPass = "SN123456|DEV789",
+            ),
+        )
+        val pinHash = Parental.hash("1234")
+        val recoveryHash = Parental.hash("recovery-secret")
+        graph.settings.update {
+            it.copy(
+                phoneFixedCode = "123456",
+                mcpEnabled = true,
+                tmdbKey = "secret-tmdb-key",
+                omdbKey = "secret-omdb-key",
+                openSubtitlesKey = "secret-opensub-key",
+                aiKey = "secret-ai-key",
+                pinHash = pinHash,
+                pinRecoveryHash = recoveryHash,
+                lockSettings = false,
+            )
+        }
+
+        val forbiddenSecrets = listOf(
+            "secret-xtream-user",
+            "secret-xtream-pass",
+            "super-secret-m3u",
+            "00:1A:79:DE:AD:BE",
+            "SN123456",
+            "DEV789",
+            "password=p1",
+            "secret-tmdb-key",
+            "secret-omdb-key",
+            "secret-opensub-key",
+            "secret-ai-key",
+            pinHash,
+            recoveryHash,
+            "123456",
+        )
+
+        for (toolName in listOf("backup", "sync_get")) {
+            val res = mcpTools.call(toolName, JSONObject())
+            assertFalse("$toolName should succeed", res.isError)
+            for (secret in forbiddenSecrets) {
+                assertFalse("$toolName must never leak $secret", secret in res.text)
+            }
+            val settings = JSONObject(res.text).getJSONObject("settings")
+            for (key in listOf("tmdb_key", "omdb_key", "opensubtitles_key", "ai_key", "parental_pin_hash", "parental_recovery_hash", "phone_fixed_code", "mcp_enabled", "mcp_port")) {
+                assertFalse("$toolName settings must omit $key", settings.has(key))
+            }
+        }
     }
 
     @Test
@@ -131,21 +269,13 @@ class McpToolsTest {
         assertTrue(mcpTools.call("add_guide", JSONObject().put("url", "ftp://invalid")).isError)
         assertEquals(1, JSONObject(mcpTools.call("epg_sources", JSONObject()).text).getJSONArray("sources").length())
 
-        // API keys set without echoing secrets
-        val keyRes = mcpTools.call("set_api_keys", JSONObject().put("tmdb", "secret-tmdb-key"))
-        assertFalse(keyRes.isError)
-        assertFalse("never echoes secret key", "secret-tmdb-key" in keyRes.text)
-        assertEquals("secret-tmdb-key", graph.settings.settings.first().tmdbKey)
+        // Dropped tools return unknown tool error
+        assertTrue(mcpTools.call("set_api_keys", JSONObject().put("tmdb", "abc")).isError)
+        assertTrue(mcpTools.call("ask", JSONObject().put("q", "hello")).isError)
 
-        // Backup excludes device-local mcp_* and phone_fixed_code
+        // Backup & restore confirmation flow
         val backupRes = mcpTools.call("backup", JSONObject())
         assertFalse(backupRes.isError)
-        val backupSettings = JSONObject(backupRes.text).getJSONObject("settings")
-        assertFalse(backupSettings.has("mcp_enabled"))
-        assertFalse(backupSettings.has("mcp_port"))
-        assertFalse(backupSettings.has("phone_fixed_code"))
-
-        // Restore requires explicit TV confirmation (sets graph.restoreJsonRequest rather than replacing immediately)
         assertNull(graph.restoreJsonRequest.value)
         assertTrue(mcpTools.call("restore_backup", JSONObject().put("json", "{}")).isError)
         val restoreRes = mcpTools.call("restore_backup", JSONObject().put("json", backupRes.text))
@@ -172,65 +302,48 @@ class McpToolsTest {
         graph.player.unlocked.value = false
 
         assertTrue(mcpTools.call("add_playlist", JSONObject().put("type", "m3u").put("url", "http://x.example/a.m3u")).isError)
-        assertTrue(mcpTools.call("set_api_keys", JSONObject().put("tmdb", "abc")).isError)
         assertTrue(mcpTools.call("add_guide", JSONObject().put("url", "http://x.example/g.xml")).isError)
         assertTrue(mcpTools.call("backup", JSONObject()).isError)
         assertTrue(mcpTools.call("sync_get", JSONObject()).isError)
     }
 
     @Test
-    fun setApiKeysWithCheckVerifiesKeysWithoutEchoingSecrets() = runBlocking {
-        val mock = MockWebServer()
-        mock.start()
-        val prevTmdb = MetaEndpoints.tmdb
-        try {
-            MetaEndpoints.tmdb = mock.url("/").toString().trimEnd('/')
-            mock.enqueue(MockResponse().setResponseCode(200).setBody("""{"images":{}}"""))
-            val okRes = mcpTools.call("set_api_keys", JSONObject().put("tmdb", "valid-secret-key").put("check", true))
-            assertFalse(okRes.isError)
-            assertFalse("never echoes secret key", "valid-secret-key" in okRes.text)
-            assertEquals("works", JSONObject(okRes.text).getJSONObject("checks").getString("tmdb"))
-
-            mock.enqueue(MockResponse().setResponseCode(401).setBody("""{"status_message":"Invalid API key"}"""))
-            val badRes = mcpTools.call("set_api_keys", JSONObject().put("tmdb", "bad-secret-key").put("check", true))
-            assertFalse(badRes.isError)
-            assertFalse("never echoes secret key", "bad-secret-key" in badRes.text)
-            assertEquals("rejected", JSONObject(badRes.text).getJSONObject("checks").getString("tmdb"))
-
-            val driveRes = mcpTools.call(
-                "set_api_keys",
-                JSONObject().put("drive_id", "drive-client-id-123").put("drive_secret", "drive-client-secret-456"),
-            )
-            assertFalse(driveRes.isError)
-            assertFalse("never echoes drive secret", "drive-client-secret-456" in driveRes.text)
-            val saved = graph.settings.settings.first()
-            assertEquals("drive-client-id-123", saved.syncDriveClientId)
-            assertEquals("drive-client-secret-456", saved.syncDriveClientSecret)
-        } finally {
-            MetaEndpoints.tmdb = prevTmdb
-            mock.shutdown()
-        }
+    fun mcpServerManagerDoesNotRunInBackground() {
+        val enabled = AppSettings(mcpEnabled = true, skillServerEnabled = true, phoneFixedCode = "123456")
+        graph.mcp.sync(enabled, foreground = false)
+        assertFalse("server must not start while app is in background", graph.mcp.state.value.running)
     }
 
     @Test
-    fun backgroundPlaybackGuardCoversAllPlaybackTools() = runBlocking {
+    fun backgroundGuardBlocksPlaybackAndScreenChanges() = runBlocking {
         graph.player.foreground = false
-        for (tool in listOf("play", "previous_channel", "play_title", "play_recording", "multi_view")) {
+        for (tool in listOf("play", "previous_channel", "play_title", "play_recording", "multi_view", "open_screen")) {
             val res = mcpTools.call(tool, JSONObject())
             assertTrue("$tool should be blocked in background", res.isError)
             assertTrue("$tool should explain background guard", "background" in res.text.lowercase())
         }
+        val pipRes = mcpTools.call("player", JSONObject().put("action", "pip"))
+        assertTrue("player pip should be blocked in background", pipRes.isError)
+        assertTrue("player pip should explain background guard", "background" in pipRes.text.lowercase())
     }
 
     @Test
-    fun docsSkillMdDocumentsEveryExposedTool() {
+    fun skillGuideAndLiveSkillMdAreConsistent() {
+        // Committed docs/SKILL.md stays a concise hand-written guide (doesn't break when new Assistant tools are added)
         val file = File("../docs/SKILL.md").takeIf { it.exists() } ?: File("docs/SKILL.md")
         assertTrue("docs/SKILL.md should exist", file.exists())
         val content = file.readText()
         assertTrue(content.contains("name: tiviate"))
         assertTrue(content.contains("/api/tools"))
+        assertTrue(content.contains("/openapi.json"))
+        assertFalse("removed tool set_api_keys must not be in docs/SKILL.md", "`set_api_keys`" in content)
+        assertFalse("removed tool ask must not be in docs/SKILL.md", "`ask`" in content)
+
+        // Live rendered /skill.md automatically includes every live tool including subtitle_sync
+        val live = McpSkill.render("http://192.168.1.20:8787", mcpTools.tools)
         mcpTools.tools.forEach { t ->
-            assertTrue("docs/SKILL.md missing tool ${t.name}", "`${t.name}`" in content)
+            assertTrue("live /skill.md missing tool ${t.name}", "`${t.name}`" in live)
         }
+        assertTrue("live /skill.md includes subtitle_sync", "`subtitle_sync`" in live)
     }
 }

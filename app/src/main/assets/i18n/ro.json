@@ -1275,5 +1275,6 @@
 "Skill file": "Fișier skill",
 "REST API: %s": "REST API: %s",
 "Scan the QR code or open this link to get SKILL.md for your AI agent (also in docs/SKILL.md on GitHub). Send your fixed code as Authorization: Bearer <code>.": "Scanează codul QR sau deschide acest link pentru a obține SKILL.md pentru agentul tău AI (și în docs/SKILL.md pe GitHub). Trimite codul fix ca Authorization: Bearer <code>.",
-"Set a fixed code (6+ digits) to turn on the local AI server": "Setează un cod fix (6+ cifre) pentru a porni serverul AI local"
+"Set a fixed code (6+ digits) to turn on the local AI server": "Setează un cod fix (6+ cifre) pentru a porni serverul AI local",
+"Sent from a device on your network. It replaces the playlists, favourites and settings on this TV.": "Trimis de pe un dispozitiv din rețeaua ta. Va înlocui playlisturile, favoritele și setările de pe acest televizor."
 }

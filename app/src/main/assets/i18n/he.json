@@ -1280,5 +1280,6 @@
 "Skill file": "קובץ Skill",
 "REST API: %s": "REST API: %s",
 "Scan the QR code or open this link to get SKILL.md for your AI agent (also in docs/SKILL.md on GitHub). Send your fixed code as Authorization: Bearer <code>.": "סרוק את קוד ה-QR או פתח קישור זה כדי לקבל את SKILL.md לסוכן ה-AI שלך (גם ב-docs/SKILL.md ב-GitHub). שלח את הקוד הקבוע בתור Authorization: Bearer <code>.",
-"Set a fixed code (6+ digits) to turn on the local AI server": "הגדר קוד קבוע (6+ ספרות) כדי להפעיל את שרת ה-AI המקומי"
+"Set a fixed code (6+ digits) to turn on the local AI server": "הגדר קוד קבוע (6+ ספרות) כדי להפעיל את שרת ה-AI המקומי",
+"Sent from a device on your network. It replaces the playlists, favourites and settings on this TV.": "נשלח ממכשיר ברשת שלך. הפעולה תחליף את הפלייליסטים, המועדפים וההגדרות בטלוויזיה הזו."
 }

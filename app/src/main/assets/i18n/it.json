@@ -1274,5 +1274,6 @@
 "Skill file": "File skill",
 "REST API: %s": "API REST: %s",
 "Scan the QR code or open this link to get SKILL.md for your AI agent (also in docs/SKILL.md on GitHub). Send your fixed code as Authorization: Bearer <code>.": "Scansiona il codice QR o apri questo link per ottenere SKILL.md per il tuo agente IA (anche in docs/SKILL.md su GitHub). Invia il codice fisso come Authorization: Bearer <code>.",
-"Set a fixed code (6+ digits) to turn on the local AI server": "Imposta un codice fisso (6+ cifre) per attivare il server IA locale"
+"Set a fixed code (6+ digits) to turn on the local AI server": "Imposta un codice fisso (6+ cifre) per attivare il server IA locale",
+"Sent from a device on your network. It replaces the playlists, favourites and settings on this TV.": "Inviato da un dispositivo sulla tua rete. Sostituirà playlist, preferiti e impostazioni su questa TV."
 }

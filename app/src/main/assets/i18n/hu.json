@@ -1280,5 +1280,6 @@
 "Skill file": "Skill fájl",
 "REST API: %s": "REST API: %s",
 "Scan the QR code or open this link to get SKILL.md for your AI agent (also in docs/SKILL.md on GitHub). Send your fixed code as Authorization: Bearer <code>.": "Olvasd be a QR-kódot vagy nyisd meg ezt a linket az AI ügynököd SKILL.md fájljához (GitHubon a docs/SKILL.md alatt is elérhető). Küldd el a fix kódot így: Authorization: Bearer <code>.",
-"Set a fixed code (6+ digits) to turn on the local AI server": "Állíts be egy fix kódot (6+ számjegy) a helyi AI szerver bekapcsolásához"
+"Set a fixed code (6+ digits) to turn on the local AI server": "Állíts be egy fix kódot (6+ számjegy) a helyi AI szerver bekapcsolásához",
+"Sent from a device on your network. It replaces the playlists, favourites and settings on this TV.": "A hálózatán lévő egyik eszközről küldve. Lecseréli a tévén lévő lejátszási listákat, kedvenceket és beállításokat."
 }

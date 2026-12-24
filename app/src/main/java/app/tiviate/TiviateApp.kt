@@ -62,12 +62,6 @@ class TiviateApp : Application(), SingletonImageLoader.Factory {
                 said = high
             }
         }
-        // Optional local MCP / Skill REST server (GitHub #140): runs only while switched on with a fixed code (6+ digits).
-        graph.appScope.launch(Dispatchers.IO) {
-            graph.settings.settings.map { listOf(it.mcpEnabled, it.skillServerEnabled, it.mcpPort, it.phoneFixedCode) }.distinctUntilChanged().collect {
-                graph.mcp.sync(graph.settings.settings.first())
-            }
-        }
     }
 
     override fun newImageLoader(context: PlatformContext): ImageLoader {

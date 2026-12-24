@@ -1280,5 +1280,6 @@
 "Skill file": "Файл навыка",
 "REST API: %s": "REST API: %s",
 "Scan the QR code or open this link to get SKILL.md for your AI agent (also in docs/SKILL.md on GitHub). Send your fixed code as Authorization: Bearer <code>.": "Отсканируйте QR-код или откройте эту ссылку, чтобы получить SKILL.md для ИИ-агента (также в docs/SKILL.md на GitHub). Передавайте постоянный код как Authorization: Bearer <code>.",
-"Set a fixed code (6+ digits) to turn on the local AI server": "Задайте постоянный код (6+ цифр), чтобы включить локальный ИИ-сервер"
+"Set a fixed code (6+ digits) to turn on the local AI server": "Задайте постоянный код (6+ цифр), чтобы включить локальный ИИ-сервер",
+"Sent from a device on your network. It replaces the playlists, favourites and settings on this TV.": "Отправлено с устройства в вашей сети. Плейлисты, избранное и настройки на этом телевизоре будут заменены."
 }

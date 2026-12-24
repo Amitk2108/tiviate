@@ -35,10 +35,11 @@ internal object McpSkill {
             ## Authentication & Security Rules
 
             - Send `Authorization: Bearer ${'$'}TIVIATE_CODE` (or `X-Tiviate-Code: ${'$'}TIVIATE_CODE`) on every `/api/...` request.
-            - Five wrong codes trigger an exponential lockout (30 s doubling up to 1 hour, HTTP `429`).
-            - **Never print, log, or echo** `TIVIATE_CODE`, API keys, or playlist passwords.
-            - `restore_backup` and `sync_put` always require explicit on-screen confirmation on the TV before replacing the setup.
-            - Local network only; turn the server off in Settings when not needed.
+            - Five wrong codes (shared with PhoneLink for the fixed code) trigger an exponential lockout (30 s doubling up to 1 hour, HTTP `429`).
+            - **Never print, log, or echo** `TIVIATE_CODE` or playlist passwords.
+            - `backup` and `sync_get` exclude playlist logins, Stalker MACs, API keys, and PIN hashes.
+            - `restore_backup` and `sync_put` always require explicit on-screen confirmation on the TV (focusing Cancel by default) before replacing the setup.
+            - Local Wi-Fi/Ethernet only, and only while $brand is open in the foreground; turn the server off in Settings when not needed.
 
             ## Endpoints
 

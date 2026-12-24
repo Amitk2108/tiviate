@@ -1280,5 +1280,6 @@
 "Skill file": "Tệp skill",
 "REST API: %s": "REST API: %s",
 "Scan the QR code or open this link to get SKILL.md for your AI agent (also in docs/SKILL.md on GitHub). Send your fixed code as Authorization: Bearer <code>.": "Quét mã QR hoặc mở liên kết này để lấy SKILL.md cho tác nhân AI của bạn (cũng có tại docs/SKILL.md trên GitHub). Gửi mã cố định dưới dạng Authorization: Bearer <code>.",
-"Set a fixed code (6+ digits) to turn on the local AI server": "Đặt mã cố định (6+ chữ số) để bật máy chủ AI cục bộ"
+"Set a fixed code (6+ digits) to turn on the local AI server": "Đặt mã cố định (6+ chữ số) để bật máy chủ AI cục bộ",
+"Sent from a device on your network. It replaces the playlists, favourites and settings on this TV.": "Được gửi từ một thiết bị trong mạng của bạn. Thao tác này sẽ thay thế danh sách phát, mục yêu thích và cài đặt trên TV này."
 }

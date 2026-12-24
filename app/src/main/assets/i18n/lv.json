@@ -1278,5 +1278,6 @@
 "Skill file": "Prasmju fails",
 "REST API: %s": "REST API: %s",
 "Scan the QR code or open this link to get SKILL.md for your AI agent (also in docs/SKILL.md on GitHub). Send your fixed code as Authorization: Bearer <code>.": "Noskenējiet QR kodu vai atveriet šo saiti, lai iegūtu SKILL.md savam AI aģentam (arī docs/SKILL.md vietnē GitHub). Sūtiet fiksēto kodu kā Authorization: Bearer <code>.",
-"Set a fixed code (6+ digits) to turn on the local AI server": "Iestatiet fiksētu kodu (6+ cipari), lai ieslēgtu lokālo AI serveri"
+"Set a fixed code (6+ digits) to turn on the local AI server": "Iestatiet fiksētu kodu (6+ cipari), lai ieslēgtu lokālo AI serveri",
+"Sent from a device on your network. It replaces the playlists, favourites and settings on this TV.": "Nosūtīts no ierīces jūsu tīklā. Tas aizstās atskaņošanas sarakstus, izlasi un iestatījumus šajā televizorā."
 }

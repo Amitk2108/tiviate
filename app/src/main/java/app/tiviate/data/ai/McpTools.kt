@@ -10,8 +10,8 @@ import app.tiviate.core.stalker.StalkerUrls
 import app.tiviate.core.xtream.XtreamCredentials
 import app.tiviate.data.AppSettings
 import app.tiviate.data.Category
-import app.tiviate.data.MetaRepository
 import app.tiviate.data.backup.Backup
+import app.tiviate.data.backup.PlaylistLogins
 import app.tiviate.data.stalker.StalkerBox
 import app.tiviate.ui.t
 import java.io.File
@@ -31,12 +31,14 @@ sealed interface PendingJsonRestore {
 
 /**
  * Tools and resources exposed over the local [McpServer]:
- * - Every tool from [Assistant.TOOLS] (playback, search, EPG, library, sports, radar, recordings, reminders, settings, guide linking, diagnostics)
- * - Every PhoneLink / PhoneOrganiser / DeviceSync capability (add playlist, set API keys, organiser group/channel lists & move, add XMLTV guide, backup, confirmed restore, ask, sync_get, confirmed sync_put)
+ * - Every tool from [Assistant.TOOLS] (playback, subtitle sync, search, EPG, library, sports, radar, recordings, reminders, settings, guide linking, diagnostics)
+ * - PhoneLink / PhoneOrganiser / DeviceSync capabilities (add playlist, organiser group/channel lists & move, add XMLTV guide, secret-stripped backup, confirmed restore, secret-stripped sync_get, confirmed sync_put)
  * - Extra read/organise helpers (now_playing, list_settings, favorites, recent_channels, epg_sources, custom_groups, profiles, set_channel_number, restore_channel_name, restore_group_name)
  *
  * Security: no new privileges over the phone page and built-in assistant. Respects kids profile and parental settings
- * lock, never returns or logs keys/passwords/PIN, and requires on-screen TV confirmation for backup restore and sync apply.
+ * lock, never changes API keys or spends the viewer's AI key, strips playlist logins/MACs/API keys/PIN hashes from
+ * exported backups and sync snapshots, and requires on-screen TV confirmation (defaulting focus to Cancel) for backup
+ * restore and sync apply.
  */
 internal class McpTools(
     private val graph: AppGraph,
@@ -68,8 +70,10 @@ internal class McpTools(
             return McpToolResult(t("The assistant isn't available in a kids profile."), isError = true)
         }
         if (name in assistantNames) {
-            if (name in BACKGROUND_PLAYBACK_TOOLS && !graph.player.foreground) {
-                return McpToolResult("Tiviate is in the background. Open Tiviate on the TV/phone screen first to start playback.", isError = true)
+            val needsForeground = name in BACKGROUND_PLAYBACK_TOOLS ||
+                (name == "player" && input.optString("action").trim().lowercase() == "pip")
+            if (needsForeground && !graph.player.foreground) {
+                return McpToolResult("Tiviate is in the background. Open Tiviate on the TV/phone screen first.", isError = true)
             }
             val res = graph.assistant.runTool(name, input)
             applyEffects(res.effects)
@@ -80,7 +84,6 @@ internal class McpTools(
             "now_playing" -> McpToolResult(nowPlaying())
             "list_settings" -> McpToolResult(listSettings(input.optString("section"), input.optString("query"), s))
             "add_playlist" -> addPlaylist(input, s)
-            "set_api_keys" -> setApiKeys(input, s)
             "list_all_groups" -> listAllGroups(input.optLong("playlist_id", 0).takeIf { it > 0 })
             "list_group_channels" -> listGroupChannels(
                 input.optString("group"),
@@ -99,7 +102,6 @@ internal class McpTools(
             "restore_backup" -> restoreBackup(input.optString("json"), s)
             "sync_get" -> syncGet(s)
             "sync_put" -> syncPut(input.optString("data"), s)
-            "ask" -> ask(input.optString("q"))
             "favorites" -> favorites(input.optLong("playlist_id", 0).takeIf { it > 0 })
             "recent_channels" -> recentChannels(input.optLong("playlist_id", 0).takeIf { it > 0 })
             "custom_groups" -> customGroups(input, s)
@@ -112,6 +114,8 @@ internal class McpTools(
     }
 
     private fun applyEffects(effects: List<Assistant.Effect>) {
+        // Never queue screen navigation or PiP while Tiviate is in the background (it would fire on next open).
+        if (!graph.player.foreground) return
         effects.filterIsInstance<Assistant.Effect.Go>().lastOrNull()?.let { graph.openScreen.tryEmit(it.screen) }
         if (Assistant.Effect.Pip in effects) graph.enterPip.tryEmit(Unit)
     }
@@ -145,6 +149,11 @@ internal class McpTools(
                 }
             }.getOrNull()
         } else null
+        val activeSubtitleOffsetMs = when {
+            graph.player.isVodActive -> graph.player.currentVodSubtitleOffsetMs ?: s.subtitleOffsetMs
+            c != null -> s.subtitleOffsetFor("${c.playlistId}:${c.stableKey}")
+            else -> s.subtitleOffsetMs
+        }
         return JSONObject()
             .put("app", APP_NAME)
             .put("version", BuildConfig.VERSION_NAME)
@@ -152,6 +161,7 @@ internal class McpTools(
             .put("playing", state.isPlaying)
             .put("buffering", state.isBuffering)
             .put("paused", state.isPaused)
+            .put("subtitle_offset_ms", activeSubtitleOffsetMs)
             .apply {
                 if (c != null) {
                     put(
@@ -284,72 +294,6 @@ internal class McpTools(
         )
     }
 
-    private suspend fun setApiKeys(i: JSONObject, s: AppSettings): McpToolResult {
-        if (isLocked(s)) return McpToolResult("Settings are locked with a PIN.", isError = true)
-        fun given(key: String): String? = i.optString(key).trim().ifEmpty { null }
-        val tmdb = given("tmdb")
-        val omdb = given("omdb")
-        val openSubtitles = given("opensubtitles")
-        val ai = given("ai")
-        val driveId = given("drive_id")
-        val driveSecret = given("drive_secret")
-        val check = i.optBoolean("check", false)
-        val updated = buildList {
-            if (tmdb != null) add("tmdb")
-            if (omdb != null) add("omdb")
-            if (openSubtitles != null) add("opensubtitles")
-            if (ai != null) add("ai")
-            if (driveId != null) add("drive_id")
-            if (driveSecret != null) add("drive_secret")
-        }
-        if (updated.isEmpty()) {
-            return McpToolResult("Provide at least one non-empty key: tmdb, omdb, opensubtitles, ai, drive_id, or drive_secret.", isError = true)
-        }
-        graph.settings.update {
-            it.copy(
-                tmdbKey = tmdb ?: it.tmdbKey,
-                omdbKey = omdb ?: it.omdbKey,
-                openSubtitlesKey = openSubtitles ?: it.openSubtitlesKey,
-                aiKey = ai ?: it.aiKey,
-                syncDriveClientId = driveId ?: it.syncDriveClientId,
-                syncDriveClientSecret = driveSecret ?: it.syncDriveClientSecret,
-            )
-        }
-        val out = JSONObject().put("ok", true).put("updated", JSONArray(updated))
-        if (check) {
-            val checks = JSONObject()
-            fun formatCheck(r: MetaRepository.KeyCheck): String = when (r) {
-                MetaRepository.KeyCheck.Works -> "works"
-                MetaRepository.KeyCheck.Rejected -> "rejected"
-                MetaRepository.KeyCheck.Missing -> "missing"
-                is MetaRepository.KeyCheck.Failed -> "failed: ${Assistant.withoutServers(r.message)}"
-            }
-            if (tmdb != null) checks.put("tmdb", formatCheck(graph.meta.check(MetaRepository.Service.TMDB)))
-            if (omdb != null) checks.put("omdb", formatCheck(graph.meta.check(MetaRepository.Service.OMDB)))
-            if (openSubtitles != null) checks.put("opensubtitles", formatCheck(graph.meta.check(MetaRepository.Service.OPENSUBTITLES)))
-            if (ai != null) {
-                val cur = graph.settings.settings.first()
-                val svc = cur.aiService
-                val aiCheck = if (svc == AiService.OFF) {
-                    "saved (no AI service selected)"
-                } else {
-                    val where = cur.aiAddress?.ifBlank { null } ?: svc.address.orEmpty()
-                    runCatching {
-                        val list = if (svc.isClaude) ClaudeChat.models(graph.http, cur.aiKey.orEmpty(), where)
-                        else OpenAiChat.models(graph.http, cur.aiKey, where)
-                        "works (${list.size} models)"
-                    }.getOrElse { e ->
-                        if (e is AiException && e.kind == AiException.Kind.KEY) "rejected"
-                        else "failed: ${Assistant.withoutServers(e.message ?: e.javaClass.simpleName)}"
-                    }
-                }
-                checks.put("ai", aiCheck)
-            }
-            out.put("checks", checks)
-        }
-        return McpToolResult(out.toString())
-    }
-
     // ---- PhoneOrganiser & EPG endpoints ----------------------------------------------------------------------------
 
     private suspend fun listAllGroups(playlistId: Long?): McpToolResult {
@@ -437,7 +381,7 @@ internal class McpTools(
     private suspend fun backup(s: AppSettings): McpToolResult {
         if (isLocked(s)) return McpToolResult("Settings are locked with a PIN.", isError = true)
         val json = Backup(graph.db, graph.settings, BuildConfig.VERSION_NAME).toJson()
-        return McpToolResult(json)
+        return McpToolResult(stripSecrets(json))
     }
 
     private fun restoreBackup(json: String, s: AppSettings): McpToolResult {
@@ -456,7 +400,7 @@ internal class McpTools(
 
     private suspend fun syncGet(s: AppSettings): McpToolResult {
         if (isLocked(s)) return McpToolResult("Settings are locked with a PIN.", isError = true)
-        return McpToolResult(graph.deviceSync.side.snapshot())
+        return McpToolResult(stripSecrets(graph.deviceSync.side.snapshot()))
     }
 
     private fun syncPut(data: String, s: AppSettings): McpToolResult {
@@ -471,17 +415,6 @@ internal class McpTools(
                 .put("message", "Confirmation dialog shown on the TV. The viewer must confirm on screen to apply the synced setup.")
                 .toString(),
         )
-    }
-
-    private suspend fun ask(q: String): McpToolResult {
-        val question = q.trim().take(1_000)
-        if (question.isEmpty()) return McpToolResult("q is required.", isError = true)
-        val turn = graph.assistant.ask(question, onScreen = "MCP", device = Build.MODEL ?: "a TV")
-        applyEffects(turn.effects)
-        if (turn.error != null) {
-            return McpToolResult(JSONObject().put("error", turn.error.detail).toString(), isError = true)
-        }
-        return McpToolResult(JSONObject().put("answer", turn.answer.ifEmpty { "Done." }).toString())
     }
 
     // ---- Easy extra read & organise tools --------------------------------------------------------------------------
@@ -615,6 +548,54 @@ internal class McpTools(
     }
 
     companion object {
+        private val SECRET_SETTING_KEYS = setOf(
+            "tmdb_key",
+            "omdb_key",
+            "opensubtitles_key",
+            "ai_key",
+            "parental_pin_hash",
+            "parental_recovery_hash",
+            "phone_fixed_code",
+        )
+        private val URL_WITH_USERINFO = Regex("://[^/@\\s]+@")
+
+        /**
+         * Strips playlist credentials (Xtream user/pass, Stalker MAC & box SN/device_id, M3U links, detected EPG URLs
+         * with logins, userinfo URLs), API keys (TMDB/OMDb/OpenSubtitles/AI), parental PIN & recovery hashes, and
+         * device-local sync/MCP/fixed-code keys before returning a backup or sync snapshot over the local network.
+         */
+        internal fun stripSecrets(json: String): String {
+            val cleaned = PlaylistLogins.strip(JSONObject(json))
+            val tables = cleaned.optJSONObject("tables")
+            if (tables != null) {
+                tables.optJSONArray("playlist")?.let { rows ->
+                    for (i in 0 until rows.length()) {
+                        val row = rows.getJSONObject(i)
+                        row.remove("detectedEpgUrl")
+                        for (col in listOf("url", "epgUrl")) {
+                            if (!row.isNull(col) && URL_WITH_USERINFO.containsMatchIn(row.optString(col))) {
+                                row.remove(col)
+                            }
+                        }
+                    }
+                }
+                tables.optJSONArray("epg_source")?.let { rows ->
+                    for (i in 0 until rows.length()) {
+                        val row = rows.getJSONObject(i)
+                        if (!row.isNull("url") && URL_WITH_USERINFO.containsMatchIn(row.optString("url"))) {
+                            row.remove("url")
+                        }
+                    }
+                }
+            }
+            cleaned.optJSONObject("settings")?.let { st ->
+                st.keys().asSequence().toList()
+                    .filter { k -> k in SECRET_SETTING_KEYS || k.startsWith("sync_") || k.startsWith("mcp_") }
+                    .forEach(st::remove)
+            }
+            return cleaned.toString()
+        }
+
         internal fun validateBackupHeader(json: String): String? {
             if (json.isBlank()) return "Backup JSON is empty."
             val root = runCatching { JSONObject(json) }.getOrNull() ?: return "Invalid JSON."
@@ -627,12 +608,12 @@ internal class McpTools(
         private fun defaultName(address: String): String =
             address.trim().substringAfter("://").substringBefore('/').substringBefore(':').ifBlank { "Playlist" }
 
-        private val BACKGROUND_PLAYBACK_TOOLS = setOf("play", "previous_channel", "play_title", "play_recording", "multi_view")
+        private val BACKGROUND_PLAYBACK_TOOLS = setOf("play", "previous_channel", "play_title", "play_recording", "multi_view", "open_screen")
 
         internal val EXTRA_TOOLS: List<AiTool> = listOf(
             Assistant.tool(
                 "now_playing",
-                "Current playback state: playing channel, current programme, video/audio details, tracks, active playlist, active profile, app version and device.",
+                "Current playback state: playing channel, current programme, video/audio details, subtitle offset, tracks, active playlist, active profile, app version and device.",
             ),
             Assistant.tool(
                 "list_settings",
@@ -655,17 +636,6 @@ internal class McpTools(
                 "mac" to "string?:Stalker MAC address (e.g. 00:1A:79:12:34:56)",
                 "sn" to "string?:Stalker serial number (optional)",
                 "device_id" to "string?:Stalker device ID (optional)",
-            ),
-            Assistant.tool(
-                "set_api_keys",
-                "Set one or more API keys (same as the phone link's API keys form). Omitted or blank fields stay as they are. Set check=true to verify TMDB, OMDb, OpenSubtitles and AI keys against their services.",
-                "tmdb" to "string?:TMDB API key",
-                "omdb" to "string?:OMDb API key",
-                "opensubtitles" to "string?:OpenSubtitles API key",
-                "ai" to "string?:AI assistant API key",
-                "drive_id" to "string?:Google Drive OAuth client ID for Sync",
-                "drive_secret" to "string?:Google Drive OAuth client secret for Sync",
-                "check" to "boolean?:Verify updated TMDB/OMDb/OpenSubtitles/AI keys against their online services (default false)",
             ),
             Assistant.tool(
                 "list_all_groups",
@@ -697,26 +667,21 @@ internal class McpTools(
             ),
             Assistant.tool(
                 "backup",
-                "Export Tiviate's full setup backup JSON (playlists, favourites, groups, channel edits, progress and settings; device-local keys/codes are excluded).",
+                "Export Tiviate's setup backup JSON (favourites, groups, channel edits, progress and settings; playlist logins, Stalker MACs, API keys, PIN hashes and device-local codes are excluded).",
             ),
             Assistant.tool(
                 "restore_backup",
-                "Request restoring a Tiviate backup JSON. Validates the backup and opens a confirmation dialog on the TV screen so the viewer must explicitly confirm before replacing the setup.",
+                "Request restoring a Tiviate backup JSON. Validates the backup and opens a confirmation dialog on the TV screen (defaulting focus to Cancel) so the viewer must explicitly confirm before replacing the setup.",
                 "json" to "string:Backup JSON exported by Tiviate",
             ),
             Assistant.tool(
                 "sync_get",
-                "Export this device's sync snapshot JSON (same as Wi-Fi sync's sync_get).",
+                "Export this device's sync snapshot JSON without secrets (playlist logins, Stalker MACs, API keys, PIN hashes and device-local codes are excluded).",
             ),
             Assistant.tool(
                 "sync_put",
-                "Request applying another device's sync snapshot JSON (same as Wi-Fi sync's sync_put). Opens a confirmation dialog on the TV screen before applying.",
+                "Request applying another device's sync snapshot JSON (same as Wi-Fi sync's sync_put). Opens a confirmation dialog on the TV screen (defaulting focus to Cancel) before applying.",
                 "data" to "string:Sync snapshot JSON from sync_get",
-            ),
-            Assistant.tool(
-                "ask",
-                "Send a natural-language question to Tiviate's built-in AI assistant (requires an AI service configured in Settings → AI assistant).",
-                "q" to "string:The question or command (at most 1000 characters)",
             ),
             Assistant.tool(
                 "favorites",

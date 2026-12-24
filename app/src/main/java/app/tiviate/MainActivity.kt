@@ -101,6 +101,22 @@ class TiviateActivity : ComponentActivity() {
                 graph.player.sleepDue.collect { due -> if (due) { graph.player.consumeSleepDue(); finish() } }
             }
         }
+        // Optional local MCP / Skill REST server (GitHub #140): listens only while Tiviate is open in the foreground
+        // (never after boot or during background syncs), and only while enabled with a 6+ digit fixed code.
+        lifecycleScope.launch(Dispatchers.IO) {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                try {
+                    graph.settings.settings
+                        .map { listOf(it.mcpEnabled, it.skillServerEnabled, it.mcpPort, it.phoneFixedCode) }
+                        .distinctUntilChanged()
+                        .collect {
+                            graph.mcp.sync(graph.settings.settings.first(), foreground = true)
+                        }
+                } finally {
+                    if (!isChangingConfigurations) graph.mcp.stop()
+                }
+            }
+        }
     }
 
     /**
@@ -164,6 +180,7 @@ class TiviateActivity : ComponentActivity() {
     }
 
     override fun onDestroy() {
+        if (!isChangingConfigurations) graph.mcp.stop()
         app.tiviate.ui.phone.Rotation.release()
         super.onDestroy()
     }

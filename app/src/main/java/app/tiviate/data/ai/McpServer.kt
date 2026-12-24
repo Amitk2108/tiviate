@@ -12,10 +12,11 @@ import java.io.OutputStream
 import java.net.Inet4Address
 import java.net.Inet6Address
 import java.net.InetAddress
+import java.net.NetworkInterface
 import java.net.ServerSocket
 import java.net.Socket
+import java.net.SocketTimeoutException
 import java.net.URI
-import java.security.MessageDigest
 import java.util.UUID
 import java.util.concurrent.Semaphore
 import kotlin.concurrent.thread
@@ -49,27 +50,39 @@ class McpServer internal constructor(
     private val serverVersion: String = BuildConfig.VERSION_NAME,
     private val instructions: String = DEFAULT_INSTRUCTIONS,
     /** Monotonic clock in milliseconds; tests pass their own. */
-    private val clock: () -> Long = { System.nanoTime() / 1_000_000 },
+    private val clock: () -> Long = PhoneLink.DEFAULT_CLOCK,
+    /** Lockout counter shared with [PhoneLink] when using the fixed code; tests may inject an isolated instance. */
+    private val lockout: PhoneLink.FixedCodeLockout = if (clock === PhoneLink.DEFAULT_CLOCK) PhoneLink.sharedFixedCodeLockout else PhoneLink.FixedCodeLockout(clock),
+    /** Header & overall per-request read deadlines (overridable in tests). */
+    private val headerDeadlineMs: Long = HEADER_DEADLINE_MS,
+    private val requestDeadlineMs: Long = REQUEST_DEADLINE_MS,
 ) {
     @Volatile var port: Int = 0
         private set
+    @Volatile private var boundAddress: InetAddress? = null
     @Volatile private var server: ServerSocket? = null
 
     private val lifecycleLock = Any()
     private val inFlight = Semaphore(MAX_CONCURRENT_REQUESTS)
-    private val guard = Any()
-    private var wrong = 0
-    private var locks = 0
-    private var lockedUntil: Long? = null
 
     val isRunning: Boolean get() = server?.let { !it.isClosed } == true
 
-    /** Starts listening on the first free port in [ports]; false when none is free or no valid fixed code is set. */
-    fun start(ports: IntRange = DEFAULT_PORT..(DEFAULT_PORT + PORT_SPAN)): Boolean = synchronized(lifecycleLock) {
+    /**
+     * Starts listening on [bindAddress] (Wi-Fi / Ethernet only by default — never mobile data or wildcard `0.0.0.0`)
+     * on the first free port in [ports]; false when no Wi-Fi/Ethernet address is available, no port is free, or no
+     * valid fixed code is set.
+     */
+    fun start(
+        ports: IntRange = DEFAULT_PORT..(DEFAULT_PORT + PORT_SPAN),
+        bindAddress: InetAddress? = localBindAddress(),
+    ): Boolean = synchronized(lifecycleLock) {
         if (server != null) return@synchronized true
         if (!hasValidCode()) return@synchronized false
-        val ss = ports.firstNotNullOfOrNull { p -> runCatching { ServerSocket(p) }.getOrNull() } ?: return@synchronized false
+        val addr = bindAddress ?: return@synchronized false
+        val ss = ports.firstNotNullOfOrNull { p -> runCatching { ServerSocket(p, BACKLOG, addr) }.getOrNull() }
+            ?: return@synchronized false
         server = ss
+        boundAddress = ss.inetAddress
         port = ss.localPort
         thread(name = "tiviate-mcp", isDaemon = true) {
             while (!ss.isClosed) {
@@ -98,11 +111,16 @@ class McpServer internal constructor(
     fun stop() = synchronized(lifecycleLock) {
         runCatching { server?.close() }
         server = null
+        boundAddress = null
         port = 0
     }
 
     /** "http://192.168.1.9:8787", or null when not running or not on a network. */
-    fun baseUrl(): String? = if (!isRunning) null else PhoneLink.localAddress()?.let { "http://$it:$port" }
+    fun baseUrl(): String? {
+        if (!isRunning) return null
+        val host = boundAddress?.takeIf { !it.isAnyLocalAddress }?.hostAddress ?: localBindAddress()?.hostAddress ?: return null
+        return "http://$host:$port"
+    }
 
     /** "http://192.168.1.9:8787/mcp", or null when not running or not on a network. */
     fun address(): String? = baseUrl()?.let { "$it$PATH" }
@@ -115,33 +133,53 @@ class McpServer internal constructor(
 
     private fun hasValidCode(): Boolean = codeProvider()?.let { it.length >= PhoneLink.MIN_FIXED_CODE } == true
 
+    private class RequestTimeoutException : Exception()
+
     private fun handle(socket: Socket) {
-        socket.soTimeout = SOCKET_TIMEOUT_MS
+        val startedAt = clock()
+        val headerDeadline = startedAt + headerDeadlineMs
+        val bodyDeadline = startedAt + requestDeadlineMs
         val out = socket.getOutputStream()
         if (!isLocalAddress(socket.inetAddress)) {
             respond(out, 403, JSON, """{"error":"Local network only"}""")
             return
         }
         val input = BufferedInputStream(socket.getInputStream())
-        val requestLine = readLine(input)?.split(' ') ?: return
+        val requestLine = try {
+            readLine(socket, input, headerDeadline)?.split(' ') ?: return
+        } catch (_: RequestTimeoutException) {
+            respond(out, 408, JSON, """{"ok":false,"error":"Request timeout"}""")
+            return
+        }
         val method = requestLine.getOrNull(0).orEmpty()
         val path = requestLine.getOrNull(1).orEmpty().substringBefore('?')
         val headers = LinkedHashMap<String, String>()
         var headerCount = 0
-        while (true) {
-            val line = readLine(input) ?: return
-            if (line.isEmpty()) break
-            if (++headerCount > MAX_HEADERS) {
-                respond(out, 400, JSON, """{"error":"Too many headers"}""")
-                return
+        try {
+            while (true) {
+                val line = readLine(socket, input, headerDeadline) ?: return
+                if (line.isEmpty()) break
+                if (++headerCount > MAX_HEADERS) {
+                    respond(out, 400, JSON, """{"error":"Too many headers"}""")
+                    return
+                }
+                val colon = line.indexOf(':')
+                if (colon > 0) {
+                    headers[line.substring(0, colon).trim().lowercase()] = line.substring(colon + 1).trim()
+                }
             }
-            val colon = line.indexOf(':')
-            if (colon > 0) {
-                headers[line.substring(0, colon).trim().lowercase()] = line.substring(colon + 1).trim()
-            }
+        } catch (_: RequestTimeoutException) {
+            respond(out, 408, JSON, """{"ok":false,"error":"Request timeout"}""")
+            return
         }
 
-        // DNS-rebinding defence (MCP Streamable HTTP spec): reject non-local browser Origin headers.
+        // DNS-rebinding defence: enforce both Host and Origin BEFORE lockout/auth so a web page on another domain
+        // cannot brute-force or lock out the viewer's fixed code.
+        val hostHeader = headers["host"]
+        if (hostHeader == null || !isAllowedHostHeader(hostHeader)) {
+            respond(out, 403, JSON, """{"error":"Forbidden host"}""")
+            return
+        }
         val origin = headers["origin"]
         if (origin != null && !isLocalOrigin(origin)) {
             respond(out, 403, JSON, """{"error":"Forbidden origin"}""")
@@ -158,9 +196,7 @@ class McpServer internal constructor(
                 respond(out, 405, JSON, """{"error":"Method not allowed"}""", extraHeaders = mapOf("Allow" to "GET"))
                 return
             }
-            val host = headers["host"]?.takeIf { isSafeHostHeader(it) }?.let { "http://$it" }
-                ?: baseUrl()
-                ?: "http://127.0.0.1:$port"
+            val host = "http://$hostHeader"
             if (path == OPENAPI_PATH) {
                 val spec = McpOpenApi.render(host, tools(), resources(), includeMcp = mcpEnabled(), appVersion = serverVersion)
                 respond(out, 200, JSON, spec)
@@ -212,7 +248,7 @@ class McpServer internal constructor(
         val drainLength = (parsedLength ?: 0L).coerceIn(0L, 65_536L).toInt()
         val chunked = headers["transfer-encoding"]?.lowercase()?.contains("chunked") == true
 
-        // Lockout check before reading up to 40 MiB of body.
+        // Lockout check before reading request body.
         lockLeft().takeIf { it > 0 }?.let {
             tooMany(socket, input, out, it, drainLength)
             return
@@ -247,7 +283,7 @@ class McpServer internal constructor(
         val length = (parsedLength ?: 0L).toInt()
 
         if (isRestPath) {
-            handleRest(method, path, input, out, length, chunked)
+            handleRest(socket, method, path, input, out, length, chunked, bodyDeadline)
             return
         }
 
@@ -256,7 +292,12 @@ class McpServer internal constructor(
             return
         }
 
-        val bodyBytes = readBody(input, length, chunked)
+        val bodyBytes = try {
+            readBody(socket, input, length, chunked, bodyDeadline)
+        } catch (_: RequestTimeoutException) {
+            respond(out, 408, JSON, """{"ok":false,"error":"Request timeout"}""")
+            return
+        }
         if (bodyBytes == null) {
             respond(out, 413, JSON, """{"ok":false,"error":"Payload too large"}""")
             return
@@ -320,12 +361,14 @@ class McpServer internal constructor(
 
     /** REST API for Skill consumers: GET /api/tools, POST /api/tools/{name}, GET /api/resources[/{name}]. */
     private fun handleRest(
+        socket: Socket,
         method: String,
         path: String,
         input: InputStream,
         out: OutputStream,
         length: Int,
         chunked: Boolean,
+        deadlineMs: Long,
     ) {
         when {
             path == REST_TOOLS_PATH -> {
@@ -354,7 +397,12 @@ class McpServer internal constructor(
                     respond(out, 404, JSON, JSONObject().put("ok", false).put("tool", name).put("error", "Unknown tool: $name").toString())
                     return
                 }
-                val bodyBytes = readBody(input, length, chunked)
+                val bodyBytes = try {
+                    readBody(socket, input, length, chunked, deadlineMs)
+                } catch (_: RequestTimeoutException) {
+                    respond(out, 408, JSON, """{"ok":false,"error":"Request timeout"}""")
+                    return
+                }
                 if (bodyBytes == null) {
                     respond(out, 413, JSON, """{"ok":false,"error":"Payload too large"}""")
                     return
@@ -524,23 +572,15 @@ class McpServer internal constructor(
         JSONObject().put("jsonrpc", "2.0").put("id", id).put("error", JSONObject().put("code", code).put("message", message))
 
     /**
-     * Same exponential lockout as [PhoneLink]: 0 for the right code, -1 for a wrong one, or ms remaining while locked.
-     * Never rotates the viewer's fixed code.
+     * Shared exponential lockout with [PhoneLink] for the fixed code: 0 for the right code (resetting wrong-attempt
+     * and lock-escalation counters), -1 for a wrong one, or ms remaining while locked. Never rotates the fixed code.
      */
-    private fun checkCode(given: String): Long = synchronized(guard) {
-        val now = clock()
-        lockedUntil?.let { if (now < it) return it - now }
-        val expected = codeProvider()?.takeIf { it.length >= PhoneLink.MIN_FIXED_CODE } ?: return -1
-        if (MessageDigest.isEqual(given.toByteArray(Charsets.UTF_8), expected.toByteArray(Charsets.UTF_8))) return 0
-        if (++wrong >= MAX_WRONG) {
-            wrong = 0
-            lockedUntil = now + (FIRST_LOCK_MS shl locks.coerceAtMost(20)).coerceAtMost(MAX_LOCK_MS)
-            locks++
-        }
-        -1
+    private fun checkCode(given: String): Long {
+        val expected = codeProvider()?.takeIf { it.length >= PhoneLink.MIN_FIXED_CODE }
+        return lockout.check(given = given, expected = expected, resetOnSuccess = true)
     }
 
-    private fun lockLeft(): Long = synchronized(guard) { lockedUntil?.let { (it - clock()).coerceAtLeast(0) } ?: 0 }
+    private fun lockLeft(): Long = lockout.lockLeft()
 
     private fun extractToken(headers: Map<String, String>): String? {
         val auth = headers["authorization"]
@@ -550,26 +590,47 @@ class McpServer internal constructor(
         return headers["x-tiviate-code"]?.trim()?.ifEmpty { null }
     }
 
-    private fun readBody(input: InputStream, contentLength: Int, chunked: Boolean): ByteArray? {
+    private fun updateReadTimeout(socket: Socket, deadlineMs: Long) {
+        val remaining = deadlineMs - clock()
+        if (remaining <= 0L) throw RequestTimeoutException()
+        socket.soTimeout = remaining.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
+    }
+
+    private fun readBody(
+        socket: Socket,
+        input: InputStream,
+        contentLength: Int,
+        chunked: Boolean,
+        deadlineMs: Long,
+    ): ByteArray? {
         if (!chunked) {
             if (contentLength !in 0..MAX_BODY) return null
-            val body = ByteArray(contentLength)
-            var read = 0
-            while (read < contentLength) {
-                val n = input.read(body, read, contentLength - read)
+            if (contentLength == 0) return ByteArray(0)
+            // Read incrementally in small chunks so a spoofed Content-Length never pre-allocates MAX_BODY at once.
+            val out = ByteArrayOutputStream(minOf(contentLength, 8_192))
+            val buf = ByteArray(8_192)
+            var left = contentLength
+            while (left > 0) {
+                updateReadTimeout(socket, deadlineMs)
+                val n = try {
+                    input.read(buf, 0, minOf(buf.size, left))
+                } catch (_: SocketTimeoutException) {
+                    throw RequestTimeoutException()
+                }
                 if (n < 0) break
-                read += n
+                out.write(buf, 0, n)
+                left -= n
             }
-            return if (read == contentLength) body else body.copyOf(read)
+            return out.toByteArray()
         }
         val out = ByteArrayOutputStream()
         while (true) {
-            val sizeLine = readLine(input)?.substringBefore(';')?.trim() ?: break
+            val sizeLine = readLine(socket, input, deadlineMs)?.substringBefore(';')?.trim() ?: break
             val sizeLong = sizeLine.toLongOrNull(16) ?: return null
             if (sizeLong == 0L) {
                 // Consume trailing headers until blank line.
                 while (true) {
-                    val trailer = readLine(input) ?: break
+                    val trailer = readLine(socket, input, deadlineMs) ?: break
                     if (trailer.isEmpty()) break
                 }
                 break
@@ -580,12 +641,17 @@ class McpServer internal constructor(
             var left = size
             val buf = ByteArray(minOf(size, 8_192))
             while (left > 0) {
-                val n = input.read(buf, 0, minOf(buf.size, left))
+                updateReadTimeout(socket, deadlineMs)
+                val n = try {
+                    input.read(buf, 0, minOf(buf.size, left))
+                } catch (_: SocketTimeoutException) {
+                    throw RequestTimeoutException()
+                }
                 if (n < 0) return null
                 out.write(buf, 0, n)
                 left -= n
             }
-            readLine(input) // CRLF after chunk
+            readLine(socket, input, deadlineMs) // CRLF after chunk
         }
         return out.toByteArray()
     }
@@ -612,10 +678,15 @@ class McpServer internal constructor(
         }
     }
 
-    private fun readLine(input: InputStream): String? {
+    private fun readLine(socket: Socket, input: InputStream, deadlineMs: Long): String? {
         val sb = StringBuilder()
         while (sb.length < 8_192) {
-            val c = input.read()
+            updateReadTimeout(socket, deadlineMs)
+            val c = try {
+                input.read()
+            } catch (_: SocketTimeoutException) {
+                throw RequestTimeoutException()
+            }
             if (c < 0) return if (sb.isEmpty()) null else sb.toString()
             if (c == '\n'.code) return sb.toString().trimEnd('\r')
             sb.append(c.toChar())
@@ -639,6 +710,7 @@ class McpServer internal constructor(
             403 -> "Forbidden"
             404 -> "Not Found"
             405 -> "Method Not Allowed"
+            408 -> "Request Timeout"
             413 -> "Payload Too Large"
             429 -> "Too Many Requests"
             503 -> "Service Unavailable"
@@ -668,15 +740,15 @@ class McpServer internal constructor(
         const val MIN_PORT = 1024
         const val MAX_PORT = 65535
         private const val PORT_SPAN = 10
-        private const val SOCKET_TIMEOUT_MS = 60_000
+        private const val BACKLOG = 16
+        private const val HEADER_DEADLINE_MS = 10_000L
+        private const val REQUEST_DEADLINE_MS = 30_000L
         private const val JSON = "application/json; charset=utf-8"
-        private const val MAX_BODY = 40 * 1024 * 1024
+        internal const val MAX_BODY = 4 * 1024 * 1024
         private const val MAX_HEADERS = 128
-        private const val MAX_CONCURRENT_REQUESTS = 32
-        private const val MAX_WRONG = 5
-        private const val FIRST_LOCK_MS = 30_000L
-        private const val MAX_LOCK_MS = 3_600_000L
-        private val SAFE_HOST = Regex("^[A-Za-z0-9._:\\[\\]-]+$")
+        private const val MAX_CONCURRENT_REQUESTS = 8
+        private val LOCAL_IFACE_PREFIXES = listOf("wlan", "eth", "en", "wifi", "swlan", "ap")
+        private val MDNS_LABEL = Regex("^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$")
 
         const val PROTOCOL_VERSION = "2025-03-26"
         private val SUPPORTED_VERSIONS = setOf("2025-06-18", "2025-03-26", "2024-11-05")
@@ -686,10 +758,52 @@ class McpServer internal constructor(
                 "Use search, groups, or list_all_groups to find channel_id values before playing, favouriting, organising, or recording. " +
                 "restore_backup and sync_put show a confirmation dialog on the TV screen before replacing the setup. Never print passwords, keys or the PIN."
 
-        internal fun isSafeHostHeader(host: String): Boolean =
-            host.isNotBlank() && host.length <= 255 && SAFE_HOST.matches(host)
+        /** Wi-Fi / Ethernet site-local IPv4 address to bind to (never mobile data, VPN/CGNAT, or wildcard `0.0.0.0`). */
+        internal fun localBindAddress(): InetAddress? = runCatching {
+            NetworkInterface.getNetworkInterfaces()?.toList().orEmpty()
+                .filter { iface ->
+                    iface.isUp && !iface.isLoopback && !iface.isVirtual && !iface.isPointToPoint &&
+                        LOCAL_IFACE_PREFIXES.any { iface.name.lowercase().startsWith(it) }
+                }
+                .sortedBy { if (it.name.lowercase().startsWith("wlan") || it.name.lowercase().startsWith("eth")) 0 else 1 }
+                .flatMap { it.inetAddresses.toList() }
+                .firstOrNull { it is Inet4Address && it.isSiteLocalAddress }
+        }.getOrNull()
 
-        /** Accepts loopback, RFC 1918 private LAN, link-local, RFC 6598 CGNAT (Tailscale), and IPv6 ULA peers only. */
+        /**
+         * Strictly validates HTTP `Host` headers against DNS rebinding: allows ONLY local IP literals (IPv4 or
+         * bracketed IPv6), `localhost`, or `*.local` (each with an optional valid port).
+         */
+        internal fun isAllowedHostHeader(host: String): Boolean {
+            if (host.isBlank() || host.length > 255) return false
+            if (host.any { it <= ' ' || it == '/' || it == '\\' || it == '@' || it == '"' || it == '\'' }) return false
+            val (hostname, portStr) = if (host.startsWith('[')) {
+                val close = host.indexOf(']')
+                if (close < 2) return false
+                val inside = host.substring(1, close)
+                val rest = host.substring(close + 1)
+                when {
+                    rest.isEmpty() -> inside to null
+                    rest.startsWith(':') -> inside to rest.substring(1)
+                    else -> return false
+                }
+            } else {
+                val colon = host.indexOf(':')
+                if (colon >= 0) {
+                    if (host.indexOf(':', colon + 1) >= 0) return false
+                    host.substring(0, colon) to host.substring(colon + 1)
+                } else {
+                    host to null
+                }
+            }
+            if (portStr != null) {
+                val p = portStr.toIntOrNull() ?: return false
+                if (p !in 1..65535 || portStr != p.toString()) return false
+            }
+            return isLocalHostName(hostname.lowercase(), allowHomeArpa = false)
+        }
+
+        /** Accepts loopback, RFC 1918 private LAN, link-local, and IPv6 ULA peers only (no CGNAT 100.64/10). */
         internal fun isLocalAddress(addr: InetAddress): Boolean {
             if (addr.isLoopbackAddress || addr.isSiteLocalAddress || addr.isLinkLocalAddress) return true
             return when (addr) {
@@ -717,26 +831,40 @@ class McpServer internal constructor(
                 b0 == 127 -> true
                 b0 == 192 && b1 == 168 -> true
                 b0 == 172 && b1 in 16..31 -> true
-                b0 == 100 && b1 in 64..127 -> true // Tailscale / RFC 6598 CGNAT
                 b0 == 169 && b1 == 254 -> true
                 else -> false
             }
         }
 
-        /** Accepts localhost, private/LAN IPv4, link-local, or local mDNS/home.arpa origins to block DNS rebinding. */
-        internal fun isLocalOrigin(origin: String): Boolean {
-            val host = runCatching { URI(origin).host?.lowercase()?.trim('[', ']') }.getOrNull() ?: return false
-            if (host == "localhost" || host == "127.0.0.1" || host == "::1" || host.endsWith(".local") || host.endsWith(".home.arpa")) return true
+        private fun isLocalHostName(host: String, allowHomeArpa: Boolean): Boolean {
+            if (host == "localhost" || host == "127.0.0.1" || host == "::1") return true
+            if (host.endsWith(".local")) {
+                val labels = host.removeSuffix(".local").split('.')
+                return labels.isNotEmpty() && labels.all { MDNS_LABEL.matches(it) }
+            }
+            if (allowHomeArpa && host.endsWith(".home.arpa")) {
+                val labels = host.removeSuffix(".home.arpa").split('.')
+                return labels.isNotEmpty() && labels.all { MDNS_LABEL.matches(it) }
+            }
             val parts = host.split('.')
             if (parts.size == 4) {
-                val nums = parts.map { it.toIntOrNull() ?: return false }
-                if (nums.any { it !in 0..255 }) return false
+                val nums = parts.map { part ->
+                    val n = part.toIntOrNull() ?: return false
+                    if (n !in 0..255 || part != n.toString()) return false
+                    n
+                }
                 return isLocalIpv4(byteArrayOf(nums[0].toByte(), nums[1].toByte(), nums[2].toByte(), nums[3].toByte()))
             }
             if (':' in host && host.all { it in '0'..'9' || it in 'a'..'f' || it == ':' || it == '.' }) {
                 return host.startsWith("fe80:") || host.startsWith("fc") || host.startsWith("fd")
             }
             return false
+        }
+
+        /** Accepts localhost, private/LAN IPv4, link-local, or local mDNS/home.arpa origins to block DNS rebinding. */
+        internal fun isLocalOrigin(origin: String): Boolean {
+            val host = runCatching { URI(origin).host?.lowercase()?.trim('[', ']') }.getOrNull() ?: return false
+            return isLocalHostName(host, allowHomeArpa = true)
         }
     }
 }

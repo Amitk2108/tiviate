@@ -22,10 +22,11 @@ export TIVIATE_CODE="<your-fixed-code>"
 ## Authentication & Security Rules
 
 - Send `Authorization: Bearer $TIVIATE_CODE` (or `X-Tiviate-Code: $TIVIATE_CODE`) on every `/api/...` request.
-- Five wrong codes trigger an exponential lockout (30 s doubling up to 1 hour, HTTP `429`).
-- **Never print, log, or echo** `TIVIATE_CODE`, API keys, or playlist passwords.
-- `restore_backup` and `sync_put` always require explicit on-screen confirmation on the TV before replacing the setup.
-- Local network only; turn the server off in Settings when not needed.
+- Five wrong codes (shared with PhoneLink for the fixed code) trigger an exponential lockout (30 s doubling up to 1 hour, HTTP `429`).
+- **Never print, log, or echo** `TIVIATE_CODE` or playlist passwords.
+- `backup` and `sync_get` exclude playlist logins, Stalker MACs, API keys, and PIN hashes.
+- `restore_backup` and `sync_put` always require explicit on-screen confirmation on the TV (focusing Cancel by default) before replacing the setup.
+- Local Wi-Fi/Ethernet only, and only while Tiviate is open in the foreground; turn the server off in Settings when not needed.
 
 ## Endpoints
 
@@ -95,12 +96,12 @@ curl -fsS -X POST "$TIVIATE_URL/api/tools/add_playlist" \
 
 ## Tool Groups
 
-Call `GET /api/tools` for the complete live schema of every tool. Summary by category:
+Call `GET /api/tools` (or `GET /openapi.json`) for the complete live schema of every tool. Summary by category:
 
 - **Status & Discovery:** `now_playing`, `app_info`, `playlists`, `profiles`, `list_settings`, `setting_details`, `playback_check`, `send_report`
-- **Live TV & Playback:** `search`, `whats_on`, `play`, `previous_channel`, `player`, `multi_view`, `open_screen`, `favorites`, `favourite`, `recent_channels`
+- **Live TV & Playback:** `search`, `whats_on`, `play`, `previous_channel`, `player`, `subtitle_sync`, `multi_view`, `open_screen`, `favorites`, `favourite`, `recent_channels`
 - **Groups & Organising:** `groups`, `list_all_groups`, `list_group_channels`, `organise`, `move_group`, `custom_groups`, `set_channel_number`, `restore_channel_name`, `restore_group_name`
-- **Playlists & Guides:** `add_playlist`, `switch_playlist`, `refresh`, `add_guide`, `epg_sources`, `channels_without_guide`, `find_guide_channels`, `link_guide`, `set_api_keys`
+- **Playlists & Guides:** `add_playlist`, `switch_playlist`, `refresh`, `add_guide`, `epg_sources`, `channels_without_guide`, `find_guide_channels`, `link_guide`
 - **Recordings, Reminders & Library:** `record`, `remind`, `recordings_and_reminders`, `cancel`, `play_recording`, `library`, `my_list`, `open_title`, `play_title`
 - **Sports & Radar:** `sports`, `follow_team`, `radar`
-- **Settings, Assistant, Backup & Sync:** `change_setting`, `ask`, `backup`, `restore_backup`, `sync_get`, `sync_put`
+- **Settings, Backup & Sync:** `change_setting`, `backup`, `restore_backup`, `sync_get`, `sync_put`

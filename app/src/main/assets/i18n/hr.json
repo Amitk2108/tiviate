@@ -1279,5 +1279,6 @@
 "Skill file": "Skill datoteka",
 "REST API: %s": "REST API: %s",
 "Scan the QR code or open this link to get SKILL.md for your AI agent (also in docs/SKILL.md on GitHub). Send your fixed code as Authorization: Bearer <code>.": "Skenirajte QR kod ili otvorite ovu poveznicu za preuzimanje SKILL.md za vašeg AI agenta (također u docs/SKILL.md na GitHubu). Pošaljite fiksni kod kao Authorization: Bearer <code>.",
-"Set a fixed code (6+ digits) to turn on the local AI server": "Postavite fiksni kod (6+ znamenki) za uključivanje lokalnog AI poslužitelja"
+"Set a fixed code (6+ digits) to turn on the local AI server": "Postavite fiksni kod (6+ znamenki) za uključivanje lokalnog AI poslužitelja",
+"Sent from a device on your network. It replaces the playlists, favourites and settings on this TV.": "Poslano s uređaja na vašoj mreži. Zamijenit će popise za reprodukciju, favorite i postavke na ovom televizoru."
 }

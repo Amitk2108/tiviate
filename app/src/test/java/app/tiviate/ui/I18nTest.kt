@@ -64,6 +64,7 @@ class I18nTest {
         val skillLabel = "Skill server (REST API)"
         val caption = "Lets an external AI assistant on your Wi-Fi configure and control Tiviate using your fixed code. Off by default; turn off when not needed."
         val requireCode = "Set a fixed code first (at least 6 digits)."
+        val restoreNotice = "Sent from a device on your network. It replaces the playlists, favourites and settings on this TV."
         for ((tag, _) in I18n.LANGUAGES) {
             if (tag == "en" || tag == "en-US") continue
             I18n.use(context, tag)
@@ -71,6 +72,7 @@ class I18nTest {
             assertTrue(tag, t(skillLabel) != skillLabel && t(skillLabel).contains("REST"))
             assertTrue(tag, t(caption) != caption && t(caption).isNotBlank())
             assertTrue(tag, t(requireCode) != requireCode && t(requireCode).contains("6"))
+            assertTrue(tag, t(restoreNotice) != restoreNotice && t(restoreNotice).isNotBlank())
         }
     }
 }

@@ -1280,5 +1280,6 @@
 "Skill file": "ملف المهارة",
 "REST API: %s": "واجهة REST: %s",
 "Scan the QR code or open this link to get SKILL.md for your AI agent (also in docs/SKILL.md on GitHub). Send your fixed code as Authorization: Bearer <code>.": "امسح رمز QR أو افتح هذا الرابط للحصول على SKILL.md لوكيل الذكاء الاصطناعي (موجود أيضاً في docs/SKILL.md على GitHub). أرسل الرمز الثابت كـ Authorization: Bearer <code>.",
-"Set a fixed code (6+ digits) to turn on the local AI server": "عيّن رمزاً ثابتاً (6+ أرقام) لتشغيل خادم الذكاء الاصطناعي المحلي"
+"Set a fixed code (6+ digits) to turn on the local AI server": "عيّن رمزاً ثابتاً (6+ أرقام) لتشغيل خادم الذكاء الاصطناعي المحلي",
+"Sent from a device on your network. It replaces the playlists, favourites and settings on this TV.": "تم إرساله من جهاز على شبكتك. ستحل محل قوائم التشغيل والمفضلة والإعدادات على هذا التلفاز."
 }

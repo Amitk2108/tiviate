@@ -2595,11 +2595,12 @@ internal fun RestoreJsonDialog(request: PendingJsonRestore, onClose: () -> Unit)
             when {
                 failed -> t("Couldn't read this backup")
                 busy -> t("Restoring… loading your channels")
-                else -> t("It replaces the playlists, favourites and settings on this TV.")
+                else -> t("Sent from a device on your network. It replaces the playlists, favourites and settings on this TV.")
             },
         )
         if (!busy) {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                ActionButton(t("Cancel"), onClose, Modifier.focusRequester(first), primary = true, tag = "restore_json_cancel")
                 ActionButton(t("Restore"), {
                     val a = activity ?: return@ActionButton
                     busy = true
@@ -2620,8 +2621,7 @@ internal fun RestoreJsonDialog(request: PendingJsonRestore, onClose: () -> Unit)
                             }
                         }
                     }
-                }, Modifier.focusRequester(first), primary = true, tag = "restore_json_confirm")
-                ActionButton(t("Cancel"), onClose, tag = "restore_json_cancel")
+                }, tag = "restore_json_confirm")
             }
         }
     }

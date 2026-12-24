@@ -1280,5 +1280,6 @@
 "Skill file": "സ്കിൽ ഫയൽ",
 "REST API: %s": "REST API: %s",
 "Scan the QR code or open this link to get SKILL.md for your AI agent (also in docs/SKILL.md on GitHub). Send your fixed code as Authorization: Bearer <code>.": "നിങ്ങളുടെ AI ഏജന്റിനായി SKILL.md ലഭിക്കാൻ QR കോഡ് സ്കാൻ ചെയ്യുക അല്ലെങ്കിൽ ഈ ലിങ്ക് തുറക്കുക (GitHub-ൽ docs/SKILL.md-ലും ഉണ്ട്). നിങ്ങളുടെ സ്ഥിര കോഡ് Authorization: Bearer <code> ആയി അയയ്ക്കുക.",
-"Set a fixed code (6+ digits) to turn on the local AI server": "ലോക്കൽ AI സെർവർ ഓൺ ചെയ്യാൻ സ്ഥിര കോഡ് (6+ അക്കങ്ങൾ) സജ്ജമാക്കുക"
+"Set a fixed code (6+ digits) to turn on the local AI server": "ലോക്കൽ AI സെർവർ ഓൺ ചെയ്യാൻ സ്ഥിര കോഡ് (6+ അക്കങ്ങൾ) സജ്ജമാക്കുക",
+"Sent from a device on your network. It replaces the playlists, favourites and settings on this TV.": "നിങ്ങളുടെ നെറ്റ്‌വർക്കിലെ ഒരു ഉപകരണത്തിൽ നിന്ന് അയച്ചത്. ഇത് ഈ ടിവിയിലെ പ്ലേലിസ്റ്റുകൾ, പ്രിയപ്പെട്ടവ, ക്രമീകരണങ്ങൾ എന്നിവ മാറ്റിസ്ഥാപിക്കും."
 }

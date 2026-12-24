@@ -1280,5 +1280,6 @@
 "Skill file": "Skill dosyası",
 "REST API: %s": "REST API: %s",
 "Scan the QR code or open this link to get SKILL.md for your AI agent (also in docs/SKILL.md on GitHub). Send your fixed code as Authorization: Bearer <code>.": "Yapay zeka ajanınız için SKILL.md dosyasını almak üzere QR kodu tarayın veya bu bağlantıyı açın (GitHub'daki docs/SKILL.md içinde de bulunur). Sabit kodunuzu Authorization: Bearer <code> olarak gönderin.",
-"Set a fixed code (6+ digits) to turn on the local AI server": "Yerel yapay zeka sunucusunu açmak için sabit kod (6+ hane) belirleyin"
+"Set a fixed code (6+ digits) to turn on the local AI server": "Yerel yapay zeka sunucusunu açmak için sabit kod (6+ hane) belirleyin",
+"Sent from a device on your network. It replaces the playlists, favourites and settings on this TV.": "Ağınızdaki bir cihazdan gönderildi. Bu TV'deki oynatma listelerinin, favorilerin ve ayarların yerini alır."
 }

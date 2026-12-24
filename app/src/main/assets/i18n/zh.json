@@ -1278,5 +1278,6 @@
 "Skill file": "Skill 文件",
 "REST API: %s": "REST API：%s",
 "Scan the QR code or open this link to get SKILL.md for your AI agent (also in docs/SKILL.md on GitHub). Send your fixed code as Authorization: Bearer <code>.": "扫描二维码或打开此链接获取适用于您 AI 代理的 SKILL.md（也可在 GitHub 的 docs/SKILL.md 查看）。请将固定验证码作为 Authorization: Bearer <code> 发送。",
-"Set a fixed code (6+ digits) to turn on the local AI server": "设置固定验证码（6 位以上数字）以开启本地 AI 服务器"
+"Set a fixed code (6+ digits) to turn on the local AI server": "设置固定验证码（6 位以上数字）以开启本地 AI 服务器",
+"Sent from a device on your network. It replaces the playlists, favourites and settings on this TV.": "来自您网络中的设备。这将替换此电视上的播放列表、收藏和设置。"
 }

@@ -1280,5 +1280,6 @@
 "Skill file": "Skill ფაილი",
 "REST API: %s": "REST API: %s",
 "Scan the QR code or open this link to get SKILL.md for your AI agent (also in docs/SKILL.md on GitHub). Send your fixed code as Authorization: Bearer <code>.": "დაასკანერეთ QR კოდი ან გახსენით ეს ბმული თქვენი AI აგენტისთვის SKILL.md-ის მისაღებად (ასევე docs/SKILL.md GitHub-ზე). გაგზავნეთ ფიქსირებული კოდი როგორც Authorization: Bearer <code>.",
-"Set a fixed code (6+ digits) to turn on the local AI server": "დააყენეთ ფიქსირებული კოდი (6+ ციფრი) ლოკალური AI სერვერის ჩასართავად"
+"Set a fixed code (6+ digits) to turn on the local AI server": "დააყენეთ ფიქსირებული კოდი (6+ ციფრი) ლოკალური AI სერვერის ჩასართავად",
+"Sent from a device on your network. It replaces the playlists, favourites and settings on this TV.": "გამოგზავნილია თქვენს ქსელში არსებული მოწყობილობიდან. ის ჩაანაცვლებს ამ ტელევიზორზე არსებულ დასაკრავ სიებს, რჩეულებს და პარამეტრებს."
 }

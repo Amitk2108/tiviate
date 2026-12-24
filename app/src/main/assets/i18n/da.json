@@ -1275,5 +1275,6 @@
 "Skill file": "Skill-fil",
 "REST API: %s": "REST API: %s",
 "Scan the QR code or open this link to get SKILL.md for your AI agent (also in docs/SKILL.md on GitHub). Send your fixed code as Authorization: Bearer <code>.": "Scan QR-koden eller åbn dette link for at hente SKILL.md til din AI-agent (også i docs/SKILL.md på GitHub). Send din faste kode som Authorization: Bearer <code>.",
-"Set a fixed code (6+ digits) to turn on the local AI server": "Angiv en fast kode (6+ cifre) for at slå den lokale AI-server til"
+"Set a fixed code (6+ digits) to turn on the local AI server": "Angiv en fast kode (6+ cifre) for at slå den lokale AI-server til",
+"Sent from a device on your network. It replaces the playlists, favourites and settings on this TV.": "Sendt fra en enhed på dit netværk. Den erstatter playlister, favoritter og indstillinger på dette tv."
 }
