@@ -153,6 +153,33 @@ class ChannelRepositoryTest {
         assertEquals("Next", nn.getValue("$src:x").next?.title)
     }
 
+    /** Reddit (ex58): Guide time in minutes moves one guide channel's programmes, its on-now with them, and tells the screens. */
+    @Test
+    fun guideTimeInMinutesMovesOnNowAndTheGuideVersion() = runBlocking {
+        val min = 60_000L
+        val src = db.epg().insertSource(EpgSourceEntity(url = "e", name = "E", origin = EpgOrigin.MANUAL))
+        // The clock is 1 000 ms: "Early" is on now as the guide says; 5 minutes later, "Earlier" is.
+        db.epg().insertProgrammes(
+            listOf(
+                ProgrammeEntity(sourceId = src, epgRef = "$src:x", startMs = -10 * min, stopMs = -4 * min, title = "Earlier", generation = 0),
+                ProgrammeEntity(sourceId = src, epgRef = "$src:x", startMs = -4 * min, stopMs = 20 * min, title = "Early", generation = 0),
+                ProgrammeEntity(sourceId = src, epgRef = "$src:y", startMs = -4 * min, stopMs = 20 * min, title = "Other", generation = 0),
+            ),
+        )
+        assertEquals("Early", repo.nowNext(listOf("$src:x")).getValue("$src:x").now?.title)
+        val before = repo.guideVersion().first()
+
+        repo.shiftGuide("$src:x", 0, 5)
+
+        assertEquals("Earlier", repo.nowNext(listOf("$src:x")).getValue("$src:x").now?.title)
+        assertEquals(-5 * min, repo.programmes(listOf("$src:x"), -5 * min, 0).getValue("$src:x").first().startMs)
+        assertEquals("another guide channel stays", -4 * min, repo.programmes(listOf("$src:y"), 0, 1).getValue("$src:y").single().startMs)
+        assertNotEquals(before, repo.guideVersion().first())
+        val after = repo.guideVersion().first()
+        repo.shiftGuide("$src:x", 5, 5)
+        assertEquals("no change, no reload", after, repo.guideVersion().first())
+    }
+
     @Test
     fun positionOfCountsWithinCategory() = runBlocking {
         val pid = seed()

@@ -407,10 +407,13 @@ class ChannelRepository(
     suspend fun recordWatch(playlistId: Long, key: String, watchedSec: Int, keep: Int = 50) = db.history().record(playlistId, key, clock(), watchedSec, keep)
     suspend fun lastWatched(playlistId: Long) = db.history().lastWatched(playlistId)
 
-    /** Changes whenever a guide source swaps in a refresh (or is added or removed). */
-    fun guideVersion(): Flow<Long> = db.epg().observeSources()
-        .map { sources -> sources.map { Triple(it.id, it.activeGeneration, it.timeOffsetMin) }.hashCode().toLong() }
-        .distinctUntilChanged()
+    /** Changes whenever a guide source swaps in a refresh (or is added or removed), or a channel's Guide time moves. */
+    fun guideVersion(): Flow<Long> = combine(db.epg().observeSources(), guideShifts) { sources, shifts ->
+        (sources.map { Triple(it.id, it.activeGeneration, it.timeOffsetMin) } to shifts).hashCode().toLong()
+    }.distinctUntilChanged()
+
+    /** Reddit (ex58): Guide time moves stored rows only, so the guide and now/next on screen are told to reload. */
+    private val guideShifts = kotlinx.coroutines.flow.MutableStateFlow(0)
 
     private val sportsFinder = SportsFinder(db, clock) { guideVersion().first() }
 
@@ -532,7 +535,9 @@ class ChannelRepository(
 
     /** Guide time for one guide channel ([epgRef]): its stored programmes move by the change; the next guide update keeps it. */
     suspend fun shiftGuide(epgRef: String, fromMinutes: Int, toMinutes: Int) {
-        if (fromMinutes != toMinutes) db.epg().shiftProgrammesOf(epgRef, (toMinutes - fromMinutes) * 60_000L)
+        if (fromMinutes == toMinutes) return
+        db.epg().shiftProgrammesOf(epgRef, (toMinutes - fromMinutes) * 60_000L)
+        guideShifts.value++
     }
 
     /** Programmes for the guide grid window. */
