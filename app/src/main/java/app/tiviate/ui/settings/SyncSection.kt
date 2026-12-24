@@ -168,7 +168,7 @@ private fun DriveSync() {
     var secret by remember(settings.syncDriveClientSecret) { mutableStateOf(settings.syncDriveClientSecret.orEmpty()) }
     var code by remember { mutableStateOf<DriveCode?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
-    Caption(t("Your setup goes to a hidden folder in your own Google Drive that only this app can see. It needs a free key from your own Google account: see \"Sync with Google Drive\" in docs/API_KEYS.md on the project page."))
+    Caption(t("Your setup goes to a \"Tiviate\" folder in your own Google Drive; the app sees only the files it made. It needs a free key from your own Google account: see \"Sync with Google Drive\" in docs/API_KEYS.md on the project page."))
     TvTextField(t("Client ID"), clientId, { clientId = it.trim() }, tag = "sync_drive_client_id")
     TvTextField(t("Client secret"), secret, { secret = it.trim() }, tag = "sync_drive_secret", password = true)
     if (settings.syncDriveRefresh == null) {
@@ -176,7 +176,7 @@ private fun DriveSync() {
             graph.appScope.launch {
                 graph.settings.update { it.copy(syncDriveClientId = clientId.ifEmpty { null }, syncDriveClientSecret = secret.ifEmpty { null }) }
                 error = null
-                code = runCatching { DriveAuth(graph.http, clientId, secret).start() }.onFailure { error = t("Google refused the key. Check the client ID and secret.") }.getOrNull()
+                code = runCatching { DriveAuth(graph.http, clientId, secret).start() }.onFailure { e -> error = t("Google refused the key. Check the client ID and secret.") + (e.message?.let { "\n($it)" } ?: "") }.getOrNull()
             }
         }, tag = "sync_drive_sign_in", primary = true)
     } else {

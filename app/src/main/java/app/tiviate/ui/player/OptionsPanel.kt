@@ -3,6 +3,10 @@ package app.tiviate.ui.player
 import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.History
+import androidx.compose.material.icons.rounded.SwapHoriz
+import androidx.compose.material.icons.rounded.LooksOne
+import androidx.compose.material.icons.rounded.LooksTwo
+import androidx.compose.material.icons.rounded.Looks3
 import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.material.icons.rounded.MoreHoriz
@@ -140,7 +144,11 @@ fun OptionsPanel(
             .testTag("options_panel"),
         contentAlignment = Alignment.BottomStart,
     ) {
-        Column(Modifier.fillMaxWidth().padding(start = Tokens.SafeMargin, end = Tokens.SafeMargin, bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
+        // Discussion #183 (puxxi2003): the info above the cards sat on the clear part of the fade, unreadable over bright
+        // pictures. It gets the info bar's own backing (its transparency setting, or solid black), as the banner has.
+        val backing = if (app.tiviate.ui.theme.ThemeState.solidInfoBar) Brush.verticalGradient(listOf(Color.Black, Color.Black))
+            else Brush.verticalGradient(0f to Color.Transparent, 0.12f to Tokens.InfoScrim, 1f to Tokens.InfoScrim)
+        Column(Modifier.fillMaxWidth().background(backing).padding(start = Tokens.SafeMargin, end = Tokens.SafeMargin, top = 24.dp, bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
             channel?.let { ChannelInfo(it, info, playback, showNumber, now, source = source, catchup = catchup, number = number) }
             top()
             // Tiles are sized so a whole number fits the width: no tile is cut at the screen edge.
@@ -221,7 +229,11 @@ fun optionIcon(tag: String): ImageVector = when (tag) {
     "option_playpause" -> Icons.Rounded.Pause
     "option_live" -> Icons.Rounded.LiveTv
     "option_reload" -> Icons.Rounded.Refresh
-    "option_previous", "option_recent_1", "option_recent_2", "option_recent_3" -> Icons.Rounded.SkipPrevious
+    // Report 394: Last channel and the Recent cards all had one icon; now each is told apart at a glance.
+    "option_previous" -> Icons.Rounded.SwapHoriz
+    "option_recent_1" -> Icons.Rounded.LooksOne
+    "option_recent_2" -> Icons.Rounded.LooksTwo
+    "option_recent_3" -> Icons.Rounded.Looks3
     "option_audio" -> Icons.Rounded.Audiotrack
     "option_speed" -> Icons.Rounded.Speed
     "option_subtitles" -> Icons.Rounded.Subtitles

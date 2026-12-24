@@ -1117,6 +1117,11 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         private val SYNC_LOCAL = setOf(
             "last_channel_key", "last_channel_playlist", "last_group", "active_profile", "recording_folder", "logo_folder",
             "defaults_version", "skipped_update",
+            // Reddit (n8th8n): what suits this box's decoders, screen and speakers. Tunnelling that fixed a Sony travelled to
+            // an onn box, and synced back off again, bringing the stutter back.
+            "prefer_software_decoder", "prefer_software_audio", "tunneling", "match_refresh_rate", "buffer_preset",
+            "audio_passthrough", "video_texture_view", "audio_offset_ms", "stereo_upmix", "stereo_upmix_mode", "prefer_surround",
+            "volume_boost_db", "night_mode",
         )
         private val SKIPPED_UPDATE = stringPreferencesKey("skipped_update")
         private val AUDIO_OFFSET = intPreferencesKey("audio_offset_ms")

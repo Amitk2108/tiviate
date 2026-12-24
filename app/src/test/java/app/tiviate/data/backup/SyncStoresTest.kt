@@ -56,29 +56,34 @@ class SyncStoresTest {
         server.enqueue(MockResponse().setBody("""{"access_token":"at","refresh_token":"rt","expires_in":3600}"""))
         assertEquals("rt", auth.poll(code))
         val deviceRequest = server.takeRequest().body.readUtf8()
-        assertTrue(deviceRequest, deviceRequest.contains("drive.appdata"))
+        assertTrue(deviceRequest, deviceRequest.contains("drive.file")) // #197: Google refuses drive.appdata in the TV sign-in
         server.takeRequest(); server.takeRequest()
 
         val drive = DriveStore(http, auth, "rt", driveBase = base)
         server.enqueue(MockResponse().setBody("""{"access_token":"at2","expires_in":3600}""")) // refresh
-        server.enqueue(MockResponse().setBody("""{"files":[]}"""))
+        server.enqueue(MockResponse().setBody("""{"files":[]}""")) // no Tiviate folder yet
         assertNull(drive.read())
-        server.enqueue(MockResponse().setBody("""{"files":[]}"""))
-        server.enqueue(MockResponse().setBody("""{"id":"f1"}"""))
+        server.enqueue(MockResponse().setBody("""{"files":[]}""")) // write: no folder, so no file
+        server.enqueue(MockResponse().setBody("""{"files":[]}""")) // the folder again, for the upload
+        server.enqueue(MockResponse().setBody("""{"id":"d1"}""")) // the folder made
+        server.enqueue(MockResponse().setBody("""{"id":"f1"}""")) // the file uploaded into it
         drive.write("""{"b":2}""")
+        server.enqueue(MockResponse().setBody("""{"files":[{"id":"d1"}]}"""))
         server.enqueue(MockResponse().setBody("""{"files":[{"id":"f1"}]}"""))
         server.enqueue(MockResponse().setBody("""{"b":2}"""))
         assertEquals("""{"b":2}""", drive.read())
 
         assertTrue(server.takeRequest().body.readUtf8().contains("grant_type=refresh_token"))
         val list = server.takeRequest()
-        assertTrue(list.path!!, list.path!!.contains("spaces=appDataFolder"))
+        assertTrue(list.path!!, java.net.URLDecoder.decode(list.path!!, "UTF-8").contains("name='Tiviate'"))
         assertEquals("Bearer at2", list.getHeader("Authorization"))
-        server.takeRequest()
+        server.takeRequest(); server.takeRequest()
+        val folder = server.takeRequest()
+        assertTrue(folder.body.readUtf8().contains("vnd.google-apps.folder")) // org.json writes "/" as "\\/"
         val upload = server.takeRequest()
         assertTrue(upload.path!!, upload.path!!.startsWith("/upload/drive/v3/files"))
         val body = upload.body.readUtf8()
-        assertTrue(body, body.contains("appDataFolder") && body.contains("tiviate-sync.json") && body.contains("""{"b":2}"""))
+        assertTrue(body, body.contains("d1") && body.contains("tiviate-sync.json") && body.contains("""{"b":2}"""))
     }
 
     @Test

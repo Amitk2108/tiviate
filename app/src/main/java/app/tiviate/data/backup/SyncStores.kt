@@ -54,7 +54,8 @@ data class DriveCode(val deviceCode: String, val userCode: String, val url: Stri
 
 /**
  * Google sign-in for TVs (the device flow), with the viewer's own OAuth client (Settings → Sync; docs/API_KEYS.md):
- * only the app's own hidden Drive folder (drive.appdata).
+ * only the files this app made (drive.file). GitHub #197 (Romerski): Google refuses drive.appdata in the TV sign-in
+ * ("invalid_scope"); drive.file is allowed there and still doesn't open the rest of the Drive.
  */
 class DriveAuth(
     private val http: OkHttpClient, private val clientId: String, private val clientSecret: String,
@@ -62,7 +63,12 @@ class DriveAuth(
 ) {
     suspend fun start(nowMs: Long = System.currentTimeMillis()): DriveCode {
         val body = FormBody.Builder().add("client_id", clientId).add("scope", SCOPE).build()
-        val o = JSONObject(http.call(Request.Builder().url("$oauthBase/device/code").post(body).build()).text())
+        // Google's own words when it refuses (#197: "invalid_scope" was shown as "check the client ID").
+        val o = http.call(Request.Builder().url("$oauthBase/device/code").post(body).build()).use { r ->
+            val json = JSONObject(r.body?.string().orEmpty().ifEmpty { "{}" })
+            if (!r.isSuccessful) throw IOException(listOf(json.optString("error"), json.optString("error_description")).filter { it.isNotEmpty() }.joinToString(": ").ifEmpty { "HTTP ${r.code}" })
+            json
+        }
         return DriveCode(
             o.getString("device_code"), o.getString("user_code"), o.optString("verification_url", o.optString("verification_uri")),
             o.optInt("interval", 5), nowMs + o.optLong("expires_in", 1800) * 1000,
@@ -90,11 +96,11 @@ class DriveAuth(
     }
 
     companion object {
-        const val SCOPE = "https://www.googleapis.com/auth/drive.appdata"
+        const val SCOPE = "https://www.googleapis.com/auth/drive.file"
     }
 }
 
-/** The viewer's own Google Drive: one file in the app's hidden folder, which only this app sees. */
+/** The viewer's own Google Drive: one file in a "Tiviate" folder this app made (drive.file: it sees only its own files). */
 class DriveStore(
     private val http: OkHttpClient, private val auth: DriveAuth, private val refreshToken: String,
     private val driveBase: String = "https://www.googleapis.com",
@@ -107,11 +113,23 @@ class DriveStore(
         return "Bearer ${t.first}"
     }
 
-    private suspend fun fileId(): String? {
-        val q = "name='$SYNC_FILE'"
-        val url = "$driveBase/drive/v3/files?spaces=appDataFolder&fields=files(id)&q=" + java.net.URLEncoder.encode(q, "UTF-8")
+    private suspend fun find(q: String): String? {
+        val url = "$driveBase/drive/v3/files?fields=files(id)&q=" + java.net.URLEncoder.encode("$q and trashed=false", "UTF-8")
         val files = JSONObject(http.call(Request.Builder().url(url).header("Authorization", bearer()).build()).text()).optJSONArray("files")
         return files?.takeIf { it.length() > 0 }?.getJSONObject(0)?.getString("id")
+    }
+
+    private suspend fun folderId(create: Boolean): String? {
+        find("name='$FOLDER' and mimeType='$FOLDER_TYPE'")?.let { return it }
+        if (!create) return null
+        val meta = JSONObject().put("name", FOLDER).put("mimeType", FOLDER_TYPE).toString()
+        val made = http.call(Request.Builder().url("$driveBase/drive/v3/files?fields=id").post(meta.toRequestBody(JSON_TYPE)).header("Authorization", bearer()).build()).text()
+        return JSONObject(made).getString("id")
+    }
+
+    private suspend fun fileId(): String? {
+        val folder = folderId(create = false) ?: return null
+        return find("name='$SYNC_FILE' and '$folder' in parents")
     }
 
     override suspend fun read(): String? {
@@ -122,7 +140,7 @@ class DriveStore(
     override suspend fun write(json: String) {
         val id = fileId()
         val request = if (id == null) {
-            val meta = JSONObject().put("name", SYNC_FILE).put("parents", org.json.JSONArray().put("appDataFolder")).toString()
+            val meta = JSONObject().put("name", SYNC_FILE).put("parents", org.json.JSONArray().put(folderId(create = true))).toString()
             val body = MultipartBody.Builder().setType("multipart/related".toMediaType())
                 .addPart(meta.toRequestBody(JSON_TYPE)).addPart(json.toRequestBody(JSON_TYPE)).build()
             Request.Builder().url("$driveBase/upload/drive/v3/files?uploadType=multipart").post(body)
@@ -130,6 +148,11 @@ class DriveStore(
             Request.Builder().url("$driveBase/upload/drive/v3/files/$id?uploadType=media").patch(json.toRequestBody(JSON_TYPE))
         }
         http.call(request.header("Authorization", bearer()).build()).text()
+    }
+
+    private companion object {
+        const val FOLDER = "Tiviate"
+        const val FOLDER_TYPE = "application/vnd.google-apps.folder"
     }
 }
 

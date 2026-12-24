@@ -123,6 +123,8 @@ class AiChatTest {
         assertEquals(AiException.Kind.KEY, failure(401, JSONObject("""{"error":{"message":"invalid x-api-key"}}"""), "").kind)
         assertEquals(AiException.Kind.CREDIT, failure(400, JSONObject("""{"error":{"message":"Your credit balance is too low"}}"""), "").kind)
         assertEquals(AiException.Kind.CREDIT, failure(429, null, "slow down").kind)
+        // Reports 388-393: a model the free plan doesn't include at all is a model problem (another one is taken).
+        assertEquals(AiException.Kind.MODEL, failure(429, JSONObject("""{"error":{"message":"Quota exceeded for metric: x, limit: 0, model: computer-use-preview"}}"""), "").kind)
         assertEquals(AiException.Kind.BUSY, failure(529, JSONObject("""{"error":{"type":"overloaded_error","message":"Overloaded"}}"""), "").kind)
         assertEquals(AiException.Kind.MODEL, failure(404, JSONObject("""{"error":{"message":"model: nope"}}"""), "").kind)
         assertEquals("Overloaded", failure(529, JSONObject("""{"error":{"message":"Overloaded"}}"""), "").detail)

@@ -15,6 +15,16 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class SettingsTest {
 
+    /** Reddit (n8th8n): what suits one box's decoders and speakers stays on it when devices sync; a backup keeps it. */
+    @Test
+    fun playbackHardwareSettingsStayOnTheirDevice() {
+        listOf("tunneling", "prefer_software_decoder", "match_refresh_rate", "buffer_preset", "audio_passthrough", "audio_offset_ms").forEach {
+            assertTrue(it, SettingsStore.syncLocal(it))
+            assertFalse("$it is still in a backup", SettingsStore.deviceOnly(it))
+        }
+        assertFalse("favourites and looks still sync", SettingsStore.syncLocal("accent"))
+    }
+
     /** Crash report (0.8.0, an H96 box with a full disk): a setting that can't be saved is lost, not the app. */
     @Test
     fun aSettingThatCantBeSavedDoesNotCloseTiviate() = runBlocking {

@@ -1190,7 +1190,21 @@ private fun RecordingSection() {
     val scope = rememberCoroutineScope()
     val context = androidx.compose.ui.platform.LocalContext.current
     val settings by graph.settings.settings.collectAsStateWithLifecycle(graph.settings.latest)
-    val folders = remember { app.tiviate.data.record.Recordings.folders(context) }
+    // Discussion #194 (dav-hofmann): a USB drive plugged in while Tiviate ran wasn't offered until the app restarted.
+    // The drives are listed again whenever Android says one came or went.
+    var drives by remember { mutableStateOf(0) }
+    androidx.compose.runtime.DisposableEffect(context) {
+        val receiver = object : android.content.BroadcastReceiver() {
+            override fun onReceive(c: android.content.Context, i: android.content.Intent) { drives++ }
+        }
+        val filter = android.content.IntentFilter().apply {
+            addAction(android.content.Intent.ACTION_MEDIA_MOUNTED); addAction(android.content.Intent.ACTION_MEDIA_UNMOUNTED)
+            addAction(android.content.Intent.ACTION_MEDIA_REMOVED); addAction(android.content.Intent.ACTION_MEDIA_EJECT); addDataScheme("file")
+        }
+        androidx.core.content.ContextCompat.registerReceiver(context, receiver, filter, androidx.core.content.ContextCompat.RECEIVER_NOT_EXPORTED)
+        onDispose { runCatching { context.unregisterReceiver(receiver) } }
+    }
+    val folders = remember(drives) { app.tiviate.data.record.Recordings.folders(context) }
     val current = app.tiviate.data.record.Recordings.folder(context, settings.recordingFolder)
     val index = folders.indexOfFirst { it.path == current.path }.coerceAtLeast(0)
     SectionColumn {

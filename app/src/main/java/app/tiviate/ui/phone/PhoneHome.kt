@@ -199,7 +199,11 @@ fun PhoneHome() {
             val q = query.trim()
             val found by androidx.compose.runtime.produceState(emptyList<app.tiviate.data.db.ChannelEntity>(), q, playlist?.id) {
                 kotlinx.coroutines.delay(200) // not a query per key
-                value = playlist?.id?.takeIf { q.isNotEmpty() }?.let { graph.channels.searchChannels(it, q, settings.searchFavoritesFirst) }.orEmpty()
+                // Report 402: a radio channel in another playlist wasn't found here; the active playlist first, then the others,
+                // as the Search screen does.
+                value = playlist?.id?.takeIf { q.isNotEmpty() }?.let { pid ->
+                    (listOf(pid) + playlists.filter { it.enabled && it.id != pid }.map { it.id }).flatMap { graph.channels.searchChannels(it, q, settings.searchFavoritesFirst) }
+                }.orEmpty()
             }
             LaunchedEffect(found) { vm.loadNowNext(found.mapNotNull { it.epgRef }) }
             Box(Modifier.weight(1f).fillMaxWidth().background(Tokens.Background)) {

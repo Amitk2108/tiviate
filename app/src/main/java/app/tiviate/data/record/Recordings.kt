@@ -214,10 +214,14 @@ object Recordings {
         val r = graph.db.recordings().get(id) ?: return
         stopping += id
         WorkManager.getInstance(context).cancelUniqueWork(workName(id))
-        r.path?.let { path ->
-            // A recording kept as a folder is listed by its master list: the folder goes with it.
-            val file = File(path)
-            runCatching { if (file.name == StreamRecorder.LIST) file.parentFile?.deleteRecursively() else file.delete() }
+        // GitHub #191: callers run on the main thread, and a big file or a folder of segments on a USB drive takes seconds:
+        // the app froze, and keys pressed meanwhile made Android close it as not responding.
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            r.path?.let { path ->
+                // A recording kept as a folder is listed by its master list: the folder goes with it.
+                val file = File(path)
+                runCatching { if (file.name == StreamRecorder.LIST) file.parentFile?.deleteRecursively() else file.delete() }
+            }
         }
         graph.db.recordings().delete(id)
     }

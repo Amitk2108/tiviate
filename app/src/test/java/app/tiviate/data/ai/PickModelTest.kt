@@ -18,6 +18,17 @@ class PickModelTest {
         assertEquals("models/gemini-3.5-flash", pickModel(gemini))
     }
 
+    /** Reports 388-393: a computer-use preview came first in Gemini's list and was taken. */
+    @Test
+    fun specialPurposeAndPreviewModelsLose() {
+        val gemini = listOf(
+            "models/gemini-2.5-computer-use-preview-10-2025", "models/gemini-2.5-flash", "models/gemini-2.5-flash-preview-09-2025",
+            "models/gemini-2.5-pro", "models/gemini-live-2.5-flash",
+        )
+        assertEquals("models/gemini-2.5-flash", pickModel(gemini))
+        assertEquals("models/gemini-2.5-pro", pickModel(listOf("models/gemini-2.5-computer-use-preview-10-2025", "models/gemini-2.5-pro")))
+    }
+
     @Test
     fun theOneThatFailedIsLeftOut() {
         assertEquals("models/gemini-3.5-pro", pickModel(listOf("models/gemini-3.5-flash", "models/gemini-3.5-pro"), avoid = "models/gemini-3.5-flash"))

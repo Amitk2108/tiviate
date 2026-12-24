@@ -218,9 +218,10 @@ class Assistant internal constructor(
     private fun chatFor(s: AppSettings, device: String): AiChat {
         val service = s.aiService
         if (service == AiService.OFF) throw AiException(AiException.Kind.KEY, "No AI service chosen")
+        // The key first: without one no model can be listed, and "No model chosen" hid the real cause (report 397).
+        if (service.needsKey && s.aiKey.isNullOrBlank()) throw AiException(AiException.Kind.KEY, "No key")
         val model = s.aiModel ?: service.defaultModel ?: throw AiException(AiException.Kind.MODEL, "No model chosen")
         val address = s.aiAddress?.ifBlank { null } ?: service.address ?: throw AiException(AiException.Kind.OTHER, "No address")
-        if (service.needsKey && s.aiKey.isNullOrBlank()) throw AiException(AiException.Kind.KEY, "No key")
         val compact = compactFor == "$service|$model|$address"
         val key = "$service|$model|$address|${s.aiKey.hashCode()}|${I18n.current}|$device|$compact"
         chat?.takeIf { chatFor == key }?.let { return it }
@@ -1090,7 +1091,20 @@ class Assistant internal constructor(
  * then a fast general one ("flash", "versatile", "mini", "chat") first, else the first left.
  */
 internal fun pickModel(models: List<String>, avoid: String? = null): String? {
-    val skip = listOf("whisper", "tts", "embed", "guard", "image", "audio", "moderation", "transcribe", "speech", "imagen", "veo", "aqa", "dall", "realtime", "search", "safeguard", "orpheus", "playai")
+    // Reports 388-393: "gemini-2.5-computer-use-preview" was taken, which free accounts can't use: special-purpose models
+    // are left out, and a stable fast one wins over previews.
+    val skip = listOf(
+        "whisper", "tts", "embed", "guard", "image", "audio", "moderation", "transcribe", "speech", "imagen", "veo", "aqa", "dall",
+        "realtime", "search", "safeguard", "orpheus", "playai", "computer-use", "robotics", "live", "learnlm", "vision",
+    )
     val chat = models.filter { m -> m != avoid && skip.none { it in m.lowercase() } }
-    return chat.firstOrNull { m -> listOf("flash", "versatile", "mini", "chat").any { it in m.lowercase() } && "lite" !in m.lowercase() } ?: chat.firstOrNull()
+    fun score(m: String): Int {
+        val l = m.lowercase()
+        var s = 0
+        if (listOf("flash", "versatile", "mini", "chat", "small").any { it in l }) s += 4
+        if ("preview" in l || "exp" in l) s -= 3
+        if ("lite" in l || "nano" in l) s -= 1
+        return s
+    }
+    return chat.maxByOrNull(::score) // the first of the best, in the service's order
 }

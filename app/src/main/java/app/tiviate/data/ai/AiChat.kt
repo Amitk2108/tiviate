@@ -95,6 +95,8 @@ internal fun failure(code: Int, json: JSONObject?, text: String): AiException {
     val lower = message.lowercase()
     val kind = when {
         code == 401 || code == 403 -> AiException.Kind.KEY
+        // Reports 388-393: a model the account's plan doesn't include at all ("limit: 0"): another model, not more credit.
+        "limit: 0" in lower -> AiException.Kind.MODEL
         code == 402 || "credit" in lower || "balance" in lower || "quota" in lower || "billing" in lower -> AiException.Kind.CREDIT
         code == 404 || (code == 400 && "model" in lower) -> AiException.Kind.MODEL
         code == 429 -> AiException.Kind.CREDIT
@@ -271,9 +273,9 @@ internal class OpenAiChat(
 internal fun newChat(http: OkHttpClient, s: app.tiviate.data.AppSettings, system: String, tools: List<AiTool>, history: JSONArray? = null): AiChat {
     val service = s.aiService
     if (service == AiService.OFF) throw AiException(AiException.Kind.KEY, "No AI service chosen")
+    if (service.needsKey && s.aiKey.isNullOrBlank()) throw AiException(AiException.Kind.KEY, "No key")
     val model = s.aiModel ?: service.defaultModel ?: throw AiException(AiException.Kind.MODEL, "No model chosen")
     val address = s.aiAddress?.ifBlank { null } ?: service.address ?: throw AiException(AiException.Kind.OTHER, "No address")
-    if (service.needsKey && s.aiKey.isNullOrBlank()) throw AiException(AiException.Kind.KEY, "No key")
     return if (service.isClaude) ClaudeChat(http, s.aiKey.orEmpty(), model, system, tools, address, history)
     else OpenAiChat(http, s.aiKey, model, system, tools, address, history)
 }

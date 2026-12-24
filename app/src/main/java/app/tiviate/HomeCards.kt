@@ -64,6 +64,7 @@ class HomeCards : ContentProvider() {
         private const val MIME = "image/png"
         private const val WIDTH = 640
         private const val HEIGHT = 360
+        private const val CARD_BACKGROUND = 0x80808080.toInt()
 
         /** The card's address for [playlistId]'s channel [stableKey]. */
         fun uri(packageName: String, playlistId: Long, stableKey: String): Uri =
@@ -73,7 +74,9 @@ class HomeCards : ContentProvider() {
         internal fun card(logo: Bitmap?, name: String): Bitmap {
             val out = Bitmap.createBitmap(WIDTH, HEIGHT, Bitmap.Config.ARGB_8888)
             val canvas = Canvas(out)
-            canvas.drawColor(0xFF0B1220.toInt())
+            // Discussion #195 (dav-hofmann): dark logos vanished on the dark navy; a half-clear mid grey keeps dark and
+            // light logos readable over the launcher's own background.
+            canvas.drawColor(CARD_BACKGROUND)
             if (logo != null && logo.width > 0 && logo.height > 0) {
                 val scale = minOf(WIDTH * 0.72f / logo.width, HEIGHT * 0.62f / logo.height)
                 val w = logo.width * scale

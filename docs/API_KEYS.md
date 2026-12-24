@@ -48,15 +48,18 @@ This product uses the TMDB API but is not endorsed or certified by TMDB.
 ## Sync with Google Drive (optional)
 
 **Settings → Sync → Way to sync: Your Google Drive** keeps your setup (playlists, favourites, groups, watch progress,
-settings) in a **hidden app folder in your own Google Drive**: the app can see only that folder, not your files, and
-nothing goes to a server of ours. Like the keys above, it needs a free key from your own Google account, made once:
+settings) in a **"Tiviate" folder in your own Google Drive**: the app can see only the files it made there, not your
+other files, and nothing goes to a server of ours. Like the keys above, it needs a free key from your own Google account, made once:
 
 1. Open [console.cloud.google.com](https://console.cloud.google.com/) and create a project (any name, e.g. "My TV").
 2. **APIs & Services → Library**: find **Google Drive API** and press **Enable**.
 3. **APIs & Services → OAuth consent screen** (Google Auth Platform): app name of your choice, your email, audience
-   **External**. Under **Data access** add the scope `.../auth/drive.appdata` ("See, create and delete its own
-   configuration data in your Google Drive"). Then **Publish app** ("In production"): this scope needs no review by
-   Google. (Left in "Testing", add your Google account as a test user; Google then signs you out every 7 days.)
+   **External**. Under **Data access** add the scope `.../auth/drive.file` ("See, edit, create and delete only the
+   specific Google Drive files you use with this app"). Google's TV sign-in refuses `drive.appdata` (versions before
+   0.9.20 asked for it). Then **Publish app** ("In production"): this scope needs no review by Google; if Google asks
+   for **Branding** first, fill in the app name and your email there (a home page and privacy policy link are only
+   needed for apps others use). Left in "Testing", add your Google account as a test user; Google then signs you out
+   every 7 days.
 4. **APIs & Services → Credentials → Create credentials → OAuth client ID**, type **TVs and Limited Input devices**.
    Copy the **Client ID** and the **Client secret**.
 5. In the app: **Settings → Sync → Your Google Drive**, enter both, press **Sign in with Google**. On your phone or

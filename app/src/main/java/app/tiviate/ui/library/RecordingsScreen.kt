@@ -13,6 +13,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -50,6 +52,8 @@ fun RecordingsScreen() {
     val recordings by remember { graph.db.recordings().observeAll() }.collectAsStateWithLifecycle(emptyList())
     val first = remember { FocusRequester() }
     LaunchedEffect(recordings.isNotEmpty()) { focusSoon(first) }
+    // GitHub #191: a delete can take a while on a USB drive; the row says so instead of looking stuck.
+    var deleting by remember { mutableStateOf(emptySet<Long>()) }
 
     fun play(r: RecordingEntity) {
         val path = r.path ?: return
@@ -82,7 +86,13 @@ fun RecordingsScreen() {
                             RecordingStatus.SCHEDULED -> ActionButton(t("Cancel"), { graph.appScope.launch { Recordings.stop(context, r.id) } }, firstModifier, tag = "recording_cancel_$i")
                         }
                         if (r.status != RecordingStatus.RECORDING) {
-                            ActionButton(t("Delete"), { graph.appScope.launch { Recordings.delete(context, r.id) } }, if (r.status == RecordingStatus.DONE || r.status == RecordingStatus.SCHEDULED) Modifier else firstModifier, tag = "recording_delete_$i", danger = true)
+                            val busy = r.id in deleting
+                            ActionButton(if (busy) t("Deleting…") else t("Delete"), {
+                                if (!busy) {
+                                    deleting = deleting + r.id
+                                    graph.appScope.launch { try { Recordings.delete(context, r.id) } finally { deleting = deleting - r.id } }
+                                }
+                            }, if (r.status == RecordingStatus.DONE || r.status == RecordingStatus.SCHEDULED) Modifier else firstModifier, tag = "recording_delete_$i", danger = true)
                         }
                     }
                 }

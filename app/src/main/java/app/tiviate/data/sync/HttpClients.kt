@@ -29,10 +29,24 @@ object HttpClients {
         .dns(Ipv4FirstDns())
         .cookieJar(SessionCookies())
         .addInterceptor { chain ->
-            val req = chain.request()
+            val req = withUrlLogin(chain.request())
             chain.proceed(if (req.header("User-Agent") == null) req.newBuilder().header("User-Agent", userAgent).build() else req)
         }
         .build()
+
+    /**
+     * GitHub #193 (zlxyc, a Tvheadend link "http://user:pass@host:9981/playlist/auth/channels"): the login in the address
+     * was never sent, as OkHttp doesn't, and the server answered 401. It goes as HTTP Basic login, as browsers send it, and
+     * leaves the address. A request that already carries its own login keeps it.
+     */
+    internal fun withUrlLogin(req: Request): Request {
+        val url = req.url
+        if (url.username.isEmpty() || req.header("Authorization") != null) return req
+        return req.newBuilder()
+            .url(url.newBuilder().username("").password("").build())
+            .header("Authorization", okhttp3.Credentials.basic(url.username, url.password))
+            .build()
+    }
 }
 
 /**
