@@ -2,6 +2,29 @@
 
 All notable changes to Tiviate. Versions follow `versionName` in `app/build.gradle.kts`.
 
+## 0.9.20 — 2026-12-24
+
+### New
+- **From the start** (discussion #184, #105): the programme on air plays from its beginning through the channel's archive, from the player's options or the TV guide's long-OK menu. The bar can't jump past now; at the live edge or the programme's end it goes on live.
+- **Every sound track on HLS channels** (Settings → Playback, off by default; reports 278, 279, 330): channels that show one sound track where other players show two read the stream's own tracks. Any trouble falls back to the usual player.
+- **Guide time per channel in minutes** (Reddit, ex58): the channel menu's Guide time now has ±5, 10, 15 and 45 minute steps and shows its value; the guide updates at once.
+- **Phones** (#190, discussion #189): Audio, Subtitles, Quality and the Sleep timer open as a sheet over the upright screen; Picture-in-picture and Other player are in the row; Ask Tiviate is in the bottom bar.
+- **Manage groups for Movies & Series on phones and tablets** (Reddit): a button on the page; it was only in a menu the remote's Left opens.
+- **Filter for long AI model lists** (#192): a word like "free" or "deepseek" narrows OpenRouter's list.
+
+### Fixed
+- **Sync carried one box's playback settings to the others** (Reddit, n8th8n): tunnelling, decoders, refresh rate, buffer, passthrough, audio offset and sound options now stay on each device; a backup still keeps them.
+- **Deleting a recording froze Tiviate, and keys pressed meanwhile closed it** (#191): the files are deleted in the background, and the row says "Deleting…".
+- **Google Drive sync refused with "invalid_scope"** (#197): Google's TV sign-in doesn't allow the hidden app folder, so the setup now goes to a "Tiviate" folder the app made (it still sees only its own files), and Google's own error is shown. Sign in again once.
+- **Playlist links with the login in them** (`http://user:pass@server/…`) answered 401 (#193): the login is sent.
+- **Ask Tiviate**: "No model chosen" when the key was missing (report 397); a computer-use preview model picked automatically, which free accounts can't use (reports 388-393).
+- **One stalled channel made every channel use the software video decoder** until Tiviate restarted: slow, with greyish colours on some TVs (#172). It now applies to that channel only.
+- **The info bar over bright pictures when OK opens the options** (discussion #183): it gets the info bar's dark backing there too.
+- **The phone's channel search** looks in every playlist, as Search does (report 402).
+- **A USB drive plugged in while Tiviate runs** shows up in the recording folders (discussion #194).
+- **Home screen cards** on a half-clear grey: dark logos were lost on the dark background (discussion #195).
+- **Last channel and the Recent cards** have icons of their own (report 394).
+
 ## 0.9.19 — 2026-12-23
 
 ### Fixed

@@ -494,8 +494,6 @@ class Media3Engine(
             // Reports 327 and 336 (Galaxy S24/S25): every Full HD channel with MP2 sound stayed loading on Samsung's own MP2
             // decoder, while 720p channels with AAC played. FFmpeg's takes MP2 there, as VLC and Kodi decode it.
             if (mimeType == MimeTypes.AUDIO_MPEG_L2 && FFMPEG_MP2) return@setMediaCodecSelector all.filterNot { it.name.startsWith(SAMSUNG_CODEC) }
-            // Report 401: no device decoder gave pictures; with none offered here, FFmpeg's video renderer takes the stream.
-            if (ffmpegVideo && MimeTypes.isVideo(mimeType) && ffmpegDecodes(mimeType)) return@setMediaCodecSelector emptyList()
             val ordered = if (softwareFirst) all.sortedBy { it.hardwareAccelerated } else all
             ordered.filterNot { it.name in avoidedDecoders }.ifEmpty { ordered }
         }
@@ -632,10 +630,9 @@ class Media3Engine(
         tunnelledRate.reset()
         if (player.playbackParameters.speed != 1f) player.setPlaybackSpeed(1f) // a film's speed never carries over
         if (speedChanged) { speedChanged = false; rebuildBeforeStart = true } // the viewer's sound and tunnelling again
-        // The video decoder this channel needed (the device's, software or FFmpeg's): a new player when it differs.
-        val wantSoftware = channelKey in softwareVideoChannels || channelKey in ffmpegVideoChannels
-        val wantFfmpeg = channelKey in ffmpegVideoChannels
-        if (wantSoftware != softwareVideo || wantFfmpeg != ffmpegVideo) { softwareVideo = wantSoftware; ffmpegVideo = wantFfmpeg; rebuildBeforeStart = true }
+        // The video decoder this channel needed (the device's or the software one): a new player when it differs.
+        val wantSoftware = channelKey in softwareVideoChannels
+        if (wantSoftware != softwareVideo) { softwareVideo = wantSoftware; rebuildBeforeStart = true }
         _state.value = PlaybackState(channelKey = channelKey, isBuffering = true)
         startCurrent()
     }
@@ -779,17 +776,10 @@ class Media3Engine(
     private var softwareVideo = false
 
     /**
-     * Report 401 (Galaxy S25 Ultra, Full HD channels): the hardware and then the software decoder took thousands of pictures
-     * and gave one back, while the sound played. FFmpeg's decoder (as VLC and Kodi use) from then on, for this run of the app.
-     */
-    private var ffmpegVideo = false
-
-    /**
-     * The channels that needed the software or FFmpeg video decoder. GitHub #172: one stalled channel switched every channel
-     * to the software decoder until Tiviate restarted, and a TV then played them all slowly and with greyish colours.
+     * The channels that needed the software video decoder. GitHub #172: one stalled channel switched every channel to the
+     * software decoder until Tiviate restarted, and a TV then played them all slowly and with greyish colours.
      */
     private val softwareVideoChannels = mutableSetOf<String>()
-    private val ffmpegVideoChannels = mutableSetOf<String>()
     private val frozenPicture = FrozenPictureWatch()
 
     /** The video decoder gave its pictures out of order: the device's next decoder (its other hardware one, then software). */
@@ -827,12 +817,6 @@ class Media3Engine(
                 softwareVideo = true
                 request?.channelKey?.let(softwareVideoChannels::add)
                 app.tiviate.data.EventLog.note("Player", "Stuck with the stream downloaded and no pictures out: software video decoder for this channel")
-            }
-            pictureStuck && (softwareVideo || settings.preferSoftwareDecoder) && !ffmpegVideo && !settings.useTunneling &&
-                p.videoFormat?.sampleMimeType?.let(::ffmpegDecodes) == true -> {
-                ffmpegVideo = true
-                request?.channelKey?.let(ffmpegVideoChannels::add)
-                app.tiviate.data.EventLog.note("Player", "Still no pictures out of the software decoder: FFmpeg's video decoder (${p.videoFormat?.sampleMimeType}) for this channel")
             }
             !softwareAudio && !settings.preferSoftwareAudio && p.audioFormat != null -> {
                 softwareAudio = true
@@ -1495,9 +1479,6 @@ class Media3Engine(
             MimeTypes.AUDIO_DTS, MimeTypes.AUDIO_DTS_HD, MimeTypes.AUDIO_MPEG_L2,
         )
         private const val SAMSUNG_CODEC = "c2.sec."
-        /** Whether the FFmpeg extension in this build decodes [mimeType] (video/avc, video/hevc, video/mpeg2 in this one). */
-        private fun ffmpegDecodes(mimeType: String): Boolean =
-            runCatching { androidx.media3.decoder.ffmpeg.FfmpegLibrary.supportsFormat(mimeType) }.getOrDefault(false)
         /** Whether the FFmpeg extension in this build decodes MP2 (it falls back to the device's decoder when not). */
         private val FFMPEG_MP2: Boolean by lazy {
             runCatching { androidx.media3.decoder.ffmpeg.FfmpegLibrary.supportsFormat(MimeTypes.AUDIO_MPEG_L2) }.getOrDefault(false)

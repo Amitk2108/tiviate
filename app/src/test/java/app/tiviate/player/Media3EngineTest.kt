@@ -372,7 +372,7 @@ class Media3EngineTest {
         engine.archiveSpan = start to start + 60 * 60_000
         engine.archiveToNow = true
         engine.seekTo(50 * 60_000L)
-        assertTrue("not past now (${engine.seekInfo()?.positionMs})", engine.seekInfo()!!.positionMs in 18 * 60_000L..19 * 60_000L)
+        assertTrue("not past now (${engine.seekInfo()?.positionMs})", engine.seekInfo()!!.positionMs in 18 * 60_000L..19 * 60_000L + 1_000) // "now" moves on between the two clock reads
         engine.archiveToNow = false // a programme that ended: the whole of it, as before
         engine.seekTo(50 * 60_000L)
         assertEquals(50 * 60_000L, engine.seekInfo()!!.positionMs)

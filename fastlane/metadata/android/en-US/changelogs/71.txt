@@ -1,0 +1,2 @@
+New: From the start for the programme on air; every sound track on HLS channels (setting); guide time per channel in minutes; phone pickers as sheets; filter for AI models.
+Fixed: sync no longer copies one box's playback settings; deleting recordings froze the app; Google Drive sign-in; logins in playlist links; Ask Tiviate model choice.
