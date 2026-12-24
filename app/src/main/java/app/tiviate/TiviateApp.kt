@@ -38,6 +38,27 @@ class TiviateApp : Application(), SingletonImageLoader.Factory {
         graph.appScope.launch(kotlinx.coroutines.Dispatchers.IO) {
             graph.settings.settings.map { it.logoFolder }.distinctUntilChanged().collect { app.tiviate.ui.components.LocalLogos.index(this@TiviateApp, it) }
         }
+        // Reports 403 and 404 (Fire TV, 384 MB): Tiviate ran out of memory and the log didn't say what held it. Once the memory
+        // in use passes 80 %, the log says how much and what was going on, once until it falls back.
+        graph.appScope.launch(kotlinx.coroutines.Dispatchers.Default) {
+            var said = false
+            while (true) {
+                kotlinx.coroutines.delay(60_000)
+                val rt = Runtime.getRuntime()
+                val used = rt.totalMemory() - rt.freeMemory()
+                val high = used > rt.maxMemory() / 5 * 4
+                if (high && !said) {
+                    val s = graph.settings.latest
+                    val engine = graph.player.engine
+                    app.tiviate.data.EventLog.note(
+                        "Memory", "${used shr 20} of ${rt.maxMemory() shr 20} MB in use; playing=${engine.state.value.isPlaying}, " +
+                            "buffered=${kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) { runCatching { engine.stats().bufferedMs / 1000 }.getOrNull() }} s, " +
+                            "rewind=${s.liveRewind}, buffer=${s.bufferPreset.name}",
+                    )
+                }
+                said = high
+            }
+        }
     }
 
     override fun newImageLoader(context: PlatformContext): ImageLoader {

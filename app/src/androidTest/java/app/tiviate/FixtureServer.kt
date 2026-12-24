@@ -89,6 +89,13 @@ class FixtureServer {
                     path == "/ts.m3u" -> MockResponse().setBody("#EXTM3U\n#EXTINF:-1 group-title=\"News\",TS Channel\n${url("/hls/video/index.m3u8")}\n")
                     // Rewind live TV (0.7.4): a plain live MPEG-TS channel (12 s of the test video per connection).
                     path == "/livets.m3u" -> MockResponse().setBody("#EXTM3U\n#EXTINF:-1 group-title=\"News\",Live TS\n${url("/live/plain/1.ts")}\n")
+                    // GitHub #174 (Phoenix TV): a ".php" link whose server sends a page asking for its app to an "ExoPlayerLib" User-Agent.
+                    path == "/agent.m3u" -> MockResponse().setBody("#EXTM3U\n#EXTINF:-1 group-title=\"News\",Agent Check\n${url("/agent/live.php")}\n")
+                    path == "/agent/live.php" && request.getHeader("User-Agent").orEmpty().contains("ExoPlayerLib") ->
+                        MockResponse().setHeader("Content-Type", "text/html").setBody("<html><body>Download our app to watch.</body></html>")
+                    path == "/agent/live.php" -> MockResponse().setHeader("Content-Type", "video/mp2t").setChunkedBody(
+                        okio.Buffer().apply { (0..2).forEach { write(assets.open("fixture/hls/video/seg0$it.ts").use { s -> s.readBytes() }) } }, 64 * 1024,
+                    )
                     // Reddit (Cool_Preference4053): a live MPEG-TS channel with two audio languages (English, German), 12 s.
                     // Raima (TOX3): an HLS playlist that names only the video codec, while its segments also carry sound.
                     path == "/videocodec.m3u" -> MockResponse().setBody("#EXTM3U\n#EXTINF:-1 group-title=\"News\",Codec Only Video\n${url("/vo/master.m3u8")}\n")

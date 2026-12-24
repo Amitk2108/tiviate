@@ -2,6 +2,17 @@
 
 All notable changes to Tiviate. Versions follow `versionName` in `app/build.gradle.kts`.
 
+## 0.9.23 — 2026-12-24
+
+### New
+- **Each channel's sound and subtitles are remembered after Tiviate closes** (GitHub #172): the sound track and subtitles picked on a channel (subtitles off too) come back the next time it plays, also after a restart. They stay on the device they were picked on.
+
+### Fixed
+- **Phoenix TV and other FLV channels from ".php" links didn't play** (GitHub #174, found by zzq12345): their server sends a page asking for its own app when the player's name ("ExoPlayerLib") is in the request. When a link reads neither as a stream nor as an HLS list, Tiviate asks once more without that word.
+- **A live FLV stream stamped hours in never showed a picture** (GitHub #174): when the first frame comes far past zero and the stream can't seek, it now starts at zero.
+- **Ask Tiviate answered a channel's name with something else** (reports 405, 406): a message that is only a name, like "vtv", is looked up as a channel or programme.
+- **Out of memory on Fire TV** (reports 403, 404): the cause isn't known yet; once Tiviate's memory passes 80 %, the log now says how much is in use and what was playing, so the next report shows it.
+
 ## 0.9.22 — 2026-12-24
 
 ### New

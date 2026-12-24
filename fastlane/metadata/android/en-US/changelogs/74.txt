@@ -1,0 +1,1 @@
+New: each channel's sound and subtitle choice is remembered after Tiviate closes. Fixed: FLV channels from servers that refuse the player's name (Phoenix TV), FLV streams stamped hours in, and Ask Tiviate answering a channel's name with something else.

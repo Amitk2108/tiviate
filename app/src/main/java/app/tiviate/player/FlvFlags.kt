@@ -25,7 +25,7 @@ internal class FlvFlagsFix(private val flv: Extractor) : Extractor {
 
     override fun sniff(input: ExtractorInput): Boolean = flv.sniff(input)
 
-    override fun init(output: ExtractorOutput) = flv.init(output)
+    override fun init(output: ExtractorOutput) = flv.init(StartAtZero(output))
 
     override fun read(input: ExtractorInput, seekPosition: PositionHolder): Int {
         if (!checked && input.position == 0L) {
@@ -42,6 +42,35 @@ internal class FlvFlagsFix(private val flv: Extractor) : Extractor {
     override fun seek(position: Long, timeUs: Long) = flv.seek(position, timeUs)
 
     override fun release() = flv.release()
+
+    /**
+     * GitHub #174 (zzq12345, Phoenix TV): a live FLV whose first frame is stamped hours in (38 there) and whose header gives
+     * a duration never showed a picture, the player waiting for that time. Frames move back so it starts at zero, when the
+     * first one comes over [LATE_US] in and the stream can't seek; files that start at zero are left as they are.
+     */
+    internal class StartAtZero(private val output: ExtractorOutput) : ExtractorOutput by output {
+        private var seekable = false
+        private var shiftUs = androidx.media3.common.C.TIME_UNSET
+
+        override fun seekMap(seekMap: androidx.media3.extractor.SeekMap) {
+            seekable = seekMap.isSeekable
+            output.seekMap(seekMap)
+        }
+
+        override fun track(id: Int, type: Int): androidx.media3.extractor.TrackOutput {
+            val track = output.track(id, type)
+            return object : androidx.media3.extractor.TrackOutput by track {
+                override fun sampleMetadata(timeUs: Long, flags: Int, size: Int, offset: Int, cryptoData: androidx.media3.extractor.TrackOutput.CryptoData?) {
+                    if (shiftUs == androidx.media3.common.C.TIME_UNSET) shiftUs = if (!seekable && timeUs > LATE_US) timeUs else 0
+                    track.sampleMetadata(timeUs - shiftUs, flags, size, offset, cryptoData)
+                }
+            }
+        }
+
+        companion object {
+            const val LATE_US = 10_000_000L
+        }
+    }
 
     /** The stream as read, with [add] set in the header's flags byte. */
     private class FlagsInput(input: ExtractorInput, private val add: Int) : ForwardingExtractorInput(input) {

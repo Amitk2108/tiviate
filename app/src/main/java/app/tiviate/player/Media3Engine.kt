@@ -67,6 +67,8 @@ class Media3Engine(
         val originalUrl: String = url,
         /** The stream has played at least once: later errors reconnect to the same link, no format guessing. */
         val played: Boolean = false,
+        /** Asked once more without "ExoPlayerLib" in the User-Agent (GitHub #174). */
+        val plainAgent: Boolean = false,
         /** Decided when it first plays: a film (fixed length), not live. A live list that later ends stays live. */
         val film: Boolean = false,
         /** An archive link was checked once its window was known (did the server ignore the archive query?). */
@@ -909,6 +911,15 @@ class Media3Engine(
                 startCurrent()
                 return
             }
+            // GitHub #174 (zzq12345, Phoenix TV): some servers answer a User-Agent with "ExoPlayerLib" in it with a page asking
+            // for their own app instead of the stream. Read neither as a stream nor as an HLS list: once more without it.
+            // shortcut: nothing remembers it, each tune asks three times (a second or two); remember the host if it's common.
+            r.forcedMime == MimeTypes.APPLICATION_M3U8 && !r.played && !r.plainAgent && unreadable(error) && EXO_AGENT.containsMatchIn(r.userAgent) -> {
+                app.tiviate.data.EventLog.note("Player", "${app.tiviate.data.Logs.archiveForm(r.url)}: not an HLS list either (${error.errorCodeName}); once more without \"ExoPlayerLib\" in the User-Agent")
+                request = r.copy(forcedMime = null, userAgent = EXO_AGENT.replace(r.userAgent, "").trim(), plainAgent = true)
+                startCurrent()
+                return
+            }
         }
         val status = httpStatus(error)
         val issue = PlaybackIssue.classify(status, error.errorCode)
@@ -1320,13 +1331,23 @@ class Media3Engine(
         (f.codecs?.substringBefore('.')?.takeIf { it.isNotBlank() } ?: f.sampleMimeType?.substringAfter('/') ?: "?").uppercase(Locale.ROOT)
 
     override fun selectAudio(option: TrackOption) {
-        request?.channelKey?.let { audioPicks[it] = TextPick(option.language, option.label, option.formatKey) }
+        request?.channelKey?.let { key -> TextPick(option.language, option.label, option.formatKey).let { audioPicks[key] = it; savePick(AUDIO_PICK, key, it) } }
         app.tiviate.data.EventLog.note("Player", "Audio picked: ${option.label}")
         applyAudio(option)
     }
 
-    /** GitHub #134 (zlxyc): the sound track picked on each channel, put back when it plays again, while Tiviate runs. */
-    private val audioPicks = HashMap<String, TextPick>()
+    /**
+     * GitHub #172 (351740531): the sound and subtitles picked on each channel are kept on this device, so they come back
+     * after Tiviate restarts too. shortcut: never trimmed (one short line per channel picked); trim if it grows large.
+     */
+    private val pickStore = context.getSharedPreferences("track_picks", Context.MODE_PRIVATE)
+
+    private fun savePick(kind: Char, key: String, pick: TextPick?) = pickStore.edit().putString("$kind$key", pick?.encode().orEmpty()).apply()
+
+    /** GitHub #134 (zlxyc): the sound track picked on each channel, put back when it plays again. */
+    private val audioPicks = HashMap<String, TextPick>().apply {
+        pickStore.all.forEach { (k, v) -> if (k.firstOrNull() == AUDIO_PICK) TextPick.decode(v as? String)?.let { put(k.drop(1), it) } }
+    }
     private var audioChecked = false
 
     /** The channel's own sound choice, if it has one; false lets the defaults (surround first, language) decide. */
@@ -1360,16 +1381,27 @@ class Media3Engine(
     }
 
     override fun selectText(option: TrackOption?) {
-        request?.channelKey?.let { textPicks[it] = option?.let { o -> TextPick(o.language, o.label, o.formatKey) } }
+        request?.channelKey?.let { key -> option?.let { o -> TextPick(o.language, o.label, o.formatKey) }.let { textPicks[key] = it; savePick(TEXT_PICK, key, it) } }
         // A manual pick wins: the automatic choice must not replace it as more tracks arrive.
         subtitlesChecked = true
         applyText(option)
     }
 
-    /** GitHub #126 (zlxyc): the subtitles picked on each channel (null = off), put back when it plays again, while Tiviate runs. */
-    private val textPicks = HashMap<String, TextPick?>()
+    /** GitHub #126 (zlxyc): the subtitles picked on each channel (null = off), put back when it plays again. */
+    private val textPicks = HashMap<String, TextPick?>().apply {
+        pickStore.all.forEach { (k, v) -> if (k.firstOrNull() == TEXT_PICK) put(k.drop(1), TextPick.decode(v as? String)) }
+    }
 
-    private data class TextPick(val language: String?, val label: String, val formatKey: String = "")
+    /** A track picked by hand; stored as one line (an empty line: subtitles off). */
+    internal data class TextPick(val language: String?, val label: String, val formatKey: String = "") {
+        fun encode() = listOf(language.orEmpty(), label, formatKey).joinToString(SEP)
+
+        companion object {
+            private const val SEP = "\u001F"
+            fun decode(line: String?): TextPick? = line?.takeIf { it.isNotEmpty() }?.split(SEP)?.takeIf { it.size == 3 }
+                ?.let { (language, label, format) -> TextPick(language.ifEmpty { null }, label, format) }
+        }
+    }
 
     /** The channel's own subtitle choice, if it has one; false lets the defaults decide. */
     private fun restoreSubtitles(): Boolean {
@@ -1647,6 +1679,18 @@ internal fun withOwnPlutoSession(url: String, sid: String, deviceId: String = PL
 private val PLUTO_DEVICE = java.util.UUID.randomUUID().toString()
 
 /** The player's buffer limit for a heap of [heapMax] bytes: a quarter of it, between 16 MB and Media3's own ~144 MB. */
+private const val AUDIO_PICK = 'a'
+private const val TEXT_PICK = 't'
+
+/** " ExoPlayerLib/1.11.1" in a User-Agent (GitHub #174). */
+internal val EXO_AGENT = Regex("""\s*ExoPlayerLib/\S+""")
+
+/** The stream's bytes weren't a format or list the player reads (as when a server sends a web page instead). */
+internal fun unreadable(error: PlaybackException) = error.errorCode in setOf(
+    PlaybackException.ERROR_CODE_PARSING_CONTAINER_UNSUPPORTED, PlaybackException.ERROR_CODE_PARSING_CONTAINER_MALFORMED,
+    PlaybackException.ERROR_CODE_PARSING_MANIFEST_MALFORMED, PlaybackException.ERROR_CODE_PARSING_MANIFEST_UNSUPPORTED,
+)
+
 internal fun bufferLimitBytes(heapMax: Long): Int = (heapMax / 4).coerceIn(16L shl 20, 144L shl 20).toInt()
 
 /** The HTTP status behind a playback error, if the server gave one. */
