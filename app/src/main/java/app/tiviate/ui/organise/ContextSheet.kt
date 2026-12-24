@@ -26,6 +26,7 @@ import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.Repeat
+import androidx.compose.material.icons.rounded.Replay
 import androidx.compose.material.icons.rounded.Restore
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Search
@@ -122,6 +123,8 @@ fun ChannelSheet(
     target: SheetTarget, onClose: () -> Unit, onDescription: (() -> Unit)? = null, onMessage: (String) -> Unit = {},
     /** The channel's programmes as a list (phones). */
     onProgrammes: (() -> Unit)? = null,
+    /** The programme on air now plays from its start (discussion #184): the screen goes to the video. */
+    onStartedOver: (() -> Unit)? = null,
 ) {
     val graph = LocalGraph.current
     val nav = LocalNavigator.current
@@ -275,6 +278,20 @@ fun ChannelSheet(
             add(SheetItem.Row("sheet_description", t("Programme description")) { onClose(); onDescription() })
             val start = target.programmeStartMs
             val stop = target.programmeStopMs
+            // Discussion #184 (drnks1-rgb), #105 (RWKomov): the programme on air from its start, through the channel's archive.
+            if (onStartedOver != null && ch != null && start != null && stop != null && app.tiviate.core.catchup.Catchup.fromStart(
+                    app.tiviate.core.catchup.Catchup.effectiveType(ch.catchupType, ch.catchupSource, settings.catchupGuess), ch.catchupSource, ch.catchupDays,
+                    start, stop, System.currentTimeMillis(),
+                )
+            ) {
+                add(SheetItem.Row("sheet_start_over", t("From the start")) {
+                    scope.launch {
+                        val played = graph.player.playCatchup(ch, graph.playlists.get(ch.playlistId), target.programmeTitle, start, stop)
+                        onClose()
+                        if (played) onStartedOver()
+                    }
+                })
+            }
             // Record the programme (on air now, or later).
             if (settings.recordingAllowed && ch != null && start != null && stop != null && stop > System.currentTimeMillis()) {
                 val booked = activeRecordings.firstOrNull { it.playlistId == ch.playlistId && it.stableKey == ch.stableKey && it.stopMs >= stop && it.startMs <= maxOf(start, it.startMs) && it.title == target.programmeTitle }
@@ -414,7 +431,7 @@ fun ChannelSheet(
 }
 
 /** The rows a kids profile keeps. */
-private val KIDS_ROWS = setOf("sheet_search", "sheet_settings", "sheet_description", "sheet_remind", "sheet_programmes", "sheet_favorite", "sheet_remove_recent")
+private val KIDS_ROWS = setOf("sheet_search", "sheet_settings", "sheet_description", "sheet_start_over", "sheet_remind", "sheet_programmes", "sheet_favorite", "sheet_remove_recent")
 
 private sealed interface SheetItem {
     /** A section's title: the programme (with its times), the channel (its logo and watch time) or the group. */
@@ -490,6 +507,7 @@ private val OPENS_SCREEN = setOf("sheet_programmes", "sheet_manage_favorites", "
 
 private val SHEET_ICONS: Map<String, ImageVector> = mapOf(
     "sheet_description" to Icons.Rounded.Info,
+    "sheet_start_over" to Icons.Rounded.Replay,
     "sheet_record" to Icons.Rounded.FiberManualRecord,
     "sheet_record_series" to Icons.Rounded.Repeat,
     "sheet_remind" to Icons.Rounded.Notifications,

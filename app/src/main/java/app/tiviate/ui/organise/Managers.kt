@@ -445,7 +445,7 @@ fun ReorderList(items: SnapshotStateList<Pair<String, String>>, onDrop: (List<Pa
 
 /** Names of the fullscreen option cards, for the "Option cards" setting. */
 val OPTION_CARD_TITLES = mapOf(
-    "option_channels" to "Channels", "option_guide" to "TV guide", "option_library" to "Movies & Series", "option_recordings" to "Recordings", "option_exit" to "Exit Tiviate", "option_archive" to "Archive", "option_playpause" to "Pause / Back to live", "option_previous" to "Last channel",
+    "option_channels" to "Channels", "option_guide" to "TV guide", "option_library" to "Movies & Series", "option_recordings" to "Recordings", "option_exit" to "Exit Tiviate", "option_archive" to "Archive", "option_start_over" to "From the start", "option_playpause" to "Pause / Back to live", "option_previous" to "Last channel",
     "option_audio" to "Audio", "option_speed" to "Speed", "option_subtitles" to "Subtitles", "option_display" to "Display", "option_zoom" to "Zoom",
     "option_quality" to "Quality", "option_audio_sync" to "Audio sync", "option_stats" to "Stats", "option_sleep" to "Sleep timer", "option_screen_off" to "Screen off",
     "option_record" to "Record", "option_multiview" to "Multi-view", "option_favorite" to "Favorite", "option_channel" to "Channel options", "option_pip" to "Picture-in-picture",

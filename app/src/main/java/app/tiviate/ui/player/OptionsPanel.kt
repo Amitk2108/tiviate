@@ -7,6 +7,7 @@ import androidx.compose.material.icons.rounded.SwapHoriz
 import androidx.compose.material.icons.rounded.LooksOne
 import androidx.compose.material.icons.rounded.LooksTwo
 import androidx.compose.material.icons.rounded.Looks3
+import androidx.compose.material.icons.rounded.Replay
 import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.material.icons.rounded.MoreHoriz
@@ -226,6 +227,7 @@ fun optionIcon(tag: String): ImageVector = when (tag) {
     "option_library" -> Icons.Rounded.Movie
     "option_recordings" -> Icons.Rounded.VideoLibrary
     "option_archive" -> Icons.Rounded.History // the guide's ↺ (GitHub #16)
+    "option_start_over" -> Icons.Rounded.Replay
     "option_playpause" -> Icons.Rounded.Pause
     "option_live" -> Icons.Rounded.LiveTv
     "option_reload" -> Icons.Rounded.Refresh

@@ -304,21 +304,22 @@ class PlayerController(
         channel.userAgent ?: playlistUserAgent ?: app.tiviate.data.stalker.StalkerLinks.userAgent(channel.streamUrl) ?: settings.defaultUserAgent ?: HttpClients.defaultUserAgent
 
     /**
-     * Plays a programme that already aired from the channel's archive. False when the channel has no
-     * archive for it (the caller then plays the channel live).
+     * Plays a programme from the channel's archive: one that already aired, or the one on air from its start (discussion
+     * #184). False when the channel has no archive for it (the caller then plays the channel live).
      */
     fun playCatchup(channel: ChannelEntity, playlist: PlaylistEntity?, title: String?, startMs: Long, stopMs: Long): Boolean {
         if (!foreground) return false
         val now = System.currentTimeMillis()
         val type = Catchup.effectiveType(channel.catchupType, channel.catchupSource, settings.catchupGuess)
-        if (!Catchup.available(type, channel.catchupSource, channel.catchupDays, startMs, stopMs, now)) return false
+        val onAir = Catchup.fromStart(type, channel.catchupSource, channel.catchupDays, startMs, stopMs, now)
+        if (!onAir && !Catchup.available(type, channel.catchupSource, channel.catchupDays, startMs, stopMs, now)) return false
         if (needsPin(channel) { playCatchup(channel, playlist, title, startMs, stopMs) }) return true
         // java.util time zones: Android 7 boxes have no java.time (GitHub #55: archive playback closed Tiviate there).
         val serverZone = Catchup.zone(playlist?.serverTimezone)
         val urls = Catchup.urls(type, channel.catchupSource, channel.streamUrl, startMs, stopMs, now, serverZone ?: Catchup.UTC, local = serverZone ?: java.util.TimeZone.getDefault())
             .ifEmpty { return false }
         app.tiviate.data.EventLog.note(
-            "Archive", "${channel.name}: type ${type ?: "none"}, ${(stopMs - startMs) / 60_000} min, ${(now - startMs) / 60_000} min ago; " +
+            "Archive", "${channel.name}: type ${type ?: "none"}, ${(stopMs - startMs) / 60_000} min, ${(now - startMs) / 60_000} min ago${if (onAir) ", on air" else ""}; " +
                 urls.joinToString { app.tiviate.data.Logs.archiveForm(it) },
         )
         _current.value?.takeIf { it.stableKey != channel.stableKey }?.let { _previous.value = it }
@@ -326,6 +327,7 @@ class PlayerController(
         _catchup.value = CatchupPlay(title, startMs, stopMs)
         // The bar measures the programme the guide announced, not the window the provider served.
         engine.archiveSpan = startMs to stopMs
+        engine.archiveToNow = onAir
         engine.archiveLive = channel.streamUrl
         engine.archiveFrom = { from ->
             Catchup.urls(type, channel.catchupSource, channel.streamUrl, from, stopMs, System.currentTimeMillis(), serverZone ?: Catchup.UTC, local = serverZone ?: java.util.TimeZone.getDefault())

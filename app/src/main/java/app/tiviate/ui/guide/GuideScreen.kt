@@ -713,6 +713,7 @@ private fun GuideScreenBody() {
             t, onClose = { sheet = null }, onDescription = state.focused?.let { b -> { details = b } }, onMessage = { toast = it },
             // Any channel's programmes as a list (GitHub issue #7).
             onProgrammes = t.channel?.let { c -> { tabsFocused = false; openList(c) } },
+            onStartedOver = { nav.back() }, // fullscreen, as for a programme from the archive
         )
     }
     toast?.let { app.tiviate.ui.player.Toast(it) }

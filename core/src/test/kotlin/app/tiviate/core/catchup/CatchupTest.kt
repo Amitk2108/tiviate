@@ -178,6 +178,26 @@ class CatchupTest {
         assertFalse("type without a template", Catchup.available("default", " ", 7, start, end, now))
     }
 
+    /** Discussion #184 (drnks1-rgb): the programme on air plays from its start, its links ending "now"; ended ones keep theirs. */
+    @Test
+    fun theProgrammeOnAirPlaysFromItsStartUpToNow() {
+        val onAirEnd = start + 90 * 60_000 // on air until 10:30
+        val now = start + 20 * 60_000 + 30_000 // 09:20:30
+        val n = now / 1000
+        assertTrue(Catchup.fromStart("xc", null, 3, start, onAirEnd, now))
+        assertTrue("a guessed archive too", Catchup.fromStart(Catchup.effectiveType(null, null, guess = true), null, null, start, onAirEnd, now))
+        assertFalse("began under a minute ago", Catchup.fromStart("xc", null, 3, now - 30_000, onAirEnd, now))
+        assertFalse("not on air any more", Catchup.fromStart("xc", null, 3, start, end, start + 2 * 3_600_000))
+        assertFalse("no archive", Catchup.fromStart(null, null, 3, start, onAirEnd, now))
+        assertFalse("began before the archive reaches (a weeks-long entry)", Catchup.fromStart("xc", null, 1, start - 2 * 86_400_000L, onAirEnd, now))
+        assertFalse("aired programmes stay with available()", Catchup.available("xc", null, 3, start, onAirEnd, now))
+        // Xtream: 21 minutes (to 09:20:30, rounded up), not the programme's 90.
+        assertEquals("http://host/timeshift/u/p/21/2026-11-20:09-00/7.ts", Catchup.urls("xc", null, "http://host/live/u/p/7.ts", start, onAirEnd, now).first())
+        assertEquals("http://fs/ch/archive-$s-1230.m3u8", Catchup.urls("flussonic", null, "http://fs/ch/index.m3u8", start, onAirEnd, now).first())
+        assertEquals("http://a/ch?s=$s&e=$n&d=1230", Catchup.urls("default", "http://a/ch?s={utc}&e={utcend}&d={duration}", "http://live", start, onAirEnd, now).single())
+        assertEquals("http://live/ch?utc=$s&lutc=$n", Catchup.urls("shift", null, "http://live/ch", start, onAirEnd, now).single())
+    }
+
     /** GitHub issue #21: TiviMate's ${(b)…}/${(e)…} templates and {local:…}, in the box's own time; the UTC forms stay UTC. */
     @Test
     fun localTimeTemplatesUseTheDevicesClock() {
