@@ -203,7 +203,7 @@ fun SubtitleSyncDialog(
 
     val latestOnChange by rememberUpdatedState(onOffsetChange)
     fun nudge(deltaMs: Int) {
-        val next = (localOffset.toLong() + deltaMs.toLong()).coerceIn(Int.MIN_VALUE.toLong(), Int.MAX_VALUE.toLong()).toInt()
+        val next = (localOffset + deltaMs).coerceIn(-SUBTITLE_SYNC_LIMIT_MS, SUBTITLE_SYNC_LIMIT_MS)
         dirty = true
         localOffset = next
         latestOnChange(next)

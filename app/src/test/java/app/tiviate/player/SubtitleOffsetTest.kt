@@ -63,16 +63,6 @@ class SubtitleOffsetTest {
     }
 
     @Test
-    fun subtitleDiscardPositionGuardsOnlyPositiveDelays() {
-        assertEquals(8_000_000L, subtitleDiscardPosition(10_000_000L, 2_000_000L))
-        assertEquals(0L, subtitleDiscardPosition(1_000_000L, 2_000_000L))
-        assertEquals(10_000_000L, subtitleDiscardPosition(10_000_000L, -2_000_000L))
-        assertEquals(10_000_000L, subtitleDiscardPosition(10_000_000L, 0L))
-        assertEquals(C.TIME_UNSET, subtitleDiscardPosition(C.TIME_UNSET, 2_000_000L))
-        assertEquals(C.TIME_END_OF_SOURCE, subtitleDiscardPosition(C.TIME_END_OF_SOURCE, 2_000_000L))
-    }
-
-    @Test
     fun delayedSampleStreamShiftsReadDataAndSkipsInverselyAndReactsLive() {
         var offsetUs = 500_000L
         val delegate = FakeSampleStream()
@@ -143,7 +133,7 @@ class SubtitleOffsetTest {
     }
 
     @Test
-    fun mediaPeriodWrapsOnlyTextStreamsReusesRetainedStreamAndGuardsDiscardBuffer() {
+    fun mediaPeriodWrapsOnlyTextStreamsReusesRetainedStreamAndPassesDiscardBuffer() {
         var offsetUs = 2_000_000L
         val videoStream = FakeSampleStream()
         val audioStream = FakeSampleStream()
@@ -243,10 +233,10 @@ class SubtitleOffsetTest {
         )
         assertNull(streams[2])
 
-        // discardBuffer guards positive offsets and leaves negative/zero offsets untouched.
+        // discardBuffer goes through as it is, whatever the delay: holding it back kept played video and sound too.
         offsetUs = 2_000_000L
         period.discardBuffer(10_000_000L, true)
-        assertEquals(8_000_000L, delegate.lastDiscardPositionUs)
+        assertEquals(10_000_000L, delegate.lastDiscardPositionUs)
         assertTrue(delegate.lastDiscardToKeyframe)
 
         offsetUs = -2_000_000L

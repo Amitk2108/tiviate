@@ -1125,21 +1125,33 @@ internal fun PlayerPicker(o: Overlay.Picker, vm: PlayerViewModel, done: () -> Un
             val key = current?.let { "${it.playlistId}:${it.stableKey}" }
             var applyAll by remember(o) { mutableStateOf(key == null || (key !in settings.channelSubtitleOffsets && settings.subtitleOffsetMs != 0)) }
             val effective = settings.subtitleOffsetFor(key)
+            // Each step only moves the subtitles; the value is saved once, when the dialog closes (a write per 110 ms step
+            // was slow on Fire TVs), and the player keeps the tried value until then.
+            var pending by remember(o) { mutableStateOf<Int?>(null) }
+            val all by rememberUpdatedState(applyAll)
+            DisposableEffect(o) {
+                onDispose {
+                    val ms = pending
+                    graph.appScope.launch {
+                        if (ms != null) graph.settings.update { s ->
+                            if (all || key == null) s.copy(subtitleOffsetMs = ms, channelSubtitleOffsets = s.channelSubtitleOffsets - (key ?: ""))
+                            else s.copy(channelSubtitleOffsets = if (ms == s.subtitleOffsetMs) s.channelSubtitleOffsets - key else s.channelSubtitleOffsets + (key to ms))
+                        }
+                        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) { graph.player.trySubtitleOffset(null) }
+                    }
+                }
+            }
             SubtitleSyncDialog(
                 offsetMs = effective,
-                onOffsetChange = { ms ->
-                    engine.setSubtitleOffsetMs(ms)
-                    save { s ->
-                        if (applyAll || key == null) s.copy(subtitleOffsetMs = ms, channelSubtitleOffsets = s.channelSubtitleOffsets - (key ?: ""))
-                        else s.copy(channelSubtitleOffsets = if (ms == s.subtitleOffsetMs) s.channelSubtitleOffsets - key else s.channelSubtitleOffsets + (key to ms))
-                    }
-                },
+                onOffsetChange = { ms -> pending = ms; graph.player.trySubtitleOffset(ms) },
                 toggle = key?.let {
                     ToggleChoice(t("Apply to all channels"), applyAll) { on ->
                         applyAll = on
-                        if (on) save { s ->
-                            val promote = if (s.subtitleOffsetMs == 0) s.channelSubtitleOffsets[it] ?: 0 else s.subtitleOffsetMs
-                            s.copy(subtitleOffsetMs = promote, channelSubtitleOffsets = s.channelSubtitleOffsets - it)
+                        // On: the value shown now goes for every channel (this channel's own isn't thrown away).
+                        if (on) {
+                            val now = pending ?: effective
+                            pending = null
+                            save { s -> s.copy(subtitleOffsetMs = now, channelSubtitleOffsets = s.channelSubtitleOffsets - it) }
                         }
                     }
                 },

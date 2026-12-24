@@ -81,5 +81,8 @@ fun archiveStepSec(heldMs: Long, skipSec: Int): Int = when {
     else -> maxOf(skipSec, 300)
 }
 
-/** Holding − / + in Subtitle sync starts at 100 ms and accelerates to 500 ms after 1.2 s (no limit). */
+/** Subtitle sync goes up to a minute either way (a live stream's buffer can't give more for "earlier" anyway). */
+const val SUBTITLE_SYNC_LIMIT_MS = 60_000
+
+/** Holding − / + in Subtitle sync starts at 100 ms and accelerates to 500 ms after 1.2 s, up to [SUBTITLE_SYNC_LIMIT_MS]. */
 fun subtitleSyncStepMs(heldMs: Long): Int = if (heldMs < 1_200L) 100 else 500

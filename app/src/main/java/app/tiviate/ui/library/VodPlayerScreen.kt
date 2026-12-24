@@ -25,6 +25,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -361,33 +362,44 @@ fun VodPlayerScreen(item: VodPlay) {
             "subtitle_sync" -> {
                 var applyAll by remember(picker) { mutableStateOf(titleSubtitleOffset == null && settings.subtitleOffsetMs != 0) }
                 val effective = titleSubtitleOffset ?: settings.subtitleOffsetMs
-                SubtitleSyncDialog(
-                    offsetMs = effective,
-                    onOffsetChange = { ms ->
-                        if (applyAll) {
+                // Each step only moves the subtitles; saved once when the dialog closes (as on live channels).
+                var pending by remember(picker) { mutableStateOf<Int?>(null) }
+                val all by rememberUpdatedState(applyAll)
+                DisposableEffect(picker) {
+                    onDispose {
+                        val ms = pending
+                        if (ms != null && all) {
                             titleSubtitleOffset = null
                             graph.player.setVodSubtitleOffset(null)
-                            engine.setSubtitleOffsetMs(ms)
                             rememberChoice { it.copy(subtitleOffsetMs = null) }
-                            graph.appScope.launch { graph.settings.update { it.copy(subtitleOffsetMs = ms) } }
-                        } else {
+                        } else if (ms != null) {
                             titleSubtitleOffset = ms
                             graph.player.setVodSubtitleOffset(ms)
                             rememberChoice { it.copy(subtitleOffsetMs = ms) }
                         }
+                        graph.appScope.launch {
+                            if (ms != null && all) graph.settings.update { it.copy(subtitleOffsetMs = ms) }
+                            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) { graph.player.trySubtitleOffset(null) }
+                        }
+                    }
+                }
+                SubtitleSyncDialog(
+                    offsetMs = effective,
+                    onOffsetChange = { ms ->
+                        pending = ms
+                        graph.player.trySubtitleOffset(ms)
                         touched()
                     },
                     toggle = ToggleChoice(t("Apply to all"), applyAll) { on ->
                         applyAll = on
+                        // On: the value shown now goes for every title (this one's own isn't thrown away).
                         if (on) {
-                            val currentOffset = titleSubtitleOffset
+                            val now = pending ?: titleSubtitleOffset ?: settings.subtitleOffsetMs
+                            pending = null
                             titleSubtitleOffset = null
                             graph.player.setVodSubtitleOffset(null)
                             rememberChoice { it.copy(subtitleOffsetMs = null) }
-                            if (settings.subtitleOffsetMs == 0 && currentOffset != null && currentOffset != 0) {
-                                engine.setSubtitleOffsetMs(currentOffset)
-                                graph.appScope.launch { graph.settings.update { it.copy(subtitleOffsetMs = currentOffset) } }
-                            }
+                            graph.appScope.launch { graph.settings.update { it.copy(subtitleOffsetMs = now) } }
                         }
                     },
                     tag = "vod_subtitle_sync_picker",

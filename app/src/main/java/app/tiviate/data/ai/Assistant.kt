@@ -659,8 +659,8 @@ class Assistant internal constructor(
         if (targetScope != "current" && targetScope != "all") {
             return "Invalid scope \"$scope\" (use \"current\" or \"all\")."
         }
-        val next = (offsetMs?.toLong() ?: (active.toLong() + deltaMs!!.toLong()))
-            .coerceIn(Int.MIN_VALUE.toLong(), Int.MAX_VALUE.toLong()).toInt()
+        val limit = app.tiviate.ui.player.SUBTITLE_SYNC_LIMIT_MS.toLong()
+        val next = (offsetMs?.toLong() ?: (active.toLong() + deltaMs!!.toLong())).coerceIn(-limit, limit).toInt()
         if (targetScope == "all") {
             if (!s.aiChangesSettings) return "The viewer turned off settings changes by the assistant."
             if (locked(s)) return "Settings are locked with a PIN."

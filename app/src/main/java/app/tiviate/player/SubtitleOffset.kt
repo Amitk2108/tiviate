@@ -45,16 +45,6 @@ internal fun unshiftSubtitleTime(positionUs: Long, offsetUs: Long): Long {
 }
 
 /**
- * Computes the safe discard position for [MediaPeriod.discardBuffer]. When subtitles are delayed
- * ([offsetUs] > 0), pulling the discard position back by [offsetUs] prevents Media3 from dropping
- * still-unread subtitle samples out of the underlying [androidx.media3.exoplayer.source.SampleQueue].
- */
-internal fun subtitleDiscardPosition(positionUs: Long, offsetUs: Long): Long {
-    if (offsetUs <= 0L || positionUs == C.TIME_UNSET || positionUs == C.TIME_END_OF_SOURCE) return positionUs
-    return minOf(positionUs, unshiftSubtitleTime(positionUs, offsetUs))
-}
-
-/**
  * Wraps any [MediaSource] (progressive, HLS, DASH, or [androidx.media3.exoplayer.source.MergingMediaSource]
  * with external subtitles) so text track samples are shifted live by [offsetUs] without rebuilding
  * the player or reconnecting the stream.
@@ -76,10 +66,7 @@ internal class SubtitleOffsetMediaSource(
     }
 }
 
-/**
- * Wraps a [MediaPeriod] to intercept text [SampleStream]s with [DelayedSampleStream] and guard
- * [discardBuffer] against prematurely discarding delayed subtitle samples.
- */
+/** Wraps a [MediaPeriod] to intercept text [SampleStream]s with [DelayedSampleStream]. */
 @UnstableApi
 internal class SubtitleOffsetMediaPeriod(
     val delegate: MediaPeriod,
@@ -139,9 +126,9 @@ internal class SubtitleOffsetMediaPeriod(
         return startPositionUs
     }
 
-    override fun discardBuffer(positionUs: Long, toKeyframe: Boolean) {
-        delegate.discardBuffer(subtitleDiscardPosition(positionUs, offsetUs()), toKeyframe)
-    }
+    // As it is: pulled back by a delay it kept that much played video and sound too, until the buffer limit stopped
+    // loading. Media3 never discards an enabled track's samples that weren't read yet, delayed subtitles included.
+    override fun discardBuffer(positionUs: Long, toKeyframe: Boolean) = delegate.discardBuffer(positionUs, toKeyframe)
 
     override fun readDiscontinuity(): Long = delegate.readDiscontinuity()
 

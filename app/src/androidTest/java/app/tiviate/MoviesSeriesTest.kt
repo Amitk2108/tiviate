@@ -279,6 +279,26 @@ class MoviesSeriesTest {
         rule.waitUntil(10_000) { shows("library_row_because", "Tears of Steel") && rule.textExists("Because you watched Sintel") }
     }
 
+    /** Subtitle sync in the film player (#207): each step moves the subtitles, saved for this film only when the dialog closes. */
+    @Test
+    fun subtitleSyncIsSavedForTheFilmOnClose() {
+        openTitle("Sintel")
+        rule.onNodeWithTag("movie_play").activate()
+        rule.waitUntil(15_000) { playing() }
+        Remote.ok()
+        rule.waitUntil(3_000) { rule.onAllNodesWithTagExists("vod_subtitle_sync") }
+        rule.onNodeWithTag("vod_subtitle_sync").activate()
+        rule.waitUntil(3_000) { focused("vod_subtitle_sync_picker_plus") }
+        repeat(2) { Remote.ok(); rule.waitForIdle() }
+        rule.waitUntil(3_000) { graph.player.engine.subtitleOffsetMs == 200 }
+        fun saved() = runBlocking { graph.library.pref(playlistId, "movie:512")?.subtitleOffsetMs }
+        org.junit.Assert.assertEquals("not saved while the dialog is open", null, saved())
+        Remote.back()
+        rule.waitUntil(5_000) { saved() == 200 }
+        org.junit.Assert.assertEquals("other titles keep theirs", 0, runBlocking { graph.settings.settings.first() }.subtitleOffsetMs)
+        org.junit.Assert.assertEquals(200, graph.player.engine.subtitleOffsetMs)
+    }
+
     @Test
     fun anOnlineSubtitleIsAttachedAndKept() {
         withKeys()

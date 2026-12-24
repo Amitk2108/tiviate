@@ -100,14 +100,23 @@ class PlayerController(
         syncSubtitleOffset()
     }
 
+    /** While Subtitle sync is open: the value being tried, over the saved one until the dialog has saved it. */
+    private var subtitleOffsetTrial: Int? = null
+
+    fun trySubtitleOffset(offsetMs: Int?) {
+        subtitleOffsetTrial = offsetMs
+        syncSubtitleOffset()
+    }
+
     private fun syncSubtitleOffset() {
-        val offsetMs = if (vodActive) {
+        val offsetMs = subtitleOffsetTrial ?: if (vodActive) {
             vodSubtitleOffsetMs ?: settings.subtitleOffsetMs
         } else {
             val key = _current.value?.let { "${it.playlistId}:${it.stableKey}" }
             settings.subtitleOffsetFor(key)
         }
-        engineOrNull?.setSubtitleOffsetMs(offsetMs)
+        val limit = app.tiviate.ui.player.SUBTITLE_SYNC_LIMIT_MS
+        engineOrNull?.setSubtitleOffsetMs(offsetMs.coerceIn(-limit, limit))
     }
 
     /** Plays a film or episode from [startAtMs]; the live channel stops (it comes back on the live screens). */
