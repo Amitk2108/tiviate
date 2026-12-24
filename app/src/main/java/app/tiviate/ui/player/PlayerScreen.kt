@@ -210,6 +210,7 @@ fun PlayerScreen() {
     fun optionItems(subtitle: String): List<OptionItem> {
         fun pick(tag: String, kind: PickerKind) { vm.lastOptionTag = tag; vm.open(Overlay.Picker(kind)) }
         val ch = current
+        val onAir = catchup?.let { it.stopMs > System.currentTimeMillis() } == true // played from its start (discussion #184)
         return listOfNotNull(
             OptionItem("option_channels", t("Channels"), null) { vm.lastOptionTag = "option_channels"; openPanel(categories = false) },
             // With the guide turned off it stays here when the playlist has one: Right and Back keep their guide-less ways,
@@ -231,6 +232,23 @@ fun PlayerScreen() {
                     vm.close()
                     if (phoneFullscreen) { app.tiviate.ui.phone.PhoneHomeView.showProgrammes(c); leaveFullscreen() }
                     else { app.tiviate.ui.guide.GuideLaunch.archiveOf = c.stableKey; app.tiviate.ui.guide.GuideLaunch.fromVideo = true; nav.push(Screen.Guide) }
+                }
+            },
+            // Discussion #184 (drnks1-rgb), #105 (RWKomov): the programme on air from its start, through the channel's archive.
+            ch?.takeIf { catchup == null }?.let { c ->
+                c.epgRef?.let(vm.nowNext::get)?.now?.takeIf {
+                    app.tiviate.core.catchup.Catchup.fromStart(
+                        app.tiviate.core.catchup.Catchup.effectiveType(c.catchupType, c.catchupSource, settings.catchupGuess), c.catchupSource, c.catchupDays,
+                        it.startMs, it.stopMs, System.currentTimeMillis(),
+                    )
+                }?.let { p ->
+                    OptionItem("option_start_over", t("From the start"), null) {
+                        vm.lastOptionTag = "option_start_over"
+                        graph.appScope.launch {
+                            val pl = graph.playlists.get(c.playlistId)
+                            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) { if (graph.player.playCatchup(c, pl, p.title, p.startMs, p.stopMs)) vm.close() }
+                        }
+                    }
                 }
             },
             OptionItem("option_playpause", if (playback.isPaused) t("Play") else t("Pause"), if (playback.isPaused) t("Paused") else if (catchup != null) t("Catch-up") else t("Live")) {
@@ -274,13 +292,14 @@ fun PlayerScreen() {
             OptionItem("option_screen_off", t("Screen off"), null) { vm.close(); screenOff = true },
             OptionItem("option_multiview", t("Multi-view"), null) { vm.lastOptionTag = "option_multiview"; vm.close(); nav.push(Screen.MultiView) },
             // While an archive plays, Record saves that programme from the archive (#105, Denio-7), not the channel live.
-            ch?.takeIf { settings.recordingAllowed && catchup != null && recordingNow == null }?.let {
+            // One still on air (from its start, discussion #184) records live as usual: its archive holds only what has aired.
+            ch?.takeIf { settings.recordingAllowed && catchup != null && !onAir && recordingNow == null }?.let {
                 OptionItem("option_record", t("Record"), null) {
                     vm.lastOptionTag = "option_record"
                     vm.showToast(if (graph.player.recordArchive()) t("Recording started") else t("Recording failed"))
                 }
             },
-            ch?.takeIf { settings.recordingAllowed && (catchup == null || recordingNow != null) }?.let { c ->
+            ch?.takeIf { settings.recordingAllowed && (catchup == null || onAir || recordingNow != null) }?.let { c ->
                 OptionItem("option_record", if (recordingNow != null) t("Stop recording") else t("Record"), if (recordingNow != null) "REC" else null) {
                     vm.lastOptionTag = "option_record"
                     val running = recordingNow

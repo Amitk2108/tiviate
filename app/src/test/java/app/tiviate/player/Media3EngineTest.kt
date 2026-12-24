@@ -353,4 +353,29 @@ class Media3EngineTest {
         assertEquals("never past the last minute", e - 60_000, archiveReopenStart(s, e, 40 * 60_000, minutes = true, forwardFromMs = 29 * 60_000))
         assertEquals("never before the start", s, archiveReopenStart(s, e, -5_000, minutes = false, forwardFromMs = null))
     }
+
+    /** Discussion #184: the programme on air from its start. Jumps stop a minute short of "now"; an ended link goes on or goes live. */
+    @Test
+    fun theProgrammeOnAirPlaysUpToNowThenLive() {
+        val s = 1_800_000_000_000L
+        val e = s + 60 * 60_000 // on air until s + 60 min
+        val now = s + 20 * 60_000
+        assertEquals("a jump stops a minute short of now", 19 * 60_000L, onAirSeekLimit(s, now))
+        assertEquals("never below the start", 0L, onAirSeekLimit(s, s + 30_000))
+        assertTrue("20 min opened at 20 min: the next 20 min follow", archiveGoesOn(s, e, 0, 20 * 60_000, s + 40 * 60_000))
+        assertFalse("caught up with now: live", archiveGoesOn(s, e, 18 * 60_000, 19 * 60_000, s + 20 * 60_000))
+        assertFalse("the programme's end: live", archiveGoesOn(s, e, 40 * 60_000, 59 * 60_000, s + 80 * 60_000))
+        assertFalse("a link that stopped in its first minute isn't opened again and again", archiveGoesOn(s, e, 0, 10_000, s + 20 * 60_000))
+
+        val engine = Media3Engine(ApplicationProvider.getApplicationContext(), HttpClients.create(), AppSettings())
+        val start = System.currentTimeMillis() - 20 * 60_000
+        engine.archiveSpan = start to start + 60 * 60_000
+        engine.archiveToNow = true
+        engine.seekTo(50 * 60_000L)
+        assertTrue("not past now (${engine.seekInfo()?.positionMs})", engine.seekInfo()!!.positionMs in 18 * 60_000L..19 * 60_000L)
+        engine.archiveToNow = false // a programme that ended: the whole of it, as before
+        engine.seekTo(50 * 60_000L)
+        assertEquals(50 * 60_000L, engine.seekInfo()!!.positionMs)
+        engine.release()
+    }
 }

@@ -24,9 +24,17 @@ object Catchup {
     /** Whether a programme from [startMs] to [endMs] can be watched from the archive. */
     fun available(type: String?, source: String?, days: Int?, startMs: Long, endMs: Long, nowMs: Long): Boolean {
         if (!supported(type, source) || endMs > nowMs) return false
-        val reach = (days?.takeIf { it > 0 } ?: DEFAULT_DAYS) * 86_400_000L
-        return startMs >= nowMs - reach
+        return startMs >= nowMs - reach(days)
     }
+
+    /**
+     * Discussion #184 (drnks1-rgb), #105 (RWKomov): whether the programme on air from [startMs] to [endMs] can play from its
+     * start through the archive: it began a minute or more ago, inside the archive's reach.
+     */
+    fun fromStart(type: String?, source: String?, days: Int?, startMs: Long, endMs: Long, nowMs: Long): Boolean =
+        supported(type, source) && endMs > nowMs && startMs in nowMs - reach(days)..nowMs - 60_000
+
+    private fun reach(days: Int?) = (days?.takeIf { it > 0 } ?: DEFAULT_DAYS) * 86_400_000L
 
     /** Whether the channel's playlist entry describes an archive Tiviate can play. */
     fun supported(type: String?, source: String?): Boolean =
@@ -43,7 +51,8 @@ object Catchup {
         zone: TimeZone = UTC, local: TimeZone = TimeZone.getDefault(),
     ): List<String> {
         if (!supported(type, source)) return emptyList()
-        val t = Times(startMs / 1000, endMs / 1000, nowMs / 1000)
+        // A programme still on air ends "now" in its links, as Kodi does (discussion #184): the archive holds no more yet.
+        val t = Times(startMs / 1000, minOf(endMs, nowMs) / 1000, nowMs / 1000)
         return when (val kind = type?.trim()?.lowercase()) {
             "xc" -> xtream(liveUrl, t, zone)
             STALKER -> listOfNotNull(stalker(liveUrl, t))

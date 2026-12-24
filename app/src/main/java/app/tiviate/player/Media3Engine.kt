@@ -234,6 +234,11 @@ class Media3Engine(
                         }
                     }
                 }
+                // Discussion #184: the programme on air, from a list that goes on past its end (a timeshift): live at its end.
+                if (archiveToNow && archiveGrowing && seekInfo()?.let { it.positionMs >= it.durationMs } == true) {
+                    archiveToNow = false
+                    onEnded?.invoke()
+                }
                 // A portal channel: the box's "still here" every 2 minutes while it plays, as a MAG box does; some portals end
                 // the stream after a few minutes without it.
                 val playing = request?.url
@@ -294,7 +299,7 @@ class Media3Engine(
             }
             // Live TV never "ends": the provider closed the connection (or the HLS list ended), so reconnect
             // instead of leaving a frozen picture with no spinner.
-            if (playbackState == Player.STATE_ENDED && request != null && pausedAtMs == null && onEnded?.invoke() != true) {
+            if (playbackState == Player.STATE_ENDED && request != null && pausedAtMs == null && !archiveGoesOnToNow() && onEnded?.invoke() != true) {
                 reconnector.onIssue(PlaybackIssue.NO_CONNECTION, "Stream ended")
             }
         }
@@ -976,6 +981,12 @@ class Media3Engine(
      */
     @Volatile var archiveFrom: ((startMs: Long) -> List<String>)? = null
 
+    /**
+     * Discussion #184: the archive playing is the programme on air, from its start, so its links end at "now": jumps stop
+     * short of now, and a link that ends well behind now goes on from there (else the caller plays the channel live).
+     */
+    @Volatile var archiveToNow = false
+
     /** How far into the programme the archive link playing starts (it was reopened there). */
     private var archiveOffsetMs = 0L
 
@@ -1033,6 +1044,18 @@ class Media3Engine(
         return (if (w.isPlaceholder) 0 else w.positionInFirstPeriodMs.coerceAtLeast(0)) + p.currentPosition
     }
 
+    /** Discussion #184: a link of the programme on air ended well behind "now": the archive reopens there for the next stretch. */
+    private fun archiveGoesOnToNow(): Boolean {
+        val r = request ?: return false
+        val span = archiveSpan?.takeIf { archiveToNow } ?: return false
+        val reached = archiveOffsetMs + archiveLinkPositionMs(player)
+        if (!archiveGoesOn(span.first, span.second, archiveOffsetMs, reached, System.currentTimeMillis())) return false
+        request = archiveLinkAt(r, reached) ?: return false
+        reconnector.reset()
+        startCurrent()
+        return true
+    }
+
     /**
      * #105 (Denio-7): the archive link that plays, from the programme's start (a link reopened later in the programme is
      * made again from its start), for recording the programme; null while no archive plays.
@@ -1040,7 +1063,7 @@ class Media3Engine(
     fun archiveLinkFromStart(): String? {
         val r = request ?: return null
         val span = archiveSpan ?: return null
-        if (archiveOffsetMs == 0L) return r.url
+        if (archiveOffsetMs == 0L && !archiveToNow) return r.url // (a link of the programme on air ends where "now" was)
         val link = archiveFrom?.let { runCatching { it(span.first) }.getOrNull() }?.let { sameArchiveForm(it, r.alternatives.size) } ?: return null
         return if (r.url != r.originalUrl) StreamFallback.otherFormat(link) ?: link else link
     }
@@ -1081,7 +1104,8 @@ class Media3Engine(
         val now = System.currentTimeMillis()
         val form = app.tiviate.data.Logs.archiveForm(r.url)
         val list = archiveListNote(window.isLive, window.durationMs, window.windowStartTimeMs, span.first, now)
-        if (!archiveIgnored(r.url, archiveLive, window.isLive, window.durationMs, window.windowStartTimeMs, span.first, span.second, now)) {
+        // The programme on air was asked for up to "now" (discussion #184): a list that long is the archive, not a cut-off one.
+        if (!archiveIgnored(r.url, archiveLive, window.isLive, window.durationMs, window.windowStartTimeMs, span.first, minOf(span.second, now), now)) {
             app.tiviate.data.EventLog.note("Player", "$form: playing as the archive ($list)")
             return
         }
@@ -1144,11 +1168,14 @@ class Media3Engine(
 
     override fun seekTo(positionMs: Long) {
         val info = seekInfo() ?: return
-        val target = positionMs.coerceIn(0, info.durationMs)
+        // Discussion #184: in the programme on air, no nearer "now" than the archive may hold.
+        val limit = archiveSpan?.takeIf { archiveToNow }?.let { onAirSeekLimit(it.first, System.currentTimeMillis()) } ?: info.durationMs
+        val target = positionMs.coerceIn(0, minOf(info.durationMs, limit))
         // GitHub #105 (RWKomov): something sends an archive back to its start seconds after a jump; the report names the caller.
         val caller = if (target < 1_000 && info.positionMs > 10_000) " from " + Throwable().stackTrace.drop(1).take(4).joinToString(" < ") { "${it.className}.${it.methodName}:${it.lineNumber}" } else ""
         if (archiveSpan != null) app.tiviate.data.EventLog.note("Player", "Archive seek ${info.positionMs / 1000}s → ${target / 1000}s of ${info.durationMs / 1000}s$caller")
-        if (archiveSpan != null && (archiveUnseekable || archiveGrowing) && archiveFrom != null && request != null) {
+        // The programme on air too: its link ends where "now" was, and a reopened one starts later than the programme.
+        if (archiveSpan != null && (archiveUnseekable || archiveGrowing || archiveToNow) && archiveFrom != null && request != null) {
             // A growing list: within what it holds, an ordinary seek (its window counts from where it now starts).
             val w = player.currentTimeline.takeUnless { it.isEmpty }?.getWindow(player.currentMediaItemIndex, androidx.media3.common.Timeline.Window())
             val held = w?.takeIf { !it.isPlaceholder && it.durationMs != C.TIME_UNSET }?.let { it.positionInFirstPeriodMs.coerceAtLeast(0) to it.durationMs }
@@ -1489,6 +1516,21 @@ private val MINUTE_ARCHIVE = Regex("""/timeshift/[^/?]+/[^/?]+/\d+/\d{4}-\d{2}-\
 
 /** How long a jump in an archive that can't seek waits for the next one (a held arrow) before the archive reopens. */
 private const val REOPEN_WAIT_MS = 700L
+
+/** Discussion #184: how near "now" the programme on air plays from the archive (the server may not hold the last moments yet). */
+private const val ARCHIVE_EDGE_MS = 60_000L
+
+/** Discussion #184: how far into the programme on air from [spanStart] a jump may go: a little short of "now". */
+internal fun onAirSeekLimit(spanStart: Long, nowMs: Long): Long = (nowMs - ARCHIVE_EDGE_MS - spanStart).coerceAtLeast(0)
+
+/**
+ * Discussion #184: a link of the programme on air (from [spanStart] to [spanEnd]) that began [linkStartMs] into it ended
+ * [reachedMs] in. True: the archive goes on from there, still minutes behind "now". False: near now or at the programme's
+ * end the channel plays live; so it does after a link that stopped within its first minute (trouble, not the end of what
+ * the archive holds), rather than opening the same place again and again.
+ */
+internal fun archiveGoesOn(spanStart: Long, spanEnd: Long, linkStartMs: Long, reachedMs: Long, nowMs: Long): Boolean =
+    reachedMs - linkStartMs >= ARCHIVE_EDGE_MS && spanStart + reachedMs < minOf(spanEnd, nowMs) - 2 * ARCHIVE_EDGE_MS
 
 /**
  * Where a reopened archive starts (epoch ms), [targetMs] into the programme from [spanStart] to [spanEnd]: inside it, and on
