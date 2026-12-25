@@ -63,12 +63,31 @@ object ChannelQuery {
         }
     }
 
-    /** [foldRepeats]: a channel listed several times shows once (its first row): the repeats carry the "#k" key suffix [app.tiviate.core.match.StableKeyAssigner] gives them. */
-    fun select(playlistId: Long, category: Category, sort: ChannelSort, columns: String = "c.*", includeHidden: Boolean = false, foldRepeats: Boolean = false): SimpleSQLiteQuery {
+    /**
+     * [foldRepeats]: a channel listed several times shows once (its first row): the repeats carry the "#k" key suffix [app.tiviate.core.match.StableKeyAssigner] gives them.
+     * [qualityFirst] (GitHub #202, 0 = off): of a channel's quality copies in this list (one playlist's rows of one quality family) only the
+     * one that best suits that rank shows, in its own place; a copy alone in the list stays.
+     */
+    fun select(
+        playlistId: Long, category: Category, sort: ChannelSort, columns: String = "c.*", includeHidden: Boolean = false, foldRepeats: Boolean = false,
+        qualityFirst: Int = 0,
+    ): SimpleSQLiteQuery {
         val p = parts(playlistId, category, sort, includeHidden)
-        val where = if (foldRepeats) "${p.where} AND $NOT_A_REPEAT" else p.where
-        return SimpleSQLiteQuery("SELECT $columns FROM ${p.from} WHERE $where ORDER BY ${p.orderBy}", p.args.toTypedArray())
+        val listed = if (foldRepeats) "${p.where} AND $NOT_A_REPEAT" else p.where
+        if (qualityFirst <= 0) return SimpleSQLiteQuery("SELECT $columns FROM ${p.from} WHERE $listed ORDER BY ${p.orderBy}", p.args.toTypedArray())
+        // The better copy must be in the same list: the list's own conditions, asked of it (as `q`) with the same arguments.
+        val fitC = fit("c", qualityFirst)
+        val fitQ = fit("q", qualityFirst)
+        val better = "NOT EXISTS (SELECT 1 FROM channel q WHERE q.playlistId = c.playlistId AND q.qualityFamily = c.qualityFamily AND q.id != c.id " +
+            "AND ${listed.replace(OUTER, "q.")} AND ($fitQ > $fitC OR ($fitQ = $fitC AND (q.sortIndex < c.sortIndex OR (q.sortIndex = c.sortIndex AND q.id < c.id)))))"
+        val where = "$listed AND (c.qualityFamily IS NULL OR $better)"
+        return SimpleSQLiteQuery("SELECT $columns FROM ${p.from} WHERE $where ORDER BY ${p.orderBy}", (p.args + p.args).toTypedArray())
     }
+
+    /** [app.tiviate.core.match.QualityFamily.fit] in SQL, for the channel table as [t]. */
+    private fun fit(t: String, preferred: Int) = "(CASE WHEN $t.qualityRank <= $preferred THEN 100 + $t.qualityRank ELSE 100 - $t.qualityRank END)"
+
+    private val OUTER = Regex("""\bc\.""")
 
     // shortcut: up to 999 rows of one channel, far beyond any real multi-source list.
     private const val NOT_A_REPEAT = "NOT (c.stableKey GLOB '*#[0-9]' OR c.stableKey GLOB '*#[0-9][0-9]' OR c.stableKey GLOB '*#[0-9][0-9][0-9]')"

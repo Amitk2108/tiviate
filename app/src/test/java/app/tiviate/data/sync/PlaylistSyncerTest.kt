@@ -48,6 +48,7 @@ class PlaylistSyncerTest {
         assertEquals(listOf(1, 2, 3), channels.map { it.number })
         assertEquals("Special/1", channels[1].userAgent)
         assertEquals("http://logo/n1.png", channels[0].logoUrl)
+        assertEquals("quality family and rank (GitHub #202)", "news one" to 3, channels[0].qualityFamily to channels[0].qualityRank)
         val playlist = h.db.playlists().get(id)!!
         assertEquals(h.url("/epg.xml.gz"), playlist.detectedEpgUrl)
         assertEquals(h.now, playlist.lastSyncAt)

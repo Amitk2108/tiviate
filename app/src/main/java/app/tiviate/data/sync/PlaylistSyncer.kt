@@ -2,6 +2,7 @@ package app.tiviate.data.sync
 
 import app.tiviate.core.m3u.M3uParser
 import app.tiviate.core.match.NameEditor
+import app.tiviate.core.match.QualityFamily
 import app.tiviate.core.match.StableKeyAssigner
 import app.tiviate.core.xtream.XtreamCredentials
 import app.tiviate.core.xtream.XtreamJson
@@ -338,10 +339,13 @@ class PlaylistSyncer(
         var count = 0
             private set
 
-        /** Keeps the playlist's own name, shows the cleaned one, and dates new channels. */
+        /** Keeps the playlist's own name, shows the cleaned one, and dates new channels; its quality copies are told by the playlist's name (GitHub #202). */
         fun add(row: ChannelEntity) {
             if (row.groupName != null && row.groupName in skipGroups) return
-            buffer += row.copy(originalName = row.name, name = cleanName(row.name), addedAt = stamp, hidden = row.hidden || (hideSeparators && NameEditor.isSeparator(row.name)))
+            buffer += row.copy(
+                originalName = row.name, name = cleanName(row.name), addedAt = stamp, hidden = row.hidden || (hideSeparators && NameEditor.isSeparator(row.name)),
+                qualityFamily = QualityFamily.of(row.name), qualityRank = QualityFamily.rank(row.name),
+            )
             count++
             if (buffer.size >= BATCH) flush()
         }
