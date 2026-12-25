@@ -547,6 +547,8 @@ fun PlayerScreen() {
             !inFullscreen -> vm.close()
             overlay == Overlay.Banner -> vm.close()
             phoneFullscreen -> leaveFullscreen()
+            // Sports Mode: Sports is the home Back returns to.
+            app.tiviate.ui.search.SportsMode.on -> nav.push(Screen.Sports)
             settings.guideScreen -> nav.push(Screen.Guide)
             !settings.confirmExit || SystemClock.uptimeMillis() - lastBackAt < 2_000 -> (context as? Activity)?.finish()
             else -> {
