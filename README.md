@@ -153,6 +153,9 @@ phone (same Wi-Fi), and send the login, a link or an M3U file from the phone; th
 Already set up on another TV or phone? **Restore with a sync code** on the first screen brings its playlists,
 favorites, channel names and numbers and settings (see [Sync with a code](#-sync-with-a-code)).
 
+No playlist yet? **Try free demo channels** on the same screen adds a *Demo* playlist of the Blender Foundation's open
+films (CC BY), so you can see Tiviate play first. Delete it like any other playlist.
+
 ---
 
 ## ✨ Features
@@ -170,6 +173,13 @@ Every feature is free. There is no premium version, no account, no activation an
   goals and cards, form, the league table), **spoiler-free scores**, **best quality first** and a **preview** of a game
   while you choose (each off until you turn it on); your provider's **event channels** (LIVE EVENTS, PPV) named after
   their game, and **Live events only**; don't watch sports? **Show Sports** off takes it out of the menus
+- **More in Sports** (most of it with scores on): **standings** for each league and a **My teams page** (record, place, the next
+  two weeks), **team logos**, **live stats** in game details, and WNBA, CFL and PWHL; *Choose a channel* **remembers
+  your pick** for the game or the team, and each channel says **why** it's suggested (your TV guide, its name, the team's
+  own channel or a broadcaster ESPN lists); **Countries first** and **Look for games in** another playlist (Settings →
+  Sports); **This game** in the player's options lists the other channels showing it; **Live now** in multi-view; a
+  game's reminder offers **Watch game**; **Record this game** (hold OK on a game) and **Record my teams' games** (off by
+  default)
 - **Ask Tiviate**: an AI assistant with your own key — see [Ask Tiviate](#-ask-tiviate-ai-assistant) below
 - **Radar**: what started in the last half hour and what starts in the next two, across your channels, by kind
   (sports, movies, series, news, kids, documentaries), from your own TV guide
@@ -177,20 +187,24 @@ Every feature is free. There is no premium version, no account, no activation an
   title, rows (Continue watching, Recently added, My list, Favorites, one per group), search, sorting and genres;
   pages with backdrop, trailer, cast, seasons and episodes with pictures; resume where you stopped, **Continue
   watching offers the next episode** (hold OK to remove a card), the next episode plays by itself (with *Still
-  watching?* after three in a row), skip intro, "New episodes" badges, **hide the groups you don't want** or **put them in your own order**, and the
+  watching?* after three in a row), skip intro (or **Skip intro, Skip recap and Next episode at the credits** from
+  IntroDB, off by default), "New episodes" badges, **Notify me** on a series for a notification when a new episode comes,
+  **hide the groups you don't want** or **put them in your own order**, and the
   sound and subtitles you chose are kept per title; **download** films and episodes, and a **Speed** button (0.5×–2×, with 1.1×, 1.15× and 1.2×; also for archive programmes)
   (both off until you turn them on)
 - **Play from another playlist**: a channel that can't play plays from the same channel in your other playlists
 - **Optional extras with your own free keys** ([how to get them](docs/API_KEYS.md)): IMDb and Rotten Tomatoes
   ratings, cast pages, **Top 10 today**, **Because you watched…** and subtitles from the internet
 - **Recording**: the channel you watch, or programmes from the TV guide, to the device or a **USB drive**, starting
-  early and ending late by the minutes you choose
+  early and ending late by the minutes you choose; or to a **network folder** (SMB: a NAS, a router's drive or a
+  computer), where each recording is copied when it ends and plays from there
 - **Rewind live TV** on any channel (off by default): Tiviate keeps the last 15 minutes to 2 hours on the device
 - **Profiles** (off by default): each person's own favourites, recent channels, Continue watching, My list and teams,
   and a **kids profile** that shows only the groups you choose and needs the PIN to leave
 - **Multi-view**: up to **four channels** at once, as four equal pictures or **one big and three small** (*Make main
-  picture* swaps them); the selected one has the sound; never more streams than your account allows
-- **Parental control**: a PIN for chosen channels, groups and Settings; stay unlocked for a while or ask every time,
+  picture* swaps them); the selected one has the sound; never more streams than your account allows; with sports
+  scores on, **Live now** offers the games on now and their channels
+- **Parental control**: a PIN for chosen channels, groups, **whole playlists** and Settings; stay unlocked for a while or ask every time,
   a pause after five wrong PINs, and a **recovery word** for a forgotten PIN
 - **Reminders** for programmes still to come (1–15 minutes early, with a countdown; Settings lists them); **search**
   finds later programmes, the archive, films and series, keeps your recent searches and the programmes you watched
@@ -199,6 +213,9 @@ Every feature is free. There is no premium version, no account, no activation an
 - **DRM channels**: Widevine, ClearKey and PlayReady from `#KODIPROP` lines (the provider's licence server or keys
   from your playlist), and **DASH (.mpd)** streams
 
+<!-- PLACEHOLDER 0.9.28: add bullets here once merged, or delete this comment: Sports Mode, Sports alerts when Tiviate is
+closed, Quality copies as one channel (#202), Trakt and Simkl. -->
+
 ### 🤖 Ask Tiviate (AI assistant)
 Talk to Tiviate in your own words, typed or spoken, and it does it — with **your own AI key**, so nothing goes through a
 server of ours and there's still no account. Off until you turn it on.
@@ -206,7 +223,9 @@ server of ours and there's still no account. Off until you turn it on.
 - **Set up**: Settings → **AI assistant** → choose a service, add your key (on a TV you can send it from your phone),
   pick a model from the service's own list, then *Save and check*. Services: **Claude**, **ChatGPT (OpenAI)**,
   **Gemini**, **Grok**, **DeepSeek**, **Qwen**, **Kimi**, **GLM**, **MiniMax**, **Mistral**, **Groq**, **OpenRouter**
-  (many AIs with one key), **Ollama on your own computer**, or any other OpenAI-compatible service by its address
+  (many AIs with one key), **Ollama on your own computer**, or any other OpenAI-compatible service by its address;
+  when a service retires your model, Tiviate moves to the model the service names or the newest of the same kind (if
+  none works, *Choose another model* opens the list)
 - **Open it** from the side menu (*Ask Tiviate*), the ✨ next to the microphone in **Search** (or *Ask Tiviate about…*
   when a search finds nothing), the **Ask Tiviate** player option card — so any **remote button** can open it — or
   **from your phone**: *Type on your phone* shows a QR code; type or speak there (handy on Fire TV, where the remote's
@@ -238,8 +257,9 @@ server of ours and there's still no account. Off until you turn it on.
 ### 🔐 Sync with a code
 One setup on all your TVs, phones and tablets, across the internet, **without an account**: the way Brave's sync chain
 works. *Settings → Sync → Sync code (encrypted)* → **Start syncing with a new code**. To add a device, choose
-**Link a device with a one-time code** on one that syncs and type that short code on the new one (Settings → Sync, or
-**Restore with a sync code** on its first screen; on a TV it can come from your phone). The lasting sync code works there too.
+**Link a device with a one-time code** on one that syncs and type that short code on the new one (Settings → Sync → Sync
+code, or **Restore with a sync code** on its first screen; on a TV it can come from your phone). It works once, within
+10 minutes. The lasting sync code works there too.
 
 - **Locked before it leaves the device.** From the code, each device makes a key and a separate token
   (PBKDF2-SHA256 with 100,000 rounds, then HKDF-SHA256). Your setup is compressed and encrypted with the key
@@ -269,7 +289,7 @@ works. *Settings → Sync → Sync code (encrypted)* → **Start syncing with a 
 |  | Brave sync chain | Tiviate sync code |
 | --- | --- | --- |
 | Account needed | No | No |
-| How a device joins | A 24-word code or its QR code | A 16-character code, typed or sent from a phone |
+| How a device joins | A 24-word code or its QR code | A 10-character one-time code (or the 16-character sync code), typed or sent from a phone |
 | Encrypted on the device before upload | Yes | Yes (AES-256-GCM, key made from the code) |
 | The server can read your data | No | No: it keeps locked bytes and a keyed hash of a token |
 | See and remove devices | Yes | Yes |
@@ -283,7 +303,7 @@ Rather not use a server at all? The same Wi-Fi, your own Google Drive, WebDAV or
 Want to configure playlists, organise groups, fix missing TV guides or control playback from an AI assistant on your
 computer or phone (Claude, OpenCode, Cursor, etc.)? Tiviate includes an optional local **MCP server** (off by default).
 
-1. On your TV or phone, open **Settings → AI assistant → MCP server** and turn it on. If you haven't set a fixed code
+1. On your TV or phone, open **Settings → AI assistant**, and under **Local AI server** turn on **MCP server**. If you haven't set a fixed code
    yet, Tiviate asks you to choose one (6+ digits; also configurable in *Settings → Remote control → Fixed code*).
 2. Note the **MCP URL** shown in Settings (for example `http://192.168.1.20:8787/mcp`).
 3. Register the Streamable HTTP MCP endpoint in your AI client with header `Authorization: Bearer <your-fixed-code>`.
@@ -310,7 +330,8 @@ and check which channels are missing a TV guide. Keep everything on my local net
 - The layout follows the device: **TV**, **phone** or **tablet**, and changes when you turn it
 - **Phones**: video on top, what's on now, and below it **Channels · This channel · TV guide** (the video keeps
   playing while you browse; tap a channel's logo for its programmes), and a bottom bar (Live, TV guide, Search,
-  Settings); turn the phone for **fullscreen**, even with auto-rotate off if you like (Settings → Playback)
+  Settings); turn the phone for **fullscreen**, even with auto-rotate off if you like (Settings → Playback), or keep
+  fullscreen upright with **Fullscreen stays upright**
 - **Touch TV guide**: drag through time, tap a programme for details and *Watch*
 - **Options** on the video opens every player option, as on TV
 - **Tablets**: upright like a phone with what's next beside each channel; sideways like the TV app, with touch
@@ -328,7 +349,8 @@ and check which channels are missing a TV guide. Keep everything on my local net
 - **Buffer size** (small → very large), software video and audio decoders, tunnelled playback, refresh-rate matching,
   an **audio passthrough** switch and a **UDP proxy** (udpxy) for multicast channels
 - **Pause live TV**, then *Back to live*
-- **Audio tracks**, "use this language for all channels", **surround** preference
+- **Audio tracks**, "use this language for all channels", **surround** preference; an HLS channel that shows only one
+  sound track offers **Look for more sound tracks**
 - **Subtitles**: per channel or for all channels, follow the TV's caption style or Tiviate's own **size, position and
   background**, **closed captions (CC)** on channels that carry them; **English channels get subtitles by default**, Hindi and other channels don't (switchable)
 - **Audio sync** (−500 to +500 ms), per channel or for all
@@ -345,7 +367,7 @@ and check which channels are missing a TV guide. Keep everything on my local net
 - **Groups column** (Left) with icons and channel counts, **side menu** (Left again), where the **playlist's name** switches to another one
 - **Channel list** with what's on now, optional preview window, autoplay while browsing, "stay on the list"
 - **Guide over the video** (overlay mode) as an option, or a **smaller video preview** for more rows of the guide
-- **Favorites** (numbered from 1 if you like, sorted by your order, name or number), **Global favorites** (from all playlists), **Recent** channels (count and delay adjustable), **your own groups**,
+- **Favorites** (numbered from 1 if you like, sorted by your order, name or number), **Global favorites** (from all playlists), **Recent** channels (count and delay adjustable), **your own groups** (with channels from any of your playlists),
   and a **Catch-up** group with every channel that has an archive (off by default)
 - **Search** over channels and the programmes on now, with the playing channel still in view
 - **All channels in all playlists** as one group (Settings → Appearance), and the **channel list on its own** without the
@@ -369,7 +391,8 @@ and check which channels are missing a TV guide. Keep everything on my local net
 ### 📥 Playlists and guide
 - **M3U / M3U8 links**, **Xtream Codes** (account status, expiry with days left, connections), **Stalker portals**
   (the portal address and the MAC your provider registered, plus a serial number and device ID for portals that check
-  them), **local `.m3u` files** with a built-in file browser
+  them), **local `.m3u` files** with a built-in file browser; a single channel's own HLS link added as an M3U link
+  becomes that one channel
 - Several playlists; switch between them in Settings → Playlists (*Use this playlist*) or from the groups column;
   turn a playlist off, put them in your order, and update one when you switch to it
 - **Update playlists** when Tiviate starts, every day, week or month; the guide every 6/12/24 hours
@@ -398,6 +421,8 @@ and check which channels are missing a TV guide. Keep everything on my local net
 - **Loop lists**: Down on the last channel goes back to the first; **OK shows the info bar** if you like; headphone,
   Bluetooth and car steering-wheel **media buttons change channel** (optional)
 - Keep the channel playing while Settings is open (a small picture beside the sections)
+- **Search in Settings**: type a few words at the top of Settings to find a setting and go straight to it
+- **What's new**: after an update, a short window lists what the new version brings (Settings → About turns it off)
 - **Hold Back** on any screen to return to the player; optionally **Back in the TV guide returns to the channel**, and
   **Exit Tiviate** is in the player options on every screen size
 - **Air mouse and other pointers** on TV boxes: click in the TV guide, lists, option cards and text fields
@@ -552,16 +577,21 @@ Bug reports, ideas, translations and pull requests are welcome — see **[CONTRI
 - **Trademarks.** TiviMate, Fire TV, Android TV, ESPN and other names are trademarks of their respective owners
   and are used here only to describe compatibility, comparison or where data comes from. Tiviate is not
   affiliated with or endorsed by ESPN; its optional scores come from ESPN's public website.
+  Tiviate uses Trakt but is not endorsed or certified by Trakt.
 - **Privacy.** No accounts, no analytics, no ads, no tracking. Your playlist logins are stored only on your
   device, and the only network requests go to the addresses you entered (your provider, guide links and
   logo hosts) and, unless you turn it off, a daily update check with GitHub (`api.github.com`) that sends
   nothing about you. Only if you enter your own keys for TMDB, OMDb or OpenSubtitles (*Settings → API keys*),
   the names of titles you open are sent to those services to look them up. Only if you turn on *Settings → Sports →
   Scores and fixtures from the internet*, Tiviate asks ESPN's public website for the scores and schedules of the
-  leagues you picked, while Sports is on screen (on phones, the Search screen). ESPN then sees your IP address,
-  Tiviate's and Android's versions and which leagues and days you look at; nothing about your playlists or
-  channels is sent. **Easier with your phone** serves a
-  page on your home network only while its screen is open, and accepts nothing without the code shown on the TV.
+  leagues you picked, while Sports is on screen (on phones, the Search screen), when the player's options, multi-view
+  or a game's reminder look for a game's channel, and, with *Record my teams' games* on, for today's games in the background. ESPN then
+  sees your IP address, Tiviate's and Android's versions and which leagues, teams, games and days are asked for;
+  nothing about your playlists or channels is sent. Only if you turn on *Skip intro times from IntroDB*, an episode's
+  IMDb id, season and number go to introdb.app. **Easier with your phone** serves a
+  page on your home network only while its screen is open, and accepts nothing without the code shown on the TV; the
+  optional **Local AI server** answers only devices on your Wi-Fi or Ethernet, while Tiviate is open, with your fixed
+  code. All of it: [PRIVACY.md](PRIVACY.md).
   Backup files contain your playlist logins: keep them private.
 - **No warranty.** Tiviate is provided "as is", without warranty of any kind (see sections 15–16 of the GPL).
 - **Takedown or rights questions:** please open an issue on this repository.

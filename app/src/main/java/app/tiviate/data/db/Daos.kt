@@ -309,6 +309,23 @@ interface ChannelDao {
            LIMIT 50""",
     )
     suspend fun siblingCandidates(playlistId: Long, excludeId: Long, ids: List<String>, namePattern: String?): List<ChannelEntity>
+
+    /** GitHub #202: the channel's quality copies (its [family]'s other rows in its own playlist): visible ones only, list order. */
+    @Query(
+        """SELECT c.* FROM channel c LEFT JOIN group_pref gp ON gp.playlistId = c.playlistId AND gp.name = c.groupName
+           WHERE c.playlistId = :playlistId AND c.qualityFamily = :family AND c.id != :excludeId AND c.hidden = 0 AND COALESCE(gp.hidden, 0) = 0
+             AND ${ChannelQuery.KIDS_OK}
+           ORDER BY c.sortIndex
+           LIMIT 50""",
+    )
+    suspend fun qualityCopies(playlistId: Long, family: String, excludeId: Long): List<ChannelEntity>
+
+    /** Rows written before quality families were stored (GitHub #202): their rank is still 0. */
+    @Query("SELECT id, originalName, name, renamed FROM channel WHERE qualityRank = 0")
+    suspend fun unranked(): List<NameRow>
+
+    @Query("UPDATE channel SET qualityFamily = :family, qualityRank = :rank WHERE id = :id")
+    suspend fun setQuality(id: Long, family: String?, rank: Int)
 }
 
 @Dao
@@ -324,9 +341,21 @@ interface OrganiseDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun putGroupPref(p: GroupPrefEntity)
 
-    /** Every own group: they show in every playlist. */
+    /** Every own group (pickers: a channel of any playlist can join any of them). */
     @Query("SELECT * FROM custom_group ORDER BY position, id")
     fun customGroups(): Flow<List<CustomGroupEntity>>
+
+    /**
+     * A playlist's lists: the groups made in it, those holding one of its channels, and those mixing playlists. Each
+     * playlist's own "Sports" groups would otherwise all show in every playlist.
+     */
+    @Query(
+        """SELECT * FROM custom_group WHERE playlistId = :playlistId
+             OR id IN (SELECT groupId FROM custom_group_member WHERE playlistId = :playlistId)
+             OR id IN (SELECT groupId FROM custom_group_member GROUP BY groupId HAVING COUNT(DISTINCT playlistId) > 1)
+           ORDER BY position, id""",
+    )
+    fun customGroupsIn(playlistId: Long): Flow<List<CustomGroupEntity>>
 
     @Insert suspend fun insertCustomGroup(g: CustomGroupEntity): Long
     @Update suspend fun updateCustomGroup(g: CustomGroupEntity)

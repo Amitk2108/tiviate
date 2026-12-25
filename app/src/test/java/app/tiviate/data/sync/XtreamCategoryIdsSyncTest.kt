@@ -93,6 +93,24 @@ class XtreamCategoryIdsSyncTest {
         assertTrue(folding.contains(id, Category.Group("Extra"), h.db.channels().byKey(id, "x:1")!!).not())
     }
 
+    /** GitHub #202: each row's quality family and rank come from the provider's name, also for a row the viewer renamed. */
+    @Test
+    fun qualityCopiesGetTheirFamilyFromTheProvidersName() = runBlocking {
+        serve(
+            """[{"category_id":"1","category_name":"Sports"}]""",
+            """[{"stream_id":1,"name":"DAZN F1 4K","category_id":"1"},{"stream_id":2,"name":"DAZN F1 HD","category_id":"1"},{"stream_id":3,"name":"News","category_id":"1"}]""",
+        )
+        val id = addXtream()
+        h.playlistSyncer().sync(id)
+        h.db.channels().setName(h.db.channels().byKey(id, "x:2")!!.id, "My F1", renamed = true)
+        h.now += 1_000
+        h.playlistSyncer().sync(id)
+        assertEquals(
+            listOf(Triple("DAZN F1 4K", "dazn f1", 5), Triple("My F1", "dazn f1", 3), Triple("News", "news", 2)),
+            h.db.channels().allInPlaylist(id).map { Triple(it.name, it.qualityFamily, it.qualityRank) },
+        )
+    }
+
     /** Some panels send the list as text: "[1,7]" or "1,7". */
     @Test
     fun categoryIdsGivenAsTextAreRead() = runBlocking {

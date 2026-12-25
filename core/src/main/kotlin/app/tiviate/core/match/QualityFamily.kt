@@ -16,16 +16,17 @@ object QualityFamily {
     fun of(name: String): String? = SEPARATORS.replace(QUALITY.replace(name, " ").lowercase(), " ").trim().ifEmpty { null }
 
     /** Higher is a better picture: 8K 6, 4K 5, Full HD 4, HD 3, unmarked 2, SD 1. */
-    fun rank(name: String): Int {
-        val l = name.lowercase()
-        fun has(vararg words: String) = words.any { w -> Regex("""(?<![\p{L}\p{N}])$w(?![\p{L}\p{N}])""").containsMatchIn(l) }
-        return when {
-            has("8k", "4320p") -> 6
-            has("4k", "uhd", "ultra\\s?hd", "2160p") -> 5
-            has("fhd", "full\\s?hd", "1080[pi]") -> 4
-            has("hd\\+?", "720p") -> 3
-            has("sd", "480[pi]", "576[pi]") -> 1
-            else -> 2
-        }
-    }
+    fun rank(name: String): Int = RANKS.firstOrNull { (words, _) -> words.containsMatchIn(name) }?.second ?: 2
+
+    /** How well a copy of [rank] suits a viewer who wants [preferred] first (higher fits better): the same, else the best below, else the nearest above. */
+    fun fit(rank: Int, preferred: Int): Int = if (rank <= preferred) 100 + rank else 100 - rank
+
+    // Compiled once: every channel of a playlist update is ranked (lists run to 100,000 rows).
+    private val RANKS = listOf(
+        6 to listOf("8k", "4320p"),
+        5 to listOf("4k", "uhd", "ultra\\s?hd", "2160p"),
+        4 to listOf("fhd", "full\\s?hd", "1080[pi]"),
+        3 to listOf("hd\\+?", "720p"),
+        1 to listOf("sd", "480[pi]", "576[pi]"),
+    ).map { (rank, words) -> Regex("""(?i)(?<![\p{L}\p{N}])(${words.joinToString("|")})(?![\p{L}\p{N}])""") to rank }
 }

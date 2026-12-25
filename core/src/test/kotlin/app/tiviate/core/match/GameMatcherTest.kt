@@ -163,4 +163,15 @@ class GameMatcherTest {
         val raceTerms = GameMatcher.terms(race, Leagues.byId("racing/f1")!!)
         assertTrue(raceTerms.any { like(it, "Formula 1: Abu Dhabi Grand Prix") } && raceTerms.any { like(it, "F1 Show") })
     }
+
+    /** A women's league's guide says "women's"; a men's game's doesn't make it another game, the NBA's never matches the WNBA's. */
+    @Test
+    fun aWomensLeagueKeepsWomensProgrammes() {
+        val wnba = game("basketball/wnba", side("Houston Comets", "Comets"), side("New York Liberty", "Liberty"))
+        val league = Leagues.byId("basketball/wnba")!!
+        assertEquals(Seen.SURE, GameMatcher.programme(wnba, league, "WNBA Women's Basketball", "Liberty at Comets"))
+        val nba = game("basketball/nba", side("Houston Rockets", "Rockets"), side("New York Knicks", "Knicks"))
+        assertNull(GameMatcher.programme(nba, Leagues.byId("basketball/nba")!!, "Women's Basketball", "Knicks at Rockets"))
+        assertNull(GameMatcher.programme(nba, Leagues.byId("basketball/nba")!!, "WNBA Basketball", "Liberty at Comets"))
+    }
 }

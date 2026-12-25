@@ -22,10 +22,15 @@ On one of your other devices, open Settings → Sync and choose "Link a device w
 Try free demo channels
 Demo: free open movies
 Open movies from the Blender Foundation (CC BY). Delete the Demo playlist like any other.
-More from Sports: placeholder, the owner writes this line.
+Sports: standings and My teams
+League tables, your teams' next games, logos, live stats and Record this game, with scores on in Settings → Sports.
 Settings → Sync: a short code that brings your setup to a new device once, within 10 minutes.
 Search in Settings
 Type a few words at the top of Settings to find a setting and go straight to it.
-Free demo channels
-No playlist yet? Try free demo channels on the first screen.
-Let an AI assistant on your Wi-Fi set up and control Tiviate (Settings → AI assistant).
+Your groups across playlists
+A group you make can now hold channels from any of your playlists.
+Lock a playlist
+Settings → Playlists → a playlist → More choices → Lock with the PIN.
+Recordings to a network folder
+Settings → Recording: finished recordings go to a shared folder on your network, like a NAS.
+Notify me on a series' page tells you when a new episode comes.

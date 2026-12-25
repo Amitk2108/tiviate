@@ -12,6 +12,14 @@ class RemindersTest {
         assertEquals("3:tvg:bbc|one@x@1800000000000", r.key)
     }
 
+    /** A game's reminder keeps its game, so Watch game plays the best channel then; older entries read as before. */
+    @Test
+    fun aGamesReminderKeepsItsGame() {
+        val r = Reminder(1_800_000_000_000L, 3, "k", "Leafs at Canadiens", "TSN 2", game = "hockey/nhl|401892997")
+        assertEquals(r, Reminders.decode(Reminders.encode(r)))
+        assertNull(Reminders.decode(Reminders.encode(r.copy(game = null)))!!.game)
+    }
+
     @Test
     fun damagedEntriesAreSkipped() {
         assertNull(Reminders.decode(""))

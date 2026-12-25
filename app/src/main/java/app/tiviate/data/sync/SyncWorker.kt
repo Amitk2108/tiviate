@@ -30,6 +30,7 @@ class SyncWorker(context: Context, params: WorkerParameters) : CoroutineWorker(c
         // two days ahead, so on a TV left alone for longer a series stopped recording.
         try {
             app.tiviate.data.record.SeriesRecordings.bookDue(applicationContext)
+            app.tiviate.data.record.SportsRecordings.bookDue(applicationContext)
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e
         } catch (_: Exception) {

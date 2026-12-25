@@ -1,0 +1,14 @@
+Starting now
+Starts at %s
+Goal
+Final score: hidden
+Final: %s
+Rest on a live game to watch it here.
+Open Tiviate in Sports Mode
+Tiviate starts on Sports: your leagues and teams on the left, the day's games, and the game you pick playing beside them. Live TV is one step away.
+Sports Mode
+Leave Sports Mode
+Games
+No channels in this group.
+Sports alerts when Tiviate is closed
+Kick-offs, goals and final scores of the teams you follow, as notifications. Android lets Tiviate look only every 15 minutes, so an alert can come up to 15 minutes late; each look uses a little battery and data.

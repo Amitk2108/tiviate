@@ -160,6 +160,28 @@ class OrganiseTest {
         assertTrue("empty and its playlist gone: deleted", repo.customGroups().first().isEmpty())
     }
 
+    /** Each playlist's own "Sports" stays in its playlist; a group that mixes playlists shows in every one. */
+    @Test
+    fun aPlaylistShowsItsOwnGroupsTheOnesWithItsChannelsAndMixedOnes() = runBlocking {
+        val first = seed()
+        val second = seed()
+        val third = seed()
+        val firstsOwn = repo.createCustomGroup(first, "Sports")!!
+        repo.addToCustomGroup(firstsOwn, first, listOf("A"))
+        val secondsOwn = repo.createCustomGroup(second, "Sports")!!
+        repo.addToCustomGroup(secondsOwn, second, listOf("B"))
+        val mixed = repo.createCustomGroup(first, "Mix")!!
+        repo.addToCustomGroup(mixed, first, listOf("C"))
+        repo.addToCustomGroup(mixed, second, listOf("D"))
+        suspend fun shown(pid: Long) = repo.customGroupsIn(pid).first().map { it.id }.toSet()
+        assertEquals(setOf(firstsOwn, mixed), shown(first))
+        assertEquals(setOf(secondsOwn, mixed), shown(second))
+        assertEquals(setOf(mixed), shown(third))
+        assertEquals("the pickers offer all of them", 3, repo.customGroups().first().size)
+        val empty = repo.createCustomGroup(third, "New")!!
+        assertEquals("an empty group shows where it was made", setOf(mixed, empty), shown(third))
+    }
+
     @Test
     fun renameThenRestoreUsesTheNamesEditor() = runBlocking {
         val pid = seed(prefixes = "UK:")

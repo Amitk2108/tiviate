@@ -48,7 +48,7 @@ sealed interface Overlay {
     data class Picker(val kind: PickerKind) : Overlay
 }
 
-enum class PickerKind { AUDIO, SUBTITLES, DISPLAY, ZOOM, QUALITY, SLEEP, AUDIO_SYNC, SUBTITLE_SYNC, SOURCES, SPEED }
+enum class PickerKind { AUDIO, SUBTITLES, DISPLAY, ZOOM, QUALITY, SLEEP, AUDIO_SYNC, SUBTITLE_SYNC, SOURCES, SPEED, THIS_GAME }
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class PlayerViewModel(private val graph: AppGraph) : ViewModel() {
@@ -109,13 +109,13 @@ class PlayerViewModel(private val graph: AppGraph) : ViewModel() {
         return if (i >= 0) i + 2 else 2
     }
 
-    /** The channel's sources: its own link first, then its repeats in the same list ("Play a channel's repeats as its
-     *  sources" on), then the same channel in the viewer's other playlists, one per provider account (Reddit,
+    /** The channel's sources: its own link first, then its quality copies and repeats in the same list ("Show a channel's quality
+     *  copies as one", "Play a channel's repeats as its sources"), then the same channel in the viewer's other playlists, one per provider account (Reddit,
      *  Winter_Lychee3761: several sources of one channel to pick from). Called only when the Sources list opens; it fills
      *  the cache for the line labels. */
     suspend fun sources(channel: ChannelEntity): List<PlaylistChannel> {
         val playlist = graph.playlists.get(channel.playlistId) ?: return emptyList()
-        val siblings = if (graph.settings.settings.first().repeatsAsSources) runCatching { repo.siblingSources(channel) }.getOrDefault(emptyList()) else emptyList()
+        val siblings = runCatching { repo.siblingSources(channel) }.getOrDefault(emptyList()).filter { controller.allowed(it.channel) }
         val elsewhere = runCatching { repo.elsewhere(channel) }.getOrDefault(emptyList()).filter { controller.allowed(it.channel) }
         siblingCache = siblings + elsewhere
         sourceCount.value = 1 + siblingCache.size
@@ -135,7 +135,7 @@ class PlayerViewModel(private val graph: AppGraph) : ViewModel() {
         .flatMapLatest { repo.favoriteKeys(it.id) }
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptySet())
 
-    val customGroups: StateFlow<List<app.tiviate.data.db.CustomGroupEntity>> = repo.customGroups()
+    val customGroups: StateFlow<List<app.tiviate.data.db.CustomGroupEntity>> = _playlist.filterNotNull().flatMapLatest { repo.customGroupsIn(it.id) }
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
     val groups: StateFlow<List<CategoryRow>> = _playlist.filterNotNull()
