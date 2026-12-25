@@ -2052,20 +2052,6 @@ private fun SportsSection() {
             }
             ToggleRow(t("Goal alerts for my teams"), settings.goalAlerts, { update { it.copy(goalAlerts = !it.goalAlerts) } }, tag = "setting_goal_alerts", caption = t("While Tiviate is open, a goal of a team you follow (football, hockey) shows for a few seconds over any screen."))
             ToggleRow(t("Preview a game while choosing"), settings.sportsPreview, { update { it.copy(sportsPreview = !it.sportsPreview) } }, tag = "setting_sports_preview", caption = t("Resting on a live game for a moment plays its channel beside the scores."))
-            ToggleRow(t("Open Tiviate in Sports Mode"), settings.sportsMode, { update { it.copy(sportsMode = !it.sportsMode) } }, tag = "setting_sports_mode", caption = t("Tiviate starts on Sports: your leagues and teams on the left, the day's games, and the game you pick playing beside them. Live TV is one step away."))
-            // Phones and tablets: a TV has nowhere to show notifications.
-            if (app.tiviate.ui.LocalFormFactor.current != app.tiviate.ui.FormFactor.TV) {
-                val alertContext = androidx.compose.ui.platform.LocalContext.current
-                val askAlerts = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { }
-                ToggleRow(t("Sports alerts when Tiviate is closed"), settings.sportsAlertsClosed, {
-                    val on = !settings.sportsAlertsClosed
-                    update { it.copy(sportsAlertsClosed = on) }
-                    app.tiviate.data.SportsAlertWorker.schedule(alertContext, on)
-                    if (on && android.os.Build.VERSION.SDK_INT >= 33 &&
-                        alertContext.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED
-                    ) askAlerts.launch(android.Manifest.permission.POST_NOTIFICATIONS)
-                }, tag = "setting_sports_alerts_closed", caption = t("Kick-offs, goals and final scores of the teams you follow, as notifications. The phone checks every 15 minutes, which uses a little battery and data."))
-            }
             if (settings.recordingAllowed) ToggleRow(t("Record my teams' games"), settings.sportsRecordTeams, { update { it.copy(sportsRecordTeams = !it.sportsRecordTeams) } }, tag = "setting_sports_record_teams", caption = t("A game of a team you follow is recorded from kick-off when one of your channels shows it."))
             Heading(t("Channels for games"))
             var countriesOpen by remember { mutableStateOf(false) }

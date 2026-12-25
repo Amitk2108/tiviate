@@ -97,8 +97,6 @@ class TiviateActivity : ComponentActivity() {
         }
         lifecycleScope.launch(Dispatchers.IO) {
             SyncScheduler.schedulePeriodic(this@TiviateActivity, graph.settings.settings.first().updateIntervalHours)
-            // Settings → Sports → Sports alerts when Tiviate is closed: kept going (or stopped) after a restore or an update.
-            app.tiviate.data.SportsAlertWorker.schedule(this@TiviateActivity, graph.settings.settings.first().sportsAlertsClosed)
         }
         // Sleep timer fired: playback has stopped; leave the app so the TV can go to sleep.
         lifecycleScope.launch {

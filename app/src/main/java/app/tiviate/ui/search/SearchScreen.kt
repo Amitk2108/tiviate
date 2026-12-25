@@ -311,7 +311,7 @@ fun SearchScreen(sports: Boolean = false, radar: Boolean = false) {
     }
     LaunchedEffect(focusedGame?.game?.id, searchSettings.sportsPreview) {
         val g = focusedGame ?: return@LaunchedEffect
-        if (!(searchSettings.sportsPreview || searchSettings.sportsMode) || g.game.state != GameState.LIVE) return@LaunchedEffect
+        if (!searchSettings.sportsPreview || g.game.state != GameState.LIVE) return@LaunchedEffect
         kotlinx.coroutines.delay(1_500)
         val best = g.channels.firstOrNull()?.channel ?: return@LaunchedEffect
         if (best.stableKey != current?.stableKey || best.playlistId != current?.playlistId) graph.player.tune(best, userAgent)
@@ -418,8 +418,6 @@ fun SearchScreen(sports: Boolean = false, radar: Boolean = false) {
     // A TV's Sports (the owner's mix of three designs): a left column with the day, Live events only and the leagues; the
     // big game beside the preview on top; the cards below.
     val tvSports = sports && !phone
-    // Settings → Sports → Open Tiviate in Sports Mode: Sports is the home; the game picked plays in a big player, Live TV is in the column.
-    val sportsMode = sports && searchSettings.sportsMode
     // A TV's Radar: the kinds on the left, the timeline in the middle, the show with the focus (and the preview) on the right.
     val tvRadar = radar && !phone
 
@@ -427,7 +425,7 @@ fun SearchScreen(sports: Boolean = false, radar: Boolean = false) {
     fun SportsSide() {
         val withBoard = showBoard && scoresOn == true
         Column(
-            Modifier.width(if (sportsMode) 240.dp else 290.dp).fillMaxHeight().verticalScroll(androidx.compose.foundation.rememberScrollState())
+            Modifier.width(290.dp).fillMaxHeight().verticalScroll(androidx.compose.foundation.rememberScrollState())
                 .padding(start = Tokens.SafeMargin, top = Tokens.SafeMargin, bottom = Tokens.SafeMargin),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
@@ -443,7 +441,6 @@ fun SearchScreen(sports: Boolean = false, radar: Boolean = false) {
                 t("Live events only"), searchSettings.sportsLiveOnly, { graph.appScope.launch { graph.settings.update { it.copy(sportsLiveOnly = !it.sportsLiveOnly) } } },
                 Modifier.focusRequester(liveOnlyChip), tag = "sports_live_only", icon = androidx.compose.material.icons.Icons.Rounded.LiveTv,
             )
-            if (sportsMode) LeagueRow(t("Live TV"), null, false, "sports_mode_live_tv", androidx.compose.material.icons.Icons.Rounded.LiveTv) { nav.push(Screen.Guide) }
             if (withBoard) {
                 LeagueRow(t("Standings"), null, false, "sports_standings_open", androidx.compose.material.icons.Icons.Rounded.Leaderboard) { nav.push(Screen.Standings(leagueFilter?.takeIf { it != MY_TEAMS })) }
                 LeagueRow(t("My teams page"), null, false, "sports_my_teams_open", androidx.compose.material.icons.Icons.Rounded.Groups) { nav.push(Screen.MyTeams) }
@@ -474,15 +471,8 @@ fun SearchScreen(sports: Boolean = false, radar: Boolean = false) {
         val hit = focusedHit ?: if (big == null) (games?.onNow?.firstOrNull(ofSport)
             ?: games?.later?.takeIf { sportFilter != null && !searchSettings.sportsLiveOnly }?.firstOrNull(ofSport))
             ?.let { ProgrammeHit(it.programme, it.channels.first()) } else null
-        if (big == null && hit == null && current == null && !sportsMode) return
-        Row(Modifier.fillMaxWidth().padding(start = Tokens.SafeMargin, end = Tokens.SafeMargin, top = Tokens.SafeMargin).height(if (sportsMode) 236.dp else 166.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            // Sports Mode: the big player first, the game beside it.
-            if (sportsMode) {
-                if (current != null) Preview(380.dp)
-                else Box(Modifier.width(380.dp).aspectRatio(16f / 9f).background(Tokens.Surface, androidx.compose.foundation.shape.RoundedCornerShape(18.dp)).padding(16.dp), contentAlignment = Alignment.Center) {
-                    Text(t("Rest on a live game to watch it here."), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
-                }
-            }
+        if (big == null && hit == null && current == null) return
+        Row(Modifier.fillMaxWidth().padding(start = Tokens.SafeMargin, end = Tokens.SafeMargin, top = Tokens.SafeMargin).height(166.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             when {
                 // Reddit (flchamp89): a programme from the guide's rows has its details here.
                 hit != null -> Column(
@@ -494,7 +484,6 @@ fun SearchScreen(sports: Boolean = false, radar: Boolean = false) {
                     Text("${formatTime(hit.programme.startMs)} – ${formatTime(hit.programme.stopMs)}", style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
                     hit.programme.description?.let { Text(it, maxLines = 3, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Text, fontSize = Tokens.CaptionSize)) }
                 }
-                big != null && sportsMode -> GameSummary(big, hidden(big), Modifier.weight(1f))
                 big != null -> BigGame(big, hidden(big), Modifier.weight(1f).fillMaxHeight())
                 // Still loading (or nothing at all): a panel in its place, not a gap beside the preview.
                 else -> Box(Modifier.weight(1f).fillMaxHeight().background(Tokens.Surface, androidx.compose.foundation.shape.RoundedCornerShape(22.dp)), contentAlignment = Alignment.Center) {
@@ -509,7 +498,7 @@ fun SearchScreen(sports: Boolean = false, radar: Boolean = false) {
                     }
                 }
             }
-            if (current != null && !sportsMode) Preview(250.dp)
+            if (current != null) Preview(250.dp)
         }
     }
 
@@ -635,7 +624,6 @@ fun SearchScreen(sports: Boolean = false, radar: Boolean = false) {
             if (withBoard && !tvSports) androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 app.tiviate.ui.components.ActionButton(t("Standings"), { nav.push(Screen.Standings(null)) }, tag = "sports_standings_open", icon = androidx.compose.material.icons.Icons.Rounded.Leaderboard)
                 app.tiviate.ui.components.ActionButton(t("My teams page"), { nav.push(Screen.MyTeams) }, tag = "sports_my_teams_open", icon = androidx.compose.material.icons.Icons.Rounded.Groups)
-                if (sportsMode) app.tiviate.ui.components.ActionButton(t("Live TV"), { nav.replaceAll(Screen.Player) }, tag = "sports_mode_live_tv", icon = androidx.compose.material.icons.Icons.Rounded.LiveTv)
             }
             if (withBoard) {
                 if (tvSports) SportsBoardByState(board, leagueFilter, firstCard, ::openGame, ::holdGame, { focusedCard[0] = it }, ::hidden) { focusedGame = it; focusedHit = null }
