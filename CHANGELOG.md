@@ -67,12 +67,18 @@ All notable changes to Tiviate. Versions follow `versionName` in `app/build.grad
 - **EuroLeague, EuroCup and Liga ACB** (GitHub #205, Romerski): their games in your TV guide count as basketball, and
   channels named or grouped "Deportes" count as sports channels. There are no score cards for them: ESPN has no
   scoreboard for these leagues.
-- **Sports Mode** — [PLACEHOLDER: still being merged; describe it here or delete this line before release]
-- **Sports alerts when Tiviate is closed** — [PLACEHOLDER: still being merged; describe it here or delete this line before
-  release]
-- **Quality copies as one channel** (GitHub #202, Romerski) — [PLACEHOLDER: still being merged; describe it here or delete
-  this line before release]
-- **Trakt and Simkl** — [PLACEHOLDER: still being merged; describe it here or delete this line before release]
+- **Sports Mode**: Settings → Sports → Open Tiviate in Sports Mode (off until you turn it on), or from Sports itself: your
+  leagues and teams on the left, the day's games beside them and the chosen game playing in a big player, with Live TV
+  inside it. Back leaves it.
+- **Sports alerts when Tiviate is closed** (Settings → Sports, off until you turn it on): your teams' kick-offs, goals and
+  final scores as notifications. Android lets an app check only every 15 minutes, so an alert can come up to 15 minutes
+  late. With Hide scores on, they say no score.
+- **Quality copies as one channel** (GitHub #202, Romerski): Settings → Playback → Show a channel's quality copies as one
+  (off until you turn it on). "DAZN F1 4K / FHD / HD / SD" become one row; the quality you pick in Quality to play first
+  plays, and the other copies are its sources and back-ups. Favorites and your own groups keep every copy.
+- **Trakt and Simkl**: Settings → API keys → Trakt and Simkl. Connect with a code shown on the TV; the films and episodes
+  you play are marked watched there, your watchlist shows in Movies & Series, and what you watched elsewhere is marked
+  here. Nothing is sent until you connect. Tiviate uses Trakt but is not endorsed or certified by Trakt.
 - **Fullscreen stays upright** (Reddit): Settings → Playback → Fullscreen stays upright makes the fullscreen button on a
   phone fill the upright screen instead of turning it sideways. Back returns to the list.
 - **Look for more sound tracks** (reports 421, 422): when an HLS channel shows only one sound track, Audio offers Look for

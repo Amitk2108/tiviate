@@ -1,6 +1,7 @@
 {
   "0.9.28": [
     {"title": "Sports: standings and My teams", "text": "League tables, your teams' next games, logos, live stats and Record this game, with scores on in Settings → Sports."},
+    {"title": "Trakt and Simkl", "text": "Settings → API keys: connect with a code, and what you watch is marked watched there."},
     {"title": "Link a device with a one-time code", "text": "Settings → Sync: a short code that brings your setup to a new device once, within 10 minutes."},
     {"title": "Search in Settings", "text": "Type a few words at the top of Settings to find a setting and go straight to it."},
     {"title": "Your groups across playlists", "text": "A group you make can now hold channels from any of your playlists."},

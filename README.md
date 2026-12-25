@@ -216,8 +216,11 @@ Every feature is free. There is no premium version, no account, no activation an
 - **DRM channels**: Widevine, ClearKey and PlayReady from `#KODIPROP` lines (the provider's licence server or keys
   from your playlist), and **DASH (.mpd)** streams
 
-<!-- PLACEHOLDER 0.9.28: add bullets here once merged, or delete this comment: Sports Mode, Sports alerts when Tiviate is
-closed, Quality copies as one channel (#202), Trakt and Simkl. -->
+- **Sports Mode** (a sports-first home with Live TV inside) and **sports alerts while Tiviate is closed** (kick-offs, goals
+  and results of your teams; off until you turn them on)
+- **Quality copies as one channel**: "4K / FHD / HD / SD" copies of a channel as one row, your quality first, the others
+  as its sources (off until you turn it on)
+- **Trakt and Simkl**: connect with a code; what you watch is marked watched there, and your watchlist shows here
 
 ### 🤖 Ask Tiviate (AI assistant)
 Talk to Tiviate in your own words, typed or spoken, and it does it — with **your own AI key**, so nothing goes through a
