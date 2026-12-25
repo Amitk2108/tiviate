@@ -10,6 +10,7 @@ import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import kotlinx.coroutines.flow.first
 import app.tiviate.data.SyncProgress
 import androidx.compose.material.icons.rounded.Restore
+import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Router
 import androidx.compose.material.icons.rounded.Key
 import androidx.compose.material.icons.rounded.AutoAwesome
@@ -96,6 +97,7 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import app.tiviate.ui.components.GroupedRow
 import app.tiviate.ui.components.leftTo
+import app.tiviate.ui.components.focusIfTarget
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
@@ -198,6 +200,9 @@ fun SettingsScreen(playInSettings: Boolean) {
     val current by graph.player.current.collectAsStateWithLifecycle()
     var videoRect by remember { mutableStateOf<androidx.compose.ui.geometry.Rect?>(null) }
     val withVideo = playInSettings && current != null
+    // A row the search named that this device doesn't show: forgotten, so it can't take the focus later on.
+    val target = SettingsMemory.target.value
+    if (target != null) LaunchedEffect(target) { kotlinx.coroutines.delay(2_000); if (SettingsMemory.target.value == target) SettingsMemory.target.value = null }
     androidx.compose.foundation.layout.BoxWithConstraints(
         // With the channel playing, Settings paints its own background around the picture (AppRoot leaves it see-through).
         Modifier.fillMaxSize().then(if (playInSettings) Modifier.backgroundWithHole(Tokens.Background, { videoRect.takeIf { withVideo } }) else Modifier),
@@ -219,14 +224,46 @@ private object SettingsMemory {
      * playlist came back to the Settings list, not to Playlists). Back from the section clears it.
      */
     var phoneOpen: Section? = null
+    /** The row to focus when it shows (Settings' search, Ask Tiviate's "Open it"); see [app.tiviate.ui.components.focusIfTarget]. */
+    val target = mutableStateOf<String?>(null)
 }
 
-/** Settings opens on the section named [english] (as the section list says it): the assistant's "Open it". */
-fun settingsOpenSection(english: String) {
+/** Settings opens on the section named [english] (as the section list says it), with the row [tag] focused: the assistant's "Open it". */
+fun settingsOpenSection(english: String, tag: String? = null) {
     Section.entries.firstOrNull { it.english == english }?.let {
         SettingsMemory.section = it
         SettingsMemory.jump = true
+        SettingsMemory.target.value = tag
     }
+}
+
+/** The section a catalogue row is in. */
+private fun sectionOf(info: app.tiviate.data.ai.SettingInfo) = Section.entries.firstOrNull { it.english == info.section }
+
+/** The search's answer as rows: each opens its section with the setting focused. */
+@Composable
+private fun SearchResults(query: String, first: FocusRequester, onPick: (Section, String) -> Unit) {
+    val results = remember(query) { searchSettings(query).filter { sectionOf(it) != null } }
+    if (results.isEmpty()) Caption(tf("No setting matches \"%s\".", query.trim()))
+    results.forEachIndexed { i, info ->
+        val section = sectionOf(info)!!
+        NavRow(
+            searchLabel(info), { onPick(section, info.id) }, tag = "settings_result_$i",
+            caption = listOfNotNull(section.label, info.heading?.let(::t)).joinToString(" › "),
+            modifier = if (i == 0) Modifier.focusRequester(first) else Modifier,
+        )
+    }
+}
+
+/** The search box at the top of Settings: on a TV OK opens the keyboard, on a phone a tap; the keyboard's Search goes to the first result. */
+@Composable
+private fun SettingsSearchField(query: String, onQuery: (String) -> Unit, results: FocusRequester) {
+    val scope = rememberCoroutineScope()
+    TvTextField(
+        "", query, onQuery, tag = "settings_search", hint = t("Search settings"), keyboardType = KeyboardType.Text,
+        pill = true, leadingIcon = Icons.Rounded.Search, clearable = true,
+        onSearch = { if (query.isNotBlank()) scope.launch { focusSoon(results) } },
+    )
 }
 
 /** Settings opens on API keys: the films' "free TMDB key" hint (sofiane, 11 Dec: TMDB was there but hard to find). */
@@ -243,18 +280,32 @@ private fun TwoPaneSettings(video: (@Composable (Modifier) -> Unit)? = null) {
     var section by remember { mutableStateOf(SettingsMemory.section) }
     val first = remember { FocusRequester() }
     LaunchedEffect(Unit) { focusSoon(first) }
+    var query by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf("") }
+    val firstResult = remember { FocusRequester() }
+    val scope = rememberCoroutineScope()
+    BackHandler(enabled = query.isNotEmpty()) { query = "" }
 
     // Scrolling lists reach the screen's bottom edge; a padding around them would slice rows off part-way up (see SectionColumn).
     Row(Modifier.fillMaxSize().padding(horizontal = Tokens.SafeMargin).testTag("settings_screen"), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
         Column(Modifier.width(232.dp).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(t("Settings"), style = BigTitle, modifier = Modifier.padding(start = 10.dp, top = 20.dp, bottom = 14.dp))
-            SectionList(section, first, Modifier.weight(1f), spacing = 4.dp) { section = it; SettingsMemory.section = it }
+            SettingsSearchField(query, { query = it }, firstResult)
+            SectionList(section, first, Modifier.weight(1f).padding(top = 8.dp), spacing = 4.dp) { section = it; SettingsMemory.section = it; query = "" }
             video?.invoke(Modifier.padding(bottom = 20.dp).fillMaxWidth().aspectRatio(16f / 9f))
         }
         Column(Modifier.weight(1f).fillMaxHeight()) {
-            Text(section.label, style = BigTitle, modifier = Modifier.padding(start = 4.dp, top = 20.dp, bottom = 12.dp))
+            Text(if (query.isBlank()) section.label else t("Search results"), style = BigTitle, modifier = Modifier.padding(start = 4.dp, top = 20.dp, bottom = 12.dp))
             Box(Modifier.weight(1f).fillMaxWidth()) {
-                androidx.compose.runtime.CompositionLocalProvider(LocalSectionsFocus provides first) { SectionContent(section) }
+                androidx.compose.runtime.CompositionLocalProvider(LocalSectionsFocus provides first) {
+                    if (query.isBlank()) SectionContent(section)
+                    else SectionColumn {
+                        SearchResults(query, firstResult) { s, tag ->
+                            section = s; SettingsMemory.section = s; SettingsMemory.target.value = tag; query = ""
+                            // The result row is gone: a setting this TV doesn't show leaves the focus on its section.
+                            scope.launch { kotlinx.coroutines.delay(700); if (SettingsMemory.target.value == tag) { SettingsMemory.target.value = null; focusSoon(first) } }
+                        }
+                    }
+                }
             }
         }
     }
@@ -281,6 +332,9 @@ private fun PhoneSettings() {
     SettingsMemory.jump = false
     androidx.compose.runtime.SideEffect { SettingsMemory.phoneOpen = open }
     androidx.activity.compose.BackHandler(enabled = open != null) { open = null }
+    var query by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf("") }
+    val firstResult = remember { FocusRequester() }
+    androidx.activity.compose.BackHandler(enabled = open == null && query.isNotEmpty()) { query = "" }
     val s = open
     var barBottom by remember { mutableStateOf(0f) }
     var titleGone by remember(s) { mutableStateOf(false) }
@@ -295,7 +349,13 @@ private fun PhoneSettings() {
     Column(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 16.dp)) {
         if (s == null) {
             // Remembered for the wide layout too, so turning the phone sideways keeps this section open.
-            SectionTiles(Modifier.weight(1f), header = { bigTitle(t("Settings")) }) { open = it; SettingsMemory.section = it }
+            SectionTiles(
+                Modifier.weight(1f),
+                header = { bigTitle(t("Settings")); SettingsSearchField(query, { query = it }, firstResult) },
+                results = if (query.isBlank()) null else { {
+                    SearchResults(query, firstResult) { section, tag -> SettingsMemory.section = section; SettingsMemory.target.value = tag; query = ""; open = section }
+                } },
+            ) { open = it; SettingsMemory.section = it }
         } else {
             val shown by androidx.compose.animation.core.animateFloatAsState(if (titleGone) 1f else 0f, label = "bar title")
             Row(
@@ -373,12 +433,13 @@ private fun SectionBadge(s: Section, lit: Boolean, size: androidx.compose.ui.uni
 
 /** Phones (design B): the sections as tiles, two a row, each with its current value or what it holds. */
 @Composable
-private fun SectionTiles(modifier: Modifier, header: @Composable () -> Unit = {}, onPick: (Section) -> Unit) {
+private fun SectionTiles(modifier: Modifier, header: @Composable () -> Unit = {}, results: (@Composable () -> Unit)? = null, onPick: (Section) -> Unit) {
     val graph = LocalGraph.current
     val settings by graph.settings.settings.collectAsStateWithLifecycle(graph.settings.latest)
     Column(modifier.verticalScroll(rememberScrollState()).padding(top = 4.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         header()
-        Section.entries.chunked(2).forEach { pair ->
+        // Searching: the matching settings in place of the tiles (the box above keeps the keyboard).
+        if (results != null) results() else Section.entries.chunked(2).forEach { pair ->
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 pair.forEach { s ->
                     FocusSurface(onClick = { onPick(s) }, modifier = Modifier.weight(1f).height(104.dp).testTag(s.tag), shape = RoundedCornerShape(22.dp), scale = 1f) {
@@ -1028,6 +1089,7 @@ internal fun SectionColumn(content: @Composable () -> Unit) {
     androidx.compose.runtime.CompositionLocalProvider(
         app.tiviate.ui.components.LocalRowIcon provides ::settingIcon,
         app.tiviate.ui.components.LocalRowLeft provides LocalSectionsFocus.current,
+        app.tiviate.ui.components.LocalRowTarget provides SettingsMemory.target,
     ) { Layout(
         { top?.invoke(); content() },
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(top = 6.dp, bottom = 48.dp).drawBehind {
@@ -1089,7 +1151,7 @@ internal fun Caption(text: String) = Text(text, Modifier.padding(horizontal = 16
 @Composable
 internal fun ValueRow(label: String, value: String, tag: String, caption: String? = null, swatch: androidx.compose.ui.graphics.Color? = null, onClick: () -> Unit) {
     val badge = app.tiviate.ui.components.LocalRowIcon.current(tag)
-    FocusSurface(onClick = onClick, modifier = Modifier.leftTo(app.tiviate.ui.components.LocalRowLeft.current).fillMaxWidth().heightIn(min = 56.dp).layoutId(GroupedRow).testTag(tag), shape = Tokens.RowShape, scale = 1.01f) {
+    FocusSurface(onClick = onClick, modifier = Modifier.focusIfTarget(tag).leftTo(app.tiviate.ui.components.LocalRowLeft.current).fillMaxWidth().heightIn(min = 56.dp).layoutId(GroupedRow).testTag(tag), shape = Tokens.RowShape, scale = 1.01f) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             badge?.let { app.tiviate.ui.components.RowIcon(it) }
             SideOrUnder(Modifier.weight(1f), { app.tiviate.ui.components.RowText(label, caption) }) {
@@ -1133,10 +1195,10 @@ private fun SideOrUnder(modifier: Modifier, text: @Composable () -> Unit, minTex
  * any setting, instead of a small button found with Left/Right.
  */
 @Composable
-internal fun NavRow(label: String, onClick: () -> Unit, tag: String? = null, caption: String? = null, danger: Boolean = false, icon: ImageVector? = null) {
+internal fun NavRow(label: String, onClick: () -> Unit, tag: String? = null, caption: String? = null, danger: Boolean = false, icon: ImageVector? = null, modifier: Modifier = Modifier) {
     FocusSurface(
         onClick = onClick,
-        modifier = Modifier.leftTo(app.tiviate.ui.components.LocalRowLeft.current).fillMaxWidth().heightIn(min = 56.dp).layoutId(GroupedRow).then(if (tag != null) Modifier.testTag(tag) else Modifier),
+        modifier = modifier.focusIfTarget(tag).leftTo(app.tiviate.ui.components.LocalRowLeft.current).fillMaxWidth().heightIn(min = 56.dp).layoutId(GroupedRow).then(if (tag != null) Modifier.testTag(tag) else Modifier),
         shape = Tokens.RowShape,
         scale = 1.01f,
     ) {
@@ -2134,6 +2196,9 @@ private fun PlayerSection() {
 @Composable
 private fun Folded(title: String, tag: String, content: @Composable () -> Unit) {
     var open by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+    // A searched setting that didn't show in a moment is folded away, maybe in here.
+    val target = SettingsMemory.target.value
+    if (target != null && !open) LaunchedEffect(target) { kotlinx.coroutines.delay(300); if (SettingsMemory.target.value == target) open = true }
     FocusSurface(onClick = { open = !open }, modifier = Modifier.fillMaxWidth().padding(top = 8.dp).heightIn(min = 56.dp).testTag(tag), container = Color.Transparent, shape = Tokens.RowShape) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(title, modifier = Modifier.weight(1f), style = TextStyle(color = Tokens.Text, fontSize = 17.sp, fontWeight = FontWeight.Bold))

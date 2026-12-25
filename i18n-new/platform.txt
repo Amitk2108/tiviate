@@ -1,3 +1,6 @@
+No setting matches "%s".
+Search settings
+Search results
 Already syncing on another device? On it, choose Settings → Sync → "Link a device with a one-time code" and enter that code here (its sync code works too):
 Link a device with a one-time code
 A short code for the new device that works once, within 10 minutes. Your sync code isn't shown.
