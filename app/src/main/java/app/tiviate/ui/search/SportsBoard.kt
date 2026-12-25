@@ -250,22 +250,31 @@ private fun WhereLine(g: BoardGame) {
 /** A game: league (a star for a followed team) and its state, the two sides with their badges and scores (or the event's name), where it's on. */
 @Composable
 private fun GameCard(g: BoardGame, mine: Boolean, hideScore: Boolean, modifier: Modifier, onOk: () -> Unit, onHold: () -> Unit) {
+    FocusSurface(onClick = onOk, onLongClick = onHold, modifier = modifier.width(290.dp), shape = RoundedCornerShape(18.dp)) { GameCardBody(g, mine, hideScore) }
+}
+
+/** Sports Mode: the selected game beside the big player, as its card shows it. Not focusable: OK is on the cards. */
+@Composable
+internal fun GameSummary(g: BoardGame, hideScore: Boolean, modifier: Modifier) {
+    Box(modifier.background(Tokens.Surface, RoundedCornerShape(22.dp)).padding(4.dp).testTag("sports_mode_game")) { GameCardBody(g, g.followed.isNotEmpty(), hideScore) }
+}
+
+@Composable
+private fun GameCardBody(g: BoardGame, mine: Boolean, hideScore: Boolean) {
     val game = g.game
-    FocusSurface(onClick = onOk, onLongClick = onHold, modifier = modifier.width(290.dp), shape = RoundedCornerShape(18.dp)) {
-        Column(Modifier.padding(horizontal = 15.dp, vertical = 13.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (g.followed.isNotEmpty()) Icon(Icons.Rounded.Star, contentDescription = null, tint = Tokens.Selector, modifier = Modifier.size(15.dp))
-                Text(t(g.league.name), modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.Bold))
-                statusText(g, mine, hideScore)?.let { StatusPill(game.state, it) }
-            }
-            val sides = sides(g)
-            if (sides.size == 2) {
-                sides.forEach { SideLine(it, withScore = game.state != GameState.PRE && !hideScore) }
-            } else {
-                Text(eventName(game), maxLines = 2, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize, fontWeight = FontWeight.Bold))
-            }
-            WhereLine(g)
+    Column(Modifier.padding(horizontal = 15.dp, vertical = 13.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (g.followed.isNotEmpty()) Icon(Icons.Rounded.Star, contentDescription = null, tint = Tokens.Selector, modifier = Modifier.size(15.dp))
+            Text(t(g.league.name), modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.Bold))
+            statusText(g, mine, hideScore)?.let { StatusPill(game.state, it) }
         }
+        val sides = sides(g)
+        if (sides.size == 2) {
+            sides.forEach { SideLine(it, withScore = game.state != GameState.PRE && !hideScore) }
+        } else {
+            Text(eventName(game), maxLines = 2, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize, fontWeight = FontWeight.Bold))
+        }
+        WhereLine(g)
     }
 }
 
