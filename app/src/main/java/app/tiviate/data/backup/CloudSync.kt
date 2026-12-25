@@ -149,6 +149,9 @@ class LinkKeys(code: String) {
 class CloudLinks(private val http: OkHttpClient, private val server: String = CloudStore.server) {
     private fun request(keys: LinkKeys) = Request.Builder().url("$server/v1/link").header("Authorization", "Bearer ${keys.token}")
 
+    /** 100,000 rounds take a moment on a slow box: off the screen's thread. */
+    private suspend fun keys(link: String) = withContext(Dispatchers.Default) { LinkKeys(link) }
+
     private suspend fun call(request: Request): Pair<Int, ByteArray> = withContext(Dispatchers.IO) {
         http.newCall(request).execute().use { r -> r.code to (r.body?.bytes() ?: ByteArray(0)) }
     }
@@ -157,7 +160,7 @@ class CloudLinks(private val http: OkHttpClient, private val server: String = Cl
     suspend fun offer(syncCode: String, random: SecureRandom = SecureRandom()): String {
         repeat(3) {
             val link = LinkCode.new(random)
-            val keys = LinkKeys(link)
+            val keys = keys(link)
             val (code, _) = call(request(keys).put(CloudBox.seal(keys.key, syncCode, random).toRequestBody("application/octet-stream".toMediaType())).build())
             // 409: that link code is taken (1 in 2^50): another one.
             if (code in 200..299) return link
@@ -168,7 +171,7 @@ class CloudLinks(private val http: OkHttpClient, private val server: String = Cl
 
     /** The sync code [link] carries; the relay forgets it. [CloudMissing] when it was used, ran out or is mistyped. */
     suspend fun take(link: String): String {
-        val keys = LinkKeys(link)
+        val keys = keys(link)
         val (code, body) = call(request(keys).get().build())
         if (code == 404) throw CloudMissing()
         if (code != 200) throw IOException("HTTP $code")
@@ -177,7 +180,7 @@ class CloudLinks(private val http: OkHttpClient, private val server: String = Cl
 
     /** Takes back an offer nobody used (the dialog closed). */
     suspend fun cancel(link: String) {
-        call(request(LinkKeys(link)).delete().build())
+        call(request(keys(link)).delete().build())
     }
 }
 
