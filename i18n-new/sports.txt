@@ -1,7 +1,3 @@
-Starting now
-Goal
-Final score: hidden
-Final: %s
 Watch game
 %d games on now
 Back: all channels
@@ -9,7 +5,6 @@ This game
 No other channel shows this game.
 Standings
 My teams page
-Rest on a live game to watch it here.
 Always use it for %s
 Record this game
 Your pick
@@ -47,10 +42,6 @@ at %s
 D
 %s · Season
 No games for this team yet.
-Open Tiviate in Sports Mode
-Tiviate starts on Sports: your leagues and teams on the left, the day's games, and the game you pick playing beside them. Live TV is one step away.
-Sports alerts when Tiviate is closed
-Kick-offs, goals and final scores of the teams you follow, as notifications. The phone checks every 15 minutes, which uses a little battery and data.
 Record my teams' games
 A game of a team you follow is recorded from kick-off when one of your channels shows it.
 Channels for games
