@@ -1266,5 +1266,20 @@
 "Subtitles %s s later": "Napisy %s s później",
 "Subtitles %s s earlier": "Napisy %s s wcześniej",
 "Apply to all": "Zastosuj do wszystkich",
-"Reset": "Resetuj"
+"Reset": "Resetuj",
+"MCP server": "Serwer MCP",
+"Lets an external AI assistant on your Wi-Fi configure and control Tiviate using your fixed code. Off by default; turn off when not needed.": "Pozwala zewnętrznemu asystentowi AI w sieci Wi-Fi konfigurować i obsługiwać Tiviate za pomocą stałego kodu. Domyślnie wyłączony; wyłącz, gdy nie jest potrzebny.",
+"Set a fixed code first (at least 6 digits).": "Najpierw ustaw stały kod (co najmniej 6 cyfr).",
+"MCP URL: %s": "Adres MCP: %s",
+"Waiting for Wi-Fi…": "Oczekiwanie na Wi-Fi…",
+"Send your fixed code as Authorization: Bearer <code>.": "Wyślij stały kod jako Authorization: Bearer <code>.",
+"Apply synced setup?": "Zastosować zsynchronizowane ustawienia?",
+"Local AI server": "Lokalny serwer AI",
+"Skill server (REST API)": "Serwer skilli (REST API)",
+"Exposes all tools over REST (/api/tools) and serves SKILL.md for AI agents that use skills instead of MCP. Requires a fixed code.": "Udostępnia wszystkie narzędzia przez REST (/api/tools) i serwuje SKILL.md dla agentów AI korzystających ze skilli zamiast MCP. Wymaga stałego kodu.",
+"Skill file": "Plik skill",
+"REST API: %s": "REST API: %s",
+"Scan the QR code or open this link to get SKILL.md for your AI agent (also in docs/SKILL.md on GitHub). Send your fixed code as Authorization: Bearer <code>.": "Zeskanuj kod QR lub otwórz ten link, aby pobrać SKILL.md dla swojego agenta AI (także w docs/SKILL.md na GitHubie). Wyślij stały kod jako Authorization: Bearer <code>.",
+"Set a fixed code (6+ digits) to turn on the local AI server": "Ustaw stały kod (6+ cyfr), aby włączyć lokalny serwer AI",
+"Sent from a device on your network. It replaces the playlists, favourites and settings on this TV.": "Wysłano z urządzenia w Twojej sieci. Zastąpi playlisty, ulubione i ustawienia na tym telewizorze."
 }

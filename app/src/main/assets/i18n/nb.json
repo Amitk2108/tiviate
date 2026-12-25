@@ -1262,5 +1262,20 @@
 "Subtitles %s s later": "Undertekster %s s senere",
 "Subtitles %s s earlier": "Undertekster %s s tidligere",
 "Apply to all": "Bruk for alle",
-"Reset": "Tilbakestill"
+"Reset": "Tilbakestill",
+"MCP server": "MCP-server",
+"Lets an external AI assistant on your Wi-Fi configure and control Tiviate using your fixed code. Off by default; turn off when not needed.": "Lar en ekstern AI-assistent på Wi-Fi-nettet konfigurere og styre Tiviate med din faste kode. Av som standard; slå av når den ikke trengs.",
+"Set a fixed code first (at least 6 digits).": "Angi en fast kode først (minst 6 sifre).",
+"MCP URL: %s": "MCP-URL: %s",
+"Waiting for Wi-Fi…": "Venter på Wi-Fi…",
+"Send your fixed code as Authorization: Bearer <code>.": "Send din faste kode som Authorization: Bearer <code>.",
+"Apply synced setup?": "Bruk synkronisert oppsett?",
+"Local AI server": "Lokal AI-server",
+"Skill server (REST API)": "Skill-server (REST API)",
+"Exposes all tools over REST (/api/tools) and serves SKILL.md for AI agents that use skills instead of MCP. Requires a fixed code.": "Eksponerer alle verktøy via REST (/api/tools) og serverer SKILL.md for AI-agenter som bruker skills i stedet for MCP. Krever en fast kode.",
+"Skill file": "Skill-fil",
+"REST API: %s": "REST API: %s",
+"Scan the QR code or open this link to get SKILL.md for your AI agent (also in docs/SKILL.md on GitHub). Send your fixed code as Authorization: Bearer <code>.": "Skann QR-koden eller åpne denne lenken for å få SKILL.md til din AI-agent (også i docs/SKILL.md på GitHub). Send din faste kode som Authorization: Bearer <code>.",
+"Set a fixed code (6+ digits) to turn on the local AI server": "Angi en fast kode (6+ sifre) for å slå på den lokale AI-serveren",
+"Sent from a device on your network. It replaces the playlists, favourites and settings on this TV.": "Sendt fra en enhet på nettverket ditt. Den erstatter spillelistene, favorittene og innstillingene på denne TV-en."
 }

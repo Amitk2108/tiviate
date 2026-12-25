@@ -1264,5 +1264,20 @@
 "Subtitles %s s later": "Subtitri par %s s vēlāk",
 "Subtitles %s s earlier": "Subtitri par %s s agrāk",
 "Apply to all": "Lietot visiem",
-"Reset": "Atiestatīt"
+"Reset": "Atiestatīt",
+"MCP server": "MCP serveris",
+"Lets an external AI assistant on your Wi-Fi configure and control Tiviate using your fixed code. Off by default; turn off when not needed.": "Ļauj ārējam AI asistentam jūsu Wi-Fi tīklā konfigurēt un vadīt Tiviate, izmantojot fiksēto kodu. Pēc noklusējuma izslēgts; izslēdziet, kad nav nepieciešams.",
+"Set a fixed code first (at least 6 digits).": "Vispirms iestatiet fiksētu kodu (vismaz 6 cipari).",
+"MCP URL: %s": "MCP URL: %s",
+"Waiting for Wi-Fi…": "Gaida Wi-Fi…",
+"Send your fixed code as Authorization: Bearer <code>.": "Sūtiet fiksēto kodu kā Authorization: Bearer <code>.",
+"Apply synced setup?": "Lietot sinhronizēto iestatījumu?",
+"Local AI server": "Lokālais AI serveris",
+"Skill server (REST API)": "Prasmju serveris (REST API)",
+"Exposes all tools over REST (/api/tools) and serves SKILL.md for AI agents that use skills instead of MCP. Requires a fixed code.": "Nodrošina visus rīkus caur REST (/api/tools) un pasniedz SKILL.md AI aģentiem, kas izmanto prasmes MCP vietā. Nepieciešams fiksēts kods.",
+"Skill file": "Prasmju fails",
+"REST API: %s": "REST API: %s",
+"Scan the QR code or open this link to get SKILL.md for your AI agent (also in docs/SKILL.md on GitHub). Send your fixed code as Authorization: Bearer <code>.": "Noskenējiet QR kodu vai atveriet šo saiti, lai iegūtu SKILL.md savam AI aģentam (arī docs/SKILL.md vietnē GitHub). Sūtiet fiksēto kodu kā Authorization: Bearer <code>.",
+"Set a fixed code (6+ digits) to turn on the local AI server": "Iestatiet fiksētu kodu (6+ cipari), lai ieslēgtu lokālo AI serveri",
+"Sent from a device on your network. It replaces the playlists, favourites and settings on this TV.": "Nosūtīts no ierīces jūsu tīklā. Tas aizstās atskaņošanas sarakstus, izlasi un iestatījumus šajā televizorā."
 }

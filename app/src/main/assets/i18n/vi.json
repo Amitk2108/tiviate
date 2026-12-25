@@ -1266,5 +1266,20 @@
 "Subtitles %s s later": "Phụ đề chậm hơn %s giây",
 "Subtitles %s s earlier": "Phụ đề sớm hơn %s giây",
 "Apply to all": "Áp dụng cho tất cả",
-"Reset": "Đặt lại"
+"Reset": "Đặt lại",
+"MCP server": "Máy chủ MCP",
+"Lets an external AI assistant on your Wi-Fi configure and control Tiviate using your fixed code. Off by default; turn off when not needed.": "Cho phép trợ lý AI bên ngoài trên mạng Wi-Fi cấu hình và điều khiển Tiviate bằng mã cố định của bạn. Mặc định tắt; hãy tắt khi không dùng.",
+"Set a fixed code first (at least 6 digits).": "Hãy đặt mã cố định trước (ít nhất 6 chữ số).",
+"MCP URL: %s": "URL MCP: %s",
+"Waiting for Wi-Fi…": "Đang chờ Wi-Fi…",
+"Send your fixed code as Authorization: Bearer <code>.": "Gửi mã cố định dưới dạng Authorization: Bearer <code>.",
+"Apply synced setup?": "Áp dụng cấu hình đã đồng bộ?",
+"Local AI server": "Máy chủ AI cục bộ",
+"Skill server (REST API)": "Máy chủ skill (REST API)",
+"Exposes all tools over REST (/api/tools) and serves SKILL.md for AI agents that use skills instead of MCP. Requires a fixed code.": "Cung cấp toàn bộ công cụ qua REST (/api/tools) và phục vụ SKILL.md cho các tác nhân AI dùng skill thay cho MCP. Yêu cầu mã cố định.",
+"Skill file": "Tệp skill",
+"REST API: %s": "REST API: %s",
+"Scan the QR code or open this link to get SKILL.md for your AI agent (also in docs/SKILL.md on GitHub). Send your fixed code as Authorization: Bearer <code>.": "Quét mã QR hoặc mở liên kết này để lấy SKILL.md cho tác nhân AI của bạn (cũng có tại docs/SKILL.md trên GitHub). Gửi mã cố định dưới dạng Authorization: Bearer <code>.",
+"Set a fixed code (6+ digits) to turn on the local AI server": "Đặt mã cố định (6+ chữ số) để bật máy chủ AI cục bộ",
+"Sent from a device on your network. It replaces the playlists, favourites and settings on this TV.": "Được gửi từ một thiết bị trong mạng của bạn. Thao tác này sẽ thay thế danh sách phát, mục yêu thích và cài đặt trên TV này."
 }

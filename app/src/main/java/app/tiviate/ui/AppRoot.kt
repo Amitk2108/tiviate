@@ -28,18 +28,24 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import app.tiviate.MainActivity
 import app.tiviate.data.sync.SyncScheduler
+import app.tiviate.ui.components.PinDialog
 import app.tiviate.ui.guide.GuideScreen
 import app.tiviate.ui.player.PlayerScreen
 import app.tiviate.ui.search.SearchScreen
+import app.tiviate.ui.settings.RestoreJsonDialog
 import app.tiviate.ui.settings.SettingsScreen
 import app.tiviate.ui.theme.Tokens
 import app.tiviate.ui.welcome.AddPlaylistScreen
 import app.tiviate.ui.welcome.SyncingScreen
 import app.tiviate.ui.welcome.WelcomeScreen
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /** The screens a kids profile reaches without the PIN. */
 private val KIDS_SCREENS = setOf(Screen.Loading, Screen.Player, Screen.Guide, Screen.Search, Screen.Sports)
@@ -171,6 +177,22 @@ fun AppRoot() {
     LaunchedEffect(Unit) {
         graph.longBack.collect { if (nav.current != Screen.Player && nav.current !is Screen.Welcome && nav.current !is Screen.AddPlaylist) nav.replaceAll(Screen.Player) }
     }
+    LaunchedEffect(Unit) {
+        graph.openScreen.collect { screen ->
+            withContext(Dispatchers.Main.immediate) {
+                if (screen == Screen.Player) nav.replaceAll(Screen.Player) else nav.push(screen)
+            }
+        }
+    }
+    LaunchedEffect(Unit) {
+        graph.enterPip.collect {
+            withContext(Dispatchers.Main.immediate) {
+                nav.replaceAll(Screen.Player)
+                delay(400)
+                (context as? MainActivity)?.enterPip()
+            }
+        }
+    }
 
     val videoLayout = remember { app.tiviate.ui.player.VideoLayout() }
     // Each screen fades in quickly; the video under it never moves layers, so this stays cheap.
@@ -230,6 +252,7 @@ fun AppRoot() {
             val settingsLocked = grownUpsOnly || (nav.current == Screen.Settings && appSettings.lockSettings && appSettings.pinHash != null && !unlocked)
             val reminderDue by graph.reminderDue.collectAsState()
             val restoreUri by graph.restoreRequest.collectAsState()
+            val restoreJson by graph.restoreJsonRequest.collectAsState()
             // Profiles: "Who's watching?" once when the player first shows (with two or more), and from the side menu.
             val askProfile by graph.askProfile.collectAsState()
             var askedAtStart by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
@@ -249,7 +272,7 @@ fun AppRoot() {
                     graph.appScope.launch(kotlinx.coroutines.Dispatchers.IO) { runCatching { app.tiviate.data.Reports.send(appContext, graph.http, "crash", "") } }
                 }
             }
-            val dialogOpen = app.tiviate.ui.components.UpdatePrompt.release != null || pinRequest != null || settingsLocked || reminderDue != null || askProfile || crashOffer || restoreUri != null
+            val dialogOpen = app.tiviate.ui.components.UpdatePrompt.release != null || pinRequest != null || settingsLocked || reminderDue != null || askProfile || crashOffer || restoreUri != null || restoreJson != null
             // The dialog kept the focus away from the screen; when it closes, hand the focus back
             // (otherwise nothing is focused and the first key press is lost).
             val screensFocus = remember { androidx.compose.ui.focus.FocusRequester() }
@@ -287,7 +310,7 @@ fun AppRoot() {
                     ),
             ) {
             // The restore question takes Back over the screens behind it (GitHub #45): theirs give way while it is up.
-            androidx.compose.runtime.CompositionLocalProvider(LocalScreenActive provides (restoreUri == null)) {
+            androidx.compose.runtime.CompositionLocalProvider(LocalScreenActive provides (restoreUri == null && restoreJson == null)) {
             // Movies & Series come back from a film as they were, sort and place in the grid included (Reddit, dberthia);
             // opened again later they start fresh.
             val libraryStates = androidx.compose.runtime.saveable.rememberSaveableStateHolder()
@@ -421,6 +444,9 @@ fun AppRoot() {
                 restoreUri != null && appSettings.lockSettings && appSettings.pinHash != null && !unlocked ->
                     app.tiviate.ui.components.PinDialog(t("Enter the PIN to open Settings"), onPin = ::unlock, onCancel = { graph.restoreRequest.value = null })
                 restoreUri != null -> restoreUri?.let { uri -> app.tiviate.ui.settings.RestoreBackupDialog(uri) { graph.restoreRequest.value = null } }
+                restoreJson != null && appSettings.lockSettings && appSettings.pinHash != null && !unlocked ->
+                    PinDialog(t("Enter the PIN to open Settings"), onPin = ::unlock, onCancel = { graph.restoreJsonRequest.value = null })
+                restoreJson != null -> restoreJson?.let { req -> RestoreJsonDialog(req) { graph.restoreJsonRequest.value = null } }
                 reminderDue != null -> reminderDue?.let { r ->
                     app.tiviate.ui.components.ReminderPrompt(r, onWatch = {
                         graph.reminderDue.value = null

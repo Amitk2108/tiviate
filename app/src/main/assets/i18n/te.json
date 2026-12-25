@@ -1266,5 +1266,20 @@
 "Subtitles %s s later": "ఉపశీర్షికలు %s సె ఆలస్యంగా",
 "Subtitles %s s earlier": "ఉపశీర్షికలు %s సె ముందుగా",
 "Apply to all": "అన్నింటికీ వర్తింపజేయి",
-"Reset": "రీసెట్ చేయి"
+"Reset": "రీసెట్ చేయి",
+"MCP server": "MCP సర్వర్",
+"Lets an external AI assistant on your Wi-Fi configure and control Tiviate using your fixed code. Off by default; turn off when not needed.": "మీ Wi-Fi లోని బాహ్య AI సహాయకుడు మీ స్థిర కోడ్‌తో Tiviate ని కాన్ఫిగర్ చేసి నియంత్రించడానికి అనుమతిస్తుంది. డిఫాల్ట్‌గా ఆఫ్; అవసరం లేనప్పుడు ఆఫ్ చేయండి.",
+"Set a fixed code first (at least 6 digits).": "ముందుగా స్థిర కోడ్‌ను సెట్ చేయండి (కనీసం 6 అంకెలు).",
+"MCP URL: %s": "MCP URL: %s",
+"Waiting for Wi-Fi…": "Wi-Fi కోసం వేచి ఉంది…",
+"Send your fixed code as Authorization: Bearer <code>.": "మీ స్థిర కోడ్‌ను Authorization: Bearer <code> గా పంపండి.",
+"Apply synced setup?": "సింక్ చేసిన సెటప్‌ను వర్తింపజేయాలా?",
+"Local AI server": "లోకల్ AI సర్వర్",
+"Skill server (REST API)": "స్కిల్ సర్వర్ (REST API)",
+"Exposes all tools over REST (/api/tools) and serves SKILL.md for AI agents that use skills instead of MCP. Requires a fixed code.": "REST (/api/tools) ద్వారా అన్ని టూల్స్‌ను అందిస్తుంది మరియు MCP బదులుగా స్కిల్స్ ఉపయోగించే AI ఏజెంట్ల కోసం SKILL.md అందిస్తుంది. స్థిర కోడ్ అవసరం.",
+"Skill file": "స్కిల్ ఫైల్",
+"REST API: %s": "REST API: %s",
+"Scan the QR code or open this link to get SKILL.md for your AI agent (also in docs/SKILL.md on GitHub). Send your fixed code as Authorization: Bearer <code>.": "మీ AI ఏజెంట్ కోసం SKILL.md పొందడానికి QR కోడ్‌ను స్కాన్ చేయండి లేదా ఈ లింక్ తెరవండి (GitHub లో docs/SKILL.md లో కూడా ఉంది). మీ స్థిర కోడ్‌ను Authorization: Bearer <code> గా పంపండి.",
+"Set a fixed code (6+ digits) to turn on the local AI server": "లోకల్ AI సర్వర్‌ను ఆన్ చేయడానికి స్థిర కోడ్ (6+ అంకెలు) సెట్ చేయండి",
+"Sent from a device on your network. It replaces the playlists, favourites and settings on this TV.": "మీ నెట్‌వర్క్‌లోని ఒక పరికరం నుండి పంపబడింది. ఇది ఈ టీవీలోని ప్లేలిస్ట్‌లు, ఇష్టమైనవి, సెట్టింగ్‌లను భర్తీ చేస్తుంది."
 }

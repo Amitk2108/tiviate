@@ -1265,5 +1265,20 @@
 "Subtitles %s s later": "Titlovi %s s kasnije",
 "Subtitles %s s earlier": "Titlovi %s s ranije",
 "Apply to all": "Primijeni na sve",
-"Reset": "Poništi"
+"Reset": "Poništi",
+"MCP server": "MCP poslužitelj",
+"Lets an external AI assistant on your Wi-Fi configure and control Tiviate using your fixed code. Off by default; turn off when not needed.": "Omogućuje vanjskom AI asistentu na vašem Wi-Fi-ju da konfigurira i upravlja Tiviateom pomoću vašeg fiksnog koda. Zadano isključeno; isključite kad nije potrebno.",
+"Set a fixed code first (at least 6 digits).": "Prvo postavite fiksni kod (najmanje 6 znamenki).",
+"MCP URL: %s": "MCP URL: %s",
+"Waiting for Wi-Fi…": "Čekanje na Wi-Fi…",
+"Send your fixed code as Authorization: Bearer <code>.": "Pošaljite fiksni kod kao Authorization: Bearer <code>.",
+"Apply synced setup?": "Primijeniti sinkronizirane postavke?",
+"Local AI server": "Lokalni AI poslužitelj",
+"Skill server (REST API)": "Skill poslužitelj (REST API)",
+"Exposes all tools over REST (/api/tools) and serves SKILL.md for AI agents that use skills instead of MCP. Requires a fixed code.": "Izlaže sve alate putem REST-a (/api/tools) i poslužuje SKILL.md za AI agente koji koriste skillove umjesto MCP-a. Zahtijeva fiksni kod.",
+"Skill file": "Skill datoteka",
+"REST API: %s": "REST API: %s",
+"Scan the QR code or open this link to get SKILL.md for your AI agent (also in docs/SKILL.md on GitHub). Send your fixed code as Authorization: Bearer <code>.": "Skenirajte QR kod ili otvorite ovu poveznicu za preuzimanje SKILL.md za vašeg AI agenta (također u docs/SKILL.md na GitHubu). Pošaljite fiksni kod kao Authorization: Bearer <code>.",
+"Set a fixed code (6+ digits) to turn on the local AI server": "Postavite fiksni kod (6+ znamenki) za uključivanje lokalnog AI poslužitelja",
+"Sent from a device on your network. It replaces the playlists, favourites and settings on this TV.": "Poslano s uređaja na vašoj mreži. Zamijenit će popise za reprodukciju, favorite i postavke na ovom televizoru."
 }

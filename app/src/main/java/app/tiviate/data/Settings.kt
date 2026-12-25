@@ -13,6 +13,7 @@ import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStoreFile
+import app.tiviate.data.ai.McpServer
 import java.io.File
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -464,6 +465,12 @@ data class AppSettings(
     val aiLiveSubtitles: Boolean = false,
     /** Its speech-to-text model; null = the service's well-known one (OpenAI, Groq). */
     val aiSpeechModel: String? = null,
+    /** Optional local MCP server for external AI assistants (GitHub #140, off by default; requires [phoneFixedCode]). */
+    val mcpEnabled: Boolean = false,
+    /** Optional local Skill / REST API server exposing all tools and /skill.md (GitHub #140, off by default; requires [phoneFixedCode]). */
+    val skillServerEnabled: Boolean = false,
+    /** Port for the local MCP / Skill server (default 8787, outside PhoneLink's 8765–8775 range). */
+    val mcpPort: Int = McpServer.DEFAULT_PORT,
     /** The number of channels beside each group (Reddit, flchamp89: some want them gone). */
     val groupCounts: Boolean = true,
     /** Several playlists: "All playlists" and each playlist as a section in the groups (owner 11 Dec, LAUNCHdano); off = one list. */
@@ -786,6 +793,9 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
             p[AI_TRANSLATION_COLOR] = next.aiTranslationColor.name
             p[AI_LIVE_SUBTITLES] = next.aiLiveSubtitles
             p.setOrRemove(AI_SPEECH_MODEL, next.aiSpeechModel)
+            p[MCP_ENABLED] = next.mcpEnabled
+            p[SKILL_SERVER_ENABLED] = next.skillServerEnabled
+            p[MCP_PORT] = next.mcpPort.coerceIn(McpServer.MIN_PORT, McpServer.MAX_PORT)
             p[GROUP_COUNTS] = next.groupCounts
             p[PLAYLIST_SECTIONS] = next.playlistSections
             p.setOrRemove(SPORTS_LEAGUES, next.sportsLeagues)
@@ -1021,6 +1031,9 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         aiTranslationColor = enumOr(p[AI_TRANSLATION_COLOR], SubtitleColor.TV),
         aiLiveSubtitles = p[AI_LIVE_SUBTITLES] ?: false,
         aiSpeechModel = p[AI_SPEECH_MODEL],
+        mcpEnabled = p[MCP_ENABLED] ?: false,
+        skillServerEnabled = p[SKILL_SERVER_ENABLED] ?: false,
+        mcpPort = (p[MCP_PORT] ?: McpServer.DEFAULT_PORT).coerceIn(McpServer.MIN_PORT, McpServer.MAX_PORT),
         groupCounts = p[GROUP_COUNTS] ?: true,
         playlistSections = p[PLAYLIST_SECTIONS] ?: true,
         sportsLeagues = p[SPORTS_LEAGUES],
@@ -1171,8 +1184,8 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         private val SYNC_LAST_AT = longPreferencesKey("sync_last_at")
         private val SYNC_LAST_RESULT = stringPreferencesKey("sync_last_result")
         /** Settings this device keeps to itself: never in a backup or a synced setup. */
-        // The phone link's fixed code (PR #181) is a password: like the AI key, it stays out of backups and sync.
-        fun deviceOnly(key: String) = key.startsWith("sync_") || key == "last_update_check" || key == "ai_key" || key == "phone_fixed_code"
+        // The phone link's fixed code (PR #181) and local MCP server settings stay on this device, out of backups and sync.
+        fun deviceOnly(key: String) = key.startsWith("sync_") || key.startsWith("mcp_") || key == "last_update_check" || key == "ai_key" || key == "phone_fixed_code"
         /** Also left out of a synced setup (a backup keeps them): where this device is, its profile and folders, its upgrade step. */
         fun syncLocal(key: String) = deviceOnly(key) || key in SYNC_LOCAL
         private val SYNC_LOCAL = setOf(
@@ -1264,6 +1277,9 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         private val AI_TRANSLATION_COLOR = stringPreferencesKey("ai_translation_color")
         private val AI_LIVE_SUBTITLES = booleanPreferencesKey("ai_live_subtitles")
         private val AI_SPEECH_MODEL = stringPreferencesKey("ai_speech_model")
+        private val MCP_ENABLED = booleanPreferencesKey("mcp_enabled")
+        private val SKILL_SERVER_ENABLED = booleanPreferencesKey("mcp_skill_enabled")
+        private val MCP_PORT = intPreferencesKey("mcp_port")
         private val GROUP_COUNTS = booleanPreferencesKey("group_counts")
         private val PLAYLIST_SECTIONS = booleanPreferencesKey("playlist_sections")
         private val VIDEO_TEXTURE = booleanPreferencesKey("video_texture_view")

@@ -1266,5 +1266,20 @@
 "Subtitles %s s later": "സബ്ടൈറ്റിലുകൾ %s സെ വൈകി",
 "Subtitles %s s earlier": "സബ്ടൈറ്റിലുകൾ %s സെ നേരത്തെ",
 "Apply to all": "എല്ലാത്തിനും ബാധകമാക്കുക",
-"Reset": "പുനഃസജ്ജമാക്കുക"
+"Reset": "പുനഃസജ്ജമാക്കുക",
+"MCP server": "MCP സെർവർ",
+"Lets an external AI assistant on your Wi-Fi configure and control Tiviate using your fixed code. Off by default; turn off when not needed.": "നിങ്ങളുടെ Wi-Fi-യിലെ ഒരു ബാഹ്യ AI അസിസ്റ്റന്റിന് നിങ്ങളുടെ സ്ഥിര കോഡ് ഉപയോഗിച്ച് Tiviate ക്രമീകരിക്കാനും നിയന്ത്രിക്കാനും അനുവദിക്കുന്നു. സ്ഥിരമായി ഓഫ്; ആവശ്യമില്ലാത്തപ്പോൾ ഓഫ് ചെയ്യുക.",
+"Set a fixed code first (at least 6 digits).": "ആദ്യം ഒരു സ്ഥിര കോഡ് സജ്ജമാക്കുക (കുറഞ്ഞത് 6 അക്കങ്ങൾ).",
+"MCP URL: %s": "MCP URL: %s",
+"Waiting for Wi-Fi…": "Wi-Fi-ക്കായി കാത്തിരിക്കുന്നു…",
+"Send your fixed code as Authorization: Bearer <code>.": "നിങ്ങളുടെ സ്ഥിര കോഡ് Authorization: Bearer <code> ആയി അയയ്ക്കുക.",
+"Apply synced setup?": "സിങ്ക് ചെയ്ത സജ്ജീകരണം പ്രയോഗിക്കണോ?",
+"Local AI server": "ലോക്കൽ AI സെർവർ",
+"Skill server (REST API)": "സ്കിൽ സെർവർ (REST API)",
+"Exposes all tools over REST (/api/tools) and serves SKILL.md for AI agents that use skills instead of MCP. Requires a fixed code.": "REST (/api/tools) വഴി എല്ലാ ടൂളുകളും നൽകുകയും MCP-ക്ക് പകരം സ്കില്ലുകൾ ഉപയോഗിക്കുന്ന AI ഏജന്റുകൾക്ക് SKILL.md നൽകുകയും ചെയ്യുന്നു. സ്ഥിര കോഡ് ആവശ്യമാണ്.",
+"Skill file": "സ്കിൽ ഫയൽ",
+"REST API: %s": "REST API: %s",
+"Scan the QR code or open this link to get SKILL.md for your AI agent (also in docs/SKILL.md on GitHub). Send your fixed code as Authorization: Bearer <code>.": "നിങ്ങളുടെ AI ഏജന്റിനായി SKILL.md ലഭിക്കാൻ QR കോഡ് സ്കാൻ ചെയ്യുക അല്ലെങ്കിൽ ഈ ലിങ്ക് തുറക്കുക (GitHub-ൽ docs/SKILL.md-ലും ഉണ്ട്). നിങ്ങളുടെ സ്ഥിര കോഡ് Authorization: Bearer <code> ആയി അയയ്ക്കുക.",
+"Set a fixed code (6+ digits) to turn on the local AI server": "ലോക്കൽ AI സെർവർ ഓൺ ചെയ്യാൻ സ്ഥിര കോഡ് (6+ അക്കങ്ങൾ) സജ്ജമാക്കുക",
+"Sent from a device on your network. It replaces the playlists, favourites and settings on this TV.": "നിങ്ങളുടെ നെറ്റ്‌വർക്കിലെ ഒരു ഉപകരണത്തിൽ നിന്ന് അയച്ചത്. ഇത് ഈ ടിവിയിലെ പ്ലേലിസ്റ്റുകൾ, പ്രിയപ്പെട്ടവ, ക്രമീകരണങ്ങൾ എന്നിവ മാറ്റിസ്ഥാപിക്കും."
 }

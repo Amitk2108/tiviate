@@ -1266,5 +1266,20 @@
 "Subtitles %s s later": "Субтитри на %s с пізніше",
 "Subtitles %s s earlier": "Субтитри на %s с раніше",
 "Apply to all": "Застосувати до всіх",
-"Reset": "Скинути"
+"Reset": "Скинути",
+"MCP server": "Сервер MCP",
+"Lets an external AI assistant on your Wi-Fi configure and control Tiviate using your fixed code. Off by default; turn off when not needed.": "Дозволяє зовнішньому ШІ-асистенту у вашій мережі Wi-Fi налаштовувати й керувати Tiviate за допомогою постійного коду. Типово вимкнено; вимикайте, коли не потрібно.",
+"Set a fixed code first (at least 6 digits).": "Спочатку задайте постійний код (щонайменше 6 цифр).",
+"MCP URL: %s": "Адреса MCP: %s",
+"Waiting for Wi-Fi…": "Очікування Wi-Fi…",
+"Send your fixed code as Authorization: Bearer <code>.": "Надсилайте постійний код як Authorization: Bearer <code>.",
+"Apply synced setup?": "Застосувати синхронізовані налаштування?",
+"Local AI server": "Локальний ШІ-сервер",
+"Skill server (REST API)": "Сервер навичок (REST API)",
+"Exposes all tools over REST (/api/tools) and serves SKILL.md for AI agents that use skills instead of MCP. Requires a fixed code.": "Відкриває всі інструменти через REST (/api/tools) і надає SKILL.md для ШІ-агентів, які використовують навички замість MCP. Потрібен постійний код.",
+"Skill file": "Файл навички",
+"REST API: %s": "REST API: %s",
+"Scan the QR code or open this link to get SKILL.md for your AI agent (also in docs/SKILL.md on GitHub). Send your fixed code as Authorization: Bearer <code>.": "Відскануйте QR-код або відкрийте це посилання, щоб отримати SKILL.md для вашого ШІ-агента (також у docs/SKILL.md на GitHub). Надсилайте постійний код як Authorization: Bearer <code>.",
+"Set a fixed code (6+ digits) to turn on the local AI server": "Задайте постійний код (6+ цифр), щоб увімкнути локальний ШІ-сервер",
+"Sent from a device on your network. It replaces the playlists, favourites and settings on this TV.": "Надіслано з пристрою у вашій мережі. Плейлисти, вибране та налаштування на цьому телевізорі буде замінено."
 }

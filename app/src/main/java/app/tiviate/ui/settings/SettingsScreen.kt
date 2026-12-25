@@ -78,6 +78,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import app.tiviate.data.withPhoneKeys
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.relocation.bringIntoViewRequester
@@ -149,8 +150,20 @@ import java.util.Date
 import kotlinx.coroutines.launch
 import app.tiviate.ui.t
 import app.tiviate.ui.tf
+import android.app.Activity
+import android.widget.Toast
+import androidx.activity.compose.BackHandler
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.input.KeyboardType
 import app.tiviate.data.Parental
+import app.tiviate.data.PhoneLink
+import app.tiviate.data.ai.PendingJsonRestore
 import app.tiviate.ui.components.PinDialog
+import app.tiviate.ui.components.QrImage
+import app.tiviate.ui.organise.DialogFrame
+import app.tiviate.ui.organise.TextInputDialog
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 private enum class Section(val tag: String, val english: String, val icon: ImageVector) {
     GENERAL("section_general", "General", Icons.Rounded.Tune),
@@ -617,6 +630,10 @@ private fun AiSection() {
     var pickingLanguage by remember { mutableStateOf(false) }
     var status by remember(service) { mutableStateOf<Pair<String, Boolean>?>(null) }
     var checking by remember { mutableStateOf(false) }
+    var pendingServerCodeFor by remember { mutableStateOf<String?>(null) } // "mcp" or "skill"
+    val mcpState by graph.mcp.state.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    LaunchedEffect(settings.mcpEnabled, settings.skillServerEnabled, settings.phoneFixedCode) { graph.mcp.sync(settings) }
     androidx.activity.compose.BackHandler(enabled = pickingService || pickingModel || pickingLanguage) { pickingService = false; pickingModel = false; pickingLanguage = false }
 
     suspend fun save() = graph.settings.update { s ->
@@ -735,6 +752,115 @@ private fun AiSection() {
             }
             Caption(t("What goes to the AI service: your questions, and the names of the channels, programmes, films and settings Tiviate looks up to answer them. Never your logins, playlist links or PIN. The key stays on this device and isn't in backups."))
         }
+        // Optional local MCP & Skill (REST API) server (GitHub #140): works without an in-app AI key; both require a fixed code (6+ digits).
+        Heading(t("Local AI server"))
+        ToggleRow(
+            t("MCP server"), settings.mcpEnabled,
+            {
+                if (!settings.mcpEnabled) {
+                    val code = settings.phoneFixedCode
+                    if (code.isNullOrBlank() || code.length < PhoneLink.MIN_FIXED_CODE) {
+                        Toast.makeText(context, t("Set a fixed code first (at least 6 digits)."), Toast.LENGTH_LONG).show()
+                        pendingServerCodeFor = "mcp"
+                    } else {
+                        scope.launch { graph.settings.update { it.copy(mcpEnabled = true) } }
+                    }
+                } else {
+                    scope.launch { graph.settings.update { it.copy(mcpEnabled = false) } }
+                }
+            },
+            tag = "setting_mcp_enabled",
+            caption = t("Lets an external AI assistant on your Wi-Fi configure and control Tiviate using your fixed code. Off by default; turn off when not needed."),
+        )
+        if (settings.mcpEnabled) {
+            val urlText = mcpState.address?.let { tf("MCP URL: %s", it) }
+                ?: mcpState.error
+                ?: t("Waiting for Wi-Fi…")
+            Column(
+                Modifier.fillMaxWidth().background(Tokens.Surface, RoundedCornerShape(24.dp)).padding(18.dp).testTag("setting_mcp_url"),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                Text(urlText, style = TextStyle(color = if (mcpState.address != null) Tokens.Cyan else Tokens.TextSecondary, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold))
+                Text(
+                    t("Send your fixed code as Authorization: Bearer <code>."),
+                    style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize),
+                )
+            }
+        }
+        ToggleRow(
+            t("Skill server (REST API)"), settings.skillServerEnabled,
+            {
+                if (!settings.skillServerEnabled) {
+                    val code = settings.phoneFixedCode
+                    if (code.isNullOrBlank() || code.length < PhoneLink.MIN_FIXED_CODE) {
+                        Toast.makeText(context, t("Set a fixed code first (at least 6 digits)."), Toast.LENGTH_LONG).show()
+                        pendingServerCodeFor = "skill"
+                    } else {
+                        scope.launch { graph.settings.update { it.copy(skillServerEnabled = true) } }
+                    }
+                } else {
+                    scope.launch { graph.settings.update { it.copy(skillServerEnabled = false) } }
+                }
+            },
+            tag = "setting_skill_enabled",
+            caption = t("Exposes all tools over REST (/api/tools) and serves SKILL.md for AI agents that use skills instead of MCP. Requires a fixed code."),
+        )
+        if (settings.skillServerEnabled) {
+            val skillUrl = mcpState.skillAddress
+            val restUrl = mcpState.restAddress
+            Column(
+                Modifier.fillMaxWidth().background(Tokens.Surface, RoundedCornerShape(24.dp)).padding(18.dp).testTag("setting_skill_panel"),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                if (skillUrl != null) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                        QrImage(
+                            skillUrl, 108.dp,
+                            Modifier.clip(RoundedCornerShape(14.dp)).testTag("setting_skill_qr"),
+                        )
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Text(t("Skill file"), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
+                            Text(skillUrl, modifier = Modifier.testTag("setting_skill_url"), style = TextStyle(color = Tokens.Cyan, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold))
+                            restUrl?.let {
+                                Text(tf("REST API: %s", it), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
+                            }
+                        }
+                    }
+                    Text(
+                        t("Scan the QR code or open this link to get SKILL.md for your AI agent (also in docs/SKILL.md on GitHub). Send your fixed code as Authorization: Bearer <code>."),
+                        style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize, lineHeight = 19.sp),
+                    )
+                } else {
+                    Text(mcpState.error ?: t("Waiting for Wi-Fi…"), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
+                }
+            }
+        }
+    }
+    if (pendingServerCodeFor != null) {
+        val target = pendingServerCodeFor
+        TextInputDialog(
+            t("Fixed code"), t("Set a fixed code (6+ digits) to turn on the local AI server"), settings.phoneFixedCode.orEmpty(),
+            onSave = { typed ->
+                val code = typed.filter(Char::isDigit).take(PhoneLink.MAX_CODE)
+                if (code.length >= PhoneLink.MIN_FIXED_CODE) {
+                    pendingServerCodeFor = null
+                    scope.launch {
+                        graph.settings.update {
+                            it.copy(
+                                phoneFixedCode = code,
+                                mcpEnabled = if (target == "mcp") true else it.mcpEnabled,
+                                skillServerEnabled = if (target == "skill") true else it.skillServerEnabled,
+                            )
+                        }
+                    }
+                } else {
+                    Toast.makeText(context, t("The code needs at least 6 digits."), Toast.LENGTH_LONG).show()
+                }
+            },
+            onCancel = { pendingServerCodeFor = null }, tag = "mcp_fixed_code_dialog",
+            keyboardType = KeyboardType.Number,
+            clearable = true,
+        )
     }
     if (pickingService) {
         app.tiviate.ui.player.ChoiceDialog(
@@ -1188,7 +1314,7 @@ private fun RemoteSection() {
             onSave = { typed ->
                 val code = typed.filter(Char::isDigit).take(app.tiviate.data.PhoneLink.MAX_CODE)
                 when {
-                    code.isEmpty() -> { editingFixed = false; scope.launch { graph.settings.update { it.copy(phoneFixedCode = null) } } }
+                    code.isEmpty() -> { editingFixed = false; scope.launch { graph.settings.update { it.copy(phoneFixedCode = null, mcpEnabled = false, skillServerEnabled = false) } } }
                     code.length >= app.tiviate.data.PhoneLink.MIN_FIXED_CODE -> { editingFixed = false; scope.launch { graph.settings.update { it.copy(phoneFixedCode = code) } } }
                     else -> android.widget.Toast.makeText(context, t("The code needs at least 6 digits."), android.widget.Toast.LENGTH_LONG).show()
                 }
@@ -2445,6 +2571,57 @@ internal fun RestoreBackupDialog(uri: android.net.Uri, onClose: () -> Unit) {
                     restoreBackup(graph, a, uri) { ok -> busy = false; if (ok) onClose() else failed = true }
                 }, Modifier.focusRequester(first), primary = true, tag = "restore_backup_confirm")
                 ActionButton(t("Cancel"), onClose, tag = "restore_backup_cancel")
+            }
+        }
+    }
+}
+
+/** A backup or sync payload sent over MCP: asks for explicit viewer confirmation on screen before replacing the setup. */
+@Composable
+internal fun RestoreJsonDialog(request: PendingJsonRestore, onClose: () -> Unit) {
+    val graph = LocalGraph.current
+    val activity = LocalContext.current as? Activity
+    var busy by remember { mutableStateOf(false) }
+    var failed by remember { mutableStateOf(false) }
+    val first = remember { FocusRequester() }
+    LaunchedEffect(Unit) { focusSoon(first) }
+    BackHandler { onClose() }
+    val title = when (request) {
+        is PendingJsonRestore.Backup -> t("Restore this backup?")
+        is PendingJsonRestore.Sync -> t("Apply synced setup?")
+    }
+    DialogFrame(title, "restore_json_dialog", onDismiss = { onClose() }) {
+        Caption(
+            when {
+                failed -> t("Couldn't read this backup")
+                busy -> t("Restoring… loading your channels")
+                else -> t("Sent from a device on your network. It replaces the playlists, favourites and settings on this TV.")
+            },
+        )
+        if (!busy) {
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                ActionButton(t("Cancel"), onClose, Modifier.focusRequester(first), primary = true, tag = "restore_json_cancel")
+                ActionButton(t("Restore"), {
+                    val a = activity ?: return@ActionButton
+                    busy = true
+                    graph.appScope.launch {
+                        val ok = runCatching {
+                            when (request) {
+                                is PendingJsonRestore.Backup -> restoreJson(graph, request.json)
+                                is PendingJsonRestore.Sync -> graph.deviceSync.side.apply(request.json)
+                            }
+                        }.isSuccess
+                        withContext(Dispatchers.Main) {
+                            busy = false
+                            if (ok) {
+                                onClose()
+                                a.recreate()
+                            } else {
+                                failed = true
+                            }
+                        }
+                    }
+                }, tag = "restore_json_confirm")
             }
         }
     }

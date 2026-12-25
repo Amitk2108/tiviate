@@ -1266,5 +1266,20 @@
 "Subtitles %s s later": "Υπότιτλοι %s δ αργότερα",
 "Subtitles %s s earlier": "Υπότιτλοι %s δ νωρίτερα",
 "Apply to all": "Εφαρμογή σε όλα",
-"Reset": "Επαναφορά"
+"Reset": "Επαναφορά",
+"MCP server": "Διακομιστής MCP",
+"Lets an external AI assistant on your Wi-Fi configure and control Tiviate using your fixed code. Off by default; turn off when not needed.": "Επιτρέπει σε εξωτερικό βοηθό AI στο Wi-Fi σας να ρυθμίζει και να ελέγχει το Tiviate με τον σταθερό κωδικό σας. Απενεργοποιημένο από προεπιλογή· κλείστε το όταν δεν χρειάζεται.",
+"Set a fixed code first (at least 6 digits).": "Ορίστε πρώτα έναν σταθερό κωδικό (τουλάχιστον 6 ψηφία).",
+"MCP URL: %s": "Διεύθυνση MCP: %s",
+"Waiting for Wi-Fi…": "Αναμονή για Wi-Fi…",
+"Send your fixed code as Authorization: Bearer <code>.": "Στείλτε τον σταθερό κωδικό ως Authorization: Bearer <code>.",
+"Apply synced setup?": "Εφαρμογή συγχρονισμένων ρυθμίσεων;",
+"Local AI server": "Τοπικός διακομιστής AI",
+"Skill server (REST API)": "Διακομιστής δεξιοτήτων (REST API)",
+"Exposes all tools over REST (/api/tools) and serves SKILL.md for AI agents that use skills instead of MCP. Requires a fixed code.": "Εκθέτει όλα τα εργαλεία μέσω REST (/api/tools) και παρέχει το SKILL.md για πράκτορες AI που χρησιμοποιούν δεξιότητες αντί για MCP. Απαιτεί σταθερό κωδικό.",
+"Skill file": "Αρχείο δεξιότητας",
+"REST API: %s": "REST API: %s",
+"Scan the QR code or open this link to get SKILL.md for your AI agent (also in docs/SKILL.md on GitHub). Send your fixed code as Authorization: Bearer <code>.": "Σαρώστε τον κωδικό QR ή ανοίξτε αυτόν τον σύνδεσμο για να λάβετε το SKILL.md για τον πράκτορα AI (επίσης στο docs/SKILL.md στο GitHub). Στείλτε τον σταθερό κωδικό ως Authorization: Bearer <code>.",
+"Set a fixed code (6+ digits) to turn on the local AI server": "Ορίστε σταθερό κωδικό (6+ ψηφία) για ενεργοποίηση του τοπικού διακομιστή AI",
+"Sent from a device on your network. It replaces the playlists, favourites and settings on this TV.": "Στάλθηκε από μια συσκευή στο δίκτυό σας. Θα αντικαταστήσει τις λίστες, τα αγαπημένα και τις ρυθμίσεις σε αυτήν την τηλεόραση."
 }

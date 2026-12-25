@@ -1261,5 +1261,20 @@
 "Subtitles %s s later": "Subtitrări cu %s s mai târziu",
 "Subtitles %s s earlier": "Subtitrări cu %s s mai devreme",
 "Apply to all": "Aplicați pentru toate",
-"Reset": "Resetare"
+"Reset": "Resetare",
+"MCP server": "Server MCP",
+"Lets an external AI assistant on your Wi-Fi configure and control Tiviate using your fixed code. Off by default; turn off when not needed.": "Permite unui asistent AI extern din rețeaua Wi-Fi să configureze și să controleze Tiviate folosind codul tău fix. Oprit implicit; oprește-l când nu ai nevoie.",
+"Set a fixed code first (at least 6 digits).": "Setează mai întâi un cod fix (cel puțin 6 cifre).",
+"MCP URL: %s": "URL MCP: %s",
+"Waiting for Wi-Fi…": "Se așteaptă Wi-Fi…",
+"Send your fixed code as Authorization: Bearer <code>.": "Trimite codul fix ca Authorization: Bearer <code>.",
+"Apply synced setup?": "Aplici configurarea sincronizată?",
+"Local AI server": "Server AI local",
+"Skill server (REST API)": "Server skill (REST API)",
+"Exposes all tools over REST (/api/tools) and serves SKILL.md for AI agents that use skills instead of MCP. Requires a fixed code.": "Expune toate instrumentele prin REST (/api/tools) și servește SKILL.md pentru agenții AI care folosesc skill-uri în loc de MCP. Necesită un cod fix.",
+"Skill file": "Fișier skill",
+"REST API: %s": "REST API: %s",
+"Scan the QR code or open this link to get SKILL.md for your AI agent (also in docs/SKILL.md on GitHub). Send your fixed code as Authorization: Bearer <code>.": "Scanează codul QR sau deschide acest link pentru a obține SKILL.md pentru agentul tău AI (și în docs/SKILL.md pe GitHub). Trimite codul fix ca Authorization: Bearer <code>.",
+"Set a fixed code (6+ digits) to turn on the local AI server": "Setează un cod fix (6+ cifre) pentru a porni serverul AI local",
+"Sent from a device on your network. It replaces the playlists, favourites and settings on this TV.": "Trimis de pe un dispozitiv din rețeaua ta. Va înlocui playlisturile, favoritele și setările de pe acest televizor."
 }

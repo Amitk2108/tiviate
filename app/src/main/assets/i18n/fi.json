@@ -1265,5 +1265,20 @@
 "Subtitles %s s later": "Tekstitys %s s myöhemmin",
 "Subtitles %s s earlier": "Tekstitys %s s aiemmin",
 "Apply to all": "Käytä kaikissa",
-"Reset": "Nollaa"
+"Reset": "Nollaa",
+"MCP server": "MCP-palvelin",
+"Lets an external AI assistant on your Wi-Fi configure and control Tiviate using your fixed code. Off by default; turn off when not needed.": "Antaa Wi-Fi-verkon ulkoisen tekoälyavustajan määrittää ja ohjata Tiviatea kiinteällä koodillasi. Pois käytöstä oletuksena; sammuta, kun et tarvitse.",
+"Set a fixed code first (at least 6 digits).": "Aseta ensin kiinteä koodi (vähintään 6 numeroa).",
+"MCP URL: %s": "MCP-osoite: %s",
+"Waiting for Wi-Fi…": "Odotetaan Wi-Fi-yhteyttä…",
+"Send your fixed code as Authorization: Bearer <code>.": "Lähetä kiinteä koodi muodossa Authorization: Bearer <code>.",
+"Apply synced setup?": "Otetaanko synkronoidut asetukset käyttöön?",
+"Local AI server": "Paikallinen tekoälypalvelin",
+"Skill server (REST API)": "Skill-palvelin (REST API)",
+"Exposes all tools over REST (/api/tools) and serves SKILL.md for AI agents that use skills instead of MCP. Requires a fixed code.": "Tarjoaa kaikki työkalut REST-rajapinnassa (/api/tools) ja jakaa SKILL.md-tiedoston tekoälyagenteille, jotka käyttävät skillejä MCP:n sijaan. Vaatii kiinteän koodin.",
+"Skill file": "Skill-tiedosto",
+"REST API: %s": "REST API: %s",
+"Scan the QR code or open this link to get SKILL.md for your AI agent (also in docs/SKILL.md on GitHub). Send your fixed code as Authorization: Bearer <code>.": "Skannaa QR-koodi tai avaa tämä linkki saadaksesi SKILL.md-tiedoston tekoälyagentillesi (myös docs/SKILL.md GitHubissa). Lähetä kiinteä koodi muodossa Authorization: Bearer <code>.",
+"Set a fixed code (6+ digits) to turn on the local AI server": "Aseta kiinteä koodi (6+ numeroa) paikallisen tekoälypalvelimen käynnistämiseksi",
+"Sent from a device on your network. It replaces the playlists, favourites and settings on this TV.": "Lähetetty verkossasi olevalta laitteelta. Se korvaa tämän television soittolistat, suosikit ja asetukset."
 }

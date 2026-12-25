@@ -1260,5 +1260,20 @@
 "Subtitles %s s later": "Sottotitoli %s s dopo",
 "Subtitles %s s earlier": "Sottotitoli %s s prima",
 "Apply to all": "Applica a tutti",
-"Reset": "Ripristina"
+"Reset": "Ripristina",
+"MCP server": "Server MCP",
+"Lets an external AI assistant on your Wi-Fi configure and control Tiviate using your fixed code. Off by default; turn off when not needed.": "Consente a un assistente IA esterno sulla tua rete Wi-Fi di configurare e controllare Tiviate con il tuo codice fisso. Spento per impostazione predefinita; spegnilo quando non serve.",
+"Set a fixed code first (at least 6 digits).": "Imposta prima un codice fisso (almeno 6 cifre).",
+"MCP URL: %s": "URL MCP: %s",
+"Waiting for Wi-Fi…": "In attesa del Wi-Fi…",
+"Send your fixed code as Authorization: Bearer <code>.": "Invia il codice fisso come Authorization: Bearer <code>.",
+"Apply synced setup?": "Applicare la configurazione sincronizzata?",
+"Local AI server": "Server IA locale",
+"Skill server (REST API)": "Server Skill (API REST)",
+"Exposes all tools over REST (/api/tools) and serves SKILL.md for AI agents that use skills instead of MCP. Requires a fixed code.": "Espone tutti gli strumenti via REST (/api/tools) e fornisce SKILL.md agli agenti IA che usano skill invece di MCP. Richiede un codice fisso.",
+"Skill file": "File skill",
+"REST API: %s": "API REST: %s",
+"Scan the QR code or open this link to get SKILL.md for your AI agent (also in docs/SKILL.md on GitHub). Send your fixed code as Authorization: Bearer <code>.": "Scansiona il codice QR o apri questo link per ottenere SKILL.md per il tuo agente IA (anche in docs/SKILL.md su GitHub). Invia il codice fisso come Authorization: Bearer <code>.",
+"Set a fixed code (6+ digits) to turn on the local AI server": "Imposta un codice fisso (6+ cifre) per attivare il server IA locale",
+"Sent from a device on your network. It replaces the playlists, favourites and settings on this TV.": "Inviato da un dispositivo sulla tua rete. Sostituirà playlist, preferiti e impostazioni su questa TV."
 }

@@ -1264,5 +1264,20 @@
 "Subtitles %s s later": "Untertitel %s s später",
 "Subtitles %s s earlier": "Untertitel %s s früher",
 "Apply to all": "Auf alle anwenden",
-"Reset": "Zurücksetzen"
+"Reset": "Zurücksetzen",
+"MCP server": "MCP-Server",
+"Lets an external AI assistant on your Wi-Fi configure and control Tiviate using your fixed code. Off by default; turn off when not needed.": "Ermöglicht einem externen KI-Assistenten in Ihrem WLAN, Tiviate mit Ihrem festen Code einzurichten und zu steuern. Standardmäßig aus; bei Nichtgebrauch ausschalten.",
+"Set a fixed code first (at least 6 digits).": "Legen Sie zuerst einen festen Code fest (mindestens 6 Ziffern).",
+"MCP URL: %s": "MCP-URL: %s",
+"Waiting for Wi-Fi…": "Warten auf WLAN…",
+"Send your fixed code as Authorization: Bearer <code>.": "Senden Sie Ihren festen Code als Authorization: Bearer <code>.",
+"Apply synced setup?": "Synchronisierte Einrichtung übernehmen?",
+"Local AI server": "Lokaler KI-Server",
+"Skill server (REST API)": "Skill-Server (REST-API)",
+"Exposes all tools over REST (/api/tools) and serves SKILL.md for AI agents that use skills instead of MCP. Requires a fixed code.": "Stellt alle Werkzeuge über REST (/api/tools) bereit und liefert SKILL.md für KI-Agenten, die Skills statt MCP nutzen. Erfordert einen festen Code.",
+"Skill file": "Skill-Datei",
+"REST API: %s": "REST-API: %s",
+"Scan the QR code or open this link to get SKILL.md for your AI agent (also in docs/SKILL.md on GitHub). Send your fixed code as Authorization: Bearer <code>.": "Scannen Sie den QR-Code oder öffnen Sie diesen Link, um SKILL.md für Ihren KI-Agenten zu erhalten (auch in docs/SKILL.md auf GitHub). Senden Sie Ihren festen Code als Authorization: Bearer <code>.",
+"Set a fixed code (6+ digits) to turn on the local AI server": "Legen Sie einen festen Code (6+ Ziffern) fest, um den lokalen KI-Server einzuschalten",
+"Sent from a device on your network. It replaces the playlists, favourites and settings on this TV.": "Von einem Gerät in deinem Netzwerk gesendet. Playlists, Favoriten und Einstellungen auf diesem Fernseher werden ersetzt."
 }

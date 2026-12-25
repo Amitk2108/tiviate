@@ -1266,5 +1266,20 @@
 "Subtitles %s s later": "வசனங்கள் %s வி தாமதமாக",
 "Subtitles %s s earlier": "வசனங்கள் %s வி முன்னதாக",
 "Apply to all": "அனைத்திற்கும் பயன்படுத்து",
-"Reset": "மீட்டமை"
+"Reset": "மீட்டமை",
+"MCP server": "MCP சேவையகம்",
+"Lets an external AI assistant on your Wi-Fi configure and control Tiviate using your fixed code. Off by default; turn off when not needed.": "உங்கள் Wi-Fi இல் உள்ள வெளிப்புற AI உதவியாளர் உங்கள் நிலையான குறியீட்டைப் பயன்படுத்தி Tiviate ஐ அமைக்கவும் கட்டுப்படுத்தவும் அனுமதிக்கிறது. இயல்பாக அணைக்கப்பட்டுள்ளது; தேவையில்லாதபோது அணைக்கவும்.",
+"Set a fixed code first (at least 6 digits).": "முதலில் ஒரு நிலையான குறியீட்டை அமைக்கவும் (குறைந்தது 6 இலக்கங்கள்).",
+"MCP URL: %s": "MCP URL: %s",
+"Waiting for Wi-Fi…": "Wi-Fi க்காகக் காத்திருக்கிறது…",
+"Send your fixed code as Authorization: Bearer <code>.": "உங்கள் நிலையான குறியீட்டை Authorization: Bearer <code> என அனுப்பவும்.",
+"Apply synced setup?": "ஒத்திசைக்கப்பட்ட அமைப்பைப் பயன்படுத்தவா?",
+"Local AI server": "உள்ளூர் AI சேவையகம்",
+"Skill server (REST API)": "ஸ்கில் சேவையகம் (REST API)",
+"Exposes all tools over REST (/api/tools) and serves SKILL.md for AI agents that use skills instead of MCP. Requires a fixed code.": "அனைத்து கருவிகளையும் REST (/api/tools) வழியாக வழங்குகிறது மற்றும் MCP-க்குப் பதிலாக ஸ்கில்களைப் பயன்படுத்தும் AI ஏஜென்ட்களுக்கு SKILL.md வழங்குகிறது. நிலையான குறியீடு தேவை.",
+"Skill file": "ஸ்கில் கோப்பு",
+"REST API: %s": "REST API: %s",
+"Scan the QR code or open this link to get SKILL.md for your AI agent (also in docs/SKILL.md on GitHub). Send your fixed code as Authorization: Bearer <code>.": "உங்கள் AI ஏஜென்டிற்கான SKILL.md பெற QR குறியீட்டை ஸ்கேன் செய்யவும் அல்லது இந்த இணைப்பைத் திறக்கவும் (GitHub இல் docs/SKILL.md லும் உள்ளது). உங்கள் நிலையான குறியீட்டை Authorization: Bearer <code> என அனுப்பவும்.",
+"Set a fixed code (6+ digits) to turn on the local AI server": "உள்ளூர் AI சேவையகத்தை இயக்க நிலையான குறியீட்டை (6+ இலக்கங்கள்) அமைக்கவும்",
+"Sent from a device on your network. It replaces the playlists, favourites and settings on this TV.": "உங்கள் நெட்வொர்க்கில் உள்ள ஒரு சாதனத்திலிருந்து அனுப்பப்பட்டது. இது இந்த டிவியில் உள்ள பிளேலிஸ்ட்கள், பிடித்தவை மற்றும் அமைப்புகளை மாற்றிவிடும்."
 }

@@ -1265,5 +1265,20 @@
 "Subtitles %s s later": "Titulky o %s s později",
 "Subtitles %s s earlier": "Titulky o %s s dříve",
 "Apply to all": "Použít pro vše",
-"Reset": "Obnovit"
+"Reset": "Obnovit",
+"MCP server": "MCP server",
+"Lets an external AI assistant on your Wi-Fi configure and control Tiviate using your fixed code. Off by default; turn off when not needed.": "Umožní externímu AI asistentovi ve vaší Wi-Fi síti nastavit a ovládat Tiviate pomocí vašeho pevného kódu. Ve výchozím stavu vypnuto; vypněte, když není potřeba.",
+"Set a fixed code first (at least 6 digits).": "Nejprve nastavte pevný kód (alespoň 6 číslic).",
+"MCP URL: %s": "URL MCP: %s",
+"Waiting for Wi-Fi…": "Čekání na Wi-Fi…",
+"Send your fixed code as Authorization: Bearer <code>.": "Odešlete pevný kód jako Authorization: Bearer <code>.",
+"Apply synced setup?": "Použít synchronizované nastavení?",
+"Local AI server": "Místní AI server",
+"Skill server (REST API)": "Server dovedností (REST API)",
+"Exposes all tools over REST (/api/tools) and serves SKILL.md for AI agents that use skills instead of MCP. Requires a fixed code.": "Zpřístupňuje všechny nástroje přes REST (/api/tools) a poskytuje SKILL.md pro AI agenty využívající dovednosti místo MCP. Vyžaduje pevný kód.",
+"Skill file": "Soubor dovednosti",
+"REST API: %s": "REST API: %s",
+"Scan the QR code or open this link to get SKILL.md for your AI agent (also in docs/SKILL.md on GitHub). Send your fixed code as Authorization: Bearer <code>.": "Naskenujte QR kód nebo otevřete tento odkaz pro získání SKILL.md pro vašeho AI agenta (také v docs/SKILL.md na GitHubu). Odešlete pevný kód jako Authorization: Bearer <code>.",
+"Set a fixed code (6+ digits) to turn on the local AI server": "Nastavte pevný kód (6+ číslic) pro zapnutí místního AI serveru",
+"Sent from a device on your network. It replaces the playlists, favourites and settings on this TV.": "Odesláno ze zařízení ve vaší síti. Nahradí playlisty, oblíbené a nastavení na této televizi."
 }
