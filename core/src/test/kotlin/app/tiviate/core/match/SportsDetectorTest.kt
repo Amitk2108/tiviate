@@ -83,4 +83,14 @@ class SportsDetectorTest {
         assertEquals("a word inside another word doesn't count", null, SportsDetector.sportOf("Basketcase", listOf("Sports")))
         assertEquals("nothing names a sport", null, SportsDetector.sportOf("Sports Tonight", listOf("Sports")))
     }
+
+    /** GitHub #205 (Romerski): EuroLeague and Liga ACB games in a Spanish guide, on Movistar's and DAZN's channels. */
+    @Test
+    fun europeanBasketballInTheGuide() {
+        assertTrue(sport("Euroliga: Real Madrid - Barcelona", channel = "Movistar Liga de Campeones", group = "ES | DEPORTES"))
+        assertTrue(sport("Liga Endesa: Unicaja - Valencia Basket", channel = "DAZN 1"))
+        assertEquals("Basketball", SportsDetector.sportOf("Euroliga: Real Madrid - Barcelona", emptyList()))
+        assertEquals("Basketball", SportsDetector.sportOf("Liga Endesa: Unicaja - Joventut", listOf("Deportes")))
+        assertEquals("Basketball", SportsDetector.sportOf("EuroCup: Hapoel - Valencia", emptyList()))
+    }
 }

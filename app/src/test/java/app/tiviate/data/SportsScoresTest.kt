@@ -54,12 +54,17 @@ class SportsScoresTest {
     private val scores = SportsScores(db, OkHttpClient(), store, guideVersion = { 1L }, clock = { now }, zone = { zone }, country = { "GB" })
     private val espn = SportsEndpoints.espn
     private val cricket = SportsEndpoints.cricket
+    private val standings = SportsEndpoints.standings
 
     @Before
     fun setUp() {
         server.dispatcher = object : Dispatcher() {
             override fun dispatch(request: RecordedRequest): MockResponse {
                 val url = request.requestUrl!!
+                if (url.encodedPath.startsWith("/standings/")) {
+                    asked += "standings"
+                    return answers["standings"]?.invoke() ?: MockResponse().setBody("{}")
+                }
                 val key = url.encodedPath.removePrefix("/espn/").removeSuffix("/scoreboard") + "|" + url.queryParameter("dates")
                 asked += key
                 return answers[key]?.invoke() ?: MockResponse().setBody("""{"events":[]}""")
@@ -68,12 +73,14 @@ class SportsScoresTest {
         server.start()
         SportsEndpoints.espn = server.url("/espn").toString()
         SportsEndpoints.cricket = server.url("/espn/cricket/scorepanel").toString()
+        SportsEndpoints.standings = server.url("/standings").toString()
     }
 
     @After
     fun tearDown() {
         SportsEndpoints.espn = espn
         SportsEndpoints.cricket = cricket
+        SportsEndpoints.standings = standings
         server.shutdown()
         db.close()
     }
@@ -264,6 +271,131 @@ class SportsScoresTest {
         assertEquals(listOf("8013"), scores.board(null, SportsDay.TOMORROW)!!.leagues.single().second.map { it.game.id })
     }
 
+    /** The channel picked in Choose a channel comes first, and OK plays it. */
+    @Test
+    fun aPickedChannelComesFirstAndSaysSo() = runBlocking {
+        scoresOn("soccer/eng.1")
+        val (pid, src) = playlist()
+        channels(pid, "Beacon Sports" to "$src:b", "Cobalt Sports" to "$src:c")
+        db.epg().insertProgrammes(listOf("b", "c").map { programme("$src:$it", "Premier League", now - 40 * MIN, subtitle = "Arsenal v Chelsea") })
+        answers["soccer/eng.1|20261129"] = day(event("1", at = now - 30 * MIN, home = ARSENAL, away = CHELSEA, state = "in"))
+        val before = scores.board(pid, SportsDay.TODAY)!!.leagues.single().second.single()
+        assertEquals(listOf("Beacon Sports", "Cobalt Sports"), before.channels.map { it.channel.name })
+        assertEquals(listOf(Why.GUIDE, Why.GUIDE), before.channels.map { it.why })
+        scores.rememberPick(before.game, null, before.channels[1].channel)
+        val after = scores.board(pid, SportsDay.TODAY)!!.leagues.single().second.single()
+        assertEquals(listOf("Cobalt Sports" to Why.PICKED, "Beacon Sports" to Why.GUIDE), after.channels.map { it.channel.name to it.why })
+    }
+
+    /** The player's "This game": the game the playing channel shows, with its other channels. */
+    @Test
+    fun theGameOnAChannelIsFound() = runBlocking {
+        scoresOn("soccer/eng.1")
+        val (pid, src) = playlist()
+        channels(pid, "Beacon Sports" to "$src:b", "Cobalt Sports" to "$src:c", "Aurora News" to "$src:a")
+        db.epg().insertProgrammes(listOf("b", "c").map { programme("$src:$it", "Premier League", now - 40 * MIN, subtitle = "Arsenal v Chelsea") })
+        answers["soccer/eng.1|20261129"] = day(event("1", at = now - 30 * MIN, home = ARSENAL, away = CHELSEA, state = "in"))
+        val all = db.channels().allInPlaylist(pid).associateBy { it.name }
+        val game = scores.gameOn(all.getValue("Beacon Sports"))!!
+        assertEquals(listOf("Beacon Sports", "Cobalt Sports"), game.channels.map { it.channel.name })
+        assertNull(scores.gameOn(all.getValue("Aurora News")))
+    }
+
+    /** A side's own (home or away market) network says so; a national one is the broadcaster the feed lists. */
+    @Test
+    fun aNetworkChannelSaysWhichBroadcasterItIs() = runBlocking {
+        scoresOn("hockey/nhl")
+        val (pid, src) = playlist()
+        channels(pid, "CA: TSN 2" to "$src:t", "CA: Sportsnet" to "$src:s", "US: TSN 2" to "$src:u")
+        answers["hockey/nhl|20261129"] = day(event("5", at = now + 60 * MIN, home = HABS, away = LEAFS, networks = listOf("SN"), teamNetworks = listOf("TSN2")))
+        val game = scores.board(pid, SportsDay.TODAY)!!.leagues.single().second.single()
+        assertEquals(
+            "not the US-tagged copy",
+            listOf(Triple("CA: Sportsnet", Why.NETWORK, "SN"), Triple("CA: TSN 2", Why.TEAM, "TSN2")),
+            game.channels.map { Triple(it.channel.name, it.why, it.network) }.sortedBy { it.first },
+        )
+    }
+
+    @Test
+    fun aGameWithoutChannelsSaysWhy() = runBlocking {
+        scoresOn("hockey/nhl")
+        val (pid, src) = playlist()
+        channels(pid, "Beacon Sports" to "$src:b")
+        db.channels().insertAll(listOf(channel(pid, "Hidden Sports", "$src:h", hidden = true)))
+        db.epg().insertProgrammes(listOf(programme("$src:h", "NHL Hockey", now + 50 * MIN, subtitle = "Maple Leafs at Canadiens")))
+        val bruins = Team("1", "Boston Bruins", "Bruins")
+        val rangers = Team("13", "New York Rangers", "Rangers")
+        val kings = Team("8", "Los Angeles Kings", "Kings")
+        val ducks = Team("25", "Anaheim Ducks", "Ducks")
+        answers["hockey/nhl|20261129"] = day(
+            event("6", at = now + 60 * MIN, home = HABS, away = LEAFS),
+            event("7", at = now + 60 * MIN, home = rangers, away = bruins, networks = listOf("MSG", "ESPN+")),
+            event("8", at = now + 60 * MIN, home = ducks, away = kings),
+        )
+        val games = scores.board(pid, SportsDay.TODAY)!!.leagues.single().second.associateBy { it.game.id }
+        assertEquals(NoChannel.HIDDEN, games.getValue("6").noChannel)
+        assertEquals(NoChannel.NO_BROADCASTER, games.getValue("7").noChannel)
+        assertEquals(NoChannel.NO_GUIDE, games.getValue("8").noChannel)
+    }
+
+    /** "TSN 1 4K / FHD / HD / SD" are one channel among the top suggestions; their other copies come after. */
+    @Test
+    fun qualityCopiesDontCrowdOutOtherChannels() = runBlocking {
+        scoresOn("soccer/eng.1")
+        val (pid, src) = playlist()
+        channels(pid, "TSN 1 SD" to "$src:1", "TSN 1 HD" to "$src:2", "TSN 1 FHD" to "$src:3", "TSN 1 4K" to "$src:4", "TSN 2" to "$src:5")
+        db.epg().insertProgrammes((1..5).map { programme("$src:$it", "Premier League", now - 40 * MIN, subtitle = "Arsenal v Chelsea") })
+        answers["soccer/eng.1|20261129"] = day(event("1", at = now - 30 * MIN, home = ARSENAL, away = CHELSEA, state = "in"))
+        val names = scores.board(pid, SportsDay.TODAY)!!.leagues.single().second.single().channels.map { it.channel.name }
+        assertEquals(listOf("TSN 1 4K", "TSN 2", "TSN 1 FHD", "TSN 1 HD", "TSN 1 SD"), names)
+    }
+
+    /** Settings → Sports: channels of the viewer's countries first, and games looked for in the playlist chosen there. */
+    @Test
+    fun preferredCountriesAndPlaylistComeFirst() = runBlocking {
+        scoresOn("soccer/eng.1")
+        val (pid, src) = playlist()
+        channels(pid, "UK: Beacon Sports" to "$src:uk", "US: Beacon Sports" to "$src:us", "Aurora Sports" to "$src:a")
+        db.epg().insertProgrammes(listOf("uk", "us", "a").map { programme("$src:$it", "Premier League", now - 40 * MIN, subtitle = "Arsenal v Chelsea") })
+        answers["soccer/eng.1|20261129"] = day(event("1", at = now - 30 * MIN, home = ARSENAL, away = CHELSEA, state = "in"))
+        store.update { it.copy(sportsCountries = setOf("US")) }
+        val names = scores.board(pid, SportsDay.TODAY)!!.leagues.single().second.single().channels.map { it.channel.name }
+        assertEquals("US: Beacon Sports", names.first())
+
+        val other = db.playlists().insert(PlaylistEntity(name = "Q", type = PlaylistType.M3U_URL, url = "v"))
+        db.channels().insertAll(listOf(channel(other, "Zinc Sports", "$src:uk")))
+        store.update { it.copy(sportsPlaylistId = other) }
+        assertEquals(listOf("Zinc Sports"), scores.board(pid, SportsDay.TODAY)!!.leagues.single().second.single().channels.map { it.channel.name })
+        store.update { it.copy(sportsPlaylistId = 999) }
+        assertEquals("a playlist that is gone: the one in use", 3, scores.board(pid, SportsDay.TODAY)!!.leagues.single().second.single().channels.size)
+    }
+
+    /** Standings and a team's season: only with scores on, kept a while, none for a league without a table. */
+    @Test
+    fun standingsAndTeamSeasonsAreAskedOnlyWithScoresOn() = runBlocking {
+        assertNull(scores.standings("hockey/nhl"))
+        assertNull(scores.season("hockey/nhl", "10"))
+        assertEquals(0, server.requestCount)
+        scoresOn("hockey/nhl")
+        answers["standings"] = { MockResponse().setBody("""{"children":[{"name":"East","standings":{"entries":[{"team":{"id":"10","displayName":"Montreal Canadiens"},"stats":[]}]}}]}""") }
+        answers["hockey/nhl/teams/10/schedule|null"] = {
+            MockResponse().setBody("""{"team":{"recordSummary":"18-12-8"},"events":[${event("9", at = now + HOUR, home = HABS, away = LEAFS)}]}""")
+        }
+        assertEquals(listOf("Montreal Canadiens"), scores.standings("hockey/nhl")!!.groups.single().rows.map { it.name })
+        scores.standings("hockey/nhl")
+        assertEquals("kept", 1, asked.count { it == "standings" })
+        assertNull("a race has no table, and isn't asked", scores.standings("racing/f1"))
+        val season = scores.season("hockey/nhl", "10")!!
+        assertEquals("18-12-8", season.record)
+        assertEquals(listOf("9"), season.games.map { it.id })
+    }
+
+    private fun channel(pid: Long, name: String, ref: String, hidden: Boolean = false) = ChannelEntity(
+        playlistId = pid, stableKey = name, number = 99, name = name, groupName = null, logoUrl = null, streamUrl = "x$name",
+        tvgId = null, tvgName = null, userAgent = null, referrer = null, epgRef = ref, logoFallback = null,
+        catchupDays = null, sortIndex = 99, syncStamp = 1, hidden = hidden,
+    )
+
     private fun tournament(id: String, from: Long, state: String = "pre") =
         """{"id":"$id","date":"${iso(from)}","endDate":"${iso(from + 6 * 24 * HOUR)}","name":"ATP Finals","status":{"type":{"state":"$state"}}}"""
 
@@ -294,11 +426,11 @@ class SportsScoresTest {
     /** One game as a scoreboard has it, trimmed to what Tiviate reads. */
     private fun event(
         id: String, at: Long, home: Team, away: Team, state: String = "pre", detail: String = "Scheduled",
-        networks: List<String> = emptyList(), timeValid: Boolean = true,
+        networks: List<String> = emptyList(), timeValid: Boolean = true, teamNetworks: List<String> = emptyList(),
     ) = """{"id":"$id","date":"${iso(at)}","name":"${away.name} at ${home.name}",
         "competitions":[{"timeValid":$timeValid,"status":{"type":{"state":"$state","shortDetail":"$detail"}},
         "competitors":[${side(home, "home")},${side(away, "away")}],
-        "broadcasts":[{"market":"national","names":[${networks.joinToString { "\"$it\"" }}]}]}]}"""
+        "broadcasts":[{"market":"national","names":[${networks.joinToString { "\"$it\"" }}]},{"market":"home","names":[${teamNetworks.joinToString { "\"$it\"" }}]}]}]}"""
 
     private fun side(t: Team, at: String) =
         """{"homeAway":"$at","score":"0","team":{"id":"${t.id}","displayName":"${t.name}","shortDisplayName":"${t.short}"}}"""
@@ -317,5 +449,7 @@ class SportsScoresTest {
         val BAYERN = Team("132", "Bayern Munich")
         val CHARGERS = Team("24", "Los Angeles Chargers", "Chargers")
         val PATRIOTS = Team("17", "New England Patriots", "Patriots")
+        val HABS = Team("10", "Montreal Canadiens", "Canadiens")
+        val LEAFS = Team("21", "Toronto Maple Leafs", "Maple Leafs")
     }
 }

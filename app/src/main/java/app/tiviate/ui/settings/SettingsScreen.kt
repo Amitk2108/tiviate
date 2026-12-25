@@ -2104,6 +2104,41 @@ private fun SportsSection() {
             }
             ToggleRow(t("Goal alerts for my teams"), settings.goalAlerts, { update { it.copy(goalAlerts = !it.goalAlerts) } }, tag = "setting_goal_alerts", caption = t("While Tiviate is open, a goal of a team you follow (football, hockey) shows for a few seconds over any screen."))
             ToggleRow(t("Preview a game while choosing"), settings.sportsPreview, { update { it.copy(sportsPreview = !it.sportsPreview) } }, tag = "setting_sports_preview", caption = t("Resting on a live game for a moment plays its channel beside the scores."))
+            if (settings.recordingAllowed) ToggleRow(t("Record my teams' games"), settings.sportsRecordTeams, { update { it.copy(sportsRecordTeams = !it.sportsRecordTeams) } }, tag = "setting_sports_record_teams", caption = t("A game of a team you follow is recorded from kick-off when one of your channels shows it."))
+            Heading(t("Channels for games"))
+            var countriesOpen by remember { mutableStateOf(false) }
+            ValueRow(
+                t("Countries first"), settings.sportsCountries.sorted().joinToString(", ").ifEmpty { t("None") }, "setting_sports_countries",
+                caption = t("A game's channels from these countries come first, as their names or groups say (US |, UK:, CA)."),
+            ) { countriesOpen = true }
+            val playlists by graph.playlists.playlists.collectAsStateWithLifecycle(emptyList())
+            val enabled = playlists.filter { it.enabled }
+            if (enabled.size > 1) {
+                val chosen = enabled.firstOrNull { it.id == settings.sportsPlaylistId }
+                ValueRow(t("Look for games in"), chosen?.name ?: t("The playlist in use"), "setting_sports_playlist") {
+                    update { s -> s.copy(sportsPlaylistId = (listOf<Long?>(null) + enabled.map { it.id }).after(enabled.firstOrNull { it.id == s.sportsPlaylistId }?.id)) }
+                }
+            }
+            if (countriesOpen) {
+                // The countries the playlists' groups are tagged with.
+                val found by androidx.compose.runtime.produceState<List<String>?>(null) {
+                    value = enabled.flatMap { graph.channels.groups(it.id).first() }.mapNotNull { app.tiviate.core.match.ChannelCountry.of("", it.name) }.distinct().sorted()
+                }
+                found?.let { codes ->
+                    app.tiviate.ui.player.ChoiceDialog(
+                        t("Countries first"),
+                        (codes + settings.sportsCountries).distinct().map { code ->
+                            val name = java.util.Locale("", code).displayCountry.takeIf { it.isNotBlank() && it != code }
+                            app.tiviate.ui.player.Choice(listOfNotNull(code, name).joinToString(" · "), code in settings.sportsCountries) {
+                                update { s -> s.copy(sportsCountries = if (code in s.sportsCountries) s.sportsCountries - code else s.sportsCountries + code) }
+                            }
+                        },
+                        empty = t("Your playlists' groups name no countries."), tag = "sports_countries_dialog",
+                        message = t("OK adds or removes a country. Back when done."), onDismiss = { countriesOpen = false },
+                    )
+                    androidx.activity.compose.BackHandler { countriesOpen = false }
+                }
+            }
             Heading(t("Leagues"))
             val nav = LocalNavigator.current
             NavRow(t("Order of the leagues"), { nav.push(Screen.LeagueOrder) }, tag = "setting_league_order", caption = t("Leagues with a game on now still come first."))

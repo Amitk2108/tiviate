@@ -1,0 +1,58 @@
+Watch game
+%d games on now
+Back: all channels
+This game
+No other channel shows this game.
+Standings
+My teams page
+Always use it for %s
+Record this game
+Your pick
+In your TV guide at that time
+The channel is named after the game
+The team's own channel (%s)
+The team's own channel
+ESPN lists %s
+A broadcaster ESPN lists
+Only on a channel you hid
+Your TV guide has no programme for it at that time
+Score by period
+Team stats
+Injuries
+Score hidden: the score by period, the moments, the stats and the table are left out.
+None of your leagues has a table. Pick leagues in Settings → Sports.
+No table for this league yet.
+Team
+P
+W
+L
++/-
+Pts
+Streak
+Last 10
+Following
+Add a team
+None yet: add a team from Standings, or hold OK on a game in Sports.
+Whole season
+%s played
+%s pts
+No games in the next two weeks.
+vs %s
+at %s
+D
+%s · Season
+No games for this team yet.
+Record my teams' games
+A game of a team you follow is recorded from kick-off when one of your channels shows it.
+Channels for games
+Countries first
+A game's channels from these countries come first, as their names or groups say (US |, UK:, CA).
+Look for games in
+The playlist in use
+Your playlists' groups name no countries.
+OK adds or removes a country. Back when done.
+WNBA
+CFL
+PWHL
+T
+OTL

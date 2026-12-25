@@ -23,8 +23,11 @@ import app.tiviate.ui.t
 import app.tiviate.ui.tf
 import java.util.concurrent.TimeUnit
 
-/** "Remind me" for a programme: shortly before it starts, Tiviate offers to switch to it. */
-data class Reminder(val startMs: Long, val playlistId: Long, val stableKey: String, val title: String, val channelName: String) {
+/**
+ * "Remind me" for a programme: shortly before it starts, Tiviate offers to switch to it. A game's reminder (Sports) has its
+ * [game] ("league|id"), so Watch game plays the best channel found for it then.
+ */
+data class Reminder(val startMs: Long, val playlistId: Long, val stableKey: String, val title: String, val channelName: String, val game: String? = null) {
     val key: String get() = Reminders.key(playlistId, stableKey, startMs)
 }
 
@@ -36,12 +39,12 @@ object Reminders {
 
     fun key(playlistId: Long, stableKey: String, startMs: Long) = "$playlistId:$stableKey@$startMs"
 
-    fun encode(r: Reminder): String = listOf(r.startMs, r.playlistId, r.stableKey, r.channelName, r.title).joinToString(SEP.toString())
+    fun encode(r: Reminder): String = listOfNotNull(r.startMs, r.playlistId, r.stableKey, r.channelName, r.title, r.game).joinToString(SEP.toString())
 
     fun decode(s: String): Reminder? {
-        val p = s.split(SEP, limit = 5)
-        if (p.size != 5) return null
-        return Reminder(p[0].toLongOrNull() ?: return null, p[1].toLongOrNull() ?: return null, p[2], p[4], p[3])
+        val p = s.split(SEP, limit = 6)
+        if (p.size < 5) return null
+        return Reminder(p[0].toLongOrNull() ?: return null, p[1].toLongOrNull() ?: return null, p[2], p[4], p[3], p.getOrNull(5))
     }
 
     fun all(settings: AppSettings): List<Reminder> = settings.reminders.mapNotNull(::decode).sortedBy { it.startMs }
@@ -49,8 +52,8 @@ object Reminders {
     fun keys(settings: AppSettings): Set<String> = all(settings).mapTo(HashSet()) { it.key }
 
     /** Sets the reminder, or removes it when it is already set. Returns true when it is now set. */
-    suspend fun toggle(context: Context, store: SettingsStore, channel: ChannelEntity, title: String, startMs: Long): Boolean {
-        val r = Reminder(startMs, channel.playlistId, channel.stableKey, title, channel.name)
+    suspend fun toggle(context: Context, store: SettingsStore, channel: ChannelEntity, title: String, startMs: Long, game: String? = null): Boolean {
+        val r = Reminder(startMs, channel.playlistId, channel.stableKey, title, channel.name, game)
         var set = false
         var aheadMs = AHEAD_MS
         store.update { s ->

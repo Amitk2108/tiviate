@@ -300,9 +300,20 @@ fun MultiViewScreen() {
             at = pid?.let { graph.playlists.get(it) }?.let { PickAt.Channels(it, null) }
         }
         val playlists by produceState(emptyList<PlaylistEntity>()) { value = graph.playlists.playlists.first().filter { it.enabled } }
+        // Games on now, each with the channels found for it: from the scores board while scores are on, else the TV guide.
+        val live by produceState(emptyList<Pair<String, List<ChannelEntity>>>()) {
+            val pid = graph.settings.settings.first().activePlaylistId ?: return@produceState
+            value = runCatching {
+                graph.scores.board(pid, app.tiviate.data.SportsDay.TODAY)?.let { b ->
+                    (b.mine + b.leagues.flatMap { it.second }).distinctBy { it.game.id }
+                        .filter { it.game.state == app.tiviate.core.sports.GameState.LIVE && it.channels.isNotEmpty() }
+                        .map { app.tiviate.ui.search.gameName(it) to it.channels.map { c -> c.channel } }
+                } ?: graph.channels.sports(pid).onNow.map { it.programme.title to it.channels }
+            }.getOrDefault(emptyList())
+        }
         val list by produceState<List<Any>>(emptyList(), at) {
             value = when (val a = at) {
-                null -> emptyList()
+                null, PickAt.LiveNow -> emptyList()
                 PickAt.Playlists -> playlists
                 is PickAt.Groups -> graph.channels.groups(a.playlist.id).first()
                 is PickAt.Channels -> if (a.group == null) graph.db.channels().allInPlaylist(a.playlist.id).filter { !it.hidden }
@@ -312,6 +323,8 @@ fun MultiViewScreen() {
         val channels = list.filterIsInstance<ChannelEntity>()
         fun up() {
             at = when (val a = at) {
+                PickAt.LiveNow -> tiles[selected]?.picked?.playlistId?.let { id -> playlists.firstOrNull { it.id == id } }?.let { PickAt.Channels(it, null) }
+                    ?: playlists.firstOrNull { p -> p.id == graph.settings.latest.activePlaylistId }?.let { PickAt.Channels(it, null) }
                 is PickAt.Channels -> PickAt.Groups(a.playlist)
                 is PickAt.Groups -> if (playlists.size > 1) PickAt.Playlists else null
                 else -> null
@@ -319,9 +332,23 @@ fun MultiViewScreen() {
             if (at == null) { picking = false; root.requestFocusSafely() }
         }
         var firstChannel = 0
+        fun pickChannel(c: ChannelEntity) {
+            val slot = selected
+            picking = false
+            root.requestFocusSafely()
+            picks[slot]?.cancel()
+            picks[slot] = scope.launch {
+                pickLock.withLock {
+                    val choice = withinLimit(graph, c, tiles.filterIndexed { i, _ -> i != slot }.filterNotNull(), limits)
+                    ensureActive() // replaced meanwhile
+                    tiles[slot] = choice
+                }
+            }
+        }
         ChoiceDialog(
             listOfNotNull(
                 tf("Tile %d", selected + 1),
+                t("Live now").takeIf { at == PickAt.LiveNow },
                 (at as? PickAt.Groups)?.playlist?.name ?: (at as? PickAt.Channels)?.playlist?.name,
                 (at as? PickAt.Channels)?.let { it.group ?: t("All channels") },
             ).joinToString(" · "),
@@ -339,6 +366,11 @@ fun MultiViewScreen() {
                 if (opening && layout != MultiLayout.TWO) layoutChoice(MultiLayout.TWO, t("Two pictures side by side"))
                 if (opening && layout != MultiLayout.BIG_TWO) layoutChoice(MultiLayout.BIG_TWO, t("One big picture and two small"))
                 if (opening && layout != MultiLayout.PIP) layoutChoice(MultiLayout.PIP, t("A small picture over a big one"))
+                // The games on now, each with its channels, one step from the list.
+                if (opening && live.isNotEmpty()) add(Choice(t("Live now"), false, detail = tf("%d games on now", live.size)) { at = PickAt.LiveNow })
+                if (at == PickAt.LiveNow) live.forEach { (game, found) ->
+                    found.forEach { c -> add(Choice(c.name, c.id == tiles[selected]?.picked?.id, detail = game) { pickChannel(c) }) }
+                }
                 if (opening) add(Choice(if (muted) t("Sound on") else t("Sound off"), false) {
                     muted = !muted
                     picking = false
@@ -362,28 +394,12 @@ fun MultiViewScreen() {
                 }
                 // An empty tile opens on its first channel, not on a layout row above it (OK there changed the layout).
                 firstChannel = size
-                channels.forEach { c ->
-                    add(
-                        Choice(c.name, c.id == tiles[selected]?.picked?.id) {
-                            val slot = selected
-                            picking = false
-                            root.requestFocusSafely()
-                            picks[slot]?.cancel()
-                            picks[slot] = scope.launch {
-                                pickLock.withLock {
-                                    val choice = withinLimit(graph, c, tiles.filterIndexed { i, _ -> i != slot }.filterNotNull(), limits)
-                                    ensureActive() // replaced meanwhile
-                                    tiles[slot] = choice
-                                }
-                            }
-                        },
-                    )
-                }
+                channels.forEach { c -> add(Choice(c.name, c.id == tiles[selected]?.picked?.id) { pickChannel(c) }) }
             },
             empty = t("Loading channels…"),
             tag = "multiview_picker",
             initial = if (at is PickAt.Channels) firstChannel else 0,
-            message = if (at is PickAt.Channels) t("Back: the groups, then your playlists") else null,
+            message = if (at is PickAt.Channels) t("Back: the groups, then your playlists") else if (at == PickAt.LiveNow) t("Back: all channels") else null,
             onDismiss = { picking = false },
         )
         BackHandler { up() }
@@ -393,6 +409,8 @@ fun MultiViewScreen() {
 /** Where a tile's channel list is: the playlists, a playlist's groups, or a group's channels (null: all of them). */
 private sealed interface PickAt {
     data object Playlists : PickAt
+    /** The games on now and their channels. */
+    data object LiveNow : PickAt
     data class Groups(val playlist: PlaylistEntity) : PickAt
     data class Channels(val playlist: PlaylistEntity, val group: String?) : PickAt
 }

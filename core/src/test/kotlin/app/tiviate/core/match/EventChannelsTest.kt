@@ -33,4 +33,16 @@ class EventChannelsTest {
             assertFalse(it, EventChannels.isEvent(it))
         }
     }
+
+    /** Sports → Choose a channel: a pick of such a channel is kept for that game only, as tomorrow it carries another. */
+    @Test
+    fun channelsRenamedForEachEventAreKnown() {
+        listOf(
+            "NFL 05: Saints @ Bengals 13:00" to null, "Live Event 4" to null, "PPV 12" to null, "NBA 03 - 25/12 Lakers v Celtics" to null,
+            "Sport 1" to "USA | LIVE EVENTS", "Peacock 01: Arsenal v Man City (26th Dec)" to null,
+        ).forEach { (name, group) -> assertTrue(name, EventChannels.renamedDaily(name, group)) }
+        listOf("TSN 1", "Sky Sports Main Event", "ESPN 2 HD", "FanDuel Sports Ohio", "BBC One").forEach {
+            assertFalse(it, EventChannels.renamedDaily(it, "CA | SPORTS"))
+        }
+    }
 }

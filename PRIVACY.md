@@ -6,6 +6,14 @@ Tiviate has no accounts, no ads and no tracking. Your playlists, logins and sett
 Tiviate only connects to the servers you add (your playlists and TV guides, a network folder for recordings), to GitHub to check for updates, and to the
 services you turn on yourself (film details, subtitles, skip intro times, sports scores, an AI assistant).
 
+## Sports scores
+
+**Settings → Sports → Scores and fixtures from the internet** is off until you turn it on. While it's on, Tiviate asks
+ESPN's public site API (site.api.espn.com) for the scoreboards of the leagues you picked, and, when you open them, a
+league's standings, your followed teams' schedules and a game's details; team logos come from ESPN's image server
+(a.espncdn.com). ESPN sees your IP address, the app and Android versions, and which leagues, teams, games and days are
+asked for. Nothing about your channels, playlists or what you watch is sent.
+
 ## AI assistant ("Ask Tiviate")
 
 The assistant is off until you choose an AI service in **Settings → AI assistant** and add your own key for it (Claude,

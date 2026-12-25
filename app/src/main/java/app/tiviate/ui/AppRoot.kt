@@ -352,6 +352,8 @@ fun AppRoot() {
                 Screen.Search -> SearchScreen()
                 Screen.Sports -> SearchScreen(sports = true)
                 Screen.Radar -> SearchScreen(radar = true)
+                is Screen.Standings -> app.tiviate.ui.search.StandingsScreen(screen.league)
+                Screen.MyTeams -> app.tiviate.ui.search.MyTeamsScreen()
                 is Screen.ManageChannels -> app.tiviate.ui.organise.ManageChannelsScreen(screen.playlistId, screen.category, screen.reorder)
                 is Screen.ManageGroups -> app.tiviate.ui.organise.ManageGroupsScreen(screen.playlistId)
                 is Screen.ManageLibraryGroups -> app.tiviate.ui.organise.ManageLibraryGroupsScreen(screen.playlistId, screen.series)
@@ -390,6 +392,7 @@ fun AppRoot() {
                 val job = graph.appScope.launch {
                     while (true) {
                         runCatching { app.tiviate.data.record.SeriesRecordings.bookDue(context) }
+                        runCatching { app.tiviate.data.record.SportsRecordings.bookDue(context) }
                         kotlinx.coroutines.delay(3_600_000L)
                     }
                 }
@@ -474,7 +477,11 @@ fun AppRoot() {
                 reminderDue != null -> reminderDue?.let { r ->
                     app.tiviate.ui.components.ReminderPrompt(r, onWatch = {
                         graph.reminderDue.value = null
-                        graph.openChannel.value = r.playlistId to r.stableKey // plays it fullscreen (locked channels ask for the PIN)
+                        // A game: the best channel found for it now (the viewer's pick first), else the one it was set on.
+                        graph.appScope.launch {
+                            val best = r.game?.let { runCatching { graph.scores.bestChannel(appSettings.activePlaylistId, it) }.getOrNull() }
+                            graph.openChannel.value = best?.let { it.playlistId to it.stableKey } ?: (r.playlistId to r.stableKey) // plays it fullscreen (locked channels ask for the PIN)
+                        }
                     }, onDismiss = { graph.reminderDue.value = null }, autoSwitch = appSettings.reminderAutoSwitch)
                 }
                 whatsNew.isNotEmpty() -> app.tiviate.ui.components.WhatsNewDialog(

@@ -21,6 +21,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.width
@@ -123,6 +125,25 @@ internal fun scoreHidden(g: BoardGame, mode: ScoreSpoilers, revealed: Set<String
 /** "SHOWING IT · Beacon Sports" or "MAYBE · Aurora News". */
 internal fun channelLabel(c: GameChannel): String = (if (c.seen == Seen.SURE) t("SHOWING IT") else t("MAYBE")) + " · " + c.channel.name
 
+/** Why a channel is suggested, in a few words. */
+internal fun whyText(c: GameChannel): String = when (c.why) {
+    app.tiviate.data.Why.PICKED -> t("Your pick")
+    app.tiviate.data.Why.GUIDE -> t("In your TV guide at that time")
+    app.tiviate.data.Why.NAMED -> t("The channel is named after the game")
+    app.tiviate.data.Why.TEAM -> c.network?.let { tf("The team's own channel (%s)", it) } ?: t("The team's own channel")
+    app.tiviate.data.Why.NETWORK -> c.network?.let { tf("ESPN lists %s", it) } ?: t("A broadcaster ESPN lists")
+}
+
+/** Why a game has no channel, in plain words; null when its channels weren't looked up. */
+internal fun noChannelText(g: BoardGame): String? = when (g.noChannel) {
+    app.tiviate.data.NoChannel.HIDDEN -> t("Only on a channel you hid")
+    app.tiviate.data.NoChannel.NO_BROADCASTER -> tf(
+        "No channel in your playlist for %s", g.game.networks.filter { app.tiviate.core.match.GameMatcher.networkTerms(it).isNotEmpty() }.joinToString(", "),
+    )
+    app.tiviate.data.NoChannel.NO_GUIDE -> t("Your TV guide has no programme for it at that time")
+    null -> null
+}
+
 @Composable
 private fun GameRow(
     games: List<BoardGame>, tag: String, mine: Boolean, first: FocusRequester?, onOk: (BoardGame) -> Unit, onHold: (BoardGame) -> Unit,
@@ -188,11 +209,22 @@ internal fun StatusPill(state: GameState, text: String) {
     }
 }
 
-/** A side's badge: its short name ("ARS") in a round badge (the feed gives no logos). */
 @Composable
-private fun SideBadge(side: Side, size: androidx.compose.ui.unit.Dp) {
+private fun SideBadge(side: Side, size: androidx.compose.ui.unit.Dp) = TeamLogo(side.logo, side.short, size)
+
+/** A team's logo from ESPN, or its short name ("ARS") in a round badge when there is none or it doesn't load. */
+@Composable
+internal fun TeamLogo(logo: String?, short: String, size: androidx.compose.ui.unit.Dp) {
+    var failed by remember(logo) { androidx.compose.runtime.mutableStateOf(false) }
     Box(Modifier.size(size).background(Tokens.Raised, CircleShape), contentAlignment = Alignment.Center) {
-        Text(side.short.filter { it.isLetterOrDigit() }.take(3).uppercase(), maxLines = 1, style = TextStyle(color = Tokens.Text, fontSize = (size.value * 0.3f).sp, fontWeight = FontWeight.ExtraBold))
+        if (logo == null || failed) {
+            Text(short.filter { it.isLetterOrDigit() }.take(3).uppercase(), maxLines = 1, style = TextStyle(color = Tokens.Text, fontSize = (size.value * 0.3f).sp, fontWeight = FontWeight.ExtraBold))
+        } else {
+            coil3.compose.AsyncImage(
+                model = logo, contentDescription = null, contentScale = androidx.compose.ui.layout.ContentScale.Fit,
+                modifier = Modifier.fillMaxSize().padding(size * 0.14f), onError = { failed = true },
+            )
+        }
     }
 }
 
@@ -203,7 +235,7 @@ private fun WhereLine(g: BoardGame) {
     if (game.state == GameState.POST || !game.timeValid) return
     val best = g.channels.firstOrNull()
     if (best == null) {
-        Text(t("Not on your channels"), maxLines = 1, style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
+        Text(noChannelText(g) ?: t("Not on your channels"), maxLines = 2, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
         return
     }
     val sure = best.seen == Seen.SURE
@@ -359,22 +391,41 @@ private fun BigSide(side: Side) {
 }
 
 /**
- * A game's page (hold OK → Game details, an imd-tv idea): its moments, line-ups, form and the league table, loaded now.
- * With its score hidden (spoiler-free) the moments and the table, which tell it, are left out.
+ * A game's page (hold OK → Game details, an imd-tv idea): the score by period, its moments, team stats, line-ups, injuries,
+ * form and the league table, loaded now and every minute while the game is on. With its score hidden (spoiler-free) what
+ * tells it (the score by period, the moments, the stats, the table) is left out.
  */
 @Composable
 internal fun GameDetailsDialog(g: BoardGame, scoreHidden: Boolean, onClose: () -> Unit) {
     val graph = app.tiviate.ui.LocalGraph.current
-    val details by androidx.compose.runtime.produceState<app.tiviate.data.GameDetails?>(null, g.game.id) { value = graph.scores.details(g.game) ?: app.tiviate.data.GameDetails() }
+    val details by androidx.compose.runtime.produceState<app.tiviate.data.GameDetails?>(null, g.game.id) {
+        while (true) {
+            value = graph.scores.details(g.game) ?: value ?: app.tiviate.data.GameDetails()
+            if (g.game.state != GameState.LIVE) break
+            kotlinx.coroutines.delay(60_000)
+        }
+    }
     val lines = details?.let { d ->
         buildList {
+            if (!scoreHidden && d.lineScore.isNotEmpty()) {
+                add(true to t("Score by period"))
+                d.lineScore.forEach { add(false to "${it.team}:  ${it.periods.joinToString("  ")}" + (it.total?.let { total -> "   =  $total" } ?: "")) }
+            }
             if (!scoreHidden && d.moments.isNotEmpty()) {
                 add(true to t("Moments"))
                 d.moments.forEach { add(false to listOf(it.clock, t(it.kind), it.text).filter(String::isNotEmpty).joinToString("  ·  ")) }
             }
+            if (!scoreHidden && d.stats.isNotEmpty()) {
+                add(true to (d.statTeams?.let { (a, b) -> t("Team stats") + "  ·  $a – $b" } ?: t("Team stats")))
+                d.stats.forEach { (label, a, b) -> add(false to "$label:  $a – $b") } // ESPN's own English labels
+            }
             if (d.lineUps.isNotEmpty()) {
                 add(true to t("Line-ups"))
                 d.lineUps.forEach { (team, players) -> add(false to "$team: ${players.joinToString(", ")}") }
+            }
+            if (d.injuries.isNotEmpty()) {
+                add(true to t("Injuries"))
+                d.injuries.forEach { (team, players) -> add(false to "$team: ${players.joinToString(", ")}") }
             }
             if (d.form.isNotEmpty()) {
                 add(true to t("Recent form"))
@@ -391,7 +442,7 @@ internal fun GameDetailsDialog(g: BoardGame, scoreHidden: Boolean, onClose: () -
             lines == null -> Text(t("Loading…"), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize))
             lines.isEmpty() -> Text(t("No details for this game yet."), modifier = Modifier.testTag("game_details_empty"), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize))
             else -> {
-                if (scoreHidden) Text(t("Score hidden: the moments and the table are left out."), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
+                if (scoreHidden) Text(t("Score hidden: the score by period, the moments, the stats and the table are left out."), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
                 androidx.compose.foundation.lazy.LazyColumn(Modifier.heightIn(max = 460.dp), verticalArrangement = Arrangement.spacedBy(2.dp), contentPadding = ListFocusRoom) {
                     items(lines.size) { i ->
                         val (heading, text) = lines[i]
