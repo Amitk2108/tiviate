@@ -2580,6 +2580,7 @@ private fun UpdateRows() {
             }
         }, tag = "about_check_updates", caption = result)
     ToggleRow(t("Check for updates automatically"), settings.checkUpdates, { scope.launch { graph.settings.update { it.copy(checkUpdates = !it.checkUpdates) } } }, tag = "setting_check_updates")
+    ToggleRow(t("Show what's new after an update"), settings.whatsNew, { scope.launch { graph.settings.update { it.copy(whatsNew = !it.whatsNew) } } }, tag = "setting_whats_new", caption = t("A few lines about the new version, once, the first time it opens."))
     ToggleRow(t("Test builds"), settings.testBuilds, { scope.launch { graph.settings.update { it.copy(testBuilds = !it.testBuilds) } } }, tag = "setting_test_builds", caption = t("Early versions with the newest fixes, before the release. They can have new bugs; the next release replaces them."))
 }
 
