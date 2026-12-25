@@ -3,7 +3,7 @@
 Tiviate has no accounts, no ads and no tracking. Your playlists, logins and settings stay on your device (with
 **Sync code** on, a copy locked on the device goes to a relay that can't open it; see below).
 
-Tiviate only connects to the servers you add (your playlists and TV guides, a network folder for recordings), to GitHub to check for updates, and to the
+Tiviate only connects to the servers you add (your playlists and TV guides, a network folder for recordings, the demo channels if you try them), to GitHub to check for updates, and to the
 services you turn on yourself (film details, subtitles, skip intro times, sports scores, an AI assistant).
 
 ## Sports scores
@@ -13,6 +13,11 @@ ESPN's public site API (site.api.espn.com) for the scoreboards of the leagues yo
 league's standings, your followed teams' schedules and a game's details; team logos come from ESPN's image server
 (a.espncdn.com). ESPN sees your IP address, the app and Android versions, and which leagues, teams, games and days are
 asked for. Nothing about your channels, playlists or what you watch is sent.
+
+Today's scoreboard is also asked for when the player's options or multi-view look for the game on a channel ("This
+game", "Live now"), when a game's reminder looks for the best channel ("Watch game"), and, with **Record my teams' games** on (off until you turn it on), when Tiviate opens, every hour
+while it's open and at each background guide update, to book your teams' games. Matching a game to your channels
+happens on the device.
 
 ## AI assistant ("Ask Tiviate")
 
@@ -43,10 +48,54 @@ With **Settings → Playback → Skip intro times from IntroDB** on (off until y
 TMDB with your own key), the season and the episode number, nothing else. Answers are kept on the device for a few days.
 Like any web server, IntroDB sees the address the request comes from.
 
+## Network folder for recordings
+
+With **Settings → Recording → Save recordings to a network folder** on (off until you turn it on), a finished recording
+is copied to the shared folder you name (SMB: a NAS, a router's drive or a computer), over Wi-Fi or Ethernet only, and
+then played from there. It goes only to that server, normally on your home network; nothing goes to the developer or
+anyone else. The server's name, the folder and the user name are in backups but don't sync to your other devices; the
+password stays on this device only: it isn't in backups, in sync between devices, or in what the local AI server gives
+out.
+
+## Local AI server (MCP and REST)
+
+**Settings → AI assistant → Local AI server** has two switches, **MCP server** and **Skill server (REST API)**, both off
+until you turn them on. They let an AI app on another computer or phone on your home network read and change Tiviate's
+setup. Nothing goes to the internet from Tiviate for this:
+
+- it listens only on your Wi-Fi or Ethernet network (not mobile data), answers only devices on that local network, and
+  runs only while Tiviate is open on screen;
+- every request needs your fixed code (at least 6 digits); wrong codes lock it for longer and longer;
+- the AI app can see what Tiviate's own assistant and phone page can: channels, groups, the TV guide, films and series,
+  settings and a copy of your setup, but never playlist logins or links with logins in them, API keys, the PIN or the
+  network folder password;
+- a setup or backup it sends back is applied only after you say yes on the screen, and keeps this device's logins, keys
+  and PIN.
+
+What the AI app does with what it reads is up to that app and the AI service behind it; their own privacy policies
+apply. Turn the switches off when you don't need them.
+
+## Demo channels
+
+**Try free demo channels** on the first screen adds a playlist of the Blender Foundation's open films. Like any playlist,
+they play straight from where they are hosted (test-streams.mux.dev, download.blender.org and archive.org, which also
+holds their pictures), and those servers see your IP address. Delete the Demo playlist and nothing more is asked.
+
+## Trakt and Simkl
+
+> PLACEHOLDER (0.9.28): still being merged. Check this section against the merged code (setting names, what is sent,
+> where the token is kept) before release, or delete it.
+
+Off until you connect your Trakt or Simkl account. Once connected, Tiviate sends that service what you watch (films and
+episodes, named by their title and ids such as IMDb or TMDB) and how far you got (your progress), so it can keep your
+history and pick up where you stopped. The sign-in token stays on this device. Disconnect to stop it. Nothing about your
+playlists, channels or logins is sent. That service's own privacy policy applies to what it receives.
+
 ## Sync with a code
 
 **Settings → Sync → Sync code** (off until you turn it on) keeps your setup the same on your devices without an account,
-the way Brave's sync chain works. Your devices share a 16-character code; the code never leaves them.
+the way Brave's sync chain works. Your devices share a 16-character code; the code never leaves them (a one-time link
+carries it only locked, see below).
 
 - From the code (16 random characters), each device makes two things, with PBKDF2-SHA256 (100,000 rounds) and then
   HKDF-SHA256: a key, and a token that names your setup on the relay. They can't be worked out from each other, and
