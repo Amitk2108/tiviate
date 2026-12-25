@@ -50,7 +50,11 @@ import app.tiviate.data.AppSettings
 import app.tiviate.data.LibraryRepository
 import app.tiviate.data.MetaRepository
 import app.tiviate.data.SubQuery
+import app.tiviate.core.meta.EpisodeSegments
+import app.tiviate.core.meta.SkipKind
+import app.tiviate.core.meta.SkipOffer
 import app.tiviate.core.meta.SubHit
+import app.tiviate.core.meta.skipOffer
 import app.tiviate.player.ExternalSubtitle
 import androidx.compose.runtime.rememberCoroutineScope
 import java.io.File
@@ -197,21 +201,34 @@ fun VodPlayerScreen(item: VodPlay) {
             else -> engine.textTracks().firstOrNull { it.language == lang && !it.selected }?.let(engine::selectText)
         }
     } }
-    // Skip intro: shown while an episode is still before where its series' intro ends.
-    var inIntro by remember(item) { mutableStateOf(false) }
+    // IntroDB's times for this episode (Settings → Playback, off by default).
+    var segments by remember(item) { mutableStateOf<EpisodeSegments?>(null) }
+    LaunchedEffect(item, settings.introDb) {
+        val seriesId = item.seriesId
+        val name = item.seriesName
+        if (!settings.introDb || seriesId == null || name == null || item.season == null || item.episode == null) return@LaunchedEffect
+        val year = graph.db.vod().seriesItem(item.playlistId, seriesId)?.year?.toIntOrNull()
+        segments = graph.meta.episodeSegments(name, year, item.season, item.episode)
+    }
+    // Skip intro / Skip recap while they play (the viewer's own intro end first), Next episode at the credits.
+    var offer by remember(item) { mutableStateOf<SkipOffer?>(null) }
     var hadSkip by remember(item) { mutableStateOf(false) }
     val skip = remember { FocusRequester() }
-    LaunchedEffect(introEnd) { onMain {
-        val end = introEnd ?: return@onMain
+    LaunchedEffect(item, introEnd, segments) { onMain {
+        offer = null
+        if (introEnd == null && segments == null) return@onMain
         while (true) {
-            val at = engine.seekInfo()?.positionMs
-            inIntro = at != null && at < end - 1_000
-            if (at != null && at >= end - 1_000) break
+            offer = engine.seekInfo()?.positionMs?.let { skipOffer(it, introEnd, segments) }
             delay(500)
         }
     } }
-    LaunchedEffect(inIntro) {
-        if (inIntro) { hadSkip = true; focusSoon(skip) } else if (hadSkip) { hadSkip = false; focusSoon(root) }
+    var nextUp by remember(item) { mutableStateOf<VodPlay?>(null) }
+    val atCredits = offer?.kind == SkipKind.CREDITS
+    LaunchedEffect(atCredits) { if (atCredits && nextUp == null) nextUp = runCatching { graph.library.nextEpisode(item) }.getOrNull() }
+    // The credits offer Next episode only when there is one.
+    val shown = offer?.takeIf { it.kind != SkipKind.CREDITS || nextUp != null }
+    LaunchedEffect(shown?.kind) {
+        if (shown != null) { hadSkip = true; focusSoon(skip) } else if (hadSkip) { hadSkip = false; focusSoon(root) }
     }
     LaunchedEffect(controls, touchedAt, picker) {
         if (controls && picker == null) { delay(4_000); controls = false }
@@ -292,11 +309,16 @@ fun VodPlayerScreen(item: VodPlay) {
                 SeekBar(engine, onUse = ::touched)
             }
         }
-        if (inIntro) {
+        shown?.let { o ->
             ActionButton(
-                t("Skip intro"), { introEnd?.let { engine.seekTo(it) }; inIntro = false },
+                when (o.kind) { SkipKind.INTRO -> t("Skip intro"); SkipKind.RECAP -> t("Skip recap"); SkipKind.CREDITS -> t("Next episode") },
+                {
+                    val next = nextUp
+                    if (o.kind == SkipKind.CREDITS && next != null) { nav.back(); nav.push(Screen.VodPlayer(next.copy(autoPlays = 0))) } else engine.seekTo(o.toMs)
+                    offer = null
+                },
                 Modifier.align(Alignment.BottomEnd).padding(end = Tokens.SafeMargin, bottom = if (controls) 150.dp else Tokens.SafeMargin).focusRequester(skip),
-                primary = true, tag = "vod_skip_intro",
+                primary = true, tag = when (o.kind) { SkipKind.INTRO -> "vod_skip_intro"; SkipKind.RECAP -> "vod_skip_recap"; SkipKind.CREDITS -> "vod_next_episode" },
             )
         }
         stillWatching?.let { next -> StillWatchingDialog(onNext = { nav.back(); nav.push(Screen.VodPlayer(next.copy(autoPlays = 0))) }, onClose = { nav.back() }) }

@@ -1,5 +1,7 @@
 package app.tiviate.data
 
+import app.tiviate.core.meta.EpisodeSegments
+import app.tiviate.core.meta.IntroDbJson
 import app.tiviate.core.meta.Kind
 import app.tiviate.core.meta.OmdbJson
 import app.tiviate.core.meta.OpenSubtitlesJson
@@ -32,6 +34,7 @@ object MetaEndpoints {
     @Volatile var tmdbImages = "https://image.tmdb.org/t/p"
     @Volatile var omdb = "https://www.omdbapi.com"
     @Volatile var openSubtitles = "https://api.opensubtitles.com/api/v1"
+    @Volatile var introDb = "https://api.introdb.app"
 }
 
 /** What to look up subtitles for: a film ([season] null) or an episode. [languages]: ISO 639-1, best first. */
@@ -119,6 +122,19 @@ class MetaRepository(
             get("${MetaEndpoints.tmdb}/$path/${hit.id}?api_key=${enc(k)}&language=${enc(lang)}&append_to_response=credits,recommendations,external_ids,$ratings")
         } ?: return@withContext null
         runCatching { TmdbJson.details(buffer(body), kind, Locale.getDefault().country.ifEmpty { "US" }) }.getOrNull()
+    }
+
+    /**
+     * IntroDB's intro, recap and credits times for an episode (Settings → Playback → "Skip intro times from IntroDB", off
+     * by default). IntroDB knows series by IMDb id, which TMDB gives: without a TMDB key, or not found, null.
+     */
+    suspend fun episodeSegments(seriesName: String, year: Int?, season: Int, episode: Int): EpisodeSegments? = withContext(Dispatchers.IO) {
+        if (!settings.settings.first().introDb) return@withContext null
+        val imdb = titleInfo(Kind.TV, seriesName, year)?.imdbId?.takeIf { IMDB_ID.matches(it) } ?: return@withContext null
+        val body = cached("introdb", "$imdb|$season|$episode", DAYS_3) {
+            get("${MetaEndpoints.introDb}/segments?imdb_id=$imdb&season=$season&episode=$episode")
+        } ?: return@withContext null
+        runCatching { IntroDbJson.segments(buffer(body)) }.getOrNull()
     }
 
     /** IMDb's rating and Rotten Tomatoes' score for an IMDb id (needs the OMDb key). */
@@ -232,8 +248,11 @@ class MetaRepository(
     private companion object {
         val JSON = "application/json".toMediaType()
         const val HOURS_6 = 6 * 3_600_000L
+        /** Timings come in from viewers all the time: an episode nobody had timed may have them in a few days. */
+        const val DAYS_3 = 3 * 86_400_000L
         const val DAYS_7 = 7 * 86_400_000L
         const val DAYS_14 = 14 * 86_400_000L
         const val MAX_SUBTITLE = 2 * 1024 * 1024
+        val IMDB_ID = Regex("""^tt[0-9]{7,9}$""")
     }
 }

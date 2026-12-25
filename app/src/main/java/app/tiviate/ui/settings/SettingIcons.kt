@@ -256,6 +256,7 @@ private val SETTING_ICONS: Map<String, ImageVector> = mapOf(
     "setting_failover_siblings" to Icons.Rounded.AltRoute,
     "setting_film_speed" to Icons.Rounded.Speed,
     "setting_auto_next" to Icons.Rounded.SkipNext,
+    "setting_intro_db" to Icons.Rounded.SkipNext,
     "setting_multiview_layout" to Icons.Rounded.GridView,
     "setting_external" to Icons.Rounded.Apps,
     "setting_pip_home" to Icons.Rounded.PictureInPicture,

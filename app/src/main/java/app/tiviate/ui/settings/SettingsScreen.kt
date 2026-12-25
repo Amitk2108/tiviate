@@ -2032,6 +2032,7 @@ private fun PlayerSection() {
         Heading(t("Films and series"))
         ToggleRow(t("Speed button for films and episodes"), settings.filmSpeed, { update { it.copy(filmSpeed = !it.filmSpeed) } }, tag = "setting_film_speed", caption = t("Play films and episodes from 0.5× to 2×. Live channels always play at normal speed."))
         ToggleRow(t("Play the next episode automatically"), settings.autoNextEpisode, { update { it.copy(autoNextEpisode = !it.autoNextEpisode) } }, tag = "setting_auto_next")
+        ToggleRow(t("Skip intro times from IntroDB"), settings.introDb, { update { it.copy(introDb = !it.introDb) } }, tag = "setting_intro_db", caption = t("Episodes offer Skip intro, Skip recap and, at the credits, Next episode, from times viewers share on introdb.app. To find the series, IntroDB gets its IMDb id (looked up with your TMDB key), season and episode. Your own \"Intro ends here\" comes first."))
         Heading(t("More"))
         // Reddit (dberthia): more Multi-view layouts; four equal, one big and three small, or two side by side.
         val layout = app.tiviate.ui.player.multiLayout(settings.multiViewBig, settings.multiViewTwo, settings.multiViewLayout)

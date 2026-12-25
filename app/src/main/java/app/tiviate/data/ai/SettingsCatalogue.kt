@@ -3,7 +3,7 @@ package app.tiviate.data.ai
 
 import app.tiviate.data.*
 
-/** Every Settings row the assistant knows: 188 rows, 119 of them it can change. */
+/** Every Settings row the assistant knows: 189 rows, 120 of them it can change. */
 internal val SETTINGS_CATALOGUE: List<SettingInfo> = listOf(
     SettingInfo("setting_profiles", "Profiles", "Profiles", null, "Everyone who watches gets their own favourites, recent channels, Continue watching, My list and teams; Tiviate asks who's watching when it starts. A kids profile shows only the groups you choose, and leaving it needs the PIN."),
     SettingInfo("setting_add_profile", "Add profile", "Profiles", null, null),
@@ -107,6 +107,7 @@ internal val SETTINGS_CATALOGUE: List<SettingInfo> = listOf(
     SettingInfo("setting_failover_siblings", "Try the channel's other sources in the same list", "Playback", "Live TV and the archive", "Multi-source lists (one channel listed with several links) play the next link when one fails.", Change.Switch({ it.failoverWithinPlaylist }, { s, v -> s.copy(failoverWithinPlaylist = v) })),
     SettingInfo("setting_film_speed", "Speed button for films and episodes", "Playback", "Films and series", "Play films and episodes from 0.5× to 2×. Live channels always play at normal speed.", Change.Switch({ it.filmSpeed }, { s, v -> s.copy(filmSpeed = v) })),
     SettingInfo("setting_auto_next", "Play the next episode automatically", "Playback", "Films and series", null, Change.Switch({ it.autoNextEpisode }, { s, v -> s.copy(autoNextEpisode = v) })),
+    SettingInfo("setting_intro_db", "Skip intro times from IntroDB", "Playback", "Films and series", "Episodes offer Skip intro, Skip recap and, at the credits, Next episode, from times viewers share on introdb.app. To find the series, IntroDB gets its IMDb id (looked up with your TMDB key), season and episode. Your own \"Intro ends here\" comes first.", Change.Switch({ it.introDb }, { s, v -> s.copy(introDb = v) })),
     SettingInfo("setting_multiview_layout", "Multi-view", "Playback", "More", null),
     SettingInfo("setting_external", "Always open channels in another player", "Playback", "More", null),
     SettingInfo("setting_pip_home", "Picture-in-picture when Home is pressed", "Playback", "More", null, Change.Switch({ it.pipOnHome }, { s, v -> s.copy(pipOnHome = v) })),

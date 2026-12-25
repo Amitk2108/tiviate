@@ -207,6 +207,8 @@ data class AppSettings(
     val oneNumberForRepeats: Boolean = false,
     /** Movies & Series: when an episode ends, the next one plays. */
     val autoNextEpisode: Boolean = true,
+    /** Skip intro / recap and Next episode at the credits from IntroDB's times (introdb.app; off until the viewer turns it on). */
+    val introDb: Boolean = false,
     /** The viewer's own keys for online extras (Settings → API keys); null = not used. */
     val tmdbKey: String? = null,
     val omdbKey: String? = null,
@@ -641,6 +643,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
             p[SKIP_HIDDEN_GROUPS] = next.skipHiddenGroups
             p[ONE_NUMBER_REPEATS] = next.oneNumberForRepeats
             p[AUTO_NEXT_EPISODE] = next.autoNextEpisode
+            p[INTRO_DB] = next.introDb
             p.setOrRemove(TMDB_KEY, next.tmdbKey)
             p.setOrRemove(OMDB_KEY, next.omdbKey)
             p.setOrRemove(OPENSUBTITLES_KEY, next.openSubtitlesKey)
@@ -870,6 +873,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         skipHiddenGroups = p[SKIP_HIDDEN_GROUPS] ?: false,
         oneNumberForRepeats = p[ONE_NUMBER_REPEATS] ?: false,
         autoNextEpisode = p[AUTO_NEXT_EPISODE] ?: true,
+        introDb = p[INTRO_DB] ?: false,
         tmdbKey = p[TMDB_KEY],
         omdbKey = p[OMDB_KEY],
         openSubtitlesKey = p[OPENSUBTITLES_KEY],
@@ -1114,6 +1118,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         private val SKIP_HIDDEN_GROUPS = booleanPreferencesKey("skip_hidden_groups")
         private val ONE_NUMBER_REPEATS = booleanPreferencesKey("one_number_for_repeats")
         private val AUTO_NEXT_EPISODE = booleanPreferencesKey("auto_next_episode")
+        private val INTRO_DB = booleanPreferencesKey("intro_db")
         private val TMDB_KEY = stringPreferencesKey("tmdb_key")
         private val OMDB_KEY = stringPreferencesKey("omdb_key")
         private val OPENSUBTITLES_KEY = stringPreferencesKey("opensubtitles_key")

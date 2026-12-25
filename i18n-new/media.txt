@@ -1,0 +1,3 @@
+Skip recap
+Skip intro times from IntroDB
+Episodes offer Skip intro, Skip recap and, at the credits, Next episode, from times viewers share on introdb.app. To find the series, IntroDB gets its IMDb id (looked up with your TMDB key), season and episode. Your own "Intro ends here" comes first.
