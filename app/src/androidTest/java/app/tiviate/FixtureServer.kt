@@ -76,6 +76,55 @@ class FixtureServer {
         }
     }
 
+    /** One-time link codes on the relay's stand-in (sync-relay's /v1/link): by the token's SHA-256, the sealed sync code, handed out once. */
+    val links = HashMap<String, ByteArray>()
+
+    private fun linkRelay(request: RecordedRequest): MockResponse {
+        val token = Regex("^Bearer ([A-Za-z0-9_-]{43})$").find(request.getHeader("Authorization").orEmpty())?.groupValues?.get(1)
+            ?: return MockResponse().setResponseCode(401)
+        val id = java.security.MessageDigest.getInstance("SHA-256").digest(token.toByteArray()).joinToString("") { "%02x".format(it) }
+        synchronized(links) {
+            return when (request.method) {
+                "PUT" -> if (id in links) MockResponse().setResponseCode(409) else { links[id] = request.body.readByteArray(); MockResponse().setResponseCode(201) }
+                "GET" -> links.remove(id)?.let { MockResponse().setBody(Buffer().write(it)) } ?: MockResponse().setResponseCode(404)
+                "DELETE" -> { links.remove(id); MockResponse().setResponseCode(204) }
+                else -> MockResponse().setResponseCode(405)
+            }
+        }
+    }
+
+    /** Gemini's OpenAI-style service (/gemini/v1) for a retired model (reports 417, 423-428): the models that answer; the others say they are gone. */
+    @Volatile var geminiWorking: Set<String> = setOf("models/gemini-3.5-flash-lite")
+    /** The models the Gemini stand-in was asked with, in order. */
+    val geminiAsked = java.util.concurrent.CopyOnWriteArrayList<String>()
+
+    private fun gemini(request: RecordedRequest, path: String): MockResponse {
+        if (path.endsWith("/models")) return MockResponse().setBody(
+            """{"data":[{"id":"models/gemini-2.5-flash"},{"id":"models/gemini-2.5-pro"},{"id":"models/gemini-3.5-flash-lite"},{"id":"models/gemini-3.8-flash"}]}""",
+        )
+        val model = org.json.JSONObject(request.body.readUtf8()).getString("model")
+        geminiAsked += model
+        return if (model in geminiWorking) {
+            MockResponse().setBody("""{"choices":[{"finish_reason":"stop","message":{"role":"assistant","content":"Hello from the new model."}}]}""")
+        } else {
+            MockResponse().setResponseCode(404).setBody(
+                """{"error":{"message":"This model $model is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements."}}""",
+            )
+        }
+    }
+
+    /** How often IntroDB's stand-in (/introdb/segments) was asked: nothing goes to it while the setting is off. */
+    val introDbRequests = java.util.concurrent.atomic.AtomicInteger()
+
+    /** ESPN's standings (/standings/<league>/standings): the Premier League's top two, Arsenal (359) first. */
+    private fun standings(): String {
+        fun team(id: String, name: String, rank: Int, points: Int) =
+            """{"team":{"id":"$id","displayName":"$name","shortDisplayName":"$name"},"stats":[{"name":"rank","value":$rank,"displayValue":"$rank"},""" +
+                """{"name":"gamesPlayed","displayValue":"13"},{"name":"wins","displayValue":"${points / 3}"},{"name":"ties","abbreviation":"D","displayValue":"${points % 3}"},""" +
+                """{"name":"losses","displayValue":"1"},{"name":"points","value":$points,"displayValue":"$points"}]}"""
+        return """{"name":"English Premier League","standings":{"entries":[${team("359", "Arsenal", 1, 30)},${team("363", "Chelsea", 2, 25)}]}}"""
+    }
+
     /** [port] 0 picks a free one; a fixed one gives two devices the same playlist links (LiveSyncCheck). */
     fun start(port: Int = 0): FixtureServer {
         server.dispatcher = object : Dispatcher() {
@@ -87,6 +136,13 @@ class FixtureServer {
                 return when {
                     path == "/portal.php" -> stalker(request)
                     path == "/v1/sync" -> syncRelay(request)
+                    path == "/v1/link" -> linkRelay(request)
+                    path.startsWith("/gemini/v1/") -> gemini(request, path)
+                    path == "/introdb/segments" -> {
+                        introDbRequests.incrementAndGet()
+                        MockResponse().setBody("""{"intro":{"start_ms":0,"end_ms":11500},"recap":null,"outro":null}""")
+                    }
+                    path == "/standings/soccer/eng.1/standings" -> MockResponse().setBody(standings())
                     // The report relay (report-relay/): it files the report and answers with its number.
                     path == "/report" && request.method == "POST" -> { reports += request.body.readUtf8(); MockResponse().setBody("""{"number":7}""") }
                     path == "/player_api.php" && query == "get_live_categories" ->
