@@ -406,7 +406,7 @@ fun ChannelSheet(
 
     val list: @Composable (Modifier) -> Unit = { listModifier ->
         // The padding is inside the list, so a focused row's ring and scale are never cut at its edges.
-        LazyColumn(listModifier, contentPadding = PaddingValues(horizontal = 16.dp, vertical = 20.dp)) {
+        LazyColumn(listModifier.testTag("channel_sheet_list"), contentPadding = PaddingValues(horizontal = 16.dp, vertical = 20.dp)) {
             val firstRow = rows.indexOfFirst { it is SheetItem.Row && (ch == null || it.tag == "sheet_favorite") }.coerceAtLeast(0)
             items(rows.size) { i ->
                 when (val item = rows[i]) {

@@ -2,7 +2,7 @@
 
 All notable changes to Tiviate. Versions follow `versionName` in `app/build.gradle.kts`.
 
-## 0.9.28 — YYYY-MM-DD
+## 0.9.28 — 2026-12-26
 
 ### New
 - **Let an AI app on your Wi-Fi set up Tiviate** (PR #204 by rodvieirasilva, #140): Settings → AI assistant → Local AI

@@ -248,9 +248,10 @@ fun VodPlayerScreen(item: VodPlay) {
     LaunchedEffect(shown?.kind) {
         if (shown != null) { hadSkip = true; focusSoon(skip) } else if (hadSkip) { hadSkip = false; focusSoon(root) }
     }
-    LaunchedEffect(controls, touchedAt, picker) {
+    // On the main dispatcher: real seconds also under a test's frame clock (which only moves with frames).
+    LaunchedEffect(controls, touchedAt, picker) { onMain {
         if (controls && picker == null) { delay(4_000); controls = false }
-    }
+    } }
     // Seeking keeps the focus on the picture (so Left/Right go on seeking); OK, Up and Down move it to the buttons.
     var toButtons by remember { mutableIntStateOf(0) }
     var rootFocused by remember { mutableStateOf(false) }

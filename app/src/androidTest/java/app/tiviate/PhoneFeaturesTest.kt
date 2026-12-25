@@ -13,6 +13,7 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToKey
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeLeft
@@ -502,8 +503,10 @@ class PhoneFeaturesTest {
         start(xtream = false)
         rule.waitUntil(10_000) { rule.onAllNodesWithTagExists("phone_channel_0") }
         rule.onNodeWithTag("phone_channel_0").performTouchInput { longClick() }
-        rule.waitUntil(3_000) { rule.onAllNodesWithTagExists("sheet_reorder") }
-        rule.onNodeWithTag("sheet_reorder").performScrollTo().performClick()
+        // The sheet sits below the video (#210): its lower rows are reached by scrolling.
+        rule.waitUntil(3_000) { rule.onAllNodesWithTagExists("channel_sheet_list") }
+        rule.onNodeWithTag("channel_sheet_list").performScrollToNode(hasTestTag("sheet_reorder"))
+        rule.onNodeWithTag("sheet_reorder").performClick()
         rule.waitUntil(5_000) { rule.onAllNodes(hasTestTag("reorder_0") and hasText("Aurora News", substring = true)).fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithTag("reorder_0").performClick() // pick it
         rule.onNodeWithTag("reorder_down").performClick()
@@ -528,8 +531,10 @@ class PhoneFeaturesTest {
         scenario = ActivityScenario.launch(MainActivity::class.java)
         rule.waitUntil(15_000) { rule.onAllNodes(hasTestTag("phone_channel_1") and hasText("Beacon Sports", substring = true)).fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithTag("phone_channel_0").performTouchInput { longClick() }
-        rule.waitUntil(3_000) { rule.onAllNodesWithTagExists("sheet_reorder") }
-        rule.onNodeWithTag("sheet_reorder").performScrollTo().performClick()
+        // The sheet sits below the video (#210): its lower rows are reached by scrolling.
+        rule.waitUntil(3_000) { rule.onAllNodesWithTagExists("channel_sheet_list") }
+        rule.onNodeWithTag("channel_sheet_list").performScrollToNode(hasTestTag("sheet_reorder"))
+        rule.onNodeWithTag("sheet_reorder").performClick()
         rule.waitUntil(5_000) { rule.onAllNodes(hasTestTag("reorder_0") and hasText("Aurora News", substring = true)).fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithTag("reorder_0").performClick() // pick it
         rule.waitUntil(3_000) { rule.onAllNodesWithTagExists("reorder_down") }
