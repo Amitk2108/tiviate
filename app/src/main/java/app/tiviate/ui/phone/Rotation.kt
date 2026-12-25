@@ -32,7 +32,19 @@ object Rotation {
         if (o == ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED || o == ActivityInfo.SCREEN_ORIENTATION_SENSOR) free(activity)
     }
 
+    /** "Fullscreen stays upright" (Settings; Reddit, kaczi99): the fullscreen button fills the upright screen instead of turning it. */
+    @Volatile var keepUpright = false
+
+    /** The full player shown on the upright screen by the fullscreen button ([keepUpright]). */
+    val uprightFullscreen = androidx.compose.runtime.mutableStateOf(false)
+
     fun fullscreen(activity: Activity, on: Boolean) {
+        val portrait = activity.resources.configuration.orientation == android.content.res.Configuration.ORIENTATION_PORTRAIT
+        if (on && keepUpright && portrait) { uprightFullscreen.value = true; return }
+        if (!on && uprightFullscreen.value) {
+            uprightFullscreen.value = false
+            if (portrait) return // turned sideways meanwhile: turned back upright as usual
+        }
         release()
         buttonFullscreen = on
         activity.requestedOrientation =

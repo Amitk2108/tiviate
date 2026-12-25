@@ -1024,6 +1024,17 @@ internal fun PlayerPicker(o: Overlay.Picker, vm: PlayerViewModel, done: () -> Un
         PickerKind.AUDIO -> {
             val tracks = remember(o, playback.channelKey) { engine.audioTracks() }
             val forAll = settings.preferredAudioLanguage != null
+            // Reports 421, 422: the Russian track was in the stream, but the usual HLS player shows only the first one and
+            // the setting that finds the others was never found: offered right here.
+            val channel = vm.current.collectAsStateWithLifecycle().value
+            val hls = channel?.let { ".m3u8" in it.streamUrl.lowercase() || it.manifestType?.contains("hls", ignoreCase = true) == true } == true
+            val lookForMore = if (hls && tracks.size <= 1 && !settings.hlsAllAudio) listOf(
+                Choice(t("Look for more sound tracks"), false) {
+                    save { it.copy(hlsAllAudio = true) }
+                    vm.showToast(t("Looking for more sound tracks: Settings → Playback → Every sound track on HLS channels is now on."))
+                    done()
+                },
+            ) else emptyList()
             ChoiceDialog(
                 title = t("Audio"),
                 choices = tracks.map { t ->
@@ -1032,7 +1043,7 @@ internal fun PlayerPicker(o: Overlay.Picker, vm: PlayerViewModel, done: () -> Un
                         if (forAll && t.language != null) save { it.copy(preferredAudioLanguage = t.language) }
                         done()
                     }
-                },
+                } + lookForMore,
                 toggle = ToggleChoice(t("Use this language for all channels"), forAll) { on ->
                     val lang = tracks.firstOrNull { it.selected }?.language
                     when {

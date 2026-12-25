@@ -27,6 +27,12 @@ fun imageHttpClient(http: OkHttpClient): OkHttpClient = http.newBuilder()
     .addInterceptor { chain -> chain.proceed(chain.request().newBuilder().header("User-Agent", IMAGE_USER_AGENT).build()) }
     .build()
 
+/** A device that gives apps 256 MB or less (most TV sticks and boxes). */
+fun lowMemory(context: Context): Boolean {
+    val am = context.getSystemService(Context.ACTIVITY_SERVICE) as android.app.ActivityManager
+    return am.isLowRamDevice || am.memoryClass <= 256
+}
+
 fun buildImageLoader(context: Context, http: OkHttpClient): ImageLoader {
     val imageHttp = imageHttpClient(http)
     return ImageLoader.Builder(context)
@@ -34,7 +40,8 @@ fun buildImageLoader(context: Context, http: OkHttpClient): ImageLoader {
             add(OkHttpNetworkFetcherFactory(callFactory = { imageHttp }))
             add(SvgDecoder.Factory())
         }
-        .memoryCache { MemoryCache.Builder().maxSizePercent(context, 0.25).build() }
+        // Report 433 (224 MB for apps, out of memory): a quarter of that in pictures left too little on small TVs.
+        .memoryCache { MemoryCache.Builder().maxSizePercent(context, if (lowMemory(context)) 0.12 else 0.25).build() }
         .diskCache {
             DiskCache.Builder()
                 .directory(context.cacheDir.resolve("images").toOkioPath())

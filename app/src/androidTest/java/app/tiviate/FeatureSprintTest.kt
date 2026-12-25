@@ -84,6 +84,8 @@ class FeatureSprintTest {
         launch(first)
         openSettings()
         rule.onNodeWithTag("section_playlists").activate()
+        rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("playlist_more_1") }
+        rule.onNodeWithTag("playlist_more_1").activate() // the playlist's other choices are folded
         rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("playlist_enabled_1") }
         rule.onNodeWithTag("playlist_enabled_1").activate()
         rule.waitUntil(5_000) { runBlocking { graph.db.playlists().get(second)!!.enabled } == false }

@@ -58,6 +58,9 @@ class TiviateActivity : ComponentActivity() {
             lifecycleScope.launch {
                 graph.settings.settings.map { it.followTilt }.distinctUntilChanged().collect { app.tiviate.ui.phone.Rotation.setFollowTilt(this@TiviateActivity, it) }
             }
+            lifecycleScope.launch {
+                graph.settings.settings.map { it.fullscreenUpright }.distinctUntilChanged().collect { app.tiviate.ui.phone.Rotation.keepUpright = it }
+            }
             // The theme's fullscreen flag (for TVs) hid the status bar on phones too (GitHub #73). AppRoot shows or hides it,
             // following "Show the status bar when the phone is upright": the old flag lost to AppRoot after fullscreen video.
             window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_FULLSCREEN)

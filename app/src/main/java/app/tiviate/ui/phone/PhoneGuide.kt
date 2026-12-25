@@ -107,8 +107,10 @@ private fun PhoneGuideBody(modifier: Modifier, embedded: Boolean) {
     var details by remember { mutableStateOf<Pair<ChannelEntity, FocusBlock>?>(null) }
     fun watch(ch: ChannelEntity) {
         haptics.performHapticFeedback(HapticFeedbackType.Confirm)
-        vm.tune(ch)
-        if (!embedded) nav.replaceAll(Screen.Player) // below the video: it plays right there
+        watchOrHandOver(context, graph.settings.latest, ch) {
+            vm.tune(ch)
+            if (!embedded) nav.replaceAll(Screen.Player) // below the video: it plays right there
+        }
     }
 
     Column(modifier.background(Tokens.Background).testTag("phone_guide")) {

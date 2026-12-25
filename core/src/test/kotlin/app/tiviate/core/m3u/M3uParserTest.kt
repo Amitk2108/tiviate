@@ -14,6 +14,17 @@ class M3uParserTest {
         return Triple(headers, entries, stats)
     }
 
+    /** A channel's own HLS link given as the playlist: no channels, and it says it was one stream (a list with channels never does). */
+    @Test
+    fun anHlsStreamIsToldApartFromAChannelList() {
+        val master = parse("#EXTM3U\n#EXT-X-VERSION:3\n#EXT-X-STREAM-INF:BANDWIDTH=3576662,RESOLUTION=1280x720\nchunklist_w1.m3u8\n").third
+        assertEquals(0, master.entries)
+        assertEquals(true, master.hlsStream)
+        val media = parse("#EXTM3U\n#EXT-X-TARGETDURATION:16\n#EXTINF:10.0,\nmedia_1.ts\n").third
+        assertEquals(true, media.hlsStream)
+        assertEquals(false, parse("#EXTM3U\n#EXTINF:-1,News\nhttp://h/1.m3u8\n").third.hlsStream)
+    }
+
     /** GitHub issue #7: archives the playlist states on its first line, or as days only (tvg-rec, timeshift). */
     @Test
     fun archivesStatedForTheWholePlaylistOrAsDaysOnly() {

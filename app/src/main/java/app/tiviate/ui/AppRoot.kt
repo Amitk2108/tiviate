@@ -328,7 +328,7 @@ fun AppRoot() {
                 Screen.Welcome -> WelcomeScreen()
                 is Screen.AddPlaylist -> AddPlaylistScreen(screen.type, screen.editId)
                 is Screen.Syncing -> SyncingScreen(screen.playlistId, screen.isEdit)
-                Screen.Player -> if (phoneLayout && portrait) app.tiviate.ui.phone.PhoneHome() else PlayerScreen()
+                Screen.Player -> if (phoneLayout && portrait && !app.tiviate.ui.phone.Rotation.uprightFullscreen.value) app.tiviate.ui.phone.PhoneHome() else PlayerScreen()
                 Screen.Guide -> if (phoneLayout) app.tiviate.ui.phone.PhoneGuide() else GuideScreen()
                 Screen.Search -> SearchScreen()
                 Screen.Sports -> SearchScreen(sports = true)
@@ -413,8 +413,9 @@ fun AppRoot() {
                 crashOffer -> {
                 // Back on TV is the owner's: here it is "Not now" (it went to the screen behind, the dialog stayed).
                 BackHandler { crashOffer = false; app.tiviate.data.Logs.forgetCrash(appContext.filesDir) }
+                val outOfMemory = remember { app.tiviate.data.Logs.lastCrash(appContext.filesDir)?.contains("OutOfMemoryError") == true }
                 app.tiviate.ui.player.ChoiceDialog(
-                    t("Tiviate closed unexpectedly last time"),
+                    if (outOfMemory) t("Tiviate ran out of memory last time") else t("Tiviate closed unexpectedly last time"),
                     listOfNotNull(
                         // With the relay running: straight to the developer, now or every time (owner, 4 Dec 2026).
                         if (app.tiviate.data.Reports.available) app.tiviate.ui.player.Choice(t("Send to the developer"), false) {
@@ -434,7 +435,11 @@ fun AppRoot() {
                         },
                         app.tiviate.ui.player.Choice(t("Not now"), false) { crashOffer = false; app.tiviate.data.Logs.forgetCrash(appContext.filesDir) },
                     ),
-                    message = t("A report helps fix it. Logins are taken out of it, and you choose where it goes."),
+                    message = if (outOfMemory) {
+                        tf("This device gives apps %d MB. Tiviate now keeps less in memory; fewer guide sources or a shorter guide (Settings → TV guide) help too. A report helps find what used it.", (Runtime.getRuntime().maxMemory() shr 20).toInt())
+                    } else {
+                        t("A report helps fix it. Logins are taken out of it, and you choose where it goes.")
+                    },
                     tag = "crash_offer", onDismiss = { crashOffer = false; app.tiviate.data.Logs.forgetCrash(appContext.filesDir) },
                 )
                 }

@@ -156,7 +156,9 @@ fun OptionsPanel(
             // Tiles are sized so a whole number fits the width: no tile is cut at the screen edge.
             BoxWithConstraints(Modifier.fillMaxWidth()) {
             val gap = 8.dp
-            val perRow = 10
+            // GitHub #211: on a phone with a large display size ten cards left "Slee…", "Scre…": fewer, wider ones then
+            // (the row scrolls). A TV row keeps its ten (about 80 dp each).
+            val perRow = ((maxWidth + gap) / (72.dp + gap)).toInt().coerceIn(4, 10)
             val tileWidth = (maxWidth - gap * (perRow - 1) - 12.dp) / perRow
             // GitHub #155 (car screen): a tap that moved a little scrolled the row instead of opening the tile, as the
             // tile then left the finger. While touched, the row needs three times the usual movement to count as a swipe.
@@ -198,7 +200,11 @@ fun OptionsPanel(
                             verticalArrangement = Arrangement.spacedBy(3.dp, Alignment.CenterVertically),
                         ) {
                             Icon(optionIcon(o.tag), contentDescription = null, tint = Tokens.Text, modifier = Modifier.size(22.dp))
-                            Text(o.title, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center, style = TextStyle(color = Tokens.Text, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold))
+                            androidx.compose.foundation.text.BasicText(
+                                o.title, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                                style = TextStyle(color = Tokens.Text, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center, lineHeight = Tokens.CaptionSize * 1.1f),
+                                autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = 9.sp, maxFontSize = Tokens.CaptionSize, stepSize = 0.5.sp),
+                            )
                             o.value?.let { Text(it, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center, style = TextStyle(color = Tokens.TextSecondary, fontSize = 11.sp)) }
                         }
                     }

@@ -9,7 +9,6 @@ import androidx.compose.runtime.setValue
 import app.tiviate.AppGraph
 import app.tiviate.data.AppSettings
 import app.tiviate.data.Category
-import app.tiviate.data.ChannelQuery
 import app.tiviate.data.Parental
 import app.tiviate.data.db.ProfileEntity
 import app.tiviate.ui.LocalGraph
@@ -66,7 +65,7 @@ suspend fun switchProfile(graph: AppGraph, p: ProfileEntity) {
     val s = graph.settings.settings.first()
     val pid = s.activePlaylistId ?: return
     val group = graph.db.channels().categories(pid).first().firstOrNull()?.name
-    val first = group?.let { graph.db.channels().listRaw(ChannelQuery.select(pid, Category.Group(it), s.channelSort)).firstOrNull() }
+    val first = group?.let { graph.channels.first(pid, Category.Group(it)) }
     kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
         if (first == null) graph.player.stop() else graph.player.tune(first, graph.playlists.get(pid)?.userAgent)
     }

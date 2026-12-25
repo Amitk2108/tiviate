@@ -45,8 +45,11 @@ import kotlin.math.roundToInt
 fun usesBottomSheets(): Boolean =
     usesPhoneLayout(LocalFormFactor.current, LocalConfiguration.current.orientation == Configuration.ORIENTATION_PORTRAIT)
 
+/** Where a phone's upright video ends (PhoneHome): its sheets stay below it and leave it undimmed (GitHub #210, trmdi). */
+val LocalSheetTop = androidx.compose.runtime.compositionLocalOf { 0.dp }
+
 /**
- * A modal bottom sheet: slides up over a dimmed screen, at most 85% of its height. With [onDismiss], Back,
+ * A modal bottom sheet: slides up over a dimmed screen, at most 85% of its height (below the video: all the room under it). With [onDismiss], Back,
  * a tap above it or dragging the handle down closes it; without, its owner decides (e.g. its own Back).
  */
 @Composable
@@ -55,12 +58,19 @@ fun BottomSheet(onDismiss: (() -> Unit)?, tag: String, content: @Composable Colu
     var shown by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { shown = true }
     var drag by remember { mutableFloatStateOf(0f) }
+    val top = LocalSheetTop.current
+    if (top > 0.dp) {
+        // Its dialog window would dim the video too.
+        val view = androidx.compose.ui.platform.LocalView.current
+        androidx.compose.runtime.SideEffect { (view.parent as? androidx.compose.ui.window.DialogWindowProvider)?.window?.setDimAmount(0f) }
+    }
     BoxWithConstraints(
-        Modifier.fillMaxSize().background(Tokens.ScrimSoft).testTag(tag)
+        Modifier.fillMaxSize().testTag(tag)
             .pointerInput(onDismiss) { detectTapGestures { onDismiss?.invoke() } },
         contentAlignment = Alignment.BottomCenter,
     ) {
-        val maxSheet = maxHeight * 0.85f
+        Box(Modifier.fillMaxSize().padding(top = top).background(Tokens.ScrimSoft))
+        val maxSheet = if (top > 0.dp && top < maxHeight) maxHeight - top else maxHeight * 0.85f
         AnimatedVisibility(shown, enter = slideInVertically { it } + fadeIn()) {
             Column(
                 Modifier.fillMaxWidth().heightIn(max = maxSheet)

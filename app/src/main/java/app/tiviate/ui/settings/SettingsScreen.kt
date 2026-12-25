@@ -219,6 +219,8 @@ private object SettingsMemory {
      * playlist came back to the Settings list, not to Playlists). Back from the section clears it.
      */
     var phoneOpen: Section? = null
+    /** The AI assistant section opens its model list at once (Ask Tiviate's "Choose another model"). */
+    var pickModel = false
 }
 
 /** Settings opens on the section named [english] (as the section list says it): the assistant's "Open it". */
@@ -227,6 +229,12 @@ fun settingsOpenSection(english: String) {
         SettingsMemory.section = it
         SettingsMemory.jump = true
     }
+}
+
+/** Settings opens on the AI assistant with its model list open: the assistant's model can't be used. */
+fun settingsPickModel() {
+    settingsOpenSection("AI assistant")
+    SettingsMemory.pickModel = true
 }
 
 /** Settings opens on API keys: the films' "free TMDB key" hint (sofiane, 11 Dec: TMDB was there but hard to find). */
@@ -663,6 +671,11 @@ private fun AiSection() {
         checking = false
         return found
     }
+    LaunchedEffect(Unit) {
+        if (!SettingsMemory.pickModel) return@LaunchedEffect
+        SettingsMemory.pickModel = false
+        check()?.let { models = it; pickingModel = true }
+    }
 
     SectionColumn {
         Caption(t("Ask Tiviate in your own words: play a channel, find what's on, record, change a setting, or ask how something works and why a channel won't play. It uses your own AI key, so each question costs a little on that AI account."))
@@ -911,13 +924,19 @@ internal fun filterModels(models: List<String>, filter: String): List<String> {
 internal fun aiProblem(e: app.tiviate.data.ai.AiException): String = when (e.kind) {
     app.tiviate.data.ai.AiException.Kind.KEY -> t("The AI service didn't accept the key. Check it in Settings → AI assistant.")
     // Report 320: OpenRouter's paid models need credits on the account; its ":free" ones don't.
-    app.tiviate.data.ai.AiException.Kind.CREDIT -> if ("openrouter" in e.detail.lowercase() && "credit" in e.detail.lowercase()) {
-        t("OpenRouter needs credits on your account for this model. Models ending in :free work without credits: choose one in Settings → AI assistant → Model.")
-    } else {
-        t("The AI service says there's no credit left or too many questions at once. Try again later, or check your account there.")
+    app.tiviate.data.ai.AiException.Kind.CREDIT -> {
+        val d = e.detail.lowercase()
+        when {
+            "openrouter" in d && "credit" in d ->
+                t("OpenRouter needs credits on your account for this model. Models ending in :free work without credits: choose one in Settings → AI assistant → Model.")
+            // Reports 407, 412: "Insufficient Balance", "You have no credits remaining".
+            listOf("credit", "balance", "billing", "payment", "insufficient", "exceeded your current quota").any { it in d } ->
+                t("Your account with this AI service has no credit left. Add credit on the service's website, or choose a service with a free plan (Gemini or Groq) in Settings → AI assistant.")
+            else -> t("Too many questions at once for this AI service. Wait a minute and ask again.")
+        }
     }
     app.tiviate.data.ai.AiException.Kind.BUSY -> t("The AI service is busy. Try again in a moment.")
-    app.tiviate.data.ai.AiException.Kind.MODEL -> t("That model isn't available. Choose another in Settings → AI assistant.")
+    app.tiviate.data.ai.AiException.Kind.MODEL -> t("This AI model can't be used any more, and no other model of this service worked. Choose another model.")
     app.tiviate.data.ai.AiException.Kind.NETWORK -> t("Couldn't reach the AI service. Check the internet connection and the service address.")
     app.tiviate.data.ai.AiException.Kind.REFUSED -> t("The AI declined to answer that one.")
     app.tiviate.data.ai.AiException.Kind.OTHER -> tf("Something went wrong: %s", e.detail.take(160))
@@ -1711,8 +1730,11 @@ private fun PlaylistCard(index: Int, p: PlaylistEntity, active: Boolean, movable
             }
         }
     }, tag = "playlist_refresh_$index", icon = Icons.Rounded.Refresh)
-    NavRow(t("Edit"), { nav.push(Screen.AddPlaylist(p.type, editId = p.id)) }, tag = "playlist_edit_$index", icon = Icons.Rounded.Edit)
-    NavRow(t("Names editor"), { namesEditor = true }, tag = "playlist_names_$index", icon = Icons.Rounded.TextFields)
+    // Reddit (Winter_Lychee3761): the playlist's other choices folded away under one row, the everyday two above it.
+    var more by androidx.compose.runtime.saveable.rememberSaveable(p.id) { mutableStateOf(false) }
+    NavRow(if (more) t("Fewer choices") else t("More choices"), { more = !more }, tag = "playlist_more_$index", icon = if (more) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore)
+    if (more) NavRow(t("Edit"), { nav.push(Screen.AddPlaylist(p.type, editId = p.id)) }, tag = "playlist_edit_$index", icon = Icons.Rounded.Edit)
+    if (more) NavRow(t("Names editor"), { namesEditor = true }, tag = "playlist_names_$index", icon = Icons.Rounded.TextFields)
     // Reddit (ariadri): in the scrolling list the remote couldn't get from the fields to Apply. Its own window, as
     // "Choose countries": the fields and the buttons together, Back cancels.
     if (namesEditor) androidx.compose.ui.window.Dialog(
@@ -1738,7 +1760,7 @@ private fun PlaylistCard(index: Int, p: PlaylistEntity, active: Boolean, movable
             }
         }
     }
-    if (hasLibrary) {
+    if (more && hasLibrary) {
         NavRow(
             t("What to load"), { loadChoices = !loadChoices }, tag = "playlist_load_$index", icon = Icons.Rounded.Tune,
             caption = if (loadChoices) t("Turn off what you don't watch from this account: it loads faster and uses less storage. The playlist updates now.") else null,
@@ -1749,6 +1771,7 @@ private fun PlaylistCard(index: Int, p: PlaylistEntity, active: Boolean, movable
             ToggleRow(t("Series"), p.loadSeries, { setLoad(series = !p.loadSeries) }, tag = "playlist_load_series_$index")
         }
     }
+    if (!more) { Box(Modifier); return } // ends this playlist's panel: the next playlist gets its own
     if (countries.size > 1) NavRow(t("Choose countries"), { choosingCountries = true }, tag = "playlist_countries_$index", icon = Icons.Rounded.Public)
     if (!active) NavRow(if (p.enabled) t("Turn off") else t("Turn on"), { scope.launch { graph.playlists.setEnabled(p.id, !p.enabled) } }, tag = "playlist_enabled_$index", icon = Icons.Rounded.PowerSettingsNew)
     if (movable) {
@@ -2054,6 +2077,7 @@ private fun PlayerSection() {
             ToggleRow(t("Brightness and volume gestures"), settings.touchSideGestures, { update { it.copy(touchSideGestures = !it.touchSideGestures) } }, tag = "setting_touch_gestures", caption = t("Phones and tablets: swipe up/down in the left quarter of the screen to change brightness and in the right quarter for volume; the middle of the screen still changes channels."))
             // Discussion #69 (AlexYangYH): turning the phone works also with its rotation lock on.
             ToggleRow(t("Turn with the device, even with auto-rotate off"), settings.followTilt, { update { it.copy(followTilt = !it.followTilt) } }, tag = "setting_follow_tilt", caption = t("Sideways goes fullscreen and upright brings back the list and the TV guide, whatever the rotation lock says."))
+            ToggleRow(t("Fullscreen stays upright"), settings.fullscreenUpright, { update { it.copy(fullscreenUpright = !it.fullscreenUpright) } }, tag = "setting_fullscreen_upright", caption = t("The fullscreen button fills the upright screen instead of turning it sideways. Back returns to the list."))
             // GitHub #73: the clock and battery stay in view; fullscreen video still hides them.
             ToggleRow(t("Show the status bar when the phone is upright"), settings.statusBarUpright, { update { it.copy(statusBarUpright = !it.statusBarUpright) } }, tag = "setting_status_bar")
         }

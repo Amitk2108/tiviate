@@ -104,6 +104,8 @@ class Release0918Test {
         val id = withPlaylist()
         runBlocking { graph.db.playlists().update(graph.db.playlists().get(id)!!.copy(namePrefixes = "Aurora ")) }
         openSection("section_playlists")
+        rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("playlist_more_0") }
+        rule.onNodeWithTag("playlist_more_0").activate() // the playlist's other choices are folded
         rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("playlist_names_0") }
         rule.onNodeWithTag("playlist_names_0").performScrollTo()
         rule.onNodeWithTag("playlist_names_0").activate()

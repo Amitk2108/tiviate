@@ -392,3 +392,11 @@ private fun GroupsSheet(
     }
     }
 }
+
+/** Report 429: "Always open channels in another player" on phones too (the TV guide and player already did); else [tune]. */
+internal fun watchOrHandOver(context: android.content.Context, settings: app.tiviate.data.AppSettings, ch: app.tiviate.data.db.ChannelEntity, tune: () -> Unit) {
+    if (!settings.alwaysExternalPlayer) return tune()
+    if (!app.tiviate.player.ExternalPlayer.open(context, ch.streamUrl, ch.name, useRemembered = true)) {
+        android.widget.Toast.makeText(context, app.tiviate.ui.t("No other video player is installed"), android.widget.Toast.LENGTH_LONG).show()
+    }
+}

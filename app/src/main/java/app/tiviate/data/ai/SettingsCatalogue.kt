@@ -3,7 +3,7 @@ package app.tiviate.data.ai
 
 import app.tiviate.data.*
 
-/** Every Settings row the assistant knows: 188 rows, 119 of them it can change. */
+/** Every Settings row the assistant knows: 189 rows, 120 of them it can change. */
 internal val SETTINGS_CATALOGUE: List<SettingInfo> = listOf(
     SettingInfo("setting_profiles", "Profiles", "Profiles", null, "Everyone who watches gets their own favourites, recent channels, Continue watching, My list and teams; Tiviate asks who's watching when it starts. A kids profile shows only the groups you choose, and leaving it needs the PIN."),
     SettingInfo("setting_add_profile", "Add profile", "Profiles", null, null),
@@ -112,6 +112,7 @@ internal val SETTINGS_CATALOGUE: List<SettingInfo> = listOf(
     SettingInfo("setting_pip_home", "Picture-in-picture when Home is pressed", "Playback", "More", null, Change.Switch({ it.pipOnHome }, { s, v -> s.copy(pipOnHome = v) })),
     SettingInfo("setting_touch_gestures", "Brightness and volume gestures", "Playback", "More", "Phones and tablets: swipe up/down in the left quarter of the screen to change brightness and in the right quarter for volume; the middle of the screen still changes channels.", Change.Switch({ it.touchSideGestures }, { s, v -> s.copy(touchSideGestures = v) })),
     SettingInfo("setting_follow_tilt", "Turn with the device, even with auto-rotate off", "Playback", "More", "Sideways goes fullscreen and upright brings back the list and the TV guide, whatever the rotation lock says.", Change.Switch({ it.followTilt }, { s, v -> s.copy(followTilt = v) })),
+    SettingInfo("setting_fullscreen_upright", "Fullscreen stays upright", "Playback", "More", "The fullscreen button fills the upright screen instead of turning it sideways. Back returns to the list.", Change.Switch({ it.fullscreenUpright }, { s, v -> s.copy(fullscreenUpright = v) })),
     SettingInfo("setting_status_bar", "Show the status bar when the phone is upright", "Playback", "More", null, Change.Switch({ it.statusBarUpright }, { s, v -> s.copy(statusBarUpright = v) })),
     SettingInfo("setting_background_playback", "Keep playing in the background", "Playback", "More", "Leaving Tiviate or turning the screen off keeps the sound playing, with play/pause in the notification."),
     SettingInfo("setting_caption_style", "Subtitle style (TV settings)", "Playback", "More", "Subtitles use the size, colour and background chosen in the TV's caption settings."),

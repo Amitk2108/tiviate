@@ -419,6 +419,8 @@ data class AppSettings(
     val touchSideGestures: Boolean = true,
     /** Phones/tablets: the screen turns with the device even with auto-rotate off (discussion #69). */
     val followTilt: Boolean = false,
+    /** Phones: the fullscreen button keeps the screen upright, the player filling it (Reddit, kaczi99). */
+    val fullscreenUpright: Boolean = false,
     /** A channel that can't play is played from the same channel in another playlist (another provider account). */
     val failoverToOtherPlaylists: Boolean = true,
     /** The video renders through a TextureView instead of a SurfaceView: switching keeps the last picture, at the cost of HDR/overlay on some TVs. */
@@ -769,6 +771,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
             p[BLACK_ON_SWITCH] = next.blackOnSwitch
             p[TOUCH_SIDE_GESTURES] = next.touchSideGestures
             p[FOLLOW_TILT] = next.followTilt
+            p[FULLSCREEN_UPRIGHT] = next.fullscreenUpright
             p[VIDEO_TEXTURE] = next.videoTextureView
             p[REPEATS_AS_SOURCES] = next.repeatsAsSources
             p[FAILOVER] = next.failoverToOtherPlaylists
@@ -1007,6 +1010,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         blackOnSwitch = p[BLACK_ON_SWITCH] ?: false,
         touchSideGestures = p[TOUCH_SIDE_GESTURES] ?: true, // on by default since 0.8.5 (reports #137 #139 #143)
         followTilt = p[FOLLOW_TILT] ?: false,
+        fullscreenUpright = p[FULLSCREEN_UPRIGHT] ?: false,
         videoTextureView = p[VIDEO_TEXTURE] ?: false,
         failoverToOtherPlaylists = p[FAILOVER] ?: true,
         failoverWithinPlaylist = p[FAILOVER_SIBLINGS] ?: true,
@@ -1257,6 +1261,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         private val BLACK_ON_SWITCH = booleanPreferencesKey("black_on_switch")
         private val TOUCH_SIDE_GESTURES = booleanPreferencesKey("touch_side_gestures")
         private val FOLLOW_TILT = booleanPreferencesKey("follow_tilt")
+        private val FULLSCREEN_UPRIGHT = booleanPreferencesKey("fullscreen_upright")
         private val SHOW_SPORTS = booleanPreferencesKey("show_sports")
         private val SHOW_RADAR = booleanPreferencesKey("show_radar")
         private val ALL_PLAYLISTS_CHANNELS = booleanPreferencesKey("all_playlists_channels")

@@ -479,12 +479,15 @@ interface EpgDao {
      * [details] (discussion #176): descriptions and episode titles too, after the title matches.
      */
     @Query(
+        // Reports 419, 431 (12 guide sources): the whole guide was read at each search; only the playlists' own channels'
+        // programmes can be shown, and their (epgRef, startMs) index finds those without reading the rest.
         """SELECT p.* FROM programme p JOIN epg_source s ON s.id = p.sourceId AND p.generation = s.activeGeneration
-           WHERE (p.title LIKE '%' || :text || '%' OR (:details AND (p.description LIKE '%' || :text || '%' OR p.subtitle LIKE '%' || :text || '%')))
+           WHERE p.epgRef IN (SELECT c.epgRef FROM channel c WHERE c.playlistId IN (:playlistIds) AND c.epgRef IS NOT NULL AND ${ChannelQuery.VISIBLE})
              AND p.stopMs > :fromMs AND p.startMs < :toMs
+             AND (p.title LIKE '%' || :text || '%' OR (:details AND (p.description LIKE '%' || :text || '%' OR p.subtitle LIKE '%' || :text || '%')))
            ORDER BY (p.title LIKE '%' || :text || '%') DESC, ABS(p.startMs - :nowMs) LIMIT :limit""",
     )
-    suspend fun searchProgrammes(text: String, fromMs: Long, toMs: Long, nowMs: Long, limit: Int, details: Boolean = false): List<ProgrammeEntity>
+    suspend fun searchProgrammes(playlistIds: List<Long>, text: String, fromMs: Long, toMs: Long, nowMs: Long, limit: Int, details: Boolean = false): List<ProgrammeEntity>
 
     /** Sports, step 1: the categories of what starts in [fromMs, toMs) on the playlist's visible channels and runs past [nowMs]. */
     @Query(

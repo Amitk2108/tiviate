@@ -36,6 +36,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -116,6 +118,9 @@ fun PhoneHome() {
     }
     fun fullscreen() { (context as? Activity)?.let { Rotation.fullscreen(it, on = true) } }
 
+    var videoBottom by remember { mutableStateOf(0.dp) }
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    androidx.compose.runtime.CompositionLocalProvider(app.tiviate.ui.components.LocalSheetTop provides videoBottom) {
     Column(Modifier.fillMaxSize().testTag("phone_home")) {
         // ---- Video ----
         var controls by remember { mutableStateOf(false) }
@@ -125,6 +130,7 @@ fun PhoneHome() {
         fun touched() { touchedAt = android.os.SystemClock.uptimeMillis() }
         Box(
             Modifier.fillMaxWidth().aspectRatio(16f / 9f).testTag("phone_video")
+                .onGloballyPositioned { c -> videoBottom = with(density) { (c.positionInWindow().y + c.size.height).toDp() } }
                 .pointerInput(Unit) { detectTapGestures(onTap = { controls = !controls; touched() }) },
             contentAlignment = Alignment.Center,
         ) {
@@ -237,7 +243,7 @@ fun PhoneHome() {
                             channel = ch, isPlaying = ch.stableKey == current?.stableKey, isFavorite = ch.stableKey in favorites,
                             info = ch.epgRef?.let { vm.nowNext[it] }, now = now, showNumber = settings.showChannelNumbers,
                             modifier = Modifier.testTag("phone_channel_found_$i"),
-                            onClick = { if (ch.stableKey == current?.stableKey && playback.channelKey != null) fullscreen() else vm.tune(ch) },
+                            onClick = { if (ch.stableKey == current?.stableKey && playback.channelKey != null) fullscreen() else watchOrHandOver(context, graph.settings.latest, ch) { vm.tune(ch) } },
                             onLongClick = { sheet = SheetTarget(ch.playlistId, ch, category) },
                             onLogoClick = { closeSearch(); PhoneHomeView.showProgrammes(ch) },
                         )
@@ -308,7 +314,7 @@ fun PhoneHome() {
                             onClick = {
                                 ch ?: return@ChannelRow
                                 // Tapping the channel already playing goes fullscreen.
-                                if (ch.stableKey == current?.stableKey && playback.channelKey != null) fullscreen() else vm.tune(ch)
+                                if (ch.stableKey == current?.stableKey && playback.channelKey != null) fullscreen() else watchOrHandOver(context, graph.settings.latest, ch) { vm.tune(ch) }
                             },
                             onLongClick = { ch?.let { sheet = SheetTarget(it.playlistId, it, category) } },
                             onLogoClick = { ch?.let { PhoneHomeView.showProgrammes(it) } },
@@ -331,6 +337,7 @@ fun PhoneHome() {
         if (!typing) PhoneBottomBar(if (view == PhoneView.GUIDE) PhoneTab.GUIDE else PhoneTab.LIVE, onHome = true)
     }
     sheet?.let { s -> ChannelSheet(s, onClose = { sheet = null }, onMessage = vm::showToast, onProgrammes = s.channel?.let { c -> { PhoneHomeView.showProgrammes(c) } }) }
+    }
     toast?.let { Toast(it) }
 }
 
@@ -344,6 +351,7 @@ private fun ThisChannel(
     playlist: app.tiviate.data.db.PlaylistEntity?, settings: AppSettings, now: Long, modifier: Modifier,
 ) {
     val graph = LocalGraph.current
+    val context = LocalContext.current
     val programmes = app.tiviate.ui.guide.rememberChannelProgrammes(channel, settings.epgPastDays, now, settings.catchupGuess)
     val state = rememberLazyListState()
     LaunchedEffect(channel?.stableKey, programmes.isNotEmpty()) {
@@ -357,7 +365,7 @@ private fun ThisChannel(
             Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 app.tiviate.ui.components.ChannelLogo(channel, 32.dp)
                 Text(channel.name, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold))
-                if (other) app.tiviate.ui.components.ActionButton(t("Watch"), { vm.tune(channel) }, tag = "phone_programmes_watch")
+                if (other) app.tiviate.ui.components.ActionButton(t("Watch"), { watchOrHandOver(context, graph.settings.latest, channel) { vm.tune(channel) } }, tag = "phone_programmes_watch")
             }
         }
         app.tiviate.ui.guide.ChannelProgrammes(channel, programmes, now, selected = null, state = state, guessCatchup = settings.catchupGuess, descriptions = settings.guideDescriptions, modifier = Modifier.weight(1f).fillMaxWidth()) { p ->

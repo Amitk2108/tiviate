@@ -37,4 +37,5 @@ object StoredHeaders {
         .toMap()
 }
 
-data class M3uStats(val entries: Int, val skipped: Int)
+/** [hlsStream]: the "playlist" was one HLS stream (its own variants or segments), not a channel list. */
+data class M3uStats(val entries: Int, val skipped: Int, val hlsStream: Boolean = false)

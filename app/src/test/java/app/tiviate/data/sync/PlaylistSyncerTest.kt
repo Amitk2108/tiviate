@@ -99,6 +99,17 @@ class PlaylistSyncerTest {
         assertEquals(20_000, lastProgress)
     }
 
+    /** A viewer's email: a channel's own HLS link ("works in any web browser") added as an M3U link becomes that channel. */
+    @Test
+    fun aStreamLinkAddedAsAPlaylistIsOneChannel() = runBlocking {
+        h.routes["/list.m3u"] = { text("#EXTM3U\n#EXT-X-VERSION:3\n#EXT-X-STREAM-INF:BANDWIDTH=3576662,CODECS=\"avc1.100.32,mp4a.40.2\",RESOLUTION=1280x720\nchunklist_w1012958341.m3u8\n") }
+        val id = addM3u()
+        assertEquals(1, h.playlistSyncer().sync(id).channels)
+        val channel = h.db.channels().allInPlaylist(id).single()
+        assertEquals("P", channel.name)
+        assertEquals(h.url("/list.m3u"), channel.streamUrl)
+    }
+
     @Test
     fun anEmptyOrHtmlAnswerKeepsTheChannelsAndTheirSetUp() = runBlocking {
         h.routes["/list.m3u"] = { text(m3u("a")) }
