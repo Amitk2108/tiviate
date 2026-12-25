@@ -2,6 +2,101 @@
 
 All notable changes to Tiviate. Versions follow `versionName` in `app/build.gradle.kts`.
 
+## 0.9.28 — YYYY-MM-DD
+
+### New
+- **Let an AI app on your Wi-Fi set up Tiviate** (PR #204 by rodvieirasilva, #140): Settings → AI assistant → Local AI
+  server has two switches, both off: **MCP server** and **Skill server (REST API)**. An AI app on a computer or phone on
+  the same Wi-Fi (Claude, Cursor and others) can then add playlists, organise groups, link missing guides and control the
+  player, with your fixed code (6 digits or more). It runs only while Tiviate is open on screen and only on Wi-Fi or
+  Ethernet. It never gives out playlist logins, keys or the PIN, and a backup or setup it sends asks on the TV first.
+  Merged with fixes: a backup sent back keeps this device's logins, keys and PIN, and a right code no longer resets the
+  count of wrong ones.
+- **Link a device with a one-time code**: Settings → Sync → Link a device with a one-time code shows a short code (10
+  letters and numbers). Type it on the new device (Settings → Sync → Sync code, or Restore with a sync code on its first
+  screen) and your setup comes over. It works once, within 10 minutes, and your sync code isn't shown.
+- **Search in Settings**: a search box at the top of Settings finds a setting by its name or its help line, in your
+  language or in English. Choosing one opens its section on that row. Ask Tiviate's Open button now lands on the setting
+  too.
+- **What's new after an update**: a short window lists what the new version brings, once. Turn it off with "Don't show
+  this after updates" or Settings → About → Show what's new after an update.
+- **Try free demo channels** on the first screen: a Demo playlist of the Blender Foundation's open films (Big Buck Bunny,
+  Elephants Dream, Sintel, Tears of Steel, Cosmos Laundromat; CC BY), to see Tiviate play before adding your own. It has
+  no TV guide. Delete it like any playlist.
+- **Your own groups across playlists** (a viewer's email): a group you make can hold channels from any of your playlists,
+  and each plays from its own playlist, as Global favorites do. A playlist shows the groups made in it, those holding its
+  channels and the mixed ones. Backups and sync keep them.
+- **Lock a playlist with the PIN** (report 432): Settings → Playlists → a playlist → More choices → Lock with the PIN.
+  Switching to it, playing its channels and films, and changing it in Settings then ask for the PIN, with the same "Stay
+  unlocked" rules. Without a PIN yet, you choose one first.
+- **Skip intro times from IntroDB** (Settings → Playback, off by default; needs your TMDB key): episodes offer Skip intro,
+  Skip recap and, at the credits, Next episode, from times viewers share on introdb.app. Your own "Intro ends here" comes
+  first.
+- **Notify me on a series**: a button on the series' page. Once a day Tiviate asks your provider for the episodes of the
+  series you follow; when one is added you get a notification ("New episode of …") and a New episodes tag on its poster
+  and Continue watching card. Not while a kids profile watches.
+- **Save recordings to a network folder** (Settings → Recording): a shared folder on your network (SMB: a NAS, a router's
+  drive or a computer). Recordings are still made on the device; when one ends it is copied over Wi-Fi or Ethernet, and
+  the device's copy is deleted only once the copy is checked. It then plays from the folder. Test checks that Tiviate can
+  write there. The password stays on the device. Downloads stay on the device.
+- **Sports: standings** from ESPN for each league (by conference or division where ESPN splits them): played, wins,
+  draws, losses, difference, points, and on wide screens streak and last 10, with a coloured edge for qualifying places.
+  OK or hold OK on a team follows or unfollows it.
+- **Sports: My teams page**: each team you follow with its record, its place, the table around it and its games in the
+  next two weeks; OK shows the whole season. Open Standings and My teams page from the TV's Sports column or the buttons
+  above the scores on a phone. **Team logos** show on game cards, standings and My teams.
+- **Sports remembers your channel**: Choose a channel keeps your pick for that game, or, with "Always use it for …", for
+  the team. Your pick comes first and plays on OK.
+- **Sports says why**: each channel suggested for a game says why (in your TV guide at that time, named after the game,
+  the team's own channel, or a broadcaster ESPN lists), and a game with no channel says why not (no guide programme for it,
+  only on a channel you hid, no channel for its broadcasters). Broadcasters cover US national and regional networks and
+  Canadian, British and other European channels; a network matches only channels of its own country. Quality copies of
+  one channel count once among the top suggestions.
+- **Channels for games** (Settings → Sports): **Countries first** puts the channels of the countries you choose first;
+  **Look for games in** finds the channels in another playlist.
+- **This game** in the player's options: when the channel shows a game that is on or about to start, it lists the other
+  channels showing it, and why.
+- **Live now in multi-view**: choosing a tile's channel offers the games on now, with their channels.
+- **Game reminders say Watch game** and play the best channel found for the game at that moment (your pick first).
+- **Record games**: hold OK on a game → Record this game records it on its best channel, from kick-off to the sport's
+  usual end. Settings → Sports → Record my teams' games (off by default) does it for every team you follow.
+- **WNBA, CFL and PWHL** scores from ESPN, off until you pick them in Settings → Sports.
+- **Live stats in Game details**: score by period, scoring plays (US sports), team stats side by side and injuries,
+  refreshed every minute while the game is on. Hide scores leaves out what would tell the score.
+- **EuroLeague, EuroCup and Liga ACB** (GitHub #205, Romerski): their games in your TV guide count as basketball, and
+  channels named or grouped "Deportes" count as sports channels. There are no score cards for them: ESPN has no
+  scoreboard for these leagues.
+- **Sports Mode** — [PLACEHOLDER: still being merged; describe it here or delete this line before release]
+- **Sports alerts when Tiviate is closed** — [PLACEHOLDER: still being merged; describe it here or delete this line before
+  release]
+- **Quality copies as one channel** (GitHub #202, Romerski) — [PLACEHOLDER: still being merged; describe it here or delete
+  this line before release]
+- **Trakt and Simkl** — [PLACEHOLDER: still being merged; describe it here or delete this line before release]
+- **Fullscreen stays upright** (Reddit): Settings → Playback → Fullscreen stays upright makes the fullscreen button on a
+  phone fill the upright screen instead of turning it sideways. Back returns to the list.
+- **Look for more sound tracks** (reports 421, 422): when an HLS channel shows only one sound track, Audio offers Look for
+  more sound tracks. It turns on Settings → Playback → Every sound track on HLS channels.
+- **A single stream's link as a playlist** (a viewer's email): a channel's own HLS link added as an M3U link becomes that
+  one channel, named after the playlist, instead of a list of stream pieces.
+- **Tidier playlist settings** (Reddit): Settings → Playlists shows Use this playlist and Update now; the rest (Edit,
+  Names editor, What to load, Choose countries, Lock with the PIN, Turn off, Move, Delete) is under More choices.
+
+### Fixed
+- **Ask Tiviate stopped working when the AI service retired its model** (reports 417, 423-428): with Gemini 2.5 and other
+  retired models, Tiviate now moves to the model the service names, or else to the newest one of the same kind. If none
+  works, Choose another model opens the list. A credit problem now says whether the account has no credit left or too
+  many questions came at once.
+- **Tiviate ran out of memory on small boxes** (report 433): devices that give apps little memory keep fewer pictures,
+  pictures are let go once memory passes 80 %, a plain message says so if it stays nearly full, and the window after a
+  crash says when Tiviate ran out of memory.
+- **Phones: "Always open channels in another player"** (report 429) now also works when you pick a channel from the list
+  or the TV guide.
+- **Phones: the option sheets covered and dimmed the video** (GitHub #210, trmdi): they open below the video and leave it
+  bright.
+- **Option cards were cut off on narrow screens** (GitHub #211, crak3rjack): fewer, wider cards, and labels shrink to fit.
+- **Search was slow with many guide sources** (reports 419, 431): it reads only the programmes of your playlists'
+  channels, not the whole guide.
+
 ## 0.9.27 — 2026-12-25
 
 ### New
