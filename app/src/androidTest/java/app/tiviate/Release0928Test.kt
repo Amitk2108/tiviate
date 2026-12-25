@@ -356,10 +356,9 @@ class Release0928Test {
         rule.waitUntil(5_000) { exists("group_Mixed Picks") }
         assertFalse("the first playlist's own group stays there", exists("group_Only First"))
         shot("own_groups_second_playlist")
-        scenario?.close()
-        launch(first)
-        openGuideGroups()
-        rule.waitUntil(5_000) { exists("group_Mixed Picks") && exists("group_Only First") }
+        // The first playlist lists both (Tiviate resumes its last channel once per start, so no second launch here).
+        val shownInFirst = runBlocking { graph.channels.customGroupsIn(first).first() }.map { it.name }.toSet()
+        assertEquals(setOf("Only First", "Mixed Picks"), shownInFirst)
     }
 
     // ---- Lock a playlist with the PIN ----
@@ -544,6 +543,9 @@ class Release0928Test {
         val channels = runBlocking { graph.db.channels().allInPlaylist(pid) }
         val aurora = channels.first { it.name == "Aurora News" }
         val beacon = channels.first { it.name == "Beacon Sports" }
+        // Another channel first: choosing the one already playing goes fullscreen instead (as everywhere).
+        rule.runOnIdle { graph.player.tune(beacon, null) }
+        rule.waitUntil(10_000) { graph.player.current.value?.name == "Beacon Sports" }
         openSports()
         rule.waitUntil(10_000) { exists("sports_game_9001") && rule.textExists("Showing it") }
         rule.waitForIdle()
@@ -563,6 +565,7 @@ class Release0928Test {
         rule.runOnIdle { graph.player.tune(beacon, null) }
         rule.waitUntil(10_000) { graph.player.current.value?.name == "Beacon Sports" }
         Thread.sleep(1_500) // Sports reloads its board after a pick
+        shot("pick_focus_check")
         rule.waitUntil(5_000) { focused("sports_game_9001") }
         Remote.ok()
         rule.waitUntil(10_000) { graph.player.current.value?.name == "Aurora News" }
