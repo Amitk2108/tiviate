@@ -390,6 +390,33 @@ class SportsScoresTest {
         assertEquals(listOf("9"), season.games.map { it.id })
     }
 
+    @Test
+    fun alertsWhileClosedAskEachLeagueOfTheFollowedTeamsOnceForTheirGames() = runBlocking {
+        store.update { it.copy(sportsTeams = setOf("soccer/eng.1\u001F359\u001FArsenal")) }
+        assertNull("scores off: nothing asked", scores.followedNow())
+        assertEquals(0, server.requestCount)
+
+        scoresOn("soccer/esp.1", "football/nfl") // the leagues picked aren't asked: only the followed team's
+        store.update { it.copy(sportsTeams = setOf("soccer/eng.1\u001F359\u001FArsenal")) }
+        answers["soccer/eng.1|20261129"] = day(
+            event("1", at = now + 10 * MIN, home = ARSENAL, away = CHELSEA),
+            event("2", at = now + 10 * MIN, home = CITY, away = BOURNEMOUTH),
+        )
+        assertEquals("the followed team's game only", listOf("1"), scores.followedNow()!!.map { it.id })
+        assertTrue("today in New York only, once per league", asked.all { it.endsWith("|20261129") } && asked.size == asked.distinct().size)
+        assertTrue("its cups and Europe too", "soccer/eng.1|20261129" in asked && asked.any { it.startsWith("soccer/uefa.champions|") })
+        assertFalse(asked.any { it.startsWith("soccer/esp.1|") || it.startsWith("football/nfl|") })
+
+        // 1 am in New York: yesterday's late games too.
+        asked.clear()
+        now = 1_796_018_400_000L // 2026-11-30T06:00:00Z = 01:00 in New York
+        scores.followedNow()
+        assertTrue(asked.any { it.endsWith("|20261129") } && asked.any { it.endsWith("|20261130") })
+
+        answers["soccer/eng.1|20261130"] = { MockResponse().setResponseCode(500) }
+        assertNull("a failed request: no look this time", scores.followedNow())
+    }
+
     private fun channel(pid: Long, name: String, ref: String, hidden: Boolean = false) = ChannelEntity(
         playlistId = pid, stableKey = name, number = 99, name = name, groupName = null, logoUrl = null, streamUrl = "x$name",
         tvgId = null, tvgName = null, userAgent = null, referrer = null, epgRef = ref, logoFallback = null,

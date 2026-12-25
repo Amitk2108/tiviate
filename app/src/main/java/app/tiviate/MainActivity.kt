@@ -85,6 +85,8 @@ class TiviateActivity : ComponentActivity() {
         // intent that opened the file there; GitHub #45).
         if (savedInstanceState == null && intent.flags and android.content.Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY == 0) {
             backupFileIn(intent)?.let { graph.restoreRequest.value = it }
+            // A sports notification tapped: Sports opens on its game (AppRoot's start reads it).
+            intent?.getStringExtra(app.tiviate.data.SportsAlertWorker.EXTRA_GAME)?.let { app.tiviate.ui.search.SportsMode.pendingGame = it }
         }
         HomeChannels.start(this, graph)
         if (Build.VERSION.SDK_INT >= 33) {
@@ -99,6 +101,12 @@ class TiviateActivity : ComponentActivity() {
             SyncScheduler.schedulePeriodic(this@TiviateActivity, graph.settings.settings.first().updateIntervalHours)
             // Series followed on another device or in a restored backup ("Notify me") get their daily check here too.
             if (app.tiviate.data.Follows.decode(graph.settings.settings.first().followedSeries).isNotEmpty()) app.tiviate.data.Follows.schedule(this@TiviateActivity, true)
+        }
+        // Settings → Sports → Sports alerts when Tiviate is closed: the 15-minute look runs while it, the scores and a followed
+        // team are on, and stops when any of them goes (also after a restore, a synced setup or an update).
+        lifecycleScope.launch(Dispatchers.IO) {
+            graph.settings.settings.map(app.tiviate.data.SportsAlertWorker::wanted).distinctUntilChanged()
+                .collect { app.tiviate.data.SportsAlertWorker.schedule(this@TiviateActivity, it) }
         }
         // Sleep timer fired: playback has stopped; leave the app so the TV can go to sleep.
         lifecycleScope.launch {
@@ -200,6 +208,10 @@ class TiviateActivity : ComponentActivity() {
         HomeChannels.parse(intent.dataString)?.let { graph.openChannel.value = it }
         HomeChannels.parseTitle(intent.dataString)?.let { graph.openTitle.value = it }
         backupFileIn(intent)?.let { graph.restoreRequest.value = it }
+        intent.getStringExtra(app.tiviate.data.SportsAlertWorker.EXTRA_GAME)?.let {
+            app.tiviate.ui.search.SportsMode.pendingGame = it
+            graph.openScreen.tryEmit(app.tiviate.ui.Screen.Sports)
+        }
     }
 
     /** "Keep playing in the background" took over when Tiviate left the screen (see [onPause]). */
