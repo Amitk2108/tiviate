@@ -128,6 +128,7 @@ import app.tiviate.data.DisplayMode
 import app.tiviate.data.OpenOn
 import app.tiviate.data.REAR_PERCENT_RANGE
 import app.tiviate.data.StereoUpmixMode
+import app.tiviate.data.Tracker
 import app.tiviate.data.GuideHighlight
 import app.tiviate.AutoStart
 import app.tiviate.data.UpDownMode
@@ -1014,6 +1015,8 @@ private fun ApiKeysSection() {
     var results by remember { mutableStateOf<Map<app.tiviate.data.MetaRepository.Service, app.tiviate.data.MetaRepository.KeyCheck>>(emptyMap()) }
     var checking by remember { mutableStateOf(false) }
     var guide by remember { mutableStateOf(false) }
+    var connecting by remember { mutableStateOf<Tracker?>(null) }
+    var ownId by remember { mutableStateOf<Tracker?>(null) }
     SectionColumn {
         Caption(t("Optional. With your own free keys, Movies & Series add IMDb and Rotten Tomatoes ratings, cast, Top 10 today, Because you watched and subtitles from the internet. Without keys, Tiviate shows what your provider sends."))
         NavRow(if (guide) t("Hide the guide") else t("How to get the keys"), { guide = !guide }, tag = "apikeys_guide")
@@ -1063,7 +1066,36 @@ private fun ApiKeysSection() {
             }
         }, primary = true, tag = "apikeys_check")
         Caption(t("This product uses the TMDB API but is not endorsed or certified by TMDB."))
+        TrackerRows(settings, onConnect = { connecting = it }, onOwnId = { ownId = it })
     }
+    connecting?.let { TrackerConnectDialog(it) { connecting = null } }
+    ownId?.let { tracker ->
+        val current = tracker.ownClientId(settings)
+        TextInputDialog(tf("Your own %s client ID", tracker.label), t("Client ID (empty: Tiviate's own)"), current.orEmpty(), onSave = { typed ->
+            ownId = null
+            val id = typed.trim().ifEmpty { null }
+            // A sign-in belongs to the client ID that made it: another ID means connecting again.
+            if (id != current) graph.appScope.launch { graph.trackers.disconnect(tracker); graph.settings.update { tracker.withClientId(it, id) } }
+        }, onCancel = { ownId = null }, tag = "tracker_client_id_dialog", keyboardType = KeyboardType.Text, clearable = true)
+    }
+}
+
+/** Trakt and Simkl, under their own heading: connect with a code, the account connected, disconnect, and a client ID of the viewer's own. */
+@Composable
+private fun TrackerRows(settings: AppSettings, onConnect: (Tracker) -> Unit, onOwnId: (Tracker) -> Unit) {
+    val graph = LocalGraph.current
+    fun who(tracker: Tracker) = tracker.account(settings)?.user?.let { tf("Connected as %s", it) } ?: t("Connected")
+    fun disconnect(tracker: Tracker) { graph.appScope.launch { graph.trackers.disconnect(tracker) } }
+    fun own(id: String?) = id?.let { tf("Your own: %s", it.take(10) + "…") } ?: t("Off: Tiviate's own is used")
+    Heading(t("Trakt and Simkl"))
+    Caption(t("Connect an account: the films and episodes you play here are marked watched there, its watchlist shows in Movies & Series, and what you watched elsewhere shows as watched. Nothing is sent before you connect."))
+    if (Tracker.TRAKT.account(settings) == null) NavRow(t("Connect Trakt"), { onConnect(Tracker.TRAKT) }, tag = "setting_trakt", caption = t("Not connected"))
+    else NavRow(t("Disconnect Trakt"), { disconnect(Tracker.TRAKT) }, tag = "setting_trakt_disconnect", caption = who(Tracker.TRAKT))
+    NavRow(t("Use my own Trakt client ID"), { onOwnId(Tracker.TRAKT) }, tag = "setting_trakt_client_id", caption = own(Tracker.TRAKT.ownClientId(settings)))
+    if (Tracker.SIMKL.account(settings) == null) NavRow(t("Connect Simkl"), { onConnect(Tracker.SIMKL) }, tag = "setting_simkl", caption = t("Not connected"))
+    else NavRow(t("Disconnect Simkl"), { disconnect(Tracker.SIMKL) }, tag = "setting_simkl_disconnect", caption = who(Tracker.SIMKL))
+    NavRow(t("Use my own Simkl client ID"), { onOwnId(Tracker.SIMKL) }, tag = "setting_simkl_client_id", caption = own(Tracker.SIMKL.ownClientId(settings)))
+    Caption(t("Tiviate uses Trakt but is not endorsed or certified by Trakt."))
 }
 
 /** How to get each key, step by step (also in docs/API_KEYS.md). */

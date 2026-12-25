@@ -183,6 +183,9 @@ Every feature is free. There is no premium version, no account, no activation an
 - **Play from another playlist**: a channel that can't play plays from the same channel in your other playlists
 - **Optional extras with your own free keys** ([how to get them](docs/API_KEYS.md)): IMDb and Rotten Tomatoes
   ratings, cast pages, **Top 10 today**, **Because you watched…** and subtitles from the internet
+- **Trakt and Simkl** (nothing is sent until you connect your account with a code): films and episodes you play are
+  marked watched there, your watchlist is a row in Movies & Series, and what you watched elsewhere shows as watched.
+  Tiviate uses Trakt but is not endorsed or certified by Trakt.
 - **Recording**: the channel you watch, or programmes from the TV guide, to the device or a **USB drive**, starting
   early and ending late by the minutes you choose
 - **Rewind live TV** on any channel (off by default): Tiviate keeps the last 15 minutes to 2 hours on the device

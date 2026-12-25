@@ -3,7 +3,7 @@ package app.tiviate.data.ai
 
 import app.tiviate.data.*
 
-/** Every Settings row the assistant knows: 189 rows, 120 of them it can change. */
+/** Every Settings row the assistant knows: 196 rows, 121 of them it can change. */
 internal val SETTINGS_CATALOGUE: List<SettingInfo> = listOf(
     SettingInfo("setting_profiles", "Profiles", "Profiles", null, "Everyone who watches gets their own favourites, recent channels, Continue watching, My list and teams; Tiviate asks who's watching when it starts. A kids profile shows only the groups you choose, and leaving it needs the PIN."),
     SettingInfo("setting_add_profile", "Add profile", "Profiles", null, null),
@@ -20,6 +20,12 @@ internal val SETTINGS_CATALOGUE: List<SettingInfo> = listOf(
     SettingInfo("setting_ai_subtitle_language", "Translate into", "AI assistant", null, null),
     SettingInfo("setting_mcp_enabled", "MCP server", "AI assistant", "Local AI server", "Lets an external AI assistant on your Wi-Fi configure and control Tiviate using your fixed code. Off by default; turn off when not needed."),
     SettingInfo("setting_skill_enabled", "Skill server (REST API)", "AI assistant", "Local AI server", "Exposes all tools over REST (/api/tools) and serves SKILL.md for AI agents that use skills instead of MCP. Requires a fixed code."),
+    SettingInfo("setting_trakt", "Connect Trakt", "API keys", "Trakt and Simkl", "Not connected"),
+    SettingInfo("setting_trakt_disconnect", "Disconnect Trakt", "API keys", "Trakt and Simkl", null),
+    SettingInfo("setting_trakt_client_id", "Use my own Trakt client ID", "API keys", "Trakt and Simkl", null),
+    SettingInfo("setting_simkl", "Connect Simkl", "API keys", "Trakt and Simkl", "Not connected"),
+    SettingInfo("setting_simkl_disconnect", "Disconnect Simkl", "API keys", "Trakt and Simkl", null),
+    SettingInfo("setting_simkl_client_id", "Use my own Simkl client ID", "API keys", "Trakt and Simkl", null),
     SettingInfo("setting_language", "Language", "General", null, null),
     SettingInfo("setting_start_fullscreen", "Open last channel fullscreen on start", "General", "When Tiviate starts", "When off, Tiviate starts on the TV guide; OK on a channel plays it.", Change.Switch({ it.startFullscreen }, { s, v -> s.copy(startFullscreen = v) })),
     SettingInfo("setting_resume_phone", "Play the last channel when Tiviate opens", "General", "When Tiviate starts", null, Change.Switch({ it.resumeOnPhone }, { s, v -> s.copy(resumeOnPhone = v) })),
