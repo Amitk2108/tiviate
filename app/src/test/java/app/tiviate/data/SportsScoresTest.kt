@@ -264,6 +264,97 @@ class SportsScoresTest {
         assertEquals(listOf("8013"), scores.board(null, SportsDay.TOMORROW)!!.leagues.single().second.map { it.game.id })
     }
 
+    /** The channel picked in Choose a channel comes first, and OK plays it. */
+    @Test
+    fun aPickedChannelComesFirstAndSaysSo() = runBlocking {
+        scoresOn("soccer/eng.1")
+        val (pid, src) = playlist()
+        channels(pid, "Beacon Sports" to "$src:b", "Cobalt Sports" to "$src:c")
+        db.epg().insertProgrammes(listOf("b", "c").map { programme("$src:$it", "Premier League", now - 40 * MIN, subtitle = "Arsenal v Chelsea") })
+        answers["soccer/eng.1|20261129"] = day(event("1", at = now - 30 * MIN, home = ARSENAL, away = CHELSEA, state = "in"))
+        val before = scores.board(pid, SportsDay.TODAY)!!.leagues.single().second.single()
+        assertEquals(listOf("Beacon Sports", "Cobalt Sports"), before.channels.map { it.channel.name })
+        assertEquals(listOf(Why.GUIDE, Why.GUIDE), before.channels.map { it.why })
+        scores.rememberPick(before.game, null, before.channels[1].channel)
+        val after = scores.board(pid, SportsDay.TODAY)!!.leagues.single().second.single()
+        assertEquals(listOf("Cobalt Sports" to Why.PICKED, "Beacon Sports" to Why.GUIDE), after.channels.map { it.channel.name to it.why })
+    }
+
+    /** A side's own (home or away market) network says so; a national one is the broadcaster the feed lists. */
+    @Test
+    fun aNetworkChannelSaysWhichBroadcasterItIs() = runBlocking {
+        scoresOn("hockey/nhl")
+        val (pid, src) = playlist()
+        channels(pid, "CA: TSN 2" to "$src:t", "CA: Sportsnet" to "$src:s", "US: TSN 2" to "$src:u")
+        answers["hockey/nhl|20261129"] = day(event("5", at = now + 60 * MIN, home = HABS, away = LEAFS, networks = listOf("SN"), teamNetworks = listOf("TSN2")))
+        val game = scores.board(pid, SportsDay.TODAY)!!.leagues.single().second.single()
+        assertEquals(
+            "not the US-tagged copy",
+            listOf(Triple("CA: Sportsnet", Why.NETWORK, "SN"), Triple("CA: TSN 2", Why.TEAM, "TSN2")),
+            game.channels.map { Triple(it.channel.name, it.why, it.network) }.sortedBy { it.first },
+        )
+    }
+
+    @Test
+    fun aGameWithoutChannelsSaysWhy() = runBlocking {
+        scoresOn("hockey/nhl")
+        val (pid, src) = playlist()
+        channels(pid, "Beacon Sports" to "$src:b")
+        db.channels().insertAll(listOf(channel(pid, "Hidden Sports", "$src:h", hidden = true)))
+        db.epg().insertProgrammes(listOf(programme("$src:h", "NHL Hockey", now + 50 * MIN, subtitle = "Maple Leafs at Canadiens")))
+        val bruins = Team("1", "Boston Bruins", "Bruins")
+        val rangers = Team("13", "New York Rangers", "Rangers")
+        val kings = Team("8", "Los Angeles Kings", "Kings")
+        val ducks = Team("25", "Anaheim Ducks", "Ducks")
+        answers["hockey/nhl|20261129"] = day(
+            event("6", at = now + 60 * MIN, home = HABS, away = LEAFS),
+            event("7", at = now + 60 * MIN, home = rangers, away = bruins, networks = listOf("MSG", "ESPN+")),
+            event("8", at = now + 60 * MIN, home = ducks, away = kings),
+        )
+        val games = scores.board(pid, SportsDay.TODAY)!!.leagues.single().second.associateBy { it.game.id }
+        assertEquals(NoChannel.HIDDEN, games.getValue("6").noChannel)
+        assertEquals(NoChannel.NO_BROADCASTER, games.getValue("7").noChannel)
+        assertEquals(NoChannel.NO_GUIDE, games.getValue("8").noChannel)
+    }
+
+    /** "TSN 1 4K / FHD / HD / SD" are one channel among the top suggestions; their other copies come after. */
+    @Test
+    fun qualityCopiesDontCrowdOutOtherChannels() = runBlocking {
+        scoresOn("soccer/eng.1")
+        val (pid, src) = playlist()
+        channels(pid, "TSN 1 SD" to "$src:1", "TSN 1 HD" to "$src:2", "TSN 1 FHD" to "$src:3", "TSN 1 4K" to "$src:4", "TSN 2" to "$src:5")
+        db.epg().insertProgrammes((1..5).map { programme("$src:$it", "Premier League", now - 40 * MIN, subtitle = "Arsenal v Chelsea") })
+        answers["soccer/eng.1|20261129"] = day(event("1", at = now - 30 * MIN, home = ARSENAL, away = CHELSEA, state = "in"))
+        val names = scores.board(pid, SportsDay.TODAY)!!.leagues.single().second.single().channels.map { it.channel.name }
+        assertEquals(listOf("TSN 1 4K", "TSN 2", "TSN 1 FHD", "TSN 1 HD", "TSN 1 SD"), names)
+    }
+
+    /** Settings → Sports: channels of the viewer's countries first, and games looked for in the playlist chosen there. */
+    @Test
+    fun preferredCountriesAndPlaylistComeFirst() = runBlocking {
+        scoresOn("soccer/eng.1")
+        val (pid, src) = playlist()
+        channels(pid, "UK: Beacon Sports" to "$src:uk", "US: Beacon Sports" to "$src:us", "Aurora Sports" to "$src:a")
+        db.epg().insertProgrammes(listOf("uk", "us", "a").map { programme("$src:$it", "Premier League", now - 40 * MIN, subtitle = "Arsenal v Chelsea") })
+        answers["soccer/eng.1|20261129"] = day(event("1", at = now - 30 * MIN, home = ARSENAL, away = CHELSEA, state = "in"))
+        store.update { it.copy(sportsCountries = setOf("US")) }
+        val names = scores.board(pid, SportsDay.TODAY)!!.leagues.single().second.single().channels.map { it.channel.name }
+        assertEquals("US: Beacon Sports", names.first())
+
+        val other = db.playlists().insert(PlaylistEntity(name = "Q", type = PlaylistType.M3U_URL, url = "v"))
+        db.channels().insertAll(listOf(channel(other, "Zinc Sports", "$src:uk")))
+        store.update { it.copy(sportsPlaylistId = other) }
+        assertEquals(listOf("Zinc Sports"), scores.board(pid, SportsDay.TODAY)!!.leagues.single().second.single().channels.map { it.channel.name })
+        store.update { it.copy(sportsPlaylistId = 999) }
+        assertEquals("a playlist that is gone: the one in use", 3, scores.board(pid, SportsDay.TODAY)!!.leagues.single().second.single().channels.size)
+    }
+
+    private fun channel(pid: Long, name: String, ref: String, hidden: Boolean = false) = ChannelEntity(
+        playlistId = pid, stableKey = name, number = 99, name = name, groupName = null, logoUrl = null, streamUrl = "x$name",
+        tvgId = null, tvgName = null, userAgent = null, referrer = null, epgRef = ref, logoFallback = null,
+        catchupDays = null, sortIndex = 99, syncStamp = 1, hidden = hidden,
+    )
+
     private fun tournament(id: String, from: Long, state: String = "pre") =
         """{"id":"$id","date":"${iso(from)}","endDate":"${iso(from + 6 * 24 * HOUR)}","name":"ATP Finals","status":{"type":{"state":"$state"}}}"""
 
@@ -294,11 +385,11 @@ class SportsScoresTest {
     /** One game as a scoreboard has it, trimmed to what Tiviate reads. */
     private fun event(
         id: String, at: Long, home: Team, away: Team, state: String = "pre", detail: String = "Scheduled",
-        networks: List<String> = emptyList(), timeValid: Boolean = true,
+        networks: List<String> = emptyList(), timeValid: Boolean = true, teamNetworks: List<String> = emptyList(),
     ) = """{"id":"$id","date":"${iso(at)}","name":"${away.name} at ${home.name}",
         "competitions":[{"timeValid":$timeValid,"status":{"type":{"state":"$state","shortDetail":"$detail"}},
         "competitors":[${side(home, "home")},${side(away, "away")}],
-        "broadcasts":[{"market":"national","names":[${networks.joinToString { "\"$it\"" }}]}]}]}"""
+        "broadcasts":[{"market":"national","names":[${networks.joinToString { "\"$it\"" }}]},{"market":"home","names":[${teamNetworks.joinToString { "\"$it\"" }}]}]}]}"""
 
     private fun side(t: Team, at: String) =
         """{"homeAway":"$at","score":"0","team":{"id":"${t.id}","displayName":"${t.name}","shortDisplayName":"${t.short}"}}"""
@@ -317,5 +408,7 @@ class SportsScoresTest {
         val BAYERN = Team("132", "Bayern Munich")
         val CHARGERS = Team("24", "Los Angeles Chargers", "Chargers")
         val PATRIOTS = Team("17", "New England Patriots", "Patriots")
+        val HABS = Team("10", "Montreal Canadiens", "Canadiens")
+        val LEAFS = Team("21", "Toronto Maple Leafs", "Maple Leafs")
     }
 }

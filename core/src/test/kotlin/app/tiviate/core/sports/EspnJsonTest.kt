@@ -201,4 +201,26 @@ class EspnJsonTest {
         assertEquals("across the US clock change", listOf("20260306", "20260307", "20260308", "20260309"), days("Europe/London", "2026-03-07", "2026-03-10"))
         assertEquals(emptyList<String>(), EspnDays.covering(1_000L, 1_000L))
     }
+
+    /** My teams: a team's schedule reads like a scoreboard, with the team's record, its place, logos and its own channels. */
+    @Test
+    fun aTeamScheduleGivesItsRecordPlaceAndGames() {
+        val season = EspnJson.season(fixture("nhl_schedule"), "hockey/nhl", ms("2026-12-25T12:00:00Z"))
+        assertEquals("18-12-8", season.record)
+        assertEquals("4th in Atlantic Division", season.standing)
+        val (played, next) = season.games
+        assertEquals(GameState.POST, played.state)
+        assertEquals("a score object's displayValue", "4", played.home?.score)
+        assertTrue(played.home!!.winner)
+        assertEquals("https://a.espncdn.com/i/teamlogos/nhl/500/mtl.png", played.away?.logo)
+        assertEquals(GameState.PRE, next.state)
+        assertEquals("Canadiens", next.home?.short)
+        assertEquals(listOf("TSN2", "SN"), next.networks)
+        assertEquals("the home market is the team's own channel", listOf("TSN2"), next.teamNetworks)
+    }
+
+    @Test
+    fun aBrokenScheduleIsAnEmptySeason() {
+        assertEquals(TeamSeason(null, null, emptyList()), EspnJson.season(Buffer().writeUtf8("{\"events\":[{"), "hockey/nhl", 0L))
+    }
 }

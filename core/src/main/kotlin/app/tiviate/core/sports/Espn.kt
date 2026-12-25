@@ -15,8 +15,8 @@ import okio.BufferedSource
 
 enum class GameState { PRE, LIVE, POST }
 
-/** A team, or a fighter (no [id]). [names] are the ways the feed writes it, for finding it in guides. */
-data class Side(val id: String?, val name: String, val short: String, val names: List<String>, val score: String?, val winner: Boolean)
+/** A team, or a fighter (no [id]). [names] are the ways the feed writes it, for finding it in guides; [logo] is ESPN's picture of it. */
+data class Side(val id: String?, val name: String, val short: String, val names: List<String>, val score: String?, val winner: Boolean, val logo: String? = null)
 
 /**
  * A game, a race session, a fight card or a tennis tournament. [status] is the feed's own text once started ("34'",
@@ -36,7 +36,12 @@ data class Game(
     val away: Side?,
     val networks: List<String>,
     val timeValid: Boolean = true,
+    /** Those of [networks] that are a side's own (regional) channel, as the feed marks them ("home" or "away" market). */
+    val teamNetworks: List<String> = emptyList(),
 )
+
+/** A team's season from ESPN's team schedule: its record ("18-12-8"), its place ("4th in Atlantic Division") and its games. */
+data class TeamSeason(val record: String?, val standing: String?, val games: List<Game>)
 
 /** ESPN's site API answers: a league's scoreboard (`events`) or the cricket score panel (`scores[].events`). */
 object EspnJson {
@@ -51,6 +56,26 @@ object EspnJson {
         return runCatching { read(body, league, nowMs, classes) }.getOrDefault(emptyList())
     }
 
+    /** A team's schedule ("/teams/{id}/schedule"), its games as a scoreboard's; nothing on a broken answer. */
+    fun season(src: BufferedSource, league: String, nowMs: Long): TeamSeason {
+        val body = Buffer().apply { writeAll(src) }
+        var record: String? = null
+        var standing: String? = null
+        val games = runCatching {
+            read(body, league, nowMs, null) { r ->
+                obj(r) { n ->
+                    when (n) {
+                        "recordSummary" -> record = string(r)
+                        "standingSummary" -> standing = string(r)
+                        else -> return@obj false
+                    }
+                    true
+                }
+            }
+        }.getOrDefault(emptyList())
+        return TeamSeason(record, standing, games)
+    }
+
     private const val HOUR = 3_600_000L
     private val VERSUS = Regex("""\s+vs?\.?\s+""", RegexOption.IGNORE_CASE)
     private val NAME_WORD = Regex("""\p{L}{3,}""")
@@ -59,16 +84,17 @@ object EspnJson {
 
     private class Competition(
         val id: String?, val date: String?, val session: String?, val status: Status?, val timeValid: Boolean,
-        val home: Side?, val away: Side?, val networks: List<String>, val classCard: String?,
+        val home: Side?, val away: Side?, val networks: List<String>, val classCard: String?, val teamNetworks: List<String>,
     )
 
     private class Event(val id: String?, val date: String?, val endDate: String?, val name: String?, val status: Status?, val competitions: List<Competition>)
 
-    private fun read(src: BufferedSource, league: String, nowMs: Long, classes: Set<String>?): List<Game> {
+    private fun read(src: BufferedSource, league: String, nowMs: Long, classes: Set<String>?, team: ((JsonReader) -> Unit)? = null): List<Game> {
         val r = reader(src)
         val out = ArrayList<Game>()
         obj(r) { name ->
             when (name) {
+                "team" -> if (team != null) team(r) else return@obj false
                 "events" -> array(r) { out += games(event(r), league, nowMs, classes) }
                 "scores" -> array(r) { obj(r) { n -> if (n == "events") { array(r) { out += games(event(r), league, nowMs, classes) }; true } else false } }
                 else -> return@obj false
@@ -84,7 +110,7 @@ object EspnJson {
         val name = e.name ?: return emptyList()
         if (league.startsWith("racing/")) {
             return e.competitions.mapNotNull { c ->
-                game(c.id, league, c.date, null, c.status, c.timeValid, listOfNotNull(name, session(c.session)).joinToString(" · "), null, null, c.networks, nowMs)
+                game(c.id, league, c.date, null, c.status, c.timeValid, listOfNotNull(name, session(c.session)).joinToString(" · "), null, null, c.networks, emptyList(), nowMs)
             }
         }
         // The tours' feeds also list WTA 125, ITF and Challenger events, which TV guides don't show.
@@ -96,12 +122,13 @@ object EspnJson {
         val (home, away) = if (card) fighters(name) else first?.home to first?.away
         val status = if (card || first == null) e.status else first.status
         val networks = e.competitions.flatMap { it.networks }.distinct()
-        return listOfNotNull(game(e.id, league, e.date, e.endDate, status, first?.timeValid ?: true, name, home, away, networks, nowMs))
+        val teamNetworks = e.competitions.flatMap { it.teamNetworks }.distinct()
+        return listOfNotNull(game(e.id, league, e.date, e.endDate, status, first?.timeValid ?: true, name, home, away, networks, teamNetworks, nowMs))
     }
 
     private fun game(
         id: String?, league: String, date: String?, endDate: String?, status: Status?, timeValid: Boolean,
-        title: String, home: Side?, away: Side?, networks: List<String>, nowMs: Long,
+        title: String, home: Side?, away: Side?, networks: List<String>, teamNetworks: List<String>, nowMs: Long,
     ): Game? {
         if (id == null) return null
         val start = time(date) ?: return null
@@ -122,7 +149,7 @@ object EspnJson {
         }
         // Only tennis and golf tournaments: every cricket match "ends" at 23:59Z the next day.
         val allDay = (tennis || league.startsWith("golf/")) && end != null && end - start > 20 * HOUR
-        return Game(id, league, start, end, allDay, state, text, title, home, away, networks, timeValid)
+        return Game(id, league, start, end, allDay, state, text, title, home, away, networks, timeValid, teamNetworks)
     }
 
     private fun event(r: JsonReader): Event {
@@ -157,6 +184,7 @@ object EspnJson {
         var away: Side? = null
         var classCard: String? = null
         val networks = ArrayList<String>()
+        val teamNetworks = ArrayList<String>()
         obj(r) { n ->
             when (n) {
                 "id" -> id = string(r)
@@ -168,12 +196,36 @@ object EspnJson {
                 "competitors" -> array(r) {
                     competitor(r)?.let { (side, at) -> if (at == "home") home = side else if (at == "away") away = side }
                 }
-                "broadcasts" -> array(r) { obj(r) { b -> if (b == "names") { strings(r, networks); true } else false } }
+                "broadcasts" -> array(r) { broadcast(r, networks, teamNetworks) }
                 else -> return@obj false
             }
             true
         }
-        return Competition(id, date, session, status, timeValid, home, away, networks.distinct(), classCard)
+        return Competition(id, date, session, status, timeValid, home, away, networks.distinct(), classCard, teamNetworks.distinct())
+    }
+
+    /**
+     * A scoreboard's `{"market":"home","names":["MSG"]}`, or a team schedule's `{"market":{"type":"Home"},"media":{"shortName":"MSG"}}`.
+     * A home or away market is a side's own channel.
+     */
+    private fun broadcast(r: JsonReader, into: MutableList<String>, teams: MutableList<String>) {
+        var market: String? = null
+        val names = ArrayList<String>()
+        obj(r) { b ->
+            when (b) {
+                "names" -> strings(r, names)
+                "market" -> market = if (r.peek() == JsonReader.Token.BEGIN_OBJECT) {
+                    var type: String? = null
+                    obj(r) { m -> if (m == "type") { type = string(r); true } else false }
+                    type
+                } else string(r)
+                "media" -> obj(r) { m -> if (m == "shortName") { string(r)?.let(names::add); true } else false }
+                else -> return@obj false
+            }
+            true
+        }
+        into += names
+        if (market?.lowercase() == "home" || market?.lowercase() == "away") teams += names
     }
 
     /** A team and where it plays ("home" or "away"); null without a name. */
@@ -185,6 +237,7 @@ object EspnJson {
         var display: String? = null
         var short: String? = null
         var nick: String? = null
+        var logo: String? = null
         obj(r) { n ->
             when (n) {
                 "homeAway" -> at = string(r)
@@ -196,6 +249,8 @@ object EspnJson {
                         "displayName" -> display = string(r)
                         "shortDisplayName" -> short = string(r)
                         "name" -> nick = string(r)
+                        "logo" -> logo = string(r)
+                        "logos" -> array(r) { obj(r) { l -> if (l == "href" && logo == null) { logo = string(r); true } else false } }
                         else -> return@obj false
                     }
                     true
@@ -205,7 +260,7 @@ object EspnJson {
             true
         }
         val name = display ?: short ?: nick ?: return null
-        return Side(id, name, short ?: name, listOfNotNull(display, short, nick).distinct(), score, winner) to at
+        return Side(id, name, short ?: name, listOfNotNull(display, short, nick).distinct(), score, winner, logo?.takeIf { it.startsWith("https://") }) to at
     }
 
     /** A string, or an object's `displayValue`. */

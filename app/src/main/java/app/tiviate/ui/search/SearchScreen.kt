@@ -135,6 +135,9 @@ fun SearchScreen(sports: Boolean = false, radar: Boolean = false) {
     val liveOnlyChip = remember { FocusRequester() }
     // "Choose a channel": each row's label and channel, for a game in the guide or on the board alike.
     var choosing by remember { mutableStateOf<List<Pair<String, ChannelEntity>>?>(null) }
+    // A board game's channels: each with why, the pick remembered for the game or (the switch) its team.
+    var choosingGame by remember { mutableStateOf<BoardGame?>(null) }
+    var forTeam by remember { mutableStateOf(false) }
     var menu by remember { mutableStateOf<BoardGame?>(null) }
     // Spoiler-free: the games whose score the viewer asked to see (this visit only).
     var revealed by remember { mutableStateOf(emptySet<String>()) }
@@ -327,6 +330,12 @@ fun SearchScreen(sports: Boolean = false, radar: Boolean = false) {
         scope.launch { focusSoon(card ?: body) }
     }
 
+    fun closeGameChoice() {
+        choosingGame = null
+        val card = opener[0]
+        scope.launch { focusSoon(card ?: body) }
+    }
+
     fun closeMenu() {
         menu = null
         val card = opener[0]
@@ -356,10 +365,11 @@ fun SearchScreen(sports: Boolean = false, radar: Boolean = false) {
         }
         val best = g.channels.firstOrNull()
         when {
-            best == null -> toast = t("None of your channels lists this game yet")
+            best == null -> toast = noChannelText(g) ?: t("None of your channels lists this game yet")
             // A tournament's start is only a date: no reminder at midnight in New York, its channels play.
+            // The viewer's pick plays at once.
             game.state == GameState.LIVE || game.allDay || game.startMs - System.currentTimeMillis() <= 10 * 60_000L ->
-                choose(g.channels.map { channelLabel(it) to it.channel })
+                if (best.why == app.tiviate.data.Why.PICKED || g.channels.size == 1) play(best.channel) else { forTeam = false; choosingGame = g }
             else -> remindOf(best.channel, gameName(g), game.startMs)
         }
     }
@@ -491,7 +501,7 @@ fun SearchScreen(sports: Boolean = false, radar: Boolean = false) {
         Modifier.fillMaxSize().backgroundWithHole(Tokens.Background, { videoRect.takeIf { current != null } }).imePadding().testTag(if (sports) "sports_screen" else if (radar) "radar_screen" else "search_screen")
             .onPreviewKeyEvent { if (it.type == KeyEventType.KeyDown) moved = true; false }
             // While a dialog is open, the cards behind it can't take the focus.
-            .focusProperties { onEnter = { if (choosing != null || menu != null || upcoming != null) cancelFocusChange() } }.focusGroup(),
+            .focusProperties { onEnter = { if (choosing != null || choosingGame != null || menu != null || upcoming != null) cancelFocusChange() } }.focusGroup(),
     ) {
     if (phone && current != null) {
         VideoSlot(app.tiviate.data.DisplayMode.FIT, 100, Modifier.fillMaxWidth().heightIn(max = 280.dp).aspectRatio(16f / 9f).testTag("search_video"), onBounds = { videoRect = it })
@@ -817,6 +827,24 @@ fun SearchScreen(sports: Boolean = false, radar: Boolean = false) {
             tag = "sports_channels", onDismiss = ::closeChoice,
         )
         BackHandler { closeChoice() }
+    }
+    choosingGame?.let { g ->
+        // "Always use TSN 1 for the Canadiens": the followed side's, else the home side's.
+        val team = sides(g).filter { it.id != null }.let { s -> s.firstOrNull { it.id in g.followed } ?: g.game.home?.takeIf { it.id != null } }
+        ChoiceDialog(
+            t("Choose a channel"),
+            g.channels.map { c ->
+                Choice(channelLabel(c), c.channel.stableKey == current?.stableKey, detail = whyText(c)) {
+                    closeGameChoice()
+                    val teamId = team?.id?.takeIf { forTeam }
+                    graph.appScope.launch { graph.scores.rememberPick(g.game, teamId, c.channel); reload++ }
+                    play(c.channel)
+                }
+            },
+            toggle = team?.let { side -> app.tiviate.ui.player.ToggleChoice(tf("Always use it for %s", side.name), forTeam) { forTeam = it } },
+            tag = "sports_channels", onDismiss = ::closeGameChoice,
+        )
+        BackHandler { closeGameChoice() }
     }
     menu?.let { g ->
         ChoiceDialog(

@@ -3,6 +3,7 @@ package app.tiviate.core.match
 import app.tiviate.core.sports.Game
 import app.tiviate.core.sports.League
 import app.tiviate.core.sports.Leagues
+import app.tiviate.core.sports.Networks
 import app.tiviate.core.sports.Side
 import java.text.Normalizer
 
@@ -49,8 +50,13 @@ object GameMatcher {
         return !elsewhere(text, game, league) && named(text, home, away, league).let { (h, a) -> h && a }
     }
 
-    /** True when [channelName] is [network]'s own channel: "FOX 5 New York" for FOX, but not "Fox News", "ESPN 2" or "CBS Sports Network". */
-    fun network(network: String, channelName: String): Boolean {
+    /**
+     * True when [channelName] is [network]'s own channel: "FOX 5 New York" for FOX, but not "Fox News", "ESPN 2" or "CBS Sports
+     * Network". A channel tagged with another country than the network's ([Networks]) is another channel ("CA: USA Network").
+     */
+    fun network(network: String, channelName: String, group: String? = null): Boolean {
+        val country = Networks.of(network)?.country
+        if (country != null && ChannelCountry.of(channelName, group).let { it != null && it != country }) return false
         val channel = fold(NameNormalizer.normalize(channelName))
         return networkTerms(network).map(::fold).any { name ->
             val next = channel.removePrefix(name).substringBefore(' ')
@@ -61,8 +67,9 @@ object GameMatcher {
     /** Channel names to look for when the feed lists [network]; none for streaming apps ("ESPN+", "Peacock", "NBA League Pass"). */
     fun networkTerms(network: String): List<String> {
         val folded = fold(network)
-        if (network.trim().endsWith("+") || ".com" in network.lowercase() || STREAMING.foundIn(folded)) return emptyList()
-        val names = SHORT_FORMS[folded.trim()] ?: listOf(NON_WORD.replace(network.lowercase(), " ").trim())
+        val known = Networks.of(network)?.names
+        if (known == null && (network.trim().endsWith("+") || ".com" in network.lowercase() || STREAMING.foundIn(folded))) return emptyList()
+        val names = known ?: listOf(NON_WORD.replace(network.lowercase(), " ").trim())
         // The channel search keeps "ESPN2" as one word and "ESPN 2" as two: look for both.
         return names.flatMap { listOf(it, fold(it).trim()) }.distinct()
     }
@@ -123,20 +130,6 @@ object GameMatcher {
         "sheffield united" to listOf("sheff utd"),
     ).mapKeys { fold(it.key) }
 
-    /** ESPN's short network names, as channels are called. */
-    private val SHORT_FORMS = mapOf(
-        "usa net" to listOf("usa network"),
-        "nhl net" to listOf("nhl network"),
-        "nfl net" to listOf("nfl network"),
-        "mlb net" to listOf("mlb network"),
-        "fs1" to listOf("fox sports 1", "fs1"),
-        "fs2" to listOf("fox sports 2", "fs2"),
-        "cbssn" to listOf("cbs sports network"),
-        "btn" to listOf("big ten network"),
-        "accn" to listOf("acc network"),
-        "secn" to listOf("sec network"),
-        "tele" to listOf("telemundo"),
-    ).mapKeys { fold(it.key).trim() }
     private val STREAMING = words(
         "app", "league pass", "season pass", "peacock", "apple tv", "prime video", "amazon", "dazn", "netflix", "max", "hulu",
         "youtube", "fubo", "sling", "ppv", "pay per view",

@@ -491,6 +491,20 @@ data class AppSettings(
     val sportsLiveOnly: Boolean = false,
     /** A goal of a followed team (football, hockey) pops up over any screen while Tiviate is open. */
     val goalAlerts: Boolean = true,
+    /** Choose a channel's remembered picks, each as [SportsPicks] keeps it. */
+    val sportsPicks: Set<String> = emptySet(),
+    /** Countries ("US", "GB") whose channels a game's list puts first; empty: none. */
+    val sportsCountries: Set<String> = emptySet(),
+    /** The playlist games are looked for in; null: the one in use. */
+    val sportsPlaylistId: Long? = null,
+    /** Followed teams' games are recorded when a channel is found for them (off by default). */
+    val sportsRecordTeams: Boolean = false,
+    /** Tiviate opens on Sports (off by default). */
+    val sportsMode: Boolean = false,
+    /** Kick-offs, goals and results of followed teams as notifications while Tiviate is closed (off by default). */
+    val sportsAlertsClosed: Boolean = false,
+    /** What those notifications last told, as [app.tiviate.core.sports.SportsAlerts] keeps it. */
+    val sportsAlertState: String = "",
     // --- B2: appearance
     val accent: AccentColor = AccentColor.CYAN,
     val backgroundTheme: BackgroundTheme = BackgroundTheme.DARK,
@@ -806,6 +820,13 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
             p[SPORTS_PREVIEW] = next.sportsPreview
             p[SPORTS_LIVE_ONLY] = next.sportsLiveOnly
             p[GOAL_ALERTS] = next.goalAlerts
+            p[SPORTS_PICKS] = next.sportsPicks
+            p[SPORTS_COUNTRIES] = next.sportsCountries
+            p.setOrRemove(SPORTS_PLAYLIST, next.sportsPlaylistId)
+            p[SPORTS_RECORD_TEAMS] = next.sportsRecordTeams
+            p[SPORTS_MODE] = next.sportsMode
+            p[SPORTS_ALERTS_CLOSED] = next.sportsAlertsClosed
+            p[SPORTS_ALERT_STATE] = next.sportsAlertState
             p[ACCENT] = next.accent.name
             p[BACKGROUND] = next.backgroundTheme.name
             p[FONT_SIZE] = next.fontSize.name
@@ -1044,6 +1065,13 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         sportsPreview = p[SPORTS_PREVIEW] ?: false,
         sportsLiveOnly = p[SPORTS_LIVE_ONLY] ?: false,
         goalAlerts = p[GOAL_ALERTS] ?: true,
+        sportsPicks = p[SPORTS_PICKS] ?: emptySet(),
+        sportsCountries = p[SPORTS_COUNTRIES] ?: emptySet(),
+        sportsPlaylistId = p[SPORTS_PLAYLIST],
+        sportsRecordTeams = p[SPORTS_RECORD_TEAMS] ?: false,
+        sportsMode = p[SPORTS_MODE] ?: false,
+        sportsAlertsClosed = p[SPORTS_ALERTS_CLOSED] ?: false,
+        sportsAlertState = p[SPORTS_ALERT_STATE] ?: "",
         accent = enumOr(p[ACCENT], AccentColor.CYAN),
         backgroundTheme = enumOr(p[BACKGROUND], BackgroundTheme.DARK),
         fontSize = enumOr(p[FONT_SIZE], FontSize.MEDIUM),
@@ -1185,7 +1213,8 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         private val SYNC_LAST_RESULT = stringPreferencesKey("sync_last_result")
         /** Settings this device keeps to itself: never in a backup or a synced setup. */
         // The phone link's fixed code (PR #181) and local MCP server settings stay on this device, out of backups and sync.
-        fun deviceOnly(key: String) = key.startsWith("sync_") || key.startsWith("mcp_") || key == "last_update_check" || key == "ai_key" || key == "phone_fixed_code"
+        fun deviceOnly(key: String) = key.startsWith("sync_") || key.startsWith("mcp_") || key == "last_update_check" || key == "ai_key" || key == "phone_fixed_code" ||
+            key == "sports_alert_state" // what this device's sports notifications already told
         /** Also left out of a synced setup (a backup keeps them): where this device is, its profile and folders, its upgrade step. */
         fun syncLocal(key: String) = deviceOnly(key) || key in SYNC_LOCAL
         private val SYNC_LOCAL = setOf(
@@ -1196,6 +1225,8 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
             "prefer_software_decoder", "prefer_software_audio", "tunneling", "match_refresh_rate", "buffer_preset",
             "audio_passthrough", "video_texture_view", "audio_offset_ms", "stereo_upmix", "stereo_upmix_mode", "prefer_surround",
             "volume_boost_db", "night_mode",
+            // A phone's notifications while closed; the TV it syncs with has none.
+            "sports_alerts_closed",
         )
         private val SKIPPED_UPDATE = stringPreferencesKey("skipped_update")
         private val AUDIO_OFFSET = intPreferencesKey("audio_offset_ms")
@@ -1295,6 +1326,13 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         private val SPORTS_PREVIEW = booleanPreferencesKey("sports_preview")
         private val SPORTS_LIVE_ONLY = booleanPreferencesKey("sports_live_only")
         private val GOAL_ALERTS = booleanPreferencesKey("goal_alerts")
+        private val SPORTS_PICKS = stringSetPreferencesKey("sports_picks")
+        private val SPORTS_COUNTRIES = stringSetPreferencesKey("sports_countries")
+        private val SPORTS_PLAYLIST = longPreferencesKey("sports_playlist")
+        private val SPORTS_RECORD_TEAMS = booleanPreferencesKey("sports_record_teams")
+        private val SPORTS_MODE = booleanPreferencesKey("sports_mode")
+        private val SPORTS_ALERTS_CLOSED = booleanPreferencesKey("sports_alerts_closed")
+        private val SPORTS_ALERT_STATE = stringPreferencesKey("sports_alert_state")
         private val ACCENT = stringPreferencesKey("accent")
         private val BACKGROUND = stringPreferencesKey("background_theme")
         private val FONT_SIZE = stringPreferencesKey("font_size")

@@ -123,6 +123,25 @@ internal fun scoreHidden(g: BoardGame, mode: ScoreSpoilers, revealed: Set<String
 /** "SHOWING IT · Beacon Sports" or "MAYBE · Aurora News". */
 internal fun channelLabel(c: GameChannel): String = (if (c.seen == Seen.SURE) t("SHOWING IT") else t("MAYBE")) + " · " + c.channel.name
 
+/** Why a channel is suggested, in a few words. */
+internal fun whyText(c: GameChannel): String = when (c.why) {
+    app.tiviate.data.Why.PICKED -> t("Your pick")
+    app.tiviate.data.Why.GUIDE -> t("In your TV guide at that time")
+    app.tiviate.data.Why.NAMED -> t("The channel is named after the game")
+    app.tiviate.data.Why.TEAM -> c.network?.let { tf("The team's own channel (%s)", it) } ?: t("The team's own channel")
+    app.tiviate.data.Why.NETWORK -> c.network?.let { tf("ESPN lists %s", it) } ?: t("A broadcaster ESPN lists")
+}
+
+/** Why a game has no channel, in plain words; null when its channels weren't looked up. */
+internal fun noChannelText(g: BoardGame): String? = when (g.noChannel) {
+    app.tiviate.data.NoChannel.HIDDEN -> t("Only on a channel you hid")
+    app.tiviate.data.NoChannel.NO_BROADCASTER -> tf(
+        "No channel in your playlist for %s", g.game.networks.filter { app.tiviate.core.match.GameMatcher.networkTerms(it).isNotEmpty() }.joinToString(", "),
+    )
+    app.tiviate.data.NoChannel.NO_GUIDE -> t("Your TV guide has no programme for it at that time")
+    null -> null
+}
+
 @Composable
 private fun GameRow(
     games: List<BoardGame>, tag: String, mine: Boolean, first: FocusRequester?, onOk: (BoardGame) -> Unit, onHold: (BoardGame) -> Unit,
@@ -203,7 +222,7 @@ private fun WhereLine(g: BoardGame) {
     if (game.state == GameState.POST || !game.timeValid) return
     val best = g.channels.firstOrNull()
     if (best == null) {
-        Text(t("Not on your channels"), maxLines = 1, style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
+        Text(noChannelText(g) ?: t("Not on your channels"), maxLines = 2, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
         return
     }
     val sure = best.seen == Seen.SURE

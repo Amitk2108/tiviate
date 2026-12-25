@@ -1,0 +1,139 @@
+{
+ "team": {
+  "id": "10",
+  "displayName": "Montreal Canadiens",
+  "recordSummary": "18-12-8",
+  "standingSummary": "4th in Atlantic Division",
+  "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/mtl.png"
+ },
+ "events": [
+  {
+   "id": "401892987",
+   "date": "2026-12-23T00:00Z",
+   "name": "Montreal Canadiens at Columbus Blue Jackets",
+   "competitions": [
+    {
+     "id": "401892987",
+     "date": "2026-12-23T00:00Z",
+     "timeValid": true,
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": true,
+       "score": {
+        "value": 4.0,
+        "displayValue": "4"
+       },
+       "team": {
+        "id": "29",
+        "displayName": "Columbus Blue Jackets",
+        "shortDisplayName": "Blue Jackets",
+        "nickname": "Blue Jackets",
+        "logos": [
+         {
+          "href": "https://a.espncdn.com/i/teamlogos/nhl/500/cbj.png"
+         }
+        ]
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": false,
+       "score": {
+        "value": 3.0,
+        "displayValue": "3"
+       },
+       "team": {
+        "id": "10",
+        "displayName": "Montreal Canadiens",
+        "shortDisplayName": "Canadiens",
+        "nickname": "Canadiens",
+        "logos": [
+         {
+          "href": "https://a.espncdn.com/i/teamlogos/nhl/500/mtl.png"
+         }
+        ]
+       }
+      }
+     ],
+     "status": {
+      "type": {
+       "state": "post",
+       "shortDetail": "Final/OT"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "401892997",
+   "date": "2026-12-27T00:00Z",
+   "name": "Toronto Maple Leafs at Montreal Canadiens",
+   "competitions": [
+    {
+     "id": "401892997",
+     "date": "2026-12-27T00:00Z",
+     "timeValid": true,
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": false,
+       "score": null,
+       "team": {
+        "id": "10",
+        "displayName": "Montreal Canadiens",
+        "shortDisplayName": "Canadiens",
+        "nickname": "Canadiens",
+        "logos": [
+         {
+          "href": "https://a.espncdn.com/i/teamlogos/nhl/500/mtl.png"
+         }
+        ]
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": false,
+       "score": null,
+       "team": {
+        "id": "21",
+        "displayName": "Toronto Maple Leafs",
+        "shortDisplayName": "Maple Leafs",
+        "nickname": "Maple Leafs",
+        "logos": [
+         {
+          "href": "https://a.espncdn.com/i/teamlogos/nhl/500/tor.png"
+         }
+        ]
+       }
+      }
+     ],
+     "status": {
+      "type": {
+       "state": "pre",
+       "shortDetail": "12/26 - 7:00 PM EST"
+      }
+     },
+     "broadcasts": [
+      {
+       "market": {
+        "type": "Home"
+       },
+       "media": {
+        "shortName": "TSN2"
+       }
+      },
+      {
+       "market": {
+        "type": "National"
+       },
+       "media": {
+        "shortName": "SN"
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
