@@ -25,4 +25,13 @@ class OptionCardsTest {
     fun theChannelWatchedBeforeIsCalledLastChannel() {
         assertEquals("Last channel", OPTION_CARD_TITLES["option_previous"])
     }
+
+    /** "This game" came after viewers saved their own order: there it goes before Sources, not last. */
+    @Test
+    fun aNewerCardGoesBeforeItsNeighbourInASavedOrder() {
+        val saved = listOf("option_channels", "option_sources", "option_settings")
+        val thisGame = app.tiviate.ui.player.optionOrder(saved, "option_this_game")
+        org.junit.Assert.assertTrue(thisGame > app.tiviate.ui.player.optionOrder(saved, "option_channels"))
+        org.junit.Assert.assertTrue(thisGame < app.tiviate.ui.player.optionOrder(saved, "option_sources"))
+    }
 }

@@ -14,6 +14,13 @@ object EventChannels {
     private val VERSUS = Regex("""\S\s+(?:vs?\.?|@|x)\s+\S""", RegexOption.IGNORE_CASE)
     private val TIME = Regex("""\b\d{1,2}[:.h]\d{2}\b|\b\d{1,2}\s?(?:am|pm)\b""", RegexOption.IGNORE_CASE)
 
+    private val DATE = Regex("""\b\d{1,2}[./-]\d{1,2}(?:[./-]\d{2,4})?\b|\b\d{1,2}(?:st|nd|rd|th)?\s+(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)""", RegexOption.IGNORE_CASE)
+    private val EVENT_WORD = Regex("""(?<!main )\bevents?\b|\bppv\b""", RegexOption.IGNORE_CASE) // not Sky Sports Main Event
+
+    /** A channel a provider renames for each event (in an event group, or named with a date, a time or "Event"): its number says nothing tomorrow. */
+    fun renamedDaily(channelName: String, group: String?): Boolean =
+        isEventGroup(group) || TIME.containsMatchIn(channelName) || DATE.containsMatchIn(channelName) || EVENT_WORD.containsMatchIn(channelName)
+
     fun isEventGroup(group: String?): Boolean = group != null && fold(group).let { g -> GROUPS.any { g.contains(it) } }
 
     /** True when the channel's name carries an event: a matchup, a start time, or at least two words of its own. */

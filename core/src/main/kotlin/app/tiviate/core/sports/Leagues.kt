@@ -4,7 +4,8 @@ package app.tiviate.core.sports
  * A competition on ESPN's scoreboards. [words] name it in TV guides, [notWords] name look-alikes that rule a programme
  * out; [onIn] holds the countries where it is on by default (null: everywhere, empty: nowhere); [query] goes on its
  * scoreboard request; [event] leagues have no teams (F1, UFC, tennis); [lateMin] is how long after the start a
- * programme showing it may begin; without [guesses] the guide only ever gives SHOWING IT, never MAYBE.
+ * programme showing it may begin; without [guesses] the guide only ever gives SHOWING IT, never MAYBE. A [women]'s league's
+ * guide programmes may say "women's" without being another game.
  */
 data class League(
     val id: String,
@@ -18,6 +19,7 @@ data class League(
     val lateMin: Int = 45,
     val notWords: List<String> = emptyList(),
     val guesses: Boolean = true,
+    val women: Boolean = false,
 )
 
 /** The leagues Sports can show, in Settings' order. Names and groups in plain English are keys for t(). */
@@ -91,6 +93,10 @@ object Leagues {
         ),
         League("hockey/nhl", "NHL", US, listOf("nhl"), setOf("US", "CA")),
         League("baseball/mlb", "MLB", US, listOf("mlb"), setOf("US", "CA", "DO")),
+        // Where ESPN has a scoreboard for them (AHL, ECHL, QMJHL, darts, boxing, wrestling and MotoGP it hasn't): on nowhere until picked.
+        League("basketball/wnba", "WNBA", US, listOf("wnba"), emptySet(), women = true),
+        League("football/cfl", "CFL", US, listOf("cfl"), emptySet()),
+        League("hockey/pwhl", "PWHL", US, listOf("pwhl"), emptySet(), women = true),
         cricket(CRICKET_INTL, "International cricket", setOf("GB", "IE", "AU", "NZ", "IN", "PK", "BD", "LK", "ZA"), "cricket", "test match", "odi", "t20"),
         cricket("cricket/8048", "IPL", setOf("IN", "PK", "BD", "LK"), "ipl", "indian premier league"),
         cricket("cricket/8044", "Big Bash League", setOf("AU", "NZ"), "big bash", "bbl"),
