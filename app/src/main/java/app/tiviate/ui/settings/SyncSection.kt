@@ -149,6 +149,9 @@ private fun CloudSync(onJoined: suspend (SyncResult) -> Unit) {
     var shown by remember { mutableStateOf(false) }
     var removing by remember { mutableStateOf<app.tiviate.data.backup.CloudDevice?>(null) }
     var confirm by remember { mutableStateOf<String?>(null) } // "change" or "delete"
+    var link by remember { mutableStateOf<String?>(null) }
+    // A link code lasts 10 minutes on the relay: it goes from the screen then too.
+    link?.let { l -> LaunchedEffect(l) { delay(app.tiviate.data.backup.LinkCode.LIFETIME_MS); if (link == l) link = null } }
     val unreachable = t("Couldn't reach the sync server. Check the connection and try again.")
     // Long work goes on in the app's scope (leaving the screen doesn't cut a sync short); only its answer comes back here.
     // While a step runs it says so: a press meanwhile isn't silently lost (it's ignored until the step is done).
@@ -164,9 +167,23 @@ private fun CloudSync(onJoined: suspend (SyncResult) -> Unit) {
         ActionButton(if (busy) t("Starting…") else t("Start syncing with a new code"), {
             work { graph.deviceSync.startCloud(); shown = true; null }
         }, primary = true, tag = "sync_cloud_start")
-        Caption(t("Already syncing on another device? Enter its code:"))
+        Caption(t("Already syncing on another device? On it, choose Settings → Sync → \"Link a device with a one-time code\" and enter that code here (its sync code works too):"))
         CloudJoin(onJoined)
     } else {
+        val current = link
+        if (current == null) {
+            NavRow(t("Link a device with a one-time code"), {
+                work { link = graph.deviceSync.offerCloudLink(); null }
+            }, tag = "sync_cloud_link", caption = t("A short code for the new device that works once, within 10 minutes. Your sync code isn't shown."))
+        } else {
+            InfoRow(t("One-time code"), caption = t("Enter it on the new device: Settings → Sync → Sync code, or \"Restore with a sync code\" on its first screen. It works once, within 10 minutes.")) {
+                Text(
+                    app.tiviate.data.backup.LinkCode.pretty(current), modifier = Modifier.testTag("sync_cloud_link_code"),
+                    style = TextStyle(color = Tokens.Cyan, fontSize = 26.sp, fontWeight = FontWeight.Bold, letterSpacing = 3.sp),
+                )
+            }
+            NavRow(t("Cancel the one-time code"), { link = null; graph.appScope.launch { graph.deviceSync.cancelCloudLink(current) } }, tag = "sync_cloud_link_cancel")
+        }
         InfoRow(t("Your sync code"), caption = t("Enter it on your other devices: Settings → Sync → Sync code, or \"Restore with a sync code\" on a new one.")) {
             Text(
                 if (shown) app.tiviate.data.backup.SyncCode.pretty(code) else "••••-••••-••••-" + code.takeLast(4),
@@ -233,15 +250,27 @@ internal fun CloudJoin(
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     var missing by remember { mutableStateOf<List<app.tiviate.data.db.PlaylistEntity>>(emptyList()) }
-    val badCode = t("A sync code has 16 letters and numbers, like K7QM-2XRP-9DTA-HW4C.")
+    // A link code works once: the sync code it brought stays here, for another try when joining failed.
+    val taken = remember { HashMap<String, String>() }
+    val badCode = t("Enter the one-time code (10 letters and numbers, like K7QM2-XRP9D) or the sync code (16, like K7QM-2XRP-9DTA-HW4C).")
+    val usedLink = t("This one-time code was used already, ran out after 10 minutes, or is mistyped. Make a new one on the other device.")
+    val unreachable = t("Couldn't reach the sync server. Check the connection and try again.")
     fun join(text: String) {
-        val code = app.tiviate.data.backup.SyncCode.parse(text) ?: run { error = badCode; return }
+        val code = app.tiviate.data.backup.SyncCode.parse(text)
+        val link = if (code == null) app.tiviate.data.backup.LinkCode.parse(text) else null
+        if (code == null && link == null) { error = badCode; return }
         if (busy) return
         busy = true
         error = null
         // In the app's scope: a restore goes on if the viewer leaves the screen.
         graph.appScope.launch {
-            val result = graph.deviceSync.joinCloud(code)
+            val real = code ?: link!!.let { l ->
+                taken[l] ?: runCatching { graph.deviceSync.takeCloudLink(l) }.getOrElse { e ->
+                    scope.launch { busy = false; error = if (e is app.tiviate.data.backup.CloudMissing) usedLink else unreachable }
+                    return@launch
+                }.also { taken[l] = it }
+            }
+            val result = graph.deviceSync.joinCloud(real)
             val lacking = graph.db.playlists().all().filter { it.needsLogin }
             scope.launch {
                 busy = false
@@ -258,7 +287,7 @@ internal fun CloudJoin(
     }
     val first = remember { androidx.compose.ui.focus.FocusRequester() }
     if (autoFocus) LaunchedEffect(Unit) { app.tiviate.ui.player.focusSoon(first) }
-    TvTextField(t("Sync code"), typed, { typed = it.take(24) }, Modifier.focusRequester(first), tag = "sync_cloud_join_code", hint = "XXXX-XXXX-XXXX-XXXX", keyboardType = androidx.compose.ui.text.input.KeyboardType.Text)
+    TvTextField(t("One-time code or sync code"), typed, { typed = it.take(24) }, Modifier.focusRequester(first), tag = "sync_cloud_join_code", hint = "XXXXX-XXXXX", keyboardType = androidx.compose.ui.text.input.KeyboardType.Text)
     ActionButton(if (busy) t("Getting your setup…") else t("Join"), { join(typed) }, primary = true, tag = "sync_cloud_join")
     if (app.tiviate.ui.LocalFormFactor.current == app.tiviate.ui.FormFactor.TV) {
         app.tiviate.ui.components.PhonePanel(app.tiviate.data.PhoneLink.Form.SYNC_CODE, { f -> f["sync_code"]?.let { scope.launch { typed = it; join(it) } } }, Modifier.fillMaxWidth())
@@ -281,7 +310,7 @@ internal fun SyncCodeDialog(onClose: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
         Text(t("Restore with a sync code"), style = TextStyle(color = Tokens.Text, fontSize = Tokens.HeadingSize, fontWeight = FontWeight.SemiBold))
-        if (!lacking) Caption(t("Enter the sync code of your other devices: Settings → Sync on one of them shows it. Their playlists, favourites and settings come to this one."))
+        if (!lacking) Caption(t("On one of your other devices, open Settings → Sync and choose \"Link a device with a one-time code\", then enter that code here (its sync code works too). Their playlists, favourites and settings come to this one."))
         CloudJoin(
             autoFocus = true,
             onJoined = { result ->

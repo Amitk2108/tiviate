@@ -103,3 +103,46 @@ test("setups no device opened for 180 days are cleaned up; read ones stay", asyn
   assert.equal((await call(e, "GET")).status, 200);
   assert.equal((await call(e, "GET", { token: "x".repeat(43) })).status, 404);
 });
+
+const link = (e, method, { token = TOKEN, body, headers = {} } = {}) =>
+  relay.fetch(new Request("https://sync.example/v1/link", {
+    method, body, headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}), ...headers },
+  }), e);
+
+test("a link code's sealed sync code is handed out once, under the token's hash only", async () => {
+  const e = env();
+  const sealed = new Uint8Array([1, 9, 8, 7]);
+  assert.equal((await link(e, "GET")).status, 404);
+  assert.equal((await link(e, "PUT", { body: sealed })).status, 201);
+  assert.equal((await link(e, "PUT", { body: sealed })).status, 409, "the same link code twice");
+  const row = e.DB.sql.prepare("SELECT id, expires FROM links").get();
+  assert.equal(row.id, await idOf(`Bearer ${TOKEN}`));
+  assert.ok(row.expires <= Date.now() + 10 * 60_000 && row.expires > Date.now() + 9 * 60_000, "10 minutes");
+  const got = await link(e, "GET");
+  assert.equal(got.status, 200);
+  assert.deepEqual(new Uint8Array(await got.arrayBuffer()), sealed);
+  assert.equal((await link(e, "GET")).status, 404, "used up");
+  assert.equal(e.DB.sql.prepare("SELECT COUNT(*) AS n FROM links").get().n, 0);
+});
+
+test("a link code runs out after 10 minutes and can be taken back", async () => {
+  const e = env();
+  await link(e, "PUT", { body: "a" });
+  e.DB.sql.prepare("UPDATE links SET expires = ?").run(Date.now() - 1);
+  assert.equal((await link(e, "GET")).status, 404, "ran out");
+  await link(e, "PUT", { token: "y".repeat(43), body: "b" });
+  await relay.scheduled({}, e);
+  assert.equal(e.DB.sql.prepare("SELECT COUNT(*) AS n FROM links").get().n, 1, "the daily clean-up takes only the old one");
+  assert.equal((await link(e, "DELETE", { token: "y".repeat(43) })).status, 204);
+  assert.equal((await link(e, "GET", { token: "y".repeat(43) })).status, 404, "taken back");
+});
+
+test("links: bad tokens, big or empty bodies, other methods and too many requests are refused", async () => {
+  const e = env();
+  assert.equal((await link(e, "GET", { token: "short" })).status, 401);
+  assert.equal((await link(e, "PUT", { body: new Uint8Array(4097) })).status, 413);
+  assert.equal((await link(e, "PUT", { body: new Uint8Array(0) })).status, 400);
+  assert.equal((await link(e, "POST")).status, 405);
+  assert.equal((await link({ ...env(), LIMITER: { limit: async () => ({ success: false }) } }, "GET")).status, 429);
+  assert.equal((await call(e, "GET")).status, 404, "a link isn't a setup");
+});

@@ -5,7 +5,7 @@ The app locks the setup on the device before sending it; this relay only stores 
 why: [../PRIVACY.md](../PRIVACY.md#sync-with-a-code).
 
 - `src/index.js`: the whole relay (about 100 lines).
-- `schema.sql`: its one table.
+- `schema.sql`: its two tables (setups, and one-time links).
 - `test/index.test.mjs`: `npm test` (Node 22.5+, no dependencies; Node's SQLite stands in for D1).
 - The app side: `app/src/main/java/app/tiviate/data/backup/CloudSync.kt`.
 
@@ -22,8 +22,12 @@ why: [../PRIVACY.md](../PRIVACY.md#sync-with-a-code).
   wrote first) or `If-None-Match: *` (a new code's first setup). A write without either is refused (428).
 - `DELETE /v1/sync`: deletes the setup and keeps a mark, so devices still on that code stop (410) instead of filling it
   again. **Change the sync code** in the app uses it for the old code.
-- Daily (cron): setups no device opened for 180 days are deleted.
-- At most 60 requests a minute from one address; setups up to 1.9 MB (D1 keeps up to 2 MB in a value).
+- `PUT /v1/link`: a sync code sealed with a key made from a one-time link code (the same PBKDF2 + HKDF steps, salt
+  `tiviate-link-v1`, names `link-token` / `link-key`), kept 10 minutes at most; 409 when that link code is taken.
+- `GET /v1/link`: hands it out once (read and deleted in one statement); 404 when used, run out or never made.
+- `DELETE /v1/link`: takes an unused one back.
+- Daily (cron): setups no device opened for 180 days are deleted, and so are link codes nobody used.
+- At most 60 requests a minute from one address; setups up to 1.9 MB (D1 keeps up to 2 MB in a value), links up to 4 KB.
 
 ## Setting it up (once)
 
@@ -36,6 +40,9 @@ npx wrangler d1 execute tiviate-sync --remote --file schema.sql
 npx wrangler secret put ID_PEPPER         # a long random value; keep a copy: without it no code finds its setup
 npx wrangler deploy
 ```
+
+Updating a relay that runs already: `npx wrangler d1 execute tiviate-sync --remote --file schema.sql` (it only adds
+the tables that are missing), then `npx wrangler deploy`.
 
 Put the address `wrangler deploy` prints in `CloudStore.server` (`CloudSync.kt`). Anyone can run their own copy the
 same way.

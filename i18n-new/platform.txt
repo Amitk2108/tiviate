@@ -1,0 +1,10 @@
+Already syncing on another device? On it, choose Settings → Sync → "Link a device with a one-time code" and enter that code here (its sync code works too):
+Link a device with a one-time code
+A short code for the new device that works once, within 10 minutes. Your sync code isn't shown.
+One-time code
+Enter it on the new device: Settings → Sync → Sync code, or "Restore with a sync code" on its first screen. It works once, within 10 minutes.
+Cancel the one-time code
+Enter the one-time code (10 letters and numbers, like K7QM2-XRP9D) or the sync code (16, like K7QM-2XRP-9DTA-HW4C).
+This one-time code was used already, ran out after 10 minutes, or is mistyped. Make a new one on the other device.
+One-time code or sync code
+On one of your other devices, open Settings → Sync and choose "Link a device with a one-time code", then enter that code here (its sync code works too). Their playlists, favourites and settings come to this one.
