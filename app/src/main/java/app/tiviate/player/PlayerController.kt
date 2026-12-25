@@ -332,7 +332,7 @@ class PlayerController(
         val started = engine.startCount
         val others = settings.failoverToOtherPlaylists
         scope.launch {
-            val sibling = if (others && settings.repeatsAsSources && settings.failoverWithinPlaylist) runCatching { channels.siblingSources(own) }.getOrDefault(emptyList())
+            val sibling = if (others && (settings.repeatsAsSources || settings.qualityCopiesAsOne) && settings.failoverWithinPlaylist) runCatching { channels.siblingSources(own) }.getOrDefault(emptyList())
                 .firstOrNull { it.channel.streamUrl !in tried && allowed(it.channel) } else null
             val next = if (!others) null else runCatching { channels.elsewhere(own) }.getOrDefault(emptyList())
                 .firstOrNull { it.channel.streamUrl !in tried && allowed(it.channel) }?.takeIf { copies < MAX_COPIES }

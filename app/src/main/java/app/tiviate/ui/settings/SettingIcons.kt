@@ -260,6 +260,8 @@ private val SETTING_ICONS: Map<String, ImageVector> = mapOf(
     "setting_failover" to Icons.Rounded.AltRoute,
     "setting_repeats_as_sources" to Icons.Rounded.AltRoute,
     "setting_failover_siblings" to Icons.Rounded.AltRoute,
+    "setting_quality_copies" to Icons.Rounded.HighQuality,
+    "setting_preferred_quality" to Icons.Rounded.HighQuality,
     "setting_film_speed" to Icons.Rounded.Speed,
     "setting_auto_next" to Icons.Rounded.SkipNext,
     "setting_intro_db" to Icons.Rounded.SkipNext,

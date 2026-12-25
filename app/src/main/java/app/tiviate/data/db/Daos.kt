@@ -309,6 +309,23 @@ interface ChannelDao {
            LIMIT 50""",
     )
     suspend fun siblingCandidates(playlistId: Long, excludeId: Long, ids: List<String>, namePattern: String?): List<ChannelEntity>
+
+    /** GitHub #202: the channel's quality copies (its [family]'s other rows in its own playlist): visible ones only, list order. */
+    @Query(
+        """SELECT c.* FROM channel c LEFT JOIN group_pref gp ON gp.playlistId = c.playlistId AND gp.name = c.groupName
+           WHERE c.playlistId = :playlistId AND c.qualityFamily = :family AND c.id != :excludeId AND c.hidden = 0 AND COALESCE(gp.hidden, 0) = 0
+             AND ${ChannelQuery.KIDS_OK}
+           ORDER BY c.sortIndex
+           LIMIT 50""",
+    )
+    suspend fun qualityCopies(playlistId: Long, family: String, excludeId: Long): List<ChannelEntity>
+
+    /** Rows written before quality families were stored (GitHub #202): their rank is still 0. */
+    @Query("SELECT id, originalName, name, renamed FROM channel WHERE qualityRank = 0")
+    suspend fun unranked(): List<NameRow>
+
+    @Query("UPDATE channel SET qualityFamily = :family, qualityRank = :rank WHERE id = :id")
+    suspend fun setQuality(id: Long, family: String?, rank: Int)
 }
 
 @Dao

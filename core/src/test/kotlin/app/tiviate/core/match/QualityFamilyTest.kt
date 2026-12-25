@@ -29,4 +29,13 @@ class QualityFamilyTest {
         assertEquals(QualityFamily.rank("Arte 1080i"), QualityFamily.rank("Arte FHD"))
         assertEquals(2, QualityFamily.rank("HDTV Info"))
     }
+
+    @Test
+    fun theChosenQualityFitsBestThenTheBestBelowThenTheNearestAbove() {
+        fun pick(preferred: Int, vararg ranks: Int) = ranks.maxBy { QualityFamily.fit(it, preferred) }
+        assertEquals(4, pick(4, 6, 5, 4, 3, 1))
+        assertEquals(1, pick(3, 5, 4, 1))
+        assertEquals(4, pick(3, 6, 5, 4))
+        assertEquals(6, pick(6, 2, 6, 5))
+    }
 }

@@ -2243,8 +2243,15 @@ private fun PlayerSection() {
         ToggleRow(t("Show \"Catch-up\" in the corner while the archive plays"), settings.catchupBadge, { update { it.copy(catchupBadge = !it.catchupBadge) } }, tag = "setting_catchup_badge")
         ToggleRow(t("Play from another playlist when a channel can't play"), settings.failoverToOtherPlaylists, { update { it.copy(failoverToOtherPlaylists = !it.failoverToOtherPlaylists) } }, tag = "setting_failover")
         ToggleRow(t("Play a channel's repeats as its sources"), settings.repeatsAsSources, { update { it.copy(repeatsAsSources = !it.repeatsAsSources) } }, tag = "setting_repeats_as_sources", caption = t("Multi-source lists (one channel listed with several links) show one row; the player's Sources option picks a link."))
-        // Only with repeats as sources: the player looks up a channel's other links then.
-        if (settings.repeatsAsSources) {
+        // GitHub #202 (Romerski): "DAZN F1 4K", "DAZN F1 FHD" and "DAZN F1 HD" are separate rows with their own stream ids.
+        ToggleRow(t("Show a channel's quality copies as one"), settings.qualityCopiesAsOne, { update { it.copy(qualityCopiesAsOne = !it.qualityCopiesAsOne) } }, tag = "setting_quality_copies", caption = t("Channels listed in several qualities (4K, FHD, HD, SD) show one row; the others play as its sources. Favourites and your own groups keep every row."))
+        if (settings.qualityCopiesAsOne) {
+            ValueRow(t("Quality to play first"), settings.preferredQuality.label, "setting_preferred_quality") {
+                update { it.copy(preferredQuality = app.tiviate.data.PreferredQuality.entries.after(it.preferredQuality)) }
+            }
+        }
+        // Only with repeats or quality copies as sources: the player looks up a channel's other links then.
+        if (settings.repeatsAsSources || settings.qualityCopiesAsOne) {
             ToggleRow(t("Try the channel's other sources in the same list"), settings.failoverWithinPlaylist, { update { it.copy(failoverWithinPlaylist = !it.failoverWithinPlaylist) } }, tag = "setting_failover_siblings", caption = t("Multi-source lists (one channel listed with several links) play the next link when one fails."))
         }
         Heading(t("Films and series"))

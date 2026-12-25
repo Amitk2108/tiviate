@@ -68,6 +68,11 @@ enum class StereoUpmixMode(override val english: String) : Labelled {
     OFF("Off"), SURROUND("Surround"), FULL_STEREO("Full stereo"),
 }
 
+/** GitHub #202: which of a channel's quality copies a list shows and plays first ([rank] as [app.tiviate.core.match.QualityFamily.rank] gives it). */
+enum class PreferredQuality(override val english: String, val rank: Int) : Labelled {
+    BEST("Best", 6), FULL_HD("Full HD", 4), HD("HD", 3), SD("SD", 1),
+}
+
 const val DEFAULT_REAR_PERCENT = 85
 
 /** Volume boost steps in dB (Settings → Playback); Just Player boosts up to about 20 dB, Kodi further. */
@@ -450,6 +455,9 @@ data class AppSettings(
     val failoverWithinPlaylist: Boolean = true,
     /** A channel listed several times (multi-source lists) plays as one row, with its repeats as its sources. */
     val repeatsAsSources: Boolean = false,
+    /** GitHub #202: a channel's quality copies ("DAZN F1 4K", "DAZN F1 HD") show as one row, the others play as its sources. */
+    val qualityCopiesAsOne: Boolean = false,
+    val preferredQuality: PreferredQuality = PreferredQuality.BEST,
     // --- Sports
     /** Scores and fixtures from ESPN (Settings → Sports); off = nothing is asked of it. */
     val sportsScores: Boolean = false,
@@ -814,6 +822,8 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
             p[FULLSCREEN_UPRIGHT] = next.fullscreenUpright
             p[VIDEO_TEXTURE] = next.videoTextureView
             p[REPEATS_AS_SOURCES] = next.repeatsAsSources
+            p[QUALITY_COPIES_AS_ONE] = next.qualityCopiesAsOne
+            p[PREFERRED_QUALITY] = next.preferredQuality.name
             p[FAILOVER] = next.failoverToOtherPlaylists
             p[FAILOVER_SIBLINGS] = next.failoverWithinPlaylist
             p[SPORTS_SCORES] = next.sportsScores
@@ -1070,6 +1080,8 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         failoverToOtherPlaylists = p[FAILOVER] ?: true,
         failoverWithinPlaylist = p[FAILOVER_SIBLINGS] ?: true,
         repeatsAsSources = p[REPEATS_AS_SOURCES] ?: false,
+        qualityCopiesAsOne = p[QUALITY_COPIES_AS_ONE] ?: false,
+        preferredQuality = enumOr(p[PREFERRED_QUALITY], PreferredQuality.BEST),
         sportsScores = p[SPORTS_SCORES] ?: false,
         showSports = p[SHOW_SPORTS] ?: true,
         showRadar = p[SHOW_RADAR] ?: true,
@@ -1364,6 +1376,8 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         private val FAILOVER = booleanPreferencesKey("failover_to_other_playlists")
         private val FAILOVER_SIBLINGS = booleanPreferencesKey("failover_within_playlist")
         private val REPEATS_AS_SOURCES = booleanPreferencesKey("repeats_as_sources")
+        private val QUALITY_COPIES_AS_ONE = booleanPreferencesKey("quality_copies_as_one")
+        private val PREFERRED_QUALITY = stringPreferencesKey("preferred_quality")
         private val SPORTS_SCORES = booleanPreferencesKey("sports_scores")
         private val SPORTS_LEAGUES = stringSetPreferencesKey("sports_leagues")
         private val SPORTS_LEAGUE_ORDER = stringPreferencesKey("sports_league_order")

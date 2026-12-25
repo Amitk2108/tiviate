@@ -1,0 +1,7 @@
+Show a channel's quality copies as one
+Channels listed in several qualities (4K, FHD, HD, SD) show one row; the others play as its sources. Favourites and your own groups keep every row.
+Quality to play first
+Best
+Full HD
+HD
+SD

@@ -3,7 +3,7 @@ package app.tiviate.data.ai
 
 import app.tiviate.data.*
 
-/** Every Settings row the assistant knows: 200 rows, 124 of them it can change. */
+/** Every Settings row the assistant knows: 202 rows, 126 of them it can change. */
 internal val SETTINGS_CATALOGUE: List<SettingInfo> = listOf(
     SettingInfo("setting_profiles", "Profiles", "Profiles", null, "Everyone who watches gets their own favourites, recent channels, Continue watching, My list and teams; Tiviate asks who's watching when it starts. A kids profile shows only the groups you choose, and leaving it needs the PIN."),
     SettingInfo("setting_add_profile", "Add profile", "Profiles", null, null),
@@ -113,6 +113,8 @@ internal val SETTINGS_CATALOGUE: List<SettingInfo> = listOf(
     SettingInfo("setting_catchup_badge", "Show \"Catch-up\" in the corner while the archive plays", "Playback", "Live TV and the archive", null, Change.Switch({ it.catchupBadge }, { s, v -> s.copy(catchupBadge = v) })),
     SettingInfo("setting_failover", "Play from another playlist when a channel can't play", "Playback", "Live TV and the archive", null, Change.Switch({ it.failoverToOtherPlaylists }, { s, v -> s.copy(failoverToOtherPlaylists = v) })),
     SettingInfo("setting_repeats_as_sources", "Play a channel's repeats as its sources", "Playback", "Live TV and the archive", "Multi-source lists (one channel listed with several links) show one row; the player's Sources option picks a link.", Change.Switch({ it.repeatsAsSources }, { s, v -> s.copy(repeatsAsSources = v) })),
+    SettingInfo("setting_quality_copies", "Show a channel's quality copies as one", "Playback", "Live TV and the archive", "Channels listed in several qualities (4K, FHD, HD, SD) show one row; the others play as its sources. Favourites and your own groups keep every row.", Change.Switch({ it.qualityCopiesAsOne }, { s, v -> s.copy(qualityCopiesAsOne = v) })),
+    SettingInfo("setting_preferred_quality", "Quality to play first", "Playback", "Live TV and the archive", null, Change.Choice(choices(PreferredQuality.entries), { it.preferredQuality.name }, { s, v -> s.copy(preferredQuality = PreferredQuality.valueOf(v)) })),
     SettingInfo("setting_failover_siblings", "Try the channel's other sources in the same list", "Playback", "Live TV and the archive", "Multi-source lists (one channel listed with several links) play the next link when one fails.", Change.Switch({ it.failoverWithinPlaylist }, { s, v -> s.copy(failoverWithinPlaylist = v) })),
     SettingInfo("setting_film_speed", "Speed button for films and episodes", "Playback", "Films and series", "Play films and episodes from 0.5× to 2×. Live channels always play at normal speed.", Change.Switch({ it.filmSpeed }, { s, v -> s.copy(filmSpeed = v) })),
     SettingInfo("setting_auto_next", "Play the next episode automatically", "Playback", "Films and series", null, Change.Switch({ it.autoNextEpisode }, { s, v -> s.copy(autoNextEpisode = v) })),

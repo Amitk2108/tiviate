@@ -8,6 +8,7 @@ import androidx.room.withTransaction
 import app.tiviate.core.match.ChannelMatch
 import app.tiviate.core.match.NameEditor
 import app.tiviate.core.match.NameNormalizer
+import app.tiviate.core.match.QualityFamily
 import app.tiviate.data.db.CategoryRow
 import app.tiviate.data.db.CustomGroupEntity
 import app.tiviate.data.db.CustomGroupMemberEntity
@@ -119,6 +120,8 @@ class ChannelRepository(
     private val plainNames: Flow<Boolean> = flowOf(false),
     /** Settings → Playlists → Sort favorites (Reddit, r/Tiviate): "My order" keeps them as added or moved. */
     private val favoritesSort: Flow<ChannelSort> = flowOf(ChannelSort.MANUAL),
+    /** "Show a channel's quality copies as one" (GitHub #202): the quality to play first as a rank, 0 = off. */
+    private val qualityFirst: Flow<Int> = flowOf(0),
 ) {
 
     private suspend fun sort() = sortSetting.first()
@@ -150,16 +153,22 @@ class ChannelRepository(
     /** The own groups [playlistId]'s lists show (see the query). */
     fun customGroupsIn(playlistId: Long): Flow<List<CustomGroupEntity>> = db.organise().customGroupsIn(playlistId)
 
+    /** Lists the viewer browses, where a channel's quality copies show as one; favourites, recents and own groups are their own picks. */
+    private fun foldsQuality(category: Category) =
+        category == Category.All || category is Category.Group || category == Category.AllChannels || category == Category.CatchUp
+
     @OptIn(ExperimentalCoroutinesApi::class)
     fun page(playlistId: Long, category: Category, includeHidden: Boolean = false): Flow<PagingData<ChannelEntity>> =
-        combine(sortSetting.distinctUntilChanged(), favoritesSort.distinctUntilChanged(), repeatsAsSources.distinctUntilChanged()) { s, fav, fold ->
-            (if (isFavorites(category)) fav else s) to fold
+        combine(sortSetting.distinctUntilChanged(), favoritesSort.distinctUntilChanged(), repeatsAsSources.distinctUntilChanged(), qualityFirst.distinctUntilChanged()) { s, fav, fold, quality ->
+            Triple(if (isFavorites(category)) fav else s, fold, quality)
         }
-            .distinctUntilChanged().flatMapLatest { (sort, fold) ->
+            .distinctUntilChanged().flatMapLatest { (sort, fold, quality) ->
             // With the setting on the viewer browses one row per channel: repeats of the same channel (multi-source
             // lists) stay out of the list and play as its extra sources. Favorites, recents and managers keep their rows.
             val folded = fold && !includeHidden && (category == Category.All || category is Category.Group)
-            val query = ChannelQuery.select(playlistId, category, sort, includeHidden = includeHidden, foldRepeats = folded)
+            val qualityFold = if (!includeHidden && foldsQuality(category)) quality else 0
+            if (qualityFold > 0) rankUnranked()
+            val query = ChannelQuery.select(playlistId, category, sort, includeHidden = includeHidden, foldRepeats = folded, qualityFirst = qualityFold)
             val channelsOnly = (category == Category.All || category is Category.Group) && sort != ChannelSort.MOST_WATCHED
             Pager(PagingConfig(pageSize = 60, prefetchDistance = 40, enablePlaceholders = true, maxSize = 600, jumpThreshold = 180)) {
                 // A history write every minute used to reload every open list (a stutter 5 s after each tune).
@@ -175,7 +184,18 @@ class ChannelRepository(
     // With the setting on, the browsing lists show one row per channel (repeats play as extra sources): zapping skips the repeats too.
     private suspend fun orderedIds(playlistId: Long, category: Category): List<Long> {
         val fold = repeatsAsSources.first() && (category == Category.All || category is Category.Group)
-        return db.channels().idsRaw(ChannelQuery.select(playlistId, category, sortFor(category), columns = "c.id", foldRepeats = fold))
+        val quality = if (foldsQuality(category)) qualityFirst.first() else 0
+        return db.channels().idsRaw(ChannelQuery.select(playlistId, category, sortFor(category), columns = "c.id", foldRepeats = fold, qualityFirst = quality))
+    }
+
+    @Volatile private var ranked = false
+
+    /** Rows synced before GitHub #202 get their quality family now, once, instead of at the next playlist update. */
+    private suspend fun rankUnranked() {
+        if (ranked) return
+        ranked = true
+        val rows = db.channels().unranked().map { r -> (r.originalName ?: r.name).let { Triple(r.id, QualityFamily.of(it), QualityFamily.rank(it)) } }
+        if (rows.isNotEmpty()) db.withTransaction { rows.forEach { (id, family, rank) -> db.channels().setQuality(id, family, rank) } }
     }
 
     /** All channels of [category] in list order (managers and pickers). */
@@ -397,17 +417,26 @@ class ChannelRepository(
             .distinctBy { it.playlist.accountKey }
     }
 
-    /** The same channel's other streams inside its own playlist (multi-source lists): list order, only rows that really match. */
+    /**
+     * The same channel's other streams inside its own playlist: its quality copies ("Show a channel's quality copies as one",
+     * the best suited first), then its repeats ("Play a channel's repeats as its sources", list order, only rows that really match).
+     */
     suspend fun siblingSources(channel: ChannelEntity): List<PlaylistChannel> {
+        val playlist = db.playlists().get(channel.playlistId) ?: return emptyList()
+        val quality = qualityFirst.first()
+        val copies = if (quality > 0 && channel.qualityFamily != null) {
+            db.channels().qualityCopies(channel.playlistId, channel.qualityFamily, channel.id).sortedByDescending { QualityFamily.fit(it.qualityRank, quality) }
+        } else emptyList()
+        val repeats = if (repeatsAsSources.first()) repeatsOf(channel) else emptyList()
+        return (copies + repeats).filter { it.streamUrl != channel.streamUrl }.distinctBy { it.streamUrl }.map { PlaylistChannel(it, playlist) }
+    }
+
+    private suspend fun repeatsOf(channel: ChannelEntity): List<ChannelEntity> {
         val own = matchIds(channel)
         val ids = listOfNotNull(ChannelMatch.usable(own.tvgId), ChannelMatch.usable(own.guideId)).distinct()
         val pattern = NameNormalizer.words(own.name).takeIf { it.isNotEmpty() }?.joinToString("%", prefix = "%", postfix = "%")
         if (ids.isEmpty() && pattern == null) return emptyList()
-        val playlist = db.playlists().get(channel.playlistId) ?: return emptyList()
-        return db.channels().siblingCandidates(channel.playlistId, channel.id, ids, pattern)
-            .filter { ChannelMatch.rank(own, matchIds(it)) != null }
-            .distinctBy { it.streamUrl }
-            .map { PlaylistChannel(it, playlist) }
+        return db.channels().siblingCandidates(channel.playlistId, channel.id, ids, pattern).filter { ChannelMatch.rank(own, matchIds(it)) != null }
     }
 
     /** The provider's own ids and name ([ChannelEntity.name] may be the viewer's). */
@@ -511,6 +540,13 @@ class ChannelRepository(
             EventLog.problem("Search", "the index missed channels, rebuilding it")
             kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { db.openHelper.writableDatabase.execSQL("INSERT INTO channel_fts(channel_fts) VALUES('rebuild')") }
             found = db.channels().search(playlistId, fts)
+        }
+        // "Show a channel's quality copies as one": the copy that best suits the quality to play first, in its place.
+        val quality = qualityFirst.first()
+        if (quality > 0) {
+            val kept = found.filter { it.qualityFamily != null }.groupBy { it.qualityFamily }
+                .mapValues { (_, copies) -> copies.maxWith(compareBy<ChannelEntity> { QualityFamily.fit(it.qualityRank, quality) }.thenByDescending { it.sortIndex }.thenByDescending { it.id }) }
+            found = found.filter { it.qualityFamily == null || kept[it.qualityFamily] === it }
         }
         // "Favorites first in search" (Settings): a stable sort keeps the match order within each part.
         return if (!favoritesFirst) found else db.favorites().observeKeys(playlistId).first().toSet().let { favs -> found.sortedByDescending { it.stableKey in favs } }

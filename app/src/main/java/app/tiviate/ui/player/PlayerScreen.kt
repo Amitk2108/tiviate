@@ -291,7 +291,7 @@ fun PlayerScreen() {
                 if (playback.videoHeight > 0) "${playback.videoWidth} × ${playback.videoHeight}" else t("Automatic"),
             ) { pick("option_quality", PickerKind.QUALITY) },
             game?.takeIf { catchup == null }?.let { g -> OptionItem("option_this_game", t("This game"), g.title) { pick("option_this_game", PickerKind.THIS_GAME) } },
-            if (catchup == null && (settings.repeatsAsSources || playlists.count { it.enabled } > 1)) OptionItem("option_sources", t("Sources"), sourceCount.takeIf { it > 1 }?.let { tf("Link %d / %d", vm.currentLine(), it) } ?: tf("Link %d", vm.currentLine())) {
+            if (catchup == null && (settings.repeatsAsSources || settings.qualityCopiesAsOne || playlists.count { it.enabled } > 1)) OptionItem("option_sources", t("Sources"), sourceCount.takeIf { it > 1 }?.let { tf("Link %d / %d", vm.currentLine(), it) } ?: tf("Link %d", vm.currentLine())) {
                 pick("option_sources", PickerKind.SOURCES)
             } else null,
             OptionItem("option_stats", t("Stats"), if (showStats) t("On") else t("Off")) { vm.lastOptionTag = "option_stats"; vm.toggleStats() },
@@ -1194,7 +1194,7 @@ internal fun PlayerPicker(o: Overlay.Picker, vm: PlayerViewModel, done: () -> Un
                             src.channel.name.ifBlank { tf("Link %d", i + 1) },
                             // A bare key is the channel's own playlist playing: another playlist's same channel has the same key (Reddit).
                             (src.channel.playlistId == current?.playlistId && playback.channelKey == src.channel.stableKey) || playback.channelKey == "${src.channel.playlistId}:${src.channel.stableKey}",
-                            detail = listOfNotNull(tf("Link %d", i + 1), src.playlist.name, height?.let(::resolutionLabel)).joinToString("  ·  "),
+                            detail = listOfNotNull(tf("Link %d", i + 1), src.playlist.name, height?.let(::resolutionLabel) ?: qualityLabel(src.channel.qualityRank)).joinToString("  ·  "),
                         ) { vm.playSource(src); done() }
                     },
                     empty = t("This channel has only one link."),
@@ -1225,4 +1225,14 @@ internal fun PlayerPicker(o: Overlay.Picker, vm: PlayerViewModel, done: () -> Un
             tag = "sleep_dialog", onDismiss = { done() },
         )
     }
+}
+
+/** The quality a source's name gives ([app.tiviate.core.match.QualityFamily.rank]), until it has played: names may be tidied of it (GitHub #202). */
+private fun qualityLabel(rank: Int): String? = when (rank) {
+    6 -> "8K"
+    5 -> "4K"
+    4 -> "FHD"
+    3 -> "HD"
+    1 -> "SD"
+    else -> null
 }
