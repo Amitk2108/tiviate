@@ -229,6 +229,27 @@ class McpToolsTest {
         }
     }
 
+    /** A stripped backup or sync copy sent back (restore_backup, sync_put) keeps this device's logins, keys and PIN. */
+    @Test
+    fun aStrippedCopySentBackKeepsThisDevicesLoginsKeysAndPin() = runBlocking {
+        graph.db.playlists().insert(
+            PlaylistEntity(name = "My Xtream", type = PlaylistType.XTREAM, xtreamServer = "http://xtream.example:8080", xtreamUser = "secret-xtream-user", xtreamPass = "secret-xtream-pass"),
+        )
+        graph.db.playlists().insert(PlaylistEntity(name = "My M3U", type = PlaylistType.M3U_URL, url = "https://secret-provider.example/get.php?token=super-secret-m3u"))
+        val pinHash = Parental.hash("1234")
+        graph.settings.update { it.copy(tmdbKey = "secret-tmdb-key", pinHash = pinHash, lockSettings = true) }
+        val mine = JSONObject(graph.deviceSync.side.snapshot())
+        for (toolName in listOf("backup", "sync_get")) {
+            graph.player.unlocked.value = true // the viewer entered the PIN on the TV
+            val stripped = mcpTools.call(toolName, JSONObject()).text
+            assertFalse(stripped, "secret-xtream-pass" in stripped || pinHash in stripped)
+            val back = McpTools.withOwnSecrets(stripped, mine)
+            for (secret in listOf("secret-xtream-user", "secret-xtream-pass", "super-secret-m3u", "secret-tmdb-key", pinHash)) {
+                assertTrue("$toolName sent back must keep $secret", secret in back)
+            }
+        }
+    }
+
     @Test
     fun organiserGuideBackupAndConfirmedRestoreWork() = runBlocking {
         val pid = graph.db.playlists().insert(PlaylistEntity(name = "Demo", type = PlaylistType.M3U_URL, url = "http://demo.local/list.m3u"))

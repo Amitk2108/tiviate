@@ -2606,9 +2606,11 @@ internal fun RestoreJsonDialog(request: PendingJsonRestore, onClose: () -> Unit)
                     busy = true
                     graph.appScope.launch {
                         val ok = runCatching {
+                            val mine = runCatching { org.json.JSONObject(graph.deviceSync.side.snapshot()) }.getOrNull()
+                            val json = app.tiviate.data.ai.McpTools.withOwnSecrets(request.json, mine)
                             when (request) {
-                                is PendingJsonRestore.Backup -> restoreJson(graph, request.json)
-                                is PendingJsonRestore.Sync -> graph.deviceSync.side.apply(request.json)
+                                is PendingJsonRestore.Backup -> restoreJson(graph, json)
+                                is PendingJsonRestore.Sync -> graph.deviceSync.side.apply(json)
                             }
                         }.isSuccess
                         withContext(Dispatchers.Main) {

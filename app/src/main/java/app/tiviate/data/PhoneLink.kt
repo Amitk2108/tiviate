@@ -137,7 +137,6 @@ class PhoneLink(
     private fun checkCode(given: String): Long = lockout.check(
         given = given,
         expected = code.value,
-        resetOnSuccess = fixedCode != null,
         onLockStarted = { if (fixedCode == null) _code.value = newCode() },
     )
 
@@ -415,17 +414,13 @@ if (code) open();
         fun check(
             given: String,
             expected: String?,
-            resetOnSuccess: Boolean = true,
             onLockStarted: (() -> Unit)? = null,
         ): Long = synchronized(guard) {
             val now = clock()
             lockedUntil?.let { if (now < it) return it - now }
             if (expected != null && MessageDigest.isEqual(given.toByteArray(Charsets.UTF_8), expected.toByteArray(Charsets.UTF_8))) {
-                if (resetOnSuccess) {
-                    wrong = 0
-                    locks = 0
-                    lockedUntil = null
-                }
+                // A right code doesn't wipe the count: an AI app sending it all the time would let a guesser on the
+                // network try 4 codes between its requests and never be locked out.
                 return 0
             }
             if (++wrong >= MAX_WRONG) {

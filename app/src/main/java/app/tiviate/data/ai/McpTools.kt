@@ -596,6 +596,18 @@ internal class McpTools(
             return cleaned.toString()
         }
 
+        /**
+         * [incoming] with this device's own playlist logins, API keys and PIN wherever it has none: backup and sync_get
+         * leave them out, and a restore replaces every table and setting, so sending one back must not wipe them.
+         */
+        internal fun withOwnSecrets(incoming: String, mine: JSONObject?): String {
+            val root = PlaylistLogins.fill(JSONObject(incoming), mine?.optJSONObject("tables"))
+            val own = mine?.optJSONObject("settings") ?: return root.toString()
+            val settings = root.optJSONObject("settings") ?: JSONObject().also { root.put("settings", it) }
+            for (k in SECRET_SETTING_KEYS) if (!settings.has(k) && own.has(k)) settings.put(k, own.get(k))
+            return root.toString()
+        }
+
         internal fun validateBackupHeader(json: String): String? {
             if (json.isBlank()) return "Backup JSON is empty."
             val root = runCatching { JSONObject(json) }.getOrNull() ?: return "Invalid JSON."

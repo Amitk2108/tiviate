@@ -577,7 +577,7 @@ class McpServer internal constructor(
      */
     private fun checkCode(given: String): Long {
         val expected = codeProvider()?.takeIf { it.length >= PhoneLink.MIN_FIXED_CODE }
-        return lockout.check(given = given, expected = expected, resetOnSuccess = true)
+        return lockout.check(given = given, expected = expected)
     }
 
     private fun lockLeft(): Long = lockout.lockLeft()

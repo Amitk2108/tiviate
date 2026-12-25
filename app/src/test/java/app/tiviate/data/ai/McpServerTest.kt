@@ -114,7 +114,7 @@ class McpServerTest {
     }
 
     @Test
-    fun requiresValidBearerOrCodeHeaderAndEnforcesAndResetsLockout() {
+    fun requiresValidBearerOrCodeHeaderAndEnforcesLockout() {
         val s = startServer("654321")
         assertTrue(s.start(0..0, bindAddress = loopback))
 
@@ -143,17 +143,20 @@ class McpServerTest {
         assertEquals(429, secondLockStatus)
         assertTrue(secondLockBody, "\"wait\":60" in secondLockBody)
 
-        // Once unlocked, a valid login (Bearer or X-Tiviate-Code) succeeds AND resets wrong/locks back to 30 s
+        // Once unlocked, a valid login (Bearer or X-Tiviate-Code) succeeds
         now.addAndGet(60_000L)
         assertEquals(200, post(s, """{"jsonrpc":"2.0","id":3,"method":"ping"}""", token = "654321").first)
         assertEquals(200, post(s, """{"jsonrpc":"2.0","id":4,"method":"ping"}""", token = "654321", useCustomHeader = true).first)
 
-        repeat(5) {
+        // ...but doesn't wipe the count: a guesser can't slip 4 tries between an AI app's requests forever
+        repeat(4) {
             assertEquals(401, post(s, """{"jsonrpc":"2.0","id":5,"method":"ping"}""", token = "222222").first)
         }
-        val (resetLockStatus, resetLockBody) = post(s, """{"jsonrpc":"2.0","id":5,"method":"ping"}""", token = "654321")
-        assertEquals(429, resetLockStatus)
-        assertTrue("lock escalation resets after valid login", "\"wait\":30" in resetLockBody)
+        assertEquals(200, post(s, """{"jsonrpc":"2.0","id":6,"method":"ping"}""", token = "654321").first)
+        assertEquals(401, post(s, """{"jsonrpc":"2.0","id":7,"method":"ping"}""", token = "333333").first)
+        val (thirdLockStatus, thirdLockBody) = post(s, """{"jsonrpc":"2.0","id":8,"method":"ping"}""", token = "654321")
+        assertEquals(429, thirdLockStatus)
+        assertTrue(thirdLockBody, "\"wait\":120" in thirdLockBody)
     }
 
     @Test
