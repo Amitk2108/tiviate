@@ -565,7 +565,7 @@ internal class McpTools(
         /**
          * Strips playlist credentials (Xtream user/pass, Stalker MAC & box SN/device_id, M3U links, detected EPG URLs
          * with logins, userinfo URLs), API keys (TMDB/OMDb/OpenSubtitles/AI), parental PIN & recovery hashes, and
-         * device-local sync/MCP/fixed-code keys before returning a backup or sync snapshot over the local network.
+         * device-local keys (sync, MCP, fixed code, Trakt and Simkl sign-ins) before returning a backup or sync snapshot over the local network.
          */
         internal fun stripSecrets(json: String): String {
             val cleaned = PlaylistLogins.strip(JSONObject(json))
@@ -593,7 +593,7 @@ internal class McpTools(
             }
             cleaned.optJSONObject("settings")?.let { st ->
                 st.keys().asSequence().toList()
-                    .filter { k -> k in SECRET_SETTING_KEYS || k.startsWith("sync_") || k.startsWith("mcp_") }
+                    .filter { k -> k in SECRET_SETTING_KEYS || app.tiviate.data.SettingsStore.deviceOnly(k) }
                     .forEach(st::remove)
             }
             return cleaned.toString()

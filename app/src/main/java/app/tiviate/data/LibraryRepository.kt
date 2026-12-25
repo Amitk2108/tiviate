@@ -313,11 +313,11 @@ class LibraryRepository(
     suspend fun removeFromContinueWatching(p: WatchProgressEntity, now: Long = System.currentTimeMillis()) =
         db.vod().addMark(VodMarkEntity(p.playlistId, p.seriesId?.let { seriesKey(it) } ?: p.itemKey, REMOVED_FROM_RESUME, now))
 
-    /** The TMDB titles (Top 10, recommendations, a person's films) that this playlist has, in their order. */
-    suspend fun findInLibrary(playlistId: Long, titles: List<TmdbTitle>): List<Any> {
+    /** The TMDB titles (Top 10, recommendations, a person's films, a Trakt or Simkl watchlist) that this playlist has, in their order; the first [limit] are looked up. */
+    suspend fun findInLibrary(playlistId: Long, titles: List<TmdbTitle>, limit: Int = 40): List<Any> {
         fun yearFits(a: Int?, b: Int?) = a == null || b == null || abs(a - b) <= 1
         val found = LinkedHashMap<String, Any>()
-        for (t in titles.take(40)) {
+        for (t in titles.take(limit)) {
             when (t.kind) {
                 Kind.MOVIE -> db.vod().moviesNamedLike(playlistId, t.title)
                     .firstOrNull { TitleCleaner.same(it.name, t.title) && yearFits(TitleCleaner.year(it.name), t.year) }

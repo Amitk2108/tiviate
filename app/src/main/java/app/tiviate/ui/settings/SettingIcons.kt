@@ -171,6 +171,12 @@ private val SETTING_ICONS: Map<String, ImageVector> = mapOf(
     "setting_add_kids_profile" to Icons.Rounded.ChildCare,
     // API keys
     "apikeys_guide" to Icons.Rounded.Lightbulb,
+    "setting_trakt" to Icons.Rounded.Link,
+    "setting_trakt_disconnect" to Icons.Rounded.LinkOff,
+    "setting_trakt_client_id" to Icons.Rounded.Edit,
+    "setting_simkl" to Icons.Rounded.Link,
+    "setting_simkl_disconnect" to Icons.Rounded.LinkOff,
+    "setting_simkl_client_id" to Icons.Rounded.Edit,
     // AI assistant / MCP & Skill server
     "setting_mcp_enabled" to Icons.Rounded.Router,
     "setting_skill_enabled" to Icons.Rounded.Description,

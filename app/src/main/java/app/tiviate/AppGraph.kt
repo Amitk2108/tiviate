@@ -82,6 +82,9 @@ class AppGraph(context: Context) {
         app.tiviate.data.MetaRepository(db, http, settings, "$APP_NAME v$version")
     }
 
+    /** Trakt and Simkl, only once the viewer connects an account (Settings → API keys); what it fetched stays out of backups. */
+    val trackers: app.tiviate.data.Trackers by lazy { app.tiviate.data.Trackers(http, settings, File(appContext.noBackupFilesDir, "trackers"), BuildConfig.VERSION_NAME) }
+
     /** Scores and fixtures from ESPN, only once the viewer turns them on (Settings → Sports). */
     val scores: app.tiviate.data.SportsScores by lazy { app.tiviate.data.SportsScores(db, http, settings, guideVersion = { channels.guideVersion().first() }) }
 

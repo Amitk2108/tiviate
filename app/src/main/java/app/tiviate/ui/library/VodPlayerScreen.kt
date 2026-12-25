@@ -126,6 +126,18 @@ fun VodPlayerScreen(item: VodPlay) {
         val info = engine.seekInfo() ?: return
         graph.appScope.launch { graph.library.saveProgress(item, info.positionMs, info.durationMs) }
     }
+    // Trakt and Simkl, once an account is connected: start, pause and stop with how far it got (films and episodes only).
+    // Reset per item: the next episode plays in this same screen.
+    val tracked by androidx.compose.runtime.produceState<app.tiviate.data.Media?>(null, item) {
+        value = null
+        if (graph.trackers.connected.first().isNotEmpty()) value = runCatching { app.tiviate.data.mediaOf(item, graph.db, graph.library, graph.meta) }.getOrNull()
+    }
+    fun scrobble(action: String) {
+        val m = tracked ?: return
+        val info = engine.seekInfo()?.takeIf { it.durationMs > 0 } ?: return
+        val percent = info.positionMs * 100f / info.durationMs
+        graph.appScope.launch { graph.trackers.scrobble(action, m, percent) }
+    }
     // GitHub #179: leaving for the home screen stops playback (the provider's connection is freed); back on screen, the
     // film or recording starts again where it was instead of leaving a black screen.
     var startAt by remember(item) { mutableLongStateOf(item.startAtMs) }
@@ -136,7 +148,7 @@ fun VodPlayerScreen(item: VodPlay) {
         val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
             when (event) {
                 // Before the app stops the player (MainActivity.onStop runs this first).
-                androidx.lifecycle.Lifecycle.Event.ON_STOP -> { left = true; engine.seekInfo()?.positionMs?.let { startAt = it }; save() }
+                androidx.lifecycle.Lifecycle.Event.ON_STOP -> { left = true; engine.seekInfo()?.positionMs?.let { startAt = it }; save(); scrobble("pause") }
                 androidx.lifecycle.Lifecycle.Event.ON_START -> if (left) { left = false; if (engine.state.value.channelKey == null) session++ }
                 else -> {}
             }
@@ -163,8 +175,14 @@ fun VodPlayerScreen(item: VodPlay) {
         while (true) { delay(10_000); save() }
     } }
     DisposableEffect(item) {
-        onDispose { save(); graph.player.stopVod() }
+        onDispose { save(); scrobble("stop"); graph.player.stopVod() }
     }
+    // Each play and pause by the viewer (and coming back to Tiviate) is one call: the services count on from there.
+    LaunchedEffect(tracked, playback.isPaused, session) { onMain {
+        if (tracked == null) return@onMain
+        withTimeoutOrNull(30_000) { while ((engine.seekInfo()?.durationMs ?: 0) <= 0) delay(500) }
+        scrobble(if (playback.isPaused) "pause" else "start")
+    } }
     LaunchedEffect(ended) { onMain {
         if (!ended) return@onMain
         if (!item.itemKey.startsWith("recording:")) engine.seekInfo()?.let { graph.library.saveProgress(item, it.durationMs, it.durationMs) }

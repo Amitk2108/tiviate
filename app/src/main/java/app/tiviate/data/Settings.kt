@@ -267,6 +267,8 @@ data class AppSettings(
     val tmdbKey: String? = null,
     val omdbKey: String? = null,
     val openSubtitlesKey: String? = null,
+    /** Trakt and Simkl (Settings → API keys), this device only; nested: the constructor is at the JVM's parameter limit. */
+    val watchSync: WatchSync = WatchSync(),
     /** TV guide, channels with an archive: Left on what's on now goes back to what aired; a long Left opens the groups. */
     val leftToArchive: Boolean = false,
     /** Off: no TV guide screen; Tiviate opens fullscreen and Back leaves the app. */
@@ -702,6 +704,10 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
             p.setOrRemove(TMDB_KEY, next.tmdbKey)
             p.setOrRemove(OMDB_KEY, next.omdbKey)
             p.setOrRemove(OPENSUBTITLES_KEY, next.openSubtitlesKey)
+            p.setOrRemove(TRAKT_CLIENT_ID, next.watchSync.traktClientId)
+            p.setOrRemove(TRAKT_ACCOUNT, next.watchSync.traktAccount)
+            p.setOrRemove(SIMKL_CLIENT_ID, next.watchSync.simklClientId)
+            p.setOrRemove(SIMKL_ACCOUNT, next.watchSync.simklAccount)
             p[LEFT_TO_ARCHIVE] = next.leftToArchive
             p[GUIDE_SCREEN] = next.guideScreen
             p.setOrRemove(AUDIO_LANG, next.preferredAudioLanguage)
@@ -952,6 +958,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         tmdbKey = p[TMDB_KEY],
         omdbKey = p[OMDB_KEY],
         openSubtitlesKey = p[OPENSUBTITLES_KEY],
+        watchSync = WatchSync(p[TRAKT_CLIENT_ID], p[TRAKT_ACCOUNT], p[SIMKL_CLIENT_ID], p[SIMKL_ACCOUNT]),
         leftToArchive = p[LEFT_TO_ARCHIVE] ?: false,
         guideScreen = p[GUIDE_SCREEN] ?: true,
         preferredAudioLanguage = p[AUDIO_LANG],
@@ -1221,6 +1228,10 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         private val TMDB_KEY = stringPreferencesKey("tmdb_key")
         private val OMDB_KEY = stringPreferencesKey("omdb_key")
         private val OPENSUBTITLES_KEY = stringPreferencesKey("opensubtitles_key")
+        private val TRAKT_CLIENT_ID = stringPreferencesKey("trakt_client_id")
+        private val TRAKT_ACCOUNT = stringPreferencesKey("trakt_account")
+        private val SIMKL_CLIENT_ID = stringPreferencesKey("simkl_client_id")
+        private val SIMKL_ACCOUNT = stringPreferencesKey("simkl_account")
         private val LEFT_TO_ARCHIVE = booleanPreferencesKey("left_to_archive")
         private val GUIDE_SCREEN = booleanPreferencesKey("guide_screen")
         private val AUDIO_LANG = stringPreferencesKey("preferred_audio_language")
@@ -1299,8 +1310,10 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         private val SYNC_LAST_RESULT = stringPreferencesKey("sync_last_result")
         /** Settings this device keeps to itself: never in a backup or a synced setup. */
         // The phone link's fixed code (PR #181) and local MCP server settings stay on this device, out of backups and sync.
+        // So do the Trakt and Simkl sign-ins and client IDs: a token copied to another device would be a second login.
         fun deviceOnly(key: String) = key.startsWith("sync_") || key.startsWith("mcp_") || key == "last_update_check" || key == "ai_key" || key == "phone_fixed_code" ||
-            key == "seen_version_code" || key == "nas_pass" || key == "sports_alert_state" // the last: what this device's sports notifications already told
+            key == "seen_version_code" || key == "nas_pass" || key.startsWith("trakt_") || key.startsWith("simkl_") ||
+            key == "sports_alert_state" // the last: what this device's sports notifications already told
         /** Also left out of a synced setup (a backup keeps them): where this device is, its profile and folders, its upgrade step. */
         fun syncLocal(key: String) = deviceOnly(key) || key in SYNC_LOCAL
         private val SYNC_LOCAL = setOf(
@@ -1467,6 +1480,7 @@ fun AppSettings.withPhoneKeys(fields: Map<String, String>): AppSettings {
     return copy(
         tmdbKey = given("tmdb") ?: tmdbKey, omdbKey = given("omdb") ?: omdbKey, openSubtitlesKey = given("opensubtitles") ?: openSubtitlesKey,
         aiKey = given("ai") ?: aiKey, syncDriveClientId = given("drive_id") ?: syncDriveClientId, syncDriveClientSecret = given("drive_secret") ?: syncDriveClientSecret,
+        watchSync = watchSync.copy(traktClientId = given("trakt_id") ?: watchSync.traktClientId, simklClientId = given("simkl_id") ?: watchSync.simklClientId),
     )
 }
 

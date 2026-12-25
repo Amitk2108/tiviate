@@ -151,6 +151,8 @@ fun LibraryScreen() {
     var held by remember { mutableStateOf(false) }
     LaunchedEffect(holding) { if (holding == null && held) focusSoon(rowsFocus) }
     var removing by remember { mutableStateOf<String?>(null) } // the card taken off, until it has gone
+    // Trakt and Simkl: their watchlists and what was watched elsewhere, looked at again (one small call when unchanged).
+    LaunchedEffect(Unit) { graph.appScope.launch { graph.trackers.pull() } }
 
     Box(Modifier.fillMaxSize().testTag("library_screen")) {
         // The highlighted title's picture, behind the top of the screen, fading into the background.
@@ -329,6 +331,9 @@ private fun LibraryDrawer(pid: Long, series: Boolean, onClose: () -> Unit) {
     }
 }
 
+/** A watchlist's titles looked up in the playlist: one small database question each. */
+private const val WATCHLIST_LOOKUPS = 200
+
 /** The hero and the rows of the Movies or the Series tab. */
 @Composable
 private fun HomeRows(
@@ -374,6 +379,14 @@ private fun HomeRows(
         val info = name?.let { graph.meta.titleInfo(kind, it, null) } ?: return@produceState
         val found = graph.library.findInLibrary(pid, info.recommendations)
         if (found.isNotEmpty()) value = name to found
+    }
+    // A connected Trakt or Simkl account: its watchlist's titles that this playlist has (not on My list's tab).
+    val trackerStates by remember { graph.trackers.states }.collectAsStateWithLifecycle(emptyMap())
+    val watchlists by produceState(emptyList<Pair<app.tiviate.data.Tracker, List<Any>>>(), pid, series, saved, trackerStates) {
+        value = if (saved) emptyList() else trackerStates.entries.sortedBy { it.key }.mapNotNull { (tracker, state) ->
+            val wanted = state.watchlist.filter { it.show == series }.map { app.tiviate.core.meta.TmdbTitle(it.tmdb ?: 0, kind, it.title, it.year) }
+            graph.library.findInLibrary(pid, wanted, limit = WATCHLIST_LOOKUPS).takeIf { it.isNotEmpty() }?.let { tracker to it }
+        }
     }
 
     // The hero: the highlighted title; until one is highlighted, recent titles in turn (every 8 s, not without animations).
@@ -480,6 +493,11 @@ private fun HomeRows(
                 if (top10.isNotEmpty()) item(key = "top10") { Box(Modifier.homeRow("top10")) { TitleRow(pid, t("Top 10 today"), "top10", top10, card, newEpisodes, highlight, ranked = true, showAll = null) } }
                 because?.let { (name, titles) ->
                     item(key = "because") { Box(Modifier.homeRow("because")) { TitleRow(pid, tf("Because you watched %s", name), "because", titles, card, newEpisodes, highlight, showAll = null) } }
+                }
+                watchlists.forEach { (tracker, titles) ->
+                    val key = "watchlist_" + tracker.name.lowercase()
+                    val name = if (tracker == app.tiviate.data.Tracker.TRAKT) t("Trakt watchlist") else t("Simkl watchlist")
+                    item(key = key) { Box(Modifier.homeRow(key)) { TitleRow(pid, name, key, titles, card, newEpisodes, highlight, showAll = null) } }
                 }
                 if (recent.isNotEmpty()) item(key = "recent") {
                     Box(Modifier.homeRow("recent")) {

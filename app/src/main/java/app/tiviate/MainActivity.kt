@@ -108,6 +108,10 @@ class TiviateActivity : ComponentActivity() {
             graph.settings.settings.map(app.tiviate.data.SportsAlertWorker::wanted).distinctUntilChanged()
                 .collect { app.tiviate.data.SportsAlertWorker.schedule(this@TiviateActivity, it) }
         }
+        // Trakt and Simkl: their lists once a day while an account is connected; no work at all otherwise.
+        lifecycleScope.launch(Dispatchers.IO) {
+            graph.trackers.connected.map { it.isNotEmpty() }.distinctUntilChanged().collect { app.tiviate.data.TrackerWorker.schedule(this@TiviateActivity, it) }
+        }
         // Sleep timer fired: playback has stopped; leave the app so the TV can go to sleep.
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {

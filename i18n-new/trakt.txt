@@ -1,0 +1,30 @@
+Trakt and Simkl
+Connect an account: the films and episodes you play here are marked watched there, its watchlist shows in Movies & Series, and what you watched elsewhere shows as watched. Nothing is sent before you connect.
+Connect Trakt
+Not connected
+Disconnect Trakt
+Connected as %s
+Connected
+Use my own Trakt client ID
+Your own: %s
+Off: Tiviate's own is used
+Connect Simkl
+Disconnect Simkl
+Use my own Simkl client ID
+Tiviate uses Trakt but is not endorsed or certified by Trakt.
+Your own %s client ID
+Client ID (empty: Tiviate's own)
+%s gave no code: %s
+The sign-in was declined.
+%s refused the sign-in. With your own client ID, check it.
+The code ran out. Try again for a new one.
+Connect %s
+Asking for a code…
+On your phone or computer, open %s and enter this code:
+Or scan the QR code. The code works for %s more.
+Open the page
+Trakt watchlist
+Simkl watchlist
+Mark watched
+Trakt client ID
+Simkl client ID

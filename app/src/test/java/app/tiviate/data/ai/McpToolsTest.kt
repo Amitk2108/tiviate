@@ -196,10 +196,19 @@ class McpToolsTest {
                 pinHash = pinHash,
                 pinRecoveryHash = recoveryHash,
                 lockSettings = false,
+                watchSync = app.tiviate.data.WatchSync(
+                    traktAccount = app.tiviate.data.TrackerAccount("secret-trakt-token", "secret-trakt-refresh", 1L, "me", "id").encode(),
+                    simklAccount = app.tiviate.data.TrackerAccount("secret-simkl-token", null, 1L, "me", "id").encode(),
+                    traktClientId = "own-trakt-client",
+                ),
             )
         }
 
         val forbiddenSecrets = listOf(
+            "secret-trakt-token",
+            "secret-trakt-refresh",
+            "secret-simkl-token",
+            "own-trakt-client",
             "secret-xtream-user",
             "secret-xtream-pass",
             "super-secret-m3u",
@@ -223,7 +232,7 @@ class McpToolsTest {
                 assertFalse("$toolName must never leak $secret", secret in res.text)
             }
             val settings = JSONObject(res.text).getJSONObject("settings")
-            for (key in listOf("tmdb_key", "omdb_key", "opensubtitles_key", "ai_key", "parental_pin_hash", "parental_recovery_hash", "phone_fixed_code", "mcp_enabled", "mcp_port")) {
+            for (key in listOf("tmdb_key", "omdb_key", "opensubtitles_key", "ai_key", "parental_pin_hash", "parental_recovery_hash", "phone_fixed_code", "mcp_enabled", "mcp_port", "trakt_account", "simkl_account", "trakt_client_id")) {
                 assertFalse("$toolName settings must omit $key", settings.has(key))
             }
         }
