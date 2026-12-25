@@ -27,6 +27,22 @@ class SettingsTest {
         assertFalse("favourites and looks still sync", SettingsStore.syncLocal("accent"))
     }
 
+    /** Trakt and Simkl sign-ins and client IDs stay on the device that made them: out of backups, syncs and MCP snapshots. */
+    @Test
+    fun trackerSignInsStayOnTheirDevice() = runBlocking {
+        listOf("trakt_account", "trakt_client_id", "simkl_account", "simkl_client_id").forEach { assertTrue(it, SettingsStore.deviceOnly(it)) }
+        val context = ApplicationProvider.getApplicationContext<android.content.Context>()
+        val store = SettingsStore.forFile(File(context.filesDir, "settings-trackers-${System.nanoTime()}.preferences_pb"))
+        val account = TrackerAccount("token", "refresh", 5L, "me", "id")
+        store.update { it.copy(watchSync = WatchSync(traktAccount = account.encode(), simklClientId = "mine")) }
+        val raw = store.exportRaw()
+        assertEquals(account, TrackerAccount.decode(raw["trakt_account"] as String))
+        assertEquals("mine", raw["simkl_client_id"])
+        assertEquals(account, TrackerAccount.decode(store.settings.first().watchSync.traktAccount))
+        store.update { it.copy(watchSync = it.watchSync.copy(traktAccount = null)) }
+        assertFalse("disconnecting removes it", "trakt_account" in store.exportRaw())
+    }
+
     /** Crash report (0.8.0, an H96 box with a full disk): a setting that can't be saved is lost, not the app. */
     @Test
     fun aSettingThatCantBeSavedDoesNotCloseTiviate() = runBlocking {
@@ -287,7 +303,9 @@ class SettingsTest {
     @Test
     fun keysFromAPhoneReplaceOnlyTheOnesGiven() {
         val before = AppSettings(tmdbKey = "old-tmdb", aiKey = "old-ai", syncDriveClientId = "old-id")
-        val after = before.withPhoneKeys(mapOf("drive_id" to " new-id ", "drive_secret" to "new-secret", "tmdb" to "", "ai" to "new-ai"))
+        val after = before.withPhoneKeys(mapOf("drive_id" to " new-id ", "drive_secret" to "new-secret", "tmdb" to "", "ai" to "new-ai", "trakt_id" to " own-trakt ", "simkl_id" to ""))
+        assertEquals("own-trakt", after.watchSync.traktClientId)
+        assertNull("an empty field leaves Tiviate's own", after.watchSync.simklClientId)
         assertEquals("new-id", after.syncDriveClientId)
         assertEquals("new-secret", after.syncDriveClientSecret)
         assertEquals("new-ai", after.aiKey)

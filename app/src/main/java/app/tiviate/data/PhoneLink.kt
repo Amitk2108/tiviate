@@ -207,7 +207,9 @@ class PhoneLink(
             """
             Form.KEYS -> field("TMDB", "tmdb") + field("OMDb", "omdb") + field("OpenSubtitles", "opensubtitles") + field(t("AI key"), "ai") +
                 // GitHub #197 (Romerski): the Google key for Sync, long to type with a remote on each TV.
-                field(t("Google Drive client ID"), "drive_id") + field(t("Google Drive client secret"), "drive_secret", "password")
+                field(t("Google Drive client ID"), "drive_id") + field(t("Google Drive client secret"), "drive_secret", "password") +
+                // Your own Trakt or Simkl app instead of Tiviate's: as long to type with a remote.
+                field(t("Trakt client ID"), "trakt_id") + field(t("Simkl client ID"), "simkl_id")
             // 16 characters are long to type with a remote: the phone, where the code may be saved too.
             Form.SYNC_CODE -> field(t("Sync code"), "sync_code", "text", "XXXX-XXXX-XXXX-XXXX")
             Form.ORGANISE, Form.SYNC, Form.ASK -> ""
