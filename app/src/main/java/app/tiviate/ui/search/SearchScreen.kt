@@ -35,6 +35,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.material.icons.rounded.Radar
+import androidx.compose.material.icons.rounded.Leaderboard
+import androidx.compose.material.icons.rounded.Groups
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -439,6 +441,10 @@ fun SearchScreen(sports: Boolean = false, radar: Boolean = false) {
                 t("Live events only"), searchSettings.sportsLiveOnly, { graph.appScope.launch { graph.settings.update { it.copy(sportsLiveOnly = !it.sportsLiveOnly) } } },
                 Modifier.focusRequester(liveOnlyChip), tag = "sports_live_only", icon = androidx.compose.material.icons.Icons.Rounded.LiveTv,
             )
+            if (withBoard) {
+                LeagueRow(t("Standings"), null, false, "sports_standings_open", androidx.compose.material.icons.Icons.Rounded.Leaderboard) { nav.push(Screen.Standings(leagueFilter?.takeIf { it != MY_TEAMS })) }
+                LeagueRow(t("My teams page"), null, false, "sports_my_teams_open", androidx.compose.material.icons.Icons.Rounded.Groups) { nav.push(Screen.MyTeams) }
+            }
             val b = board
             if (withBoard && b != null && (b.leagues.isNotEmpty() || b.mine.isNotEmpty())) {
                 Text(t("Leagues"), modifier = Modifier.padding(start = 8.dp, top = 6.dp), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.Bold))
@@ -615,6 +621,10 @@ fun SearchScreen(sports: Boolean = false, radar: Boolean = false) {
             ) { graph.appScope.launch { graph.settings.update { it.copy(sportsLiveOnly = !it.sportsLiveOnly) } } }
             val secondary = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize)
             val withBoard = showBoard && scoresOn == true
+            if (withBoard && !tvSports) androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                app.tiviate.ui.components.ActionButton(t("Standings"), { nav.push(Screen.Standings(null)) }, tag = "sports_standings_open", icon = androidx.compose.material.icons.Icons.Rounded.Leaderboard)
+                app.tiviate.ui.components.ActionButton(t("My teams page"), { nav.push(Screen.MyTeams) }, tag = "sports_my_teams_open", icon = androidx.compose.material.icons.Icons.Rounded.Groups)
+            }
             if (withBoard) {
                 if (tvSports) SportsBoardByState(board, leagueFilter, firstCard, ::openGame, ::holdGame, { focusedCard[0] = it }, ::hidden) { focusedGame = it; focusedHit = null }
                 else SportsBoardRows(board, day, { if (it != day) { day = it; board = null } }, firstCard, todayTab, ::openGame, ::holdGame, { focusedCard[0] = it }, ::hidden) { focusedGame = it }

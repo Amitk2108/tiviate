@@ -333,6 +333,8 @@ fun AppRoot() {
                 Screen.Search -> SearchScreen()
                 Screen.Sports -> SearchScreen(sports = true)
                 Screen.Radar -> SearchScreen(radar = true)
+                is Screen.Standings -> app.tiviate.ui.search.StandingsScreen(screen.league)
+                Screen.MyTeams -> app.tiviate.ui.search.MyTeamsScreen()
                 is Screen.ManageChannels -> app.tiviate.ui.organise.ManageChannelsScreen(screen.playlistId, screen.category, screen.reorder)
                 is Screen.ManageGroups -> app.tiviate.ui.organise.ManageGroupsScreen(screen.playlistId)
                 is Screen.ManageLibraryGroups -> app.tiviate.ui.organise.ManageLibraryGroupsScreen(screen.playlistId, screen.series)

@@ -54,12 +54,17 @@ class SportsScoresTest {
     private val scores = SportsScores(db, OkHttpClient(), store, guideVersion = { 1L }, clock = { now }, zone = { zone }, country = { "GB" })
     private val espn = SportsEndpoints.espn
     private val cricket = SportsEndpoints.cricket
+    private val standings = SportsEndpoints.standings
 
     @Before
     fun setUp() {
         server.dispatcher = object : Dispatcher() {
             override fun dispatch(request: RecordedRequest): MockResponse {
                 val url = request.requestUrl!!
+                if (url.encodedPath.startsWith("/standings/")) {
+                    asked += "standings"
+                    return answers["standings"]?.invoke() ?: MockResponse().setBody("{}")
+                }
                 val key = url.encodedPath.removePrefix("/espn/").removeSuffix("/scoreboard") + "|" + url.queryParameter("dates")
                 asked += key
                 return answers[key]?.invoke() ?: MockResponse().setBody("""{"events":[]}""")
@@ -68,12 +73,14 @@ class SportsScoresTest {
         server.start()
         SportsEndpoints.espn = server.url("/espn").toString()
         SportsEndpoints.cricket = server.url("/espn/cricket/scorepanel").toString()
+        SportsEndpoints.standings = server.url("/standings").toString()
     }
 
     @After
     fun tearDown() {
         SportsEndpoints.espn = espn
         SportsEndpoints.cricket = cricket
+        SportsEndpoints.standings = standings
         server.shutdown()
         db.close()
     }
@@ -347,6 +354,26 @@ class SportsScoresTest {
         assertEquals(listOf("Zinc Sports"), scores.board(pid, SportsDay.TODAY)!!.leagues.single().second.single().channels.map { it.channel.name })
         store.update { it.copy(sportsPlaylistId = 999) }
         assertEquals("a playlist that is gone: the one in use", 3, scores.board(pid, SportsDay.TODAY)!!.leagues.single().second.single().channels.size)
+    }
+
+    /** Standings and a team's season: only with scores on, kept a while, none for a league without a table. */
+    @Test
+    fun standingsAndTeamSeasonsAreAskedOnlyWithScoresOn() = runBlocking {
+        assertNull(scores.standings("hockey/nhl"))
+        assertNull(scores.season("hockey/nhl", "10"))
+        assertEquals(0, server.requestCount)
+        scoresOn("hockey/nhl")
+        answers["standings"] = { MockResponse().setBody("""{"children":[{"name":"East","standings":{"entries":[{"team":{"id":"10","displayName":"Montreal Canadiens"},"stats":[]}]}}]}""") }
+        answers["hockey/nhl/teams/10/schedule|null"] = {
+            MockResponse().setBody("""{"team":{"recordSummary":"18-12-8"},"events":[${event("9", at = now + HOUR, home = HABS, away = LEAFS)}]}""")
+        }
+        assertEquals(listOf("Montreal Canadiens"), scores.standings("hockey/nhl")!!.groups.single().rows.map { it.name })
+        scores.standings("hockey/nhl")
+        assertEquals("kept", 1, asked.count { it == "standings" })
+        assertNull("a race has no table, and isn't asked", scores.standings("racing/f1"))
+        val season = scores.season("hockey/nhl", "10")!!
+        assertEquals("18-12-8", season.record)
+        assertEquals(listOf("9"), season.games.map { it.id })
     }
 
     private fun channel(pid: Long, name: String, ref: String, hidden: Boolean = false) = ChannelEntity(

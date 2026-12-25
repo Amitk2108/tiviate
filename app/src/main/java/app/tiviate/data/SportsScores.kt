@@ -15,6 +15,7 @@ import app.tiviate.core.sports.League
 import app.tiviate.core.sports.Leagues
 import app.tiviate.core.sports.Networks
 import app.tiviate.core.sports.Side
+import app.tiviate.core.sports.TeamSeason
 import app.tiviate.data.db.ChannelEntity
 import app.tiviate.data.db.ProgrammeEntity
 import app.tiviate.data.db.TiviateDatabase
@@ -42,6 +43,7 @@ import okhttp3.Request
 object SportsEndpoints {
     @Volatile var espn = "https://site.api.espn.com/apis/site/v2/sports"
     @Volatile var cricket = "https://site.web.api.espn.com/apis/site/v2/sports/cricket/scorepanel"
+    @Volatile var standings = "https://site.api.espn.com/apis/v2/sports"
 }
 
 /** The board's day tabs. */
@@ -114,6 +116,31 @@ class SportsScores(
         val pid = playlistId?.let { s.sportsPlaylistId?.takeIf { id -> db.playlists().get(id)?.enabled == true } ?: it }
         lock.withLock { build(s, pid, day) }
     }
+
+    private val tables = ConcurrentHashMap<String, Pair<Long, Standings>>()
+    private val seasons = ConcurrentHashMap<String, Pair<Long, TeamSeason>>()
+
+    /** [league]'s table (Sports → Standings), kept 15 minutes; null while scores are off, for leagues without one, or when it can't be had. */
+    suspend fun standings(league: String): Standings? = withContext(Dispatchers.IO) {
+        if (!settings.settings.first().sportsScores || !hasTable(league)) return@withContext null
+        tables[league]?.takeIf { clock() - it.first < 15 * MIN }?.let { return@withContext it.second }
+        get("${SportsEndpoints.standings}/$league/standings") { Standings.parse(it.string()) }?.also { tables[league] = clock() to it }
+    }
+
+    /** A followed team's season (My teams): record, place and every game; kept 30 minutes, null while scores are off. */
+    suspend fun season(league: String, teamId: String): TeamSeason? = withContext(Dispatchers.IO) {
+        if (!settings.settings.first().sportsScores) return@withContext null
+        val key = "$league|$teamId"
+        seasons[key]?.takeIf { clock() - it.first < 30 * MIN }?.let { return@withContext it.second }
+        get("${SportsEndpoints.espn}/$league/teams/$teamId/schedule") { EspnJson.season(it.source(), league, clock()) }?.also { seasons[key] = clock() to it }
+    }
+
+    private fun <T> get(url: String, read: (okhttp3.ResponseBody) -> T): T? = runCatching {
+        http.newCall(Request.Builder().url(url).build()).execute().use { r ->
+            check(r.isSuccessful) { "HTTP ${r.code}" }
+            read(r.body)
+        }
+    }.getOrNull()
 
     /** A game's page (hold OK → Game details, an imd-tv idea): ESPN's summary, asked only now; null while scores are off or when it can't be had. */
     suspend fun details(game: Game): GameDetails? = withContext(Dispatchers.IO) {
@@ -404,6 +431,9 @@ class SportsScores(
         }
 
         private fun league(g: Game) = Leagues.byId(g.league)!!
+
+        /** Races, fights, tournaments and the cricket panel have no table. */
+        fun hasTable(league: String): Boolean = Leagues.byId(league)?.let { !it.event && it.id != Leagues.CRICKET_INTL } == true
 
         /** Live, or later within 48 hours (the Tomorrow tab reaches that far); never by a made-up time ("TBD"). */
         private fun matchable(g: Game, now: Long) = g.timeValid && (g.state == GameState.LIVE || (g.state == GameState.PRE && g.startMs - now <= 48 * HOUR))

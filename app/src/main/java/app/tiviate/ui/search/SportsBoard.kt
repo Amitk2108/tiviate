@@ -21,6 +21,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.width
@@ -207,11 +209,22 @@ internal fun StatusPill(state: GameState, text: String) {
     }
 }
 
-/** A side's badge: its short name ("ARS") in a round badge (the feed gives no logos). */
 @Composable
-private fun SideBadge(side: Side, size: androidx.compose.ui.unit.Dp) {
+private fun SideBadge(side: Side, size: androidx.compose.ui.unit.Dp) = TeamLogo(side.logo, side.short, size)
+
+/** A team's logo from ESPN, or its short name ("ARS") in a round badge when there is none or it doesn't load. */
+@Composable
+internal fun TeamLogo(logo: String?, short: String, size: androidx.compose.ui.unit.Dp) {
+    var failed by remember(logo) { androidx.compose.runtime.mutableStateOf(false) }
     Box(Modifier.size(size).background(Tokens.Raised, CircleShape), contentAlignment = Alignment.Center) {
-        Text(side.short.filter { it.isLetterOrDigit() }.take(3).uppercase(), maxLines = 1, style = TextStyle(color = Tokens.Text, fontSize = (size.value * 0.3f).sp, fontWeight = FontWeight.ExtraBold))
+        if (logo == null || failed) {
+            Text(short.filter { it.isLetterOrDigit() }.take(3).uppercase(), maxLines = 1, style = TextStyle(color = Tokens.Text, fontSize = (size.value * 0.3f).sp, fontWeight = FontWeight.ExtraBold))
+        } else {
+            coil3.compose.AsyncImage(
+                model = logo, contentDescription = null, contentScale = androidx.compose.ui.layout.ContentScale.Fit,
+                modifier = Modifier.fillMaxSize().padding(size * 0.14f), onError = { failed = true },
+            )
+        }
     }
 }
 
