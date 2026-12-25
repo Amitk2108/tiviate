@@ -3,7 +3,7 @@ package app.tiviate.data.ai
 
 import app.tiviate.data.*
 
-/** Every Settings row the assistant knows: 193 rows, 122 of them it can change. */
+/** Every Settings row the assistant knows: 195 rows, 123 of them it can change. */
 internal val SETTINGS_CATALOGUE: List<SettingInfo> = listOf(
     SettingInfo("setting_profiles", "Profiles", "Profiles", null, "Everyone who watches gets their own favourites, recent channels, Continue watching, My list and teams; Tiviate asks who's watching when it starts. A kids profile shows only the groups you choose, and leaving it needs the PIN."),
     SettingInfo("setting_add_profile", "Add profile", "Profiles", null, null),
@@ -85,6 +85,8 @@ internal val SETTINGS_CATALOGUE: List<SettingInfo> = listOf(
     SettingInfo("setting_sports_hide_scores", "Hide scores", "Sports", null, "Spoiler-free: scores stay hidden until you ask. OK on a finished game, or hold OK on any game, shows its score.", Change.Choice(choices(ScoreSpoilers.entries), { it.sportsHideScores.name }, { s, v -> s.copy(sportsHideScores = ScoreSpoilers.valueOf(v)) })),
     SettingInfo("setting_goal_alerts", "Goal alerts for my teams", "Sports", null, "While Tiviate is open, a goal of a team you follow (football, hockey) shows for a few seconds over any screen.", Change.Switch({ it.goalAlerts }, { s, v -> s.copy(goalAlerts = v) })),
     SettingInfo("setting_sports_preview", "Preview a game while choosing", "Sports", null, "Resting on a live game for a moment plays its channel beside the scores.", Change.Switch({ it.sportsPreview }, { s, v -> s.copy(sportsPreview = v) })),
+    SettingInfo("setting_sports_mode", "Open Tiviate in Sports Mode", "Sports", null, "Tiviate starts on Sports: your leagues and teams on the left, the day's games, and the game you pick playing beside them. Live TV is one step away.", Change.Switch({ it.sportsMode }, { s, v -> s.copy(sportsMode = v) })),
+    SettingInfo("setting_sports_alerts_closed", "Sports alerts when Tiviate is closed", "Sports", null, "Kick-offs, goals and final scores of the teams you follow, as notifications. The phone checks every 15 minutes, which uses a little battery and data."),
     SettingInfo("setting_sports_record_teams", "Record my teams' games", "Sports", null, "A game of a team you follow is recorded from kick-off when one of your channels shows it.", Change.Switch({ it.sportsRecordTeams }, { s, v -> s.copy(sportsRecordTeams = v) })),
     SettingInfo("setting_sports_countries", "Countries first", "Sports", "Channels for games", "A game's channels from these countries come first, as their names or groups say (US |, UK:, CA)."),
     SettingInfo("setting_sports_playlist", "Look for games in", "Sports", "Channels for games", null),

@@ -12,7 +12,9 @@ services you turn on yourself (film details, subtitles, sports scores, an AI ass
 ESPN's public site API (site.api.espn.com) for the scoreboards of the leagues you picked, and, when you open them, a
 league's standings, your followed teams' schedules and a game's details; team logos come from ESPN's image server
 (a.espncdn.com). ESPN sees your IP address, the app and Android versions, and which leagues, teams, games and days are
-asked for. Nothing about your channels, playlists or what you watch is sent.
+asked for. Nothing about your channels, playlists or what you watch is sent. With **Sports alerts when Tiviate is closed**
+on (off until you turn it on), the phone asks for your followed teams' games of the day every 15 minutes in the
+background, the same way.
 
 ## AI assistant ("Ask Tiviate")
 
