@@ -345,9 +345,9 @@ fun SearchScreen(sports: Boolean = false, radar: Boolean = false) {
     }
 
     // Later programmes and games: a press sets (or cancels) a reminder instead of switching now.
-    fun remindOf(channel: ChannelEntity, title: String, startMs: Long) {
+    fun remindOf(channel: ChannelEntity, title: String, startMs: Long, game: String? = null) {
         graph.appScope.launch {
-            val set = app.tiviate.data.Reminders.toggle(context, graph.settings, channel, title, startMs)
+            val set = app.tiviate.data.Reminders.toggle(context, graph.settings, channel, title, startMs, game)
             toast = if (set) tf("Reminder set for %s", app.tiviate.ui.guide.dayLabel(startMs, System.currentTimeMillis()) + " " + android.text.format.DateFormat.getTimeFormat(context).format(java.util.Date(startMs))) else t("Reminder cancelled")
         }
     }
@@ -372,7 +372,7 @@ fun SearchScreen(sports: Boolean = false, radar: Boolean = false) {
             // The viewer's pick plays at once.
             game.state == GameState.LIVE || game.allDay || game.startMs - System.currentTimeMillis() <= 10 * 60_000L ->
                 if (best.why == app.tiviate.data.Why.PICKED || g.channels.size == 1) play(best.channel) else { forTeam = false; choosingGame = g }
-            else -> remindOf(best.channel, gameName(g), game.startMs)
+            else -> remindOf(best.channel, gameName(g), game.startMs, "${game.league}|${game.id}")
         }
     }
 
@@ -869,6 +869,16 @@ fun SearchScreen(sports: Boolean = false, radar: Boolean = false) {
                     }
                 }
             } + Choice(t("Game details"), false) { menu = null; detailsFor = g } +
+                // The best channel, from kick-off to its usual end (Settings → Recording's late minutes on top).
+                (if (g.channels.isNotEmpty() && app.tiviate.data.record.SportsRecordings.recordable(g.game) && searchSettings.recordingAllowed && !kids) listOf(
+                    Choice(t("Record this game"), false) {
+                        closeMenu()
+                        graph.appScope.launch {
+                            val until = app.tiviate.data.record.SportsRecordings.record(context, g)
+                            toast = until?.let { tf("Recording until %s", app.tiviate.ui.guide.dayLabel(it, System.currentTimeMillis()) + " " + android.text.format.DateFormat.getTimeFormat(context).format(java.util.Date(it))) } ?: t("Recording failed")
+                        }
+                    },
+                ) else emptyList()) +
                 // An imd-tv idea: the game beside what's playing, in multi-view.
                 (g.channels.firstOrNull()?.takeIf { g.game.state != GameState.POST }?.let { best ->
                     listOf(Choice(t("Watch in multi-view"), false) { closeMenu(); graph.multiViewExtra.value = best.channel; nav.push(app.tiviate.ui.Screen.MultiView) })

@@ -69,7 +69,7 @@ private fun ReminderBody(reminder: Reminder, watch: FocusRequester, onWatch: () 
                 Text(if (autoSwitch) tf("Switching in %s", it) else tf("Starts in %s", it), modifier = Modifier.testTag("reminder_countdown"), style = TextStyle(color = Tokens.Cyan, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold))
             }
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                ActionButton(t("Watch"), onWatch, Modifier.focusRequester(watch), primary = true, tag = "reminder_watch")
+                ActionButton(if (reminder.game != null) t("Watch game") else t("Watch"), onWatch, Modifier.focusRequester(watch), primary = true, tag = "reminder_watch")
                 ActionButton(t("Dismiss"), onDismiss, tag = "reminder_dismiss")
             }
         }

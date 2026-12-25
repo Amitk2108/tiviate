@@ -168,6 +168,13 @@ class SportsScores(
         return following
     }
 
+    /** The best channel for the game [gameKey] ("league|id", a game's reminder) on today's board, the viewer's pick first. */
+    suspend fun bestChannel(playlistId: Long?, gameKey: String): ChannelEntity? {
+        val id = gameKey.substringAfter('|')
+        val b = board(playlistId ?: return null, SportsDay.TODAY) ?: return null
+        return (b.mine + b.leagues.flatMap { it.second }).firstOrNull { it.game.id == id }?.channels?.firstOrNull()?.channel
+    }
+
     /** Remembers [channel] for [game], or for its team [teamId] (Choose a channel's second choice). */
     suspend fun rememberPick(game: Game, teamId: String?, channel: ChannelEntity) {
         settings.update { it.copy(sportsPicks = SportsPicks.remember(it.sportsPicks, game, teamId, channel, clock())) }
