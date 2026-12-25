@@ -175,6 +175,17 @@ class SportsScores(
         return (b.mine + b.leagues.flatMap { it.second }).firstOrNull { it.game.id == id }?.channels?.firstOrNull()?.channel
     }
 
+    /** The player's "This game": the game [channel] shows now or within 15 minutes, on today's board; null while scores are off. */
+    suspend fun gameOn(channel: ChannelEntity): BoardGame? {
+        val b = board(channel.playlistId, SportsDay.TODAY) ?: return null
+        val now = clock()
+        // By key: the same channel in another playlist (Settings → Sports → Look for games in) has the same one.
+        return (b.mine + b.leagues.flatMap { it.second }).firstOrNull { g ->
+            (g.game.state == GameState.LIVE || (g.game.state == GameState.PRE && g.game.startMs - now <= 15 * MIN)) &&
+                g.channels.any { it.channel.stableKey == channel.stableKey }
+        }
+    }
+
     /** Remembers [channel] for [game], or for its team [teamId] (Choose a channel's second choice). */
     suspend fun rememberPick(game: Game, teamId: String?, channel: ChannelEntity) {
         settings.update { it.copy(sportsPicks = SportsPicks.remember(it.sportsPicks, game, teamId, channel, clock())) }

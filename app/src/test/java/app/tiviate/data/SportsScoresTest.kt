@@ -287,6 +287,20 @@ class SportsScoresTest {
         assertEquals(listOf("Cobalt Sports" to Why.PICKED, "Beacon Sports" to Why.GUIDE), after.channels.map { it.channel.name to it.why })
     }
 
+    /** The player's "This game": the game the playing channel shows, with its other channels. */
+    @Test
+    fun theGameOnAChannelIsFound() = runBlocking {
+        scoresOn("soccer/eng.1")
+        val (pid, src) = playlist()
+        channels(pid, "Beacon Sports" to "$src:b", "Cobalt Sports" to "$src:c", "Aurora News" to "$src:a")
+        db.epg().insertProgrammes(listOf("b", "c").map { programme("$src:$it", "Premier League", now - 40 * MIN, subtitle = "Arsenal v Chelsea") })
+        answers["soccer/eng.1|20261129"] = day(event("1", at = now - 30 * MIN, home = ARSENAL, away = CHELSEA, state = "in"))
+        val all = db.channels().allInPlaylist(pid).associateBy { it.name }
+        val game = scores.gameOn(all.getValue("Beacon Sports"))!!
+        assertEquals(listOf("Beacon Sports", "Cobalt Sports"), game.channels.map { it.channel.name })
+        assertNull(scores.gameOn(all.getValue("Aurora News")))
+    }
+
     /** A side's own (home or away market) network says so; a national one is the broadcaster the feed lists. */
     @Test
     fun aNetworkChannelSaysWhichBroadcasterItIs() = runBlocking {

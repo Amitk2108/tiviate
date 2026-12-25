@@ -451,7 +451,7 @@ val OPTION_CARD_TITLES = mapOf(
     "option_quality" to "Quality", "option_audio_sync" to "Audio sync", "option_stats" to "Stats", "option_sleep" to "Sleep timer", "option_screen_off" to "Screen off",
     "option_record" to "Record", "option_multiview" to "Multi-view", "option_favorite" to "Favorite", "option_channel" to "Channel options", "option_pip" to "Picture-in-picture",
     "option_external" to "Other player", "option_search" to "Search", "option_settings" to "Settings", "option_reload" to "Reload",
-    "option_assistant" to "Ask Tiviate", "option_sources" to "Sources",
+    "option_assistant" to "Ask Tiviate", "option_this_game" to "This game", "option_sources" to "Sources",
 )
 
 /** Which option cards show in the fullscreen options, and in what order. */

@@ -105,8 +105,11 @@ val DEFAULT_OPTION_CARDS = listOf(
     "option_channels", "option_guide", "option_exit", "option_library", "option_recordings", "option_archive", "option_start_over", "option_playpause", "option_reload", "option_previous", "option_audio", "option_speed", "option_subtitles", "option_display", "option_zoom",
     "option_quality", "option_audio_sync", "option_subtitle_sync", "option_stats", "option_sleep", "option_screen_off", "option_record", "option_multiview", "option_favorite", "option_channel", "option_pip",
     // GitHub #206 (zlxyc): Sources could be neither hidden nor moved; last, where it always showed.
-    "option_external", "option_search", "option_assistant", "option_settings", "option_sources",
+    "option_external", "option_search", "option_assistant", "option_settings", "option_this_game", "option_sources",
 )
+
+/** Option cards added after viewers saved their own order, and the card each goes before then. */
+val NEWER_CARDS = mapOf("option_this_game" to "option_sources")
 
 /** The TV side menu's entries that can be hidden or moved, in their default order (GitHub #198). The playlist, the
  *  profile and Settings stay where they are. */
