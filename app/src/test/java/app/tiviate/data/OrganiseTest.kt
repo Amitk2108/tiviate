@@ -112,17 +112,52 @@ class OrganiseTest {
     fun customGroupHoldsChosenChannelsInOrder() = runBlocking {
         val pid = seed()
         val id = repo.createCustomGroup(pid, "  Mine  ")!!
-        assertEquals("Mine", repo.customGroups(pid).first().single().name)
-        repo.addToCustomGroup(id, listOf("C", "A"))
+        assertEquals("Mine", repo.customGroups().first().single().name)
+        repo.addToCustomGroup(id, pid, listOf("C", "A"))
         val group = Category.Custom(id, "Mine")
         assertEquals(listOf("C", "A"), keys(pid, group))
         repo.reorder(pid, group, listOf("A", "C"))
         assertEquals(listOf("A", "C"), keys(pid, group))
-        repo.removeFromCustomGroup(id, listOf("A"))
-        assertEquals(setOf("C"), repo.customGroupKeys(id))
+        repo.removeFromCustomGroup(id, pid, listOf("A"))
+        assertEquals(listOf(pid to "C"), repo.customGroupMembers(id))
         repo.deleteCustomGroup(id)
-        assertTrue(repo.customGroups(pid).first().isEmpty())
-        assertTrue(repo.customGroupKeys(id).isEmpty())
+        assertTrue(repo.customGroups().first().isEmpty())
+        assertTrue(repo.customGroupMembers(id).isEmpty())
+    }
+
+    /** A user's wish: own groups shared by every playlist, holding channels of any of them. */
+    @Test
+    fun anOwnGroupHoldsChannelsOfEveryPlaylistAndShowsInEach() = runBlocking {
+        val first = seed()
+        val second = seed()
+        val id = repo.createCustomGroup(first, "Sport")!!
+        repo.addToCustomGroup(id, first, listOf("B"))
+        repo.addToCustomGroup(id, second, listOf("B", "D"))
+        val group = Category.Custom(id, "Sport")
+        // The same list whichever playlist is open, each channel with its own playlist (it plays from there).
+        val fromFirst = repo.list(first, group).map { it.playlistId to it.stableKey }
+        assertEquals(listOf(first to "B", second to "B", second to "D"), fromFirst)
+        assertEquals(fromFirst, repo.list(second, group).map { it.playlistId to it.stableKey })
+        assertEquals("zapping goes on into the other playlist", second, repo.neighbor(first, group, repo.byKey(first, "B")!!, forward = true)!!.playlistId)
+        assertEquals(1, repo.customGroups().first().size)
+
+        repo.reorderCustomGroup(id, listOf(second to "D", first to "B", second to "B"))
+        assertEquals(listOf(second to "D", first to "B", second to "B"), repo.list(first, group).map { it.playlistId to it.stableKey })
+        repo.setHidden(repo.list(first, group, includeHidden = true), true)
+        assertTrue("each hidden in its own playlist", repo.byKey(first, "B")!!.hidden && repo.byKey(second, "D")!!.hidden && !repo.byKey(first, "D")!!.hidden)
+        repo.setHidden(repo.list(first, group, includeHidden = true), false)
+
+        // A disabled playlist's channels step out; a deleted one's leave the group, which stays for the others.
+        db.playlists().setEnabled(second, false)
+        assertEquals(listOf(first to "B"), repo.list(first, group).map { it.playlistId to it.stableKey })
+        db.playlists().setEnabled(second, true)
+        db.organise().clearMembersOfPlaylist(first)
+        db.organise().clearCustomGroups(first)
+        assertEquals(listOf(second to "D", second to "B"), repo.customGroupMembers(id))
+        assertEquals("made in the deleted playlist, still holding others' channels", 1, repo.customGroups().first().size)
+        db.organise().clearMembersOfPlaylist(second)
+        db.organise().clearCustomGroups(first)
+        assertTrue("empty and its playlist gone: deleted", repo.customGroups().first().isEmpty())
     }
 
     @Test

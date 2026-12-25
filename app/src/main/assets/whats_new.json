@@ -1,0 +1,9 @@
+{
+  "0.9.28": [
+    {"title": "Sports", "text": "More from Sports: placeholder, the owner writes this line."},
+    {"title": "Link a device with a one-time code", "text": "Settings → Sync: a short code that brings your setup to a new device once, within 10 minutes."},
+    {"title": "Search in Settings", "text": "Type a few words at the top of Settings to find a setting and go straight to it."},
+    {"title": "Free demo channels", "text": "No playlist yet? Try free demo channels on the first screen."},
+    {"title": "Local AI server", "text": "Let an AI assistant on your Wi-Fi set up and control Tiviate (Settings → AI assistant)."}
+  ]
+}

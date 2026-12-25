@@ -190,6 +190,7 @@ internal val SETTINGS_CATALOGUE: List<SettingInfo> = listOf(
     SettingInfo("support_upi_open", "Pay with UPI", "About", "Support Tiviate", null),
     SettingInfo("about_privacy_open", "Privacy policy", "About", null, null),
     SettingInfo("setting_check_updates", "Check for updates automatically", "About", null, null, Change.Switch({ it.checkUpdates }, { s, v -> s.copy(checkUpdates = v) })),
+    SettingInfo("setting_whats_new", "Show what's new after an update", "About", null, "A few lines about the new version, once, the first time it opens.", Change.Switch({ it.whatsNew }, { s, v -> s.copy(whatsNew = v) })),
     SettingInfo("setting_test_builds", "Test builds", "About", null, "Early versions with the newest fixes, before the release. They can have new bugs; the next release replaces them.", Change.Switch({ it.testBuilds }, { s, v -> s.copy(testBuilds = v) })),
     SettingInfo("backup_now", "Back up now", "Other", "Backup", null),
     SettingInfo("backup_pick", "Restore a backup", "Other", "Backup", "Choose a file…"),

@@ -274,6 +274,10 @@ data class AppSettings(
     val checkUpdates: Boolean = true,
     /** "Test builds": pre-releases with the newest fixes are offered too (a report's fix early). */
     val testBuilds: Boolean = false,
+    /** After an update, a short list of what's new in it (assets/whats_new.json). */
+    val whatsNew: Boolean = true,
+    /** The versionCode whose "What's new" was shown or skipped (this device only: each device sees its own). */
+    val seenVersionCode: Int = 0,
     // --- Parental control
     /** Hash of the parental PIN (see [Parental]); null = no PIN. */
     val pinHash: String? = null,
@@ -282,6 +286,8 @@ data class AppSettings(
     /** Locked channels as "playlistId:stableKey" and groups as "playlistId|group": they need the PIN to play. */
     val lockedChannels: Set<String> = emptySet(),
     val lockedGroups: Set<String> = emptySet(),
+    /** Playlists (ids) locked with the PIN (Settings → Playlists): switching to them, their channels and their settings ask for it. */
+    val lockedPlaylists: Set<String> = emptySet(),
     /** Grown-up profiles (ids) that ask for the PIN before someone switches to them. */
     val lockedProfiles: Set<String> = emptySet(),
     /** Record series rules ([app.tiviate.data.record.SeriesRecordings.Rule.stored]). */
@@ -686,10 +692,13 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
             p[ENGLISH_SUBTITLES] = next.englishSubtitles
             p[CHECK_UPDATES] = next.checkUpdates
             p[TEST_BUILDS] = next.testBuilds
+            p[WHATS_NEW] = next.whatsNew
+            p[SEEN_VERSION] = next.seenVersionCode
             p.setOrRemove(PIN_HASH, next.pinHash)
             p.setOrRemove(PIN_RECOVERY, next.pinRecoveryHash)
             p[LOCKED_CHANNELS] = next.lockedChannels
             p[LOCKED_GROUPS] = next.lockedGroups
+            p[LOCKED_PLAYLISTS] = next.lockedPlaylists
             p[LOCKED_PROFILES] = next.lockedProfiles
             p[SERIES_RECORDINGS] = next.seriesRecordings
             p[CATCHUP_GUESS] = next.catchupGuess
@@ -925,10 +934,13 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         englishSubtitles = p[ENGLISH_SUBTITLES] ?: true,
         checkUpdates = p[CHECK_UPDATES] ?: true,
         testBuilds = p[TEST_BUILDS] ?: false,
+        whatsNew = p[WHATS_NEW] ?: true,
+        seenVersionCode = p[SEEN_VERSION] ?: 0,
         pinHash = p[PIN_HASH],
         pinRecoveryHash = p[PIN_RECOVERY],
         lockedChannels = p[LOCKED_CHANNELS] ?: emptySet(),
         lockedGroups = p[LOCKED_GROUPS] ?: emptySet(),
+        lockedPlaylists = p[LOCKED_PLAYLISTS] ?: emptySet(),
         lockedProfiles = p[LOCKED_PROFILES] ?: emptySet(),
         seriesRecordings = p[SERIES_RECORDINGS] ?: emptySet(),
         catchupGuess = p[CATCHUP_GUESS] ?: false,
@@ -1161,10 +1173,13 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         private val ENGLISH_SUBTITLES = booleanPreferencesKey("english_subtitles")
         private val CHECK_UPDATES = booleanPreferencesKey("check_updates")
         private val TEST_BUILDS = booleanPreferencesKey("test_builds")
+        private val WHATS_NEW = booleanPreferencesKey("whats_new")
+        private val SEEN_VERSION = intPreferencesKey("seen_version_code")
         private val PIN_HASH = stringPreferencesKey("parental_pin_hash")
         private val PIN_RECOVERY = stringPreferencesKey("parental_recovery_hash")
         private val LOCKED_CHANNELS = stringSetPreferencesKey("locked_channels")
         private val LOCKED_GROUPS = stringSetPreferencesKey("locked_groups")
+        private val LOCKED_PLAYLISTS = stringSetPreferencesKey("locked_playlists")
         private val LOCKED_PROFILES = stringSetPreferencesKey("locked_profiles")
         private val SERIES_RECORDINGS = stringSetPreferencesKey("series_recordings")
         private val CATCHUP_GUESS = booleanPreferencesKey("catchup_guess")
@@ -1189,7 +1204,8 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         private val SYNC_LAST_RESULT = stringPreferencesKey("sync_last_result")
         /** Settings this device keeps to itself: never in a backup or a synced setup. */
         // The phone link's fixed code (PR #181) and local MCP server settings stay on this device, out of backups and sync.
-        fun deviceOnly(key: String) = key.startsWith("sync_") || key.startsWith("mcp_") || key == "last_update_check" || key == "ai_key" || key == "phone_fixed_code"
+        fun deviceOnly(key: String) = key.startsWith("sync_") || key.startsWith("mcp_") || key == "last_update_check" || key == "ai_key" || key == "phone_fixed_code" ||
+            key == "seen_version_code"
         /** Also left out of a synced setup (a backup keeps them): where this device is, its profile and folders, its upgrade step. */
         fun syncLocal(key: String) = deviceOnly(key) || key in SYNC_LOCAL
         private val SYNC_LOCAL = setOf(

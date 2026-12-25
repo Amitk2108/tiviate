@@ -10,6 +10,7 @@ import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import kotlinx.coroutines.flow.first
 import app.tiviate.data.SyncProgress
 import androidx.compose.material.icons.rounded.Restore
+import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Router
 import androidx.compose.material.icons.rounded.Key
 import androidx.compose.material.icons.rounded.AutoAwesome
@@ -96,6 +97,7 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import app.tiviate.ui.components.GroupedRow
 import app.tiviate.ui.components.leftTo
+import app.tiviate.ui.components.focusIfTarget
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
@@ -198,6 +200,9 @@ fun SettingsScreen(playInSettings: Boolean) {
     val current by graph.player.current.collectAsStateWithLifecycle()
     var videoRect by remember { mutableStateOf<androidx.compose.ui.geometry.Rect?>(null) }
     val withVideo = playInSettings && current != null
+    // A row the search named that this device doesn't show: forgotten, so it can't take the focus later on.
+    val target = SettingsMemory.target.value
+    if (target != null) LaunchedEffect(target) { kotlinx.coroutines.delay(2_000); if (SettingsMemory.target.value == target) SettingsMemory.target.value = null }
     androidx.compose.foundation.layout.BoxWithConstraints(
         // With the channel playing, Settings paints its own background around the picture (AppRoot leaves it see-through).
         Modifier.fillMaxSize().then(if (playInSettings) Modifier.backgroundWithHole(Tokens.Background, { videoRect.takeIf { withVideo } }) else Modifier),
@@ -221,13 +226,16 @@ private object SettingsMemory {
     var phoneOpen: Section? = null
     /** The AI assistant section opens its model list at once (Ask Tiviate's "Choose another model"). */
     var pickModel = false
+    /** The row to focus when it shows (Settings' search, Ask Tiviate's "Open it"); see [app.tiviate.ui.components.focusIfTarget]. */
+    val target = mutableStateOf<String?>(null)
 }
 
-/** Settings opens on the section named [english] (as the section list says it): the assistant's "Open it". */
-fun settingsOpenSection(english: String) {
+/** Settings opens on the section named [english] (as the section list says it), with the row [tag] focused: the assistant's "Open it". */
+fun settingsOpenSection(english: String, tag: String? = null) {
     Section.entries.firstOrNull { it.english == english }?.let {
         SettingsMemory.section = it
         SettingsMemory.jump = true
+        SettingsMemory.target.value = tag
     }
 }
 
@@ -235,6 +243,35 @@ fun settingsOpenSection(english: String) {
 fun settingsPickModel() {
     settingsOpenSection("AI assistant")
     SettingsMemory.pickModel = true
+}
+
+/** The section a catalogue row is in. */
+private fun sectionOf(info: app.tiviate.data.ai.SettingInfo) = Section.entries.firstOrNull { it.english == info.section }
+
+/** The search's answer as rows: each opens its section with the setting focused. */
+@Composable
+private fun SearchResults(query: String, first: FocusRequester, onPick: (Section, String) -> Unit) {
+    val results = remember(query) { searchSettings(query).filter { sectionOf(it) != null } }
+    if (results.isEmpty()) Caption(tf("No setting matches \"%s\".", query.trim()))
+    results.forEachIndexed { i, info ->
+        val section = sectionOf(info)!!
+        NavRow(
+            searchLabel(info), { onPick(section, info.id) }, tag = "settings_result_$i",
+            caption = listOfNotNull(section.label, info.heading?.let(::t)).joinToString(" › "),
+            modifier = if (i == 0) Modifier.focusRequester(first) else Modifier,
+        )
+    }
+}
+
+/** The search box at the top of Settings: on a TV OK opens the keyboard, on a phone a tap; the keyboard's Search goes to the first result. */
+@Composable
+private fun SettingsSearchField(query: String, onQuery: (String) -> Unit, results: FocusRequester) {
+    val scope = rememberCoroutineScope()
+    TvTextField(
+        "", query, onQuery, tag = "settings_search", hint = t("Search settings"), keyboardType = KeyboardType.Text,
+        pill = true, leadingIcon = Icons.Rounded.Search, clearable = true,
+        onSearch = { if (query.isNotBlank()) scope.launch { focusSoon(results) } },
+    )
 }
 
 /** Settings opens on API keys: the films' "free TMDB key" hint (sofiane, 11 Dec: TMDB was there but hard to find). */
@@ -251,18 +288,32 @@ private fun TwoPaneSettings(video: (@Composable (Modifier) -> Unit)? = null) {
     var section by remember { mutableStateOf(SettingsMemory.section) }
     val first = remember { FocusRequester() }
     LaunchedEffect(Unit) { focusSoon(first) }
+    var query by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf("") }
+    val firstResult = remember { FocusRequester() }
+    val scope = rememberCoroutineScope()
+    BackHandler(enabled = query.isNotEmpty()) { query = "" }
 
     // Scrolling lists reach the screen's bottom edge; a padding around them would slice rows off part-way up (see SectionColumn).
     Row(Modifier.fillMaxSize().padding(horizontal = Tokens.SafeMargin).testTag("settings_screen"), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
         Column(Modifier.width(232.dp).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(t("Settings"), style = BigTitle, modifier = Modifier.padding(start = 10.dp, top = 20.dp, bottom = 14.dp))
-            SectionList(section, first, Modifier.weight(1f), spacing = 4.dp) { section = it; SettingsMemory.section = it }
+            SettingsSearchField(query, { query = it }, firstResult)
+            SectionList(section, first, Modifier.weight(1f).padding(top = 8.dp), spacing = 4.dp) { section = it; SettingsMemory.section = it; query = "" }
             video?.invoke(Modifier.padding(bottom = 20.dp).fillMaxWidth().aspectRatio(16f / 9f))
         }
         Column(Modifier.weight(1f).fillMaxHeight()) {
-            Text(section.label, style = BigTitle, modifier = Modifier.padding(start = 4.dp, top = 20.dp, bottom = 12.dp))
+            Text(if (query.isBlank()) section.label else t("Search results"), style = BigTitle, modifier = Modifier.padding(start = 4.dp, top = 20.dp, bottom = 12.dp))
             Box(Modifier.weight(1f).fillMaxWidth()) {
-                androidx.compose.runtime.CompositionLocalProvider(LocalSectionsFocus provides first) { SectionContent(section) }
+                androidx.compose.runtime.CompositionLocalProvider(LocalSectionsFocus provides first) {
+                    if (query.isBlank()) SectionContent(section)
+                    else SectionColumn {
+                        SearchResults(query, firstResult) { s, tag ->
+                            section = s; SettingsMemory.section = s; SettingsMemory.target.value = tag; query = ""
+                            // The result row is gone: a setting this TV doesn't show leaves the focus on its section.
+                            scope.launch { kotlinx.coroutines.delay(700); if (SettingsMemory.target.value == tag) { SettingsMemory.target.value = null; focusSoon(first) } }
+                        }
+                    }
+                }
             }
         }
     }
@@ -289,6 +340,9 @@ private fun PhoneSettings() {
     SettingsMemory.jump = false
     androidx.compose.runtime.SideEffect { SettingsMemory.phoneOpen = open }
     androidx.activity.compose.BackHandler(enabled = open != null) { open = null }
+    var query by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf("") }
+    val firstResult = remember { FocusRequester() }
+    androidx.activity.compose.BackHandler(enabled = open == null && query.isNotEmpty()) { query = "" }
     val s = open
     var barBottom by remember { mutableStateOf(0f) }
     var titleGone by remember(s) { mutableStateOf(false) }
@@ -303,7 +357,13 @@ private fun PhoneSettings() {
     Column(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 16.dp)) {
         if (s == null) {
             // Remembered for the wide layout too, so turning the phone sideways keeps this section open.
-            SectionTiles(Modifier.weight(1f), header = { bigTitle(t("Settings")) }) { open = it; SettingsMemory.section = it }
+            SectionTiles(
+                Modifier.weight(1f),
+                header = { bigTitle(t("Settings")); SettingsSearchField(query, { query = it }, firstResult) },
+                results = if (query.isBlank()) null else { {
+                    SearchResults(query, firstResult) { section, tag -> SettingsMemory.section = section; SettingsMemory.target.value = tag; query = ""; open = section }
+                } },
+            ) { open = it; SettingsMemory.section = it }
         } else {
             val shown by androidx.compose.animation.core.animateFloatAsState(if (titleGone) 1f else 0f, label = "bar title")
             Row(
@@ -381,12 +441,13 @@ private fun SectionBadge(s: Section, lit: Boolean, size: androidx.compose.ui.uni
 
 /** Phones (design B): the sections as tiles, two a row, each with its current value or what it holds. */
 @Composable
-private fun SectionTiles(modifier: Modifier, header: @Composable () -> Unit = {}, onPick: (Section) -> Unit) {
+private fun SectionTiles(modifier: Modifier, header: @Composable () -> Unit = {}, results: (@Composable () -> Unit)? = null, onPick: (Section) -> Unit) {
     val graph = LocalGraph.current
     val settings by graph.settings.settings.collectAsStateWithLifecycle(graph.settings.latest)
     Column(modifier.verticalScroll(rememberScrollState()).padding(top = 4.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         header()
-        Section.entries.chunked(2).forEach { pair ->
+        // Searching: the matching settings in place of the tiles (the box above keeps the keyboard).
+        if (results != null) results() else Section.entries.chunked(2).forEach { pair ->
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 pair.forEach { s ->
                     FocusSurface(onClick = { onPick(s) }, modifier = Modifier.weight(1f).height(104.dp).testTag(s.tag), shape = RoundedCornerShape(22.dp), scale = 1f) {
@@ -1047,6 +1108,7 @@ internal fun SectionColumn(content: @Composable () -> Unit) {
     androidx.compose.runtime.CompositionLocalProvider(
         app.tiviate.ui.components.LocalRowIcon provides ::settingIcon,
         app.tiviate.ui.components.LocalRowLeft provides LocalSectionsFocus.current,
+        app.tiviate.ui.components.LocalRowTarget provides SettingsMemory.target,
     ) { Layout(
         { top?.invoke(); content() },
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(top = 6.dp, bottom = 48.dp).drawBehind {
@@ -1108,7 +1170,7 @@ internal fun Caption(text: String) = Text(text, Modifier.padding(horizontal = 16
 @Composable
 internal fun ValueRow(label: String, value: String, tag: String, caption: String? = null, swatch: androidx.compose.ui.graphics.Color? = null, onClick: () -> Unit) {
     val badge = app.tiviate.ui.components.LocalRowIcon.current(tag)
-    FocusSurface(onClick = onClick, modifier = Modifier.leftTo(app.tiviate.ui.components.LocalRowLeft.current).fillMaxWidth().heightIn(min = 56.dp).layoutId(GroupedRow).testTag(tag), shape = Tokens.RowShape, scale = 1.01f) {
+    FocusSurface(onClick = onClick, modifier = Modifier.focusIfTarget(tag).leftTo(app.tiviate.ui.components.LocalRowLeft.current).fillMaxWidth().heightIn(min = 56.dp).layoutId(GroupedRow).testTag(tag), shape = Tokens.RowShape, scale = 1.01f) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             badge?.let { app.tiviate.ui.components.RowIcon(it) }
             SideOrUnder(Modifier.weight(1f), { app.tiviate.ui.components.RowText(label, caption) }) {
@@ -1152,10 +1214,10 @@ private fun SideOrUnder(modifier: Modifier, text: @Composable () -> Unit, minTex
  * any setting, instead of a small button found with Left/Right.
  */
 @Composable
-internal fun NavRow(label: String, onClick: () -> Unit, tag: String? = null, caption: String? = null, danger: Boolean = false, icon: ImageVector? = null) {
+internal fun NavRow(label: String, onClick: () -> Unit, tag: String? = null, caption: String? = null, danger: Boolean = false, icon: ImageVector? = null, modifier: Modifier = Modifier) {
     FocusSurface(
         onClick = onClick,
-        modifier = Modifier.leftTo(app.tiviate.ui.components.LocalRowLeft.current).fillMaxWidth().heightIn(min = 56.dp).layoutId(GroupedRow).then(if (tag != null) Modifier.testTag(tag) else Modifier),
+        modifier = modifier.focusIfTarget(tag).leftTo(app.tiviate.ui.components.LocalRowLeft.current).fillMaxWidth().heightIn(min = 56.dp).layoutId(GroupedRow).then(if (tag != null) Modifier.testTag(tag) else Modifier),
         shape = Tokens.RowShape,
         scale = 1.01f,
     ) {
@@ -1485,7 +1547,7 @@ private fun ParentalSection() {
                 if (step == PinStep.CHECK_THEN_NEW) {
                     step = PinStep.NEW
                 } else {
-                    scope.launch { graph.settings.update { it.copy(pinHash = null, pinRecoveryHash = null, lockedChannels = emptySet(), lockedGroups = emptySet(), lockSettings = false) } }
+                    scope.launch { graph.settings.update { it.copy(pinHash = null, pinRecoveryHash = null, lockedChannels = emptySet(), lockedGroups = emptySet(), lockedPlaylists = emptySet(), lockSettings = false) } }
                     note = t("Parental control is off")
                     step = null
                 }
@@ -1670,6 +1732,32 @@ private fun PlaylistCard(index: Int, p: PlaylistEntity, active: Boolean, movable
         graph.playlists.setLoad(p.id, live, movies, series)
         graph.playlists.sync(p.id).collect { }
     }
+    // Lock with the PIN: what changes this playlist asks for the PIN first ([pinThen] runs once it is right).
+    val settings by graph.settings.settings.collectAsStateWithLifecycle(graph.settings.latest)
+    val unlocked by graph.player.unlocked.collectAsStateWithLifecycle()
+    val locked = Parental.playlistLocked(settings, p.id)
+    var pinThen by remember { mutableStateOf<(() -> Unit)?>(null) }
+    fun guarded(then: () -> Unit) { if (locked && !unlocked) pinThen = then else then() }
+    // No PIN yet: one is chosen (typed twice) and the playlist locked with it. null = not choosing, "" = the first time.
+    var newPin by remember { mutableStateOf<String?>(null) }
+    var lockNote by remember { mutableStateOf<String?>(null) }
+    pinThen?.let { then ->
+        PinWindow(t("This playlist is locked. Enter the PIN"), { pin -> Parental.matches(settings, pin).also { if (it) { graph.player.unlock(); pinThen = null; then() } } }) { pinThen = null }
+    }
+    newPin?.let { firstPin ->
+        if (firstPin.isEmpty()) PinWindow(t("Choose a 4-digit PIN"), { pin -> newPin = pin; true }) { newPin = null }
+        else PinWindow(t("Enter the same PIN again"), { pin ->
+            if (pin == firstPin) {
+                graph.appScope.launch { graph.settings.update { it.copy(pinHash = Parental.hash(pin), lockedPlaylists = it.lockedPlaylists + p.id.toString()) } }
+                graph.player.unlock()
+                lockNote = t("PIN saved")
+            } else {
+                lockNote = t("The PINs didn't match. Try again.")
+            }
+            newPin = null
+            true
+        }) { newPin = null }
+    }
     var prefixes by remember(p.id, p.namePrefixes) { mutableStateOf(p.namePrefixes.orEmpty()) }
     var suffixes by remember(p.id, p.nameSuffixes) { mutableStateOf(p.nameSuffixes.orEmpty()) }
     LaunchedEffect(p.id, p.lastSyncAt) {
@@ -1734,7 +1822,7 @@ private fun PlaylistCard(index: Int, p: PlaylistEntity, active: Boolean, movable
     var more by androidx.compose.runtime.saveable.rememberSaveable(p.id) { mutableStateOf(false) }
     NavRow(if (more) t("Fewer choices") else t("More choices"), { more = !more }, tag = "playlist_more_$index", icon = if (more) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore)
     if (more) NavRow(t("Edit"), { nav.push(Screen.AddPlaylist(p.type, editId = p.id)) }, tag = "playlist_edit_$index", icon = Icons.Rounded.Edit)
-    if (more) NavRow(t("Names editor"), { namesEditor = true }, tag = "playlist_names_$index", icon = Icons.Rounded.TextFields)
+    if (more) NavRow(t("Names editor"), { guarded { namesEditor = true } }, tag = "playlist_names_$index", icon = Icons.Rounded.TextFields)
     // Reddit (ariadri): in the scrolling list the remote couldn't get from the fields to Apply. Its own window, as
     // "Choose countries": the fields and the buttons together, Back cancels.
     if (namesEditor) androidx.compose.ui.window.Dialog(
@@ -1762,7 +1850,7 @@ private fun PlaylistCard(index: Int, p: PlaylistEntity, active: Boolean, movable
     }
     if (more && hasLibrary) {
         NavRow(
-            t("What to load"), { loadChoices = !loadChoices }, tag = "playlist_load_$index", icon = Icons.Rounded.Tune,
+            t("What to load"), { guarded { loadChoices = !loadChoices } }, tag = "playlist_load_$index", icon = Icons.Rounded.Tune,
             caption = if (loadChoices) t("Turn off what you don't watch from this account: it loads faster and uses less storage. The playlist updates now.") else null,
         )
         if (loadChoices) {
@@ -1772,15 +1860,35 @@ private fun PlaylistCard(index: Int, p: PlaylistEntity, active: Boolean, movable
         }
     }
     if (!more) { Box(Modifier); return } // ends this playlist's panel: the next playlist gets its own
-    if (countries.size > 1) NavRow(t("Choose countries"), { choosingCountries = true }, tag = "playlist_countries_$index", icon = Icons.Rounded.Public)
-    if (!active) NavRow(if (p.enabled) t("Turn off") else t("Turn on"), { scope.launch { graph.playlists.setEnabled(p.id, !p.enabled) } }, tag = "playlist_enabled_$index", icon = Icons.Rounded.PowerSettingsNew)
+    if (countries.size > 1) NavRow(t("Choose countries"), { guarded { choosingCountries = true } }, tag = "playlist_countries_$index", icon = Icons.Rounded.Public)
+    ToggleRow(t("Lock with the PIN"), locked, {
+        lockNote = null
+        when {
+            settings.pinHash == null -> newPin = ""
+            locked -> guarded { graph.appScope.launch { graph.settings.update { it.copy(lockedPlaylists = it.lockedPlaylists - p.id.toString()) } } }
+            else -> graph.appScope.launch { graph.settings.update { it.copy(lockedPlaylists = it.lockedPlaylists + p.id.toString()) } }
+        }
+    }, tag = "playlist_lock_$index", icon = Icons.Rounded.Lock, caption = lockNote ?: if (settings.pinHash == null) {
+        t("You choose a PIN first. Then switching to this playlist, playing its channels and changing it here ask for the PIN.")
+    } else {
+        t("Switching to this playlist, playing its channels and changing it here ask for the PIN.")
+    })
+    if (!active) NavRow(if (p.enabled) t("Turn off") else t("Turn on"), { guarded { scope.launch { graph.playlists.setEnabled(p.id, !p.enabled) } } }, tag = "playlist_enabled_$index", icon = Icons.Rounded.PowerSettingsNew)
     if (movable) {
         // Always shown (a no-op at the ends) so the focused row never vanishes on TV.
         NavRow(t("Move up"), { scope.launch { graph.playlists.move(p.id, up = true) } }, tag = "playlist_up_$index", icon = Icons.Rounded.ArrowUpward)
         NavRow(t("Move down"), { scope.launch { graph.playlists.move(p.id, up = false) } }, tag = "playlist_down_$index", icon = Icons.Rounded.ArrowDownward)
     }
-    NavRow(t("Delete"), onDelete, tag = "playlist_delete_$index", icon = Icons.Rounded.Delete, danger = true)
+    NavRow(t("Delete"), { guarded(onDelete) }, tag = "playlist_delete_$index", icon = Icons.Rounded.Delete, danger = true)
     Box(Modifier) // ends this playlist's panel: the next playlist gets its own
+}
+
+/** The PIN pad in its own window over Settings: inside the scrolling list of settings it would be cut to the list. */
+@Composable
+private fun PinWindow(title: String, onPin: (String) -> Boolean, onCancel: () -> Unit) = androidx.compose.ui.window.Dialog(
+    onCancel, androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
+) {
+    androidx.compose.runtime.CompositionLocalProvider(app.tiviate.ui.components.LocalRowLeft provides null) { PinDialog(title, onPin, onCancel) }
 }
 
 @Composable
@@ -2158,6 +2266,9 @@ private fun PlayerSection() {
 @Composable
 private fun Folded(title: String, tag: String, content: @Composable () -> Unit) {
     var open by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+    // A searched setting that didn't show in a moment is folded away, maybe in here.
+    val target = SettingsMemory.target.value
+    if (target != null && !open) LaunchedEffect(target) { kotlinx.coroutines.delay(300); if (SettingsMemory.target.value == target) open = true }
     FocusSurface(onClick = { open = !open }, modifier = Modifier.fillMaxWidth().padding(top = 8.dp).heightIn(min = 56.dp).testTag(tag), container = Color.Transparent, shape = Tokens.RowShape) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(title, modifier = Modifier.weight(1f), style = TextStyle(color = Tokens.Text, fontSize = 17.sp, fontWeight = FontWeight.Bold))
@@ -2539,6 +2650,7 @@ private fun UpdateRows() {
             }
         }, tag = "about_check_updates", caption = result)
     ToggleRow(t("Check for updates automatically"), settings.checkUpdates, { scope.launch { graph.settings.update { it.copy(checkUpdates = !it.checkUpdates) } } }, tag = "setting_check_updates")
+    ToggleRow(t("Show what's new after an update"), settings.whatsNew, { scope.launch { graph.settings.update { it.copy(whatsNew = !it.whatsNew) } } }, tag = "setting_whats_new", caption = t("A few lines about the new version, once, the first time it opens."))
     ToggleRow(t("Test builds"), settings.testBuilds, { scope.launch { graph.settings.update { it.copy(testBuilds = !it.testBuilds) } } }, tag = "setting_test_builds", caption = t("Early versions with the newest fixes, before the release. They can have new bugs; the next release replaces them."))
 }
 

@@ -915,6 +915,7 @@ class Assistant internal constructor(
     private suspend fun switchPlaylist(id: Long): String {
         val p = graph.playlists.get(id) ?: return "No playlist $id."
         if (!p.enabled) return "${p.name} is turned off (Settings › Playlists)."
+        if (!graph.player.unlocked.value && app.tiviate.data.Parental.playlistLocked(graph.settings.latest, id)) return "${p.name} is locked with the PIN: switch to it on the TV."
         graph.settings.update { it.copy(activePlaylistId = id, lastChannelKey = null, lastGroup = null) }
         return "Switched to ${p.name}."
     }

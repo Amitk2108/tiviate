@@ -49,6 +49,10 @@ the way Brave's sync chain works. Your devices share a 16-character code; the co
   device's own sync settings are never in it.
 - A setup no device opened for 180 days is deleted. **Delete from the server** deletes it at once for all your devices.
   **Change the sync code** moves it to a new code and the old one stops working, for when a code got out.
+- **Link a device with a one-time code** locks your sync code on the device with a key made from a short, random link code
+  (the same PBKDF2 and HKDF steps, with their own salt) and leaves only those locked bytes on the relay, under a keyed hash
+  of a token made from the link code. The relay deletes them when the new device fetches them, or after 10 minutes at
+  the latest; it never sees the sync code or the link code.
 
 ## Reports to the developer
 

@@ -204,7 +204,8 @@ fun LibraryScreen() {
                         Chip(t("Manage groups"), false, "library_manage_groups_touch") { nav.push(app.tiviate.ui.Screen.ManageLibraryGroups(pid, seriesTab)) }
                     }
                     if (pickingPlaylist) app.tiviate.ui.phone.PlaylistPicker(withTitles, pid, { p ->
-                        graph.appScope.launch { graph.settings.update { it.copy(activePlaylistId = p.id, lastChannelKey = null, lastGroup = null) } }
+                        val use = { graph.appScope.launch { graph.settings.update { it.copy(activePlaylistId = p.id, lastChannelKey = null, lastGroup = null) } }; Unit }
+                        if (!graph.player.needsPlaylistPin(p.id, use)) use()
                     }) { pickingPlaylist = false }
                 }
                 if (search.isNotEmpty()) {

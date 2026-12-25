@@ -1,0 +1,13 @@
+#EXTM3U
+# Tiviate's demo channels (Welcome -> Try free demo channels): open movies of the Blender Foundation, www.blender.org,
+# all under Creative Commons Attribution (CC BY 3.0 / 4.0). Each link checked to answer 200 with the film itself.
+#EXTINF:-1 tvg-id="demo.bigbuckbunny" tvg-chno="1" tvg-logo="https://archive.org/services/img/BigBuckBunny_124" group-title="Blender open movies (CC BY)",Big Buck Bunny (2008)
+https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8
+#EXTINF:-1 tvg-id="demo.elephantsdream" tvg-chno="2" tvg-logo="https://archive.org/services/img/ElephantsDream" group-title="Blender open movies (CC BY)",Elephants Dream (2006)
+https://download.blender.org/ED/elephantsdream-720-h264-st-aac.mov
+#EXTINF:-1 tvg-id="demo.sintel" tvg-chno="3" tvg-logo="https://archive.org/services/img/Sintel" group-title="Blender open movies (CC BY)",Sintel (2010)
+https://archive.org/download/Sintel/sintel-2048-stereo.mp4
+#EXTINF:-1 tvg-id="demo.tearsofsteel" tvg-chno="4" tvg-logo="https://archive.org/services/img/tearsofsteel-4k.y4m.xz" group-title="Blender open movies (CC BY)",Tears of Steel (2012)
+https://download.blender.org/demo/movies/ToS/tears_of_steel_720p.mov
+#EXTINF:-1 tvg-id="demo.cosmoslaundromat" tvg-chno="5" tvg-logo="https://archive.org/services/img/CosmosLaundromatFirstCycle" group-title="Blender open movies (CC BY)",Cosmos Laundromat (2015)
+https://archive.org/download/CosmosLaundromatFirstCycle/Cosmos%20Laundromat%20-%20First%20Cycle%20%281080p%29.mp4

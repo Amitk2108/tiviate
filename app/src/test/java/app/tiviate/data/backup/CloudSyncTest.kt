@@ -30,11 +30,20 @@ class CloudSyncTest {
         val entries = HashMap<String, Entry>()
         val bodies = ArrayList<ByteArray>()
 
+        /** One-time links (/v1/link): handed out once, then gone. */
+        val links = HashMap<String, ByteArray>()
+
         override fun dispatch(request: RecordedRequest): MockResponse {
-            if (request.path != "/v1/sync") return MockResponse().setResponseCode(404)
+            if (request.path != "/v1/sync" && request.path != "/v1/link") return MockResponse().setResponseCode(404)
             val token = Regex("^Bearer ([A-Za-z0-9_-]{43})$").find(request.getHeader("Authorization").orEmpty())?.groupValues?.get(1)
                 ?: return MockResponse().setResponseCode(401)
             val id = MessageDigest.getInstance("SHA-256").digest(token.toByteArray()).joinToString("") { "%02x".format(it) }
+            if (request.path == "/v1/link") return when (request.method) {
+                "PUT" -> if (id in links) MockResponse().setResponseCode(409) else { links[id] = request.body.readByteArray().also { bodies += it }; MockResponse().setResponseCode(201) }
+                "GET" -> links.remove(id)?.let { MockResponse().setBody(Buffer().write(it)) } ?: MockResponse().setResponseCode(404)
+                "DELETE" -> { links.remove(id); MockResponse().setResponseCode(204) }
+                else -> MockResponse().setResponseCode(405)
+            }
             val e = entries[id]
             return when (request.method) {
                 "GET" -> when {
@@ -210,6 +219,45 @@ class CloudSyncTest {
         assertEquals(SyncProblem.NO_SETUP, syncProblem(CloudMissing()))
         assertEquals(SyncProblem.CODE_CHANGED, syncProblem(CloudGone()))
         assertEquals(SyncProblem.REMOVED, syncProblem(CloudRemoved()))
+    }
+
+    @Test
+    fun aLinkCodeIs10CharactersThatAreHardToMistype() {
+        val link = LinkCode.new()
+        assertEquals(10, link.length)
+        assertEquals(link, LinkCode.parse(LinkCode.pretty(link)))
+        assertEquals("K7QM2-XRP9D", LinkCode.pretty("K7QM2XRP9D"))
+        assertEquals("K7QM2XRP9D", LinkCode.parse(" k7qm2 xrp9d "))
+        assertEquals("letters read as digits", "0100001000", LinkCode.parse("OI0000L000"))
+        assertNull("a sync code isn't a link code", LinkCode.parse("K7QM-2XRP-9DTA-HW4C"))
+        assertNull("a link code isn't a sync code", SyncCode.parse("K7QM2-XRP9D"))
+    }
+
+    /** Fixed forever, like the sync code's (checked in Python's hashlib); not the sync code's keys for the same text. */
+    @Test
+    fun theLinkKeysComeFromTheLinkCodeTheSameWayEverywhere() {
+        val keys = LinkKeys("K7QM2XRP9D")
+        assertEquals("4Im9LsF2Wpi-3G6RhuZLRAnnuFsUWouNDHgzMTuTiV0", keys.token)
+        assertEquals("8a3cf73b0b8875e71e01e193bdda732031fa82c382968524574c02adc484f06b", keys.key.joinToString("") { "%02x".format(it) })
+        assertNotEquals(CloudKeys("K7QM2XRP9D").token, keys.token)
+        assertFalse(CloudKeys("K7QM2XRP9D").key.contentEquals(keys.key))
+    }
+
+    @Test
+    fun aLinkCodeCarriesTheSyncCodeOnceAndTheRelayNeverSeesIt() = runBlocking {
+        val code = SyncCode.new()
+        val links = CloudLinks(http, base)
+        val link = links.offer(code)
+        assertEquals(10, link.length)
+        assertFalse("sealed", String(relay.bodies.last(), Charsets.ISO_8859_1).contains(code))
+        assertEquals("only the token's hash is a key there", MessageDigest.getInstance("SHA-256").digest(LinkKeys(link).token.toByteArray()).joinToString("") { "%02x".format(it) }, relay.links.keys.single())
+        assertEquals(code, links.take(link))
+        assertTrue("used up", runCatching { links.take(link) }.exceptionOrNull() is CloudMissing)
+
+        val other = links.offer(code)
+        links.cancel(other)
+        assertTrue("taken back", runCatching { links.take(other) }.exceptionOrNull() is CloudMissing)
+        assertTrue("a mistyped code", runCatching { links.take(LinkCode.new()) }.exceptionOrNull() is CloudMissing)
     }
 
     @Test

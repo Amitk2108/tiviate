@@ -94,16 +94,16 @@ private fun ChannelVisibility(playlistId: Long, category: Category) {
         "manage_visibility",
         actions = {
             ActionButton(t("Show all"), {
-                scope.launch { graph.channels.setHidden(playlistId, graph.channels.list(playlistId, category, includeHidden = true).map { it.stableKey }, false) }
+                scope.launch { graph.channels.setHidden(graph.channels.list(playlistId, category, includeHidden = true), false) }
             }, tag = "visibility_show_all")
             ActionButton(t("Hide all"), {
-                scope.launch { graph.channels.setHidden(playlistId, graph.channels.list(playlistId, category, includeHidden = true).map { it.stableKey }, true) }
+                scope.launch { graph.channels.setHidden(graph.channels.list(playlistId, category, includeHidden = true), true) }
             }, tag = "visibility_hide_all")
             ActionButton(t("Invert"), {
                 scope.launch {
                     val (hidden, shown) = graph.channels.list(playlistId, category, includeHidden = true).partition { it.hidden }
-                    graph.channels.setHidden(playlistId, hidden.map { it.stableKey }, false)
-                    graph.channels.setHidden(playlistId, shown.map { it.stableKey }, true)
+                    graph.channels.setHidden(hidden, false)
+                    graph.channels.setHidden(shown, true)
                 }
             }, tag = "visibility_invert")
         },
@@ -112,7 +112,7 @@ private fun ChannelVisibility(playlistId: Long, category: Category) {
             items(count = items.itemCount, key = items.itemKey { it.id }) { i ->
                 val ch = items[i]
                 FocusSurface(
-                    onClick = { ch?.let { c -> scope.launch { graph.channels.setHidden(playlistId, listOf(c.stableKey), !c.hidden) } } },
+                    onClick = { ch?.let { c -> scope.launch { graph.channels.setHidden(c.playlistId, listOf(c.stableKey), !c.hidden) } } },
                     modifier = (if (i == 0) Modifier.focusRequester(first) else Modifier).fillMaxWidth().testTag("visibility_$i"),
                     container = Color.Transparent,
                     scale = 1.01f,
@@ -137,8 +137,9 @@ private fun ReorderChannels(playlistId: Long, category: Category) {
     var removing by remember { mutableStateOf(false) }
     LaunchedEffect(playlistId, category, loads) {
         list.clear()
-        // Global favorites gather several playlists: the key names the playlist too (Juan Carlos).
-        list.addAll(graph.channels.list(playlistId, category).map { (if (category == Category.AllFavorites) "${it.playlistId}|${it.stableKey}" else it.stableKey) to "${it.number}  ${it.name}" })
+        // Global favorites and own groups gather several playlists: the key names the playlist too (Juan Carlos).
+        val across = category == Category.AllFavorites || category is Category.Custom
+        list.addAll(graph.channels.list(playlistId, category).map { (if (across) "${it.playlistId}|${it.stableKey}" else it.stableKey) to "${it.number}  ${it.name}" })
     }
     ManagerFrame(
         if (category == Category.Favorites) t("Manage Favorites") else tf("Reorder channels · %s", categoryLabel(category)),
@@ -159,10 +160,9 @@ private fun ReorderChannels(playlistId: Long, category: Category) {
         } else {
             ReorderList(list, onDrop = { ordered ->
                 scope.launch {
-                    if (category == Category.AllFavorites) {
-                        graph.channels.reorderGlobalFavorites(ordered.map { (key, _) -> key.substringBefore('|').toLong() to key.substringAfter('|') })
-                        return@launch
-                    }
+                    val pairs = ordered.map { (key, _) -> key.substringBefore('|').toLong() to key.substringAfter('|') }
+                    if (category == Category.AllFavorites) { graph.channels.reorderGlobalFavorites(pairs); return@launch }
+                    if (category is Category.Custom) { graph.channels.reorderCustomGroup(category.id, pairs); return@launch }
                     graph.channels.reorder(playlistId, category, ordered.map { it.first })
                     if (category == Category.All || category is Category.Group) graph.settings.update { it.copy(channelSort = ChannelSort.MANUAL) }
                 }

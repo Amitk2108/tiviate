@@ -131,10 +131,10 @@ class AppGraph(context: Context) {
         )
     }
 
-    private fun openLocal(uri: String): InputStream =
-        if (uri.startsWith("content://")) {
-            requireNotNull(appContext.contentResolver.openInputStream(Uri.parse(uri))) { "Cannot open $uri" }
-        } else {
-            File(uri.removePrefix("file://")).inputStream()
-        }
+    private fun openLocal(uri: String): InputStream = when {
+        uri.startsWith("content://") -> requireNotNull(appContext.contentResolver.openInputStream(Uri.parse(uri))) { "Cannot open $uri" }
+        // The demo playlist ships with the app, so it also opens on a device it was synced or restored to.
+        uri.startsWith(PlaylistRepository.ASSET_PREFIX) -> appContext.assets.open(uri.removePrefix(PlaylistRepository.ASSET_PREFIX))
+        else -> File(uri.removePrefix("file://")).inputStream()
+    }
 }

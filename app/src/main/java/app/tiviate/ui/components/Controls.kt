@@ -305,7 +305,7 @@ fun Modifier.leftTo(row: FocusRequester?): Modifier = if (row == null) this else
 @Composable
 fun ToggleRow(label: String, checked: Boolean, onToggle: () -> Unit, modifier: Modifier = Modifier, tag: String? = null, caption: String? = null, icon: ImageVector? = null) {
     val badge = icon ?: LocalRowIcon.current(tag)
-    FocusSurface(onClick = onToggle, modifier = modifier.leftTo(LocalRowLeft.current).fillMaxWidth().heightIn(min = 56.dp).layoutId(GroupedRow).then(if (tag != null) Modifier.testTag(tag) else Modifier), shape = Tokens.RowShape, scale = 1.01f) {
+    FocusSurface(onClick = onToggle, modifier = modifier.focusIfTarget(tag).leftTo(LocalRowLeft.current).fillMaxWidth().heightIn(min = 56.dp).layoutId(GroupedRow).then(if (tag != null) Modifier.testTag(tag) else Modifier), shape = Tokens.RowShape, scale = 1.01f) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             badge?.let { RowIcon(it) }
             RowText(label, caption, Modifier.weight(1f))
@@ -319,6 +319,19 @@ fun ToggleRow(label: String, checked: Boolean, onToggle: () -> Unit, modifier: M
  * (design A). Elsewhere it changes nothing.
  */
 object GroupedRow
+
+/** Settings' search and Ask Tiviate's "Open it": the tag of the row that takes the focus as soon as it shows (then null). */
+val LocalRowTarget = androidx.compose.runtime.staticCompositionLocalOf<androidx.compose.runtime.MutableState<String?>?> { null }
+
+/** Focuses this row once when it is the one [LocalRowTarget] names; the scroll brings it into view. */
+@Composable
+fun Modifier.focusIfTarget(tag: String?): Modifier {
+    val target = LocalRowTarget.current
+    if (tag == null || target == null || target.value != tag) return this
+    val requester = remember { FocusRequester() }
+    LaunchedEffect(Unit) { app.tiviate.ui.player.focusSoon(requester); target.value = null }
+    return focusRequester(requester)
+}
 
 /** The icon a row shows for its test tag (Settings gives each setting one); none elsewhere. */
 val LocalRowIcon = androidx.compose.runtime.staticCompositionLocalOf<(String?) -> ImageVector?> { { null } }

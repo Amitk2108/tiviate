@@ -135,8 +135,7 @@ class PlayerViewModel(private val graph: AppGraph) : ViewModel() {
         .flatMapLatest { repo.favoriteKeys(it.id) }
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptySet())
 
-    val customGroups: StateFlow<List<app.tiviate.data.db.CustomGroupEntity>> = _playlist.filterNotNull()
-        .flatMapLatest { repo.customGroups(it.id) }
+    val customGroups: StateFlow<List<app.tiviate.data.db.CustomGroupEntity>> = repo.customGroups()
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
     val groups: StateFlow<List<CategoryRow>> = _playlist.filterNotNull()
@@ -269,6 +268,7 @@ class PlayerViewModel(private val graph: AppGraph) : ViewModel() {
     }
 
     fun switchPlaylist(id: Long) {
+        if (controller.needsPlaylistPin(id) { switchPlaylist(id) }) return
         viewModelScope.launch {
             savedGroup = null
             graph.settings.update { it.copy(activePlaylistId = id, lastChannelKey = null, lastGroup = null) }

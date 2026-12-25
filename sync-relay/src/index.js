@@ -1,22 +1,34 @@
 // Tiviate's sync relay (README.md): keeps each sync code's setup exactly as the app sealed it on the device
 // (AES-256-GCM, with a key the app makes from the code). It never sees a code, a key or a setup: only a token made
 // from the code, which it keeps as an HMAC under its own secret (ID_PEPPER), and the sealed bytes. It logs nothing.
+// One-time link codes (/v1/link) work the same way: a sync code sealed with a key made from a short link code, kept for
+// at most 10 minutes and handed out once.
 
 const MAX_BYTES = 1_900_000; // D1 keeps up to 2 MB in one value
 const DAY_MS = 86_400_000;
 const KEEP_DAYS = 180; // a setup no device opened for this long is deleted, and so is a deleted code's mark
+const LINK_MS = 10 * 60_000; // a link code's sealed sync code is kept this long at most
+const LINK_MAX_BYTES = 4096; // a sealed sync code is under 100 bytes
 
 export default {
   async fetch(request, env) {
     const { pathname } = new URL(request.url);
     if (pathname === "/v1/health") return text(200, "ok");
-    if (pathname !== "/v1/sync") return text(404, "not found");
+    if (pathname !== "/v1/sync" && pathname !== "/v1/link") return text(404, "not found");
     const id = await idOf(request.headers.get("Authorization"), env.ID_PEPPER);
     if (!id) return text(401, "a sync token is needed");
     if (env.LIMITER) {
       // Per address: a household's devices together stay far below it.
       const { success } = await env.LIMITER.limit({ key: request.headers.get("CF-Connecting-IP") || id });
       if (!success) return text(429, "too many requests, try again in a minute");
+    }
+    if (pathname === "/v1/link") {
+      switch (request.method) {
+        case "GET": return takeLink(env.DB, id);
+        case "PUT": return putLink(env.DB, id, request);
+        case "DELETE": return removeLink(env.DB, id);
+        default: return text(405, "method not allowed");
+      }
     }
     switch (request.method) {
       case "GET": return get(env.DB, id);
@@ -28,6 +40,7 @@ export default {
 
   async scheduled(_event, env) {
     await env.DB.prepare("DELETE FROM setups WHERE seen < ?").bind(Date.now() - KEEP_DAYS * DAY_MS).run();
+    await env.DB.prepare("DELETE FROM links WHERE expires < ?").bind(Date.now()).run();
   },
 };
 
@@ -89,6 +102,31 @@ async function remove(db, id) {
   await db.prepare(
     "INSERT INTO setups (id, rev, data, seen) VALUES (?, 1, NULL, ?) ON CONFLICT(id) DO UPDATE SET data = NULL, rev = rev + 1, seen = excluded.seen",
   ).bind(id, Date.now()).run();
+  return new Response(null, { status: 204 });
+}
+
+/** A new link code's sealed sync code, for LINK_MS; the same link code twice is refused (the app makes another). */
+async function putLink(db, id, request) {
+  if (Number(request.headers.get("Content-Length") || 0) > LINK_MAX_BYTES) return text(413, "too big for a link");
+  const data = await request.arrayBuffer();
+  if (data.byteLength > LINK_MAX_BYTES) return text(413, "too big for a link");
+  if (data.byteLength === 0) return text(400, "nothing sent");
+  const now = Date.now();
+  await db.prepare("DELETE FROM links WHERE expires < ?").bind(now).run();
+  const r = await db.prepare("INSERT INTO links (id, data, expires) VALUES (?, ?, ?) ON CONFLICT(id) DO NOTHING").bind(id, data, now + LINK_MS).run();
+  if (r.meta.changes !== 1) return text(409, "this link code is taken");
+  return new Response(null, { status: 201, headers: { "Cache-Control": "no-store" } });
+}
+
+/** Hands the sealed sync code out once: read and deleted in one statement, so two devices can't both get it. */
+async function takeLink(db, id) {
+  const row = await db.prepare("DELETE FROM links WHERE id = ? AND expires >= ? RETURNING data").bind(id, Date.now()).first();
+  if (!row) return text(404, "no such link code, or it was used or ran out");
+  return new Response(new Uint8Array(row.data), { headers: { "Content-Type": "application/octet-stream", "Cache-Control": "no-store" } });
+}
+
+async function removeLink(db, id) {
+  await db.prepare("DELETE FROM links WHERE id = ?").bind(id).run();
   return new Response(null, { status: 204 });
 }
 

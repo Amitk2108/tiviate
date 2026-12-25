@@ -83,7 +83,7 @@ class Backup(private val db: TiviateDatabase, private val settings: SettingsStor
             sql.beginTransaction()
             try {
                 for (table in CLEAR_ORDER) if (table in tables && table != "playlist") sql.execSQL("DELETE FROM `$table`")
-                for (table in tables) if (table != "playlist") insertAll(sql, table, t.optJSONArray(table))
+                for (table in tables) if (table != "playlist") insertAll(sql, table, rowsOf(t, table))
                 // Choices undone on the other device are undone here too (shortcut: own numbers and guide links stay as they were).
                 sql.execSQL("UPDATE channel SET hidden = 0, customSort = NULL")
                 sql.execSQL("UPDATE channel SET name = COALESCE(originalName, name), renamed = 0 WHERE renamed = 1")
@@ -94,6 +94,23 @@ class Backup(private val db: TiviateDatabase, private val settings: SettingsStor
         }
         importSettings(root, app.tiviate.data.SettingsStore::syncLocal)
         applyChannelChoices(root)
+    }
+
+    /**
+     * A table's rows from a setup. Own-group members from before groups spanned playlists (an older backup or device) name no playlist:
+     * they are their group's playlist's channels; members of no group are left out.
+     */
+    private fun rowsOf(t: JSONObject, table: String): JSONArray? {
+        val rows = t.optJSONArray(table) ?: return null
+        if (table != "custom_group_member") return rows
+        val groups = t.optJSONArray("custom_group")?.let { a -> (0 until a.length()).associate { a.getJSONObject(it).let { g -> g.optLong("id") to g.optLong("playlistId") } } }.orEmpty()
+        val out = JSONArray()
+        for (i in 0 until rows.length()) {
+            val m = JSONObject(rows.getJSONObject(i).toString())
+            if (!m.has("playlistId") || m.isNull("playlistId")) m.put("playlistId", groups[m.optLong("groupId")] ?: continue)
+            out.put(m)
+        }
+        return out
     }
 
     private fun checkHeader(root: JSONObject) {
@@ -124,7 +141,7 @@ class Backup(private val db: TiviateDatabase, private val settings: SettingsStor
                 for (table in CLEAR_ORDER) sql.execSQL("DELETE FROM `$table`")
                 // A restored playlist counts as not loaded until its reload finishes: a restore cut short (GitHub #45)
                 // then loads it at the next start, instead of it looking loaded with no channels.
-                for (table in tables) insertAll(sql, table, t.optJSONArray(table)) { if (table == "playlist") it.putNull("lastSyncAt") }
+                for (table in tables) insertAll(sql, table, rowsOf(t, table)) { if (table == "playlist") it.putNull("lastSyncAt") }
                 insertAll(sql, "epg_source", t.optJSONArray("epg_source")) { it.put("activeGeneration", 0); it.putNull("lastSyncAt") }
                 sql.setTransactionSuccessful()
             } finally {

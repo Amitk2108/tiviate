@@ -38,12 +38,15 @@ object Parental {
     }
 
     fun libraryLocked(settings: AppSettings, playlistId: Long, series: Boolean, group: String?): Boolean =
-        settings.pinHash != null && libraryGroupKey(playlistId, series, group) in settings.lockedGroups
+        settings.pinHash != null && (libraryGroupKey(playlistId, series, group) in settings.lockedGroups || playlistLocked(settings, playlistId))
 
-    /** The channel, or its group, is locked (and a PIN is set). */
+    /** A user's wish: the whole playlist locked (Settings → Playlists), and a PIN set. */
+    fun playlistLocked(settings: AppSettings, playlistId: Long): Boolean = settings.pinHash != null && playlistId.toString() in settings.lockedPlaylists
+
+    /** The channel, its group or its playlist is locked (and a PIN is set). */
     fun locked(settings: AppSettings, channel: ChannelEntity): Boolean {
         if (settings.pinHash == null) return false
-        return channelKey(channel) in settings.lockedChannels ||
+        return playlistLocked(settings, channel.playlistId) || channelKey(channel) in settings.lockedChannels ||
             (channel.groupName != null && groupKey(channel.playlistId, channel.groupName) in settings.lockedGroups)
     }
 }

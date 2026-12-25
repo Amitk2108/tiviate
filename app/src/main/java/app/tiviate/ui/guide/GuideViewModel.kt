@@ -55,8 +55,7 @@ class GuideViewModel(private val graph: AppGraph) : ViewModel() {
     val playlists: StateFlow<List<PlaylistEntity>> = graph.playlists.playlists
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
-    val customGroups: StateFlow<List<app.tiviate.data.db.CustomGroupEntity>> = _playlist.filterNotNull()
-        .flatMapLatest { repo.customGroups(it.id) }
+    val customGroups: StateFlow<List<app.tiviate.data.db.CustomGroupEntity>> = repo.customGroups()
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
     val groups: StateFlow<List<CategoryRow>> = _playlist.filterNotNull()
@@ -166,6 +165,7 @@ class GuideViewModel(private val graph: AppGraph) : ViewModel() {
 
     /** Shows another playlist: its first (or last watched) channel starts in the preview. */
     fun switchPlaylist(id: Long) {
+        if (graph.player.needsPlaylistPin(id) { switchPlaylist(id) }) return
         // At once, before anything can save the old playlist's group for the new one.
         _category.value = Category.All
         savedGroup = Category.remember(Category.All)

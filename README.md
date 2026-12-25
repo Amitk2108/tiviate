@@ -237,8 +237,9 @@ server of ours and there's still no account. Off until you turn it on.
 
 ### 🔐 Sync with a code
 One setup on all your TVs, phones and tablets, across the internet, **without an account**: the way Brave's sync chain
-works. *Settings → Sync → Sync code (encrypted)* → **Start syncing with a new code**, then enter that code on your other
-devices (or **Restore with a sync code** on a new one's first screen; on a TV the code can come from your phone).
+works. *Settings → Sync → Sync code (encrypted)* → **Start syncing with a new code**. To add a device, choose
+**Link a device with a one-time code** on one that syncs and type that short code on the new one (Settings → Sync, or
+**Restore with a sync code** on its first screen; on a TV it can come from your phone). The lasting sync code works there too.
 
 - **Locked before it leaves the device.** From the code, each device makes a key and a separate token
   (PBKDF2-SHA256 with 100,000 rounds, then HKDF-SHA256). Your setup is compressed and encrypted with the key
@@ -249,6 +250,10 @@ devices (or **Restore with a sync code** on a new one's first screen; on a TV th
   anyone predict one. The server answers 60 requests a minute per address at most; guessing a code that way would take
   far longer than the age of the universe. Even a stolen copy of the server's database is no use for guessing, since it
   holds only keyed hashes and locked bytes.
+- **One-time codes**: a link code is 10 characters, easy to type with a remote. The device that shows it locks the sync
+  code with a key made from the link code (PBKDF2 + HKDF again, with its own salt) and leaves only those locked bytes on
+  the server, for 10 minutes at most; the first device to fetch them removes them. A link code someone saw is useless
+  once used or after 10 minutes, and the server never sees the sync code.
 - **Everything syncs**: favorites, recent channels, your groups, hidden, renamed and renumbered channels, guide links,
   watch progress and all settings. Changes go to your other devices when an app opens, when you leave it and about
   half a minute after you change something.

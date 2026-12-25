@@ -82,6 +82,9 @@ class PlaylistRepository(
     suspend fun addM3uFile(name: String, uri: String, epgUrl: String?): Long =
         db.playlists().insert(PlaylistEntity(name = name, type = PlaylistType.M3U_FILE, url = uri, epgUrl = epgUrl.blankToNull()))
 
+    /** Welcome → "Try free demo channels": the open movies in assets/demo.m3u, removed like any playlist. */
+    suspend fun addDemo(name: String): Long = addM3uFile(name, DEMO_URI, null)
+
     /** [backups]: the provider's other addresses, as typed ([app.tiviate.core.xtream.XtreamServers.parse]). */
     suspend fun addXtream(name: String, creds: XtreamCredentials, preferHls: Boolean, userAgent: String? = null, backups: String? = null): Long =
         db.playlists().insert(
@@ -412,4 +415,10 @@ class PlaylistRepository(
     }
 
     private fun String?.blankToNull() = this?.trim()?.takeIf { it.isNotEmpty() }
+
+    companion object {
+        /** A playlist file inside the app (Android's own spelling for its assets). */
+        const val ASSET_PREFIX = "file:///android_asset/"
+        const val DEMO_URI = ASSET_PREFIX + "demo.m3u"
+    }
 }

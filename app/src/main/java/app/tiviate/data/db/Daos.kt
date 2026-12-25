@@ -324,8 +324,9 @@ interface OrganiseDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun putGroupPref(p: GroupPrefEntity)
 
-    @Query("SELECT * FROM custom_group WHERE playlistId = :playlistId ORDER BY position, id")
-    fun customGroups(playlistId: Long): Flow<List<CustomGroupEntity>>
+    /** Every own group: they show in every playlist. */
+    @Query("SELECT * FROM custom_group ORDER BY position, id")
+    fun customGroups(): Flow<List<CustomGroupEntity>>
 
     @Insert suspend fun insertCustomGroup(g: CustomGroupEntity): Long
     @Update suspend fun updateCustomGroup(g: CustomGroupEntity)
@@ -336,21 +337,24 @@ interface OrganiseDao {
 
     @Insert(onConflict = OnConflictStrategy.IGNORE) suspend fun addMembers(members: List<CustomGroupMemberEntity>)
 
-    @Query("DELETE FROM custom_group_member WHERE groupId = :groupId AND stableKey IN (:keys)")
-    suspend fun removeMembers(groupId: Long, keys: List<String>)
+    @Query("DELETE FROM custom_group_member WHERE groupId = :groupId AND playlistId = :playlistId AND stableKey IN (:keys)")
+    suspend fun removeMembers(groupId: Long, playlistId: Long, keys: List<String>)
 
     @Query("SELECT COALESCE(MAX(position), -1) FROM custom_group_member WHERE groupId = :groupId")
     suspend fun lastMemberPosition(groupId: Long): Int
 
-    @Query("UPDATE custom_group_member SET position = :position WHERE groupId = :groupId AND stableKey = :key")
-    suspend fun setMemberPosition(groupId: Long, key: String, position: Int)
+    @Query("UPDATE custom_group_member SET position = :position WHERE groupId = :groupId AND playlistId = :playlistId AND stableKey = :key")
+    suspend fun setMemberPosition(groupId: Long, playlistId: Long, key: String, position: Int)
 
-    @Query("SELECT stableKey FROM custom_group_member WHERE groupId = :groupId")
-    suspend fun memberKeys(groupId: Long): List<String>
+    @Query("SELECT * FROM custom_group_member WHERE groupId = :groupId ORDER BY position")
+    suspend fun members(groupId: Long): List<CustomGroupMemberEntity>
 
-    @Query("DELETE FROM custom_group_member WHERE groupId IN (SELECT id FROM custom_group WHERE playlistId = :playlistId)")
+    /** A deleted playlist's channels leave every own group. */
+    @Query("DELETE FROM custom_group_member WHERE playlistId = :playlistId")
     suspend fun clearMembersOfPlaylist(playlistId: Long)
-    @Query("DELETE FROM custom_group WHERE playlistId = :playlistId") suspend fun clearCustomGroups(playlistId: Long)
+    /** The groups made in a deleted playlist go, unless they still hold another playlist's channels. */
+    @Query("DELETE FROM custom_group WHERE playlistId = :playlistId AND id NOT IN (SELECT groupId FROM custom_group_member)")
+    suspend fun clearCustomGroups(playlistId: Long)
     @Query("DELETE FROM group_pref WHERE playlistId = :playlistId") suspend fun clearGroupPrefs(playlistId: Long)
 }
 

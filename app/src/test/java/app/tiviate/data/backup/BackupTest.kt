@@ -61,7 +61,7 @@ class BackupTest {
         source.channels().setEpgOverride(b.id, "9:b.in", null)
         source.favorites().toggle(pid, "B", nowMs = 5)
         val gid = source.organise().insertCustomGroup(CustomGroupEntity(playlistId = pid, name = "Kids", position = 0))
-        source.organise().addMembers(listOf(CustomGroupMemberEntity(gid, "A", 0)))
+        source.organise().addMembers(listOf(CustomGroupMemberEntity(gid, pid, "A", 0)))
         source.epg().insertSource(EpgSourceEntity(url = "http://g/guide.xml", name = "Extra guide", origin = EpgOrigin.MANUAL, priority = 0))
         val settings = newSettings()
         settings.update { it.copy(activePlaylistId = pid, channelSort = ChannelSort.NAME, zoomPercent = 120, hiddenOptionCards = setOf("option_stats")) }
@@ -84,8 +84,8 @@ class BackupTest {
         assertEquals("My B", rb.name)
         assertEquals("9:b.in", rb.epgOverride)
         assertEquals(setOf("B"), target.favorites().observeKeys(pid).first().toSet())
-        assertEquals("Kids", target.organise().customGroups(pid).first().single().name)
-        assertEquals(listOf("A"), target.organise().memberKeys(gid))
+        assertEquals("Kids", target.organise().customGroups().first().single().name)
+        assertEquals(listOf(pid to "A"), target.organise().members(gid).map { it.playlistId to it.stableKey })
         assertEquals(listOf("Extra guide"), target.epg().observeSources().first().map { it.name })
         val s = restored.settings.first()
         assertEquals(pid, s.activePlaylistId)
@@ -262,6 +262,46 @@ class BackupTest {
         json.getJSONObject("tables").getJSONArray("playlist").getJSONObject(0).put("someFutureColumn", 5)
         Backup(target, newSettings(), "0.2.3").restore(json.toString()) {}
         assertEquals("My IPTV", target.playlists().get(pid)!!.name)
+    }
+
+    /** Own groups across playlists: each member's playlist comes back, and older backups' members join their group's playlist. */
+    @Test
+    fun ownGroupsAcrossPlaylistsComeBackAndOlderBackupsStillRestore() = runBlocking {
+        val a = source.playlists().insert(PlaylistEntity(name = "A", type = PlaylistType.M3U_URL, url = "http://x/a.m3u"))
+        val b = source.playlists().insert(PlaylistEntity(name = "B", type = PlaylistType.M3U_URL, url = "http://x/b.m3u"))
+        val gid = source.organise().insertCustomGroup(CustomGroupEntity(playlistId = a, name = "Sport"))
+        source.organise().addMembers(listOf(CustomGroupMemberEntity(gid, a, "A", 0), CustomGroupMemberEntity(gid, b, "A", 1), CustomGroupMemberEntity(gid, b, "B", 2)))
+        val json = Backup(source, newSettings(), "1").toJson()
+        Backup(target, newSettings(), "1").restore(json) {}
+        assertEquals(listOf(a to "A", b to "A", b to "B"), target.organise().members(gid).map { it.playlistId to it.stableKey })
+
+        // A backup made before: members without a playlist, and one of a group that is gone.
+        val old = JSONObject(json)
+        val members = org.json.JSONArray()
+            .put(JSONObject().put("groupId", gid).put("stableKey", "B").put("position", 0))
+            .put(JSONObject().put("groupId", 999).put("stableKey", "X").put("position", 0))
+        old.getJSONObject("tables").put("custom_group_member", members)
+        val fresh = newDb()
+        try {
+            Backup(fresh, newSettings(), "1").restore(old.toString()) {}
+            assertEquals(listOf(a to "B"), fresh.organise().members(gid).map { it.playlistId to it.stableKey })
+        } finally {
+            fresh.close()
+        }
+    }
+
+    /** Sync carries an own group's channels of several playlists, as each device sees them. */
+    @Test
+    fun aSyncedSetupCarriesOwnGroupsAcrossPlaylists() = runBlocking {
+        for (db in listOf(source, target)) {
+            db.playlists().insert(PlaylistEntity(id = 1, name = "A", type = PlaylistType.M3U_URL, url = "http://x/a.m3u"))
+            db.playlists().insert(PlaylistEntity(id = 2, name = "B", type = PlaylistType.M3U_URL, url = "http://x/b.m3u"))
+        }
+        val gid = source.organise().insertCustomGroup(CustomGroupEntity(playlistId = 1, name = "Sport"))
+        source.organise().addMembers(listOf(CustomGroupMemberEntity(gid, 1, "A", 0), CustomGroupMemberEntity(gid, 2, "A", 1)))
+        Backup(target, newSettings(), "1").applySync(Backup(source, newSettings(), "1").snapshot()) {}
+        assertEquals(listOf("Sport"), target.organise().customGroups().first().map { it.name })
+        assertEquals(listOf(1L to "A", 2L to "A"), target.organise().members(gid).map { it.playlistId to it.stableKey })
     }
 
     @Test

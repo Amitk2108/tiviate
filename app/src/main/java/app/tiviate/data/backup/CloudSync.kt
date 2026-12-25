@@ -62,9 +62,9 @@ class CloudKeys(code: String) {
     /** Tells codes apart (the store's id, logs) without saying anything about them. */
     val label: String get() = MessageDigest.getInstance("SHA-256").digest(token.toByteArray()).take(6).joinToString("") { "%02x".format(it) }
 
-    private companion object {
+    internal companion object {
         const val ROUNDS = 100_000
-        val stretched = java.util.concurrent.ConcurrentHashMap<String, ByteArray>()
+        private val stretched = java.util.concurrent.ConcurrentHashMap<String, ByteArray>()
 
         fun hmac(key: ByteArray, data: ByteArray): ByteArray = Mac.getInstance("HmacSHA256").run { init(SecretKeySpec(key, "HmacSHA256")); doFinal(data) }
         /** HKDF-Expand for one 32-byte block. */
@@ -106,6 +106,81 @@ internal object CloudBox {
         cipher.updateAAD(AAD)
         val zipped = cipher.doFinal(box, 13, box.size - 13)
         return GZIPInputStream(zipped.inputStream()).use { it.readBytes() }.toString(Charsets.UTF_8)
+    }
+}
+
+/**
+ * "Link a device with a one-time code": a short code that carries the sync code to a new device once. The sync code is
+ * sealed on this device with a key made from the link code and left on the relay for at most 10 minutes; the first
+ * device that reads it takes it away. A link code seen over a shoulder is worth nothing once used or after 10 minutes,
+ * and the relay never sees the sync code.
+ */
+object LinkCode {
+    /** 10 characters of the sync code's alphabet (50 random bits), shown as XXXXX-XXXXX. */
+    const val LENGTH = 10
+    private const val ALPHABET = "0123456789ABCDEFGHJKMNPQRSTVWXYZ"
+    /** How long the relay keeps one (sync-relay's LINK_MS). */
+    const val LIFETIME_MS = 10 * 60_000L
+
+    fun new(random: SecureRandom = SecureRandom()): String = buildString { repeat(LENGTH) { append(ALPHABET[random.nextInt(ALPHABET.length)]) } }
+
+    /** A link code as typed (spaces, dashes, O for 0, I or L for 1), or null when it isn't one. */
+    fun parse(text: String): String? {
+        val s = text.uppercase().filter { it.isLetterOrDigit() }.map { when (it) { 'O' -> '0'; 'I', 'L' -> '1'; else -> it } }.joinToString("")
+        return s.takeIf { it.length == LENGTH && it.all { c -> c in ALPHABET } }
+    }
+
+    fun pretty(code: String) = code.chunked(5).joinToString("-")
+}
+
+/** What a link code opens, made the way [CloudKeys] are but with its own salt and names: never the sync code's keys. */
+class LinkKeys(code: String) {
+    val token: String
+    internal val key: ByteArray
+
+    init {
+        val prk = CloudKeys.pbkdf2(code.toByteArray(), "tiviate-link-v1".toByteArray(), CloudKeys.ROUNDS)
+        token = android.util.Base64.encodeToString(CloudKeys.expand(prk, "link-token"), android.util.Base64.URL_SAFE or android.util.Base64.NO_PADDING or android.util.Base64.NO_WRAP)
+        key = CloudKeys.expand(prk, "link-key")
+    }
+}
+
+/** One-time link codes on the relay (sync-relay's /v1/link). */
+class CloudLinks(private val http: OkHttpClient, private val server: String = CloudStore.server) {
+    private fun request(keys: LinkKeys) = Request.Builder().url("$server/v1/link").header("Authorization", "Bearer ${keys.token}")
+
+    /** 100,000 rounds take a moment on a slow box: off the screen's thread. */
+    private suspend fun keys(link: String) = withContext(Dispatchers.Default) { LinkKeys(link) }
+
+    private suspend fun call(request: Request): Pair<Int, ByteArray> = withContext(Dispatchers.IO) {
+        http.newCall(request).execute().use { r -> r.code to (r.body?.bytes() ?: ByteArray(0)) }
+    }
+
+    /** Leaves [syncCode] on the relay under a new link code (returned), for one read within [LinkCode.LIFETIME_MS]. */
+    suspend fun offer(syncCode: String, random: SecureRandom = SecureRandom()): String {
+        repeat(3) {
+            val link = LinkCode.new(random)
+            val keys = keys(link)
+            val (code, _) = call(request(keys).put(CloudBox.seal(keys.key, syncCode, random).toRequestBody("application/octet-stream".toMediaType())).build())
+            // 409: that link code is taken (1 in 2^50): another one.
+            if (code in 200..299) return link
+            if (code != 409) throw IOException("HTTP $code")
+        }
+        throw IOException("HTTP 409")
+    }
+
+    /** The sync code [link] carries; the relay forgets it. [CloudMissing] when it was used, ran out or is mistyped. */
+    suspend fun take(link: String): String {
+        val keys = keys(link)
+        val (code, body) = call(request(keys).get().build())
+        if (code == 404) throw CloudMissing()
+        if (code != 200) throw IOException("HTTP $code")
+        return SyncCode.parse(CloudBox.open(keys.key, body)) ?: throw IOException("Not a sync code")
+    }
+
+    /** Takes back an offer nobody used (the dialog closed). */
+    suspend fun cancel(link: String) {
+        call(request(keys(link)).delete().build())
     }
 }
 

@@ -272,7 +272,24 @@ fun AppRoot() {
                     graph.appScope.launch(kotlinx.coroutines.Dispatchers.IO) { runCatching { app.tiviate.data.Reports.send(appContext, graph.http, "crash", "") } }
                 }
             }
-            val dialogOpen = app.tiviate.ui.components.UpdatePrompt.release != null || pinRequest != null || settingsLocked || reminderDue != null || askProfile || crashOffer || restoreUri != null || restoreJson != null
+            // After an update (not a fresh install): what's new in this version, once.
+            var whatsNew by remember { mutableStateOf<List<app.tiviate.data.update.WhatsNew.Item>>(emptyList()) }
+            LaunchedEffect(Unit) {
+                val s = graph.settings.settings.first()
+                val current = app.tiviate.BuildConfig.VERSION_CODE
+                if (s.seenVersionCode >= current) return@LaunchedEffect
+                val updated = runCatching {
+                    appContext.packageManager.getPackageInfo(appContext.packageName, 0).let { it.firstInstallTime < it.lastUpdateTime }
+                }.getOrDefault(false)
+                if (app.tiviate.data.update.WhatsNew.due(s.seenVersionCode, current, updated, s.whatsNew)) {
+                    whatsNew = withContext(Dispatchers.IO) {
+                        runCatching { appContext.assets.open(app.tiviate.data.update.WhatsNew.ASSET).bufferedReader().use { it.readText() } }.getOrNull()
+                    }?.let { app.tiviate.data.update.WhatsNew.items(it, app.tiviate.BuildConfig.VERSION_NAME) }.orEmpty()
+                }
+                graph.settings.update { it.copy(seenVersionCode = current) }
+            }
+            val dialogOpen = app.tiviate.ui.components.UpdatePrompt.release != null || pinRequest != null || settingsLocked || reminderDue != null || askProfile || crashOffer || restoreUri != null || restoreJson != null ||
+                whatsNew.isNotEmpty()
             // The dialog kept the focus away from the screen; when it closes, hand the focus back
             // (otherwise nothing is focused and the first key press is lost).
             val screensFocus = remember { androidx.compose.ui.focus.FocusRequester() }
@@ -405,7 +422,7 @@ fun AppRoot() {
             }
             when {
                 pinRequest != null -> app.tiviate.ui.components.PinDialog(
-                    t("This channel is locked. Enter the PIN"),
+                    if (graph.player.pinForPlaylist) t("This playlist is locked. Enter the PIN") else t("This channel is locked. Enter the PIN"),
                     onPin = { pin -> unlock(pin).also { ok -> if (ok) { val retry = pinRequest; graph.player.pinRequest.value = null; retry?.invoke() } } },
                     onCancel = { graph.player.pinRequest.value = null },
                 )
@@ -458,6 +475,10 @@ fun AppRoot() {
                         graph.openChannel.value = r.playlistId to r.stableKey // plays it fullscreen (locked channels ask for the PIN)
                     }, onDismiss = { graph.reminderDue.value = null }, autoSwitch = appSettings.reminderAutoSwitch)
                 }
+                whatsNew.isNotEmpty() -> app.tiviate.ui.components.WhatsNewDialog(
+                    app.tiviate.BuildConfig.VERSION_NAME, whatsNew, onClose = { whatsNew = emptyList() },
+                    onTurnOff = { whatsNew = emptyList(); graph.appScope.launch { graph.settings.update { it.copy(whatsNew = false) } } },
+                )
             }
         }
     }

@@ -105,6 +105,15 @@ class DeviceSyncManager(private val graph: AppGraph, private val context: Contex
         return result
     }
 
+    /** A one-time link code that brings this device's sync code to a new one (null without a sync code). */
+    suspend fun offerCloudLink(): String? = graph.settings.settings.first().syncCloudCode?.let { CloudLinks(graph.http).offer(it) }
+
+    /** Takes back a link code nobody used; it would run out by itself within 10 minutes. */
+    suspend fun cancelCloudLink(link: String) { runCatching { CloudLinks(graph.http).cancel(link) } }
+
+    /** The sync code a link code carries (used up on the relay). */
+    suspend fun takeCloudLink(link: String): String = CloudLinks(graph.http).take(link)
+
     /**
      * For a code that got out: the setup moves to a new code and the old one stops working on every device. Only once
      * the old one is deleted on the relay is the new one used; null (and the old code kept) when that failed.

@@ -1,5 +1,6 @@
 package app.tiviate.ui.welcome
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.ExpandLess
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
@@ -86,6 +87,14 @@ fun AddPlaylistScreen(type: PlaylistType, editId: Long? = null) {
     val nav = LocalNavigator.current
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
+    // A playlist locked with the PIN opens its page only with it (Back leaves).
+    val unlocked by graph.player.unlocked.collectAsStateWithLifecycle()
+    if (editId != null && !unlocked && app.tiviate.data.Parental.playlistLocked(graph.settings.latest, editId)) {
+        app.tiviate.ui.components.PinDialog(t("This playlist is locked. Enter the PIN"), onPin = { pin ->
+            app.tiviate.data.Parental.matches(graph.settings.latest, pin).also { if (it) graph.player.unlock() }
+        }, onCancel = { nav.back() })
+        return
+    }
 
     var name by remember { mutableStateOf("") }
     var url by remember { mutableStateOf("") }
