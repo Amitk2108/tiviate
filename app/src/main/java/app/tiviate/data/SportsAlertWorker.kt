@@ -38,12 +38,12 @@ class SportsAlertWorker(context: Context, params: WorkerParameters) : CoroutineW
         // Offline or ESPN unreachable: nothing told, and what the last look saw stays for the next one.
         val mine = graph.scores.followedNow() ?: return Result.success()
         val now = System.currentTimeMillis()
-        val (alerts, state) = SportsAlerts.next(s.sportsAlertState, mine, now)
-        graph.settings.update { it.copy(sportsAlertState = state) }
+        val (alerts, state) = SportsAlerts.next(s.sports.sportsAlertState, mine, now)
+        graph.settings.update { it.copy(sports = it.sports.copy(sportsAlertState = state)) }
         if (!graph.player.foreground) {
             val time = android.text.format.DateFormat.getTimeFormat(applicationContext)
             // Only followed teams' games are told, so either Hide scores choice hides them.
-            alerts.forEach { notify(applicationContext, it, text(it, hideScores = s.sportsHideScores != ScoreSpoilers.OFF, now) { ms -> time.format(java.util.Date(ms)) }) }
+            alerts.forEach { notify(applicationContext, it, text(it, hideScores = s.sports.sportsHideScores != ScoreSpoilers.OFF, now) { ms -> time.format(java.util.Date(ms)) }) }
         }
         return Result.success()
     }
@@ -55,7 +55,7 @@ class SportsAlertWorker(context: Context, params: WorkerParameters) : CoroutineW
         const val EXTRA_GAME = "app.tiviate.extra.SPORTS_GAME"
 
         /** The look runs while its setting and the scores are on and a team is followed. */
-        fun wanted(s: AppSettings) = s.sportsAlertsClosed && s.sportsScores && s.sportsTeams.isNotEmpty()
+        fun wanted(s: AppSettings) = s.sports.sportsAlertsClosed && s.sports.sportsScores && s.sports.sportsTeams.isNotEmpty()
 
         /** Starts the 15-minute look ([on]), keeping one already running, or stops it. */
         fun schedule(context: Context, on: Boolean) {

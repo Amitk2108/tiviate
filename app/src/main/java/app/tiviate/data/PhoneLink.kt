@@ -400,8 +400,9 @@ if (code) open();
 
     /**
      * Thread-safe exponential lockout shared by [PhoneLink] (when using a fixed code) and [app.tiviate.data.ai.McpServer]:
-     * 5 wrong attempts start a 30 s lock, doubling up to 1 hour. For a fixed code, a valid login (once unlocked) resets
-     * the wrong-attempt and lock-escalation counters so the real user isn't stuck on an hour-long lockout.
+     * 5 wrong attempts start a 30 s lock, doubling up to 1 hour. A right code doesn't reset the counts (an AI app sending it
+     * all the time would let a guesser try 4 codes between its requests); six hours without a wrong code do, so a viewer's
+     * occasional typo never builds up to an hour-long lock.
      */
     class FixedCodeLockout internal constructor(
         private val clock: () -> Long = DEFAULT_CLOCK,
@@ -410,6 +411,7 @@ if (code) open();
         private var wrong = 0
         private var locks = 0
         private var lockedUntil: Long? = null
+        private var lastWrong = 0L
 
         fun check(
             given: String,
@@ -418,11 +420,9 @@ if (code) open();
         ): Long = synchronized(guard) {
             val now = clock()
             lockedUntil?.let { if (now < it) return it - now }
-            if (expected != null && MessageDigest.isEqual(given.toByteArray(Charsets.UTF_8), expected.toByteArray(Charsets.UTF_8))) {
-                // A right code doesn't wipe the count: an AI app sending it all the time would let a guesser on the
-                // network try 4 codes between its requests and never be locked out.
-                return 0
-            }
+            if ((wrong > 0 || locks > 0) && now - lastWrong >= QUIET_MS) { wrong = 0; locks = 0 }
+            if (expected != null && MessageDigest.isEqual(given.toByteArray(Charsets.UTF_8), expected.toByteArray(Charsets.UTF_8))) return 0
+            lastWrong = now
             if (++wrong >= MAX_WRONG) {
                 wrong = 0
                 onLockStarted?.invoke()
@@ -448,6 +448,8 @@ if (code) open();
         private const val MAX_WRONG = 5
         private const val FIRST_LOCK_MS = 30_000L
         private const val MAX_LOCK_MS = 3_600_000L
+        /** Longer than the longest lock, so a guesser is never back at 30 s locks. */
+        private const val QUIET_MS = 6 * 3_600_000L
         internal val DEFAULT_CLOCK: () -> Long = { System.nanoTime() / 1_000_000 }
         /** Shared lockout counter across PhoneLink (fixed code) and McpServer for the viewer's fixed code. */
         internal val sharedFixedCodeLockout = FixedCodeLockout(DEFAULT_CLOCK)

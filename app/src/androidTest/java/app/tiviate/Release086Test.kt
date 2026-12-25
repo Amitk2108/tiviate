@@ -131,7 +131,7 @@ class Release086Test {
     /** Reddit (flchamp89): the provider's event channels show in Sports; "Live events only" leaves out what starts later. */
     @Test
     fun eventChannelsShowInSportsAndLiveOnlyLeavesOutLater() {
-        start(configure = { it.copy(showSports = true, sportsScores = false, sportsLiveOnly = false) }, before = {
+        start(configure = { it.copy(showSports = true, sports = it.sports.copy(sportsScores = false, sportsLiveOnly = false)) }, before = {
             graph.db.channels().insertAll(
                 listOf(
                     ChannelEntity(
@@ -149,7 +149,7 @@ class Release086Test {
         rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("sports_later_0") }
         rule.onNodeWithTag("sports_live_only").activate()
         rule.waitUntil(5_000) { !rule.onAllNodesWithTagExists("sports_later_0") && rule.onAllNodesWithTagExists("sports_now_0") }
-        assertEquals(true, runBlocking { graph.settings.settings.first().sportsLiveOnly })
+        assertEquals(true, runBlocking { graph.settings.settings.first().sports.sportsLiveOnly })
         rule.onNodeWithTag("sports_event_0").activate()
         rule.waitUntil(15_000) { graph.player.current.value?.name == "NBA 01 | Lakers vs Celtics 19:30" }
     }

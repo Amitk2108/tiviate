@@ -157,6 +157,11 @@ class McpServerTest {
         val (thirdLockStatus, thirdLockBody) = post(s, """{"jsonrpc":"2.0","id":8,"method":"ping"}""", token = "654321")
         assertEquals(429, thirdLockStatus)
         assertTrue(thirdLockBody, "\"wait\":120" in thirdLockBody)
+
+        // Six quiet hours later a typo starts from the first, short lock again.
+        now.addAndGet(6 * 3_600_000L + 120_000L)
+        repeat(5) { assertEquals(401, post(s, """{"jsonrpc":"2.0","id":9,"method":"ping"}""", token = "444444").first) }
+        assertTrue("\"wait\":30" in post(s, """{"jsonrpc":"2.0","id":10,"method":"ping"}""", token = "654321").second)
     }
 
     @Test

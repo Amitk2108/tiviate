@@ -76,7 +76,7 @@ data class BoardGame(
 data class SportsBoard(val mine: List<BoardGame>, val leagues: List<Pair<League, List<BoardGame>>>, val failed: Boolean, val seenProgrammes: Set<Long>)
 
 data class FollowedTeam(val league: String, val teamId: String, val name: String) {
-    /** As [AppSettings.sportsTeams] keeps it. */
+    /** As [AppSettings.sports.sportsTeams] keeps it. */
     val stored: String get() = listOf(league, teamId, name).joinToString("\u001F")
 }
 
@@ -111,9 +111,9 @@ class SportsScores(
     /** The board for [day], or null while scores are off (then nothing is asked). Without [playlistId] no channels are looked up. */
     suspend fun board(playlistId: Long?, day: SportsDay): SportsBoard? = withContext(Dispatchers.IO) {
         val s = settings.settings.first()
-        if (!s.sportsScores) return@withContext null
+        if (!s.sports.sportsScores) return@withContext null
         // Settings → Sports → the playlist to look in, while it is there and on.
-        val pid = playlistId?.let { s.sportsPlaylistId?.takeIf { id -> db.playlists().get(id)?.enabled == true } ?: it }
+        val pid = playlistId?.let { s.sports.sportsPlaylistId?.takeIf { id -> db.playlists().get(id)?.enabled == true } ?: it }
         lock.withLock { build(s, pid, day) }
     }
 
@@ -122,14 +122,14 @@ class SportsScores(
 
     /** [league]'s table (Sports → Standings), kept 15 minutes; null while scores are off, for leagues without one, or when it can't be had. */
     suspend fun standings(league: String): Standings? = withContext(Dispatchers.IO) {
-        if (!settings.settings.first().sportsScores || !hasTable(league)) return@withContext null
+        if (!settings.settings.first().sports.sportsScores || !hasTable(league)) return@withContext null
         tables[league]?.takeIf { clock() - it.first < 15 * MIN }?.let { return@withContext it.second }
         get("${SportsEndpoints.standings}/$league/standings") { Standings.parse(it.string()) }?.also { tables[league] = clock() to it }
     }
 
     /** A followed team's season (My teams): record, place and every game; kept 30 minutes, null while scores are off. */
     suspend fun season(league: String, teamId: String): TeamSeason? = withContext(Dispatchers.IO) {
-        if (!settings.settings.first().sportsScores) return@withContext null
+        if (!settings.settings.first().sports.sportsScores) return@withContext null
         val key = "$league|$teamId"
         seasons[key]?.takeIf { clock() - it.first < 30 * MIN }?.let { return@withContext it.second }
         get("${SportsEndpoints.espn}/$league/teams/$teamId/schedule") { EspnJson.season(it.source(), league, clock()) }?.also { seasons[key] = clock() to it }
@@ -144,7 +144,7 @@ class SportsScores(
 
     /** A game's page (hold OK → Game details, an imd-tv idea): ESPN's summary, asked only now; null while scores are off or when it can't be had. */
     suspend fun details(game: Game): GameDetails? = withContext(Dispatchers.IO) {
-        if (!settings.settings.first().sportsScores || game.league == Leagues.CRICKET_INTL) return@withContext null
+        if (!settings.settings.first().sports.sportsScores || game.league == Leagues.CRICKET_INTL) return@withContext null
         runCatching {
             http.newCall(Request.Builder().url("${SportsEndpoints.espn}/${game.league}/summary?event=${game.id}").build()).execute().use { r ->
                 check(r.isSuccessful) { "HTTP ${r.code}" }
@@ -163,7 +163,7 @@ class SportsScores(
         settings.update { s ->
             val same = followed(s).filter { Leagues.family(it.league) == family && it.teamId == teamId }.mapTo(HashSet()) { it.stored }
             following = same.isEmpty()
-            s.copy(sportsTeams = if (following) s.sportsTeams + FollowedTeam(league, teamId, name).stored else s.sportsTeams - same)
+            s.copy(sports = s.sports.copy(sportsTeams = if (following) s.sports.sportsTeams + FollowedTeam(league, teamId, name).stored else s.sports.sportsTeams - same))
         }
         return following
     }
@@ -183,7 +183,7 @@ class SportsScores(
     suspend fun followedNow(): List<Game>? = withContext(Dispatchers.IO) {
         val s = settings.settings.first()
         val follows = followed(s)
-        if (!s.sportsScores || follows.isEmpty()) return@withContext null
+        if (!s.sports.sportsScores || follows.isEmpty()) return@withContext null
         val now = clock()
         val ids = follows.mapTo(HashSet()) { Leagues.family(it.league) to it.teamId }
         val games = ArrayList<Game>()
@@ -206,7 +206,7 @@ class SportsScores(
 
     /** Remembers [channel] for [game], or for its team [teamId] (Choose a channel's second choice). */
     suspend fun rememberPick(game: Game, teamId: String?, channel: ChannelEntity) {
-        settings.update { it.copy(sportsPicks = SportsPicks.remember(it.sportsPicks, game, teamId, channel, clock())) }
+        settings.update { it.copy(sports = it.sports.copy(sportsPicks = SportsPicks.remember(it.sports.sportsPicks, game, teamId, channel, clock()))) }
     }
 
     private suspend fun build(s: AppSettings, playlistId: Long?, day: SportsDay): SportsBoard {
@@ -267,7 +267,7 @@ class SportsScores(
 
     /** [list] with the viewer's pick for [g] first; null without a pick, or when its channel is no longer there. */
     private suspend fun withPick(s: AppSettings, g: Game, list: List<GameChannel>): List<GameChannel>? {
-        val pick = SportsPicks.of(s.sportsPicks, g) ?: return null
+        val pick = SportsPicks.of(s.sports.sportsPicks, g) ?: return null
         val same = list.firstOrNull { it.channel.playlistId == pick.playlistId && it.channel.stableKey == pick.stableKey }
         val chosen = same ?: GameChannel(db.channels().byKey(pick.playlistId, pick.stableKey) ?: return null, Seen.MAYBE, null)
         return listOf(chosen.copy(why = Why.PICKED)) + list.filter { it.channel.id != chosen.channel.id }
@@ -313,7 +313,7 @@ class SportsScores(
     /** The channels for each of [games] (by id): kept 10 minutes per game and state, while the playlist, guide and order stay the same. */
     private suspend fun match(playlistId: Long, games: List<Game>, now: Long, s: AppSettings): Map<String, Matched> {
         val version = guideVersion()
-        val key = listOf(playlistId, version, s.sportsBestQuality, s.sportsCountries)
+        val key = listOf(playlistId, version, s.sports.sportsBestQuality, s.sports.sportsCountries)
         if (matchedFor != key) {
             matched.clear()
             matchedFor = key
@@ -329,7 +329,7 @@ class SportsScores(
 
     /**
      * The guide, providers' event channels and the feed's networks, merged: SHOWING IT first, then channels of the viewer's
-     * countries ([AppSettings.sportsCountries]), then ([AppSettings.sportsBestQuality]) 4K before FHD, HD and SD. Copies of
+     * countries ([AppSettings.sports.sportsCountries]), then ([AppSettings.sports.sportsBestQuality]) 4K before FHD, HD and SD. Copies of
      * one channel ("TSN 1 4K", "TSN 1 HD") count once for the first 12; the other copies follow them.
      */
     private suspend fun channelsFor(playlistId: Long, games: List<Game>, now: Long, s: AppSettings): Map<String, Matched> {
@@ -382,13 +382,13 @@ class SportsScores(
         }
 
         val favorites = db.favorites().observeKeys(playlistId).first().toSet()
-        val countries = s.sportsCountries
+        val countries = s.sports.sportsCountries
         val lists = found.mapValues { (_, list) ->
             topCopies(
                 list.sortedWith(
                     compareBy(
                         { it.seen != Seen.SURE }, { countries.isNotEmpty() && ChannelCountry.of(it.channel.name, it.channel.groupName) !in countries },
-                        { if (s.sportsBestQuality) -QualityTag.rank(it.channel.name) else 0 }, { it.channel.stableKey !in favorites }, { it.channel.sortIndex },
+                        { if (s.sports.sportsBestQuality) -QualityTag.rank(it.channel.name) else 0 }, { it.channel.stableKey !in favorites }, { it.channel.sortIndex },
                     ),
                 ).distinctBy { it.channel.id },
             )
@@ -455,15 +455,15 @@ class SportsScores(
         /** Live, then coming up, then finished; each by start. */
         private val ORDER = compareBy<Game>({ if (it.state == GameState.LIVE) 0 else if (it.state == GameState.PRE) 1 else 2 }, { it.startMs })
 
-        fun followed(s: AppSettings): List<FollowedTeam> = s.sportsTeams.mapNotNull { e ->
+        fun followed(s: AppSettings): List<FollowedTeam> = s.sports.sportsTeams.mapNotNull { e ->
             e.split(SEP).takeIf { it.size == 3 }?.let { (league, id, name) -> FollowedTeam(league, id, name) }
         }.sortedBy { it.name }
 
-        fun leagues(s: AppSettings, country: String): Set<String> = s.sportsLeagues ?: Leagues.defaults(country)
+        fun leagues(s: AppSettings, country: String): Set<String> = s.sports.sportsLeagues ?: Leagues.defaults(country)
 
         /** The leagues picked, in the viewer's order; those never put in order follow, as Settings lists them. */
         fun orderedLeagues(s: AppSettings, country: String): List<League> = leagues(s, country).let { ids ->
-            Leagues.ALL.filter { it.id in ids }.sortedBy { s.sportsLeagueOrder.indexOf(it.id).let { i -> if (i < 0) Int.MAX_VALUE else i } }
+            Leagues.ALL.filter { it.id in ids }.sortedBy { s.sports.sportsLeagueOrder.indexOf(it.id).let { i -> if (i < 0) Int.MAX_VALUE else i } }
         }
 
         private fun league(g: Game) = Leagues.byId(g.league)!!

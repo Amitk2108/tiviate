@@ -453,10 +453,10 @@ class SettingsTest {
         rule.waitUntil(3_000) { rule.onAllNodesWithTagExists("setting_sports_scores") }
         org.junit.Assert.assertFalse(rule.onAllNodesWithTagExists("setting_league_soccer/eng.1"))
         rule.onNodeWithTag("setting_sports_scores").activate()
-        rule.waitUntil(3_000) { runBlocking { graph.settings.settings.first().sportsScores } }
+        rule.waitUntil(3_000) { runBlocking { graph.settings.settings.first().sports.sportsScores } }
         rule.waitUntil(3_000) { rule.onAllNodesWithTagExists("setting_league_soccer/eng.1") }
         rule.onNodeWithTag("setting_league_racing/f1").activate()
-        rule.waitUntil(3_000) { runBlocking { graph.settings.settings.first().sportsLeagues?.contains("racing/f1") == false } }
+        rule.waitUntil(3_000) { runBlocking { graph.settings.settings.first().sports.sportsLeagues?.contains("racing/f1") == false } }
     }
 
     /** Show Sports off: the other Sports settings fold away until it's back on. */

@@ -282,7 +282,7 @@ private fun LibraryDrawer(pid: Long, series: Boolean, onClose: () -> Unit) {
             onSettings = { go(Screen.Settings) },
             onLibrary = onClose,
             onRecordings = { go(Screen.Recordings) },
-            onSports = if (settings.showSports && (hasGuide || settings.sportsScores)) ({ go(Screen.Sports) }) else null,
+            onSports = if (settings.showSports && (hasGuide || settings.sports.sportsScores)) ({ go(Screen.Sports) }) else null,
             onRadar = if (settings.showRadar && hasGuide) ({ go(Screen.Radar) }) else null,
             onAssistant = if (settings.assistantShown) ({ go(Screen.Assistant) }) else null,
             profileName = if (settings.profiles) profiles.firstOrNull { it.id == settings.activeProfileId }?.name ?: t("Profiles") else null,

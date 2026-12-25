@@ -159,6 +159,52 @@ fun rememberSearch(recent: List<String>, query: String): List<String> {
     return (listOf(q) + recent.filterNot { it.equals(q, ignoreCase = true) }).take(MAX_RECENT_SEARCHES)
 }
 
+/** Settings → Sports. */
+data class SportsPrefs(
+    /** Scores and fixtures from ESPN (Settings → Sports); off = nothing is asked of it. */
+    val sportsScores: Boolean = false,
+    /** The leagues picked (ids from [app.tiviate.core.sports.Leagues]); null = the device country's, empty = none. */
+    val sportsLeagues: Set<String>? = null,
+    /** Discussion #184 (drnks1-rgb): the leagues in the viewer's order (live ones still come first); the rest after, as listed. */
+    val sportsLeagueOrder: List<String> = emptyList(),
+    /** Followed teams, each "league␟teamId␟name" (␟ = \u001F). */
+    val sportsTeams: Set<String> = emptySet(),
+    /** A game's channels list 4K first, then FHD, HD, the untagged and SD, as their names say. */
+    val sportsBestQuality: Boolean = true,
+    /** Spoiler-free: scores hidden until asked. */
+    val sportsHideScores: ScoreSpoilers = ScoreSpoilers.OFF,
+    /** Resting on a live game's card plays its channel beside the board (an imd-tv idea, off by default). */
+    val sportsPreview: Boolean = false,
+    /** Sports → "Live events only" (Reddit, flchamp89): what is on now and the provider's event channels, not what starts later. */
+    val sportsLiveOnly: Boolean = false,
+    /** Choose a channel's remembered picks, each as [SportsPicks] keeps it. */
+    val sportsPicks: Set<String> = emptySet(),
+    /** Countries ("US", "GB") whose channels a game's list puts first; empty: none. */
+    val sportsCountries: Set<String> = emptySet(),
+    /** The playlist games are looked for in; null: the one in use. */
+    val sportsPlaylistId: Long? = null,
+    /** Followed teams' games are recorded when a channel is found for them (off by default). */
+    val sportsRecordTeams: Boolean = false,
+    /** Tiviate opens on Sports (off by default). */
+    val sportsMode: Boolean = false,
+    /** Kick-offs, goals and results of followed teams as notifications while Tiviate is closed (off by default). */
+    val sportsAlertsClosed: Boolean = false,
+    /** What those notifications last told, as [app.tiviate.core.sports.SportsAlerts] keeps it. */
+    val sportsAlertState: String = "",
+)
+
+/** Settings → Recording → Network folder: finished recordings are copied there over SMB and leave the device. */
+data class NasPrefs(
+    /** Finished recordings are copied to a network folder (SMB) and leave the device ([app.tiviate.data.record.NasConfig]). */
+    val nasEnabled: Boolean = false,
+    val nasHost: String? = null,
+    val nasShare: String? = null,
+    val nasFolder: String? = null,
+    val nasUser: String? = null,
+    /** Kept on this device only (never in a backup or a synced setup). */
+    val nasPass: String? = null,
+)
+
 data class AppSettings(
     val activePlaylistId: Long? = null,
     val bufferPreset: BufferPreset = BufferPreset.MEDIUM,
@@ -312,14 +358,8 @@ data class AppSettings(
     val followedSeries: String? = null,
     /** Where recordings go (a folder from [app.tiviate.data.record.Recordings.folders]); null = the device. */
     val recordingFolder: String? = null,
-    /** Finished recordings are copied to a network folder (SMB) and leave the device ([app.tiviate.data.record.NasConfig]). */
-    val nasEnabled: Boolean = false,
-    val nasHost: String? = null,
-    val nasShare: String? = null,
-    val nasFolder: String? = null,
-    val nasUser: String? = null,
-    /** Kept on this device only (never in a backup or a synced setup). */
-    val nasPass: String? = null,
+    /** [NasPrefs]: one class, as AppSettings' constructor and copy() would pass the JVM's limit of 255 parameters. */
+    val nas: NasPrefs = NasPrefs(),
     val lastUpdateCheck: Long = 0,
     // Sync between devices (Settings → Sync). Kept on this device only: never in backups or synced setups ("sync_" keys).
     /** off, cloud (a sync code), wifi, drive, webdav or folder. */
@@ -459,8 +499,8 @@ data class AppSettings(
     val qualityCopiesAsOne: Boolean = false,
     val preferredQuality: PreferredQuality = PreferredQuality.BEST,
     // --- Sports
-    /** Scores and fixtures from ESPN (Settings → Sports); off = nothing is asked of it. */
-    val sportsScores: Boolean = false,
+    /** [SportsPrefs]: one class, as AppSettings' constructor and copy() would pass the JVM's limit of 255 parameters. */
+    val sports: SportsPrefs = SportsPrefs(),
     /** Sports in the menus and the empty Search (Settings → Sports); off hides it for viewers who don't watch any. */
     val showSports: Boolean = true,
     /** Radar in the side menus (Reddit, WillingObscurity: some never use it); Search keeps its button. */
@@ -506,36 +546,8 @@ data class AppSettings(
     val groupCounts: Boolean = true,
     /** Several playlists: "All playlists" and each playlist as a section in the groups (owner 11 Dec, LAUNCHdano); off = one list. */
     val playlistSections: Boolean = true,
-    /** The leagues picked (ids from [app.tiviate.core.sports.Leagues]); null = the device country's, empty = none. */
-    val sportsLeagues: Set<String>? = null,
-    /** Discussion #184 (drnks1-rgb): the leagues in the viewer's order (live ones still come first); the rest after, as listed. */
-    val sportsLeagueOrder: List<String> = emptyList(),
-    /** Followed teams, each "league␟teamId␟name" (␟ = \u001F). */
-    val sportsTeams: Set<String> = emptySet(),
-    /** A game's channels list 4K first, then FHD, HD, the untagged and SD, as their names say. */
-    val sportsBestQuality: Boolean = true,
-    /** Spoiler-free: scores hidden until asked. */
-    val sportsHideScores: ScoreSpoilers = ScoreSpoilers.OFF,
-    /** Resting on a live game's card plays its channel beside the board (an imd-tv idea, off by default). */
-    val sportsPreview: Boolean = false,
-    /** Sports → "Live events only" (Reddit, flchamp89): what is on now and the provider's event channels, not what starts later. */
-    val sportsLiveOnly: Boolean = false,
     /** A goal of a followed team (football, hockey) pops up over any screen while Tiviate is open. */
     val goalAlerts: Boolean = true,
-    /** Choose a channel's remembered picks, each as [SportsPicks] keeps it. */
-    val sportsPicks: Set<String> = emptySet(),
-    /** Countries ("US", "GB") whose channels a game's list puts first; empty: none. */
-    val sportsCountries: Set<String> = emptySet(),
-    /** The playlist games are looked for in; null: the one in use. */
-    val sportsPlaylistId: Long? = null,
-    /** Followed teams' games are recorded when a channel is found for them (off by default). */
-    val sportsRecordTeams: Boolean = false,
-    /** Tiviate opens on Sports (off by default). */
-    val sportsMode: Boolean = false,
-    /** Kick-offs, goals and results of followed teams as notifications while Tiviate is closed (off by default). */
-    val sportsAlertsClosed: Boolean = false,
-    /** What those notifications last told, as [app.tiviate.core.sports.SportsAlerts] keeps it. */
-    val sportsAlertState: String = "",
     // --- B2: appearance
     val accent: AccentColor = AccentColor.CYAN,
     val backgroundTheme: BackgroundTheme = BackgroundTheme.DARK,
@@ -744,12 +756,12 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
             p[REMINDERS] = next.reminders
             p.setOrRemove(FOLLOWED_SERIES, next.followedSeries)
             p.setOrRemove(RECORDING_FOLDER, next.recordingFolder)
-            p[NAS_ENABLED] = next.nasEnabled
-            p.setOrRemove(NAS_HOST, next.nasHost)
-            p.setOrRemove(NAS_SHARE, next.nasShare)
-            p.setOrRemove(NAS_FOLDER, next.nasFolder)
-            p.setOrRemove(NAS_USER, next.nasUser)
-            p.setOrRemove(NAS_PASS, next.nasPass)
+            p[NAS_ENABLED] = next.nas.nasEnabled
+            p.setOrRemove(NAS_HOST, next.nas.nasHost)
+            p.setOrRemove(NAS_SHARE, next.nas.nasShare)
+            p.setOrRemove(NAS_FOLDER, next.nas.nasFolder)
+            p.setOrRemove(NAS_USER, next.nas.nasUser)
+            p.setOrRemove(NAS_PASS, next.nas.nasPass)
             p[LAST_UPDATE_CHECK] = next.lastUpdateCheck
             p[SYNC_MODE] = next.syncMode
             p[SYNC_AUTO] = next.syncAuto
@@ -832,7 +844,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
             p[PREFERRED_QUALITY] = next.preferredQuality.name
             p[FAILOVER] = next.failoverToOtherPlaylists
             p[FAILOVER_SIBLINGS] = next.failoverWithinPlaylist
-            p[SPORTS_SCORES] = next.sportsScores
+            p[SPORTS_SCORES] = next.sports.sportsScores
             p[SHOW_SPORTS] = next.showSports
             p[SHOW_RADAR] = next.showRadar
             p[STUCK_RESTART] = next.stuckRestartSec
@@ -857,21 +869,21 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
             p[MCP_PORT] = next.mcpPort.coerceIn(McpServer.MIN_PORT, McpServer.MAX_PORT)
             p[GROUP_COUNTS] = next.groupCounts
             p[PLAYLIST_SECTIONS] = next.playlistSections
-            p.setOrRemove(SPORTS_LEAGUES, next.sportsLeagues)
-            p[SPORTS_LEAGUE_ORDER] = next.sportsLeagueOrder.joinToString(",")
-            p[SPORTS_TEAMS] = next.sportsTeams
-            p[SPORTS_BEST_QUALITY] = next.sportsBestQuality
-            p[SPORTS_HIDE_SCORES] = next.sportsHideScores.name
-            p[SPORTS_PREVIEW] = next.sportsPreview
-            p[SPORTS_LIVE_ONLY] = next.sportsLiveOnly
+            p.setOrRemove(SPORTS_LEAGUES, next.sports.sportsLeagues)
+            p[SPORTS_LEAGUE_ORDER] = next.sports.sportsLeagueOrder.joinToString(",")
+            p[SPORTS_TEAMS] = next.sports.sportsTeams
+            p[SPORTS_BEST_QUALITY] = next.sports.sportsBestQuality
+            p[SPORTS_HIDE_SCORES] = next.sports.sportsHideScores.name
+            p[SPORTS_PREVIEW] = next.sports.sportsPreview
+            p[SPORTS_LIVE_ONLY] = next.sports.sportsLiveOnly
             p[GOAL_ALERTS] = next.goalAlerts
-            p[SPORTS_PICKS] = next.sportsPicks
-            p[SPORTS_COUNTRIES] = next.sportsCountries
-            p.setOrRemove(SPORTS_PLAYLIST, next.sportsPlaylistId)
-            p[SPORTS_RECORD_TEAMS] = next.sportsRecordTeams
-            p[SPORTS_MODE] = next.sportsMode
-            p[SPORTS_ALERTS_CLOSED] = next.sportsAlertsClosed
-            p[SPORTS_ALERT_STATE] = next.sportsAlertState
+            p[SPORTS_PICKS] = next.sports.sportsPicks
+            p[SPORTS_COUNTRIES] = next.sports.sportsCountries
+            p.setOrRemove(SPORTS_PLAYLIST, next.sports.sportsPlaylistId)
+            p[SPORTS_RECORD_TEAMS] = next.sports.sportsRecordTeams
+            p[SPORTS_MODE] = next.sports.sportsMode
+            p[SPORTS_ALERTS_CLOSED] = next.sports.sportsAlertsClosed
+            p[SPORTS_ALERT_STATE] = next.sports.sportsAlertState
             p[ACCENT] = next.accent.name
             p[BACKGROUND] = next.backgroundTheme.name
             p[FONT_SIZE] = next.fontSize.name
@@ -1003,12 +1015,6 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         reminders = p[REMINDERS] ?: emptySet(),
         followedSeries = p[FOLLOWED_SERIES],
         recordingFolder = p[RECORDING_FOLDER],
-        nasEnabled = p[NAS_ENABLED] ?: false,
-        nasHost = p[NAS_HOST],
-        nasShare = p[NAS_SHARE],
-        nasFolder = p[NAS_FOLDER],
-        nasUser = p[NAS_USER],
-        nasPass = p[NAS_PASS],
         lastUpdateCheck = p[LAST_UPDATE_CHECK] ?: 0L,
         syncMode = p[SYNC_MODE] ?: "off",
         syncAuto = p[SYNC_AUTO] ?: true,
@@ -1091,7 +1097,6 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         repeatsAsSources = p[REPEATS_AS_SOURCES] ?: false,
         qualityCopiesAsOne = p[QUALITY_COPIES_AS_ONE] ?: false,
         preferredQuality = enumOr(p[PREFERRED_QUALITY], PreferredQuality.BEST),
-        sportsScores = p[SPORTS_SCORES] ?: false,
         showSports = p[SHOW_SPORTS] ?: true,
         showRadar = p[SHOW_RADAR] ?: true,
         stuckRestartSec = p[STUCK_RESTART] ?: 20,
@@ -1116,21 +1121,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         mcpPort = (p[MCP_PORT] ?: McpServer.DEFAULT_PORT).coerceIn(McpServer.MIN_PORT, McpServer.MAX_PORT),
         groupCounts = p[GROUP_COUNTS] ?: true,
         playlistSections = p[PLAYLIST_SECTIONS] ?: true,
-        sportsLeagues = p[SPORTS_LEAGUES],
-        sportsLeagueOrder = p[SPORTS_LEAGUE_ORDER]?.split(',')?.filter { it.isNotBlank() } ?: emptyList(),
-        sportsTeams = p[SPORTS_TEAMS] ?: emptySet(),
-        sportsBestQuality = p[SPORTS_BEST_QUALITY] ?: true,
-        sportsHideScores = enumOr(p[SPORTS_HIDE_SCORES], ScoreSpoilers.OFF),
-        sportsPreview = p[SPORTS_PREVIEW] ?: false,
-        sportsLiveOnly = p[SPORTS_LIVE_ONLY] ?: false,
         goalAlerts = p[GOAL_ALERTS] ?: true,
-        sportsPicks = p[SPORTS_PICKS] ?: emptySet(),
-        sportsCountries = p[SPORTS_COUNTRIES] ?: emptySet(),
-        sportsPlaylistId = p[SPORTS_PLAYLIST],
-        sportsRecordTeams = p[SPORTS_RECORD_TEAMS] ?: false,
-        sportsMode = p[SPORTS_MODE] ?: false,
-        sportsAlertsClosed = p[SPORTS_ALERTS_CLOSED] ?: false,
-        sportsAlertState = p[SPORTS_ALERT_STATE] ?: "",
         accent = enumOr(p[ACCENT], AccentColor.CYAN),
         backgroundTheme = enumOr(p[BACKGROUND], BackgroundTheme.DARK),
         fontSize = enumOr(p[FONT_SIZE], FontSize.MEDIUM),
@@ -1158,6 +1149,31 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         guideOffsets = p[GUIDE_OFFSETS] ?: emptySet(),
         animations = p[ANIMATIONS] ?: true,
         language = p[LANGUAGE],
+        sports = SportsPrefs(
+            sportsScores = p[SPORTS_SCORES] ?: false,
+            sportsLeagues = p[SPORTS_LEAGUES],
+            sportsLeagueOrder = p[SPORTS_LEAGUE_ORDER]?.split(',')?.filter { it.isNotBlank() } ?: emptyList(),
+            sportsTeams = p[SPORTS_TEAMS] ?: emptySet(),
+            sportsBestQuality = p[SPORTS_BEST_QUALITY] ?: true,
+            sportsHideScores = enumOr(p[SPORTS_HIDE_SCORES], ScoreSpoilers.OFF),
+            sportsPreview = p[SPORTS_PREVIEW] ?: false,
+            sportsLiveOnly = p[SPORTS_LIVE_ONLY] ?: false,
+            sportsPicks = p[SPORTS_PICKS] ?: emptySet(),
+            sportsCountries = p[SPORTS_COUNTRIES] ?: emptySet(),
+            sportsPlaylistId = p[SPORTS_PLAYLIST],
+            sportsRecordTeams = p[SPORTS_RECORD_TEAMS] ?: false,
+            sportsMode = p[SPORTS_MODE] ?: false,
+            sportsAlertsClosed = p[SPORTS_ALERTS_CLOSED] ?: false,
+            sportsAlertState = p[SPORTS_ALERT_STATE] ?: "",
+        ),
+        nas = NasPrefs(
+            nasEnabled = p[NAS_ENABLED] ?: false,
+            nasHost = p[NAS_HOST],
+            nasShare = p[NAS_SHARE],
+            nasFolder = p[NAS_FOLDER],
+            nasUser = p[NAS_USER],
+            nasPass = p[NAS_PASS],
+        ),
     )
 
     private inline fun <reified E : Enum<E>> enumOr(name: String?, default: E): E =

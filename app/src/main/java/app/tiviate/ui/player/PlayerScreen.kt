@@ -660,10 +660,10 @@ fun PlayerScreen() {
                     category = category,
                     current = current,
                     categoriesFocused = o.categoriesFocused,
-                    railEntries = remember(groups, playlists, playlist?.id, customGroups, settings.showAllChannels, settings.showFavoritesGroup, settings.showRecentGroup, hasGuide, settings.sportsScores, settings.showSports, settings.favoritesOnly, showCatchup, settings.playlistSections, settings.allPlaylistsChannels) {
+                    railEntries = remember(groups, playlists, playlist?.id, customGroups, settings.showAllChannels, settings.showFavoritesGroup, settings.showRecentGroup, hasGuide, settings.sports.sportsScores, settings.showSports, settings.favoritesOnly, showCatchup, settings.playlistSections, settings.allPlaylistsChannels) {
                         railEntries(
                             groups, playlists, playlist?.id, customGroups,
-                            settings.showAllChannels, settings.showFavoritesGroup, settings.showRecentGroup, sports = settings.showSports && (hasGuide || settings.sportsScores), favoritesOnly = settings.favoritesOnly, showCatchup = showCatchup,
+                            settings.showAllChannels, settings.showFavoritesGroup, settings.showRecentGroup, sports = settings.showSports && (hasGuide || settings.sports.sportsScores), favoritesOnly = settings.favoritesOnly, showCatchup = showCatchup,
                             allPlaylistsChannels = settings.allPlaylistsChannels,
                         ).let { if (settings.playlistSections) railTree(it, playlists, playlist?.id) else it }
                     },

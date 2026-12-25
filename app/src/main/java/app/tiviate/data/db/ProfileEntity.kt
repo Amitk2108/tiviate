@@ -11,7 +11,7 @@ import kotlinx.coroutines.flow.Flow
  * A household profile (Settings → Profiles, 0.7.4). The active one's favourites, recent channels, Continue watching
  * and My list are in their own tables; another profile's are kept in [data] (JSON, as backups write rows) until
  * it is picked. [allowed]: a kids profile's groups, "playlistId␟group" (␟ = \u001F) joined by \u001E; [teams]
- * its followed teams, as [app.tiviate.data.AppSettings.sportsTeams] keeps them, joined by \u001E.
+ * its followed teams, as [app.tiviate.data.AppSettings.sports.sportsTeams] keeps them, joined by \u001E.
  */
 @Entity(tableName = "profile")
 data class ProfileEntity(

@@ -62,7 +62,7 @@ fun RecordingsScreen() {
     // Android 9 and older: Download needs the storage permission, asked as Back up now asks it; OK again saves.
     val writePermission = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { }
     // Settings → Recording → network folder: where each recording is, and its copy on the way there.
-    val nasOn by remember { graph.settings.screenSettings.map { it.nasEnabled } }.collectAsStateWithLifecycle(false)
+    val nasOn by remember { graph.settings.screenSettings.map { it.nas.nasEnabled } }.collectAsStateWithLifecycle(false)
     val copies by remember { androidx.work.WorkManager.getInstance(context).getWorkInfosByTagFlow(NetworkFolder.TAG) }.collectAsStateWithLifecycle(emptyList())
     val copyState = remember(copies) {
         copies.mapNotNull { w -> w.tags.firstNotNullOfOrNull { tag -> tag.takeIf { it.startsWith("nas-copy:") }?.removePrefix("nas-copy:")?.toLongOrNull() }?.let { it to w.state } }.toMap()

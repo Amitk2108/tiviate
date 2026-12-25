@@ -1467,13 +1467,13 @@ private fun RecordingSection() {
         ToggleRow(t("Download films and episodes"), settings.downloads, { scope.launch { graph.settings.update { it.copy(downloads = !it.downloads) } } }, tag = "setting_downloads", caption = t("A Download button on films, and hold OK on an episode. Downloads are kept, played and deleted with the recordings; while one downloads it uses one of your provider's connections."))
         NavRow(t("Open recordings"), { nav.push(Screen.Recordings) }, tag = "setting_open_recordings")
         Heading(t("Network folder"))
-        ToggleRow(t("Save recordings to a network folder"), settings.nasEnabled, { scope.launch { graph.settings.update { it.copy(nasEnabled = !it.nasEnabled) } } }, tag = "setting_nas", caption = t("Recordings are made on this device; when one ends, it is copied to a shared folder on your network (SMB: a NAS, a router's drive or a computer) over Wi-Fi or Ethernet, and leaves the device once the copy is checked. It plays from there. Downloads stay on the device."))
-        if (settings.nasEnabled) {
-            ValueRow(t("Server"), settings.nasHost ?: t("Not set"), "setting_nas_host") { nasField = NasField.HOST }
-            ValueRow(t("Shared folder"), settings.nasShare ?: t("Not set"), "setting_nas_share") { nasField = NasField.SHARE }
-            ValueRow(t("Folder in it"), settings.nasFolder ?: t("None"), "setting_nas_folder") { nasField = NasField.FOLDER }
-            ValueRow(t("User name"), settings.nasUser ?: t("Guest"), "setting_nas_user") { nasField = NasField.USER }
-            ValueRow(t("Password"), if (settings.nasPass.isNullOrEmpty()) t("None") else "••••••", "setting_nas_password") { nasField = NasField.PASSWORD }
+        ToggleRow(t("Save recordings to a network folder"), settings.nas.nasEnabled, { scope.launch { graph.settings.update { it.copy(nas = it.nas.copy(nasEnabled = !it.nas.nasEnabled)) } } }, tag = "setting_nas", caption = t("Recordings are made on this device; when one ends, it is copied to a shared folder on your network (SMB: a NAS, a router's drive or a computer) over Wi-Fi or Ethernet, and leaves the device once the copy is checked. It plays from there. Downloads stay on the device."))
+        if (settings.nas.nasEnabled) {
+            ValueRow(t("Server"), settings.nas.nasHost ?: t("Not set"), "setting_nas_host") { nasField = NasField.HOST }
+            ValueRow(t("Shared folder"), settings.nas.nasShare ?: t("Not set"), "setting_nas_share") { nasField = NasField.SHARE }
+            ValueRow(t("Folder in it"), settings.nas.nasFolder ?: t("None"), "setting_nas_folder") { nasField = NasField.FOLDER }
+            ValueRow(t("User name"), settings.nas.nasUser ?: t("Guest"), "setting_nas_user") { nasField = NasField.USER }
+            ValueRow(t("Password"), if (settings.nas.nasPass.isNullOrEmpty()) t("None") else "••••••", "setting_nas_password") { nasField = NasField.PASSWORD }
             ActionButton(if (nasTesting) t("Testing…") else t("Test"), {
                 val c = app.tiviate.data.record.NasConfig.from(settings)
                 if (c == null) { nasResult = t("Set the server and the shared folder first."); return@ActionButton }
@@ -1490,11 +1490,11 @@ private fun RecordingSection() {
     }
     nasField?.let { field ->
         val (title, hint, initial) = when (field) {
-            NasField.HOST -> Triple(t("Server"), t("Name or address, like nas.local or 192.168.1.20"), settings.nasHost)
-            NasField.SHARE -> Triple(t("Shared folder"), t("Its name on the server, like Recordings"), settings.nasShare)
-            NasField.FOLDER -> Triple(t("Folder in it"), t("Like TV/Tiviate (empty: the shared folder itself)"), settings.nasFolder)
-            NasField.USER -> Triple(t("User name"), t("Empty for guest access"), settings.nasUser)
-            NasField.PASSWORD -> Triple(t("Password"), t("Password"), settings.nasPass)
+            NasField.HOST -> Triple(t("Server"), t("Name or address, like nas.local or 192.168.1.20"), settings.nas.nasHost)
+            NasField.SHARE -> Triple(t("Shared folder"), t("Its name on the server, like Recordings"), settings.nas.nasShare)
+            NasField.FOLDER -> Triple(t("Folder in it"), t("Like TV/Tiviate (empty: the shared folder itself)"), settings.nas.nasFolder)
+            NasField.USER -> Triple(t("User name"), t("Empty for guest access"), settings.nas.nasUser)
+            NasField.PASSWORD -> Triple(t("Password"), t("Password"), settings.nas.nasPass)
         }
         app.tiviate.ui.organise.TextInputDialog(title, hint, initial.orEmpty(), onSave = { v ->
             nasField = null
@@ -1503,11 +1503,11 @@ private fun RecordingSection() {
             scope.launch {
                 graph.settings.update {
                     when (field) {
-                        NasField.HOST -> it.copy(nasHost = value)
-                        NasField.SHARE -> it.copy(nasShare = value)
-                        NasField.FOLDER -> it.copy(nasFolder = value)
-                        NasField.USER -> it.copy(nasUser = value)
-                        NasField.PASSWORD -> it.copy(nasPass = value)
+                        NasField.HOST -> it.copy(nas = it.nas.copy(nasHost = value))
+                        NasField.SHARE -> it.copy(nas = it.nas.copy(nasShare = value))
+                        NasField.FOLDER -> it.copy(nas = it.nas.copy(nasFolder = value))
+                        NasField.USER -> it.copy(nas = it.nas.copy(nasUser = value))
+                        NasField.PASSWORD -> it.copy(nas = it.nas.copy(nasPass = value))
                     }
                 }
             }
@@ -2096,39 +2096,39 @@ private fun SportsSection() {
     SectionColumn {
         ToggleRow(t("Show Sports"), settings.showSports, { update { it.copy(showSports = !it.showSports) } }, tag = "setting_show_sports", caption = t("Off takes Sports out of the menus and the games out of an empty Search. Turn it back on here."))
         if (!settings.showSports) return@SectionColumn
-        ToggleRow(t("Scores and fixtures from the internet"), settings.sportsScores, { update { it.copy(sportsScores = !it.sportsScores) } }, tag = "setting_sports_scores", caption = t("Downloads public scores, schedules and tables from ESPN for the leagues below: while Sports is open, and for This game, Live now, game reminders and the team options you turn on below. ESPN sees your IP address, the app and Android versions, and which leagues and days are asked for. Nothing about your channels or playlists is sent.") + " " + t("On phones, Sports is at the top of Search, so scores load there too."))
-        if (settings.sportsScores) {
-            ToggleRow(t("Best quality first"), settings.sportsBestQuality, { update { it.copy(sportsBestQuality = !it.sportsBestQuality) } }, tag = "setting_sports_best_quality", caption = t("A game's channels list 4K first, then FHD, HD and SD, as their names say."))
-            ValueRow(t("Hide scores"), settings.sportsHideScores.label, "setting_sports_hide_scores", caption = t("Spoiler-free: scores stay hidden until you ask. OK on a finished game, or hold OK on any game, shows its score.")) {
-                update { it.copy(sportsHideScores = app.tiviate.data.ScoreSpoilers.entries.after(it.sportsHideScores)) }
+        ToggleRow(t("Scores and fixtures from the internet"), settings.sports.sportsScores, { update { it.copy(sports = it.sports.copy(sportsScores = !it.sports.sportsScores)) } }, tag = "setting_sports_scores", caption = t("Downloads public scores, schedules and tables from ESPN for the leagues below: while Sports is open, and for This game, Live now, game reminders and the team options you turn on below. ESPN sees your IP address, the app and Android versions, and which leagues and days are asked for. Nothing about your channels or playlists is sent.") + " " + t("On phones, Sports is at the top of Search, so scores load there too."))
+        if (settings.sports.sportsScores) {
+            ToggleRow(t("Best quality first"), settings.sports.sportsBestQuality, { update { it.copy(sports = it.sports.copy(sportsBestQuality = !it.sports.sportsBestQuality)) } }, tag = "setting_sports_best_quality", caption = t("A game's channels list 4K first, then FHD, HD and SD, as their names say."))
+            ValueRow(t("Hide scores"), settings.sports.sportsHideScores.label, "setting_sports_hide_scores", caption = t("Spoiler-free: scores stay hidden until you ask. OK on a finished game, or hold OK on any game, shows its score.")) {
+                update { it.copy(sports = it.sports.copy(sportsHideScores = app.tiviate.data.ScoreSpoilers.entries.after(it.sports.sportsHideScores))) }
             }
             ToggleRow(t("Goal alerts for my teams"), settings.goalAlerts, { update { it.copy(goalAlerts = !it.goalAlerts) } }, tag = "setting_goal_alerts", caption = t("While Tiviate is open, a goal of a team you follow (football, hockey) shows for a few seconds over any screen."))
-            ToggleRow(t("Preview a game while choosing"), settings.sportsPreview, { update { it.copy(sportsPreview = !it.sportsPreview) } }, tag = "setting_sports_preview", caption = t("Resting on a live game for a moment plays its channel beside the scores."))
-            ToggleRow(t("Open Tiviate in Sports Mode"), settings.sportsMode, { update { it.copy(sportsMode = !it.sportsMode) } }, tag = "setting_sports_mode", caption = t("Tiviate starts on Sports: your leagues and teams on the left, the day's games, and the game you pick playing beside them. Live TV is one step away."))
+            ToggleRow(t("Preview a game while choosing"), settings.sports.sportsPreview, { update { it.copy(sports = it.sports.copy(sportsPreview = !it.sports.sportsPreview)) } }, tag = "setting_sports_preview", caption = t("Resting on a live game for a moment plays its channel beside the scores."))
+            ToggleRow(t("Open Tiviate in Sports Mode"), settings.sports.sportsMode, { update { it.copy(sports = it.sports.copy(sportsMode = !it.sports.sportsMode)) } }, tag = "setting_sports_mode", caption = t("Tiviate starts on Sports: your leagues and teams on the left, the day's games, and the game you pick playing beside them. Live TV is one step away."))
             // Notifications as reminders post them (a Fire TV shows them too). The look starts and stops with this, the scores
             // and the teams followed (TiviateActivity); Android 13 and later ask for notifications first.
             val alertContext = androidx.compose.ui.platform.LocalContext.current
             val askAlerts = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { }
-            ToggleRow(t("Sports alerts when Tiviate is closed"), settings.sportsAlertsClosed, {
-                val on = !settings.sportsAlertsClosed
-                update { it.copy(sportsAlertsClosed = on) }
+            ToggleRow(t("Sports alerts when Tiviate is closed"), settings.sports.sportsAlertsClosed, {
+                val on = !settings.sports.sportsAlertsClosed
+                update { it.copy(sports = it.sports.copy(sportsAlertsClosed = on)) }
                 if (on && android.os.Build.VERSION.SDK_INT >= 33 &&
                     alertContext.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED
                 ) askAlerts.launch(android.Manifest.permission.POST_NOTIFICATIONS)
             }, tag = "setting_sports_alerts_closed", caption = t("Kick-offs, goals and final scores of the teams you follow, as notifications. Android lets Tiviate look only every 15 minutes, so an alert can come up to 15 minutes late; each look uses a little battery and data."))
-            if (settings.recordingAllowed) ToggleRow(t("Record my teams' games"), settings.sportsRecordTeams, { update { it.copy(sportsRecordTeams = !it.sportsRecordTeams) } }, tag = "setting_sports_record_teams", caption = t("A game of a team you follow is recorded from kick-off when one of your channels shows it."))
+            if (settings.recordingAllowed) ToggleRow(t("Record my teams' games"), settings.sports.sportsRecordTeams, { update { it.copy(sports = it.sports.copy(sportsRecordTeams = !it.sports.sportsRecordTeams)) } }, tag = "setting_sports_record_teams", caption = t("A game of a team you follow is recorded from kick-off when one of your channels shows it."))
             Heading(t("Channels for games"))
             var countriesOpen by remember { mutableStateOf(false) }
             ValueRow(
-                t("Countries first"), settings.sportsCountries.sorted().joinToString(", ").ifEmpty { t("None") }, "setting_sports_countries",
+                t("Countries first"), settings.sports.sportsCountries.sorted().joinToString(", ").ifEmpty { t("None") }, "setting_sports_countries",
                 caption = t("A game's channels from these countries come first, as their names or groups say (US |, UK:, CA)."),
             ) { countriesOpen = true }
             val playlists by graph.playlists.playlists.collectAsStateWithLifecycle(emptyList())
             val enabled = playlists.filter { it.enabled }
             if (enabled.size > 1) {
-                val chosen = enabled.firstOrNull { it.id == settings.sportsPlaylistId }
+                val chosen = enabled.firstOrNull { it.id == settings.sports.sportsPlaylistId }
                 ValueRow(t("Look for games in"), chosen?.name ?: t("The playlist in use"), "setting_sports_playlist") {
-                    update { s -> s.copy(sportsPlaylistId = (listOf<Long?>(null) + enabled.map { it.id }).after(enabled.firstOrNull { it.id == s.sportsPlaylistId }?.id)) }
+                    update { s -> s.copy(sports = s.sports.copy(sportsPlaylistId = (listOf<Long?>(null) + enabled.map { it.id }).after(enabled.firstOrNull { it.id == s.sports.sportsPlaylistId }?.id))) }
                 }
             }
             if (countriesOpen) {
@@ -2139,10 +2139,10 @@ private fun SportsSection() {
                 found?.let { codes ->
                     app.tiviate.ui.player.ChoiceDialog(
                         t("Countries first"),
-                        (codes + settings.sportsCountries).distinct().map { code ->
+                        (codes + settings.sports.sportsCountries).distinct().map { code ->
                             val name = java.util.Locale("", code).displayCountry.takeIf { it.isNotBlank() && it != code }
-                            app.tiviate.ui.player.Choice(listOfNotNull(code, name).joinToString(" · "), code in settings.sportsCountries) {
-                                update { s -> s.copy(sportsCountries = if (code in s.sportsCountries) s.sportsCountries - code else s.sportsCountries + code) }
+                            app.tiviate.ui.player.Choice(listOfNotNull(code, name).joinToString(" · "), code in settings.sports.sportsCountries) {
+                                update { s -> s.copy(sports = s.sports.copy(sportsCountries = if (code in s.sports.sportsCountries) s.sports.sportsCountries - code else s.sports.sportsCountries + code)) }
                             }
                         },
                         empty = t("Your playlists' groups name no countries."), tag = "sports_countries_dialog",
@@ -2159,7 +2159,7 @@ private fun SportsSection() {
                 Caption(t(group))
                 leagues.forEach { l ->
                     ToggleRow(t(l.name), l.id in picked, {
-                        update { s -> app.tiviate.data.SportsScores.leagues(s, country).let { now -> s.copy(sportsLeagues = if (l.id in now) now - l.id else now + l.id) } }
+                        update { s -> app.tiviate.data.SportsScores.leagues(s, country).let { now -> s.copy(sports = s.sports.copy(sportsLeagues = if (l.id in now) now - l.id else now + l.id)) } }
                     }, tag = "setting_league_${l.id}")
                 }
             }
@@ -2168,7 +2168,7 @@ private fun SportsSection() {
             shownTeams.forEach { team ->
                 val league = app.tiviate.core.sports.Leagues.byId(team.league)?.name?.let(::t) ?: team.league
                 ToggleRow("${team.name} · $league", team in follows, {
-                    update { s -> s.copy(sportsTeams = if (team.stored in s.sportsTeams) s.sportsTeams - team.stored else s.sportsTeams + team.stored) }
+                    update { s -> s.copy(sports = s.sports.copy(sportsTeams = if (team.stored in s.sports.sportsTeams) s.sports.sportsTeams - team.stored else s.sports.sportsTeams + team.stored)) }
                 }, tag = "setting_team_${team.league}:${team.teamId}")
             }
         }

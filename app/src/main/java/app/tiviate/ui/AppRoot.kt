@@ -112,7 +112,7 @@ fun AppRoot() {
         nav.replaceAll(Screen.Player)
         // TV: start on the guide (Back goes fullscreen). Phones open on their Live screen (video and list).
         // Settings → Sports → Open Tiviate in Sports Mode: Sports is the home (Back from it leaves for the usual start).
-        val sportsMode = !opening && settings.sportsMode && settings.showSports
+        val sportsMode = !opening && settings.sports.sportsMode && settings.showSports
         if (!opening && !sportsMode && !settings.startFullscreen && settings.guideScreen && !phoneLayout) nav.push(Screen.Guide)
         app.tiviate.ui.search.SportsMode.on = sportsMode
         // A sports notification tapped: Sports, on its game (over the usual start screen).
@@ -153,6 +153,8 @@ fun AppRoot() {
                 key.startsWith("series:") -> key.removePrefix("series:").toLongOrNull()?.let { Screen.SeriesDetails(playlistId, it) }
                 else -> graph.library.progress(playlistId, key)?.seriesId?.let { Screen.SeriesDetails(playlistId, it) }
             } ?: return@collect
+            // A locked playlist (Settings → Playlists) asks first: switching before the PIN left it open to browse.
+            if (graph.player.needsPlaylistPin(playlistId) { graph.openTitle.value = pick }) return@collect
             if (graph.settings.settings.first().activePlaylistId != playlistId) graph.settings.update { it.copy(activePlaylistId = playlistId) }
             kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main.immediate) { nav.push(screen) }
         }
@@ -165,6 +167,7 @@ fun AppRoot() {
             graph.openChannel.value = null
             val channel = graph.db.channels().byKey(playlistId, key) ?: return@collect
             val playlist = graph.playlists.get(playlistId) ?: return@collect
+            if (graph.player.needsPlaylistPin(playlistId) { graph.openChannel.value = pick }) return@collect
             if (graph.settings.settings.first().activePlaylistId != playlistId) graph.settings.update { it.copy(activePlaylistId = playlistId) }
             // The player lives on the main thread; the lookups above may have resumed elsewhere.
             kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main.immediate) {
@@ -291,7 +294,7 @@ fun AppRoot() {
                 if (app.tiviate.data.update.WhatsNew.due(s.seenVersionCode, current, updated, s.whatsNew)) {
                     whatsNew = withContext(Dispatchers.IO) {
                         runCatching { appContext.assets.open(app.tiviate.data.update.WhatsNew.ASSET).bufferedReader().use { it.readText() } }.getOrNull()
-                    }?.let { app.tiviate.data.update.WhatsNew.items(it, app.tiviate.BuildConfig.VERSION_NAME) }.orEmpty()
+                    }?.let { app.tiviate.data.update.WhatsNew.items(it, app.tiviate.BuildConfig.VERSION_NAME, newestIfMissing = app.tiviate.BuildConfig.PLAY) }.orEmpty()
                 }
                 graph.settings.update { it.copy(seenVersionCode = current) }
             }
@@ -410,7 +413,7 @@ fun AppRoot() {
                     var lines: Map<String, String>? = null
                     while (true) {
                         val s = graph.settings.latest
-                        if (s.sportsScores && s.goalAlerts && s.sportsTeams.isNotEmpty()) {
+                        if (s.sports.sportsScores && s.goalAlerts && s.sports.sportsTeams.isNotEmpty()) {
                             val mine = runCatching { graph.scores.board(null, app.tiviate.data.SportsDay.TODAY)?.mine?.map { it.game } }.getOrNull()
                             if (mine != null) {
                                 lines?.let { before -> app.tiviate.core.sports.GoalAlerts.scored(before, mine).firstOrNull()?.let { goal = tf("Goal: %s", app.tiviate.core.sports.GoalAlerts.text(it)) } }

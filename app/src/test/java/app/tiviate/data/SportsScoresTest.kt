@@ -87,7 +87,7 @@ class SportsScoresTest {
 
     @Test
     fun nothingIsAskedWhileScoresAreOff() = runBlocking {
-        store.update { it.copy(sportsLeagues = setOf("soccer/eng.1"), sportsTeams = setOf("soccer/eng.1\u001F359\u001FArsenal")) }
+        store.update { it.copy(sports = it.sports.copy(sportsLeagues = setOf("soccer/eng.1"), sportsTeams = setOf("soccer/eng.1\u001F359\u001FArsenal"))) }
         assertNull(scores.board(null, SportsDay.TODAY))
         assertNull(scores.board(null, SportsDay.TOMORROW))
         assertEquals("ESPN is never asked", 0, server.requestCount)
@@ -157,7 +157,7 @@ class SportsScoresTest {
         answers["soccer/eng.1|20261129"] = day(event("1", at = now - 30 * MIN, home = ARSENAL, away = CHELSEA, state = "in"))
         suspend fun names() = scores.board(pid, SportsDay.TODAY)!!.leagues.single().second.single().channels.map { it.channel.name }
         assertEquals("on by default since 0.7.7", listOf("Beacon Sports 4K", "Beacon Sports HD", "Beacon Sports SD"), names())
-        store.update { it.copy(sportsBestQuality = false) }
+        store.update { it.copy(sports = it.sports.copy(sportsBestQuality = false)) }
         assertEquals("off: the list's own order, at once, not after the 10-minute cache", listOf("Beacon Sports SD", "Beacon Sports HD", "Beacon Sports 4K"), names())
     }
 
@@ -216,7 +216,7 @@ class SportsScoresTest {
     @Test
     fun aFollowedTeamsGamesComeFirstFromEveryDay() = runBlocking {
         scoresOn("soccer/esp.1") // Arsenal's own league isn't even picked
-        store.update { it.copy(sportsTeams = setOf("soccer/eng.1\u001F359\u001FArsenal")) }
+        store.update { it.copy(sports = it.sports.copy(sportsTeams = setOf("soccer/eng.1\u001F359\u001FArsenal"))) }
         answers["soccer/eng.1|20261128"] = day(event("10", at = now - 24 * HOUR, home = ARSENAL, away = CHELSEA, state = "post", detail = "FT"))
         answers["soccer/eng.1|20261129"] = day(event("11", at = now + 2 * HOUR, home = CITY, away = BOURNEMOUTH))
         answers["soccer/uefa.champions|20261130"] = day(event("12", at = now + 24 * HOUR, home = BAYERN, away = ARSENAL))
@@ -228,7 +228,7 @@ class SportsScoresTest {
 
         val champions = board.mine.first()
         assertFalse("one follow covers every competition", scores.toggleFollow(champions.game, champions.game.away!!))
-        assertEquals(emptySet<String>(), store.settings.first().sportsTeams)
+        assertEquals(emptySet<String>(), store.settings.first().sports.sportsTeams)
         assertTrue(scores.toggleFollow(champions.game, champions.game.home!!))
         assertEquals(listOf(FollowedTeam("soccer/uefa.champions", "132", "Bayern Munich")), SportsScores.followed(store.settings.first()))
     }
@@ -358,15 +358,15 @@ class SportsScoresTest {
         channels(pid, "UK: Beacon Sports" to "$src:uk", "US: Beacon Sports" to "$src:us", "Aurora Sports" to "$src:a")
         db.epg().insertProgrammes(listOf("uk", "us", "a").map { programme("$src:$it", "Premier League", now - 40 * MIN, subtitle = "Arsenal v Chelsea") })
         answers["soccer/eng.1|20261129"] = day(event("1", at = now - 30 * MIN, home = ARSENAL, away = CHELSEA, state = "in"))
-        store.update { it.copy(sportsCountries = setOf("US")) }
+        store.update { it.copy(sports = it.sports.copy(sportsCountries = setOf("US"))) }
         val names = scores.board(pid, SportsDay.TODAY)!!.leagues.single().second.single().channels.map { it.channel.name }
         assertEquals("US: Beacon Sports", names.first())
 
         val other = db.playlists().insert(PlaylistEntity(name = "Q", type = PlaylistType.M3U_URL, url = "v"))
         db.channels().insertAll(listOf(channel(other, "Zinc Sports", "$src:uk")))
-        store.update { it.copy(sportsPlaylistId = other) }
+        store.update { it.copy(sports = it.sports.copy(sportsPlaylistId = other)) }
         assertEquals(listOf("Zinc Sports"), scores.board(pid, SportsDay.TODAY)!!.leagues.single().second.single().channels.map { it.channel.name })
-        store.update { it.copy(sportsPlaylistId = 999) }
+        store.update { it.copy(sports = it.sports.copy(sportsPlaylistId = 999)) }
         assertEquals("a playlist that is gone: the one in use", 3, scores.board(pid, SportsDay.TODAY)!!.leagues.single().second.single().channels.size)
     }
 
@@ -392,12 +392,12 @@ class SportsScoresTest {
 
     @Test
     fun alertsWhileClosedAskEachLeagueOfTheFollowedTeamsOnceForTheirGames() = runBlocking {
-        store.update { it.copy(sportsTeams = setOf("soccer/eng.1\u001F359\u001FArsenal")) }
+        store.update { it.copy(sports = it.sports.copy(sportsTeams = setOf("soccer/eng.1\u001F359\u001FArsenal"))) }
         assertNull("scores off: nothing asked", scores.followedNow())
         assertEquals(0, server.requestCount)
 
         scoresOn("soccer/esp.1", "football/nfl") // the leagues picked aren't asked: only the followed team's
-        store.update { it.copy(sportsTeams = setOf("soccer/eng.1\u001F359\u001FArsenal")) }
+        store.update { it.copy(sports = it.sports.copy(sportsTeams = setOf("soccer/eng.1\u001F359\u001FArsenal"))) }
         answers["soccer/eng.1|20261129"] = day(
             event("1", at = now + 10 * MIN, home = ARSENAL, away = CHELSEA),
             event("2", at = now + 10 * MIN, home = CITY, away = BOURNEMOUTH),
@@ -426,7 +426,7 @@ class SportsScoresTest {
     private fun tournament(id: String, from: Long, state: String = "pre") =
         """{"id":"$id","date":"${iso(from)}","endDate":"${iso(from + 6 * 24 * HOUR)}","name":"ATP Finals","status":{"type":{"state":"$state"}}}"""
 
-    private suspend fun scoresOn(vararg leagues: String) = store.update { it.copy(sportsScores = true, sportsLeagues = leagues.toSet()) }
+    private suspend fun scoresOn(vararg leagues: String) = store.update { it.copy(sports = it.sports.copy(sportsScores = true, sportsLeagues = leagues.toSet())) }
 
     private suspend fun playlist(): Pair<Long, Long> =
         db.playlists().insert(PlaylistEntity(name = "P", type = PlaylistType.M3U_URL, url = "u")) to

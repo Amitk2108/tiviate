@@ -847,7 +847,7 @@ class Assistant internal constructor(
 
     private suspend fun sports(dayName: String, s: AppSettings): String {
         val pid = playlistIds().firstOrNull()
-        if (s.sportsScores) {
+        if (s.sports.sportsScores) {
             val day = app.tiviate.data.SportsDay.entries.firstOrNull { it.name.equals(dayName, true) } ?: app.tiviate.data.SportsDay.TODAY
             val board = graph.scores.board(pid, day) ?: return "Scores couldn't be loaded."
             val games = (board.mine + board.leagues.flatMap { it.second }).distinctBy { it.game.id }.take(25)

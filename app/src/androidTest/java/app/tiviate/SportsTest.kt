@@ -159,7 +159,7 @@ class SportsTest {
 
     @Test
     fun withScoresTheLiveGameShowsItsChannelsAndOkPlaysIt() {
-        runBlocking { graph.settings.update { it.copy(sportsScores = true, sportsLeagues = setOf("soccer/eng.1")) } }
+        runBlocking { graph.settings.update { it.copy(sports = it.sports.copy(sportsScores = true, sportsLeagues = setOf("soccer/eng.1"))) } }
         openSports()
         rule.waitUntil(10_000) { rule.onAllNodesWithTagExists("sports_game_9001") && rule.textExists("Showing it") } // the card: logo, name, ✓ Showing it
         rule.waitForIdle()
@@ -182,13 +182,13 @@ class SportsTest {
         rule.waitUntil(10_000) { rule.onAllNodesWithTagExists("sports_league_mine") }
         rule.onNodeWithTag("sports_league_mine").activate()
         rule.waitUntil(10_000) { rule.onAllNodesWithTagExists("sports_mine_9001") }
-        assertTrue(runBlocking { graph.settings.settings.first().sportsTeams }.any { it.startsWith("soccer/eng.1\u001F359\u001F") })
+        assertTrue(runBlocking { graph.settings.settings.first().sports.sportsTeams }.any { it.startsWith("soccer/eng.1\u001F359\u001F") })
     }
 
     /** 0.7.4 (Tevium idea): spoiler-free scores stay hidden until asked; hold OK → Show score. */
     @Test
     fun hiddenScoresShowOnlyWhenAsked() {
-        runBlocking { graph.settings.update { it.copy(sportsScores = true, sportsLeagues = setOf("soccer/eng.1"), sportsHideScores = app.tiviate.data.ScoreSpoilers.ALL) } }
+        runBlocking { graph.settings.update { it.copy(sports = it.sports.copy(sportsScores = true, sportsLeagues = setOf("soccer/eng.1"), sportsHideScores = app.tiviate.data.ScoreSpoilers.ALL)) } }
         openSports()
         rule.waitUntil(10_000) { rule.onAllNodesWithTagExists("sports_game_9001") && rule.textExists("Showing it") } // the card: logo, name, ✓ Showing it
         rule.waitForIdle()
@@ -208,7 +208,7 @@ class SportsTest {
     /** 0.7.4 (imd-tv idea): hold OK → Game details shows the line-ups and the league table. */
     @Test
     fun aGamesPageShowsLineUpsAndTheTable() {
-        runBlocking { graph.settings.update { it.copy(sportsScores = true, sportsLeagues = setOf("soccer/eng.1")) } }
+        runBlocking { graph.settings.update { it.copy(sports = it.sports.copy(sportsScores = true, sportsLeagues = setOf("soccer/eng.1"))) } }
         openSports()
         rule.waitUntil(10_000) { rule.onAllNodesWithTagExists("sports_game_9001") }
         rule.waitForIdle()

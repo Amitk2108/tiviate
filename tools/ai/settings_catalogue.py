@@ -94,6 +94,10 @@ def setter(body):
     if not m:
         return None
     field, expr = m.group(1), m.group(2).strip()
+    # A nested group (AppSettings' constructor is at the JVM's parameter limit): it.copy(sports = it.sports.copy(x = ...)).
+    nested = re.fullmatch(r"it\.%s\.copy\((\w+)\s*=\s*(.+)\)" % field, expr, re.S)
+    if nested:
+        field, expr = "%s.%s" % (field, nested.group(1)), nested.group(2).strip()
     if expr == "!it.%s" % field:
         return field, None
     m2 = re.fullmatch(r"listOf\((.*)\)\.after\(it\.%s\)" % field, expr, re.S)
@@ -106,6 +110,14 @@ def setter(body):
     if m3:
         return field, ("enum", m3.group(1))
     return None
+
+
+def write(field, value):
+    """s.copy(field = value), nested groups included ("sports.sportsMode")."""
+    if "." in field:
+        group, name = field.split(".", 1)
+        return "s.copy(%s = s.%s.copy(%s = %s))" % (group, group, name, value)
+    return "s.copy(%s = %s)" % (field, value)
 
 
 def kotlin_string(s):
@@ -182,19 +194,19 @@ def main():
             continue
         field, values = change
         if values is None:
-            how = "Change.Switch({ it.%s }, { s, v -> s.copy(%s = v) })" % (field, field)
+            how = "Change.Switch({ it.%s }, { s, v -> %s })" % (field, write(field, "v"))
         elif values[0] == "enum":
             name = values[1]
             if name not in enums:
                 lines.append("    SettingInfo(%s)," % base)
                 continue
-            how = "Change.Choice(choices(%s.entries), { it.%s.name }, { s, v -> s.copy(%s = %s.valueOf(v)) })" % (name, field, field, name)
+            how = "Change.Choice(choices(%s.entries), { it.%s.name }, { s, v -> %s })" % (name, field, write(field, "%s.valueOf(v)" % name))
         else:
             nums = values[1]
             conv = "toLong()" if nums[0].endswith("L") else "toFloat()" if ("." in nums[0] or nums[0].endswith("f")) else "toInt()"
             shown = [n.rstrip("Lf").replace("_", "") for n in nums]
-            how = "Change.Choice(listOf(%s).map { it to it }, { it.%s.toString() }, { s, v -> s.copy(%s = v.%s) })" % (
-                ", ".join('"%s"' % n for n in shown), field, field, conv)
+            how = "Change.Choice(listOf(%s).map { it to it }, { it.%s.toString() }, { s, v -> %s })" % (
+                ", ".join('"%s"' % n for n in shown), field, write(field, "v.%s" % conv))
         lines.append("    SettingInfo(%s, %s)," % (base, how))
 
     out = (

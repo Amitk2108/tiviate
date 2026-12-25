@@ -154,7 +154,7 @@ fun SearchScreen(sports: Boolean = false, radar: Boolean = false) {
     val body = remember { FocusRequester() }
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     val phone = app.tiviate.ui.components.usesBottomSheets()
-    val scoresOn by remember { graph.settings.screenSettings.map<app.tiviate.data.AppSettings, Boolean?> { it.sportsScores } }.collectAsStateWithLifecycle(null)
+    val scoresOn by remember { graph.settings.screenSettings.map<app.tiviate.data.AppSettings, Boolean?> { it.sports.sportsScores } }.collectAsStateWithLifecycle(null)
     // Settings → Sports → Show Sports off: the empty Search leaves the games out too.
     val sportsShown by remember { graph.settings.screenSettings.map { it.showSports } }.collectAsStateWithLifecycle(graph.settings.latest.showSports)
     // A TV's Search never shows (or asks for) scores.
@@ -215,7 +215,7 @@ fun SearchScreen(sports: Boolean = false, radar: Boolean = false) {
         val found = games ?: return@LaunchedEffect
         if (!sports || scoresOn != false || placed) return@LaunchedEffect
         placed = true
-        val liveOnly = graph.settings.latest.sportsLiveOnly
+        val liveOnly = graph.settings.latest.sports.sportsLiveOnly
         if (found.onNow.isNotEmpty() || found.events.isNotEmpty() || (!liveOnly && found.later.isNotEmpty())) focusSoon(firstGame) else focusSoon(liveOnlyChip)
     }
     LaunchedEffect(board) {
@@ -313,9 +313,9 @@ fun SearchScreen(sports: Boolean = false, radar: Boolean = false) {
         delay(2_500)
         if (!reopened) { reopened = true; focusSoon(field) }
     }
-    LaunchedEffect(focusedGame?.game?.id, searchSettings.sportsPreview) {
+    LaunchedEffect(focusedGame?.game?.id, searchSettings.sports.sportsPreview) {
         val g = focusedGame ?: return@LaunchedEffect
-        if (!(searchSettings.sportsPreview || SportsMode.on) || g.game.state != GameState.LIVE) return@LaunchedEffect
+        if (!(searchSettings.sports.sportsPreview || SportsMode.on) || g.game.state != GameState.LIVE) return@LaunchedEffect
         kotlinx.coroutines.delay(1_500)
         val best = g.channels.firstOrNull()?.channel ?: return@LaunchedEffect
         if (best.stableKey != current?.stableKey || best.playlistId != current?.playlistId) graph.player.tune(best, userAgent)
@@ -358,7 +358,7 @@ fun SearchScreen(sports: Boolean = false, radar: Boolean = false) {
 
     fun remind(hit: ProgrammeHit) = remindOf(hit.channel, hit.programme.title, hit.programme.startMs)
 
-    fun hidden(g: BoardGame) = scoreHidden(g, searchSettings.sportsHideScores, revealed)
+    fun hidden(g: BoardGame) = scoreHidden(g, searchSettings.sports.sportsHideScores, revealed)
 
     // A sports notification was tapped: its game on top, with its details, once the board has it.
     LaunchedEffect(board, SportsMode.pendingGame) {
@@ -474,7 +474,7 @@ fun SearchScreen(sports: Boolean = false, radar: Boolean = false) {
             if (withBoard) DayTabs(day, todayTab) { if (it != day) { day = it; board = null; leagueFilter = null } }
             // Reddit (flchamp89): "Live events only" leaves out what starts later; the choice is kept.
             app.tiviate.ui.components.ToggleRow(
-                t("Live events only"), searchSettings.sportsLiveOnly, { graph.appScope.launch { graph.settings.update { it.copy(sportsLiveOnly = !it.sportsLiveOnly) } } },
+                t("Live events only"), searchSettings.sports.sportsLiveOnly, { graph.appScope.launch { graph.settings.update { it.copy(sports = it.sports.copy(sportsLiveOnly = !it.sports.sportsLiveOnly)) } } },
                 Modifier.focusRequester(liveOnlyChip), tag = "sports_live_only", icon = androidx.compose.material.icons.Icons.Rounded.LiveTv,
             )
             if (withBoard || sportsMode) LeagueRow(
@@ -509,7 +509,7 @@ fun SearchScreen(sports: Boolean = false, radar: Boolean = false) {
         // With a sport picked (discussion #199): that sport's game on now, else its next one; never another sport's.
         val ofSport = { g: app.tiviate.data.SportsGame -> sportFilter.let { it == null || (g.sport ?: OTHER_SPORTS) == it } }
         val hit = focusedHit ?: if (big == null) (games?.onNow?.firstOrNull(ofSport)
-            ?: games?.later?.takeIf { sportFilter != null && !searchSettings.sportsLiveOnly }?.firstOrNull(ofSport))
+            ?: games?.later?.takeIf { sportFilter != null && !searchSettings.sports.sportsLiveOnly }?.firstOrNull(ofSport))
             ?.let { ProgrammeHit(it.programme, it.channels.first()) } else null
         if (big == null && hit == null && current == null && !sportsMode) return
         Row(Modifier.fillMaxWidth().padding(start = Tokens.SafeMargin, end = Tokens.SafeMargin, top = Tokens.SafeMargin).height(if (sportsMode) 236.dp else 166.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -662,11 +662,11 @@ fun SearchScreen(sports: Boolean = false, radar: Boolean = false) {
         }
         if (!radar && (sports || (text.isBlank() && sportsShown))) {
             val found = games
-            val liveOnly = searchSettings.sportsLiveOnly
+            val liveOnly = searchSettings.sports.sportsLiveOnly
             // Reddit (flchamp89): "Live events only" leaves out what starts later; the choice is kept.
             if (sports && !tvSports) app.tiviate.ui.library.Chip(
                 t("Live events only") + ": " + (if (liveOnly) t("On") else t("Off")), liveOnly, "sports_live_only", Modifier.focusRequester(liveOnlyChip),
-            ) { graph.appScope.launch { graph.settings.update { it.copy(sportsLiveOnly = !it.sportsLiveOnly) } } }
+            ) { graph.appScope.launch { graph.settings.update { it.copy(sports = it.sports.copy(sportsLiveOnly = !it.sports.sportsLiveOnly)) } } }
             val secondary = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize)
             val withBoard = showBoard && scoresOn == true
             if ((withBoard || sportsMode) && !tvSports) androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -927,6 +927,8 @@ fun SearchScreen(sports: Boolean = false, radar: Boolean = false) {
                     }
                 }
             } + Choice(t("Game details"), false) { menu = null; detailsFor = g } +
+                // A remembered pick plays at once on OK: here it can be changed (or another channel tried).
+                (if (g.channels.size > 1) listOf(Choice(t("Choose a channel"), false) { menu = null; forTeam = false; choosingGame = g }) else emptyList()) +
                 // The best channel, from kick-off to its usual end (Settings → Recording's late minutes on top).
                 (if (g.channels.isNotEmpty() && app.tiviate.data.record.SportsRecordings.recordable(g.game) && searchSettings.recordingAllowed && !kids) listOf(
                     Choice(t("Record this game"), false) {

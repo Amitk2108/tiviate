@@ -9,7 +9,7 @@ import app.tiviate.data.db.ChannelEntity
 data class SportsPick(val gameId: String?, val team: String?, val playlistId: Long, val stableKey: String, val untilMs: Long)
 
 /**
- * Choose a channel's memory, kept in [AppSettings.sportsPicks]. A game's pick lasts until two days after
+ * Choose a channel's memory, kept in [AppSettings.sports.sportsPicks]. A game's pick lasts until two days after
  * its start; a team's ("Always use TSN 1 for the Canadiens") until another is picked. A provider's event channel, renamed
  * for each event, is only ever remembered for its game.
  */

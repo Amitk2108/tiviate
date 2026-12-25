@@ -128,7 +128,7 @@ class Release0925Test {
     /** Discussion #184 (drnks1-rgb): Settings → Sports → Order of the leagues moves a league with the remote, and it is kept. */
     @Test
     fun theLeaguesCanBePutInOrder() {
-        openSettings { it.copy(sportsScores = true, sportsLeagues = setOf("soccer/eng.1", "basketball/nba"), sportsLeagueOrder = emptyList()) }
+        openSettings { it.copy(sports = it.sports.copy(sportsScores = true, sportsLeagues = setOf("soccer/eng.1", "basketball/nba"), sportsLeagueOrder = emptyList())) }
         rule.onNodeWithTag("section_sports").activate()
         rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("setting_league_order") }
         rule.onNodeWithTag("setting_league_order").performScrollTo().activate()
@@ -141,7 +141,7 @@ class Release0925Test {
         Remote.down() // moves it below the NBA
         rule.waitUntil(3_000) { shows("reorder_1", "Moving") }
         Remote.ok() // puts it down
-        rule.waitUntil(5_000) { settingsNow().sportsLeagueOrder == listOf("basketball/nba", "soccer/eng.1") }
+        rule.waitUntil(5_000) { settingsNow().sports.sportsLeagueOrder == listOf("basketball/nba", "soccer/eng.1") }
     }
 
     private companion object {

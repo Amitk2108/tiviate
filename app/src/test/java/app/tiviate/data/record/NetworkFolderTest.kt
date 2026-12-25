@@ -10,6 +10,7 @@ import androidx.work.testing.WorkManagerTestInitHelper
 import androidx.work.workDataOf
 import app.tiviate.TiviateApp
 import app.tiviate.data.AppSettings
+import app.tiviate.data.NasPrefs
 import app.tiviate.data.SettingsStore
 import app.tiviate.data.db.RecordingEntity
 import app.tiviate.data.db.RecordingStatus
@@ -81,12 +82,12 @@ class NetworkFolderTest {
 
     @Test
     fun copiesStartOnlyOnceTurnedOnWithAServerAndAShare() {
-        val on = AppSettings(nasEnabled = true, nasHost = " nas.local ", nasShare = "/Media/", nasPass = "p")
+        val on = AppSettings(nas = NasPrefs(nasEnabled = true, nasHost = " nas.local ", nasShare = "/Media/", nasPass = "p"))
         assertEquals(NasConfig("nas.local", "Media", "", "", "p"), NasConfig.ifOn(on))
-        assertNull(NasConfig.ifOn(on.copy(nasEnabled = false)))
-        assertNull(NasConfig.ifOn(on.copy(nasShare = " ")))
+        assertNull(NasConfig.ifOn(on.copy(nas = on.nas.copy(nasEnabled = false))))
+        assertNull(NasConfig.ifOn(on.copy(nas = on.nas.copy(nasShare = " "))))
         // Turned off, recordings already there still play with the saved login.
-        assertEquals("p", NasConfig.from(on.copy(nasEnabled = false))?.password)
+        assertEquals("p", NasConfig.from(on.copy(nas = on.nas.copy(nasEnabled = false)))?.password)
     }
 
     @Test
@@ -113,7 +114,7 @@ class NetworkFolderTest {
     }
 
     private fun turnOn() = runBlocking {
-        app.graph.settings.update { it.copy(nasEnabled = true, nasHost = config.host, nasShare = config.share, nasFolder = config.folder, nasUser = config.user, nasPass = config.password) }
+        app.graph.settings.update { it.copy(nas = it.nas.copy(nasEnabled = true, nasHost = config.host, nasShare = config.share, nasFolder = config.folder, nasUser = config.user, nasPass = config.password)) }
     }
 
     private fun copy(id: Long, attempt: Int = 0) = runBlocking {
@@ -171,5 +172,13 @@ class NetworkFolderTest {
         Recordings.delete(app, id)
         assertNull(dao.get(id))
         assertEquals(emptyMap<String, ByteArray>(), remote.files)
+    }
+
+    /** Two TVs recording one airing don't share (and delete) one file on the folder. */
+    @org.junit.Test
+    fun eachDeviceNamesItsCopyItsOwnWay() {
+        org.junit.Assert.assertEquals("News_2026-12-25_12-a1b2c3.ts", NetworkFolder.remoteName("News_2026-12-25_12.ts", "a1b2c3d4e5f6"))
+        org.junit.Assert.assertEquals("News-a1b2c3", NetworkFolder.remoteName("News", "a1-b2-c3-d4"))
+        org.junit.Assert.assertEquals("News.ts", NetworkFolder.remoteName("News.ts", ""))
     }
 }

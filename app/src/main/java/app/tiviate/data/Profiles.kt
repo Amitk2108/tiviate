@@ -68,7 +68,7 @@ class Profiles(private val db: TiviateDatabase, private val settings: SettingsSt
             s.activeProfileId?.let { from ->
                 val own = JSONObject()
                 for (table in OWN) own.put(table, Backup.rows(sql.query("SELECT * FROM `$table`")))
-                sql.execSQL("UPDATE profile SET data = ?, teams = ? WHERE id = ?", arrayOf<Any>(own.toString(), s.sportsTeams.joinToString(RS), from))
+                sql.execSQL("UPDATE profile SET data = ?, teams = ? WHERE id = ?", arrayOf<Any>(own.toString(), s.sports.sportsTeams.joinToString(RS), from))
             }
             for (table in OWN) sql.execSQL("DELETE FROM `$table`")
             val theirs = target.data?.let(::JSONObject) ?: JSONObject()
@@ -76,7 +76,7 @@ class Profiles(private val db: TiviateDatabase, private val settings: SettingsSt
             sql.execSQL("UPDATE profile SET data = NULL WHERE id = ?", arrayOf<Any>(id))
             applyKids(target)
         }
-        settings.update { it.copy(activeProfileId = id, sportsTeams = target.teams.split(RS).filter { t -> t.isNotEmpty() }.toSet()) }
+        settings.update { it.copy(activeProfileId = id, sports = it.sports.copy(sportsTeams = target.teams.split(RS).filter { t -> t.isNotEmpty() }.toSet())) }
     }
 
     /** kids_group: [p]'s groups and a (0, "") row while [p] is a kids profile, else nothing. */

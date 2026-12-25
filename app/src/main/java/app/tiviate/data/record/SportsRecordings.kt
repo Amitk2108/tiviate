@@ -61,7 +61,7 @@ object SportsRecordings {
     suspend fun bookDue(context: Context, now: Long = System.currentTimeMillis()) = booking.withLock {
         val graph = (context.applicationContext as TiviateApp).graph
         val s = graph.settings.settings.first()
-        if (!s.sportsRecordTeams || !s.recordingAllowed || !s.sportsScores || s.sportsTeams.isEmpty()) return@withLock
+        if (!s.sports.sportsRecordTeams || !s.recordingAllowed || !s.sports.sportsScores || s.sports.sportsTeams.isEmpty()) return@withLock
         val board = graph.scores.board(s.activePlaylistId ?: return@withLock, SportsDay.TODAY) ?: return@withLock
         val existing = graph.db.recordings().observeAll().first()
         for (g in toBook(board.mine, existing, now)) record(context, g, now)

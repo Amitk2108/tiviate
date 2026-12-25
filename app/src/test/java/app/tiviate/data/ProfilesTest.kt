@@ -52,7 +52,7 @@ class ProfilesTest {
         val pid = seed()
         db.favorites().toggle(pid, "News One", nowMs = 1)
         db.history().record(pid, "Sport Two", nowMs = 2, watchedSec = 60)
-        store.update { it.copy(sportsTeams = setOf("soccer/eng.1\u001F359\u001FArsenal")) }
+        store.update { it.copy(sports = it.sports.copy(sportsTeams = setOf("soccer/eng.1\u001F359\u001FArsenal"))) }
 
         val me = profiles.enable("Me")
         assertEquals("what was there becomes the first profile's", listOf("News One"), favorites(pid))
@@ -60,13 +60,13 @@ class ProfilesTest {
         profiles.switchTo(sam)
         assertEquals(emptyList<String>(), favorites(pid))
         assertNull(db.history().entry(pid, "Sport Two"))
-        assertEquals(emptySet<String>(), store.settings.first().sportsTeams)
+        assertEquals(emptySet<String>(), store.settings.first().sports.sportsTeams)
         db.favorites().toggle(pid, "Toon Time", nowMs = 3)
 
         profiles.switchTo(me)
         assertEquals(listOf("News One"), favorites(pid))
         assertEquals(2L, db.history().entry(pid, "Sport Two")?.lastWatchedAt)
-        assertEquals(setOf("soccer/eng.1\u001F359\u001FArsenal"), store.settings.first().sportsTeams)
+        assertEquals(setOf("soccer/eng.1\u001F359\u001FArsenal"), store.settings.first().sports.sportsTeams)
         profiles.switchTo(sam)
         assertEquals(listOf("Toon Time"), favorites(pid))
         assertEquals(sam, store.settings.first().activeProfileId)

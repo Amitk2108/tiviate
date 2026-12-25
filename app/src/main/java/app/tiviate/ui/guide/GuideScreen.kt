@@ -506,7 +506,7 @@ private fun GuideScreenBody() {
                     onSettings = { side = SideNav.GRID; nav.push(Screen.Settings) },
                     onLibrary = if (libraryCount > 0 && !kids) ({ side = SideNav.GRID; GuideLaunch.menuOnLibrary = true; nav.push(Screen.Library) }) else null,
                     onRecordings = { side = SideNav.GRID; nav.push(Screen.Recordings) },
-                    onSports = if (settings.showSports && (hasGuide || settings.sportsScores)) ({ side = SideNav.GRID; nav.push(Screen.Sports) }) else null,
+                    onSports = if (settings.showSports && (hasGuide || settings.sports.sportsScores)) ({ side = SideNav.GRID; nav.push(Screen.Sports) }) else null,
                     onRadar = if (settings.showRadar && hasGuide && !kids) ({ side = SideNav.GRID; nav.push(Screen.Radar) }) else null,
                     onAssistant = if (!kids && settings.assistantShown) ({ side = SideNav.GRID; nav.push(Screen.Assistant) }) else null,
                     playlistName = playlist?.name,

@@ -338,7 +338,7 @@ class PhoneFeaturesTest {
     /** With scores on, the empty Search shows the live game above the guide's rows; a tap and a channel play it. */
     @Test
     fun withScoresTheEmptySearchListsTheLiveGame() {
-        start(xtream = false) { it.copy(sportsScores = true, sportsLeagues = setOf("soccer/eng.1")) }
+        start(xtream = false) { it.copy(sports = it.sports.copy(sportsScores = true, sportsLeagues = setOf("soccer/eng.1"))) }
         playFirstChannel()
         rule.onNodeWithTag("tab_search").performClick()
         rule.waitUntil(10_000) { rule.onAllNodesWithTagExists("sports_game_9001") && rule.textExists("Showing it") }

@@ -88,7 +88,7 @@ fun StandingsScreen(start: String?) {
     val country = remember { java.util.Locale.getDefault().country }
     val follows = SportsScores.followed(settings)
     // The leagues picked, then the followed teams' own.
-    val leagues = remember(settings.sportsLeagues, settings.sportsLeagueOrder, follows) {
+    val leagues = remember(settings.sports.sportsLeagues, settings.sports.sportsLeagueOrder, follows) {
         (SportsScores.orderedLeagues(settings, country) + follows.mapNotNull { Leagues.byId(it.league) }).distinct().filter { SportsScores.hasTable(it.id) }
     }
     var league by remember { mutableStateOf(start?.takeIf { s -> leagues.any { it.id == s } } ?: leagues.firstOrNull()?.id) }
@@ -233,7 +233,7 @@ fun MyTeamsScreen() {
     val settings by graph.settings.screenSettings.collectAsStateWithLifecycle(graph.settings.latest)
     val follows = SportsScores.followed(settings)
     // A finished game's score stays hidden with Hide scores on (every game here is a followed team's).
-    val hideScores = settings.sportsHideScores != ScoreSpoilers.OFF
+    val hideScores = settings.sports.sportsHideScores != ScoreSpoilers.OFF
     var full by remember { mutableStateOf<Pair<FollowedTeam, TeamSeason>?>(null) }
     var menu by remember { mutableStateOf<Pair<FollowedTeam, TeamSeason?>?>(null) }
     val add = remember { FocusRequester() }
@@ -247,7 +247,7 @@ fun MyTeamsScreen() {
             Text(t("My teams"), modifier = Modifier.weight(1f), style = TextStyle(color = Tokens.Text, fontSize = Tokens.TitleSize, fontWeight = FontWeight.ExtraBold))
             ActionButton(t("Add a team"), { nav.push(Screen.Standings(null)) }, Modifier.focusRequester(add), tag = "my_teams_add", icon = Icons.Rounded.Add)
         }
-        if (!settings.sportsScores) {
+        if (!settings.sports.sportsScores) {
             Text(t("For scores and every game of your leagues, turn on Settings → Sports."), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize))
             return@Column
         }

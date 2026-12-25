@@ -160,9 +160,10 @@ private fun ReorderChannels(playlistId: Long, category: Category) {
         } else {
             ReorderList(list, onDrop = { ordered ->
                 scope.launch {
-                    val pairs = ordered.map { (key, _) -> key.substringBefore('|').toLong() to key.substringAfter('|') }
-                    if (category == Category.AllFavorites) { graph.channels.reorderGlobalFavorites(pairs); return@launch }
-                    if (category is Category.Custom) { graph.channels.reorderCustomGroup(category.id, pairs); return@launch }
+                    // Only these two lists key their rows "playlistId|stableKey"; the others' keys aren't numbers before a '|'.
+                    fun pairs() = ordered.map { (key, _) -> key.substringBefore('|').toLong() to key.substringAfter('|') }
+                    if (category == Category.AllFavorites) { graph.channels.reorderGlobalFavorites(pairs()); return@launch }
+                    if (category is Category.Custom) { graph.channels.reorderCustomGroup(category.id, pairs()); return@launch }
                     graph.channels.reorder(playlistId, category, ordered.map { it.first })
                     if (category == Category.All || category is Category.Group) graph.settings.update { it.copy(channelSort = ChannelSort.MANUAL) }
                 }
@@ -480,7 +481,7 @@ fun LeagueOrderScreen() {
         list.addAll(app.tiviate.data.SportsScores.orderedLeagues(graph.settings.latest, country).map { it.id to t(it.name) })
     }
     ManagerFrame(t("Order of the leagues"), t("OK picks a league; Up/Down move it; Left/Right send it to the start or end; OK again puts it down."), "league_order") {
-        ReorderList(list, onDrop = { ordered -> scope.launch { graph.settings.update { it.copy(sportsLeagueOrder = ordered.map { p -> p.first }) } } })
+        ReorderList(list, onDrop = { ordered -> scope.launch { graph.settings.update { it.copy(sports = it.sports.copy(sportsLeagueOrder = ordered.map { p -> p.first })) } } })
     }
 }
 

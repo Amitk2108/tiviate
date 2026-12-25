@@ -186,7 +186,7 @@ class ReadmeScreenshots {
         repeat(3) { if (!rule.onAllNodesWithTagExists("guide_screen")) { Remote.back(); rule.waitForIdle() } }
 
         // Sports from the guide's side menu, with scores on (the test server's made-up scoreboard) and a team followed.
-        runBlocking { graph.settings.update { it.copy(sportsScores = true, sportsLeagues = setOf("soccer/eng.1")) } }
+        runBlocking { graph.settings.update { it.copy(sports = it.sports.copy(sportsScores = true, sportsLeagues = setOf("soccer/eng.1"))) } }
         rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("guide_screen") }
         rule.waitForIdle()
         Remote.left()
@@ -236,7 +236,7 @@ class ReadmeScreenshots {
         val args = InstrumentationRegistry.getArguments()
         assumeTrue(args.getString("screenshots") == "true" && args.getString("phone") == "true")
         xtreamLibrary()
-        runBlocking { graph.settings.update { it.copy(sportsScores = true, sportsLeagues = setOf("soccer/eng.1")) } }
+        runBlocking { graph.settings.update { it.copy(sports = it.sports.copy(sportsScores = true, sportsLeagues = setOf("soccer/eng.1"))) } }
         scenario = ActivityScenario.launch(MainActivity::class.java)
         rule.waitUntil(15_000) { rule.onAllNodesWithTagExists("phone_home") }
         rule.onNodeWithTag("tab_library").activate()

@@ -11,9 +11,13 @@ object WhatsNew {
 
     const val ASSET = "whats_new.json"
 
-    /** [version]'s items; none when the file doesn't name it or can't be read. */
-    fun items(json: String, version: String): List<Item> = runCatching {
-        val list = JSONObject(json).optJSONArray(version) ?: return emptyList()
+    /**
+     * [version]'s items; none when the file doesn't name it or can't be read. [newestIfMissing]: the Play build numbers its
+     * versions its own way ("1.4.0"), and takes the newest entry (the first in the file).
+     */
+    fun items(json: String, version: String, newestIfMissing: Boolean = false): List<Item> = runCatching {
+        val all = JSONObject(json)
+        val list = all.optJSONArray(version) ?: (if (newestIfMissing) all.keys().asSequence().firstOrNull()?.let(all::optJSONArray) else null) ?: return emptyList()
         (0 until list.length()).map { list.getJSONObject(it) }.map { Item(it.getString("title"), it.optString("text")) }
     }.getOrDefault(emptyList())
 

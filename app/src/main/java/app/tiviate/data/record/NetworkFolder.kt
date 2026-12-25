@@ -38,13 +38,13 @@ import kotlinx.coroutines.withContext
 data class NasConfig(val host: String, val share: String, val folder: String, val user: String, val password: String) {
     companion object {
         /** The folder recordings are copied to: null while that's off or before the server and the shared folder are set. */
-        fun ifOn(s: AppSettings): NasConfig? = if (s.nasEnabled) from(s) else null
+        fun ifOn(s: AppSettings): NasConfig? = if (s.nas.nasEnabled) from(s) else null
 
         /** The saved folder and login, on or off (recordings already there still play and delete with it). */
         fun from(s: AppSettings): NasConfig? {
-            val host = s.nasHost?.trim()?.ifEmpty { null } ?: return null
-            val share = s.nasShare?.trim()?.trim('/', '\\')?.ifEmpty { null } ?: return null
-            return NasConfig(host, share, s.nasFolder.orEmpty().trim(), s.nasUser.orEmpty().trim(), s.nasPass.orEmpty())
+            val host = s.nas.nasHost?.trim()?.ifEmpty { null } ?: return null
+            val share = s.nas.nasShare?.trim()?.trim('/', '\\')?.ifEmpty { null } ?: return null
+            return NasConfig(host, share, s.nas.nasFolder.orEmpty().trim(), s.nas.nasUser.orEmpty().trim(), s.nas.nasPass.orEmpty())
         }
     }
 }
@@ -97,6 +97,16 @@ object NetworkFolder {
      * Copies [local] into [dir] as [name]; true once the copy there has the same size (only then may the one on the device
      * go). A copy that came out short is deleted, for the next try to write again.
      */
+    /**
+     * [name] with this device's tag before its extension: two TVs recording the same airing (synced series rules) would
+     * otherwise write, and delete, one file on the shared folder.
+     */
+    internal fun remoteName(name: String, device: String): String {
+        val tag = device.filter(Char::isLetterOrDigit).take(6).ifEmpty { return name }
+        val dot = name.lastIndexOf('.')
+        return if (dot <= 0) "$name-$tag" else name.substring(0, dot) + "-" + tag + name.substring(dot)
+    }
+
     internal fun copyAndVerify(local: File, remote: RemoteFiles, dir: String, name: String): Boolean {
         remote.mkdirs(dir)
         val path = sharePath(dir, name)
@@ -222,18 +232,19 @@ class NetworkCopyWorker(context: Context, params: WorkerParameters) : CoroutineW
         val config = NasConfig.ifOn(graph.settings.settings.first()) ?: return Result.success() // turned off meanwhile
         val r = dao.get(id)?.takeIf { Recordings.savable(it) } ?: return Result.success()
         // Playing from the device now: its file can't go from under the player; tried again later.
-        if (graph.player.engine.state.value.channelKey == "vod:recording:$id") return Result.retry()
+        if (graph.player.playingKey == "vod:recording:$id") return Result.retry()
         val local = File(r.path!!)
+        val name = NetworkFolder.remoteName(local.name, android.provider.Settings.Secure.getString(applicationContext.contentResolver, android.provider.Settings.Secure.ANDROID_ID).orEmpty())
         return try {
-            val copied = withContext(Dispatchers.IO) { NetworkFolder.files(config).use { NetworkFolder.copyAndVerify(local, it, config.folder, local.name) } }
+            val copied = withContext(Dispatchers.IO) { NetworkFolder.files(config).use { NetworkFolder.copyAndVerify(local, it, config.folder, name) } }
             if (!copied) return retry("the copy came out short")
             if (dao.get(id) == null) {
                 // Deleted while it copied: the copy goes too.
-                withContext(Dispatchers.IO) { runCatching { NetworkFolder.files(config).use { it.delete(NetworkFolder.sharePath(config.folder, local.name)) } } }
+                withContext(Dispatchers.IO) { runCatching { NetworkFolder.files(config).use { it.delete(NetworkFolder.sharePath(config.folder, name)) } } }
                 return Result.success()
             }
             // The row points at the network copy first: a stop in between leaves a spare file on the device, never no recording.
-            dao.setFile(id, NetworkFolder.uri(config, local.name), local.length())
+            dao.setFile(id, NetworkFolder.uri(config, name), local.length())
             local.delete()
             EventLog.note("Recording", "copied to the network folder")
             Result.success()

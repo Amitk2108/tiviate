@@ -25,7 +25,8 @@ All notable changes to Tiviate. Versions follow `versionName` in `app/build.grad
   no TV guide. Delete it like any playlist.
 - **Your own groups across playlists** (a viewer's email): a group you make can hold channels from any of your playlists,
   and each plays from its own playlist, as Global favorites do. A playlist shows the groups made in it, those holding its
-  channels and the mixed ones. Backups and sync keep them.
+  channels and the mixed ones. Backups and sync keep them. Update every device that syncs: an older Tiviate doesn't know
+  which playlist a group's channel is from, and a mixed group can lose the other playlists' channels when it syncs.
 - **Lock a playlist with the PIN** (report 432): Settings → Playlists → a playlist → More choices → Lock with the PIN.
   Switching to it, playing its channels and films, and changing it in Settings then ask for the PIN, with the same "Stay
   unlocked" rules. Without a PIN yet, you choose one first.

@@ -30,6 +30,7 @@ class WhatsNewTest {
         assertEquals(listOf(WhatsNew.Item("A", "one"), WhatsNew.Item("B", "")), WhatsNew.items(json, "1.0"))
         assertTrue(WhatsNew.items(json, "2.0").isEmpty())
         assertTrue("broken file", WhatsNew.items("{", "1.0").isEmpty())
+        assertEquals("the Play build's own numbers: the newest", "A", WhatsNew.items(json, "1.4.0", newestIfMissing = true).first().title)
     }
 
     @Test
