@@ -95,6 +95,7 @@ object GameMatcher {
     )
     private val LIVE = words("live")
     private val YOUTH = words("women", "womens", "ladies", "reserves", "youth", "u18", "u19", "u20", "u21", "u23")
+    private val WOMEN = words("women", "womens", "ladies")
     /** Each sport's own name in guides: a programme naming only another sport is another game ("NCAA Basketball: Georgia at Kentucky"). */
     private val SPORT_NAMES = mapOf(
         "soccer" to words("football", "soccer", "futbol", "fussball", "calcio", "futebol", "voetbal"),
@@ -147,7 +148,7 @@ object GameMatcher {
     private fun elsewhere(text: String, game: Game, league: League?): Boolean {
         if (REPLAY.foundIn(text) && !LIVE.foundIn(text)) return true
         if (league != null && words(league.notWords).foundIn(text)) return true
-        if (league?.event != true && YOUTH.any { it in text && it !in own(game) }) return true
+        if (league?.event != true && YOUTH.any { it in text && it !in own(game) && !(league?.women == true && it in WOMEN) }) return true
         val sport = SPORT_NAMES[game.league.substringBefore('/')] ?: return false
         return !sport.foundIn(text) && SPORT_NAMES.values.any { it.foundIn(text) }
     }

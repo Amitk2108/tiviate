@@ -391,22 +391,41 @@ private fun BigSide(side: Side) {
 }
 
 /**
- * A game's page (hold OK → Game details, an imd-tv idea): its moments, line-ups, form and the league table, loaded now.
- * With its score hidden (spoiler-free) the moments and the table, which tell it, are left out.
+ * A game's page (hold OK → Game details, an imd-tv idea): the score by period, its moments, team stats, line-ups, injuries,
+ * form and the league table, loaded now and every minute while the game is on. With its score hidden (spoiler-free) what
+ * tells it (the score by period, the moments, the stats, the table) is left out.
  */
 @Composable
 internal fun GameDetailsDialog(g: BoardGame, scoreHidden: Boolean, onClose: () -> Unit) {
     val graph = app.tiviate.ui.LocalGraph.current
-    val details by androidx.compose.runtime.produceState<app.tiviate.data.GameDetails?>(null, g.game.id) { value = graph.scores.details(g.game) ?: app.tiviate.data.GameDetails() }
+    val details by androidx.compose.runtime.produceState<app.tiviate.data.GameDetails?>(null, g.game.id) {
+        while (true) {
+            value = graph.scores.details(g.game) ?: value ?: app.tiviate.data.GameDetails()
+            if (g.game.state != GameState.LIVE) break
+            kotlinx.coroutines.delay(60_000)
+        }
+    }
     val lines = details?.let { d ->
         buildList {
+            if (!scoreHidden && d.lineScore.isNotEmpty()) {
+                add(true to t("Score by period"))
+                d.lineScore.forEach { add(false to "${it.team}:  ${it.periods.joinToString("  ")}" + (it.total?.let { total -> "   =  $total" } ?: "")) }
+            }
             if (!scoreHidden && d.moments.isNotEmpty()) {
                 add(true to t("Moments"))
                 d.moments.forEach { add(false to listOf(it.clock, t(it.kind), it.text).filter(String::isNotEmpty).joinToString("  ·  ")) }
             }
+            if (!scoreHidden && d.stats.isNotEmpty()) {
+                add(true to (d.statTeams?.let { (a, b) -> t("Team stats") + "  ·  $a – $b" } ?: t("Team stats")))
+                d.stats.forEach { (label, a, b) -> add(false to "$label:  $a – $b") } // ESPN's own English labels
+            }
             if (d.lineUps.isNotEmpty()) {
                 add(true to t("Line-ups"))
                 d.lineUps.forEach { (team, players) -> add(false to "$team: ${players.joinToString(", ")}") }
+            }
+            if (d.injuries.isNotEmpty()) {
+                add(true to t("Injuries"))
+                d.injuries.forEach { (team, players) -> add(false to "$team: ${players.joinToString(", ")}") }
             }
             if (d.form.isNotEmpty()) {
                 add(true to t("Recent form"))
@@ -423,7 +442,7 @@ internal fun GameDetailsDialog(g: BoardGame, scoreHidden: Boolean, onClose: () -
             lines == null -> Text(t("Loading…"), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize))
             lines.isEmpty() -> Text(t("No details for this game yet."), modifier = Modifier.testTag("game_details_empty"), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize))
             else -> {
-                if (scoreHidden) Text(t("Score hidden: the moments and the table are left out."), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
+                if (scoreHidden) Text(t("Score hidden: the score by period, the moments, the stats and the table are left out."), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
                 androidx.compose.foundation.lazy.LazyColumn(Modifier.heightIn(max = 460.dp), verticalArrangement = Arrangement.spacedBy(2.dp), contentPadding = ListFocusRoom) {
                     items(lines.size) { i ->
                         val (heading, text) = lines[i]

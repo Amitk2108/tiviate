@@ -72,4 +72,13 @@ class LeaguesTest {
         assertEquals("football/nfl", Leagues.family("football/nfl"))
         assertNotEquals(Leagues.family("basketball/nba"), Leagues.family("basketball/mens-college-basketball"))
     }
+
+    /** More leagues where ESPN has a scoreboard, on nowhere until picked. */
+    @Test
+    fun wnbaCflAndPwhlAreOnNowhereUntilPicked() {
+        val added = listOf("basketball/wnba", "football/cfl", "hockey/pwhl").map { Leagues.byId(it)!! }
+        for (country in listOf("", "US", "CA", "GB")) assertTrue(country, added.none { it.id in Leagues.defaults(country) })
+        assertTrue(Leagues.byId("basketball/wnba")!!.women)
+        assertFalse(Leagues.byId("basketball/nba")!!.women)
+    }
 }
