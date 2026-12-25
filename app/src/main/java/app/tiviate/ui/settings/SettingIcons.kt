@@ -193,6 +193,12 @@ private val SETTING_ICONS: Map<String, ImageVector> = mapOf(
     "setting_record_late" to Icons.Rounded.Timer,
     "setting_downloads" to Icons.Rounded.Download,
     "setting_open_recordings" to Icons.Rounded.VideoLibrary,
+    "setting_nas" to Icons.Rounded.Storage,
+    "setting_nas_host" to Icons.Rounded.Storage,
+    "setting_nas_share" to Icons.Rounded.Storage,
+    "setting_nas_folder" to Icons.Rounded.Storage,
+    "setting_nas_user" to Icons.Rounded.Lock,
+    "setting_nas_password" to Icons.Rounded.Lock,
     // Parental control
     "setting_pin_set" to Icons.Rounded.Pin,
     "setting_lock_settings" to Icons.Rounded.Lock,

@@ -227,12 +227,15 @@ object Recordings {
     fun savable(r: RecordingEntity): Boolean =
         r.status == RecordingStatus.DONE && r.path?.let { File(it).isFile && !it.endsWith(".m3u8", ignoreCase = true) } == true
 
-    /** Removes a recording and its file. */
+    /** Removes a recording and its file (on the network folder too). */
     suspend fun delete(context: Context, id: Long) {
         val graph = (context.applicationContext as TiviateApp).graph
         val r = graph.db.recordings().get(id) ?: return
         stopping += id
         WorkManager.getInstance(context).cancelUniqueWork(workName(id))
+        WorkManager.getInstance(context).cancelUniqueWork(NetworkFolder.workName(id))
+        // shortcut: a network copy that can't be reached now stays on the server (noted in the log); the row goes anyway.
+        if (NetworkFolder.isRemote(r.path)) { NetworkFolder.delete(context, r); graph.db.recordings().delete(id); return }
         // GitHub #191: callers run on the main thread, and a big file or a folder of segments on a USB drive takes seconds:
         // the app froze, and keys pressed meanwhile made Android close it as not responding.
         kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
@@ -246,6 +249,9 @@ object Recordings {
     }
 
     fun workName(id: Long) = "record:$id"
+
+    /** What the player opens for a recording's [path]: the file, or its copy on the network folder. */
+    fun playUrl(path: String): String = if (NetworkFolder.isRemote(path)) path else File(path).toURI().toString()
 
     /**
      * "News - News at Ten - 2026-11-20 21-00 (42)" → a file name that every file system accepts. The row's id makes it
@@ -292,6 +298,8 @@ class RecordingWorker(context: Context, params: WorkerParameters) : CoroutineWor
             return record(id)
         } finally {
             Recordings.running -= id
+            // Settings → Recording → network folder: a finished recording goes there once on Wi-Fi or Ethernet.
+            withContext(NonCancellable) { runCatching { NetworkFolder.queueIfOn(applicationContext, id) } }
         }
     }
 

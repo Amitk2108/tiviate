@@ -680,9 +680,10 @@ class Media3Engine(
         val network = OkHttpDataSource.Factory(http.newBuilder().addInterceptor(SealCatchupInterceptor()).addInterceptor(ManifestTokenInterceptor()).build())
             .setUserAgent(r.userAgent)
             .setDefaultRequestProperties(r.headers)
-        // Links go over the network; recordings (file://) and picked files (content://) are read locally.
+        // Links go over the network; recordings (file://) and picked files (content://) are read locally, recordings on the
+        // network folder (smb://) from there.
         // Stalker portal channels are stored as stalker:// links: each connect (and reconnect) asks the portal for a fresh one.
-        val dataSource = androidx.media3.datasource.ResolvingDataSource.Factory(androidx.media3.datasource.DefaultDataSource.Factory(context, network)) { spec ->
+        val dataSource = androidx.media3.datasource.ResolvingDataSource.Factory(androidx.media3.datasource.DefaultDataSource.Factory(context) { SmbOrOther(network.createDataSource()) { app.tiviate.data.record.NasConfig.from(settings) } }) { spec ->
             val proxied = UdpProxy.rewrite(spec.uri.toString(), settings.udpProxy)
             if (proxied != spec.uri.toString()) spec.withUri(android.net.Uri.parse(proxied))
             else if (spec.uri.scheme != app.tiviate.data.stalker.StalkerLinks.SCHEME) {

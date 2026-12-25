@@ -73,6 +73,8 @@ fun TextInputDialog(
     keyboardType: KeyboardType = KeyboardType.Uri,
     /** A Clear button that empties the field (as the field's own X does): nothing is saved or removed until Save. */
     clearable: Boolean = false,
+    /** Dots instead of what is typed. */
+    password: Boolean = false,
 ) {
     var value by remember { mutableStateOf(initial) }
     val first = remember { FocusRequester() }
@@ -80,7 +82,7 @@ fun TextInputDialog(
     // Back cancels (on a TV it went to the screen behind and left it, the dialog still open).
     androidx.activity.compose.BackHandler(onBack = onCancel)
     DialogFrame(title, tag, onDismiss = onCancel) {
-        TvTextField(label, value, { value = it }, Modifier.focusRequester(first), tag = "${tag}_field", keyboardType = keyboardType)
+        TvTextField(label, value, { value = it }, Modifier.focusRequester(first), tag = "${tag}_field", keyboardType = keyboardType, password = password)
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             ActionButton(t("Save"), { onSave(value) }, primary = true, tag = "${tag}_save")
             ActionButton(t("Cancel"), onCancel)

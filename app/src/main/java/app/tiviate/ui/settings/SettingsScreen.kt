@@ -1356,6 +1356,9 @@ private fun RecordingSection() {
         onDispose { runCatching { context.unregisterReceiver(receiver) } }
     }
     val folders = remember(drives) { app.tiviate.data.record.Recordings.folders(context) }
+    var nasField by remember { mutableStateOf<NasField?>(null) }
+    var nasResult by remember { mutableStateOf<String?>(null) }
+    var nasTesting by remember { mutableStateOf(false) }
     val current = app.tiviate.data.record.Recordings.folder(context, settings.recordingFolder)
     val index = folders.indexOfFirst { it.path == current.path }.coerceAtLeast(0)
     SectionColumn {
@@ -1382,8 +1385,57 @@ private fun RecordingSection() {
         Caption(t("Guides are often a few minutes off: a programme recorded from the TV guide starts this much earlier and ends this much later."))
         ToggleRow(t("Download films and episodes"), settings.downloads, { scope.launch { graph.settings.update { it.copy(downloads = !it.downloads) } } }, tag = "setting_downloads", caption = t("A Download button on films, and hold OK on an episode. Downloads are kept, played and deleted with the recordings; while one downloads it uses one of your provider's connections."))
         NavRow(t("Open recordings"), { nav.push(Screen.Recordings) }, tag = "setting_open_recordings")
+        Heading(t("Network folder"))
+        ToggleRow(t("Save recordings to a network folder"), settings.nasEnabled, { scope.launch { graph.settings.update { it.copy(nasEnabled = !it.nasEnabled) } } }, tag = "setting_nas", caption = t("Recordings are made on this device; when one ends, it is copied to a shared folder on your network (SMB: a NAS, a router's drive or a computer) over Wi-Fi or Ethernet, and leaves the device once the copy is checked. It plays from there. Downloads stay on the device."))
+        if (settings.nasEnabled) {
+            ValueRow(t("Server"), settings.nasHost ?: t("Not set"), "setting_nas_host") { nasField = NasField.HOST }
+            ValueRow(t("Shared folder"), settings.nasShare ?: t("Not set"), "setting_nas_share") { nasField = NasField.SHARE }
+            ValueRow(t("Folder in it"), settings.nasFolder ?: t("None"), "setting_nas_folder") { nasField = NasField.FOLDER }
+            ValueRow(t("User name"), settings.nasUser ?: t("Guest"), "setting_nas_user") { nasField = NasField.USER }
+            ValueRow(t("Password"), if (settings.nasPass.isNullOrEmpty()) t("None") else "••••••", "setting_nas_password") { nasField = NasField.PASSWORD }
+            ActionButton(if (nasTesting) t("Testing…") else t("Test"), {
+                val c = app.tiviate.data.record.NasConfig.from(settings)
+                if (c == null) { nasResult = t("Set the server and the shared folder first."); return@ActionButton }
+                if (nasTesting) return@ActionButton
+                nasTesting = true
+                nasResult = null
+                scope.launch {
+                    nasResult = app.tiviate.data.record.NetworkFolder.test(c)?.let { tf("Couldn't use the folder: %s", it) } ?: t("Works: Tiviate can write to the folder.")
+                    nasTesting = false
+                }
+            }, tag = "setting_nas_test")
+            nasResult?.let { Caption(it) }
+        }
+    }
+    nasField?.let { field ->
+        val (title, hint, initial) = when (field) {
+            NasField.HOST -> Triple(t("Server"), t("Name or address, like nas.local or 192.168.1.20"), settings.nasHost)
+            NasField.SHARE -> Triple(t("Shared folder"), t("Its name on the server, like Recordings"), settings.nasShare)
+            NasField.FOLDER -> Triple(t("Folder in it"), t("Like TV/Tiviate (empty: the shared folder itself)"), settings.nasFolder)
+            NasField.USER -> Triple(t("User name"), t("Empty for guest access"), settings.nasUser)
+            NasField.PASSWORD -> Triple(t("Password"), t("Password"), settings.nasPass)
+        }
+        app.tiviate.ui.organise.TextInputDialog(title, hint, initial.orEmpty(), onSave = { v ->
+            nasField = null
+            val value = (if (field == NasField.PASSWORD) v else v.trim()).ifEmpty { null }
+            nasResult = null
+            scope.launch {
+                graph.settings.update {
+                    when (field) {
+                        NasField.HOST -> it.copy(nasHost = value)
+                        NasField.SHARE -> it.copy(nasShare = value)
+                        NasField.FOLDER -> it.copy(nasFolder = value)
+                        NasField.USER -> it.copy(nasUser = value)
+                        NasField.PASSWORD -> it.copy(nasPass = value)
+                    }
+                }
+            }
+        }, onCancel = { nasField = null }, tag = "setting_nas_dialog", clearable = true, password = field == NasField.PASSWORD,
+            keyboardType = if (field == NasField.PASSWORD) androidx.compose.ui.text.input.KeyboardType.Password else androidx.compose.ui.text.input.KeyboardType.Uri)
     }
 }
+
+private enum class NasField { HOST, SHARE, FOLDER, USER, PASSWORD }
 
 private enum class PinStep { NEW, CONFIRM, CHECK_THEN_NEW, CHECK_THEN_OFF }
 

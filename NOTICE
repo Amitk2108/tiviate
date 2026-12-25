@@ -12,5 +12,8 @@ This product includes software developed by third parties:
 - XZ for Java — BSD Zero Clause License (0BSD) — Lasse Collin and contributors
 - Jellyfin media3-ffmpeg-decoder (FFmpeg audio decoding) — GPL-3.0 — Jellyfin contributors; FFmpeg — The FFmpeg developers
 - ZXing (QR codes) — Apache License 2.0 — ZXing authors
+- smbj and asn-one (network folders, SMB 2/3) — Apache License 2.0 — Jeroen van Erp and contributors
+- Bouncy Castle Crypto (used by smbj) — MIT License — The Legion of the Bouncy Castle Inc.
+- MBassador (used by smbj) — MIT License — Benjamin Diedrichsen; SLF4J API — MIT License — QOS.ch
 
 Tiviate does not contain code, images or text from TiviMate or any other proprietary player.

@@ -3,7 +3,7 @@
 Tiviate has no accounts, no ads and no tracking. Your playlists, logins and settings stay on your device (with
 **Sync code** on, a copy locked on the device goes to a relay that can't open it; see below).
 
-Tiviate only connects to the servers you add (your playlists and TV guides), to GitHub to check for updates, and to the
+Tiviate only connects to the servers you add (your playlists and TV guides, a network folder for recordings), to GitHub to check for updates, and to the
 services you turn on yourself (film details, subtitles, skip intro times, sports scores, an AI assistant).
 
 ## AI assistant ("Ask Tiviate")

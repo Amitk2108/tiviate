@@ -72,6 +72,8 @@ moshi = { module = "com.squareup.moshi:moshi", version.ref = "moshi" }
 coil-compose = { module = "io.coil-kt.coil3:coil-compose", version.ref = "coil" }
 coil-network-okhttp = { module = "io.coil-kt.coil3:coil-network-okhttp", version.ref = "coil" }
 coil-svg = { module = "io.coil-kt.coil3:coil-svg", version.ref = "coil" }
+# Network folders (SMB 2/3) for recordings; Apache-2.0, brings BouncyCastle (MIT) for NTLM and SMB 3 signing.
+smbj = { module = "com.hierynomus:smbj", version = "0.15.0" }
 xz = { module = "org.tukaani:xz", version.ref = "xz" }
 xmlpull = { module = "xmlpull:xmlpull", version.ref = "xmlpull" }
 kxml2 = { module = "net.sf.kxml:kxml2", version.ref = "kxml2" }
