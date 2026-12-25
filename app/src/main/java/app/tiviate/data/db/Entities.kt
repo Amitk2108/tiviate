@@ -57,6 +57,7 @@ val PlaylistEntity.accountKey: String
         Index(value = ["playlistId", "groupName", "sortIndex"]),
         Index(value = ["playlistId", "sortIndex"]),
         Index(value = ["playlistId", "number"]),
+        Index(value = ["playlistId", "qualityFamily"]),
     ],
 )
 data class ChannelEntity(
@@ -101,6 +102,10 @@ data class ChannelEntity(
     val ownNumber: Int? = null,
     /** Other request headers from the playlist (`#EXTHTTP`, `link|Cookie=…`), see [app.tiviate.core.m3u.StoredHeaders]. */
     val headers: String? = null,
+    /** GitHub #202: copies of one channel in other qualities ("DAZN F1 4K / FHD / HD") share this; null = none known. */
+    val qualityFamily: String? = null,
+    /** Its place among those copies (higher = better quality). */
+    @ColumnInfo(defaultValue = "0") val qualityRank: Int = 0,
 ) {
     /** What every request for this channel's stream sends, besides its User-Agent. */
     fun requestHeaders(): Map<String, String> =
@@ -132,7 +137,10 @@ data class GroupPrefEntity(
     val displayName: String? = null,
 )
 
-/** A group the viewer made ("Create group"); channels are added by stable key. */
+/**
+ * A group the viewer made ("Create group"). It shows in every playlist's groups and holds channels of any playlist
+ * (GitHub: "share user-created categories across multiple playlists"); [playlistId] is the one it was made in.
+ */
 @Entity(tableName = "custom_group", indices = [Index(value = ["playlistId"])])
 data class CustomGroupEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
@@ -141,8 +149,9 @@ data class CustomGroupEntity(
     @ColumnInfo(defaultValue = "0") val position: Int = 0,
 )
 
-@Entity(tableName = "custom_group_member", primaryKeys = ["groupId", "stableKey"])
-data class CustomGroupMemberEntity(val groupId: Long, val stableKey: String, @ColumnInfo(defaultValue = "0") val position: Int = 0)
+/** A channel in an own group: its playlist and stable key, as favourites keep them. */
+@Entity(tableName = "custom_group_member", primaryKeys = ["groupId", "playlistId", "stableKey"])
+data class CustomGroupMemberEntity(val groupId: Long, val playlistId: Long, val stableKey: String, @ColumnInfo(defaultValue = "0") val position: Int = 0)
 
 @Entity(tableName = "history", primaryKeys = ["playlistId", "stableKey"])
 data class HistoryEntity(val playlistId: Long, val stableKey: String, val lastWatchedAt: Long, val totalWatchSec: Int)

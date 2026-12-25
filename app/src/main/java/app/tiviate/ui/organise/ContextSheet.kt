@@ -246,7 +246,7 @@ fun ChannelSheet(
             TextInputDialog(t("New group"), t("Group name"), "", onSave = { name ->
                 scope.launch {
                     graph.channels.createCustomGroup(target.playlistId, name)?.let { id ->
-                        ch?.let { graph.channels.addToCustomGroup(id, listOf(it.stableKey)) }
+                        ch?.let { graph.channels.addToCustomGroup(id, it.playlistId, listOf(it.stableKey)) }
                     }
                     onMessage(t("Group created"))
                     onClose()
@@ -358,7 +358,7 @@ fun ChannelSheet(
             add(SheetItem.Row("sheet_add_to_group", t("Add to group")) { dialog = SheetDialog.AddToGroup })
             if (cat is Category.Custom) {
                 add(SheetItem.Row("sheet_remove_from_group", tf("Remove from %s", cat.name)) {
-                    scope.launch { graph.channels.removeFromCustomGroup(cat.id, listOf(ch.stableKey)); onClose() }
+                    scope.launch { graph.channels.removeFromCustomGroup(cat.id, ch.playlistId, listOf(ch.stableKey)); onClose() }
                 })
             }
             if (cat == Category.Recent || cat == Category.AllRecent) {

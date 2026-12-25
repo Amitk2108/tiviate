@@ -55,9 +55,10 @@ object ChannelQuery {
                 "channel c JOIN history h ON h.playlistId = c.playlistId AND h.stableKey = c.stableKey",
                 "c.playlistId = ? AND $hiddenOnly", "h.lastWatchedAt DESC", listOf(playlistId),
             )
+            // An own group holds channels of every enabled playlist ([playlistId] isn't used), in the viewer's order.
             is Category.Custom -> Parts(
-                "channel c JOIN custom_group_member m ON m.stableKey = c.stableKey",
-                "m.groupId = ? AND c.playlistId = ? AND $hiddenOnly", "m.position, c.sortIndex", listOf(category.id, playlistId),
+                "channel c JOIN custom_group_member m ON m.playlistId = c.playlistId AND m.stableKey = c.stableKey JOIN playlist p ON p.id = c.playlistId",
+                "m.groupId = ? AND p.enabled = 1 AND $hiddenOnly", "m.position, p.sortIndex, c.sortIndex", listOf(category.id),
             )
         }
     }

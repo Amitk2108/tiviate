@@ -55,8 +55,7 @@ class GuideViewModel(private val graph: AppGraph) : ViewModel() {
     val playlists: StateFlow<List<PlaylistEntity>> = graph.playlists.playlists
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
-    val customGroups: StateFlow<List<app.tiviate.data.db.CustomGroupEntity>> = _playlist.filterNotNull()
-        .flatMapLatest { repo.customGroups(it.id) }
+    val customGroups: StateFlow<List<app.tiviate.data.db.CustomGroupEntity>> = repo.customGroups()
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
     val groups: StateFlow<List<CategoryRow>> = _playlist.filterNotNull()

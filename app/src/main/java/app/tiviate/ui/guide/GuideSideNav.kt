@@ -131,7 +131,7 @@ fun groupEntries(
 }
 
 /** The lists every enabled playlist shares, at the top of [groupTree] under "All playlists". */
-internal fun isAllPlaylists(c: Category) = c == Category.AllFavorites || c == Category.AllRecent || c == Category.AllChannels
+internal fun isAllPlaylists(c: Category) = c == Category.AllFavorites || c == Category.AllRecent || c == Category.AllChannels || c is Category.Custom
 
 /**
  * Several playlists (Reddit, LAUNCHdano; owner 11 Dec): "All playlists" with their favourites and recents, then each

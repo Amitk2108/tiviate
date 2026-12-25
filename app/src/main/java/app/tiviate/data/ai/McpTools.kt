@@ -467,9 +467,9 @@ internal class McpTools(
             ?: return McpToolResult("No playlist yet.", isError = true)
         if (action == "list") {
             val arr = JSONArray()
-            graph.channels.customGroups(pid).first().forEach { g ->
-                val keys = graph.channels.customGroupKeys(g.id)
-                arr.put(JSONObject().put("group_id", g.id).put("name", g.name).put("count", keys.size))
+            // Own groups are shared by every playlist and hold channels of any of them.
+            graph.channels.customGroups().first().forEach { g ->
+                arr.put(JSONObject().put("group_id", g.id).put("name", g.name).put("count", graph.channels.customGroupMembers(g.id).size))
             }
             return McpToolResult(JSONObject().put("playlist_id", pid).put("custom_groups", arr).toString())
         }
@@ -490,11 +490,13 @@ internal class McpTools(
             "add_channels", "remove_channels" -> {
                 val gid = i.optLong("group_id", 0).takeIf { it > 0 } ?: return McpToolResult("group_id is required.", isError = true)
                 val ids = i.optJSONArray("channel_ids") ?: return McpToolResult("channel_ids array is required.", isError = true)
-                val keys = (0 until ids.length()).mapNotNull { graph.db.channels().byId(ids.optLong(it))?.stableKey }
-                if (keys.isEmpty()) return McpToolResult("No matching channels found.", isError = true)
-                if (action == "add_channels") graph.channels.addToCustomGroup(gid, keys)
-                else graph.channels.removeFromCustomGroup(gid, keys)
-                McpToolResult(JSONObject().put("ok", true).put("group_id", gid).put("count", keys.size).toString())
+                val channels = (0 until ids.length()).mapNotNull { graph.db.channels().byId(ids.optLong(it)) }
+                if (channels.isEmpty()) return McpToolResult("No matching channels found.", isError = true)
+                channels.groupBy({ it.playlistId }, { it.stableKey }).forEach { (playlist, keys) ->
+                    if (action == "add_channels") graph.channels.addToCustomGroup(gid, playlist, keys)
+                    else graph.channels.removeFromCustomGroup(gid, playlist, keys)
+                }
+                McpToolResult(JSONObject().put("ok", true).put("group_id", gid).put("count", channels.size).toString())
             }
             else -> McpToolResult("action must be list, create, rename, add_channels, or remove_channels.", isError = true)
         }
@@ -707,7 +709,7 @@ internal class McpTools(
             ),
             Assistant.tool(
                 "custom_groups",
-                "Manage viewer-created custom groups: list, create, rename, add_channels or remove_channels.",
+                "Manage viewer-created custom groups (shared by every playlist; they hold channels of any playlist): list, create, rename, add_channels or remove_channels.",
                 "action" to "enum:list,create,rename,add_channels,remove_channels:What to do",
                 "playlist_id" to "integer?:Playlist id (defaults to active playlist)",
                 "group_id" to "integer?:Custom group id (for rename, add_channels, remove_channels)",
