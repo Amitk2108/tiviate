@@ -175,6 +175,24 @@ class SportsScores(
         return (b.mine + b.leagues.flatMap { it.second }).firstOrNull { it.game.id == id }?.channels?.firstOrNull()?.channel
     }
 
+    /**
+     * Sports alerts while Tiviate is closed: the followed teams' games around now, from one scoreboard request per league
+     * they play in (a second, the day before's, from 11:30 pm to 4 am in New York, so a late game's result isn't missed).
+     * Null while scores are off or no team is followed, or when a request failed: the alerts then wait for the next look.
+     */
+    suspend fun followedNow(): List<Game>? = withContext(Dispatchers.IO) {
+        val s = settings.settings.first()
+        val follows = followed(s)
+        if (!s.sportsScores || follows.isEmpty()) return@withContext null
+        val now = clock()
+        val ids = follows.mapTo(HashSet()) { Leagues.family(it.league) to it.teamId }
+        val games = ArrayList<Game>()
+        for (league in followLeagues(follows)) for (date in EspnDays.covering(now - 4 * HOUR, now + 30 * MIN)) {
+            games += runCatching { fetch("$league|$date", now) }.getOrElse { return@withContext null }
+        }
+        games.distinctBy { it.id }.filter { g -> listOfNotNull(g.home?.id, g.away?.id).any { (Leagues.family(g.league) to it) in ids } }
+    }
+
     /** The player's "This game": the game [channel] shows now or within 15 minutes, on today's board; null while scores are off. */
     suspend fun gameOn(channel: ChannelEntity): BoardGame? {
         val b = board(channel.playlistId, SportsDay.TODAY) ?: return null

@@ -13,8 +13,8 @@ ESPN's public site API (site.api.espn.com) for the scoreboards of the leagues yo
 league's standings, your followed teams' schedules and a game's details; team logos come from ESPN's image server
 (a.espncdn.com). ESPN sees your IP address, the app and Android versions, and which leagues, teams, games and days are
 asked for. Nothing about your channels, playlists or what you watch is sent. With **Sports alerts when Tiviate is closed**
-on (off until you turn it on), the phone asks for your followed teams' games of the day every 15 minutes in the
-background, the same way.
+on (off until you turn it on), the device asks for the scoreboards of the leagues your followed teams play in every
+15 minutes in the background, the same way, while scores are on and a team is followed.
 
 ## AI assistant ("Ask Tiviate")
 

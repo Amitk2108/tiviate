@@ -1247,7 +1247,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
             "prefer_software_decoder", "prefer_software_audio", "tunneling", "match_refresh_rate", "buffer_preset",
             "audio_passthrough", "video_texture_view", "audio_offset_ms", "stereo_upmix", "stereo_upmix_mode", "prefer_surround",
             "volume_boost_db", "night_mode",
-            // A phone's notifications while closed; the TV it syncs with has none.
+            // Notifications while closed are each device's own choice (a phone wants them, the TV it syncs with may not).
             "sports_alerts_closed",
         )
         private val SKIPPED_UPDATE = stringPreferencesKey("skipped_update")
