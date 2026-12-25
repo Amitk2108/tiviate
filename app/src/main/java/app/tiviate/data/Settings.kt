@@ -294,6 +294,8 @@ data class AppSettings(
     val lockSettings: Boolean = false,
     /** Programme reminders, as [Reminders.encode] writes them. */
     val reminders: Set<String> = emptySet(),
+    /** Series with "Notify me" on, as [Follows.encode] writes them (JSON). */
+    val followedSeries: String? = null,
     /** Where recordings go (a folder from [app.tiviate.data.record.Recordings.folders]); null = the device. */
     val recordingFolder: String? = null,
     val lastUpdateCheck: Long = 0,
@@ -696,6 +698,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
             p[CATCHUP_GUESS] = next.catchupGuess
             p[LOCK_SETTINGS] = next.lockSettings
             p[REMINDERS] = next.reminders
+            p.setOrRemove(FOLLOWED_SERIES, next.followedSeries)
             p.setOrRemove(RECORDING_FOLDER, next.recordingFolder)
             p[LAST_UPDATE_CHECK] = next.lastUpdateCheck
             p[SYNC_MODE] = next.syncMode
@@ -935,6 +938,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         catchupGuess = p[CATCHUP_GUESS] ?: false,
         lockSettings = p[LOCK_SETTINGS] ?: false,
         reminders = p[REMINDERS] ?: emptySet(),
+        followedSeries = p[FOLLOWED_SERIES],
         recordingFolder = p[RECORDING_FOLDER],
         lastUpdateCheck = p[LAST_UPDATE_CHECK] ?: 0L,
         syncMode = p[SYNC_MODE] ?: "off",
@@ -1171,6 +1175,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         private val CATCHUP_GUESS = booleanPreferencesKey("catchup_guess")
         private val LOCK_SETTINGS = booleanPreferencesKey("lock_settings")
         private val REMINDERS = stringSetPreferencesKey("reminders")
+        private val FOLLOWED_SERIES = stringPreferencesKey("followed_series")
         private val RECORDING_FOLDER = stringPreferencesKey("recording_folder")
         private val LAST_UPDATE_CHECK = longPreferencesKey("last_update_check")
         private val SYNC_MODE = stringPreferencesKey("sync_mode")

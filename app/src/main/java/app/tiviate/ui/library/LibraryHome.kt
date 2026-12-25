@@ -355,7 +355,7 @@ private fun HomeRows(
     val favorites by remember(pid, series, saved) { if (saved) flowOf(emptyList()) else if (series) vod.markedSeries(pid, LibraryRepository.FAVORITE) else vod.markedMovies(pid, LibraryRepository.FAVORITE) }.collectAsStateWithLifecycle(emptyList())
     val categories by remember(pid, series) { if (series) vod.seriesCategories(pid) else vod.movieCategories(pid) }.collectAsStateWithLifecycle(null)
     val heroSeries by remember(pid, series) { if (series) vod.heroSeries(pid, 6) else flowOf(emptyList()) }.collectAsStateWithLifecycle(emptyList())
-    val newEpisodes by remember(pid) { vod.seriesWithNewEpisodes(pid) }.collectAsStateWithLifecycle(emptyList())
+    val newEpisodes by remember(pid) { newEpisodesOf(graph, pid) }.collectAsStateWithLifecycle(emptyList())
     val resumeHere = remember(resume, series, saved) { if (saved) resume else resume.filter { (it.progress.seriesId != null) == series } }
     // With a TMDB key: today's most watched that this playlist has, and more like the title watched last (not on My list's tab).
     val services by remember { graph.meta.services }.collectAsStateWithLifecycle(emptySet())
@@ -475,7 +475,7 @@ private fun HomeRows(
                     .focusGroup(),
                 verticalArrangement = Arrangement.spacedBy(16.dp), contentPadding = PaddingValues(top = 8.dp, bottom = 24.dp)) {
                 if (phone && shown != null) item(key = "hero") { Hero(pid, shown, filmDetails, Modifier.fillMaxWidth(), full = true) }
-                if (resumeHere.isNotEmpty()) item(key = "resume") { Box(Modifier.homeRow("resume")) { ResumeRow(pid, resumeHere, if (phone) 200.dp else card * 2.2f, onResumeHold) } }
+                if (resumeHere.isNotEmpty()) item(key = "resume") { Box(Modifier.homeRow("resume")) { ResumeRow(pid, resumeHere, if (phone) 200.dp else card * 2.2f, newEpisodes, onResumeHold) } }
                 if (top10.isNotEmpty()) item(key = "top10") { Box(Modifier.homeRow("top10")) { TitleRow(pid, t("Top 10 today"), "top10", top10, card, newEpisodes, highlight, ranked = true, showAll = null) } }
                 because?.let { (name, titles) ->
                     item(key = "because") { Box(Modifier.homeRow("because")) { TitleRow(pid, tf("Because you watched %s", name), "because", titles, card, newEpisodes, highlight, showAll = null) } }
@@ -682,7 +682,7 @@ private fun TitleRow(
 
 /** Continue watching: wide cards with the picture, the title and how much is left, or a series' next episode. Hold OK: [onHold]. */
 @Composable
-private fun ResumeRow(pid: Long, resume: List<Resume>, cardWidth: Dp, onHold: (Resume) -> Unit) {
+private fun ResumeRow(pid: Long, resume: List<Resume>, cardWidth: Dp, newEpisodes: List<Long>, onHold: (Resume) -> Unit) {
     val graph = LocalGraph.current
     val nav = LocalNavigator.current
     val scope = rememberCoroutineScope()
@@ -711,7 +711,10 @@ private fun ResumeRow(pid: Long, resume: List<Resume>, cardWidth: Dp, onHold: (R
                     shape = androidx.compose.foundation.shape.RoundedCornerShape(14.dp),
                 ) {
                     Column {
-                        Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).background(Tokens.Raised)) { RemoteImage(next?.poster ?: p.poster, Modifier.fillMaxSize()) }
+                        Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).background(Tokens.Raised)) {
+                            RemoteImage(next?.poster ?: p.poster, Modifier.fillMaxSize())
+                            if (p.seriesId != null && p.seriesId in newEpisodes) NewEpisodesTag("library_resume_new_${p.seriesId}", Modifier.align(Alignment.TopStart))
+                        }
                         // Finished, next episode not known (provider didn't answer): the card opens the series.
                         if (next == null && !p.finished) ProgressLine((p.positionMs.toFloat() / p.durationMs.coerceAtLeast(1)).coerceIn(0f, 1f))
                         Column(Modifier.padding(horizontal = 10.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
