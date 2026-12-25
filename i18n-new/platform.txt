@@ -1,3 +1,5 @@
+What's new in Tiviate %s
+Don't show this after updates
 No setting matches "%s".
 Search settings
 Search results
@@ -13,6 +15,9 @@ Enter the one-time code (10 letters and numbers, like K7QM2-XRP9D) or the sync c
 This one-time code was used already, ran out after 10 minutes, or is mistyped. Make a new one on the other device.
 One-time code or sync code
 On one of your other devices, open Settings → Sync and choose "Link a device with a one-time code", then enter that code here (its sync code works too). Their playlists, favourites and settings come to this one.
+Try free demo channels
+Demo: free open movies
+Open movies from the Blender Foundation (CC BY). Delete the Demo playlist like any other.
 More from Sports: placeholder, the owner writes this line.
 Settings → Sync: a short code that brings your setup to a new device once, within 10 minutes.
 Search in Settings
