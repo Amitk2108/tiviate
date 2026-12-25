@@ -286,6 +286,8 @@ data class AppSettings(
     /** Locked channels as "playlistId:stableKey" and groups as "playlistId|group": they need the PIN to play. */
     val lockedChannels: Set<String> = emptySet(),
     val lockedGroups: Set<String> = emptySet(),
+    /** Playlists (ids) locked with the PIN (Settings → Playlists): switching to them, their channels and their settings ask for it. */
+    val lockedPlaylists: Set<String> = emptySet(),
     /** Grown-up profiles (ids) that ask for the PIN before someone switches to them. */
     val lockedProfiles: Set<String> = emptySet(),
     /** Record series rules ([app.tiviate.data.record.SeriesRecordings.Rule.stored]). */
@@ -694,6 +696,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
             p.setOrRemove(PIN_RECOVERY, next.pinRecoveryHash)
             p[LOCKED_CHANNELS] = next.lockedChannels
             p[LOCKED_GROUPS] = next.lockedGroups
+            p[LOCKED_PLAYLISTS] = next.lockedPlaylists
             p[LOCKED_PROFILES] = next.lockedProfiles
             p[SERIES_RECORDINGS] = next.seriesRecordings
             p[CATCHUP_GUESS] = next.catchupGuess
@@ -934,6 +937,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         pinRecoveryHash = p[PIN_RECOVERY],
         lockedChannels = p[LOCKED_CHANNELS] ?: emptySet(),
         lockedGroups = p[LOCKED_GROUPS] ?: emptySet(),
+        lockedPlaylists = p[LOCKED_PLAYLISTS] ?: emptySet(),
         lockedProfiles = p[LOCKED_PROFILES] ?: emptySet(),
         seriesRecordings = p[SERIES_RECORDINGS] ?: emptySet(),
         catchupGuess = p[CATCHUP_GUESS] ?: false,
@@ -1171,6 +1175,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         private val PIN_RECOVERY = stringPreferencesKey("parental_recovery_hash")
         private val LOCKED_CHANNELS = stringSetPreferencesKey("locked_channels")
         private val LOCKED_GROUPS = stringSetPreferencesKey("locked_groups")
+        private val LOCKED_PLAYLISTS = stringSetPreferencesKey("locked_playlists")
         private val LOCKED_PROFILES = stringSetPreferencesKey("locked_profiles")
         private val SERIES_RECORDINGS = stringSetPreferencesKey("series_recordings")
         private val CATCHUP_GUESS = booleanPreferencesKey("catchup_guess")

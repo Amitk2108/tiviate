@@ -1,8 +1,12 @@
+This playlist is locked. Enter the PIN
 What's new in Tiviate %s
 Don't show this after updates
 No setting matches "%s".
 Search settings
 Search results
+Lock with the PIN
+You choose a PIN first. Then switching to this playlist, playing its channels and changing it here ask for the PIN.
+Switching to this playlist, playing its channels and changing it here ask for the PIN.
 Show what's new after an update
 A few lines about the new version, once, the first time it opens.
 Already syncing on another device? On it, choose Settings → Sync → "Link a device with a one-time code" and enter that code here (its sync code works too):

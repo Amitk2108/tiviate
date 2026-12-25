@@ -28,6 +28,20 @@ class ParentalTest {
         assertFalse("no PIN set: nothing to ask", Profiles.needsPin(s.copy(pinHash = null), active = me, target = dad))
     }
 
+    /** A user's wish: a playlist locked with the PIN locks every channel and film of it, and only of it. */
+    @Test
+    fun aLockedPlaylistLocksItsChannelsAndFilms() {
+        val s = AppSettings(pinHash = Parental.hash("1234"), lockedPlaylists = setOf("3"))
+        assertTrue(Parental.playlistLocked(s, 3))
+        assertFalse("another playlist", Parental.playlistLocked(s, 4))
+        assertTrue("any of its channels", Parental.locked(s, channel("a", "News")))
+        assertTrue("one without a group too", Parental.locked(s, channel("b", null)))
+        assertFalse("another playlist's channel", Parental.locked(s, channel("a", "News").copy(playlistId = 4)))
+        assertTrue("its films", Parental.libraryLocked(s, 3, series = false, "Action"))
+        assertFalse("no PIN, no lock", Parental.playlistLocked(s.copy(pinHash = null), 3))
+        assertFalse(Parental.locked(s.copy(pinHash = null), channel("a", "News")))
+    }
+
     /** Reddit (WillingObscurity): a locked Movies & Series group locks its titles, apart from a TV group of the same name. */
     @Test
     fun aLockedLibraryGroupLocksItsTitlesOnly() {

@@ -268,6 +268,7 @@ class PlayerViewModel(private val graph: AppGraph) : ViewModel() {
     }
 
     fun switchPlaylist(id: Long) {
+        if (controller.needsPlaylistPin(id) { switchPlaylist(id) }) return
         viewModelScope.launch {
             savedGroup = null
             graph.settings.update { it.copy(activePlaylistId = id, lastChannelKey = null, lastGroup = null) }

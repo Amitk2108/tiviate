@@ -165,6 +165,7 @@ class GuideViewModel(private val graph: AppGraph) : ViewModel() {
 
     /** Shows another playlist: its first (or last watched) channel starts in the preview. */
     fun switchPlaylist(id: Long) {
+        if (graph.player.needsPlaylistPin(id) { switchPlaylist(id) }) return
         // At once, before anything can save the old playlist's group for the new one.
         _category.value = Category.All
         savedGroup = Category.remember(Category.All)

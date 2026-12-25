@@ -422,7 +422,7 @@ fun AppRoot() {
             }
             when {
                 pinRequest != null -> app.tiviate.ui.components.PinDialog(
-                    t("This channel is locked. Enter the PIN"),
+                    if (graph.player.pinForPlaylist) t("This playlist is locked. Enter the PIN") else t("This channel is locked. Enter the PIN"),
                     onPin = { pin -> unlock(pin).also { ok -> if (ok) { val retry = pinRequest; graph.player.pinRequest.value = null; retry?.invoke() } } },
                     onCancel = { graph.player.pinRequest.value = null },
                 )

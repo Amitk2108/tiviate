@@ -1528,7 +1528,7 @@ private fun ParentalSection() {
                 if (step == PinStep.CHECK_THEN_NEW) {
                     step = PinStep.NEW
                 } else {
-                    scope.launch { graph.settings.update { it.copy(pinHash = null, pinRecoveryHash = null, lockedChannels = emptySet(), lockedGroups = emptySet(), lockSettings = false) } }
+                    scope.launch { graph.settings.update { it.copy(pinHash = null, pinRecoveryHash = null, lockedChannels = emptySet(), lockedGroups = emptySet(), lockedPlaylists = emptySet(), lockSettings = false) } }
                     note = t("Parental control is off")
                     step = null
                 }
@@ -1713,6 +1713,32 @@ private fun PlaylistCard(index: Int, p: PlaylistEntity, active: Boolean, movable
         graph.playlists.setLoad(p.id, live, movies, series)
         graph.playlists.sync(p.id).collect { }
     }
+    // Lock with the PIN: what changes this playlist asks for the PIN first ([pinThen] runs once it is right).
+    val settings by graph.settings.settings.collectAsStateWithLifecycle(graph.settings.latest)
+    val unlocked by graph.player.unlocked.collectAsStateWithLifecycle()
+    val locked = Parental.playlistLocked(settings, p.id)
+    var pinThen by remember { mutableStateOf<(() -> Unit)?>(null) }
+    fun guarded(then: () -> Unit) { if (locked && !unlocked) pinThen = then else then() }
+    // No PIN yet: one is chosen (typed twice) and the playlist locked with it. null = not choosing, "" = the first time.
+    var newPin by remember { mutableStateOf<String?>(null) }
+    var lockNote by remember { mutableStateOf<String?>(null) }
+    pinThen?.let { then ->
+        PinWindow(t("This playlist is locked. Enter the PIN"), { pin -> Parental.matches(settings, pin).also { if (it) { graph.player.unlock(); pinThen = null; then() } } }) { pinThen = null }
+    }
+    newPin?.let { firstPin ->
+        if (firstPin.isEmpty()) PinWindow(t("Choose a 4-digit PIN"), { pin -> newPin = pin; true }) { newPin = null }
+        else PinWindow(t("Enter the same PIN again"), { pin ->
+            if (pin == firstPin) {
+                graph.appScope.launch { graph.settings.update { it.copy(pinHash = Parental.hash(pin), lockedPlaylists = it.lockedPlaylists + p.id.toString()) } }
+                graph.player.unlock()
+                lockNote = t("PIN saved")
+            } else {
+                lockNote = t("The PINs didn't match. Try again.")
+            }
+            newPin = null
+            true
+        }) { newPin = null }
+    }
     var prefixes by remember(p.id, p.namePrefixes) { mutableStateOf(p.namePrefixes.orEmpty()) }
     var suffixes by remember(p.id, p.nameSuffixes) { mutableStateOf(p.nameSuffixes.orEmpty()) }
     LaunchedEffect(p.id, p.lastSyncAt) {
@@ -1774,7 +1800,7 @@ private fun PlaylistCard(index: Int, p: PlaylistEntity, active: Boolean, movable
         }
     }, tag = "playlist_refresh_$index", icon = Icons.Rounded.Refresh)
     NavRow(t("Edit"), { nav.push(Screen.AddPlaylist(p.type, editId = p.id)) }, tag = "playlist_edit_$index", icon = Icons.Rounded.Edit)
-    NavRow(t("Names editor"), { namesEditor = true }, tag = "playlist_names_$index", icon = Icons.Rounded.TextFields)
+    NavRow(t("Names editor"), { guarded { namesEditor = true } }, tag = "playlist_names_$index", icon = Icons.Rounded.TextFields)
     // Reddit (ariadri): in the scrolling list the remote couldn't get from the fields to Apply. Its own window, as
     // "Choose countries": the fields and the buttons together, Back cancels.
     if (namesEditor) androidx.compose.ui.window.Dialog(
@@ -1802,7 +1828,7 @@ private fun PlaylistCard(index: Int, p: PlaylistEntity, active: Boolean, movable
     }
     if (hasLibrary) {
         NavRow(
-            t("What to load"), { loadChoices = !loadChoices }, tag = "playlist_load_$index", icon = Icons.Rounded.Tune,
+            t("What to load"), { guarded { loadChoices = !loadChoices } }, tag = "playlist_load_$index", icon = Icons.Rounded.Tune,
             caption = if (loadChoices) t("Turn off what you don't watch from this account: it loads faster and uses less storage. The playlist updates now.") else null,
         )
         if (loadChoices) {
@@ -1811,15 +1837,35 @@ private fun PlaylistCard(index: Int, p: PlaylistEntity, active: Boolean, movable
             ToggleRow(t("Series"), p.loadSeries, { setLoad(series = !p.loadSeries) }, tag = "playlist_load_series_$index")
         }
     }
-    if (countries.size > 1) NavRow(t("Choose countries"), { choosingCountries = true }, tag = "playlist_countries_$index", icon = Icons.Rounded.Public)
-    if (!active) NavRow(if (p.enabled) t("Turn off") else t("Turn on"), { scope.launch { graph.playlists.setEnabled(p.id, !p.enabled) } }, tag = "playlist_enabled_$index", icon = Icons.Rounded.PowerSettingsNew)
+    if (countries.size > 1) NavRow(t("Choose countries"), { guarded { choosingCountries = true } }, tag = "playlist_countries_$index", icon = Icons.Rounded.Public)
+    ToggleRow(t("Lock with the PIN"), locked, {
+        lockNote = null
+        when {
+            settings.pinHash == null -> newPin = ""
+            locked -> guarded { graph.appScope.launch { graph.settings.update { it.copy(lockedPlaylists = it.lockedPlaylists - p.id.toString()) } } }
+            else -> graph.appScope.launch { graph.settings.update { it.copy(lockedPlaylists = it.lockedPlaylists + p.id.toString()) } }
+        }
+    }, tag = "playlist_lock_$index", icon = Icons.Rounded.Lock, caption = lockNote ?: if (settings.pinHash == null) {
+        t("You choose a PIN first. Then switching to this playlist, playing its channels and changing it here ask for the PIN.")
+    } else {
+        t("Switching to this playlist, playing its channels and changing it here ask for the PIN.")
+    })
+    if (!active) NavRow(if (p.enabled) t("Turn off") else t("Turn on"), { guarded { scope.launch { graph.playlists.setEnabled(p.id, !p.enabled) } } }, tag = "playlist_enabled_$index", icon = Icons.Rounded.PowerSettingsNew)
     if (movable) {
         // Always shown (a no-op at the ends) so the focused row never vanishes on TV.
         NavRow(t("Move up"), { scope.launch { graph.playlists.move(p.id, up = true) } }, tag = "playlist_up_$index", icon = Icons.Rounded.ArrowUpward)
         NavRow(t("Move down"), { scope.launch { graph.playlists.move(p.id, up = false) } }, tag = "playlist_down_$index", icon = Icons.Rounded.ArrowDownward)
     }
-    NavRow(t("Delete"), onDelete, tag = "playlist_delete_$index", icon = Icons.Rounded.Delete, danger = true)
+    NavRow(t("Delete"), { guarded(onDelete) }, tag = "playlist_delete_$index", icon = Icons.Rounded.Delete, danger = true)
     Box(Modifier) // ends this playlist's panel: the next playlist gets its own
+}
+
+/** The PIN pad in its own window over Settings: inside the scrolling list of settings it would be cut to the list. */
+@Composable
+private fun PinWindow(title: String, onPin: (String) -> Boolean, onCancel: () -> Unit) = androidx.compose.ui.window.Dialog(
+    onCancel, androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
+) {
+    androidx.compose.runtime.CompositionLocalProvider(app.tiviate.ui.components.LocalRowLeft provides null) { PinDialog(title, onPin, onCancel) }
 }
 
 @Composable
