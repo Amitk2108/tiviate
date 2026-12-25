@@ -3,7 +3,7 @@ package app.tiviate.data.ai
 
 import app.tiviate.data.*
 
-/** Every Settings row the assistant knows: 189 rows, 120 of them it can change. */
+/** Every Settings row the assistant knows: 197 rows, 123 of them it can change. */
 internal val SETTINGS_CATALOGUE: List<SettingInfo> = listOf(
     SettingInfo("setting_profiles", "Profiles", "Profiles", null, "Everyone who watches gets their own favourites, recent channels, Continue watching, My list and teams; Tiviate asks who's watching when it starts. A kids profile shows only the groups you choose, and leaving it needs the PIN."),
     SettingInfo("setting_add_profile", "Add profile", "Profiles", null, null),
@@ -47,6 +47,12 @@ internal val SETTINGS_CATALOGUE: List<SettingInfo> = listOf(
     SettingInfo("setting_record_late", "End recordings late", "Recording", null, null, Change.Choice(listOf("0", "2", "5", "10", "15", "30", "45", "60", "90").map { it to it }, { it.recordLateMin.toString() }, { s, v -> s.copy(recordLateMin = v.toInt()) })),
     SettingInfo("setting_downloads", "Download films and episodes", "Recording", null, "A Download button on films, and hold OK on an episode. Downloads are kept, played and deleted with the recordings; while one downloads it uses one of your provider's connections.", Change.Switch({ it.downloads }, { s, v -> s.copy(downloads = v) })),
     SettingInfo("setting_open_recordings", "Open recordings", "Recording", null, null),
+    SettingInfo("setting_nas", "Save recordings to a network folder", "Recording", "Network folder", "Recordings are made on this device; when one ends, it is copied to a shared folder on your network (SMB: a NAS, a router's drive or a computer) over Wi-Fi or Ethernet, and leaves the device once the copy is checked. It plays from there. Downloads stay on the device.", Change.Switch({ it.nasEnabled }, { s, v -> s.copy(nasEnabled = v) })),
+    SettingInfo("setting_nas_host", "Server", "Recording", "Network folder", null),
+    SettingInfo("setting_nas_share", "Shared folder", "Recording", "Network folder", null),
+    SettingInfo("setting_nas_folder", "Folder in it", "Recording", "Network folder", null),
+    SettingInfo("setting_nas_user", "User name", "Recording", "Network folder", null),
+    SettingInfo("setting_nas_password", "Password", "Recording", "Network folder", null),
     SettingInfo("setting_hide_adult", "Hide adult films and series", "Parental control", null, "The ones the provider marks for adults, and the ones whose name or group says XXX, 18+ or Adult, in every group. Providers send no age ratings, so some may still show."),
     SettingInfo("setting_pin_set", "Set a PIN", "Parental control", null, null),
     SettingInfo("setting_lock_settings", "Lock Settings too", "Parental control", null, null),
@@ -107,6 +113,7 @@ internal val SETTINGS_CATALOGUE: List<SettingInfo> = listOf(
     SettingInfo("setting_failover_siblings", "Try the channel's other sources in the same list", "Playback", "Live TV and the archive", "Multi-source lists (one channel listed with several links) play the next link when one fails.", Change.Switch({ it.failoverWithinPlaylist }, { s, v -> s.copy(failoverWithinPlaylist = v) })),
     SettingInfo("setting_film_speed", "Speed button for films and episodes", "Playback", "Films and series", "Play films and episodes from 0.5× to 2×. Live channels always play at normal speed.", Change.Switch({ it.filmSpeed }, { s, v -> s.copy(filmSpeed = v) })),
     SettingInfo("setting_auto_next", "Play the next episode automatically", "Playback", "Films and series", null, Change.Switch({ it.autoNextEpisode }, { s, v -> s.copy(autoNextEpisode = v) })),
+    SettingInfo("setting_intro_db", "Skip intro times from IntroDB", "Playback", "Films and series", "Episodes offer Skip intro, Skip recap and, at the credits, Next episode, from times viewers share on introdb.app. To find the series, IntroDB gets its IMDb id (looked up with your TMDB key), season and episode. Your own \"Intro ends here\" comes first.", Change.Switch({ it.introDb }, { s, v -> s.copy(introDb = v) })),
     SettingInfo("setting_multiview_layout", "Multi-view", "Playback", "More", null),
     SettingInfo("setting_external", "Always open channels in another player", "Playback", "More", null),
     SettingInfo("setting_pip_home", "Picture-in-picture when Home is pressed", "Playback", "More", null, Change.Switch({ it.pipOnHome }, { s, v -> s.copy(pipOnHome = v) })),

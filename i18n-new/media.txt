@@ -1,0 +1,28 @@
+Skip recap
+Skip intro times from IntroDB
+Episodes offer Skip intro, Skip recap and, at the credits, Next episode, from times viewers share on introdb.app. To find the series, IntroDB gets its IMDb id (looked up with your TMDB key), season and episode. Your own "Intro ends here" comes first.
+Notify me
+Notifications on
+New episode of %s: %s
+On the network folder
+Copying to the network folder…
+On this device until it's copied to the network folder (on Wi-Fi or Ethernet)
+On this device: it couldn't be copied to the network folder
+On this device
+Network folder
+Save recordings to a network folder
+Recordings are made on this device; when one ends, it is copied to a shared folder on your network (SMB: a NAS, a router's drive or a computer) over Wi-Fi or Ethernet, and leaves the device once the copy is checked. It plays from there. Downloads stay on the device.
+Shared folder
+Folder in it
+User name
+Guest
+Testing…
+Test
+Set the server and the shared folder first.
+Couldn't use the folder: %s
+Works: Tiviate can write to the folder.
+Name or address, like nas.local or 192.168.1.20
+Its name on the server, like Recordings
+Like TV/Tiviate (empty: the shared folder itself)
+Empty for guest access
+Copy again

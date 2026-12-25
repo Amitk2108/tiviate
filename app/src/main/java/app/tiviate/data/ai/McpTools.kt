@@ -558,6 +558,7 @@ internal class McpTools(
             "parental_pin_hash",
             "parental_recovery_hash",
             "phone_fixed_code",
+            "nas_pass",
         )
         private val URL_WITH_USERINFO = Regex("://[^/@\\s]+@")
 

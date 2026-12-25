@@ -207,6 +207,8 @@ data class AppSettings(
     val oneNumberForRepeats: Boolean = false,
     /** Movies & Series: when an episode ends, the next one plays. */
     val autoNextEpisode: Boolean = true,
+    /** Skip intro / recap and Next episode at the credits from IntroDB's times (introdb.app; off until the viewer turns it on). */
+    val introDb: Boolean = false,
     /** The viewer's own keys for online extras (Settings → API keys); null = not used. */
     val tmdbKey: String? = null,
     val omdbKey: String? = null,
@@ -298,8 +300,18 @@ data class AppSettings(
     val lockSettings: Boolean = false,
     /** Programme reminders, as [Reminders.encode] writes them. */
     val reminders: Set<String> = emptySet(),
+    /** Series with "Notify me" on, as [Follows.encode] writes them (JSON). */
+    val followedSeries: String? = null,
     /** Where recordings go (a folder from [app.tiviate.data.record.Recordings.folders]); null = the device. */
     val recordingFolder: String? = null,
+    /** Finished recordings are copied to a network folder (SMB) and leave the device ([app.tiviate.data.record.NasConfig]). */
+    val nasEnabled: Boolean = false,
+    val nasHost: String? = null,
+    val nasShare: String? = null,
+    val nasFolder: String? = null,
+    val nasUser: String? = null,
+    /** Kept on this device only (never in a backup or a synced setup). */
+    val nasPass: String? = null,
     val lastUpdateCheck: Long = 0,
     // Sync between devices (Settings → Sync). Kept on this device only: never in backups or synced setups ("sync_" keys).
     /** off, cloud (a sync code), wifi, drive, webdav or folder. */
@@ -649,6 +661,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
             p[SKIP_HIDDEN_GROUPS] = next.skipHiddenGroups
             p[ONE_NUMBER_REPEATS] = next.oneNumberForRepeats
             p[AUTO_NEXT_EPISODE] = next.autoNextEpisode
+            p[INTRO_DB] = next.introDb
             p.setOrRemove(TMDB_KEY, next.tmdbKey)
             p.setOrRemove(OMDB_KEY, next.omdbKey)
             p.setOrRemove(OPENSUBTITLES_KEY, next.openSubtitlesKey)
@@ -704,7 +717,14 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
             p[CATCHUP_GUESS] = next.catchupGuess
             p[LOCK_SETTINGS] = next.lockSettings
             p[REMINDERS] = next.reminders
+            p.setOrRemove(FOLLOWED_SERIES, next.followedSeries)
             p.setOrRemove(RECORDING_FOLDER, next.recordingFolder)
+            p[NAS_ENABLED] = next.nasEnabled
+            p.setOrRemove(NAS_HOST, next.nasHost)
+            p.setOrRemove(NAS_SHARE, next.nasShare)
+            p.setOrRemove(NAS_FOLDER, next.nasFolder)
+            p.setOrRemove(NAS_USER, next.nasUser)
+            p.setOrRemove(NAS_PASS, next.nasPass)
             p[LAST_UPDATE_CHECK] = next.lastUpdateCheck
             p[SYNC_MODE] = next.syncMode
             p[SYNC_AUTO] = next.syncAuto
@@ -882,6 +902,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         skipHiddenGroups = p[SKIP_HIDDEN_GROUPS] ?: false,
         oneNumberForRepeats = p[ONE_NUMBER_REPEATS] ?: false,
         autoNextEpisode = p[AUTO_NEXT_EPISODE] ?: true,
+        introDb = p[INTRO_DB] ?: false,
         tmdbKey = p[TMDB_KEY],
         omdbKey = p[OMDB_KEY],
         openSubtitlesKey = p[OPENSUBTITLES_KEY],
@@ -946,7 +967,14 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         catchupGuess = p[CATCHUP_GUESS] ?: false,
         lockSettings = p[LOCK_SETTINGS] ?: false,
         reminders = p[REMINDERS] ?: emptySet(),
+        followedSeries = p[FOLLOWED_SERIES],
         recordingFolder = p[RECORDING_FOLDER],
+        nasEnabled = p[NAS_ENABLED] ?: false,
+        nasHost = p[NAS_HOST],
+        nasShare = p[NAS_SHARE],
+        nasFolder = p[NAS_FOLDER],
+        nasUser = p[NAS_USER],
+        nasPass = p[NAS_PASS],
         lastUpdateCheck = p[LAST_UPDATE_CHECK] ?: 0L,
         syncMode = p[SYNC_MODE] ?: "off",
         syncAuto = p[SYNC_AUTO] ?: true,
@@ -1130,6 +1158,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         private val SKIP_HIDDEN_GROUPS = booleanPreferencesKey("skip_hidden_groups")
         private val ONE_NUMBER_REPEATS = booleanPreferencesKey("one_number_for_repeats")
         private val AUTO_NEXT_EPISODE = booleanPreferencesKey("auto_next_episode")
+        private val INTRO_DB = booleanPreferencesKey("intro_db")
         private val TMDB_KEY = stringPreferencesKey("tmdb_key")
         private val OMDB_KEY = stringPreferencesKey("omdb_key")
         private val OPENSUBTITLES_KEY = stringPreferencesKey("opensubtitles_key")
@@ -1185,7 +1214,14 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         private val CATCHUP_GUESS = booleanPreferencesKey("catchup_guess")
         private val LOCK_SETTINGS = booleanPreferencesKey("lock_settings")
         private val REMINDERS = stringSetPreferencesKey("reminders")
+        private val FOLLOWED_SERIES = stringPreferencesKey("followed_series")
         private val RECORDING_FOLDER = stringPreferencesKey("recording_folder")
+        private val NAS_ENABLED = booleanPreferencesKey("nas_enabled")
+        private val NAS_HOST = stringPreferencesKey("nas_host")
+        private val NAS_SHARE = stringPreferencesKey("nas_share")
+        private val NAS_FOLDER = stringPreferencesKey("nas_folder")
+        private val NAS_USER = stringPreferencesKey("nas_user")
+        private val NAS_PASS = stringPreferencesKey("nas_pass")
         private val LAST_UPDATE_CHECK = longPreferencesKey("last_update_check")
         private val SYNC_MODE = stringPreferencesKey("sync_mode")
         private val SYNC_AUTO = booleanPreferencesKey("sync_auto")
@@ -1205,11 +1241,13 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         /** Settings this device keeps to itself: never in a backup or a synced setup. */
         // The phone link's fixed code (PR #181) and local MCP server settings stay on this device, out of backups and sync.
         fun deviceOnly(key: String) = key.startsWith("sync_") || key.startsWith("mcp_") || key == "last_update_check" || key == "ai_key" || key == "phone_fixed_code" ||
-            key == "seen_version_code"
+            key == "seen_version_code" || key == "nas_pass"
         /** Also left out of a synced setup (a backup keeps them): where this device is, its profile and folders, its upgrade step. */
         fun syncLocal(key: String) = deviceOnly(key) || key in SYNC_LOCAL
         private val SYNC_LOCAL = setOf(
             "last_channel_key", "last_channel_playlist", "last_group", "active_profile", "recording_folder", "logo_folder",
+            // The network folder this device copies its recordings to: another device would copy there without its password.
+            "nas_enabled", "nas_host", "nas_share", "nas_folder", "nas_user",
             "defaults_version", "skipped_update",
             // Reddit (n8th8n): what suits this box's decoders, screen and speakers. Tunnelling that fixed a Sony travelled to
             // an onn box, and synced back off again, bringing the stutter back.

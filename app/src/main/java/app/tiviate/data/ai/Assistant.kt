@@ -942,7 +942,7 @@ class Assistant internal constructor(
         val r = id.toLongOrNull()?.let { graph.db.recordings().get(it) } ?: return "No recording $id."
         val path = r.path?.takeIf { r.status == app.tiviate.data.db.RecordingStatus.DONE || r.status == app.tiviate.data.db.RecordingStatus.RECORDING }
             ?: return "\"${r.title}\" has no file to play yet (${r.status})."
-        effects += Effect.Go(Screen.VodPlayer(app.tiviate.data.VodPlay(r.playlistId, "recording:${r.id}", "${r.title} · ${r.channelName}", null, java.io.File(path).toURI().toString())))
+        effects += Effect.Go(Screen.VodPlayer(app.tiviate.data.VodPlay(r.playlistId, "recording:${r.id}", "${r.title} · ${r.channelName}", null, app.tiviate.data.record.Recordings.playUrl(path))))
         return "Playing the recording of \"${r.title}\"."
     }
 

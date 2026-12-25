@@ -97,6 +97,8 @@ class TiviateActivity : ComponentActivity() {
         }
         lifecycleScope.launch(Dispatchers.IO) {
             SyncScheduler.schedulePeriodic(this@TiviateActivity, graph.settings.settings.first().updateIntervalHours)
+            // Series followed on another device or in a restored backup ("Notify me") get their daily check here too.
+            if (app.tiviate.data.Follows.decode(graph.settings.settings.first().followedSeries).isNotEmpty()) app.tiviate.data.Follows.schedule(this@TiviateActivity, true)
         }
         // Sleep timer fired: playback has stopped; leave the app so the TV can go to sleep.
         lifecycleScope.launch {

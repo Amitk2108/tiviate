@@ -142,6 +142,8 @@ dependencies {
     implementation(libs.coil.compose)
     implementation(libs.coil.network.okhttp)
     implementation(libs.coil.svg)
+    // Recordings copied to a network folder (Settings → Recording) and played from it.
+    implementation(libs.smbj)
 
     debugImplementation(libs.compose.ui.tooling)
     debugImplementation(libs.compose.ui.test.manifest)

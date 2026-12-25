@@ -30,7 +30,10 @@ import androidx.tv.material3.Text
 import app.tiviate.data.VodPlay
 import app.tiviate.data.db.RecordingEntity
 import app.tiviate.data.db.RecordingStatus
+import app.tiviate.data.record.NetworkFolder
 import app.tiviate.data.record.Recordings
+import androidx.work.WorkInfo
+import kotlinx.coroutines.flow.map
 import app.tiviate.ui.LocalGraph
 import app.tiviate.ui.LocalNavigator
 import app.tiviate.ui.Screen
@@ -40,7 +43,6 @@ import app.tiviate.ui.player.focusSoon
 import app.tiviate.ui.t
 import app.tiviate.ui.tf
 import app.tiviate.ui.theme.Tokens
-import java.io.File
 import kotlinx.coroutines.launch
 
 /** Recordings: the ones to come, the one running, and the finished ones to watch or delete. */
@@ -59,10 +61,16 @@ fun RecordingsScreen() {
     var notice by remember { mutableStateOf<String?>(null) }
     // Android 9 and older: Download needs the storage permission, asked as Back up now asks it; OK again saves.
     val writePermission = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { }
+    // Settings → Recording → network folder: where each recording is, and its copy on the way there.
+    val nasOn by remember { graph.settings.screenSettings.map { it.nasEnabled } }.collectAsStateWithLifecycle(false)
+    val copies by remember { androidx.work.WorkManager.getInstance(context).getWorkInfosByTagFlow(NetworkFolder.TAG) }.collectAsStateWithLifecycle(emptyList())
+    val copyState = remember(copies) {
+        copies.mapNotNull { w -> w.tags.firstNotNullOfOrNull { tag -> tag.takeIf { it.startsWith("nas-copy:") }?.removePrefix("nas-copy:")?.toLongOrNull() }?.let { it to w.state } }.toMap()
+    }
 
     fun play(r: RecordingEntity) {
         val path = r.path ?: return
-        nav.push(Screen.VodPlayer(VodPlay(r.playlistId, "recording:${r.id}", "${r.title} · ${r.channelName}", null, File(path).toURI().toString())))
+        nav.push(Screen.VodPlayer(VodPlay(r.playlistId, "recording:${r.id}", "${r.title} · ${r.channelName}", null, Recordings.playUrl(path))))
     }
 
     Column(Modifier.fillMaxSize().padding(Tokens.SafeMargin).testTag("recordings_screen"), verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -83,7 +91,8 @@ fun RecordingsScreen() {
                         android.text.format.DateFormat.getTimeFormat(context).format(java.util.Date(r.startMs))
                     val size = if (r.bytes > 0) "  ·  " + android.text.format.Formatter.formatShortFileSize(context, r.bytes) else ""
                     Text("${r.channelName}  ·  $time${if (r.url == null) "  ·  " + clock(r.stopMs - r.startMs) else ""}$size", style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
-                    Text(statusLabel(r), style = TextStyle(color = if (r.status == RecordingStatus.FAILED) Tokens.Danger else Tokens.Cyan, fontSize = Tokens.CaptionSize))
+                    val where = whereLabel(r, copyState[r.id], nasOn)
+                    Text(statusLabel(r) + where?.let { "  ·  $it" }.orEmpty(), style = TextStyle(color = if (r.status == RecordingStatus.FAILED) Tokens.Danger else Tokens.Cyan, fontSize = Tokens.CaptionSize))
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
                         val firstModifier = if (i == 0) Modifier.focusRequester(first) else Modifier
                         when (r.status) {
@@ -107,6 +116,9 @@ fun RecordingsScreen() {
                                 }
                             }, tag = "recording_save_$i")
                         }
+                        if (copyState[r.id] == WorkInfo.State.FAILED && !NetworkFolder.isRemote(r.path)) {
+                            ActionButton(t("Copy again"), { graph.appScope.launch { NetworkFolder.queueIfOn(context, r.id) } }, tag = "recording_copy_$i")
+                        }
                         if (r.status != RecordingStatus.RECORDING) {
                             val busy = r.id in deleting
                             ActionButton(if (busy) t("Deleting…") else t("Delete"), {
@@ -121,6 +133,18 @@ fun RecordingsScreen() {
             }
         }
     }
+}
+
+/** Where a finished recording is: on the network folder, on its way there, or on this device (said only once the network folder was used). */
+@Composable
+private fun whereLabel(r: RecordingEntity, copy: WorkInfo.State?, nasOn: Boolean): String? = when {
+    NetworkFolder.isRemote(r.path) -> t("On the network folder")
+    r.status != RecordingStatus.DONE -> null
+    copy == WorkInfo.State.RUNNING -> t("Copying to the network folder…")
+    copy == WorkInfo.State.ENQUEUED || copy == WorkInfo.State.BLOCKED -> t("On this device until it's copied to the network folder (on Wi-Fi or Ethernet)")
+    copy == WorkInfo.State.FAILED -> t("On this device: it couldn't be copied to the network folder")
+    nasOn -> t("On this device")
+    else -> null
 }
 
 @Composable
