@@ -135,7 +135,7 @@ class PlayerViewModel(private val graph: AppGraph) : ViewModel() {
         .flatMapLatest { repo.favoriteKeys(it.id) }
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptySet())
 
-    val customGroups: StateFlow<List<app.tiviate.data.db.CustomGroupEntity>> = repo.customGroups()
+    val customGroups: StateFlow<List<app.tiviate.data.db.CustomGroupEntity>> = _playlist.filterNotNull().flatMapLatest { repo.customGroupsIn(it.id) }
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
     val groups: StateFlow<List<CategoryRow>> = _playlist.filterNotNull()

@@ -147,6 +147,9 @@ class ChannelRepository(
     /** The viewer's own groups: the same in every playlist. */
     fun customGroups(): Flow<List<CustomGroupEntity>> = db.organise().customGroups()
 
+    /** The own groups [playlistId]'s lists show (see the query). */
+    fun customGroupsIn(playlistId: Long): Flow<List<CustomGroupEntity>> = db.organise().customGroupsIn(playlistId)
+
     @OptIn(ExperimentalCoroutinesApi::class)
     fun page(playlistId: Long, category: Category, includeHidden: Boolean = false): Flow<PagingData<ChannelEntity>> =
         combine(sortSetting.distinctUntilChanged(), favoritesSort.distinctUntilChanged(), repeatsAsSources.distinctUntilChanged()) { s, fav, fold ->

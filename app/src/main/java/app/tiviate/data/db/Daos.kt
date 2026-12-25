@@ -324,9 +324,21 @@ interface OrganiseDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun putGroupPref(p: GroupPrefEntity)
 
-    /** Every own group: they show in every playlist. */
+    /** Every own group (pickers: a channel of any playlist can join any of them). */
     @Query("SELECT * FROM custom_group ORDER BY position, id")
     fun customGroups(): Flow<List<CustomGroupEntity>>
+
+    /**
+     * A playlist's lists: the groups made in it, those holding one of its channels, and those mixing playlists. Each
+     * playlist's own "Sports" groups would otherwise all show in every playlist.
+     */
+    @Query(
+        """SELECT * FROM custom_group WHERE playlistId = :playlistId
+             OR id IN (SELECT groupId FROM custom_group_member WHERE playlistId = :playlistId)
+             OR id IN (SELECT groupId FROM custom_group_member GROUP BY groupId HAVING COUNT(DISTINCT playlistId) > 1)
+           ORDER BY position, id""",
+    )
+    fun customGroupsIn(playlistId: Long): Flow<List<CustomGroupEntity>>
 
     @Insert suspend fun insertCustomGroup(g: CustomGroupEntity): Long
     @Update suspend fun updateCustomGroup(g: CustomGroupEntity)
