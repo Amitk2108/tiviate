@@ -120,6 +120,9 @@ val NEWER_CARDS = mapOf("option_this_game" to "option_sources")
  *  profile and Settings stay where they are. */
 val DEFAULT_MENU_ENTRIES = listOf("rail_search", "rail_assistant", "rail_tv", "rail_sports", "rail_radar", "rail_library", "rail_recordings")
 
+/** How the TV guide looks: Tiviate's own, or flat blue like a classic cable box. */
+enum class GuideStyle(override val english: String) : Labelled { TIVIATE("Tiviate"), CABLE("Classic cable box") }
+
 /** How the TV guide marks programmes on air. */
 enum class GuideHighlight(override val english: String) : Labelled { ON_AIR("On-air programmes"), PROGRESS("Progress only"), NONE("None") }
 
@@ -300,6 +303,8 @@ data class AppSettings(
     /** The "Catch-up" badge in the corner while the archive plays (GitHub #105: some want it gone). */
     val catchupBadge: Boolean = true,
     val guideHighlight: GuideHighlight = GuideHighlight.ON_AIR,
+    /** Settings → Appearance → Guide style. */
+    val guideStyle: GuideStyle = GuideStyle.TIVIATE,
     /** Channel list and options close after this many idle seconds; 0 = stay until closed (10 by default: owner, discussion #42). */
     val panelTimeoutSec: Int = 10,
     /** Display mode chosen for single channels ("<playlistId>:<stableKey>"), overriding [displayMode]. */
@@ -729,6 +734,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
             p[DETAILS_BESIDE_LIST] = next.detailsBesideList
             p[CATCHUP_BADGE] = next.catchupBadge
             p[GUIDE_HIGHLIGHT] = next.guideHighlight.name
+            p[GUIDE_STYLE] = next.guideStyle.name
             p[PANEL_TIMEOUT] = next.panelTimeoutSec
             p[CHANNEL_DISPLAY] = next.channelDisplayModes.map { (k, v) -> "${v.name}=$k" }.toSet()
             p[CHANNEL_SUBTITLE_OFFSETS] = next.channelSubtitleOffsets.map { (k, v) -> "$v=$k" }.toSet()
@@ -980,6 +986,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         detailsBesideList = p[DETAILS_BESIDE_LIST] ?: true,
         catchupBadge = p[CATCHUP_BADGE] ?: true,
         guideHighlight = p[GUIDE_HIGHLIGHT]?.let { runCatching { GuideHighlight.valueOf(it) }.getOrNull() } ?: GuideHighlight.ON_AIR,
+        guideStyle = p[GUIDE_STYLE]?.let { runCatching { GuideStyle.valueOf(it) }.getOrNull() } ?: AppSettings().guideStyle,
         panelTimeoutSec = p[PANEL_TIMEOUT] ?: 10,
         channelDisplayModes = p[CHANNEL_DISPLAY].orEmpty().mapNotNull { entry ->
             val mode = runCatching { DisplayMode.valueOf(entry.substringBefore('=')) }.getOrNull() ?: return@mapNotNull null
@@ -1253,6 +1260,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         private val DETAILS_BESIDE_LIST = booleanPreferencesKey("details_beside_list")
         private val CATCHUP_BADGE = booleanPreferencesKey("catchup_badge")
         private val GUIDE_HIGHLIGHT = stringPreferencesKey("guide_highlight")
+        private val GUIDE_STYLE = stringPreferencesKey("guide_style")
         private val PANEL_TIMEOUT = intPreferencesKey("panel_timeout_sec")
         private val CHANNEL_DISPLAY = stringSetPreferencesKey("channel_display_modes")
         private val CHANNEL_SUBTITLE_OFFSETS = stringSetPreferencesKey("channel_subtitle_offsets")

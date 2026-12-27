@@ -137,6 +137,7 @@ private fun ProgrammeLine(channel: ChannelEntity, p: ProgrammeEntity, now: Long,
 /** "TV guide · This channel" above the TV guide: Up from the top row reaches them, Left and Right switch, a click picks one. */
 @Composable
 internal fun GuideTabs(listView: Boolean, focused: Boolean, onPick: (list: Boolean) -> Unit) {
+    val cable = LocalCableGuide.current
     Row(
         Modifier.padding(start = 4.dp, bottom = 6.dp).then(if (focused) Modifier.testTag("guide_tabs_focused") else Modifier),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -148,10 +149,10 @@ internal fun GuideTabs(listView: Boolean, focused: Boolean, onPick: (list: Boole
                 modifier = Modifier
                     .focusProperties { canFocus = false }
                     .clickable { onPick(list) }
-                    .background(if (on && focused) Tokens.Selector else if (on) Tokens.Raised else Color.Transparent, Tokens.PillShape)
+                    .background(if (on && focused) { if (cable) CableStyle.Highlight else Tokens.Selector } else if (on) { if (cable) CableStyle.Cell else Tokens.Raised } else Color.Transparent, Tokens.PillShape)
                     .padding(horizontal = 14.dp, vertical = 4.dp),
                 style = TextStyle(
-                    color = if (on && focused) Tokens.Background else if (on) Tokens.Text else Tokens.TextSecondary,
+                    color = if (cable) CableStyle.Text else if (on && focused) Tokens.Background else if (on) Tokens.Text else Tokens.TextSecondary,
                     fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold,
                 ),
             )
