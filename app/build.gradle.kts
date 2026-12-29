@@ -20,7 +20,7 @@ android {
         minSdk = 24
         targetSdk = if (play) 36 else 35
         versionCode = 80
-        versionName = if (play) "1.4.0" else "0.9.29"
+        versionName = if (play) "1.5.0" else "0.9.29"
         resValue("string", "app_name", if (play) "TVphile" else "Tiviate")
         testInstrumentationRunner = "app.tiviate.TiviateTestRunner"
         // Each instrumented test runs in a fresh process with cleared app data.
