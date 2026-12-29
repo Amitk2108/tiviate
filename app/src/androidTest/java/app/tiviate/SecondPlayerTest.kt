@@ -86,6 +86,25 @@ class SecondPlayerTest {
         assertTrue("back on mpv, the player chosen for the channel", engine.onSecondPlayer)
     }
 
+    /**
+     * Phones, "Keep playing in the background": mpv's sound goes on after Home (its picture put away), and the app answers
+     * on its screen's thread meanwhile.
+     */
+    @Test
+    fun keepPlayingInTheBackgroundKeepsTheSecondPlayersSound() {
+        org.junit.Assume.assumeTrue("phones only", app.tiviate.ui.forcedFormFactor != app.tiviate.ui.FormFactor.TV)
+        runBlocking { graph.settings.update { it.copy(backgroundPlayback = true) } }
+        val engine = graph.player.engine
+        onMain { engine.switchPlayer() }
+        rule.waitUntil(20_000) { engine.onSecondPlayer && engine.state.value.isPlaying }
+        androidx.test.uiautomator.UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).pressHome()
+        Thread.sleep(4_000)
+        val answered = java.util.concurrent.CountDownLatch(1)
+        android.os.Handler(android.os.Looper.getMainLooper()).post { answered.countDown() }
+        assertTrue("the app's screen thread answers", answered.await(3, java.util.concurrent.TimeUnit.SECONDS))
+        assertTrue("mpv still plays in the background", engine.onSecondPlayer && engine.state.value.isPlaying)
+    }
+
     /** The picture moves into the guide's preview and back to fullscreen while mpv plays: mpv keeps it, the app answers. */
     @Test
     fun theSecondPlayerFollowsThePictureIntoTheGuideAndBack() {

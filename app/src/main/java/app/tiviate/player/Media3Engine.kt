@@ -761,27 +761,26 @@ class Media3Engine(
         view.player = player
     }
 
-    /** mpv's stream stopped with its surface ([mpvSurface]): it opens again when the surface is back. */
+    /** mpv's picture was put away with its surface ([mpvSurface]): it comes back with the surface. */
     private var mpvSuspended = false
 
     /**
-     * The video surface comes and goes with the screen (the app hidden, the layout rebuilt): mpv follows it. Its stream stops
-     * first and opens again with the surface: taking mpv's picture output away mid-stream stalled it, and with it the app as
-     * it left the screen.
+     * The video surface comes and goes with the screen (the app hidden, the layout rebuilt): mpv follows it. Its video track
+     * goes off before the surface goes and on again with it: taking mpv's picture output away mid-stream stalled it, and
+     * with it the app as it left the screen. The sound goes on meanwhile.
      */
     private val mpvSurface = object : android.view.SurfaceHolder.Callback {
         override fun surfaceCreated(holder: android.view.SurfaceHolder) {
             if (!mpvActive) return
             if (!mpvSuspended) { mpvPlayer?.attach(holder.surface); return }
             mpvSuspended = false
-            val r = request ?: return
-            if (mpvPlayer?.start(r.url, r.headers, r.userAgent, holder.surface) != true) { leaveMpv(); startCurrent() }
+            mpvPlayer?.resumeVideo(holder.surface)
         }
         override fun surfaceChanged(holder: android.view.SurfaceHolder, format: Int, width: Int, height: Int) = Unit
         override fun surfaceDestroyed(holder: android.view.SurfaceHolder) {
             if (!mpvActive) return
             mpvSuspended = true
-            mpvPlayer?.stop()
+            mpvPlayer?.suspendVideo()
         }
     }
 

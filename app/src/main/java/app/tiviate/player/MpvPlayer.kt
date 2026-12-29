@@ -133,6 +133,7 @@ internal class MpvPlayer(private val context: Context) {
             headers.filterKeys { !it.equals("User-Agent", ignoreCase = true) }
                 .forEach { (k, v) -> m.command(arrayOf("change-list", "http-header-fields", "append", "$k: $v")) }
             m.setPropertyBoolean("pause", false)
+            m.setPropertyString("vid", "auto") // a channel after a hidden picture: its video again
             m.command(arrayOf("loadfile", url))
             true
         }
@@ -157,6 +158,22 @@ internal class MpvPlayer(private val context: Context) {
             m.setOptionString("force-window", "no")
             m.detachSurface()
         }
+    }
+
+    /**
+     * The picture's surface is going (the app hidden, a screen rebuilt): the video track is turned off first, so mpv's
+     * decoder stops cleanly instead of stalling without a surface; the sound goes on ("Keep playing in the background").
+     */
+    fun suspendVideo() {
+        if (mpv == null || surface == null) return
+        onMpv(Unit) { m -> m.setPropertyString("vid", "no") }
+        detach()
+    }
+
+    /** The surface is back: the picture on it again, with its video track. */
+    fun resumeVideo(target: Surface) {
+        attach(target)
+        onMpv(Unit) { m -> m.setPropertyString("vid", "auto") }
     }
 
     fun stop() {
