@@ -112,12 +112,12 @@ class SettingsTest {
             rule.onNodeWithTag("backup_pick").activate()
             rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("browser_system_picker") }
             // It opens in the folder the backup was saved to, listing only backups.
-            rule.waitUntil(5_000) { rule.textExists("📄  tiviate-backup-") }
+            rule.waitUntil(5_000) { rule.textExists("📄  tvphile-backup-") } // TVphile's backups since 1.6.0
             org.junit.Assert.assertFalse("only backups are listed", rule.textExists(".m3u"))
             Thread.sleep(500)
             androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand("screencap -p /sdcard/tiviate-restore-browser.png").close()
             Thread.sleep(800)
-            val file = androidx.compose.ui.test.hasText("📄  tiviate-backup-", substring = true)
+            val file = androidx.compose.ui.test.hasText("📄  tvphile-backup-", substring = true)
             rule.onAllNodes(androidx.compose.ui.test.hasClickAction() and (file or androidx.compose.ui.test.hasAnyDescendant(file)))[0].activate()
             rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("backup_confirm") && !rule.onAllNodesWithTagExists("browser_system_picker") }
         } finally {
@@ -153,7 +153,7 @@ class SettingsTest {
             val sent = org.json.JSONObject(fixtures.reports.single())
             assertEquals("report", sent.getString("kind"))
             assertEquals("Archive stays live", sent.getString("note"))
-            assertTrue("Tiviate's own events go with it", sent.getString("log").contains("Tiviate events:"))
+            assertTrue("the app's own events go with it", sent.getString("log").contains("${app.tiviate.APP_NAME} events:"))
         } finally {
             app.tiviate.data.Reports.relay = app.tiviate.data.Reports.RELAY
         }
@@ -340,7 +340,7 @@ class SettingsTest {
         rule.onNodeWithTag("setting_app_icon_group").activate() // folded away (discussion #83)
         rule.waitUntil(3_000) { rule.onAllNodesWithTagExists("app_icon_retro") }
         rule.onNodeWithTag("app_icon_retro").activate()
-        rule.waitUntil(3_000) { rule.textExists("The new icon appears after you leave Tiviate.") }
+        rule.waitUntil(3_000) { rule.textExists("The new icon appears after you leave ${app.tiviate.APP_NAME}.") }
         val context = ApplicationProvider.getApplicationContext<TiviateApp>()
         assertEquals("retro", AppIcons.pending(context)?.key)
         try {

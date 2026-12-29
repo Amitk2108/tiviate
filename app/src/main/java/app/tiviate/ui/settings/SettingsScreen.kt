@@ -457,7 +457,8 @@ private fun MoveBanner(compact: Boolean, selected: Boolean, onClick: () -> Unit)
         ) {
             SectionBadge(Section.MOVE, lit = true, size = if (compact) 28.dp else 36.dp)
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(t("Move to TVphile on Google Play"), maxLines = if (compact) 1 else 2, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Text, fontSize = if (compact) Tokens.BodySize else 15.5.sp, fontWeight = FontWeight.Bold))
+                // The TV's section list is narrow: the section's short name there.
+                Text(if (compact) Section.MOVE.label else t("Move to TVphile on Google Play"), maxLines = if (compact) 1 else 2, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Text, fontSize = if (compact) Tokens.BodySize else 15.5.sp, fontWeight = FontWeight.Bold))
                 if (!compact) Text(t("Install it, then move everything with one button"), style = TextStyle(color = Tokens.TextSecondary, fontSize = 12.sp))
             }
         }
@@ -2820,11 +2821,13 @@ private fun MoveToPlayRows() {
     val graph = LocalGraph.current
     val scope = rememberCoroutineScope()
     var installed by remember { mutableStateOf(app.tiviate.data.backup.AppMove.newAppInstalled(context)) }
+    var current by remember { mutableStateOf(app.tiviate.data.backup.AppMove.newAppTakesEverything(context)) }
     var sent by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
     var status by remember { mutableStateOf<String?>(null) }
     // Back from Google Play: installed now?
     androidx.lifecycle.compose.LifecycleResumeEffect(Unit) {
         installed = app.tiviate.data.backup.AppMove.newAppInstalled(context)
+        current = app.tiviate.data.backup.AppMove.newAppTakesEverything(context)
         onPauseOrDispose { }
     }
     Heading(t("Move to TVphile on Google Play"))
@@ -2833,7 +2836,12 @@ private fun MoveToPlayRows() {
         t("1. Install TVphile from Google Play"), { app.tiviate.data.backup.AppMove.openStore(context, pkg) }, tag = "move_install",
         caption = if (installed) t("Installed") else t("Opens its page on Google Play"),
     )
-    if (installed) NavRow(t("2. Move my data to TVphile"), {
+    // An older TVphile from Play (before 1.6.0) would leave this device's own settings behind: it is updated first.
+    if (installed && !current) NavRow(
+        t("2. Update TVphile on Google Play first"), { app.tiviate.data.backup.AppMove.openStore(context, pkg) }, tag = "move_update",
+        caption = t("Version 1.6.0 or newer takes every setting along"),
+    )
+    if (installed && current) NavRow(t("2. Move my data to TVphile"), {
         scope.launch {
             val json = app.tiviate.data.backup.Backup(graph.db, graph.settings, BuildConfig.VERSION_NAME).toMoveJson(app.tiviate.data.backup.AppMove.prefsJson(context))
             sent = runCatching { app.tiviate.data.backup.AppMove.send(context, json, pkg) }.getOrDefault(false)
@@ -3099,6 +3107,12 @@ private fun BackupRows() {
         val name = app.tiviate.data.backup.AppMove.newName ?: pkg
         NavRow(tf("Move everything to %s", name), {
             if (busy) return@NavRow
+            // An older TVphile from Play would leave this device's own settings behind: updated first (as on the move page).
+            if (app.tiviate.data.backup.AppMove.newAppInstalled(context) && !app.tiviate.data.backup.AppMove.newAppTakesEverything(context)) {
+                status = t("Version 1.6.0 or newer takes every setting along")
+                app.tiviate.data.backup.AppMove.openStore(context, pkg)
+                return@NavRow
+            }
             scope.launch {
                 val sent = runCatching { app.tiviate.data.backup.AppMove.send(context, backup.toMoveJson(app.tiviate.data.backup.AppMove.prefsJson(context)), pkg) }.getOrDefault(false)
                 if (!sent) status = tf("Install %s from Google Play, then try again.", name)

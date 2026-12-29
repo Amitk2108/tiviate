@@ -1520,10 +1520,12 @@
 "Tiviate is now TVphile": "Tiviate आता TVphile आहे",
 "Same app and features, with a new name and icon. It is on Google Play as TVphile too, where it updates by itself.": "तेच ॲप आणि वैशिष्ट्ये, नवीन नाव आणि आयकॉनसह. Google Play वरही ते TVphile आहे आणि तिथे आपोआप अपडेट होते.",
 "Move to Google Play in one step": "एका पायरीत Google Play वर",
-"In the GitHub version: Settings → About → Move to TVphile on Google Play. Install it, then move everything with one button.": "GitHub आवृत्तीत: सेटिंग्ज → माहिती → Google Play वरील TVphile वर जा. ते इन्स्टॉल करा, मग एका बटणाने सर्व काही हलवा.",
+"In the GitHub version: Settings → Move to TVphile on Google Play. Install it, then move everything with one button.": "GitHub आवृत्तीत: सेटिंग्ज → Google Play वरील TVphile वर जा. ते इन्स्टॉल करा, मग एका बटणाने सर्व काही हलवा.",
 "Move to Google Play": "Google Play वर जा",
 "Install it, then move everything with one button": "ते इन्स्टॉल करा, मग एका बटणाने सर्व काही हलवा",
 "Updates come from Google Play": "अपडेट Google Play वरून येतात",
 "Tiviate is an independent project. It is not affiliated with any other IPTV app or provider, and contains none of their code, images or text.": "Tiviate हा स्वतंत्र प्रकल्प आहे. तो इतर कोणत्याही IPTV ॲप किंवा पुरवठादाराशी संबंधित नाही, आणि त्यात त्यांचा कोणताही कोड, चित्रे किंवा मजकूर नाही.",
-"Works on TVs with Android 9 and older. Newer Android opens apps at start-up only with \"Display over other apps\", which the Google Play version doesn't ask for.": "Android 9 आणि जुन्या टीव्हीवर चालते. नवीन Android सुरू होताना ॲप फक्त \"इतर ॲप्सवर दाखवा\" परवानगी असल्यासच उघडते, जी Google Play आवृत्ती मागत नाही."
+"Works on TVs with Android 9 and older. Newer Android opens apps at start-up only with \"Display over other apps\", which the Google Play version doesn't ask for.": "Android 9 आणि जुन्या टीव्हीवर चालते. नवीन Android सुरू होताना ॲप फक्त \"इतर ॲप्सवर दाखवा\" परवानगी असल्यासच उघडते, जी Google Play आवृत्ती मागत नाही.",
+"2. Update TVphile on Google Play first": "2. आधी Google Play वर TVphile अपडेट करा",
+"Version 1.6.0 or newer takes every setting along": "आवृत्ती 1.6.0 किंवा नवीन सर्व सेटिंग्ज सोबत नेते"
 }

@@ -1520,10 +1520,12 @@
 "Tiviate is now TVphile": "Tiviate ಈಗ TVphile",
 "Same app and features, with a new name and icon. It is on Google Play as TVphile too, where it updates by itself.": "ಅದೇ ಆ್ಯಪ್ ಮತ್ತು ವೈಶಿಷ್ಟ್ಯಗಳು, ಹೊಸ ಹೆಸರು ಮತ್ತು ಐಕಾನ್‌ನೊಂದಿಗೆ. Google Play ನಲ್ಲೂ ಇದು TVphile, ಅಲ್ಲಿ ತಾನಾಗಿ ಅಪ್‌ಡೇಟ್ ಆಗುತ್ತದೆ.",
 "Move to Google Play in one step": "ಒಂದೇ ಹಂತದಲ್ಲಿ Google Play ಗೆ",
-"In the GitHub version: Settings → About → Move to TVphile on Google Play. Install it, then move everything with one button.": "GitHub ಆವೃತ್ತಿಯಲ್ಲಿ: ಸೆಟ್ಟಿಂಗ್‌ಗಳು → ಕುರಿತು → Google Play ನಲ್ಲಿ TVphile ಗೆ ಬದಲಿಸಿ. ಅದನ್ನು ಇನ್‌ಸ್ಟಾಲ್ ಮಾಡಿ, ನಂತರ ಒಂದೇ ಬಟನ್‌ನಲ್ಲಿ ಎಲ್ಲವನ್ನೂ ಸರಿಸಿ.",
+"In the GitHub version: Settings → Move to TVphile on Google Play. Install it, then move everything with one button.": "GitHub ಆವೃತ್ತಿಯಲ್ಲಿ: ಸೆಟ್ಟಿಂಗ್‌ಗಳು → Google Play ನಲ್ಲಿ TVphile ಗೆ ಬದಲಿಸಿ. ಅದನ್ನು ಇನ್‌ಸ್ಟಾಲ್ ಮಾಡಿ, ನಂತರ ಒಂದೇ ಬಟನ್‌ನಲ್ಲಿ ಎಲ್ಲವನ್ನೂ ಸರಿಸಿ.",
 "Move to Google Play": "Google Play ಗೆ ಬದಲಿಸಿ",
 "Install it, then move everything with one button": "ಅದನ್ನು ಇನ್‌ಸ್ಟಾಲ್ ಮಾಡಿ, ನಂತರ ಒಂದೇ ಬಟನ್‌ನಲ್ಲಿ ಎಲ್ಲವನ್ನೂ ಸರಿಸಿ",
 "Updates come from Google Play": "ಅಪ್‌ಡೇಟ್‌ಗಳು Google Play ನಿಂದ ಬರುತ್ತವೆ",
 "Tiviate is an independent project. It is not affiliated with any other IPTV app or provider, and contains none of their code, images or text.": "Tiviate ಸ್ವತಂತ್ರ ಯೋಜನೆ. ಇದು ಬೇರೆ ಯಾವುದೇ IPTV ಆ್ಯಪ್ ಅಥವಾ ಪೂರೈಕೆದಾರರೊಂದಿಗೆ ಸಂಬಂಧ ಹೊಂದಿಲ್ಲ, ಮತ್ತು ಅವರ ಯಾವುದೇ ಕೋಡ್, ಚಿತ್ರಗಳು ಅಥವಾ ಪಠ್ಯ ಇದರಲ್ಲಿಲ್ಲ.",
-"Works on TVs with Android 9 and older. Newer Android opens apps at start-up only with \"Display over other apps\", which the Google Play version doesn't ask for.": "Android 9 ಮತ್ತು ಹಳೆಯ ಟಿವಿಗಳಲ್ಲಿ ಕೆಲಸ ಮಾಡುತ್ತದೆ. ಹೊಸ Android ಆರಂಭದಲ್ಲಿ ಆ್ಯಪ್‌ಗಳನ್ನು \"ಇತರ ಆ್ಯಪ್‌ಗಳ ಮೇಲೆ ತೋರಿಸಿ\" ಅನುಮತಿಯಿದ್ದಾಗ ಮಾತ್ರ ತೆರೆಯುತ್ತದೆ, ಅದನ್ನು Google Play ಆವೃತ್ತಿ ಕೇಳುವುದಿಲ್ಲ."
+"Works on TVs with Android 9 and older. Newer Android opens apps at start-up only with \"Display over other apps\", which the Google Play version doesn't ask for.": "Android 9 ಮತ್ತು ಹಳೆಯ ಟಿವಿಗಳಲ್ಲಿ ಕೆಲಸ ಮಾಡುತ್ತದೆ. ಹೊಸ Android ಆರಂಭದಲ್ಲಿ ಆ್ಯಪ್‌ಗಳನ್ನು \"ಇತರ ಆ್ಯಪ್‌ಗಳ ಮೇಲೆ ತೋರಿಸಿ\" ಅನುಮತಿಯಿದ್ದಾಗ ಮಾತ್ರ ತೆರೆಯುತ್ತದೆ, ಅದನ್ನು Google Play ಆವೃತ್ತಿ ಕೇಳುವುದಿಲ್ಲ.",
+"2. Update TVphile on Google Play first": "2. ಮೊದಲು Google Play ನಲ್ಲಿ TVphile ಅಪ್‌ಡೇಟ್ ಮಾಡಿ",
+"Version 1.6.0 or newer takes every setting along": "ಆವೃತ್ತಿ 1.6.0 ಅಥವಾ ಹೊಸದು ಎಲ್ಲ ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ತೆಗೆದುಕೊಳ್ಳುತ್ತದೆ"
 }

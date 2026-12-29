@@ -94,7 +94,7 @@ fun WelcomeScreen() {
     val onTv = app.tiviate.ui.LocalFormFactor.current == app.tiviate.ui.FormFactor.TV
     val restore: @Composable () -> Unit = {
         latest?.let { f ->
-            ActionButton(t("Restore") + ": " + f.name.removePrefix("tiviate-backup-").removeSuffix(".json"), { graph.restoreRequest.value = f.uri }, tag = "welcome_restore_latest", icon = Icons.Rounded.Restore)
+            ActionButton(t("Restore") + ": " + f.name.substringAfter("-backup-").removeSuffix(".json"), { graph.restoreRequest.value = f.uri }, tag = "welcome_restore_latest", icon = Icons.Rounded.Restore)
         }
         // TVs: Tiviate's own folders, which the remote can use (Reddit, Sir-3842: Fire TV's picker showed the file but couldn't select it).
         ActionButton(t("Restore a backup"), { if (onTv) browsing = true else openPicker() }, tag = "welcome_restore", icon = Icons.Rounded.Restore)

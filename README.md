@@ -1,6 +1,8 @@
 <div align="center">
 
-# Tiviate
+# TVphile
+
+*Formerly Tiviate: same app, same code, same developer, new name (since 1.6.0).*
 
 **A fast, modern live-TV player for Android TV, Fire TV, phones and tablets — for your own IPTV subscription.**
 
@@ -18,19 +20,26 @@ TV, phone and tablet · remote and touch · M3U links · Xtream Codes · Stalker
 [![Made by Amit Kumar](https://img.shields.io/badge/made%20by-Amit%20Kumar-ff69b4.svg)](https://github.com/Amitk2108)
 [![Follow @Amitk2108 on GitHub](https://img.shields.io/github/followers/Amitk2108?label=follow%20%40Amitk2108&style=social)](https://github.com/Amitk2108)
 
-Used on thousands of TVs and phones. If Tiviate is useful to you, **[give it a ⭐ on GitHub](https://github.com/Amitk2108/tiviate)**: it helps
+Used on thousands of TVs and phones. If TVphile is useful to you, **[give it a ⭐ on GitHub](https://github.com/Amitk2108/tiviate)**: it helps
 others find it.
 
-[![Watch Tiviate in 60 seconds](docs/video/tiviate-launch.jpg)](https://amitk2108.github.io/tiviate/video/tiviate-launch.mp4)
+[![Watch TVphile in 60 seconds](docs/video/tiviate-launch.jpg)](https://amitk2108.github.io/tiviate/video/tiviate-launch.mp4)
 
-**▶ [Watch Tiviate in 60 seconds](https://amitk2108.github.io/tiviate/video/tiviate-launch.mp4)**
+**▶ [Watch TVphile in 60 seconds](https://amitk2108.github.io/tiviate/video/tiviate-launch.mp4)**
 
-[Website](https://amitk2108.github.io/tiviate/) · [Download](#-download) · [Features](#-features) · [Screenshots](#-screenshots) · [Remote control](#-remote-control) · [Build](#-building-from-source) · [Community](#-community) · [Support](#-support-tiviate) · [Contributing](CONTRIBUTING.md) · [Legal](#%EF%B8%8F-legal)
+[Website](https://amitcoder.com/tvphile) · [Download](#-download) · [Features](#-features) · [Screenshots](#-screenshots) · [Remote control](#-remote-control) · [Build](#-building-from-source) · [Community](#-community) · [Support](#-support-tvphile) · [Contributing](CONTRIBUTING.md) · [Legal](#%EF%B8%8F-legal)
 
 </div>
 
+> [!NOTE]
+> **Tiviate is now TVphile.** The old name was very close to another IPTV app's name, so to avoid confusion and a
+> trademark problem before one could start, it is TVphile everywhere: here, on the [website](https://amitcoder.com/tvphile)
+> and on [Google Play](https://play.google.com/store/apps/details?id=com.amitdevstudio.couchwave). Nothing else changed,
+> and the GitHub version keeps updating itself. **On a device with Google Play?** Settings → *Move to TVphile on Google
+> Play* moves everything to the Play version in one step ([guide with pictures](https://amitcoder.com/tvphile#move)).
+
 > [!IMPORTANT]
-> **Tiviate is a player only.** It does not provide, sell, host or store any channels, playlists, streams or
+> **TVphile is a player only.** It does not provide, sell, host or store any channels, playlists, streams or
 > subscriptions, and it never did. You add the subscription you already have from your own provider.
 > Everything you watch — channels, guide data and logos — comes straight from that provider to your TV.
 > See [Legal](#%EF%B8%8F-legal).
@@ -39,14 +48,14 @@ others find it.
 
 ## 📸 Screenshots
 
-All screenshots were taken on an Android TV emulator with Tiviate's **test playlist**: made-up channels
+All screenshots were taken on an Android TV emulator with TVphile's **test playlist**: made-up channels
 ("Aurora News", "Beacon Sports"…), the project's own test video and a generated guide. No real broadcaster
 content is shown. Movies & Series shows the Blender Foundation's open films (CC-BY) with drawn posters, and
-Sports a made-up scoreboard. The Ask Tiviate screenshot shows a real answer from Claude about Tiviate's own settings.
+Sports a made-up scoreboard. The Ask TVphile screenshot shows a real answer from Claude about TVphile's own settings.
 
 <table>
   <tr>
-    <td align="center" colspan="2"><img src="docs/screenshots/21-ask-tiviate.png" alt="Ask Tiviate, the AI assistant"><br><sub><b>Ask Tiviate</b> (new) — "make the subtitles bigger": done, with Undo and the setting one press away (here with Claude and your own key)</sub></td>
+    <td align="center" colspan="2"><img src="docs/screenshots/21-ask-tiviate.png" alt="Ask TVphile, the AI assistant"><br><sub><b>Ask TVphile</b> (new) — "make the subtitles bigger": done, with Undo and the setting one press away (here with Claude and your own key)</sub></td>
   </tr>
   <tr>
     <td align="center"><img src="docs/screenshots/18-sports.png" alt="Sports with scores"><br><sub><b>Sports</b> (new) — live scores, your teams first, the channels that show each game</sub></td>
@@ -117,8 +126,12 @@ Sports a made-up scoreboard. The Ask Tiviate screenshot shows a real answer from
 
 ## 📥 Download
 
-Get the latest signed APK from the **[Releases page](https://github.com/Amitk2108/tiviate/releases)**
-(`Tiviate-<version>.apk`). One APK runs on Fire TV (Fire OS 7 and 8), Android TV / Google TV boxes and
+**Android TV, Google TV, phones and tablets with Google Play:** get **[TVphile on Google Play](https://play.google.com/store/apps/details?id=com.amitdevstudio.couchwave)**,
+which updates by itself. Already using the GitHub version there? *Settings → Move to TVphile on Google Play* moves
+everything in one step ([guide with pictures](https://amitcoder.com/tvphile#move)).
+
+**Fire TV and boxes without Google Play:** get the latest signed APK from the **[Releases page](https://github.com/Amitk2108/tiviate/releases)**
+(`TVphile-<version>.apk`; `Tiviate.apk` is the same file, kept for old links). One APK runs on Fire TV (Fire OS 7 and 8), Android TV / Google TV boxes and
 TVs, and Android phones and tablets. Each gets its own layout: the TV app with the remote, and touch layouts on
 phones and tablets that change when you turn the device.
 
@@ -129,8 +142,8 @@ phones and tablets that change when you turn the device.
    Downloader). If Developer options is missing: *Settings → My Fire TV → About* → press OK on the device
    name 7 times.
 2. Install **Downloader** from the Amazon Appstore, open it and enter the code **`5556077`** (or the address
-   **`amitk2108.github.io/tiviate/apk`**). Both always download the newest Tiviate.
-3. Install, then open **Tiviate** from your apps.
+   **`amitk2108.github.io/tiviate/apk`**). Both always download the newest TVphile.
+3. Install, then open **TVphile** from your apps.
 
 **With a computer (adb):**
 1. On the TV, also turn on **ADB debugging**, and note the IP address (*Settings → My Fire TV → About → Network*).
@@ -144,7 +157,7 @@ phones and tablets that change when you turn the device.
 ### First start
 
 Pick how your provider gave you the playlist — **M3U link**, **Xtream Codes** (server, username,
-password) or a **local `.m3u` file** — and Tiviate loads the channels, groups and TV guide by itself.
+password) or a **local `.m3u` file** — and TVphile loads the channels, groups and TV guide by itself.
 Your login is saved on the TV only and can be edited or removed in *Settings → Playlists*.
 
 Typing with the remote is slow: **Easier with your phone** on the same screen shows a QR code. Scan it with your
@@ -154,7 +167,7 @@ Already set up on another TV or phone? **Restore with a sync code** on the first
 favorites, channel names and numbers and settings (see [Sync with a code](#-sync-with-a-code)).
 
 No playlist yet? **Try free demo channels** on the same screen adds a *Demo* playlist of the Blender Foundation's open
-films (CC BY), so you can see Tiviate play first. Delete it like any other playlist.
+films (CC BY), so you can see TVphile play first. Delete it like any other playlist.
 
 ---
 
@@ -180,7 +193,7 @@ Every feature is free. There is no premium version, no account, no activation an
   Sports); **This game** in the player's options lists the other channels showing it; **Live now** in multi-view; a
   game's reminder offers **Watch game**; **Record this game** (hold OK on a game) and **Record my teams' games** (off by
   default)
-- **Ask Tiviate**: an AI assistant with your own key — see [Ask Tiviate](#-ask-tiviate-ai-assistant) below
+- **Ask TVphile**: an AI assistant with your own key — see [Ask TVphile](#-ask-tvphile-ai-assistant) below
 - **Radar**: what started in the last half hour and what starts in the next two, across your channels, by kind
   (sports, movies, series, news, kids, documentaries), from your own TV guide
 - **Movies & Series** for Xtream accounts and M3U links from Xtream panels: a large picture of the highlighted
@@ -197,11 +210,11 @@ Every feature is free. There is no premium version, no account, no activation an
   ratings, cast pages, **Top 10 today**, **Because you watched…** and subtitles from the internet
 - **Trakt and Simkl** (nothing is sent until you connect your account with a code): films and episodes you play are
   marked watched there, your watchlist is a row in Movies & Series, and what you watched elsewhere shows as watched.
-  Tiviate uses Trakt but is not endorsed or certified by Trakt.
+  TVphile uses Trakt but is not endorsed or certified by Trakt.
 - **Recording**: the channel you watch, or programmes from the TV guide, to the device or a **USB drive**, starting
   early and ending late by the minutes you choose; or to a **network folder** (SMB: a NAS, a router's drive or a
   computer), where each recording is copied when it ends and plays from there
-- **Rewind live TV** on any channel (off by default): Tiviate keeps the last 15 minutes to 2 hours on the device
+- **Rewind live TV** on any channel (off by default): TVphile keeps the last 15 minutes to 2 hours on the device
 - **Profiles** (off by default): each person's own favourites, recent channels, Continue watching, My list and teams,
   and a **kids profile** that shows only the groups you choose and needs the PIN to leave
 - **Multi-view**: up to **four channels** at once, as four equal pictures or **one big and three small** (*Make main
@@ -216,24 +229,24 @@ Every feature is free. There is no premium version, no account, no activation an
 - **DRM channels**: Widevine, ClearKey and PlayReady from `#KODIPROP` lines (the provider's licence server or keys
   from your playlist), and **DASH (.mpd)** streams
 
-- **Sports Mode** (a sports-first home with Live TV inside) and **sports alerts while Tiviate is closed** (kick-offs, goals
+- **Sports Mode** (a sports-first home with Live TV inside) and **sports alerts while TVphile is closed** (kick-offs, goals
   and results of your teams; off until you turn them on)
 - **Quality copies as one channel**: "4K / FHD / HD / SD" copies of a channel as one row, your quality first, the others
   as its sources (off until you turn it on)
 - **Trakt and Simkl**: connect with a code; what you watch is marked watched there, and your watchlist shows here
 
-### 🤖 Ask Tiviate (AI assistant)
-Talk to Tiviate in your own words, typed or spoken, and it does it — with **your own AI key**, so nothing goes through a
+### 🤖 Ask TVphile (AI assistant)
+Talk to TVphile in your own words, typed or spoken, and it does it — with **your own AI key**, so nothing goes through a
 server of ours and there's still no account. Off until you turn it on.
 
 - **Set up**: Settings → **AI assistant** → choose a service, add your key (on a TV you can send it from your phone),
   pick a model from the service's own list, then *Save and check*. Services: **Claude**, **ChatGPT (OpenAI)**,
   **Gemini**, **Grok**, **DeepSeek**, **Qwen**, **Kimi**, **GLM**, **MiniMax**, **Mistral**, **Groq**, **OpenRouter**
   (many AIs with one key), **Ollama on your own computer**, or any other OpenAI-compatible service by its address;
-  when a service retires your model, Tiviate moves to the model the service names or the newest of the same kind (if
+  when a service retires your model, TVphile moves to the model the service names or the newest of the same kind (if
   none works, *Choose another model* opens the list)
-- **Open it** from the side menu (*Ask Tiviate*), the ✨ next to the microphone in **Search** (or *Ask Tiviate about…*
-  when a search finds nothing), the **Ask Tiviate** player option card — so any **remote button** can open it — or
+- **Open it** from the side menu (*Ask TVphile*), the ✨ next to the microphone in **Search** (or *Ask TVphile about…*
+  when a search finds nothing), the **Ask TVphile** player option card — so any **remote button** can open it — or
   **from your phone**: *Type on your phone* shows a QR code; type or speak there (handy on Fire TV, where the remote's
   microphone belongs to Alexa) and the answer shows on the phone and the TV
 - **Watch**: "play BBC One", "put channel 5 on", "the football tonight", "the channel I was watching before", "show
@@ -251,7 +264,7 @@ server of ours and there's still no account. Off until you turn it on.
 - **Organise**: hide, show or rename channels and groups, and find channels **without a guide** and link the right one —
   each with **Undo**
 - **"How do I…?"** answered about the whole app, in your language; **"why isn't this channel playing?"** answered from
-  Tiviate's own player log, with a button that sends the developer a report
+  TVphile's own player log, with a button that sends the developer a report
 - **AI subtitles** (each off until you turn it on): **translate subtitles** into your language as they appear, and, as a
   test, **live subtitles from the sound** with a service that has speech-to-text (OpenAI, Groq)
 - **Remembers** the conversation after a restart (*New conversation* clears it)
@@ -292,7 +305,7 @@ code, or **Restore with a sync code** on its first screen; on a TV it can come f
   server is about 100 lines in [sync-relay/](sync-relay/src/index.js) (a Cloudflare Worker). What it stores:
   [PRIVACY.md](PRIVACY.md#sync-with-a-code).
 
-|  | Brave sync chain | Tiviate sync code |
+|  | Brave sync chain | TVphile sync code |
 | --- | --- | --- |
 | Account needed | No | No |
 | How a device joins | A 24-word code or its QR code | A 10-character one-time code (or the 16-character sync code), typed or sent from a phone |
@@ -305,12 +318,12 @@ code, or **Restore with a sync code** on its first screen; on a TV it can come f
 
 Rather not use a server at all? The same Wi-Fi, your own Google Drive, WebDAV or a synced folder still work as before.
 
-### 🔌 Set up and control Tiviate with an external AI (MCP)
+### 🔌 Set up and control TVphile with an external AI (MCP)
 Want to configure playlists, organise groups, fix missing TV guides or control playback from an AI assistant on your
-computer or phone (Claude, OpenCode, Cursor, etc.)? Tiviate includes an optional local **MCP server** (off by default).
+computer or phone (Claude, OpenCode, Cursor, etc.)? TVphile includes an optional local **MCP server** (off by default).
 
 1. On your TV or phone, open **Settings → AI assistant**, and under **Local AI server** turn on **MCP server**. If you haven't set a fixed code
-   yet, Tiviate asks you to choose one (6+ digits; also configurable in *Settings → Remote control → Fixed code*).
+   yet, TVphile asks you to choose one (6+ digits; also configurable in *Settings → Remote control → Fixed code*).
 2. Note the **MCP URL** shown in Settings (for example `http://192.168.1.20:8787/mcp`).
 3. Register the Streamable HTTP MCP endpoint in your AI client with header `Authorization: Bearer <your-fixed-code>`.
 4. Prefer a skill / REST API instead of MCP? Turn on **Skill server (REST API)** in the same section — scan the QR
@@ -320,14 +333,14 @@ computer or phone (Claude, OpenCode, Cursor, etc.)? Tiviate includes an optional
 You can then paste a prompt like:
 
 ```text
-You are helping me configure Tiviate, an IPTV player on my local network, using its MCP server.
+You are helping me configure TVphile, an IPTV player on my local network, using its MCP server.
 Add my playlist (server http://provider.example:8080, username ..., password ...), hide groups I don't watch,
 and check which channels are missing a TV guide. Keep everything on my local network and never print my password or PIN.
 ```
 
 > [!NOTE]
-> **Security:** The MCP server is off by default, listens only on Wi-Fi/Ethernet while Tiviate is open in the foreground, requires a
-> 6+ digit fixed code (sharing its exponential lockout with PhoneLink), strips playlist logins/API keys/PIN hashes from backups, and never exposes new privileges beyond what Tiviate's
+> **Security:** The MCP server is off by default, listens only on Wi-Fi/Ethernet while TVphile is open in the foreground, requires a
+> 6+ digit fixed code (sharing its exponential lockout with PhoneLink), strips playlist logins/API keys/PIN hashes from backups, and never exposes new privileges beyond what TVphile's
 > phone page and built-in assistant already do. Restoring a backup or applying a synced setup always asks for
 > explicit confirmation on the TV screen. Use it only on a network you trust and turn it off when you don't need it.
 
@@ -357,7 +370,7 @@ and check which channels are missing a TV guide. Keep everything on my local net
 - **Pause live TV**, then *Back to live*
 - **Audio tracks**, "use this language for all channels", **surround** preference; an HLS channel that shows only one
   sound track offers **Look for more sound tracks**
-- **Subtitles**: per channel or for all channels, follow the TV's caption style or Tiviate's own **size, position and
+- **Subtitles**: per channel or for all channels, follow the TV's caption style or TVphile's own **size, position and
   background**, **closed captions (CC)** on channels that carry them; **English channels get subtitles by default**, Hindi and other channels don't (switchable)
 - **Audio sync** (−500 to +500 ms), per channel or for all
 - **Display mode** (Fit, Stretch, Fill, 16:9, 4:3) and **zoom**, per channel or for all
@@ -401,7 +414,7 @@ and check which channels are missing a TV guide. Keep everything on my local net
   becomes that one channel
 - Several playlists; switch between them in Settings → Playlists (*Use this playlist*) or from the groups column;
   turn a playlist off, put them in your order, and update one when you switch to it
-- **Update playlists** when Tiviate starts, every day, week or month; the guide every 6/12/24 hours
+- **Update playlists** when TVphile starts, every day, week or month; the guide every 6/12/24 hours
 - **XMLTV guides**: found automatically from the playlist, plus your own links (plain, `.gz`, `.xz`); rename, remove
   order and turn off sources, **clear guide data**, list the **channels without a guide**, leave out descriptions on big guides
 - Channel matching by `tvg-id`, then by name; **match more loosely** (off by default): `&` as *and*, names one letter
@@ -420,7 +433,7 @@ and check which channels are missing a TV guide. Keep everything on my local net
 - **41 languages**, following the TV's language or chosen in Settings
 
 ### ⚙️ System
-- Start Tiviate when the TV turns on, open the last channel fullscreen on start, confirm exit
+- Start TVphile when the TV turns on, open the last channel fullscreen on start, confirm exit
 - **Remote buttons**: give any button your own action in fullscreen for a press, a double press and a hold (next /
   previous playlist included); advanced mode adds OK, the arrows and CH±, and holding Back for 5 seconds always brings
   the normal keys back
@@ -430,13 +443,13 @@ and check which channels are missing a TV guide. Keep everything on my local net
 - **Search in Settings**: type a few words at the top of Settings to find a setting and go straight to it
 - **What's new**: after an update, a short window lists what the new version brings (Settings → About turns it off)
 - **Hold Back** on any screen to return to the player; optionally **Back in the TV guide returns to the channel**, and
-  **Exit Tiviate** is in the player options on every screen size
+  **Exit TVphile** is in the player options on every screen size
 - **Air mouse and other pointers** on TV boxes: click in the TV guide, lists, option cards and text fields
-- **Updates inside the app**: Tiviate checks this project's GitHub Releases once a day (or when you choose
+- **Updates inside the app**: TVphile checks this project's GitHub Releases once a day (or when you choose
   *Check for updates*), shows what's new, downloads the APK and opens the installer; *Later* skips that
   version, and the check can be turned off
 - **Backup and restore**: playlists (with their logins), favorites, recent channels, your own groups, hidden /
-  renamed / reordered channels, guide links, where you stopped in films and episodes, watched marks and all settings in one file in `Download/Tiviate` (or Tiviate's own folder on TVs that don't allow it); restore from
+  renamed / reordered channels, guide links, where you stopped in films and episodes, watched marks and all settings in one file in `Download/Tiviate` (or TVphile's own folder on TVs that don't allow it); restore from
   the list, pick any backup file, or open one from a file manager, for example after reinstalling
 - **Sync between devices** (Settings → Sync): playlists, favorites, groups, watch progress and settings stay the same on
   your TVs and phones, with no account with us: with a [sync code](#-sync-with-a-code) (end-to-end encrypted), over the same Wi-Fi (no server), through a hidden folder in your own
@@ -446,7 +459,7 @@ and check which channels are missing a TV guide. Keep everything on my local net
 - **Send a report to the developer** straight from Settings → About (add an email or a Reddit or GitHub name if you
   want an answer), and **automatic crash and problem reports**
   (off by default); or **Send logs** as a file. Links are cut down to their server and logins taken out
-- **Automatic stream fallback**: when a channel fails as `.ts`, Tiviate tries the `.m3u8` link (or the other
+- **Automatic stream fallback**: when a channel fails as `.ts`, TVphile tries the `.m3u8` link (or the other
   way round) and remembers the one that worked
 - **Quick start-up**: a baseline profile ships with the app, so it opens fast from the first launch
 - No accounts, no ads, no analytics, no tracking — nothing leaves your TV except the requests to your own
@@ -478,7 +491,7 @@ Everything works with a basic Fire TV remote.
 | **Hold Back** | Back to the player from any screen | | |
 
 Any button can be given another job in Settings → Remote control → **Remote buttons** — for example opening
-**Ask Tiviate**.
+**Ask TVphile**.
 
 ---
 
@@ -537,14 +550,15 @@ WorkManager · DataStore · Paging · OkHttp · Moshi · Coil · XZ for Java.
 ## 💬 Community
 
 Questions, setup help and feature ideas: use **[GitHub Discussions](https://github.com/Amitk2108/tiviate/discussions)**
-or join **[r/Tiviate](https://www.reddit.com/r/Tiviate/)** on Reddit.
-Found a bug? Open a [GitHub issue](https://github.com/Amitk2108/tiviate/issues), or post it on r/Tiviate with the
+or join **[r/TVphile](https://www.reddit.com/r/TVphile/)** on Reddit (r/Tiviate stays open too).
+Found a bug? Open a [GitHub issue](https://github.com/Amitk2108/tiviate/issues), or post it on r/TVphile with the
 *Bug* flair. Please don't share playlists, links or logins in either place.
 
-## ☕ Support Tiviate
+## ☕ Support TVphile
 
-Tiviate is free, with every feature, and stays that way. If it makes your TV evenings better, you can support
-its development (also in the app: *Settings → About → Support Tiviate*):
+TVphile is free, with every feature, and stays that way. If it makes your TV evenings better, you can support
+its development (also in the GitHub version: *Settings → About → Support TVphile*, and on the
+[website](https://amitcoder.com/tvphile#support)):
 
 - **PayPal**: [paypal.me/amitoo7](https://paypal.me/amitoo7)
 - **UPI** (India): `amitk2108@ptyes`, or scan the code with any UPI app
@@ -569,43 +583,43 @@ Bug reports, ideas, translations and pull requests are welcome — see **[CONTRI
 
 ## ⚖️ Legal
 
-- **Player only.** Tiviate is media-player software. It does not provide, sell, host, store, index or link
+- **Player only.** TVphile is media-player software. It does not provide, sell, host, store, index or link
   to any channels, playlists, streams, subscriptions or other content, and has no servers of its own.
 - **Your own subscription.** You add a playlist or login that you obtained yourself from your own provider.
   The channels, guide data and logos you see come directly from that provider. You are responsible for
   having the rights to the content you watch and for following the laws that apply where you live.
   The project does not support or endorse access to unauthorised streams.
-- **Independent work.** Tiviate is an independent open-source project. It is **not affiliated with,
+- **Independent work.** TVphile is an independent open-source project. It is **not affiliated with,
   endorsed by or connected to TiviMate, AR Mobile Dev, or any IPTV provider or broadcaster.** It contains
   **no code, images, text, icons, colours or other assets** from TiviMate or any other proprietary player;
   its code, design and texts were written for this project. Features common to TV players (a guide, a
   channel list, favorites…) are general ideas, not anyone's property.
 - **Trademarks.** TiviMate, Fire TV, Android TV, ESPN and other names are trademarks of their respective owners
-  and are used here only to describe compatibility, comparison or where data comes from. Tiviate is not
+  and are used here only to describe compatibility, comparison or where data comes from. TVphile is not
   affiliated with or endorsed by ESPN; its optional scores come from ESPN's public website.
-  Tiviate uses Trakt but is not endorsed or certified by Trakt.
+  TVphile uses Trakt but is not endorsed or certified by Trakt.
 - **Privacy.** No accounts, no analytics, no ads, no tracking. Your playlist logins are stored only on your
   device, and the only network requests go to the addresses you entered (your provider, guide links and
   logo hosts) and, unless you turn it off, a daily update check with GitHub (`api.github.com`) that sends
   nothing about you. Only if you enter your own keys for TMDB, OMDb or OpenSubtitles (*Settings → API keys*),
   the names of titles you open are sent to those services to look them up. Only if you turn on *Settings → Sports →
-  Scores and fixtures from the internet*, Tiviate asks ESPN's public website for the scores and schedules of the
+  Scores and fixtures from the internet*, TVphile asks ESPN's public website for the scores and schedules of the
   leagues you picked, while Sports is on screen (on phones, the Search screen), when the player's options, multi-view
   or a game's reminder look for a game's channel, and, with *Record my teams' games* on, for today's games in the background. ESPN then
-  sees your IP address, Tiviate's and Android's versions and which leagues, teams, games and days are asked for;
+  sees your IP address, TVphile's and Android's versions and which leagues, teams, games and days are asked for;
   nothing about your playlists or channels is sent. Only if you turn on *Skip intro times from IntroDB*, an episode's
   IMDb id, season and number go to introdb.app. **Easier with your phone** serves a
   page on your home network only while its screen is open, and accepts nothing without the code shown on the TV; the
-  optional **Local AI server** answers only devices on your Wi-Fi or Ethernet, while Tiviate is open, with your fixed
+  optional **Local AI server** answers only devices on your Wi-Fi or Ethernet, while TVphile is open, with your fixed
   code. All of it: [PRIVACY.md](PRIVACY.md).
   Backup files contain your playlist logins: keep them private.
-- **No warranty.** Tiviate is provided "as is", without warranty of any kind (see sections 15–16 of the GPL).
+- **No warranty.** TVphile is provided "as is", without warranty of any kind (see sections 15–16 of the GPL).
 - **Takedown or rights questions:** please open an issue on this repository.
 
 ## 📄 Licence
 
 Copyright © 2026 **Amit Kumar** ([@Amitk2108](https://github.com/Amitk2108)).
 
-Tiviate is free software under the **GNU General Public License v3.0** — see [LICENSE](LICENSE). Third-party
-components and their licences are listed in [NOTICE](NOTICE). (Tiviate is GPL-3.0 because it ships the FFmpeg
+TVphile is free software under the **GNU General Public License v3.0** — see [LICENSE](LICENSE). Third-party
+components and their licences are listed in [NOTICE](NOTICE). (TVphile is GPL-3.0 because it ships the FFmpeg
 audio decoder for AC3/E-AC3/DTS channels.)

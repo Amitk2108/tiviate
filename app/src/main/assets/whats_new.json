@@ -1,7 +1,7 @@
 {
   "1.6.0": [
     {"title": "Tiviate is now TVphile", "text": "Same app and features, with a new name and icon. It is on Google Play as TVphile too, where it updates by itself."},
-    {"title": "Move to Google Play in one step", "text": "In the GitHub version: Settings → About → Move to TVphile on Google Play. Install it, then move everything with one button."},
+    {"title": "Move to Google Play in one step", "text": "In the GitHub version: Settings → Move to TVphile on Google Play. Install it, then move everything with one button."},
     {"title": "Classic cable box guide", "text": "Settings → Appearance → Guide style: a flat blue TV guide with a big clock, like a cable box. TVs only."},
     {"title": "Fixes from your reports", "text": "Typed channel numbers on big playlists, reminders in picture-in-picture, update download errors and starting with the TV."}
   ],

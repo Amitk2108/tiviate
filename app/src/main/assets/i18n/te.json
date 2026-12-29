@@ -1520,10 +1520,12 @@
 "Tiviate is now TVphile": "Tiviate ఇప్పుడు TVphile",
 "Same app and features, with a new name and icon. It is on Google Play as TVphile too, where it updates by itself.": "అదే యాప్, అవే ఫీచర్‌లు, కొత్త పేరు మరియు ఐకాన్‌తో. Google Play లోనూ ఇది TVphile, అక్కడ తనంతట తానే అప్‌డేట్ అవుతుంది.",
 "Move to Google Play in one step": "ఒక్క అడుగులో Google Play కి",
-"In the GitHub version: Settings → About → Move to TVphile on Google Play. Install it, then move everything with one button.": "GitHub వెర్షన్‌లో: సెట్టింగ్‌లు → గురించి → Google Play లోని TVphile కి మారండి. దాన్ని ఇన్‌స్టాల్ చేసి, ఒక్క బటన్‌తో అన్నీ తరలించండి.",
+"In the GitHub version: Settings → Move to TVphile on Google Play. Install it, then move everything with one button.": "GitHub వెర్షన్‌లో: సెట్టింగ్‌లు → Google Play లోని TVphile కి మారండి. దాన్ని ఇన్‌స్టాల్ చేసి, ఒక్క బటన్‌తో అన్నీ తరలించండి.",
 "Move to Google Play": "Google Play కి మారండి",
 "Install it, then move everything with one button": "దాన్ని ఇన్‌స్టాల్ చేసి, ఒక్క బటన్‌తో అన్నీ తరలించండి",
 "Updates come from Google Play": "అప్‌డేట్‌లు Google Play నుండి వస్తాయి",
 "Tiviate is an independent project. It is not affiliated with any other IPTV app or provider, and contains none of their code, images or text.": "Tiviate ఒక స్వతంత్ర ప్రాజెక్ట్. ఇది వేరే ఏ IPTV యాప్‌తో లేదా ప్రొవైడర్‌తో సంబంధం లేదు, వారి కోడ్, చిత్రాలు లేదా టెక్స్ట్ ఏవీ ఇందులో లేవు.",
-"Works on TVs with Android 9 and older. Newer Android opens apps at start-up only with \"Display over other apps\", which the Google Play version doesn't ask for.": "Android 9 మరియు పాత టీవీలలో పనిచేస్తుంది. కొత్త Android ప్రారంభంలో యాప్‌లను \"ఇతర యాప్‌లపై చూపించు\" అనుమతి ఉంటేనే తెరుస్తుంది, దాన్ని Google Play వెర్షన్ అడగదు."
+"Works on TVs with Android 9 and older. Newer Android opens apps at start-up only with \"Display over other apps\", which the Google Play version doesn't ask for.": "Android 9 మరియు పాత టీవీలలో పనిచేస్తుంది. కొత్త Android ప్రారంభంలో యాప్‌లను \"ఇతర యాప్‌లపై చూపించు\" అనుమతి ఉంటేనే తెరుస్తుంది, దాన్ని Google Play వెర్షన్ అడగదు.",
+"2. Update TVphile on Google Play first": "2. ముందు Google Play లో TVphile అప్‌డేట్ చేయండి",
+"Version 1.6.0 or newer takes every setting along": "వెర్షన్ 1.6.0 లేదా కొత్తది అన్ని సెట్టింగ్‌లను తీసుకెళ్తుంది"
 }

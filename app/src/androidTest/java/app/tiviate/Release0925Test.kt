@@ -89,7 +89,7 @@ class Release0925Test {
         rule.onNodeWithTag("rail_recordings").activate()
         rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("recording_save_0") }
         rule.onNodeWithTag("recording_save_0").activate()
-        rule.waitUntil(10_000) { rule.textExists("Download/Tiviate/$NAME") }
+        rule.waitUntil(10_000) { rule.textExists("Download/${app.tiviate.APP_NAME}/$NAME") }
         rule.waitForIdle()
         InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand("screencap -p /sdcard/tiviate-tv/recording_saved.png").close()
         Thread.sleep(800)

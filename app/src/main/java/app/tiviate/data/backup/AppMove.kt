@@ -29,6 +29,14 @@ object AppMove {
     /** TVphile from Google Play is installed. */
     fun newAppInstalled(context: Context) = newPackage?.let { installed(context, it) } == true
 
+    /** The first Google Play version that takes a whole move (device-only settings and the small stores: 1.6.0). */
+    const val FIRST_FULL_MOVE_VERSION = 83L
+
+    /** TVphile from Google Play takes everything a move brings; an older one (1.5.0) would leave some settings behind. */
+    fun newAppTakesEverything(context: Context): Boolean = newPackage?.let { pkg ->
+        runCatching { androidx.core.content.pm.PackageInfoCompat.getLongVersionCode(context.packageManager.getPackageInfo(pkg, 0)) }.getOrNull()
+    }?.let { it >= FIRST_FULL_MOVE_VERSION } == true
+
     /** [pkg]'s Google Play page. */
     fun openStore(context: Context, pkg: String): Boolean =
         listOf("market://details?id=$pkg", "https://play.google.com/store/apps/details?id=$pkg").any { open(context, Intent(Intent.ACTION_VIEW, Uri.parse(it))) }

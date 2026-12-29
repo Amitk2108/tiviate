@@ -1518,10 +1518,12 @@
 "Tiviate is now TVphile": "O Tiviate passa a chamar-se TVphile",
 "Same app and features, with a new name and icon. It is on Google Play as TVphile too, where it updates by itself.": "A mesma app e as mesmas funções, com nome e ícone novos. No Google Play também se chama TVphile e atualiza-se sozinha lá.",
 "Move to Google Play in one step": "Para o Google Play num passo",
-"In the GitHub version: Settings → About → Move to TVphile on Google Play. Install it, then move everything with one button.": "Na versão do GitHub: Definições → Acerca → Mude para o TVphile no Google Play. Instale-o e transfira tudo com um botão.",
+"In the GitHub version: Settings → Move to TVphile on Google Play. Install it, then move everything with one button.": "Na versão do GitHub: Definições → Mude para o TVphile no Google Play. Instale-o e transfira tudo com um botão.",
 "Move to Google Play": "Mudar para o Google Play",
 "Install it, then move everything with one button": "Instale e transfira tudo com um botão",
 "Updates come from Google Play": "As atualizações vêm do Google Play",
 "Tiviate is an independent project. It is not affiliated with any other IPTV app or provider, and contains none of their code, images or text.": "O Tiviate é um projeto independente. Não tem ligação a nenhuma outra app de IPTV nem fornecedor, e não contém nada do código, das imagens ou dos textos deles.",
-"Works on TVs with Android 9 and older. Newer Android opens apps at start-up only with \"Display over other apps\", which the Google Play version doesn't ask for.": "Funciona em TVs com Android 9 ou anterior. O Android mais recente só abre apps ao ligar com \"Sobrepor a outras apps\", que a versão do Google Play não pede."
+"Works on TVs with Android 9 and older. Newer Android opens apps at start-up only with \"Display over other apps\", which the Google Play version doesn't ask for.": "Funciona em TVs com Android 9 ou anterior. O Android mais recente só abre apps ao ligar com \"Sobrepor a outras apps\", que a versão do Google Play não pede.",
+"2. Update TVphile on Google Play first": "2. Primeiro atualize o TVphile no Google Play",
+"Version 1.6.0 or newer takes every setting along": "A versão 1.6.0 ou mais recente leva todas as definições"
 }

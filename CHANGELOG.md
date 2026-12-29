@@ -10,7 +10,7 @@ All notable changes to Tiviate. Versions follow `versionName` in `app/build.grad
   everything. The old icon is in Settings → Appearance → App icon ("Tiviate"). Website: https://amitcoder.com/tvphile
 
 ### New
-- **Move to TVphile on Google Play** (Settings → About, on devices with Google Play): install it from Play, then
+- **Move to TVphile on Google Play** (at the top of Settings, on devices with Google Play): install it from Play, then
   "Move my data to TVphile" hands it the playlists, favourites, channel changes, guide links, film progress and settings;
   TVphile asks before it replaces what it has. Then "Uninstall this copy" opens this copy's app page. Recordings stay on
   the device. Fire TV and other boxes without Google Play keep the GitHub build, which goes on updating.
