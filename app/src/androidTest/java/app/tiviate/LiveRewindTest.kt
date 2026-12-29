@@ -1,5 +1,6 @@
 package app.tiviate
 
+import android.view.KeyEvent
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
@@ -9,6 +10,7 @@ import app.tiviate.data.SyncProgress
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -43,9 +45,9 @@ class LiveRewindTest {
         @Suppress("UNCHECKED_CAST") return out as T
     }
 
-    private fun launch(rewind: Boolean) {
+    private fun launch(rewind: Boolean, list: String = "/livets.m3u") {
         runBlocking {
-            val id = graph.playlists.addM3uUrl("Live TS", fixtures.url("/livets.m3u"), null, null)
+            val id = graph.playlists.addM3uUrl("Live TS", fixtures.url(list), null, null)
             graph.playlists.sync(id).first { it is SyncProgress.Done || it is SyncProgress.Failed }
             graph.settings.update { it.copy(activePlaylistId = id, startFullscreen = true, liveRewind = rewind) }
         }
@@ -64,6 +66,42 @@ class LiveRewindTest {
         rule.waitUntil(5_000) { onMain { graph.player.engine.seekInfo()!!.positionMs } < before - 1_000 }
         assertTrue("behind after going back", onMain { graph.player.engine.seekInfo()!!.rewound })
         assertTrue("kept on the device", java.io.File(ApplicationProvider.getApplicationContext<TiviateApp>().cacheDir, "live/live.m3u8").exists())
+    }
+
+    private fun rewindReady() =
+        rule.waitUntil(20_000) { onMain { graph.player.engine.seekInfo() }?.let { it.live && it.durationMs >= 4_000 } == true }
+
+    /** GitHub #150 (nobef): a channel that can be rewound showed two bars, the programme's progress and the seek bar. */
+    @Test
+    fun aRewindableChannelHasOneBarInTheInfoBar() {
+        launch(rewind = true, list = "/livetsguide.m3u")
+        rewindReady()
+        Remote.press(KeyEvent.KEYCODE_INFO)
+        rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("zap_banner") && rule.onAllNodesWithTagExists("seek_bar") }
+        rule.waitUntil(10_000) { rule.onAllNodesWithTagExists("info_min_left") } // the programme on now, its time left by the title
+        assertFalse("no programme progress line beside the seek bar", rule.onAllNodesWithTagExists("info_progress"))
+    }
+
+    @Test
+    fun aRewindableChannelHasOneBarInTheOptions() {
+        launch(rewind = true, list = "/livetsguide.m3u")
+        rewindReady()
+        Remote.ok()
+        rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("options_panel") && rule.onAllNodesWithTagExists("seek_bar") }
+        rule.waitUntil(10_000) { rule.onAllNodesWithTagExists("info_min_left") }
+        assertFalse("no programme progress line beside the seek bar", rule.onAllNodesWithTagExists("info_progress"))
+        rule.waitForIdle()
+        InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand("screencap -p /sdcard/rewind-one-bar.png").close()
+        Thread.sleep(800)
+    }
+
+    @Test
+    fun aChannelThatCantRewindKeepsTheProgrammeLine() {
+        launch(rewind = false, list = "/livetsguide.m3u")
+        Remote.press(KeyEvent.KEYCODE_INFO)
+        rule.waitUntil(10_000) { rule.onAllNodesWithTagExists("zap_banner") && rule.onAllNodesWithTagExists("info_progress") }
+        assertFalse(rule.onAllNodesWithTagExists("seek_bar"))
+        assertFalse(rule.onAllNodesWithTagExists("info_min_left"))
     }
 
     @Test

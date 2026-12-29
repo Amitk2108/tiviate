@@ -180,6 +180,8 @@ class FixtureServer {
                     path == "/ts.m3u" -> MockResponse().setBody("#EXTM3U\n#EXTINF:-1 group-title=\"News\",TS Channel\n${url("/hls/video/index.m3u8")}\n")
                     // Rewind live TV (0.7.4): a plain live MPEG-TS channel (12 s of the test video per connection).
                     path == "/livets.m3u" -> MockResponse().setBody("#EXTM3U\n#EXTINF:-1 group-title=\"News\",Live TS\n${url("/live/plain/1.ts")}\n")
+                    // GitHub #150: the same live channel with a guide, for the info bar's programme line next to the seek bar.
+                    path == "/livetsguide.m3u" -> MockResponse().setBody("#EXTM3U url-tvg=\"${url("/epg.xml")}\"\n#EXTINF:-1 tvg-id=\"ch0\" group-title=\"News\",Live TS\n${url("/live/plain/1.ts")}\n")
                     // GitHub #174 (Phoenix TV): a ".php" link whose server sends a page asking for its app to an "ExoPlayerLib" User-Agent.
                     path == "/agent.m3u" -> MockResponse().setBody("#EXTM3U\n#EXTINF:-1 group-title=\"News\",Agent Check\n${url("/agent/live.php")}\n")
                     path == "/agent/live.php" && request.getHeader("User-Agent").orEmpty().contains("ExoPlayerLib") ->
@@ -618,7 +620,7 @@ class FixtureServer {
             "get_simple_data_table" -> {
                 val day = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.ROOT).parse(q.queryParameter("date").orEmpty())?.time?.div(1000) ?: 0L
                 js((0 until 24).joinToString(",", """{"total_items":24,"max_page_items":24,"data":[""", "]}") { h ->
-                    """{"id":"p$h","start_timestamp":"${day + h * 3600}","stop_timestamp":"${day + (h + 1) * 3600}","mark_archive":"1"}"""
+                    """{"id":"p$h","name":"Portal archive $h","descr":"From the archive.","start_timestamp":"${day + h * 3600}","stop_timestamp":"${day + (h + 1) * 3600}","mark_archive":"1"}"""
                 })
             }
             // GitHub #142: the portal's own guide for every channel, three hours from the last full hour.

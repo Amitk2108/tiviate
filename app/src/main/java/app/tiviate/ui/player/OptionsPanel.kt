@@ -123,6 +123,8 @@ fun OptionsPanel(
     wrap: Boolean = false,
     /** "Show playlist and group name" (Settings): the line under the channel, also here, since phones open the options on a tap (Reddit). */
     source: String? = null,
+    /** The seek bar shows ([top]): the programme's own progress line is left out (#150). */
+    seekable: Boolean = false,
 ) {
     val now = rememberNow()
     val focus = remember { FocusRequester() }
@@ -151,7 +153,7 @@ fun OptionsPanel(
         val backing = if (app.tiviate.ui.theme.ThemeState.solidInfoBar) Brush.verticalGradient(listOf(Color.Black, Color.Black))
             else Brush.verticalGradient(0f to Color.Transparent, 0.12f to Tokens.InfoScrim, 1f to Tokens.InfoScrim)
         Column(Modifier.fillMaxWidth().background(backing).padding(start = Tokens.SafeMargin, end = Tokens.SafeMargin, top = 24.dp, bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
-            channel?.let { ChannelInfo(it, info, playback, showNumber, now, source = source, catchup = catchup, number = number) }
+            channel?.let { ChannelInfo(it, info, playback, showNumber, now, source = source, catchup = catchup, number = number, seekable = seekable) }
             top()
             // Tiles are sized so a whole number fits the width: no tile is cut at the screen edge.
             BoxWithConstraints(Modifier.fillMaxWidth()) {

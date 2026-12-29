@@ -121,13 +121,13 @@ internal class SportsFinder(private val db: TiviateDatabase, private val clock: 
         const val KEEP_MS = 10 * 60_000L
         const val EVENTS = 100
         const val SEP = XmltvProgramme.CATEGORY_SEPARATOR
-        /** In sports channels' names or groups ("Sky Sports", "ESPN2", "beIN"…). */
-        val CHANNEL_LIKE = listOf("sport", "espn", "bein", "dazn", "tsn")
+        /** In sports channels' names or groups ("Sky Sports", "ESPN2", "beIN", "Deportes"…): as SportsDetector's, or it never sees them (#205). */
+        val CHANNEL_LIKE = listOf("sport", "espn", "bein", "dazn", "tsn", "deporte")
         /** In titles of games ("A v B", "A - B"…) or naming a league. */
         val TITLE_LIKE = listOf(
             " v ", " v. ", " vs ", " vs. ", " @ ", " at ", " x ", " - ", " – ", " / ",
             "nfl", "nba", "nhl", "mlb", "ufc", "f1", "formula 1", "motogp", "darts", "premier league", "laliga", "la liga",
-            "serie a", "bundesliga", "ligue 1", "champions league", "ipl", "euroleague", "euroliga", "liga endesa",
+            "serie a", "bundesliga", "ligue 1", "champions league", "ipl", "euroleague", "euroliga", "eurocup", "liga endesa", "acb",
         )
     }
 }

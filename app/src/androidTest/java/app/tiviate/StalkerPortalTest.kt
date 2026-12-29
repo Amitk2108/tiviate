@@ -6,6 +6,7 @@ import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import kotlinx.coroutines.flow.first
 import org.junit.After
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -91,6 +92,24 @@ class StalkerPortalTest {
         assertTrue(played)
         rule.waitUntil(20_000) { graph.player.engine.state.value.isPlaying }
         assertTrue(fixtures.stalkerCalls.toString(), "epg/get_simple_data_table" in fixtures.stalkerCalls && "tv_archive/create_link" in fixtures.stalkerCalls)
+    }
+
+    /** GitHub #142 (beliakof-maker): a week-long archive showed a day; the earlier days come from the portal for the channel. */
+    @Test
+    fun aPortalChannelsArchiveListsItsEarlierDays() {
+        val graph = addPortal()
+        rule.waitUntil(30_000) { rule.textExists("Portal ${fixtures.channelNames.first()} 1") } // the portal's guide is in
+        val id = kotlinx.coroutines.runBlocking { graph.settings.settings.first().activePlaylistId }!!
+        val channel = kotlinx.coroutines.runBlocking { graph.db.channels().allInPlaylist(id) }.first { it.name == fixtures.channelNames.first() }
+        val ref = channel.epgRef!!
+        val twoDaysAgo = System.currentTimeMillis() - 2 * 86_400_000L
+        fun around() = kotlinx.coroutines.runBlocking { graph.db.epg().programmesFor(listOf(ref), twoDaysAgo - 3_600_000, twoDaysAgo + 3_600_000) }
+        assertTrue("not in the portal's guide for all channels", around().isEmpty())
+        assertTrue("added", kotlinx.coroutines.runBlocking { graph.stalkerPastDays.fill(channel, 3) })
+        val then = around()
+        assertTrue(then.toString(), then.isNotEmpty() && then.all { it.title.startsWith("Portal archive") })
+        assertTrue("asked the portal for that channel's days", "epg/get_simple_data_table" in fixtures.stalkerCalls)
+        assertFalse("once per guide update", kotlinx.coroutines.runBlocking { graph.stalkerPastDays.fill(channel, 3) })
     }
 
     /** GitHub #142, report 322: a portal added without a guide link shows its own guide in the TV guide. */

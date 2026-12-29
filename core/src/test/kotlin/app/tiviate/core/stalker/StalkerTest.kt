@@ -20,6 +20,19 @@ class StalkerTest {
 
     private fun src(json: String) = Buffer().writeUtf8(json)
 
+    /** GitHub #142: a channel's day of the portal's guide keeps the programmes' names, for the archive's earlier days. */
+    @Test
+    fun aChannelsDayOfTheGuideKeepsItsNames() {
+        val page = StalkerJson.programmes(src("""{"js":{"total_items":2,"max_page_items":14,"data":[
+            {"id":"7","name":" Evening News ","descr":"Headlines.","start_timestamp":"1000","stop_timestamp":"2000","mark_archive":"1"},
+            {"id":"8","name":"","start_timestamp":2000,"stop_timestamp":3000,"mark_archive":0}]}}"""))
+        assertEquals(
+            listOf(StalkerProgramme("7", 1000, 2000, true, "Evening News", "Headlines."), StalkerProgramme("8", 2000, 3000, false, null, null)),
+            page.items,
+        )
+        assertEquals(2, page.total)
+    }
+
     /** Report #150: what a stream link looks like, for reports, with no login, MAC, id or token in it. */
     @Test
     fun aLinksShapeHidesEverythingPersonal() {

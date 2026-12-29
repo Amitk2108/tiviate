@@ -646,6 +646,8 @@ fun PlayerScreen() {
         val bannerPlace by androidx.compose.runtime.produceState<Int?>(null, bannerChannel?.id, category, fromOne) {
             value = bannerChannel?.takeIf { fromOne }?.let { vm.placeOf(category, it) }
         }
+        // GitHub #150: on a channel that can be rewound, the seek bar is the one bar (no programme progress line too).
+        val seekShown = rememberSeekShown(engine)
         when (val o = overlay) {
             Overlay.None -> Unit
             Overlay.Banner -> bannerChannel?.let {
@@ -661,6 +663,7 @@ fun PlayerScreen() {
                         above = { SeekBar(engine, interactive = false, span = catchup?.let { it.startMs to it.stopMs }) },
                         catchup = catchup,
                         number = bannerPlace,
+                        seekable = seekShown,
                     )
                 }
             }
@@ -794,6 +797,7 @@ fun PlayerScreen() {
                         .sortedBy { optionOrder(settings.optionCards, it.tag) },
                     wrap = settings.wrapLists,
                     source = if (settings.showPlaylistAndGroup) listOfNotNull(playlist?.name, ch?.groupName).joinToString("  ·  ").ifEmpty { null } else null,
+                    seekable = seekShown,
                 )
             }
             is Overlay.Picker -> {

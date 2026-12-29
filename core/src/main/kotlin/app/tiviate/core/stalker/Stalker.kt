@@ -50,7 +50,7 @@ data class StalkerVod(
 data class StalkerSeason(val number: Int, val name: String, val cmd: String, val episodes: List<Int>)
 
 /** A programme in the portal's own guide: its id makes the archive link. */
-data class StalkerProgramme(val id: String, val startSec: Long, val stopSec: Long, val archived: Boolean)
+data class StalkerProgramme(val id: String, val startSec: Long, val stopSec: Long, val archived: Boolean, val title: String? = null, val description: String? = null)
 
 /** A programme of the portal's guide for its channels (get_epg_info, GitHub #142). */
 data class StalkerGuideEntry(val title: String, val description: String?, val startSec: Long, val stopSec: Long)
@@ -303,16 +303,20 @@ object StalkerJson {
         var start: Long? = null
         var stop: Long? = null
         var archived = false
+        var title: String? = null
+        var description: String? = null
         obj(r) { n ->
             when (n) {
                 "id" -> { id = string(r); true }
                 "start_timestamp" -> { start = long(r); true }
                 "stop_timestamp" -> { stop = long(r); true }
                 "mark_archive" -> { archived = truthy(string(r)); true }
+                "name" -> { title = string(r)?.trim()?.ifEmpty { null }; true }
+                "descr" -> { description = string(r)?.trim()?.ifEmpty { null }; true }
                 else -> false
             }
         }
-        return StalkerProgramme(id ?: return null, start ?: return null, stop ?: return null, archived)
+        return StalkerProgramme(id ?: return null, start ?: return null, stop ?: return null, archived, title, description)
     }
 
     /** [1, 2, 3] or ["1", "2"]: the episode numbers of a season. */

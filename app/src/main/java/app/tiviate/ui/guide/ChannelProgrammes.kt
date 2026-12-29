@@ -54,7 +54,10 @@ fun rememberChannelProgrammes(channel: ChannelEntity?, pastDays: Int, now: Long,
     val archive = channel != null && Catchup.supported(Catchup.effectiveType(channel.catchupType, channel.catchupSource, guessCatchup), channel.catchupSource)
     val back = maxOf(pastDays, if (archive) channel?.catchupDays?.takeIf { it > 0 } ?: Catchup.DEFAULT_DAYS else 0)
     val list by produceState(emptyList<ProgrammeEntity>(), ref, back, now / 300_000) {
-        value = if (ref == null) emptyList() else graph.db.epg().programmesFor(listOf(ref), now - back * DAY, now + 2 * DAY)
+        if (ref == null) { value = emptyList(); return@produceState }
+        value = graph.db.epg().programmesFor(listOf(ref), now - back * DAY, now + 2 * DAY)
+        // GitHub #142: a Stalker portal's guide holds about a day of the past; the archive's other days come from it now.
+        if (archive && channel != null && graph.stalkerPastDays.fill(channel, back)) value = graph.db.epg().programmesFor(listOf(ref), now - back * DAY, now + 2 * DAY)
     }
     return list
 }

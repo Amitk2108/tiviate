@@ -61,6 +61,16 @@ import android.os.SystemClock
 
 private const val STEP_MS = 10_000L
 
+/** Whether [SeekBar] shows for what [engine] plays now (it asks twice a second, as the bar does). */
+@Composable
+fun rememberSeekShown(engine: PlaybackEngine): Boolean {
+    var shown by remember { mutableStateOf(engine.seekInfo() != null) }
+    LaunchedEffect(engine) {
+        while (true) { shown = engine.seekInfo() != null; delay(500) }
+    }
+    return shown
+}
+
 /**
  * Seek bar for streams that can be moved through (films, live channels with a rewind window). Shows
  * nothing for ordinary live channels. Touch: tap or drag the line, or the 10-second buttons. TV: with the
