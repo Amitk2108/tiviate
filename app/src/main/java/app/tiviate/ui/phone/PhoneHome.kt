@@ -1,5 +1,6 @@
 package app.tiviate.ui.phone
 
+import androidx.compose.ui.layout.positionOnScreen
 import androidx.compose.foundation.layout.isImeVisible
 import android.app.Activity
 import androidx.compose.foundation.background
@@ -132,7 +133,7 @@ fun PhoneHome() {
         fun touched() { touchedAt = android.os.SystemClock.uptimeMillis() }
         Box(
             Modifier.fillMaxWidth().aspectRatio(16f / 9f).testTag("phone_video")
-                .onGloballyPositioned { c -> videoBottom = with(density) { (c.positionInWindow().y + c.size.height).toDp() } }
+                .onGloballyPositioned { c -> videoBottom = with(density) { (c.positionOnScreen().y + c.size.height).toDp() } } // on the screen: sheets in windows of their own measure from there (#210)
                 .pointerInput(Unit) { detectTapGestures(onTap = { controls = !controls; touched() }) },
             contentAlignment = Alignment.Center,
         ) {

@@ -20,6 +20,7 @@ import app.tiviate.R
 import app.tiviate.TiviateApp
 import app.tiviate.data.db.ChannelEntity
 import app.tiviate.ui.t
+import kotlinx.coroutines.flow.first
 import app.tiviate.ui.tf
 import java.util.concurrent.TimeUnit
 
@@ -89,6 +90,13 @@ object Reminders {
         val graph = (context.applicationContext as TiviateApp).graph
         graph.settings.update { s -> s.copy(reminders = s.reminders.filterTo(HashSet()) { decode(it)?.key != r.key }) }
         if (graph.player.foreground) {
+            // Report 455: minimized (picture-in-picture), the reminder's question can't be answered in the little window:
+            // its programme plays there (a game on the best channel found for it now, as Watch does).
+            if (graph.player.inPip.value) {
+                val best = r.game?.let { runCatching { graph.scores.bestChannel(graph.settings.settings.first().activePlaylistId, it) }.getOrNull() }
+                graph.openChannel.value = best?.let { it.playlistId to it.stableKey } ?: (r.playlistId to r.stableKey)
+                return
+            }
             graph.reminderDue.value = r
             return
         }

@@ -400,6 +400,23 @@ class ChannelRepository(
             text.takeIf { t -> t.codePoints().anyMatch { Character.UnicodeScript.of(it) in NO_SPACES } }
                 ?.lowercase()?.split(NON_WORD)?.filter { it.isNotEmpty() }?.joinToString("%", "%", "%")
 
+        /**
+         * Report 480: [compact] (letters and digits, lower case) read along [name] with its spaces and marks taken out,
+         * from the start of one of its words: "sportklub" in "Sport Klub 1", not "sport1" in "Eurosport 1".
+         */
+        internal fun compactFromWordStart(name: String, compact: String): Boolean {
+            val letters = StringBuilder()
+            val starts = ArrayList<Int>()
+            var inWord = false
+            for (ch in name.lowercase()) {
+                val word = ch.isLetterOrDigit()
+                if (word && !inWord) starts += letters.length
+                if (word) letters.append(ch)
+                inWord = word
+            }
+            return starts.any { letters.startsWith(compact, it) }
+        }
+
         /** As the search index matches: every word typed starts a word of [name], whatever its case or accents. */
         internal fun nameMatches(name: String, text: String): Boolean {
             fun fold(s: String) = java.text.Normalizer.normalize(s.lowercase(), java.text.Normalizer.Form.NFD).replace(MARKS, "")
@@ -554,9 +571,18 @@ class ChannelRepository(
         // "Play a channel's repeats as its sources": search folds the repeats like the browsing lists do —
         // one row per channel, the repeats staying out (they remain extra sources of the row kept here).
         if (repeatsAsSources.first()) found = found.distinctBy { it.stableKey }
-        // Report 441: "Sport Klub" for a channel written "SportKlub" (and "USA Network" for "USANetwork"): the words joined.
+        // Report 441: "Sport Klub" for a channel written "SportKlub" (and "USA Network" for "USANetwork"): the words joined,
+        // added to what the words found (report 480: a list with both spellings showed only one).
         val words = text.lowercase().split(NON_WORD).filter { it.isNotEmpty() }
-        if (found.isEmpty() && containing == null && words.size in 2..4) found = db.channels().search(playlistId, words.joinToString("") + "*")
+        if (containing == null && words.size in 2..4) found = (found + db.channels().search(playlistId, words.joinToString("") + "*")).distinctBy { it.id }
+        // Report 480: "Sportklub" for a channel written "Sport Klub": names with their spaces taken out. A scan, so only
+        // when the index found little.
+        val compact = words.joinToString("")
+        if (containing == null && found.size < 5 && compact.length >= 4) {
+            // From the start of a word, as the index matches: "Sport1" doesn't find "Eurosport 1".
+            val more = db.channels().searchCompact(playlistId, compact, limit = 200).filter { compactFromWordStart(it.name, compact) }.take(50)
+            found = (found + more).distinctBy { it.id }
+        }
         // shortcut: only an index that finds nothing is checked; one missing some channels isn't noticed. Rebuilt once a run at
         // most: on a big list each rebuild held the database, and the screens waited on it (report 440).
         if (found.isEmpty() && containing == null && !indexRebuilt && db.channels().visibleNames(playlistId).any { nameMatches(it, text) }) {

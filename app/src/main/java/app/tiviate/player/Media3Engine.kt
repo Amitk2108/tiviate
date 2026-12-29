@@ -126,7 +126,26 @@ class Media3Engine(
     /** Reports 278, 279, 330: the source playing reads an HLS list as one TS stream ([HlsAsTsDataSource]); and the channels that failed so. */
     private var allAudioPath = false
     // Report 409: kept by channel, not link: a link with a new token each tune was tried (and waited for) every time.
-    private val allAudioFailed = HashSet<String>()
+    /**
+     * Channels whose "every sound track" reading failed: the usual HLS player at once. Kept for a week across restarts
+     * (reports 427, 479: each start of the app spent 5 s failing on the same channel first).
+     */
+    private val allAudioPrefs by lazy { context.getSharedPreferences("hls_all_audio", android.content.Context.MODE_PRIVATE) }
+    private val allAudioFailed: MutableSet<String> by lazy {
+        val weekAgo = System.currentTimeMillis() - 7 * 86_400_000L
+        allAudioPrefs.getStringSet("failed", emptySet()).orEmpty()
+            .mapNotNull { e -> e.substringBefore('|').toLongOrNull()?.takeIf { it > weekAgo }?.let { e.substringAfter('|') } }.toHashSet()
+    }
+
+    private fun rememberAllAudioFailed(channelKey: String) {
+        allAudioFailed += channelKey
+        val now = System.currentTimeMillis()
+        val weekAgo = now - 7 * 86_400_000L
+        val kept = allAudioPrefs.getStringSet("failed", emptySet()).orEmpty()
+            .filter { e -> e.substringBefore('|').toLongOrNull()?.let { it > weekAgo } == true && e.substringAfter('|') != channelKey }
+            .takeLast(500)
+        allAudioPrefs.edit().putStringSet("failed", (kept + "$now|$channelKey").toSet()).apply()
+    }
     private val bufferScope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.Main.immediate)
 
     /** Reddit (Mi Box S): MPEG-TS streams don't state their frame rate, so "Match refresh rate" measures it. */
@@ -660,6 +679,8 @@ class Media3Engine(
     private fun startMpv(reason: String): Boolean {
         val r = request ?: return false
         val view = boundView ?: return false.also { app.tiviate.data.EventLog.note("Player", "The second player can't start: no video view") }
+        // Report 480: right after a screen change the picture's surface isn't there yet: mpv starts as it comes.
+        (view.videoSurfaceView as? android.view.SurfaceView)?.takeIf { it.holder.surface?.isValid != true && mpv.available() }?.let { return waitForSurface(it, reason) }
         val surface = when (val v = view.videoSurfaceView) {
             is android.view.SurfaceView -> v.holder.surface?.takeIf { it.isValid }
             is android.view.TextureView -> v.surfaceTexture?.let { android.view.Surface(it) }
@@ -683,8 +704,50 @@ class Media3Engine(
         return true
     }
 
+    /** Undoes a [waitForSurface] still waiting; [surfaceWaitReason] is what it waits for. */
+    private var surfaceWait: (() -> Unit)? = null
+    private var surfaceWaitReason: String? = null
+
+    private fun cancelSurfaceWait() {
+        surfaceWait?.invoke()
+        surfaceWait = null
+        surfaceWaitReason = null
+    }
+
+    /**
+     * Report 480: mpv for this channel once [v]'s surface is there (it comes with the screen); the usual player after 3 s
+     * without one. True: the channel is taken care of either way.
+     */
+    private fun waitForSurface(v: android.view.SurfaceView, reason: String): Boolean {
+        val key = request?.channelKey ?: return false
+        cancelSurfaceWait()
+        fun stillWanted() = request?.channelKey == key && !mpvActive
+        val created = object : android.view.SurfaceHolder.Callback {
+            override fun surfaceCreated(holder: android.view.SurfaceHolder) {
+                main.post { if (stillWanted()) { cancelSurfaceWait(); if (!startMpv(reason)) startCurrent() } }
+            }
+            override fun surfaceChanged(holder: android.view.SurfaceHolder, format: Int, width: Int, height: Int) = Unit
+            override fun surfaceDestroyed(holder: android.view.SurfaceHolder) = Unit
+        }
+        val giveUp = Runnable {
+            if (stillWanted()) {
+                cancelSurfaceWait()
+                app.tiviate.data.EventLog.note("Player", "The second player can't start: no video surface came; the usual player plays it")
+                startCurrent()
+            }
+        }
+        v.holder.addCallback(created)
+        main.postDelayed(giveUp, SURFACE_WAIT_MS)
+        surfaceWait = { v.holder.removeCallback(created); main.removeCallbacks(giveUp) }
+        surfaceWaitReason = reason
+        _state.update { it.copy(channelKey = key, isBuffering = true, isPlaying = false) }
+        return true
+    }
+
     /** Back to Media3 (a new channel, a stop, or the viewer's choice). */
     private fun leaveMpv() {
+        cancelSurfaceWait()
+        mpvSuspended = false
         if (!mpvActive) return
         mpvActive = false
         mpvPlayer?.stop()
@@ -698,11 +761,28 @@ class Media3Engine(
         view.player = player
     }
 
-    /** The video surface comes and goes with the screen (the app hidden, the layout rebuilt): mpv follows it. */
+    /** mpv's stream stopped with its surface ([mpvSurface]): it opens again when the surface is back. */
+    private var mpvSuspended = false
+
+    /**
+     * The video surface comes and goes with the screen (the app hidden, the layout rebuilt): mpv follows it. Its stream stops
+     * first and opens again with the surface: taking mpv's picture output away mid-stream stalled it, and with it the app as
+     * it left the screen.
+     */
     private val mpvSurface = object : android.view.SurfaceHolder.Callback {
-        override fun surfaceCreated(holder: android.view.SurfaceHolder) { if (mpvActive) mpvPlayer?.attach(holder.surface) }
+        override fun surfaceCreated(holder: android.view.SurfaceHolder) {
+            if (!mpvActive) return
+            if (!mpvSuspended) { mpvPlayer?.attach(holder.surface); return }
+            mpvSuspended = false
+            val r = request ?: return
+            if (mpvPlayer?.start(r.url, r.headers, r.userAgent, holder.surface) != true) { leaveMpv(); startCurrent() }
+        }
         override fun surfaceChanged(holder: android.view.SurfaceHolder, format: Int, width: Int, height: Int) = Unit
-        override fun surfaceDestroyed(holder: android.view.SurfaceHolder) { if (mpvActive) mpvPlayer?.detach() }
+        override fun surfaceDestroyed(holder: android.view.SurfaceHolder) {
+            if (!mpvActive) return
+            mpvSuspended = true
+            mpvPlayer?.stop()
+        }
     }
 
     private val mpvListener = object : MpvPlayer.Listener {
@@ -1008,7 +1088,7 @@ class Media3Engine(
     /** Reports 278, 279, 330: a list read as one stream failed or stalled before it played: once, the usual HLS player instead. */
     private fun leaveAllAudioPath(r: Request, why: String): Boolean {
         if (!allAudioPath || r.played) return false
-        allAudioFailed += r.channelKey
+        rememberAllAudioFailed(r.channelKey)
         app.tiviate.data.EventLog.note("Player", "${app.tiviate.data.Logs.archiveForm(r.url)}: every sound track failed (${app.tiviate.data.Logs.clean(why).take(160)}); the usual HLS player instead")
         main.removeCallbacks(retryRunnable)
         reconnector.reset()
@@ -1452,7 +1532,7 @@ class Media3Engine(
         if (Looper.myLooper() != player.applicationLooper) { main.post { stop() }; return }
         main.removeCallbacks(retryRunnable)
         main.removeCallbacks(reopenRunnable)
-        leaveMpv()
+        leaveMpv() // also ends a wait for mpv's surface
         reopenAt = null
         request = null
         pausedAtMs = null
@@ -1664,8 +1744,23 @@ class Media3Engine(
     }
 
     override fun bindView(view: PlayerView) {
+        val old = boundView
         boundView = view
+        if (mpvActive) {
+            // mpv draws on the new view (a screen rebuilt, the app back): Media3 stays off it and mpv follows the surface.
+            (old?.videoSurfaceView as? android.view.SurfaceView)?.holder?.removeCallback(mpvSurface)
+            view.player = null
+            view.setShutterBackgroundColor(android.graphics.Color.TRANSPARENT)
+            val holder = (view.videoSurfaceView as? android.view.SurfaceView)?.holder ?: return
+            holder.addCallback(mpvSurface)
+            holder.surface?.takeIf { it.isValid }?.let { mpvSurface.surfaceCreated(holder) }
+            return
+        }
         view.player = player
+        // A channel waiting for mpv's surface on the old view waits on this one (the app back on screen, report 480).
+        val waiting = surfaceWaitReason ?: return
+        cancelSurfaceWait()
+        if (!startMpv(waiting)) startCurrent()
     }
 
     private fun options(type: Int): List<TrackOption> {
@@ -1741,6 +1836,8 @@ class Media3Engine(
 
         /** How many times a tune the second player opens a live stream again after the server closed it. */
         private const val MPV_RESTARTS = 3
+        /** How long mpv waits for the picture's surface before the usual player takes the channel (report 480). */
+        private const val SURFACE_WAIT_MS = 3_000L
 
         private const val TS_PAYLOAD_READER_FLAGS =
             DefaultTsPayloadReaderFactory.FLAG_ALLOW_NON_IDR_KEYFRAMES or DefaultTsPayloadReaderFactory.FLAG_DETECT_ACCESS_UNITS

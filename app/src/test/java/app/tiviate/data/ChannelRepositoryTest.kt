@@ -46,6 +46,31 @@ class ChannelRepositoryTest {
         return pid
     }
 
+    /**
+     * Reports 441 and 480 (damian3381): a channel is found however its name is spaced: "Sportklub" finds "Sport Klub",
+     * "Sport Klub" finds "SportKlub" though "Sport Klub" names were found too, "USANetwork" finds "USA Network".
+     */
+    @Test
+    fun namesAreFoundWithOrWithoutTheirSpaces() = runBlocking {
+        val pid = db.playlists().insert(PlaylistEntity(name = "P", type = PlaylistType.M3U_URL, url = "u"))
+        db.channels().insertAll(
+            listOf("Sport Klub 1 HD", "SportKlub 2", "USA Network", "Cobalt Movies").mapIndexed { i, n ->
+                ChannelEntity(
+                    playlistId = pid, stableKey = n, number = i + 1, name = n, groupName = "G", logoUrl = null, streamUrl = "s$i",
+                    tvgId = null, tvgName = null, userAgent = null, referrer = null, epgRef = null, logoFallback = null,
+                    catchupDays = null, sortIndex = i + 1, syncStamp = 1,
+                )
+            },
+        )
+        fun names(q: String) = runBlocking { repo.searchChannels(pid, q) }.map { it.name }.sorted()
+        assertEquals(listOf("Sport Klub 1 HD", "SportKlub 2"), names("Sportklub"))
+        assertEquals(listOf("Sport Klub 1 HD", "SportKlub 2"), names("Sport Klub"))
+        assertEquals(listOf("USA Network"), names("USANetwork"))
+        assertEquals(listOf("USA Network"), names("USA Network"))
+        assertEquals(listOf("Cobalt Movies"), names("cobalt"))
+        assertEquals(emptyList<String>(), names("Ember"))
+    }
+
     /** Reddit: an empty Catch-up group kept the remote stuck; it comes back at start only when a channel has an archive. */
     @Test
     fun aSavedCatchupGroupComesBackOnlyWithAnArchive() = runBlocking {

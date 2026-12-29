@@ -1,5 +1,7 @@
 package app.tiviate.ui.components
 
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionOnScreen
 import android.content.res.Configuration
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
@@ -55,6 +57,14 @@ fun usesBottomSheets(): Boolean =
 val LocalSheetTop = androidx.compose.runtime.compositionLocalOf { 0.dp }
 
 /**
+ * GitHub #210: where [LocalSheetTop] (on the screen) falls in a layout that starts [ownTop] down the screen. A sheet in a
+ * window of its own starts below the status bar, and its dimming came out that much lower than the video's edge.
+ */
+@Composable
+fun sheetTopIn(ownTop: androidx.compose.ui.unit.Dp): androidx.compose.ui.unit.Dp =
+    LocalSheetTop.current.let { if (it > 0.dp) (it - ownTop).coerceAtLeast(0.dp) else it }
+
+/**
  * A modal bottom sheet: slides up over a dimmed screen, at most 85% of its height (below the video: all the room under it). With [onDismiss], Back,
  * a tap above it or dragging the handle down closes it; without, its owner decides (e.g. its own Back).
  */
@@ -64,7 +74,9 @@ fun BottomSheet(onDismiss: (() -> Unit)?, tag: String, content: @Composable Colu
     var shown by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { shown = true }
     var drag by remember { mutableFloatStateOf(0f) }
-    val top = LocalSheetTop.current
+    var ownTop by remember { mutableStateOf(0.dp) }
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    val top = sheetTopIn(ownTop)
     // GitHub #210 (trmdi): a sheet in its own window (Groups, Audio, Subtitles…) took the theme's fullscreen flag, meant for
     // TVs, and hid the phone's status bar, leaving a black strip: it shows the bars as the screen behind it does.
     val sheetView = androidx.compose.ui.platform.LocalView.current
@@ -81,10 +93,11 @@ fun BottomSheet(onDismiss: (() -> Unit)?, tag: String, content: @Composable Colu
     }
     BoxWithConstraints(
         Modifier.fillMaxSize().testTag(tag)
+            .onGloballyPositioned { c -> ownTop = with(density) { c.positionOnScreen().y.toDp() } }
             .pointerInput(onDismiss) { detectTapGestures { onDismiss?.invoke() } },
         contentAlignment = Alignment.BottomCenter,
     ) {
-        Box(Modifier.fillMaxSize().padding(top = top).background(Tokens.ScrimSoft))
+        Box(Modifier.fillMaxSize().padding(top = top).background(Tokens.ScrimSoft).testTag("${tag}_dim"))
         val maxSheet = if (top > 0.dp && top < maxHeight) maxHeight - top else maxHeight * 0.85f
         AnimatedVisibility(shown, enter = slideInVertically { it } + fadeIn()) {
             Column(

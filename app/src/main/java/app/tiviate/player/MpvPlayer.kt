@@ -27,7 +27,32 @@ internal class MpvPlayer(private val context: Context) {
 
     var listener: Listener? = null
     private val main = Handler(Looper.getMainLooper())
-    private var mpv: MPVLib? = null
+    @Volatile private var mpv: MPVLib? = null
+
+    /**
+     * mpv's calls run on this thread, one after another. The screen's thread waits for each only so long ([onMpv]): it
+     * waited for mpv's answer as the app left the screen while mpv's decoder had stalled, and the app froze.
+     */
+    private val worker = java.util.concurrent.Executors.newSingleThreadExecutor { r -> Thread(r, "tiviate-mpv") }
+
+    /** mpv missed an answer: it isn't asked again (each ask would hold the screen's thread [WAIT_MS] more). */
+    @Volatile private var stuck = false
+
+    /** [block] on mpv's thread, waited for at most [waitMs]; [orElse] without mpv or when it doesn't answer in time. */
+    private fun <T> onMpv(orElse: T, waitMs: Long = WAIT_MS, block: (MPVLib) -> T): T {
+        val m = mpv ?: return orElse
+        if (stuck) return orElse
+        val job = worker.submit<T> { block(m) }
+        return try {
+            job.get(waitMs, java.util.concurrent.TimeUnit.MILLISECONDS)
+        } catch (e: java.util.concurrent.TimeoutException) {
+            stuck = true
+            app.tiviate.data.EventLog.problem("Player", "The second player stopped answering; the usual player takes the channels")
+            orElse
+        } catch (e: Exception) {
+            orElse
+        }
+    }
     private var loadFailed = false
     private var surface: Surface? = null
     /** Events after a stop (mpv reports the stopped file) belong to no one. */
@@ -43,8 +68,20 @@ internal class MpvPlayer(private val context: Context) {
         override fun eventProperty(property: String, value: String) = Unit
     }
 
-    /** False where this build has no libmpv for the device (x86 boxes: left out of the GitHub APK to keep it small). */
-    fun available(): Boolean = lib() != null
+    /** False where this build has no libmpv for the device (x86 boxes: left out of the GitHub APK to keep it small), or mpv stopped answering. */
+    fun available(): Boolean = !stuck && lib() != null
+
+    companion object {
+        /** How long the screen's thread waits for one mpv call; a healthy one answers in milliseconds. */
+        private const val WAIT_MS = 1_500L
+
+        /**
+         * Whether this device can have the second player at all, without starting it: Android 8 or later, and this build's
+         * libmpv for its processor (report 478: on Android 7 the option was there and did nothing).
+         */
+        fun supported(context: Context): Boolean =
+            android.os.Build.VERSION.SDK_INT >= 26 && java.io.File(context.applicationInfo.nativeLibraryDir, "libmpv.so").exists()
+    }
 
     private fun lib(): MPVLib? {
         mpv?.let { return it }
@@ -56,7 +93,9 @@ internal class MpvPlayer(private val context: Context) {
                 m.setOptionString("vo", "gpu")
                 m.setOptionString("gpu-context", "android")
                 m.setOptionString("opengl-es", "yes")
-                m.setOptionString("hwdec", "mediacodec,mediacodec-copy")
+                // The device's decoder with its pictures copied out, not drawn straight on the screen's surface: drawn
+                // straight, it stalled when the surface went (the app leaving the screen) and mpv stopped answering.
+                m.setOptionString("hwdec", "mediacodec-copy")
                 m.setOptionString("hwdec-codecs", "h264,hevc,mpeg4,mpeg2video,vp8,vp9,av1")
                 m.setOptionString("ao", "audiotrack,opensles")
                 m.setOptionString("idle", "yes")
@@ -83,57 +122,65 @@ internal class MpvPlayer(private val context: Context) {
 
     /** Plays [url] on [surface]; false when mpv isn't available here. */
     fun start(url: String, headers: Map<String, String>, userAgent: String, surface: Surface): Boolean {
-        val m = lib() ?: return false
+        lib() ?: return false
         attach(surface)
-        m.setPropertyString("user-agent", userAgent)
-        // One header at a time: a value with a comma would split a comma list.
-        m.command(arrayOf("change-list", "http-header-fields", "clr", ""))
-        headers.filterKeys { !it.equals("User-Agent", ignoreCase = true) }
-            .forEach { (k, v) -> m.command(arrayOf("change-list", "http-header-fields", "append", "$k: $v")) }
         active = true
         started = false
-        m.setPropertyBoolean("pause", false)
-        m.command(arrayOf("loadfile", url))
-        return true
+        return onMpv(false) { m ->
+            m.setPropertyString("user-agent", userAgent)
+            // One header at a time: a value with a comma would split a comma list.
+            m.command(arrayOf("change-list", "http-header-fields", "clr", ""))
+            headers.filterKeys { !it.equals("User-Agent", ignoreCase = true) }
+                .forEach { (k, v) -> m.command(arrayOf("change-list", "http-header-fields", "append", "$k: $v")) }
+            m.setPropertyBoolean("pause", false)
+            m.command(arrayOf("loadfile", url))
+            true
+        }
     }
 
     fun attach(target: Surface) {
-        val m = mpv ?: return
-        if (surface === target) return
+        if (mpv == null || surface === target) return
         if (surface != null) detach()
         surface = target
-        m.attachSurface(target)
-        m.setOptionString("force-window", "yes")
-        m.setPropertyString("vo", "gpu")
+        onMpv(Unit) { m ->
+            m.attachSurface(target)
+            m.setOptionString("force-window", "yes")
+            m.setPropertyString("vo", "gpu")
+        }
     }
 
     fun detach() {
-        val m = mpv ?: return
-        if (surface == null) return
-        m.setPropertyString("vo", "null")
-        m.setOptionString("force-window", "no")
-        m.detachSurface()
+        if (mpv == null || surface == null) return
         surface = null
+        onMpv(Unit) { m ->
+            m.setPropertyString("vo", "null")
+            m.setOptionString("force-window", "no")
+            m.detachSurface()
+        }
     }
 
     fun stop() {
         active = false
-        val m = mpv ?: return
-        m.command(arrayOf("stop"))
+        onMpv(Unit) { m -> m.command(arrayOf("stop")) }
         detach()
     }
 
-    fun setPaused(paused: Boolean) { mpv?.setPropertyBoolean("pause", paused) }
+    fun setPaused(paused: Boolean) { onMpv(Unit) { m -> m.setPropertyBoolean("pause", paused) } }
 
     fun release() {
         active = false
         val m = mpv ?: return
         mpv = null
-        runCatching { m.removeObserver(observer); m.destroy() }
+        // Not waited for: the app is closing the player.
+        worker.execute { runCatching { m.removeObserver(observer); m.destroy() } }
+        worker.shutdown()
     }
 
     fun tracks(): List<Track> {
-        val m = mpv ?: return emptyList()
+        return onMpv(emptyList()) { m -> readTracks(m) }
+    }
+
+    private fun readTracks(m: MPVLib): List<Track> {
         val count = m.getPropertyInt("track-list/count") ?: return emptyList()
         return (0 until count).mapNotNull { i ->
             val p = "track-list/$i/"
@@ -149,16 +196,19 @@ internal class MpvPlayer(private val context: Context) {
         }
     }
 
-    fun selectAudio(id: Int) { mpv?.setPropertyInt("aid", id) }
+    fun selectAudio(id: Int) { onMpv(Unit) { m -> m.setPropertyInt("aid", id) } }
 
     /** Null turns subtitles off. */
-    fun selectSubtitle(id: Int?) { if (id == null) mpv?.setPropertyString("sid", "no") else mpv?.setPropertyInt("sid", id) }
+    fun selectSubtitle(id: Int?) { onMpv(Unit) { m -> if (id == null) m.setPropertyString("sid", "no") else m.setPropertyInt("sid", id) } }
 
     /** The decoder in use, for Stats: the device's ("mediacodec") or FFmpeg's software one. */
-    fun decoder(): String? = mpv?.getPropertyString("hwdec-current")?.let { if (it.isBlank() || it == "no") "FFmpeg (software)" else it }
+    fun decoder(): String? = onMpv(null) { m -> decoderOf(m) }
 
-    fun stats(): PlaybackStats {
-        val m = mpv ?: return PlaybackStats()
+    private fun decoderOf(m: MPVLib): String? = m.getPropertyString("hwdec-current")?.let { if (it.isBlank() || it == "no") "FFmpeg (software)" else it }
+
+    fun stats(): PlaybackStats = onMpv(PlaybackStats(engine = "mpv")) { m -> statsOf(m) }
+
+    private fun statsOf(m: MPVLib): PlaybackStats {
         return PlaybackStats(
             videoCodec = m.getPropertyString("video-codec"),
             width = m.getPropertyInt("video-params/w") ?: 0,
@@ -171,7 +221,7 @@ internal class MpvPlayer(private val context: Context) {
             bufferedMs = ((m.getPropertyDouble("demuxer-cache-duration") ?: 0.0) * 1000).toLong(),
             droppedFrames = (m.getPropertyInt("frame-drop-count") ?: 0) + (m.getPropertyInt("decoder-frame-drop-count") ?: 0),
             engine = "mpv",
-            decoder = decoder(),
+            decoder = decoderOf(m),
             hdr = m.getPropertyString("video-params/gamma")?.let { g -> when (g) { "pq" -> "PQ (HDR, shown as SDR)"; "hlg" -> "HLG (shown as SDR)"; else -> null } },
         )
     }

@@ -156,6 +156,41 @@ class PhoneRelease0928Test {
         shot("phone_audio_sheet_below_video")
     }
 
+    /** GitHub #210 (trmdi, 29 Dec): the Playlists sheet's dimming reaches the video's bottom edge, as the other sheets' does. */
+    @Test
+    fun thePlaylistsSheetDimsRightUpToTheVideo() {
+        // Two playlists: the chip that opens the sheet shows with more than one.
+        runBlocking {
+            val second = graph.playlists.addM3uUrl("Second", fixtures.url("/livets.m3u"), null, null)
+            graph.playlists.sync(second).first { it is SyncProgress.Done || it is SyncProgress.Failed }
+        }
+        start()
+        playFirstChannel()
+        rule.waitUntil(5_000) { exists("phone_playlist_chip") }
+        rule.onNodeWithTag("phone_playlist_chip").performClick()
+        rule.waitUntil(5_000) { exists("playlist_picker_dim") }
+        Thread.sleep(800)
+        val video = screenBounds("phone_video")
+        val dimTop = screenBounds("playlist_picker_dim").top
+        shot("phone_playlists_sheet_dim")
+        assertTrue("the dimming starts at $dimTop, the video ends at ${video.bottom}", kotlin.math.abs(dimTop - video.bottom) <= 2f)
+    }
+
+    /** GitHub #210 (trmdi, 29 Dec): under the Subtitle sync sheet the screen is dimmed up to the video, as under the other sheets. */
+    @Test
+    fun theSubtitleSyncSheetDimsUpToTheVideo() {
+        start()
+        playFirstChannel()
+        rule.waitUntil(5_000) { exists("phone_action_subtitle_sync") }
+        rule.onNodeWithTag("phone_action_subtitle_sync").performClick()
+        rule.waitUntil(5_000) { exists("subtitle_sync_dialog_dim") }
+        Thread.sleep(800)
+        val video = screenBounds("phone_video")
+        val dimTop = screenBounds("subtitle_sync_dialog_dim").top
+        shot("phone_subtitle_sync_dim")
+        assertTrue("the dimming starts at $dimTop, the video ends at ${video.bottom}", kotlin.math.abs(dimTop - video.bottom) <= 2f)
+    }
+
     /** GitHub #211: upright (Fullscreen stays upright) the option row is narrow: fewer cards than the TV's ten, each wide enough. */
     @Test
     fun optionCardsOnANarrowScreenAreFewerAndWideEnough() {

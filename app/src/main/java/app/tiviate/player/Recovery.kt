@@ -73,8 +73,10 @@ enum class PlaybackIssue(val title: String, val body: String, val retry: RetryPo
             httpStatus == 401 || httpStatus == 403 -> ACCESS_DENIED
             httpStatus != null && httpStatus >= 400 -> CHANNEL_UNAVAILABLE
             errorCode == PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED ||
-                errorCode == PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT ||
-                errorCode == PlaybackException.ERROR_CODE_TIMEOUT -> NO_CONNECTION
+                errorCode == PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT -> NO_CONNECTION
+            // Reports 279, 438: Media3's own operations taking too long ("Detaching surface timed out" on slow boxes) are
+            // no network trouble: the channel starts again at once, without "no connection".
+            errorCode == PlaybackException.ERROR_CODE_TIMEOUT -> UNKNOWN
             errorCode == PlaybackException.ERROR_CODE_DECODER_INIT_FAILED ||
                 errorCode == PlaybackException.ERROR_CODE_DECODER_QUERY_FAILED ||
                 errorCode == PlaybackException.ERROR_CODE_DECODING_FORMAT_UNSUPPORTED ||

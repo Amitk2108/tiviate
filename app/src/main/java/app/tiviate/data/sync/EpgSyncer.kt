@@ -129,7 +129,8 @@ class EpgSyncer(
     }
 
     private suspend fun ensureAutoSource(playlist: PlaylistEntity) {
-        val url = playlist.epgUrl?.takeIf { it.isNotBlank() } ?: playlist.detectedEpgUrl
+        // Report 448: a playlist naming its guide relative to itself (url-tvg="epg.php?…") or without http:// failed at every update.
+        val url = (playlist.epgUrl?.takeIf { it.isNotBlank() } ?: playlist.detectedEpgUrl)?.let { GuideLinks.resolve(it, playlist.url) }
             // Report 292: an M3U link with the panel's login in it, and no guide named: the panel's own guide.
             ?: playlist.url?.takeIf { playlist.type == app.tiviate.data.db.PlaylistType.M3U_URL }
                 ?.let { app.tiviate.core.xtream.xtreamCredentialsFromM3uUrl(it) }?.let(app.tiviate.core.xtream.XtreamUrls::xmltv)

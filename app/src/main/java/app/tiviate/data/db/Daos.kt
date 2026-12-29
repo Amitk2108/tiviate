@@ -237,6 +237,18 @@ interface ChannelDao {
     @Query("SELECT c.* FROM channel c WHERE c.playlistId = :playlistId AND ${ChannelQuery.VISIBLE} AND c.name LIKE :pattern ORDER BY c.sortIndex LIMIT :limit")
     suspend fun searchContaining(playlistId: Long, pattern: String, limit: Int = 50): List<ChannelEntity>
 
+    /**
+     * Names holding [compact] (lower-case letters and digits only) once their spaces and marks are taken out: "Sportklub"
+     * for "Sport Klub", "USANetwork" for "USA Network" (report 480). A scan of the list: search asks it only when its index
+     * finds little.
+     */
+    @Query(
+        """SELECT c.* FROM channel c WHERE c.playlistId = :playlistId AND ${ChannelQuery.VISIBLE}
+           AND replace(replace(replace(replace(replace(replace(lower(c.name), ' ', ''), '-', ''), '.', ''), '_', ''), '+', ''), '|', '') LIKE '%' || :compact || '%'
+           ORDER BY length(c.name), c.sortIndex LIMIT :limit""",
+    )
+    suspend fun searchCompact(playlistId: Long, compact: String, limit: Int = 50): List<ChannelEntity>
+
     /** The names of a playlist's visible channels: search checks its index against them (GitHub #52). */
     @Query("SELECT c.name FROM channel c WHERE c.playlistId = :playlistId AND ${ChannelQuery.VISIBLE}")
     suspend fun visibleNames(playlistId: Long): List<String>

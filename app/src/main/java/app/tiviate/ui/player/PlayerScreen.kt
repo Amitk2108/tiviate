@@ -211,6 +211,8 @@ fun PlayerScreen() {
     val hasRecordings by remember { graph.db.recordings().observeAll() }.collectAsStateWithLifecycle(emptyList())
     val kidsOn by graph.profiles.kidsOn.collectAsStateWithLifecycle(false)
 
+    // Report 478: Android 7 boxes (and builds without libmpv for the device) get no Player card that would do nothing.
+    val secondPlayerSupported = remember { app.tiviate.player.MpvPlayer.supported(context) }
     fun optionItems(subtitle: String): List<OptionItem> {
         fun pick(tag: String, kind: PickerKind) { vm.lastOptionTag = tag; vm.open(Overlay.Picker(kind)) }
         val ch = current
@@ -269,7 +271,7 @@ fun PlayerScreen() {
             // GitHub #87: a stream that froze starts again from here, without zapping away and back.
             if (ch != null) OptionItem("option_reload", t("Reload"), null) { vm.lastOptionTag = "option_reload"; vm.close(); graph.player.retry() } else null,
             // The second player by hand (Settings → Playback): this channel plays with mpv from now on, or back with the usual one.
-            if (ch != null && catchup == null) OptionItem("option_player", t("Player"), if (graph.player.engine.onSecondPlayer) "mpv" else t("Usual")) {
+            if (ch != null && catchup == null && secondPlayerSupported) OptionItem("option_player", t("Player"), if (graph.player.engine.onSecondPlayer) "mpv" else t("Usual")) {
                 vm.lastOptionTag = "option_player"
                 vm.close()
                 vm.showToast(when (graph.player.engine.switchPlayer()) {

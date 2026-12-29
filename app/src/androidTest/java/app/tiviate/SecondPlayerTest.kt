@@ -69,4 +69,40 @@ class SecondPlayerTest {
         assertEquals("Media3", stats?.engine)
         assertFalse(engine.onSecondPlayer)
     }
+
+    /**
+     * Report 480: a channel given to mpv came back with the app on the usual player, as the picture's surface wasn't there
+     * yet when it started ("The second player can't start: no video surface"). It waits for the surface now.
+     */
+    @Test
+    fun aChannelGivenToTheSecondPlayerComesBackOnItWithTheApp() {
+        val engine = graph.player.engine
+        onMain { engine.switchPlayer() }
+        rule.waitUntil(20_000) { engine.onSecondPlayer && engine.state.value.isPlaying }
+        scenario?.close() // the app leaves the screen: the channel stops
+        rule.waitUntil(10_000) { !engine.state.value.isPlaying }
+        scenario = ActivityScenario.launch(MainActivity::class.java)
+        rule.waitUntil(20_000) { engine.state.value.isPlaying }
+        assertTrue("back on mpv, the player chosen for the channel", engine.onSecondPlayer)
+    }
+
+    /** The picture moves into the guide's preview and back to fullscreen while mpv plays: mpv keeps it, the app answers. */
+    @Test
+    fun theSecondPlayerFollowsThePictureIntoTheGuideAndBack() {
+        val engine = graph.player.engine
+        onMain { engine.switchPlayer() }
+        rule.waitUntil(20_000) { engine.onSecondPlayer && engine.state.value.isPlaying }
+        rule.waitUntil(20_000) {
+            if (!rule.onAllNodesWithTagExists("guide_screen")) Remote.right()
+            rule.onAllNodesWithTagExists("guide_screen")
+        }
+        rule.waitUntil(15_000) { engine.onSecondPlayer && engine.state.value.isPlaying }
+        Thread.sleep(1_500)
+        Remote.back()
+        rule.waitUntil(10_000) { !rule.onAllNodesWithTagExists("guide_screen") }
+        rule.waitUntil(15_000) { engine.onSecondPlayer && engine.state.value.isPlaying }
+        var stats: app.tiviate.player.PlaybackStats? = null
+        onMain { stats = engine.stats() }
+        assertEquals("mpv", stats?.engine)
+    }
 }
