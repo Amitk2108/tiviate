@@ -27,7 +27,7 @@ others find it.
 
 **▶ [Watch TVphile in 60 seconds](https://amitk2108.github.io/tiviate/video/tiviate-launch.mp4)**
 
-[Website](https://amitcoder.com/tvphile) · [Download](#-download) · [Features](#-features) · [Screenshots](#-screenshots) · [Remote control](#-remote-control) · [Build](#-building-from-source) · [Community](#-community) · [Support](#-support-tvphile) · [Contributing](CONTRIBUTING.md) · [Legal](#%EF%B8%8F-legal)
+[Website](https://amitcoder.com/tvphile) · [Google Play](https://play.google.com/store/apps/details?id=com.amitdevstudio.couchwave) · [Download](#-download) · [Move to Google Play](#move-from-the-github-version-to-tvphile-on-google-play) · [Features](#-features) · [Screenshots](#-screenshots) · [Remote control](#-remote-control) · [Build](#-building-from-source) · [Community](#-community) · [Support](#-support-tvphile) · [Contributing](CONTRIBUTING.md) · [Legal](#%EF%B8%8F-legal)
 
 </div>
 
@@ -134,6 +134,42 @@ everything in one step ([guide with pictures](https://amitcoder.com/tvphile#move
 (`TVphile-<version>.apk`; `Tiviate.apk` is the same file, kept for old links). One APK runs on Fire TV (Fire OS 7 and 8), Android TV / Google TV boxes and
 TVs, and Android phones and tablets. Each gets its own layout: the TV app with the remote, and touch layouts on
 phones and tablets that change when you turn the device.
+
+### Move from the GitHub version to TVphile on Google Play
+
+On a device with Google Play, [TVphile on Google Play](https://play.google.com/store/apps/details?id=com.amitdevstudio.couchwave)
+updates by itself. Moving takes a minute and keeps **everything**: playlists and logins, favourites, your own groups,
+hidden, renamed and reordered channels, guide links, film and series progress, every setting (also your AI key, sync
+setup and Trakt/Simkl sign-ins), audio and subtitle choices per channel and the app icon. Channels and the TV guide load
+again from your provider; recordings stay on the device. Fire TV has no Google Play: keep the GitHub version there, it
+keeps updating itself.
+
+**Before you start:** the GitHub version must be 1.6.0 or newer (*Settings → About → Check for updates*), and so must
+TVphile on Google Play (if Play still has an older one, the move page asks you to update it first, so nothing is left
+behind).
+
+1. In the GitHub version, open **Settings** and press **Move to TVphile on Google Play** at the top.
+2. Press **1. Install TVphile from Google Play**, install it, and come back: step 1 now says *Installed*.
+3. Press **2. Move my data to TVphile**. TVphile from Google Play opens and asks *Restore this backup?*: press **Restore**.
+4. Check that everything is there, then press **3. Uninstall this copy** in the GitHub version and press **Uninstall** on
+   its app page (both apps are called TVphile, so use this button to remove the right one).
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/move/1-settings.png" width="180" alt="Settings: Move to TVphile on Google Play at the top"><br><sub><b>1</b> · Settings</sub></td>
+    <td align="center"><img src="docs/move/2-install.png" width="180" alt="Install TVphile from Google Play"><br><sub><b>2</b> · Install</sub></td>
+    <td align="center"><img src="docs/move/3-move.png" width="180" alt="Installed: Move my data to TVphile"><br><sub><b>3</b> · Move my data</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/move/4-restore.png" width="180" alt="TVphile from Google Play asks: Restore this backup?"><br><sub><b>4</b> · Restore</sub></td>
+    <td align="center"><img src="docs/move/5-done.png" width="180" alt="Everything is in TVphile from Google Play"><br><sub><b>5</b> · Done</sub></td>
+    <td align="center"><img src="docs/move/6-uninstall.png" width="180" alt="Uninstall the GitHub copy from its app page"><br><sub><b>6</b> · Uninstall the old copy</sub></td>
+  </tr>
+</table>
+
+On a TV the steps are the same with the remote (Settings is in the left menu). Another way: *Settings → Other → Back up
+now* in the GitHub version, then *Restore a backup* in TVphile from Google Play. The same guide is on the
+[website](https://amitcoder.com/tvphile#move).
 
 ### Install on a Fire TV or Android TV
 
