@@ -1470,5 +1470,21 @@
 "Full HD": "Full HD",
 "Settings → API keys: connect with a code, and what you watch is marked watched there.": "Postavke → API ključevi: povežite se kodom i ono što gledate tamo se označava kao pogledano.",
 "Only games my channels show": "Samo utakmice koje prikazuju moji kanali",
-"Leaves out games none of your channels shows. Results stay.": "Izostavlja utakmice koje ne prikazuje nijedan vaš kanal. Rezultati ostaju."
+"Leaves out games none of your channels shows. Results stay.": "Izostavlja utakmice koje ne prikazuje nijedan vaš kanal. Rezultati ostaju.",
+"Second player when a channel won't play": "Drugi player kad kanal ne radi",
+"When the usual player can't play a channel (its picture or format), mpv tries it. Options → Player switches a channel by hand.": "Kad uobičajeni player ne može pustiti kanal (slika ili format), pokuša mpv. Opcije → Player mijenja kanal ručno.",
+"Player": "Player",
+"Usual": "Uobičajeni",
+"This channel now plays with mpv": "Ovaj kanal sada radi s mpv",
+"This channel now plays with the usual player": "Ovaj kanal sada radi s uobičajenim playerom",
+"The second player can't play this here": "Drugi player ovo ovdje ne može pustiti",
+"HDR": "HDR",
+"A second player": "Drugi player",
+"When a channel won't play (its picture or format), Tiviate tries it with a second player (mpv). Options → Player switches a channel by hand.": "Kad kanal ne radi (slika ili format), Tiviate ga pokuša drugim playerom (mpv). Opcije → Player mijenja kanal ručno.",
+"More channels start": "Pokreće se više kanala",
+"Channels without keyframes, streams that break for a moment and quality copies named in new ways now play or join their channel.": "Kanali bez ključnih sličica, streamovi koji na tren prekinu i kopije kvalitete s novim nazivima sada rade ili se pridruže svom kanalu.",
+"Stats tell more": "Statistika govori više",
+"Stats show the player, the decoder in use and the picture's HDR kind.": "Statistika prikazuje player, dekoder u uporabi i vrstu HDR-a slike.",
+"Fixes from your reports": "Popravci iz vaših prijava",
+"Crashes on big playlists, deleted playlists coming back, sync listing a TV twice, search and the phone's sheets.": "Rušenja kod velikih popisa, obrisani popisi koji su se vraćali, televizor dvaput u sinkronizaciji, pretraga i ploče na mobitelu."
 }

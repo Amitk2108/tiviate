@@ -1471,5 +1471,21 @@
 "Full HD": "फुल HD",
 "Settings → API keys: connect with a code, and what you watch is marked watched there.": "सेटिंग्ज → API की: कोडने जोडा, आणि तुम्ही जे पाहता ते तिथे पाहिले म्हणून चिन्हांकित होते.",
 "Only games my channels show": "फक्त माझे चॅनेल दाखवतात ते सामने",
-"Leaves out games none of your channels shows. Results stay.": "तुमचे कोणतेही चॅनेल न दाखवणारे सामने वगळते. निकाल राहतात."
+"Leaves out games none of your channels shows. Results stay.": "तुमचे कोणतेही चॅनेल न दाखवणारे सामने वगळते. निकाल राहतात.",
+"Second player when a channel won't play": "चॅनेल चालले नाही तर दुसरा प्लेयर",
+"When the usual player can't play a channel (its picture or format), mpv tries it. Options → Player switches a channel by hand.": "नेहमीचा प्लेयर चॅनेल चालवू शकला नाही (चित्र किंवा फॉरमॅट), तर mpv प्रयत्न करतो. पर्याय → प्लेयर हाताने बदलतो.",
+"Player": "प्लेयर",
+"Usual": "नेहमीचा",
+"This channel now plays with mpv": "हे चॅनेल आता mpv ने चालते",
+"This channel now plays with the usual player": "हे चॅनेल आता नेहमीच्या प्लेयरने चालते",
+"The second player can't play this here": "दुसरा प्लेयर हे इथे चालवू शकत नाही",
+"HDR": "HDR",
+"A second player": "दुसरा प्लेयर",
+"When a channel won't play (its picture or format), Tiviate tries it with a second player (mpv). Options → Player switches a channel by hand.": "चॅनेल चालले नाही (चित्र किंवा फॉरमॅट), तर Tiviate दुसऱ्या प्लेयरने (mpv) प्रयत्न करतो. पर्याय → प्लेयर हाताने बदलतो.",
+"More channels start": "आणखी चॅनेल सुरू होतात",
+"Channels without keyframes, streams that break for a moment and quality copies named in new ways now play or join their channel.": "कीफ्रेम नसलेले चॅनेल, क्षणभर तुटणारे स्ट्रीम आणि नव्या नावांच्या गुणवत्ता प्रती आता चालतात किंवा आपल्या चॅनेलला जोडल्या जातात.",
+"Stats tell more": "आकडेवारी अधिक सांगते",
+"Stats show the player, the decoder in use and the picture's HDR kind.": "आकडेवारी प्लेयर, वापरातील डीकोडर आणि चित्राचा HDR प्रकार दाखवते.",
+"Fixes from your reports": "तुमच्या अहवालांतून दुरुस्त्या",
+"Crashes on big playlists, deleted playlists coming back, sync listing a TV twice, search and the phone's sheets.": "मोठ्या प्लेलिस्टवर क्रॅश, हटवलेल्या प्लेलिस्ट परत येणे, सिंकमध्ये टीव्ही दोनदा, शोध आणि फोनच्या शीट."
 }

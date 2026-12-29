@@ -2,6 +2,47 @@
 
 All notable changes to Tiviate. Versions follow `versionName` in `app/build.gradle.kts`.
 
+## 0.9.29 — 2026-12-29
+
+### New
+- **A second player** (mpv): when the usual player can't play a live channel because of its picture or format, Tiviate
+  plays the same link with mpv, once per tune, before trying the provider's other servers and the channel's copies. On by
+  default; Settings → Playback → Second player when a channel won't play turns it off. **Options → Player** switches a
+  channel by hand and remembers it. Not for films, archives, rewind, multi-view or protected channels; not on Android 7 or
+  in the GitHub APK on x86 boxes. mpv shows HDR channels as SDR, so HDR and Dolby Vision stay with the usual player.
+- **Stats** show the player, the decoder in use (a silent switch to a software decoder now shows) and the HDR kind the
+  stream states.
+- **Sports → Only games my channels show** (discussion #184): leaves out games none of your channels shows; results stay.
+- **A remote button for a Favorites channel works on every screen** (discussion #184), not only fullscreen.
+- **`tiviate://live`** brings back the live TV screen from anywhere (for button apps such as TV Quick Actions; #184).
+- **Remote buttons → Hide channel** (Reddit, Tokyotree): the channel playing leaves the list and the next one plays.
+
+### Fixed
+- **Crashes**: the channel list on a box that reloaded it while wrapping (report 452); out of memory on big playlists when
+  the guide opened (reports 463, 471, 472); a guide read cut by a guide update (report 442).
+- **Deleted playlists came back** after a restart, and adding a playlist waited, with very big playlists (#217): the
+  playlist goes at once, its channels in small writes, and what a closed app cut off is cleared at the next start.
+- **"This device can't play this channel" mid-stream** on channels that were playing (#217, reports 447, 449, 456): they
+  reconnect now.
+- **HLS channels that never showed a picture** (sound only, #221): streams without IDR frames retry with their I-frames
+  as keyframes, and no longer switch to the software decoder for nothing.
+- **Sync**: a fresh install asked for the sync code twice and listed the TV twice (#222).
+- **Quality copies** named "HD 1080 (B)", "HD 1080" and so on now join their channel, ranked by their height (#202); the
+  stored ones are worked out again at the first start.
+- **Sources** missed the channel's copies in other playlists of the same login, and the switch on a failure had nowhere
+  to go (email); time-shifted "+1" channels are never offered as copies.
+- **Hiding a channel** sent Up/Down back to the top of the list (Reddit, Tokyotree).
+- **Search**: "Sport Klub" now finds "SportKlub" (report 441); a search that found nothing could hold the database on big
+  lists (report 440).
+- **Ask Tiviate**: "No model chosen" hid a refused key or an unreachable Ollama (reports 461, 468-470); Groq refused the
+  guide question (reports 464, 475); Gemini's "high demand" and OpenRouter's "Provider returned error" try another model.
+- **Record** was missing from the guide's menu on live-event channels without a guide (#95, report 434).
+- **Phones**: sheets in their own window hid the status bar (#210); the playlist picker covered the video (#210); the
+  programme details popup came out squeezed, and the programme on now is centred and followed (#213).
+- **Sports on TVs** without internet scores no longer gives a third of the screen to one switch (#216).
+- **"No programme information"** is left out for channels with no guide linked at all (discussion #212).
+- **Dropbox** share links (`?dl=0`) load as playlists (#220).
+
 ## 0.9.28 — 2026-12-26
 
 ### New

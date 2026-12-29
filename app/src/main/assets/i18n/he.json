@@ -1471,5 +1471,21 @@
 "Full HD": "Full HD",
 "Settings → API keys: connect with a code, and what you watch is marked watched there.": "הגדרות → מפתחות API: מתחברים עם קוד, ומה שאתם צופים בו מסומן שם כנצפה.",
 "Only games my channels show": "רק משחקים שהערוצים שלי משדרים",
-"Leaves out games none of your channels shows. Results stay.": "משמיט משחקים שאף אחד מהערוצים שלך לא משדר. התוצאות נשארות."
+"Leaves out games none of your channels shows. Results stay.": "משמיט משחקים שאף אחד מהערוצים שלך לא משדר. התוצאות נשארות.",
+"Second player when a channel won't play": "נגן שני כשערוץ לא מתנגן",
+"When the usual player can't play a channel (its picture or format), mpv tries it. Options → Player switches a channel by hand.": "כשהנגן הרגיל לא מצליח לנגן ערוץ (התמונה או הפורמט), mpv מנסה. אפשרויות ← נגן מחליף ערוץ ידנית.",
+"Player": "נגן",
+"Usual": "רגיל",
+"This channel now plays with mpv": "הערוץ הזה מתנגן עכשיו עם mpv",
+"This channel now plays with the usual player": "הערוץ הזה מתנגן עכשיו עם הנגן הרגיל",
+"The second player can't play this here": "הנגן השני לא יכול לנגן את זה כאן",
+"HDR": "HDR",
+"A second player": "נגן שני",
+"When a channel won't play (its picture or format), Tiviate tries it with a second player (mpv). Options → Player switches a channel by hand.": "כשערוץ לא מתנגן (התמונה או הפורמט), Tiviate מנסה אותו בנגן שני (mpv). אפשרויות ← נגן מחליף ערוץ ידנית.",
+"More channels start": "יותר ערוצים עולים",
+"Channels without keyframes, streams that break for a moment and quality copies named in new ways now play or join their channel.": "ערוצים בלי תמונות מפתח, שידורים שנקטעים לרגע ועותקי איכות בשמות חדשים מתנגנים עכשיו או מצטרפים לערוץ שלהם.",
+"Stats tell more": "הסטטיסטיקה מספרת יותר",
+"Stats show the player, the decoder in use and the picture's HDR kind.": "הסטטיסטיקה מציגה את הנגן, המפענח שבשימוש וסוג ה-HDR של התמונה.",
+"Fixes from your reports": "תיקונים מהדיווחים שלכם",
+"Crashes on big playlists, deleted playlists coming back, sync listing a TV twice, search and the phone's sheets.": "קריסות ברשימות גדולות, רשימות שנמחקו וחזרו, טלוויזיה פעמיים בסנכרון, חיפוש והחלוניות בטלפון."
 }

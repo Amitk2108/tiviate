@@ -1471,5 +1471,21 @@
 "Full HD": "Full HD",
 "Settings → API keys: connect with a code, and what you watch is marked watched there.": "الإعدادات → مفاتيح API: اربط برمز، وما تشاهده يُحدَّد هناك كمُشاهَد.",
 "Only games my channels show": "المباريات التي تعرضها قنواتي فقط",
-"Leaves out games none of your channels shows. Results stay.": "يستبعد المباريات التي لا تعرضها أي من قنواتك. تبقى النتائج."
+"Leaves out games none of your channels shows. Results stay.": "يستبعد المباريات التي لا تعرضها أي من قنواتك. تبقى النتائج.",
+"Second player when a channel won't play": "مشغل ثانٍ عندما لا تعمل قناة",
+"When the usual player can't play a channel (its picture or format), mpv tries it. Options → Player switches a channel by hand.": "عندما لا يستطيع المشغل المعتاد تشغيل قناة (صورتها أو صيغتها)، يجربها mpv. خيارات ← المشغل يبدّل القناة يدويًا.",
+"Player": "المشغل",
+"Usual": "المعتاد",
+"This channel now plays with mpv": "هذه القناة تعمل الآن مع mpv",
+"This channel now plays with the usual player": "هذه القناة تعمل الآن مع المشغل المعتاد",
+"The second player can't play this here": "لا يستطيع المشغل الثاني تشغيل هذا هنا",
+"HDR": "HDR",
+"A second player": "مشغل ثانٍ",
+"When a channel won't play (its picture or format), Tiviate tries it with a second player (mpv). Options → Player switches a channel by hand.": "عندما لا تعمل قناة (صورتها أو صيغتها)، يجربها Tiviate بمشغل ثانٍ (mpv). خيارات ← المشغل يبدّل القناة يدويًا.",
+"More channels start": "قنوات أكثر تعمل",
+"Channels without keyframes, streams that break for a moment and quality copies named in new ways now play or join their channel.": "القنوات بلا إطارات مفتاحية، والبث الذي ينقطع لحظة، ونسخ الجودة بأسماء جديدة تعمل الآن أو تنضم إلى قناتها.",
+"Stats tell more": "الإحصاءات تقول أكثر",
+"Stats show the player, the decoder in use and the picture's HDR kind.": "تعرض الإحصاءات المشغل ووحدة فك الترميز المستخدمة ونوع HDR للصورة.",
+"Fixes from your reports": "إصلاحات من بلاغاتكم",
+"Crashes on big playlists, deleted playlists coming back, sync listing a TV twice, search and the phone's sheets.": "أعطال مع القوائم الكبيرة، وعودة قوائم محذوفة، وظهور التلفاز مرتين في المزامنة، والبحث، ولوحات الهاتف."
 }

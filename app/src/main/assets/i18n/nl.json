@@ -1464,5 +1464,21 @@
 "Full HD": "Full HD",
 "Settings → API keys: connect with a code, and what you watch is marked watched there.": "Instellingen → API-sleutels: verbind met een code, en wat je kijkt, wordt daar als bekeken gemarkeerd.",
 "Only games my channels show": "Alleen wedstrijden die mijn zenders uitzenden",
-"Leaves out games none of your channels shows. Results stay.": "Laat wedstrijden weg die geen van je zenders uitzendt. Uitslagen blijven."
+"Leaves out games none of your channels shows. Results stay.": "Laat wedstrijden weg die geen van je zenders uitzendt. Uitslagen blijven.",
+"Second player when a channel won't play": "Tweede speler als een zender niet speelt",
+"When the usual player can't play a channel (its picture or format), mpv tries it. Options → Player switches a channel by hand.": "Als de gewone speler een zender niet kan afspelen (beeld of formaat), probeert mpv het. Opties → Speler wisselt een zender met de hand.",
+"Player": "Speler",
+"Usual": "Gewoon",
+"This channel now plays with mpv": "Deze zender speelt nu met mpv",
+"This channel now plays with the usual player": "Deze zender speelt nu met de gewone speler",
+"The second player can't play this here": "De tweede speler kan dit hier niet afspelen",
+"HDR": "HDR",
+"A second player": "Een tweede speler",
+"When a channel won't play (its picture or format), Tiviate tries it with a second player (mpv). Options → Player switches a channel by hand.": "Speelt een zender niet (beeld of formaat), dan probeert Tiviate een tweede speler (mpv). Opties → Speler wisselt een zender met de hand.",
+"More channels start": "Meer zenders starten",
+"Channels without keyframes, streams that break for a moment and quality copies named in new ways now play or join their channel.": "Zenders zonder keyframes, streams die even wegvallen en kwaliteitskopieën met nieuwe namen spelen nu of horen bij hun zender.",
+"Stats tell more": "Statistieken zeggen meer",
+"Stats show the player, the decoder in use and the picture's HDR kind.": "Statistieken tonen de speler, de gebruikte decoder en het HDR-soort van het beeld.",
+"Fixes from your reports": "Oplossingen uit jullie meldingen",
+"Crashes on big playlists, deleted playlists coming back, sync listing a TV twice, search and the phone's sheets.": "Crashes met grote lijsten, verwijderde lijsten die terugkwamen, een tv twee keer in de synchronisatie, zoeken en de vensters op de telefoon."
 }

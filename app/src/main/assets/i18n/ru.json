@@ -1471,5 +1471,21 @@
 "Full HD": "Full HD",
 "Settings → API keys: connect with a code, and what you watch is marked watched there.": "Настройки → Ключи API: подключитесь по коду, и то, что вы смотрите, будет отмечаться там просмотренным.",
 "Only games my channels show": "Только игры на моих каналах",
-"Leaves out games none of your channels shows. Results stay.": "Скрывает игры, которые не показывает ни один из ваших каналов. Результаты остаются."
+"Leaves out games none of your channels shows. Results stay.": "Скрывает игры, которые не показывает ни один из ваших каналов. Результаты остаются.",
+"Second player when a channel won't play": "Второй плеер, если канал не играет",
+"When the usual player can't play a channel (its picture or format), mpv tries it. Options → Player switches a channel by hand.": "Когда обычный плеер не может воспроизвести канал (картинку или формат), пробует mpv. Опции → Плеер переключает канал вручную.",
+"Player": "Плеер",
+"Usual": "Обычный",
+"This channel now plays with mpv": "Этот канал теперь играет в mpv",
+"This channel now plays with the usual player": "Этот канал теперь играет в обычном плеере",
+"The second player can't play this here": "Второй плеер не может воспроизвести это здесь",
+"HDR": "HDR",
+"A second player": "Второй плеер",
+"When a channel won't play (its picture or format), Tiviate tries it with a second player (mpv). Options → Player switches a channel by hand.": "Если канал не играет (картинка или формат), Tiviate пробует второй плеер (mpv). Опции → Плеер переключает канал вручную.",
+"More channels start": "Запускается больше каналов",
+"Channels without keyframes, streams that break for a moment and quality copies named in new ways now play or join their channel.": "Каналы без ключевых кадров, потоки, которые на миг обрываются, и копии в другом качестве с новыми названиями теперь играют или объединяются со своим каналом.",
+"Stats tell more": "Статистика говорит больше",
+"Stats show the player, the decoder in use and the picture's HDR kind.": "Статистика показывает плеер, используемый декодер и вид HDR картинки.",
+"Fixes from your reports": "Исправления по вашим отчётам",
+"Crashes on big playlists, deleted playlists coming back, sync listing a TV twice, search and the phone's sheets.": "Сбои на больших плейлистах, возвращение удалённых плейлистов, телевизор дважды в синхронизации, поиск и панели телефона."
 }

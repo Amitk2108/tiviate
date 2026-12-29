@@ -1470,5 +1470,21 @@
 "Full HD": "Full HD",
 "Settings → API keys: connect with a code, and what you watch is marked watched there.": "Nustatymai → API raktai: prisijunkite kodu, ir tai, ką žiūrite, ten bus pažymėta kaip žiūrėta.",
 "Only games my channels show": "Tik varžybos, kurias rodo mano kanalai",
-"Leaves out games none of your channels shows. Results stay.": "Praleidžia varžybas, kurių nerodo nė vienas jūsų kanalas. Rezultatai lieka."
+"Leaves out games none of your channels shows. Results stay.": "Praleidžia varžybas, kurių nerodo nė vienas jūsų kanalas. Rezultatai lieka.",
+"Second player when a channel won't play": "Antras grotuvas, kai kanalas neveikia",
+"When the usual player can't play a channel (its picture or format), mpv tries it. Options → Player switches a channel by hand.": "Kai įprastas grotuvas negali paleisti kanalo (vaizdo ar formato), bando mpv. Parinktys → Grotuvas perjungia kanalą rankiniu būdu.",
+"Player": "Grotuvas",
+"Usual": "Įprastas",
+"This channel now plays with mpv": "Šis kanalas dabar groja su mpv",
+"This channel now plays with the usual player": "Šis kanalas dabar groja su įprastu grotuvu",
+"The second player can't play this here": "Antras grotuvas čia to negali paleisti",
+"HDR": "HDR",
+"A second player": "Antras grotuvas",
+"When a channel won't play (its picture or format), Tiviate tries it with a second player (mpv). Options → Player switches a channel by hand.": "Kai kanalas neveikia (vaizdas ar formatas), Tiviate bando jį antru grotuvu (mpv). Parinktys → Grotuvas perjungia kanalą rankiniu būdu.",
+"More channels start": "Paleidžiama daugiau kanalų",
+"Channels without keyframes, streams that break for a moment and quality copies named in new ways now play or join their channel.": "Kanalai be raktinių kadrų, akimirkai nutrūkstantys srautai ir naujais pavadinimais pavadintos kokybės kopijos dabar groja arba prisijungia prie savo kanalo.",
+"Stats tell more": "Statistika pasako daugiau",
+"Stats show the player, the decoder in use and the picture's HDR kind.": "Statistika rodo grotuvą, naudojamą dekoderį ir vaizdo HDR rūšį.",
+"Fixes from your reports": "Pataisymai iš jūsų pranešimų",
+"Crashes on big playlists, deleted playlists coming back, sync listing a TV twice, search and the phone's sheets.": "Strigimai su dideliais sąrašais, ištrinti grįžtantys sąrašai, televizorius sinchronizacijoje du kartus, paieška ir telefono langai."
 }

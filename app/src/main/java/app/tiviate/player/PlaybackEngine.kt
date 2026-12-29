@@ -26,6 +26,12 @@ data class PlaybackStats(
     val bufferedMs: Long = 0,
     val droppedFrames: Int = 0,
     val bandwidthKbps: Long = 0,
+    /** Which player plays it ("Media3", or "mpv" when the second player took over). */
+    val engine: String? = null,
+    /** The video decoder in use: the device's (hardware) or a software one; a silent switch shows here. */
+    val decoder: String? = null,
+    /** The picture's HDR kind as the stream states it; null: SDR or not said. */
+    val hdr: String? = null,
 )
 
 data class PlaybackState(

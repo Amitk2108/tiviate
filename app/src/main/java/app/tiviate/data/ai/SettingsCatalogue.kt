@@ -3,7 +3,7 @@ package app.tiviate.data.ai
 
 import app.tiviate.data.*
 
-/** Every Settings row the assistant knows: 211 rows, 128 of them it can change. */
+/** Every Settings row the assistant knows: 212 rows, 129 of them it can change. */
 internal val SETTINGS_CATALOGUE: List<SettingInfo> = listOf(
     SettingInfo("setting_profiles", "Profiles", "Profiles", null, "Everyone who watches gets their own favourites, recent channels, Continue watching, My list and teams; Tiviate asks who's watching when it starts. A kids profile shows only the groups you choose, and leaving it needs the PIN."),
     SettingInfo("setting_add_profile", "Add profile", "Profiles", null, null),
@@ -146,6 +146,7 @@ internal val SETTINGS_CATALOGUE: List<SettingInfo> = listOf(
     SettingInfo("setting_subs_english", "Subtitles on for English channels", "Playback", "For all channels", null, Change.Switch({ it.englishSubtitles }, { s, v -> s.copy(englishSubtitles = v) })),
     SettingInfo("setting_display_mode", "Display mode", "Playback", "For all channels", null, Change.Choice(choices(DisplayMode.entries), { it.displayMode.name }, { s, v -> s.copy(displayMode = DisplayMode.valueOf(v)) })),
     SettingInfo("setting_zoom", "Zoom", "Playback", "For all channels", null, Change.Choice(listOf("100", "110", "120", "130", "140", "150").map { it to it }, { it.zoomPercent.toString() }, { s, v -> s.copy(zoomPercent = v.toInt()) })),
+    SettingInfo("setting_second_player", "Second player when a channel won't play", "Playback", "For all channels", "When the usual player can't play a channel (its picture or format), mpv tries it. Options → Player switches a channel by hand.", Change.Switch({ it.secondPlayer }, { s, v -> s.copy(secondPlayer = v) })),
     SettingInfo("setting_software", "Prefer software video decoder", "Playback", "For all channels", null, Change.Switch({ it.preferSoftwareDecoder }, { s, v -> s.copy(preferSoftwareDecoder = v) })),
     SettingInfo("setting_software_audio", "Prefer software audio decoder", "Playback", "For all channels", "Turn on if a channel plays without sound or the sound stutters.", Change.Switch({ it.preferSoftwareAudio }, { s, v -> s.copy(preferSoftwareAudio = v) })),
     SettingInfo("setting_tunneling", "Tunneled playback", "Playback", "For all channels", null, Change.Switch({ it.tunneling }, { s, v -> s.copy(tunneling = v) })),

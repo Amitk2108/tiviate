@@ -1471,5 +1471,21 @@
 "Full HD": "Full HD",
 "Settings → API keys: connect with a code, and what you watch is marked watched there.": "Cài đặt → Khóa API: kết nối bằng một mã, và những gì bạn xem sẽ được đánh dấu đã xem ở đó.",
 "Only games my channels show": "Chỉ các trận kênh của tôi chiếu",
-"Leaves out games none of your channels shows. Results stay.": "Bỏ các trận không kênh nào của bạn chiếu. Kết quả vẫn giữ."
+"Leaves out games none of your channels shows. Results stay.": "Bỏ các trận không kênh nào của bạn chiếu. Kết quả vẫn giữ.",
+"Second player when a channel won't play": "Trình phát thứ hai khi kênh không phát",
+"When the usual player can't play a channel (its picture or format), mpv tries it. Options → Player switches a channel by hand.": "Khi trình phát thường không phát được kênh (hình hoặc định dạng), mpv sẽ thử. Tùy chọn → Trình phát đổi kênh bằng tay.",
+"Player": "Trình phát",
+"Usual": "Thường",
+"This channel now plays with mpv": "Kênh này giờ phát bằng mpv",
+"This channel now plays with the usual player": "Kênh này giờ phát bằng trình phát thường",
+"The second player can't play this here": "Trình phát thứ hai không phát được nội dung này ở đây",
+"HDR": "HDR",
+"A second player": "Trình phát thứ hai",
+"When a channel won't play (its picture or format), Tiviate tries it with a second player (mpv). Options → Player switches a channel by hand.": "Khi một kênh không phát (hình hoặc định dạng), Tiviate thử bằng trình phát thứ hai (mpv). Tùy chọn → Trình phát đổi kênh bằng tay.",
+"More channels start": "Nhiều kênh phát hơn",
+"Channels without keyframes, streams that break for a moment and quality copies named in new ways now play or join their channel.": "Kênh không có khung hình chính, luồng bị ngắt chốc lát và bản sao chất lượng mang tên mới giờ đã phát hoặc gộp vào kênh của chúng.",
+"Stats tell more": "Thống kê nói nhiều hơn",
+"Stats show the player, the decoder in use and the picture's HDR kind.": "Thống kê hiện trình phát, bộ giải mã đang dùng và loại HDR của hình.",
+"Fixes from your reports": "Sửa lỗi từ báo cáo của bạn",
+"Crashes on big playlists, deleted playlists coming back, sync listing a TV twice, search and the phone's sheets.": "Lỗi văng với danh sách lớn, danh sách đã xóa quay lại, TV hiện hai lần khi đồng bộ, tìm kiếm và các bảng trên điện thoại."
 }

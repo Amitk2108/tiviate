@@ -1470,5 +1470,21 @@
 "Full HD": "Full HD",
 "Settings → API keys: connect with a code, and what you watch is marked watched there.": "Asetukset → API-avaimet: yhdistä koodilla, niin katsomasi merkitään siellä katsotuksi.",
 "Only games my channels show": "Vain ottelut, joita kanavani näyttävät",
-"Leaves out games none of your channels shows. Results stay.": "Jättää pois ottelut, joita mikään kanavistasi ei näytä. Tulokset jäävät."
+"Leaves out games none of your channels shows. Results stay.": "Jättää pois ottelut, joita mikään kanavistasi ei näytä. Tulokset jäävät.",
+"Second player when a channel won't play": "Toinen soitin, kun kanava ei toimi",
+"When the usual player can't play a channel (its picture or format), mpv tries it. Options → Player switches a channel by hand.": "Kun tavallinen soitin ei toista kanavaa (kuva tai muoto), mpv kokeilee. Valinnat → Soitin vaihtaa kanavan käsin.",
+"Player": "Soitin",
+"Usual": "Tavallinen",
+"This channel now plays with mpv": "Tämä kanava toistuu nyt mpv:llä",
+"This channel now plays with the usual player": "Tämä kanava toistuu nyt tavallisella soittimella",
+"The second player can't play this here": "Toinen soitin ei voi toistaa tätä täällä",
+"HDR": "HDR",
+"A second player": "Toinen soitin",
+"When a channel won't play (its picture or format), Tiviate tries it with a second player (mpv). Options → Player switches a channel by hand.": "Kun kanava ei toistu (kuva tai muoto), Tiviate kokeilee toista soitinta (mpv). Valinnat → Soitin vaihtaa kanavan käsin.",
+"More channels start": "Useampi kanava käynnistyy",
+"Channels without keyframes, streams that break for a moment and quality copies named in new ways now play or join their channel.": "Kanavat ilman avainkuvia, hetkeksi katkeavat lähetykset ja uusilla nimillä nimetyt laatukopiot toistuvat nyt tai liittyvät kanavaansa.",
+"Stats tell more": "Tilastot kertovat enemmän",
+"Stats show the player, the decoder in use and the picture's HDR kind.": "Tilastot näyttävät soittimen, käytetyn dekooderin ja kuvan HDR-tyypin.",
+"Fixes from your reports": "Korjauksia raporteistanne",
+"Crashes on big playlists, deleted playlists coming back, sync listing a TV twice, search and the phone's sheets.": "Kaatumiset suurilla soittolistoilla, poistettujen listojen paluu, televisio kahdesti synkronoinnissa, haku ja puhelimen paneelit."
 }

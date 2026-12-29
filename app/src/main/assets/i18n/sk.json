@@ -1471,5 +1471,21 @@
 "Full HD": "Full HD",
 "Settings → API keys: connect with a code, and what you watch is marked watched there.": "Nastavenia → Kľúče API: pripojte sa kódom a to, čo sledujete, sa tam označí ako pozreté.",
 "Only games my channels show": "Len zápasy, ktoré vysielajú moje kanály",
-"Leaves out games none of your channels shows. Results stay.": "Vynechá zápasy, ktoré nevysiela žiadny z vašich kanálov. Výsledky zostanú."
+"Leaves out games none of your channels shows. Results stay.": "Vynechá zápasy, ktoré nevysiela žiadny z vašich kanálov. Výsledky zostanú.",
+"Second player when a channel won't play": "Druhý prehrávač, keď kanál nejde",
+"When the usual player can't play a channel (its picture or format), mpv tries it. Options → Player switches a channel by hand.": "Keď bežný prehrávač kanál neprehrá (obraz alebo formát), skúsi to mpv. Možnosti → Prehrávač prepne kanál ručne.",
+"Player": "Prehrávač",
+"Usual": "Bežný",
+"This channel now plays with mpv": "Tento kanál teraz hrá cez mpv",
+"This channel now plays with the usual player": "Tento kanál teraz hrá cez bežný prehrávač",
+"The second player can't play this here": "Druhý prehrávač to tu prehrať nemôže",
+"HDR": "HDR",
+"A second player": "Druhý prehrávač",
+"When a channel won't play (its picture or format), Tiviate tries it with a second player (mpv). Options → Player switches a channel by hand.": "Keď kanál nejde (obraz alebo formát), Tiviate ho skúsi druhým prehrávačom (mpv). Možnosti → Prehrávač prepne kanál ručne.",
+"More channels start": "Spustí sa viac kanálov",
+"Channels without keyframes, streams that break for a moment and quality copies named in new ways now play or join their channel.": "Kanály bez kľúčových snímok, streamy, ktoré na chvíľu vypadnú, a kópie v inej kvalite s novými názvami teraz hrajú alebo sa pripoja k svojmu kanálu.",
+"Stats tell more": "Štatistiky povedia viac",
+"Stats show the player, the decoder in use and the picture's HDR kind.": "Štatistiky ukazujú prehrávač, použitý dekodér a druh HDR obrazu.",
+"Fixes from your reports": "Opravy z vašich hlásení",
+"Crashes on big playlists, deleted playlists coming back, sync listing a TV twice, search and the phone's sheets.": "Pády pri veľkých playlistoch, zmazané playlisty, ktoré sa vracali, televízor dvakrát v synchronizácii, hľadanie a panely v telefóne."
 }

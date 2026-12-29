@@ -1471,5 +1471,21 @@
 "Full HD": "ফুল HD",
 "Settings → API keys: connect with a code, and what you watch is marked watched there.": "সেটিংস → API কী: একটি কোড দিয়ে যুক্ত করুন, আর আপনি যা দেখেন তা সেখানে দেখা হয়েছে বলে চিহ্নিত হয়।",
 "Only games my channels show": "শুধু আমার চ্যানেলে দেখানো খেলা",
-"Leaves out games none of your channels shows. Results stay.": "আপনার কোনো চ্যানেল যে খেলা দেখায় না, তা বাদ দেয়। ফলাফল থাকে।"
+"Leaves out games none of your channels shows. Results stay.": "আপনার কোনো চ্যানেল যে খেলা দেখায় না, তা বাদ দেয়। ফলাফল থাকে।",
+"Second player when a channel won't play": "চ্যানেল না চললে দ্বিতীয় প্লেয়ার",
+"When the usual player can't play a channel (its picture or format), mpv tries it. Options → Player switches a channel by hand.": "সাধারণ প্লেয়ার কোনো চ্যানেল চালাতে না পারলে (ছবি বা ফরম্যাট), mpv চেষ্টা করে। অপশন → প্লেয়ার দিয়ে হাতে বদলানো যায়।",
+"Player": "প্লেয়ার",
+"Usual": "সাধারণ",
+"This channel now plays with mpv": "এই চ্যানেল এখন mpv দিয়ে চলে",
+"This channel now plays with the usual player": "এই চ্যানেল এখন সাধারণ প্লেয়ারে চলে",
+"The second player can't play this here": "দ্বিতীয় প্লেয়ার এটি এখানে চালাতে পারে না",
+"HDR": "HDR",
+"A second player": "দ্বিতীয় প্লেয়ার",
+"When a channel won't play (its picture or format), Tiviate tries it with a second player (mpv). Options → Player switches a channel by hand.": "কোনো চ্যানেল না চললে (ছবি বা ফরম্যাট), Tiviate দ্বিতীয় প্লেয়ারে (mpv) চেষ্টা করে। অপশন → প্লেয়ার দিয়ে হাতে বদলানো যায়।",
+"More channels start": "আরও চ্যানেল চালু হয়",
+"Channels without keyframes, streams that break for a moment and quality copies named in new ways now play or join their channel.": "কী-ফ্রেম ছাড়া চ্যানেল, মুহূর্তের জন্য বিঘ্নিত স্ট্রিম এবং নতুন নামের কোয়ালিটি কপি এখন চলে বা নিজের চ্যানেলে যুক্ত হয়।",
+"Stats tell more": "পরিসংখ্যানে আরও তথ্য",
+"Stats show the player, the decoder in use and the picture's HDR kind.": "পরিসংখ্যানে প্লেয়ার, ব্যবহৃত ডিকোডার ও ছবির HDR ধরন দেখায়।",
+"Fixes from your reports": "আপনাদের রিপোর্ট থেকে সমাধান",
+"Crashes on big playlists, deleted playlists coming back, sync listing a TV twice, search and the phone's sheets.": "বড় প্লেলিস্টে ক্র্যাশ, মুছে ফেলা প্লেলিস্ট ফিরে আসা, সিঙ্কে টিভি দুবার দেখানো, সার্চ ও ফোনের শিট।"
 }

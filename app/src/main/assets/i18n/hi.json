@@ -1471,5 +1471,21 @@
 "Full HD": "फ़ुल HD",
 "Settings → API keys: connect with a code, and what you watch is marked watched there.": "सेटिंग्स → API कुंजियाँ: एक कोड से जोड़ें, और आप जो देखते हैं वह वहाँ देखा हुआ मार्क होता है।",
 "Only games my channels show": "केवल वे मैच जो मेरे चैनल दिखाते हैं",
-"Leaves out games none of your channels shows. Results stay.": "उन मैचों को हटा देता है जिन्हें आपका कोई चैनल नहीं दिखाता। नतीजे बने रहते हैं।"
+"Leaves out games none of your channels shows. Results stay.": "उन मैचों को हटा देता है जिन्हें आपका कोई चैनल नहीं दिखाता। नतीजे बने रहते हैं।",
+"Second player when a channel won't play": "चैनल न चले तो दूसरा प्लेयर",
+"When the usual player can't play a channel (its picture or format), mpv tries it. Options → Player switches a channel by hand.": "जब सामान्य प्लेयर कोई चैनल न चला सके (तस्वीर या फ़ॉर्मेट), तब mpv कोशिश करता है। विकल्प → प्लेयर से चैनल हाथ से बदलें।",
+"Player": "प्लेयर",
+"Usual": "सामान्य",
+"This channel now plays with mpv": "यह चैनल अब mpv से चलता है",
+"This channel now plays with the usual player": "यह चैनल अब सामान्य प्लेयर से चलता है",
+"The second player can't play this here": "दूसरा प्लेयर इसे यहाँ नहीं चला सकता",
+"HDR": "HDR",
+"A second player": "दूसरा प्लेयर",
+"When a channel won't play (its picture or format), Tiviate tries it with a second player (mpv). Options → Player switches a channel by hand.": "कोई चैनल न चले (तस्वीर या फ़ॉर्मेट), तो Tiviate उसे दूसरे प्लेयर (mpv) से आज़माता है। विकल्प → प्लेयर से चैनल हाथ से बदलें।",
+"More channels start": "और चैनल चलते हैं",
+"Channels without keyframes, streams that break for a moment and quality copies named in new ways now play or join their channel.": "बिना कीफ़्रेम वाले चैनल, पल भर टूटने वाली स्ट्रीम और नए नामों वाली क्वालिटी कॉपियाँ अब चलती हैं या अपने चैनल से जुड़ती हैं।",
+"Stats tell more": "आँकड़े ज़्यादा बताते हैं",
+"Stats show the player, the decoder in use and the picture's HDR kind.": "आँकड़े प्लेयर, उपयोग में डिकोडर और तस्वीर का HDR प्रकार दिखाते हैं।",
+"Fixes from your reports": "आपकी रिपोर्ट से सुधार",
+"Crashes on big playlists, deleted playlists coming back, sync listing a TV twice, search and the phone's sheets.": "बड़ी प्लेलिस्ट पर क्रैश, हटाई प्लेलिस्ट का लौटना, सिंक में टीवी दो बार, खोज और फ़ोन की शीट।"
 }

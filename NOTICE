@@ -15,5 +15,9 @@ This product includes software developed by third parties:
 - smbj and asn-one (network folders, SMB 2/3) — Apache License 2.0 — Jeroen van Erp and contributors
 - Bouncy Castle Crypto (used by smbj) — MIT License — The Legion of the Bouncy Castle Inc.
 - MBassador (used by smbj) — MIT License — Benjamin Diedrichsen; SLF4J API — MIT License — QOS.ch
+- libmpv-android 1.0.0 (the second player) — wrapper MIT, binaries GPL-3.0-or-later — Jarne Demeulemeester; it contains
+  mpv (GPL-2.0-or-later) — the mpv developers, FFmpeg built with --enable-gpl (GPL-3.0) — The FFmpeg developers,
+  libplacebo (LGPL-2.1-or-later), libass (ISC), dav1d (BSD-2-Clause), mbedTLS (Apache-2.0). Build scripts and the exact
+  versions: https://github.com/jarnedemeulemeester/libmpv-android/tree/v1.0.0/buildscripts
 
 Tiviate does not contain code, images or text from TiviMate or any other proprietary player.

@@ -2378,6 +2378,7 @@ private fun PlayerSection() {
         ToggleRow(t("Subtitles on for English channels"), settings.englishSubtitles, { update { it.copy(englishSubtitles = !it.englishSubtitles) } }, tag = "setting_subs_english")
         ValueRow(t("Display mode"), settings.displayMode.label, "setting_display_mode") { update { it.copy(displayMode = DisplayMode.entries.after(it.displayMode)) } }
         ValueRow(t("Zoom"), "${settings.zoomPercent}%", "setting_zoom") { update { it.copy(zoomPercent = listOf(100, 110, 120, 130, 140, 150).after(it.zoomPercent)) } }
+        ToggleRow(t("Second player when a channel won't play"), settings.secondPlayer, { update { it.copy(secondPlayer = !it.secondPlayer) } }, tag = "setting_second_player", caption = t("When the usual player can't play a channel (its picture or format), mpv tries it. Options → Player switches a channel by hand."))
         // For a channel that plays without sound or a picture that turns green: most never need these.
         Folded(t("Advanced"), "setting_playback_advanced") {
             ToggleRow(t("Prefer software video decoder"), settings.preferSoftwareDecoder, { update { it.copy(preferSoftwareDecoder = !it.preferSoftwareDecoder) } }, tag = "setting_software")

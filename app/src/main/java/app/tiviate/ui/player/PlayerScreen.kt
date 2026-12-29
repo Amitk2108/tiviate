@@ -268,6 +268,16 @@ fun PlayerScreen() {
             } else null,
             // GitHub #87: a stream that froze starts again from here, without zapping away and back.
             if (ch != null) OptionItem("option_reload", t("Reload"), null) { vm.lastOptionTag = "option_reload"; vm.close(); graph.player.retry() } else null,
+            // The second player by hand (Settings → Playback): this channel plays with mpv from now on, or back with the usual one.
+            if (ch != null && catchup == null) OptionItem("option_player", t("Player"), if (graph.player.engine.onSecondPlayer) "mpv" else t("Usual")) {
+                vm.lastOptionTag = "option_player"
+                vm.close()
+                vm.showToast(when (graph.player.engine.switchPlayer()) {
+                    true -> t("This channel now plays with mpv")
+                    false -> t("This channel now plays with the usual player")
+                    null -> t("The second player can't play this here")
+                })
+            } else null,
             OptionItem("option_audio", t("Audio"), playback.audioLabel ?: t("Default")) { pick("option_audio", PickerKind.AUDIO) },
             if (catchup != null) OptionItem("option_speed", t("Speed"), app.tiviate.ui.library.speedLabel(engine.speed)) { pick("option_speed", PickerKind.SPEED) } else null,
             graph.player.previous.value?.let { prev ->

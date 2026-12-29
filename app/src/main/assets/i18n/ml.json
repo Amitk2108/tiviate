@@ -1471,5 +1471,21 @@
 "Full HD": "ഫുൾ HD",
 "Settings → API keys: connect with a code, and what you watch is marked watched there.": "ക്രമീകരണം → API കീകൾ: ഒരു കോഡ് ഉപയോഗിച്ച് ബന്ധിപ്പിക്കുക, നിങ്ങൾ കാണുന്നത് അവിടെ കണ്ടതായി അടയാളപ്പെടുത്തും.",
 "Only games my channels show": "എന്റെ ചാനലുകൾ കാണിക്കുന്ന കളികൾ മാത്രം",
-"Leaves out games none of your channels shows. Results stay.": "നിങ്ങളുടെ ഒരു ചാനലും കാണിക്കാത്ത കളികൾ ഒഴിവാക്കുന്നു. ഫലങ്ങൾ നിലനിൽക്കും."
+"Leaves out games none of your channels shows. Results stay.": "നിങ്ങളുടെ ഒരു ചാനലും കാണിക്കാത്ത കളികൾ ഒഴിവാക്കുന്നു. ഫലങ്ങൾ നിലനിൽക്കും.",
+"Second player when a channel won't play": "ചാനൽ പ്ലേ ആകാത്തപ്പോൾ രണ്ടാം പ്ലെയർ",
+"When the usual player can't play a channel (its picture or format), mpv tries it. Options → Player switches a channel by hand.": "സാധാരണ പ്ലെയറിന് ഒരു ചാനൽ പ്ലേ ചെയ്യാനാകാത്തപ്പോൾ (ചിത്രം അല്ലെങ്കിൽ ഫോർമാറ്റ്), mpv ശ്രമിക്കും. ഓപ്ഷനുകൾ → പ്ലെയർ കൈകൊണ്ട് മാറ്റാം.",
+"Player": "പ്ലെയർ",
+"Usual": "സാധാരണ",
+"This channel now plays with mpv": "ഈ ചാനൽ ഇപ്പോൾ mpv-യിൽ പ്ലേ ചെയ്യുന്നു",
+"This channel now plays with the usual player": "ഈ ചാനൽ ഇപ്പോൾ സാധാരണ പ്ലെയറിൽ പ്ലേ ചെയ്യുന്നു",
+"The second player can't play this here": "രണ്ടാം പ്ലെയറിന് ഇത് ഇവിടെ പ്ലേ ചെയ്യാനാകില്ല",
+"HDR": "HDR",
+"A second player": "രണ്ടാം പ്ലെയർ",
+"When a channel won't play (its picture or format), Tiviate tries it with a second player (mpv). Options → Player switches a channel by hand.": "ഒരു ചാനൽ പ്ലേ ആകാത്തപ്പോൾ (ചിത്രം അല്ലെങ്കിൽ ഫോർമാറ്റ്), Tiviate രണ്ടാം പ്ലെയറിൽ (mpv) ശ്രമിക്കും. ഓപ്ഷനുകൾ → പ്ലെയർ കൈകൊണ്ട് മാറ്റാം.",
+"More channels start": "കൂടുതൽ ചാനലുകൾ തുടങ്ങുന്നു",
+"Channels without keyframes, streams that break for a moment and quality copies named in new ways now play or join their channel.": "കീഫ്രെയിം ഇല്ലാത്ത ചാനലുകൾ, നിമിഷനേരം മുറിയുന്ന സ്ട്രീമുകൾ, പുതിയ പേരുകളിലുള്ള ഗുണമേന്മ പകർപ്പുകൾ ഇപ്പോൾ പ്ലേ ആകും അല്ലെങ്കിൽ സ്വന്തം ചാനലിൽ ചേരും.",
+"Stats tell more": "സ്ഥിതിവിവരം കൂടുതൽ പറയുന്നു",
+"Stats show the player, the decoder in use and the picture's HDR kind.": "സ്ഥിതിവിവരം പ്ലെയർ, ഉപയോഗത്തിലുള്ള ഡീകോഡർ, ചിത്രത്തിന്റെ HDR തരം എന്നിവ കാണിക്കുന്നു.",
+"Fixes from your reports": "നിങ്ങളുടെ റിപ്പോർട്ടുകളിൽ നിന്നുള്ള പരിഹാരങ്ങൾ",
+"Crashes on big playlists, deleted playlists coming back, sync listing a TV twice, search and the phone's sheets.": "വലിയ പ്ലേലിസ്റ്റുകളിൽ ക്രാഷ്, ഇല്ലാതാക്കിയ പ്ലേലിസ്റ്റുകൾ തിരിച്ചുവരൽ, സിങ്കിൽ ടിവി രണ്ടുതവണ, തിരയൽ, ഫോണിലെ ഷീറ്റുകൾ."
 }

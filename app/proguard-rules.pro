@@ -19,3 +19,6 @@
 -dontwarn javax.el.**
 -dontwarn org.ietf.jgss.**
 -dontwarn org.slf4j.impl.**
+
+# The second player (libmpv): its native code calls back into these classes by name.
+-keep class dev.jdtech.mpv.** { *; }

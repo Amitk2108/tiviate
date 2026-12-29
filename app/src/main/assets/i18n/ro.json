@@ -1466,5 +1466,21 @@
 "Full HD": "Full HD",
 "Settings → API keys: connect with a code, and what you watch is marked watched there.": "Setări → Chei API: conectează-te cu un cod, iar ce urmărești e marcat acolo ca vizionat.",
 "Only games my channels show": "Doar meciurile pe care le arată canalele mele",
-"Leaves out games none of your channels shows. Results stay.": "Lasă deoparte meciurile pe care nu le arată niciunul dintre canalele tale. Rezultatele rămân."
+"Leaves out games none of your channels shows. Results stay.": "Lasă deoparte meciurile pe care nu le arată niciunul dintre canalele tale. Rezultatele rămân.",
+"Second player when a channel won't play": "Al doilea player când un canal nu merge",
+"When the usual player can't play a channel (its picture or format), mpv tries it. Options → Player switches a channel by hand.": "Când playerul obișnuit nu poate reda un canal (imaginea sau formatul), încearcă mpv. Opțiuni → Player schimbă un canal manual.",
+"Player": "Player",
+"Usual": "Obișnuit",
+"This channel now plays with mpv": "Acest canal merge acum cu mpv",
+"This channel now plays with the usual player": "Acest canal merge acum cu playerul obișnuit",
+"The second player can't play this here": "Al doilea player nu poate reda asta aici",
+"HDR": "HDR",
+"A second player": "Un al doilea player",
+"When a channel won't play (its picture or format), Tiviate tries it with a second player (mpv). Options → Player switches a channel by hand.": "Când un canal nu merge (imagine sau format), Tiviate încearcă un al doilea player (mpv). Opțiuni → Player schimbă un canal manual.",
+"More channels start": "Pornesc mai multe canale",
+"Channels without keyframes, streams that break for a moment and quality copies named in new ways now play or join their channel.": "Canalele fără cadre-cheie, fluxurile care se întrerup o clipă și copiile de calitate cu nume noi acum merg sau se alătură canalului lor.",
+"Stats tell more": "Statisticile spun mai mult",
+"Stats show the player, the decoder in use and the picture's HDR kind.": "Statisticile arată playerul, decodorul folosit și tipul HDR al imaginii.",
+"Fixes from your reports": "Remedieri din rapoartele voastre",
+"Crashes on big playlists, deleted playlists coming back, sync listing a TV twice, search and the phone's sheets.": "Blocări la liste mari, liste șterse care reveneau, un televizor de două ori în sincronizare, căutarea și panourile de pe telefon."
 }

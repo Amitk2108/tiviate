@@ -1468,5 +1468,21 @@
 "Full HD": "Full HD",
 "Settings → API keys: connect with a code, and what you watch is marked watched there.": "Inställningar → API-nycklar: anslut med en kod, så markeras det du tittar på som sett där.",
 "Only games my channels show": "Bara matcher som mina kanaler visar",
-"Leaves out games none of your channels shows. Results stay.": "Utelämnar matcher som ingen av dina kanaler visar. Resultat stannar kvar."
+"Leaves out games none of your channels shows. Results stay.": "Utelämnar matcher som ingen av dina kanaler visar. Resultat stannar kvar.",
+"Second player when a channel won't play": "Andra spelare när en kanal inte spelar",
+"When the usual player can't play a channel (its picture or format), mpv tries it. Options → Player switches a channel by hand.": "När den vanliga spelaren inte kan spela en kanal (bild eller format) provar mpv. Alternativ → Spelare byter en kanal för hand.",
+"Player": "Spelare",
+"Usual": "Vanlig",
+"This channel now plays with mpv": "Den här kanalen spelar nu med mpv",
+"This channel now plays with the usual player": "Den här kanalen spelar nu med den vanliga spelaren",
+"The second player can't play this here": "Den andra spelaren kan inte spela det här här",
+"HDR": "HDR",
+"A second player": "En andra spelare",
+"When a channel won't play (its picture or format), Tiviate tries it with a second player (mpv). Options → Player switches a channel by hand.": "När en kanal inte spelar (bild eller format) provar Tiviate en andra spelare (mpv). Alternativ → Spelare byter en kanal för hand.",
+"More channels start": "Fler kanaler startar",
+"Channels without keyframes, streams that break for a moment and quality copies named in new ways now play or join their channel.": "Kanaler utan nyckelbilder, strömmar som faller bort en stund och kvalitetskopior med nya namn spelar nu eller hör till sin kanal.",
+"Stats tell more": "Statistiken säger mer",
+"Stats show the player, the decoder in use and the picture's HDR kind.": "Statistiken visar spelaren, avkodaren som används och bildens HDR-typ.",
+"Fixes from your reports": "Rättelser från era rapporter",
+"Crashes on big playlists, deleted playlists coming back, sync listing a TV twice, search and the phone's sheets.": "Krascher med stora spellistor, raderade spellistor som kom tillbaka, en tv två gånger i synkroniseringen, sökning och telefonens paneler."
 }

@@ -1469,5 +1469,21 @@
 "Full HD": "Full HD",
 "Settings → API keys: connect with a code, and what you watch is marked watched there.": "Iestatījumi → API atslēgas: savienojiet ar kodu, un tas, ko skatāties, tur tiek atzīmēts kā skatīts.",
 "Only games my channels show": "Tikai spēles, ko rāda mani kanāli",
-"Leaves out games none of your channels shows. Results stay.": "Izlaiž spēles, ko nerāda neviens no jūsu kanāliem. Rezultāti paliek."
+"Leaves out games none of your channels shows. Results stay.": "Izlaiž spēles, ko nerāda neviens no jūsu kanāliem. Rezultāti paliek.",
+"Second player when a channel won't play": "Otrs atskaņotājs, ja kanāls nedarbojas",
+"When the usual player can't play a channel (its picture or format), mpv tries it. Options → Player switches a channel by hand.": "Ja parastais atskaņotājs nevar atskaņot kanālu (attēlu vai formātu), mēģina mpv. Opcijas → Atskaņotājs pārslēdz kanālu ar roku.",
+"Player": "Atskaņotājs",
+"Usual": "Parastais",
+"This channel now plays with mpv": "Šis kanāls tagad skan ar mpv",
+"This channel now plays with the usual player": "Šis kanāls tagad skan ar parasto atskaņotāju",
+"The second player can't play this here": "Otrs atskaņotājs šeit to nevar atskaņot",
+"HDR": "HDR",
+"A second player": "Otrs atskaņotājs",
+"When a channel won't play (its picture or format), Tiviate tries it with a second player (mpv). Options → Player switches a channel by hand.": "Ja kanāls neskan (attēls vai formāts), Tiviate mēģina ar otru atskaņotāju (mpv). Opcijas → Atskaņotājs pārslēdz kanālu ar roku.",
+"More channels start": "Sāk vairāk kanālu",
+"Channels without keyframes, streams that break for a moment and quality copies named in new ways now play or join their channel.": "Kanāli bez atslēgkadriem, uz brīdi pārtrūkstošas straumes un kvalitātes kopijas ar jauniem nosaukumiem tagad skan vai pievienojas savam kanālam.",
+"Stats tell more": "Statistika pasaka vairāk",
+"Stats show the player, the decoder in use and the picture's HDR kind.": "Statistika rāda atskaņotāju, izmantoto dekoderi un attēla HDR veidu.",
+"Fixes from your reports": "Labojumi no jūsu ziņojumiem",
+"Crashes on big playlists, deleted playlists coming back, sync listing a TV twice, search and the phone's sheets.": "Avārijas ar lieliem sarakstiem, dzēsti saraksti, kas atgriezās, televizors sinhronizācijā divreiz, meklēšana un tālruņa paneļi."
 }

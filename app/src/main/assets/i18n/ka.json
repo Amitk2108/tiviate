@@ -1471,5 +1471,21 @@
 "Full HD": "Full HD",
 "Settings → API keys: connect with a code, and what you watch is marked watched there.": "პარამეტრები → API გასაღებები: დაუკავშირდით კოდით და რასაც უყურებთ, იქ ნანახად მოინიშნება.",
 "Only games my channels show": "მხოლოდ თამაშები, რომლებსაც ჩემი არხები აჩვენებს",
-"Leaves out games none of your channels shows. Results stay.": "გამოტოვებს თამაშებს, რომლებსაც არცერთი თქვენი არხი არ აჩვენებს. შედეგები რჩება."
+"Leaves out games none of your channels shows. Results stay.": "გამოტოვებს თამაშებს, რომლებსაც არცერთი თქვენი არხი არ აჩვენებს. შედეგები რჩება.",
+"Second player when a channel won't play": "მეორე ფლეიერი, როცა არხი არ ირთვება",
+"When the usual player can't play a channel (its picture or format), mpv tries it. Options → Player switches a channel by hand.": "როცა ჩვეულებრივი ფლეიერი ვერ უშვებს არხს (სურათი ან ფორმატი), mpv ცდის. პარამეტრები → ფლეიერი ხელით ცვლის.",
+"Player": "ფლეიერი",
+"Usual": "ჩვეულებრივი",
+"This channel now plays with mpv": "ეს არხი ახლა mpv-ით ირთვება",
+"This channel now plays with the usual player": "ეს არხი ახლა ჩვეულებრივი ფლეიერით ირთვება",
+"The second player can't play this here": "მეორე ფლეიერი ამას აქ ვერ უშვებს",
+"HDR": "HDR",
+"A second player": "მეორე ფლეიერი",
+"When a channel won't play (its picture or format), Tiviate tries it with a second player (mpv). Options → Player switches a channel by hand.": "როცა არხი არ ირთვება (სურათი ან ფორმატი), Tiviate მას მეორე ფლეიერით (mpv) ცდის. პარამეტრები → ფლეიერი ხელით ცვლის.",
+"More channels start": "მეტი არხი ირთვება",
+"Channels without keyframes, streams that break for a moment and quality copies named in new ways now play or join their channel.": "საკვანძო კადრების გარეშე არხები, წამით შეწყვეტილი ნაკადები და ახალი სახელის ხარისხის ასლები ახლა ირთვება ან თავის არხს უერთდება.",
+"Stats tell more": "სტატისტიკა მეტს ამბობს",
+"Stats show the player, the decoder in use and the picture's HDR kind.": "სტატისტიკა აჩვენებს ფლეიერს, გამოყენებულ დეკოდერს და სურათის HDR სახეობას.",
+"Fixes from your reports": "გასწორებები თქვენი შეტყობინებებიდან",
+"Crashes on big playlists, deleted playlists coming back, sync listing a TV twice, search and the phone's sheets.": "ავარიები დიდ სიებზე, წაშლილი სიების დაბრუნება, ტელევიზორი სინქრონიზაციაში ორჯერ, ძიება და ტელეფონის ფანჯრები."
 }

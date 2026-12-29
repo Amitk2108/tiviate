@@ -1471,5 +1471,21 @@
 "Full HD": "Full HD",
 "Settings → API keys: connect with a code, and what you watch is marked watched there.": "Ayarlar → API anahtarları: bir kodla bağlanın, izledikleriniz orada izlendi olarak işaretlenir.",
 "Only games my channels show": "Yalnızca kanallarımın gösterdiği maçlar",
-"Leaves out games none of your channels shows. Results stay.": "Kanallarınızdan hiçbirinin göstermediği maçları dışarıda bırakır. Sonuçlar kalır."
+"Leaves out games none of your channels shows. Results stay.": "Kanallarınızdan hiçbirinin göstermediği maçları dışarıda bırakır. Sonuçlar kalır.",
+"Second player when a channel won't play": "Kanal açılmazsa ikinci oynatıcı",
+"When the usual player can't play a channel (its picture or format), mpv tries it. Options → Player switches a channel by hand.": "Olağan oynatıcı bir kanalı oynatamazsa (görüntü veya biçim), mpv dener. Seçenekler → Oynatıcı kanalı elle değiştirir.",
+"Player": "Oynatıcı",
+"Usual": "Olağan",
+"This channel now plays with mpv": "Bu kanal artık mpv ile oynuyor",
+"This channel now plays with the usual player": "Bu kanal artık olağan oynatıcıyla oynuyor",
+"The second player can't play this here": "İkinci oynatıcı bunu burada oynatamıyor",
+"HDR": "HDR",
+"A second player": "İkinci oynatıcı",
+"When a channel won't play (its picture or format), Tiviate tries it with a second player (mpv). Options → Player switches a channel by hand.": "Bir kanal açılmazsa (görüntü veya biçim), Tiviate ikinci bir oynatıcıyla (mpv) dener. Seçenekler → Oynatıcı kanalı elle değiştirir.",
+"More channels start": "Daha çok kanal açılıyor",
+"Channels without keyframes, streams that break for a moment and quality copies named in new ways now play or join their channel.": "Anahtar karesiz kanallar, bir an kesilen yayınlar ve yeni adlı kalite kopyaları artık oynuyor ya da kendi kanalına katılıyor.",
+"Stats tell more": "İstatistikler daha çok şey söylüyor",
+"Stats show the player, the decoder in use and the picture's HDR kind.": "İstatistikler oynatıcıyı, kullanılan kod çözücüyü ve görüntünün HDR türünü gösterir.",
+"Fixes from your reports": "Raporlarınızdan düzeltmeler",
+"Crashes on big playlists, deleted playlists coming back, sync listing a TV twice, search and the phone's sheets.": "Büyük listelerde çökmeler, silinen listelerin geri gelmesi, eşitlemede iki kez görünen TV, arama ve telefondaki paneller."
 }

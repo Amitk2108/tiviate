@@ -1471,5 +1471,21 @@
 "Full HD": "ஃபுல் HD",
 "Settings → API keys: connect with a code, and what you watch is marked watched there.": "அமைப்புகள் → API விசைகள்: ஒரு குறியீட்டால் இணையுங்கள், நீங்கள் பார்ப்பவை அங்கே பார்த்ததாகக் குறிக்கப்படும்.",
 "Only games my channels show": "என் சேனல்கள் காட்டும் போட்டிகள் மட்டும்",
-"Leaves out games none of your channels shows. Results stay.": "உங்கள் எந்த சேனலும் காட்டாத போட்டிகளை விட்டுவிடும். முடிவுகள் இருக்கும்."
+"Leaves out games none of your channels shows. Results stay.": "உங்கள் எந்த சேனலும் காட்டாத போட்டிகளை விட்டுவிடும். முடிவுகள் இருக்கும்.",
+"Second player when a channel won't play": "சேனல் இயங்காதபோது இரண்டாம் பிளேயர்",
+"When the usual player can't play a channel (its picture or format), mpv tries it. Options → Player switches a channel by hand.": "வழக்கமான பிளேயர் ஒரு சேனலை இயக்க முடியாதபோது (படம் அல்லது வடிவம்), mpv முயற்சிக்கும். விருப்பங்கள் → பிளேயர் கையால் மாற்றும்.",
+"Player": "பிளேயர்",
+"Usual": "வழக்கமான",
+"This channel now plays with mpv": "இந்த சேனல் இப்போது mpv-இல் இயங்குகிறது",
+"This channel now plays with the usual player": "இந்த சேனல் இப்போது வழக்கமான பிளேயரில் இயங்குகிறது",
+"The second player can't play this here": "இரண்டாம் பிளேயர் இதை இங்கே இயக்க முடியாது",
+"HDR": "HDR",
+"A second player": "இரண்டாம் பிளேயர்",
+"When a channel won't play (its picture or format), Tiviate tries it with a second player (mpv). Options → Player switches a channel by hand.": "ஒரு சேனல் இயங்காதபோது (படம் அல்லது வடிவம்), Tiviate இரண்டாம் பிளேயரில் (mpv) முயற்சிக்கும். விருப்பங்கள் → பிளேயர் கையால் மாற்றும்.",
+"More channels start": "மேலும் சேனல்கள் தொடங்குகின்றன",
+"Channels without keyframes, streams that break for a moment and quality copies named in new ways now play or join their channel.": "கீஃப்ரேம் இல்லாத சேனல்கள், கணநேரம் துண்டிக்கும் ஸ்ட்ரீம்கள், புதிய பெயர்களிலான தரப் பிரதிகள் இப்போது இயங்கும் அல்லது தங்கள் சேனலில் சேரும்.",
+"Stats tell more": "புள்ளிவிவரம் அதிகம் சொல்கிறது",
+"Stats show the player, the decoder in use and the picture's HDR kind.": "புள்ளிவிவரம் பிளேயர், பயன்பாட்டிலுள்ள டிகோடர், படத்தின் HDR வகையைக் காட்டுகிறது.",
+"Fixes from your reports": "உங்கள் அறிக்கைகளிலிருந்து திருத்தங்கள்",
+"Crashes on big playlists, deleted playlists coming back, sync listing a TV twice, search and the phone's sheets.": "பெரிய பிளேலிஸ்டுகளில் செயலிழப்பு, நீக்கிய பிளேலிஸ்டுகள் திரும்புதல், ஒத்திசைவில் டிவி இருமுறை, தேடல், போனின் பேனல்கள்."
 }

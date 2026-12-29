@@ -1470,5 +1470,21 @@
 "Full HD": "Full HD",
 "Settings → API keys: connect with a code, and what you watch is marked watched there.": "Nastavitve → Ključi API: povežite se s kodo in kar gledate, se tam označi kot ogledano.",
 "Only games my channels show": "Samo tekme, ki jih prikazujejo moji kanali",
-"Leaves out games none of your channels shows. Results stay.": "Izpusti tekme, ki jih ne prikazuje noben vaš kanal. Rezultati ostanejo."
+"Leaves out games none of your channels shows. Results stay.": "Izpusti tekme, ki jih ne prikazuje noben vaš kanal. Rezultati ostanejo.",
+"Second player when a channel won't play": "Drugi predvajalnik, ko kanal ne dela",
+"When the usual player can't play a channel (its picture or format), mpv tries it. Options → Player switches a channel by hand.": "Ko običajni predvajalnik ne more predvajati kanala (slike ali formata), poskusi mpv. Možnosti → Predvajalnik ročno zamenja kanal.",
+"Player": "Predvajalnik",
+"Usual": "Običajni",
+"This channel now plays with mpv": "Ta kanal zdaj predvaja mpv",
+"This channel now plays with the usual player": "Ta kanal zdaj predvaja običajni predvajalnik",
+"The second player can't play this here": "Drugi predvajalnik tega tu ne more predvajati",
+"HDR": "HDR",
+"A second player": "Drugi predvajalnik",
+"When a channel won't play (its picture or format), Tiviate tries it with a second player (mpv). Options → Player switches a channel by hand.": "Ko kanal ne dela (slika ali format), ga Tiviate poskusi z drugim predvajalnikom (mpv). Možnosti → Predvajalnik ročno zamenja kanal.",
+"More channels start": "Zažene se več kanalov",
+"Channels without keyframes, streams that break for a moment and quality copies named in new ways now play or join their channel.": "Kanali brez ključnih sličic, tokovi, ki se za hip prekinejo, in kopije kakovosti z novimi imeni zdaj delujejo ali se pridružijo svojemu kanalu.",
+"Stats tell more": "Statistika pove več",
+"Stats show the player, the decoder in use and the picture's HDR kind.": "Statistika prikaže predvajalnik, uporabljeni dekoder in vrsto HDR slike.",
+"Fixes from your reports": "Popravki iz vaših poročil",
+"Crashes on big playlists, deleted playlists coming back, sync listing a TV twice, search and the phone's sheets.": "Sesutja pri velikih seznamih, izbrisani seznami, ki so se vračali, televizor dvakrat pri sinhronizaciji, iskanje in plošče na telefonu."
 }

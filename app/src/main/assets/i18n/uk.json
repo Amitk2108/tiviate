@@ -1471,5 +1471,21 @@
 "Full HD": "Full HD",
 "Settings → API keys: connect with a code, and what you watch is marked watched there.": "Налаштування → Ключі API: під’єднайтеся за кодом, і те, що ви дивитеся, позначатиметься там переглянутим.",
 "Only games my channels show": "Лише ігри на моїх каналах",
-"Leaves out games none of your channels shows. Results stay.": "Приховує ігри, які не показує жоден із ваших каналів. Результати лишаються."
+"Leaves out games none of your channels shows. Results stay.": "Приховує ігри, які не показує жоден із ваших каналів. Результати лишаються.",
+"Second player when a channel won't play": "Другий плеєр, якщо канал не грає",
+"When the usual player can't play a channel (its picture or format), mpv tries it. Options → Player switches a channel by hand.": "Коли звичайний плеєр не може відтворити канал (картинку чи формат), пробує mpv. Опції → Плеєр перемикає канал вручну.",
+"Player": "Плеєр",
+"Usual": "Звичайний",
+"This channel now plays with mpv": "Цей канал тепер грає в mpv",
+"This channel now plays with the usual player": "Цей канал тепер грає у звичайному плеєрі",
+"The second player can't play this here": "Другий плеєр не може відтворити це тут",
+"HDR": "HDR",
+"A second player": "Другий плеєр",
+"When a channel won't play (its picture or format), Tiviate tries it with a second player (mpv). Options → Player switches a channel by hand.": "Якщо канал не грає (картинка чи формат), Tiviate пробує другий плеєр (mpv). Опції → Плеєр перемикає канал вручну.",
+"More channels start": "Запускається більше каналів",
+"Channels without keyframes, streams that break for a moment and quality copies named in new ways now play or join their channel.": "Канали без ключових кадрів, потоки, що на мить уриваються, і копії в іншій якості з новими назвами тепер грають або приєднуються до свого каналу.",
+"Stats tell more": "Статистика каже більше",
+"Stats show the player, the decoder in use and the picture's HDR kind.": "Статистика показує плеєр, декодер, що працює, і вид HDR картинки.",
+"Fixes from your reports": "Виправлення з ваших звітів",
+"Crashes on big playlists, deleted playlists coming back, sync listing a TV twice, search and the phone's sheets.": "Збої на великих плейлистах, повернення видалених плейлистів, телевізор двічі в синхронізації, пошук і панелі телефона."
 }

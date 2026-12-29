@@ -1467,5 +1467,21 @@
 "Full HD": "Full HD",
 "Settings → API keys: connect with a code, and what you watch is marked watched there.": "Innstillinger → API-nøkler: koble til med en kode, så merkes det du ser som sett der.",
 "Only games my channels show": "Bare kamper kanalene mine viser",
-"Leaves out games none of your channels shows. Results stay.": "Utelater kamper som ingen av kanalene dine viser. Resultater blir."
+"Leaves out games none of your channels shows. Results stay.": "Utelater kamper som ingen av kanalene dine viser. Resultater blir.",
+"Second player when a channel won't play": "Annen spiller når en kanal ikke spiller",
+"When the usual player can't play a channel (its picture or format), mpv tries it. Options → Player switches a channel by hand.": "Når den vanlige spilleren ikke kan spille en kanal (bilde eller format), prøver mpv. Valg → Spiller bytter en kanal for hånd.",
+"Player": "Spiller",
+"Usual": "Vanlig",
+"This channel now plays with mpv": "Denne kanalen spiller nå med mpv",
+"This channel now plays with the usual player": "Denne kanalen spiller nå med den vanlige spilleren",
+"The second player can't play this here": "Den andre spilleren kan ikke spille dette her",
+"HDR": "HDR",
+"A second player": "En annen spiller",
+"When a channel won't play (its picture or format), Tiviate tries it with a second player (mpv). Options → Player switches a channel by hand.": "Når en kanal ikke spiller (bilde eller format), prøver Tiviate en annen spiller (mpv). Valg → Spiller bytter en kanal for hånd.",
+"More channels start": "Flere kanaler starter",
+"Channels without keyframes, streams that break for a moment and quality copies named in new ways now play or join their channel.": "Kanaler uten nøkkelbilder, strømmer som faller ut et øyeblikk, og kvalitetskopier med nye navn spiller nå eller samles med kanalen sin.",
+"Stats tell more": "Statistikk forteller mer",
+"Stats show the player, the decoder in use and the picture's HDR kind.": "Statistikk viser spilleren, dekoderen som brukes og bildets HDR-type.",
+"Fixes from your reports": "Rettelser fra rapportene deres",
+"Crashes on big playlists, deleted playlists coming back, sync listing a TV twice, search and the phone's sheets.": "Krasj med store spillelister, slettede spillelister som kom tilbake, en TV vist to ganger i synkroniseringen, søk og telefonens ark."
 }

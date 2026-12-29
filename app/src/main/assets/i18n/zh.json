@@ -1469,5 +1469,21 @@
 "Full HD": "全高清",
 "Settings → API keys: connect with a code, and what you watch is marked watched there.": "设置 → API 密钥：用代码连接后，你观看的内容会在那边标为已看。",
 "Only games my channels show": "只看我的频道播出的比赛",
-"Leaves out games none of your channels shows. Results stay.": "不显示你的频道都不播出的比赛。比分结果保留。"
+"Leaves out games none of your channels shows. Results stay.": "不显示你的频道都不播出的比赛。比分结果保留。",
+"Second player when a channel won't play": "频道无法播放时使用第二播放器",
+"When the usual player can't play a channel (its picture or format), mpv tries it. Options → Player switches a channel by hand.": "常用播放器无法播放某频道（画面或格式）时，由 mpv 尝试。选项 → 播放器可手动切换频道。",
+"Player": "播放器",
+"Usual": "常用",
+"This channel now plays with mpv": "此频道现在用 mpv 播放",
+"This channel now plays with the usual player": "此频道现在用常用播放器播放",
+"The second player can't play this here": "第二播放器无法在此播放",
+"HDR": "HDR",
+"A second player": "第二播放器",
+"When a channel won't play (its picture or format), Tiviate tries it with a second player (mpv). Options → Player switches a channel by hand.": "频道无法播放时（画面或格式），Tiviate 会用第二播放器（mpv）尝试。选项 → 播放器可手动切换频道。",
+"More channels start": "更多频道能播放",
+"Channels without keyframes, streams that break for a moment and quality copies named in new ways now play or join their channel.": "没有关键帧的频道、短暂中断的流以及新命名的画质副本现在能播放或归入所属频道。",
+"Stats tell more": "统计信息更详细",
+"Stats show the player, the decoder in use and the picture's HDR kind.": "统计信息显示播放器、正在使用的解码器和画面的 HDR 类型。",
+"Fixes from your reports": "根据你们的报告修复",
+"Crashes on big playlists, deleted playlists coming back, sync listing a TV twice, search and the phone's sheets.": "大播放列表崩溃、已删除的播放列表又回来、同步中电视出现两次、搜索和手机面板。"
 }

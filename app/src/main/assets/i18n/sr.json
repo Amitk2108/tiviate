@@ -1471,5 +1471,21 @@
 "Full HD": "Full HD",
 "Settings → API keys: connect with a code, and what you watch is marked watched there.": "Подешавања → API кључеви: повежите се кодом и оно што гледате тамо се означава као одгледано.",
 "Only games my channels show": "Само утакмице које приказују моји канали",
-"Leaves out games none of your channels shows. Results stay.": "Изоставља утакмице које не приказује ниједан ваш канал. Резултати остају."
+"Leaves out games none of your channels shows. Results stay.": "Изоставља утакмице које не приказује ниједан ваш канал. Резултати остају.",
+"Second player when a channel won't play": "Други плејер кад канал не ради",
+"When the usual player can't play a channel (its picture or format), mpv tries it. Options → Player switches a channel by hand.": "Кад уобичајени плејер не може да пусти канал (слику или формат), покуша mpv. Опције → Плејер мења канал ручно.",
+"Player": "Плејер",
+"Usual": "Уобичајени",
+"This channel now plays with mpv": "Овај канал сада ради са mpv",
+"This channel now plays with the usual player": "Овај канал сада ради са уобичајеним плејером",
+"The second player can't play this here": "Други плејер ово овде не може да пусти",
+"HDR": "HDR",
+"A second player": "Други плејер",
+"When a channel won't play (its picture or format), Tiviate tries it with a second player (mpv). Options → Player switches a channel by hand.": "Кад канал не ради (слика или формат), Tiviate га покуша другим плејером (mpv). Опције → Плејер мења канал ручно.",
+"More channels start": "Покреће се више канала",
+"Channels without keyframes, streams that break for a moment and quality copies named in new ways now play or join their channel.": "Канали без кључних слика, токови који на тренутак прекину и копије квалитета са новим називима сада раде или се придруже свом каналу.",
+"Stats tell more": "Статистика каже више",
+"Stats show the player, the decoder in use and the picture's HDR kind.": "Статистика приказује плејер, декодер у употреби и врсту HDR-а слике.",
+"Fixes from your reports": "Исправке из ваших пријава",
+"Crashes on big playlists, deleted playlists coming back, sync listing a TV twice, search and the phone's sheets.": "Рушења код великих листа, обрисане листе које су се враћале, телевизор двапут у синхронизацији, претрага и панели на телефону."
 }

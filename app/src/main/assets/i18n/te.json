@@ -1471,5 +1471,21 @@
 "Full HD": "ఫుల్ HD",
 "Settings → API keys: connect with a code, and what you watch is marked watched there.": "సెట్టింగ్‌లు → API కీలు: ఒక కోడ్‌తో కనెక్ట్ చేయండి, మీరు చూసేవి అక్కడ చూసినట్లు గుర్తించబడతాయి.",
 "Only games my channels show": "నా ఛానెల్‌లు చూపే ఆటలు మాత్రమే",
-"Leaves out games none of your channels shows. Results stay.": "మీ ఏ ఛానెల్ చూపని ఆటలను వదిలేస్తుంది. ఫలితాలు ఉంటాయి."
+"Leaves out games none of your channels shows. Results stay.": "మీ ఏ ఛానెల్ చూపని ఆటలను వదిలేస్తుంది. ఫలితాలు ఉంటాయి.",
+"Second player when a channel won't play": "ఛానెల్ ప్లే కాకపోతే రెండో ప్లేయర్",
+"When the usual player can't play a channel (its picture or format), mpv tries it. Options → Player switches a channel by hand.": "సాధారణ ప్లేయర్ ఒక ఛానెల్‌ను ప్లే చేయలేనప్పుడు (చిత్రం లేదా ఫార్మాట్), mpv ప్రయత్నిస్తుంది. ఎంపికలు → ప్లేయర్ చేత్తో మారుస్తుంది.",
+"Player": "ప్లేయర్",
+"Usual": "సాధారణ",
+"This channel now plays with mpv": "ఈ ఛానెల్ ఇప్పుడు mpvతో ప్లే అవుతుంది",
+"This channel now plays with the usual player": "ఈ ఛానెల్ ఇప్పుడు సాధారణ ప్లేయర్‌తో ప్లే అవుతుంది",
+"The second player can't play this here": "రెండో ప్లేయర్ దీన్ని ఇక్కడ ప్లే చేయలేదు",
+"HDR": "HDR",
+"A second player": "రెండో ప్లేయర్",
+"When a channel won't play (its picture or format), Tiviate tries it with a second player (mpv). Options → Player switches a channel by hand.": "ఒక ఛానెల్ ప్లే కానప్పుడు (చిత్రం లేదా ఫార్మాట్), Tiviate రెండో ప్లేయర్ (mpv)తో ప్రయత్నిస్తుంది. ఎంపికలు → ప్లేయర్ చేత్తో మారుస్తుంది.",
+"More channels start": "మరిన్ని ఛానెల్‌లు మొదలవుతాయి",
+"Channels without keyframes, streams that break for a moment and quality copies named in new ways now play or join their channel.": "కీఫ్రేమ్‌లు లేని ఛానెల్‌లు, క్షణం తెగే స్ట్రీమ్‌లు, కొత్త పేర్ల నాణ్యత కాపీలు ఇప్పుడు ప్లే అవుతాయి లేదా తమ ఛానెల్‌లో చేరుతాయి.",
+"Stats tell more": "గణాంకాలు మరింత చెబుతాయి",
+"Stats show the player, the decoder in use and the picture's HDR kind.": "గణాంకాలు ప్లేయర్, వాడుతున్న డీకోడర్, చిత్రం HDR రకం చూపుతాయి.",
+"Fixes from your reports": "మీ నివేదికల నుంచి సవరణలు",
+"Crashes on big playlists, deleted playlists coming back, sync listing a TV twice, search and the phone's sheets.": "పెద్ద ప్లేలిస్ట్‌లలో క్రాష్‌లు, తొలగించిన ప్లేలిస్ట్‌లు తిరిగి రావడం, సింక్‌లో టీవీ రెండుసార్లు, శోధన, ఫోన్ షీట్‌లు."
 }

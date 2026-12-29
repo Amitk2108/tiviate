@@ -1471,5 +1471,21 @@
 "Full HD": "ફુલ HD",
 "Settings → API keys: connect with a code, and what you watch is marked watched there.": "સેટિંગ → API કી: કોડ વડે જોડો, અને તમે જે જુઓ તે ત્યાં જોયેલું ચિહ્નિત થાય છે.",
 "Only games my channels show": "ફક્ત મારી ચેનલો બતાવે તે રમતો",
-"Leaves out games none of your channels shows. Results stay.": "તમારી કોઈ ચેનલ ન બતાવે તે રમતો છોડી દે છે. પરિણામો રહે છે."
+"Leaves out games none of your channels shows. Results stay.": "તમારી કોઈ ચેનલ ન બતાવે તે રમતો છોડી દે છે. પરિણામો રહે છે.",
+"Second player when a channel won't play": "ચેનલ ન ચાલે ત્યારે બીજો પ્લેયર",
+"When the usual player can't play a channel (its picture or format), mpv tries it. Options → Player switches a channel by hand.": "સામાન્ય પ્લેયર ચેનલ ન ચલાવી શકે (ચિત્ર કે ફોર્મેટ), ત્યારે mpv પ્રયાસ કરે છે. વિકલ્પો → પ્લેયર હાથથી બદલે છે.",
+"Player": "પ્લેયર",
+"Usual": "સામાન્ય",
+"This channel now plays with mpv": "આ ચેનલ હવે mpv સાથે ચાલે છે",
+"This channel now plays with the usual player": "આ ચેનલ હવે સામાન્ય પ્લેયર સાથે ચાલે છે",
+"The second player can't play this here": "બીજો પ્લેયર આ અહીં ચલાવી શકતો નથી",
+"HDR": "HDR",
+"A second player": "બીજો પ્લેયર",
+"When a channel won't play (its picture or format), Tiviate tries it with a second player (mpv). Options → Player switches a channel by hand.": "ચેનલ ન ચાલે (ચિત્ર કે ફોર્મેટ), ત્યારે Tiviate બીજા પ્લેયર (mpv) થી પ્રયાસ કરે છે. વિકલ્પો → પ્લેયર હાથથી બદલે છે.",
+"More channels start": "વધુ ચેનલો શરૂ થાય છે",
+"Channels without keyframes, streams that break for a moment and quality copies named in new ways now play or join their channel.": "કી-ફ્રેમ વિનાની ચેનલો, થોડી ક્ષણ તૂટતા સ્ટ્રીમ અને નવા નામની ગુણવત્તા નકલો હવે ચાલે છે અથવા પોતાની ચેનલમાં જોડાય છે.",
+"Stats tell more": "આંકડા વધુ કહે છે",
+"Stats show the player, the decoder in use and the picture's HDR kind.": "આંકડા પ્લેયર, વપરાતું ડીકોડર અને ચિત્રનો HDR પ્રકાર બતાવે છે.",
+"Fixes from your reports": "તમારા રિપોર્ટમાંથી સુધારા",
+"Crashes on big playlists, deleted playlists coming back, sync listing a TV twice, search and the phone's sheets.": "મોટી પ્લેલિસ્ટમાં ક્રેશ, કાઢેલી પ્લેલિસ્ટ પાછી આવવી, સિંકમાં ટીવી બે વાર, શોધ અને ફોનની શીટ."
 }

@@ -1467,5 +1467,21 @@
 "Full HD": "Full HD",
 "Settings → API keys: connect with a code, and what you watch is marked watched there.": "Paramètres → Clés API : connectez-vous avec un code, et ce que vous regardez y est marqué comme vu.",
 "Only games my channels show": "Seulement les matchs diffusés par mes chaînes",
-"Leaves out games none of your channels shows. Results stay.": "Écarte les matchs qu'aucune de vos chaînes ne diffuse. Les résultats restent."
+"Leaves out games none of your channels shows. Results stay.": "Écarte les matchs qu'aucune de vos chaînes ne diffuse. Les résultats restent.",
+"Second player when a channel won't play": "Second lecteur quand une chaîne ne passe pas",
+"When the usual player can't play a channel (its picture or format), mpv tries it. Options → Player switches a channel by hand.": "Quand le lecteur habituel ne peut pas lire une chaîne (image ou format), mpv essaie. Options → Lecteur change une chaîne à la main.",
+"Player": "Lecteur",
+"Usual": "Habituel",
+"This channel now plays with mpv": "Cette chaîne passe maintenant avec mpv",
+"This channel now plays with the usual player": "Cette chaîne passe maintenant avec le lecteur habituel",
+"The second player can't play this here": "Le second lecteur ne peut pas lire ceci ici",
+"HDR": "HDR",
+"A second player": "Un second lecteur",
+"When a channel won't play (its picture or format), Tiviate tries it with a second player (mpv). Options → Player switches a channel by hand.": "Quand une chaîne ne passe pas (image ou format), Tiviate essaie un second lecteur (mpv). Options → Lecteur change une chaîne à la main.",
+"More channels start": "Plus de chaînes démarrent",
+"Channels without keyframes, streams that break for a moment and quality copies named in new ways now play or join their channel.": "Les chaînes sans images clés, les flux qui coupent un instant et les copies de qualité aux nouveaux noms passent maintenant ou rejoignent leur chaîne.",
+"Stats tell more": "Les statistiques en disent plus",
+"Stats show the player, the decoder in use and the picture's HDR kind.": "Les statistiques montrent le lecteur, le décodeur utilisé et le type HDR de l'image.",
+"Fixes from your reports": "Corrections tirées de vos rapports",
+"Crashes on big playlists, deleted playlists coming back, sync listing a TV twice, search and the phone's sheets.": "Plantages avec de grosses listes, listes supprimées qui revenaient, un téléviseur listé deux fois en synchro, la recherche et les panneaux du téléphone."
 }

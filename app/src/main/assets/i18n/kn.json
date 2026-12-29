@@ -1471,5 +1471,21 @@
 "Full HD": "ಫುಲ್ HD",
 "Settings → API keys: connect with a code, and what you watch is marked watched there.": "ಸೆಟ್ಟಿಂಗ್‌ಗಳು → API ಕೀಗಳು: ಕೋಡ್‌ನಿಂದ ಸಂಪರ್ಕಿಸಿ, ಮತ್ತು ನೀವು ನೋಡುವುದು ಅಲ್ಲಿ ನೋಡಿದೆ ಎಂದು ಗುರುತಾಗುತ್ತದೆ.",
 "Only games my channels show": "ನನ್ನ ಚಾನೆಲ್‌ಗಳು ತೋರಿಸುವ ಆಟಗಳು ಮಾತ್ರ",
-"Leaves out games none of your channels shows. Results stay.": "ನಿಮ್ಮ ಯಾವ ಚಾನೆಲ್ ತೋರಿಸದ ಆಟಗಳನ್ನು ಬಿಡುತ್ತದೆ. ಫಲಿತಾಂಶಗಳು ಉಳಿಯುತ್ತವೆ."
+"Leaves out games none of your channels shows. Results stay.": "ನಿಮ್ಮ ಯಾವ ಚಾನೆಲ್ ತೋರಿಸದ ಆಟಗಳನ್ನು ಬಿಡುತ್ತದೆ. ಫಲಿತಾಂಶಗಳು ಉಳಿಯುತ್ತವೆ.",
+"Second player when a channel won't play": "ಚಾನೆಲ್ ಆಡದಿದ್ದಾಗ ಎರಡನೇ ಪ್ಲೇಯರ್",
+"When the usual player can't play a channel (its picture or format), mpv tries it. Options → Player switches a channel by hand.": "ಸಾಮಾನ್ಯ ಪ್ಲೇಯರ್ ಚಾನೆಲ್ ಆಡಲಾಗದಿದ್ದಾಗ (ಚಿತ್ರ ಅಥವಾ ಫಾರ್ಮ್ಯಾಟ್), mpv ಪ್ರಯತ್ನಿಸುತ್ತದೆ. ಆಯ್ಕೆಗಳು → ಪ್ಲೇಯರ್ ಕೈಯಿಂದ ಬದಲಿಸುತ್ತದೆ.",
+"Player": "ಪ್ಲೇಯರ್",
+"Usual": "ಸಾಮಾನ್ಯ",
+"This channel now plays with mpv": "ಈ ಚಾನೆಲ್ ಈಗ mpv ಮೂಲಕ ಆಡುತ್ತದೆ",
+"This channel now plays with the usual player": "ಈ ಚಾನೆಲ್ ಈಗ ಸಾಮಾನ್ಯ ಪ್ಲೇಯರ್‌ನಲ್ಲಿ ಆಡುತ್ತದೆ",
+"The second player can't play this here": "ಎರಡನೇ ಪ್ಲೇಯರ್ ಇದನ್ನು ಇಲ್ಲಿ ಆಡಲಾಗದು",
+"HDR": "HDR",
+"A second player": "ಎರಡನೇ ಪ್ಲೇಯರ್",
+"When a channel won't play (its picture or format), Tiviate tries it with a second player (mpv). Options → Player switches a channel by hand.": "ಚಾನೆಲ್ ಆಡದಿದ್ದಾಗ (ಚಿತ್ರ ಅಥವಾ ಫಾರ್ಮ್ಯಾಟ್), Tiviate ಎರಡನೇ ಪ್ಲೇಯರ್ (mpv) ನಲ್ಲಿ ಪ್ರಯತ್ನಿಸುತ್ತದೆ. ಆಯ್ಕೆಗಳು → ಪ್ಲೇಯರ್ ಕೈಯಿಂದ ಬದಲಿಸುತ್ತದೆ.",
+"More channels start": "ಹೆಚ್ಚು ಚಾನೆಲ್‌ಗಳು ಆರಂಭವಾಗುತ್ತವೆ",
+"Channels without keyframes, streams that break for a moment and quality copies named in new ways now play or join their channel.": "ಕೀಫ್ರೇಮ್ ಇಲ್ಲದ ಚಾನೆಲ್‌ಗಳು, ಕ್ಷಣ ಕಡಿಯುವ ಸ್ಟ್ರೀಮ್‌ಗಳು ಮತ್ತು ಹೊಸ ಹೆಸರಿನ ಗುಣಮಟ್ಟದ ನಕಲುಗಳು ಈಗ ಆಡುತ್ತವೆ ಅಥವಾ ತಮ್ಮ ಚಾನೆಲ್ ಸೇರುತ್ತವೆ.",
+"Stats tell more": "ಅಂಕಿಅಂಶಗಳು ಹೆಚ್ಚು ಹೇಳುತ್ತವೆ",
+"Stats show the player, the decoder in use and the picture's HDR kind.": "ಅಂಕಿಅಂಶಗಳು ಪ್ಲೇಯರ್, ಬಳಸುತ್ತಿರುವ ಡಿಕೋಡರ್ ಮತ್ತು ಚಿತ್ರದ HDR ಪ್ರಕಾರ ತೋರಿಸುತ್ತವೆ.",
+"Fixes from your reports": "ನಿಮ್ಮ ವರದಿಗಳಿಂದ ಸರಿಪಡಿಕೆಗಳು",
+"Crashes on big playlists, deleted playlists coming back, sync listing a TV twice, search and the phone's sheets.": "ದೊಡ್ಡ ಪ್ಲೇಲಿಸ್ಟ್‌ಗಳಲ್ಲಿ ಕ್ರ್ಯಾಶ್, ಅಳಿಸಿದ ಪ್ಲೇಲಿಸ್ಟ್ ಹಿಂತಿರುಗುವುದು, ಸಿಂಕ್‌ನಲ್ಲಿ ಟಿವಿ ಎರಡು ಬಾರಿ, ಹುಡುಕಾಟ ಮತ್ತು ಫೋನ್ ಶೀಟ್‌ಗಳು."
 }

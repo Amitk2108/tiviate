@@ -199,6 +199,7 @@ class Media3Engine(
     )
 
     internal fun gaveUp(issue: PlaybackIssue, detail: String?) {
+        if (!mpvTried && settings.secondPlayer && secondPlayerHelps(issue) && secondPlayerFits() && startMpv("the usual player gave up: ${issue.name.lowercase()}")) return
         handingOver = true // set before stop(): its idle event must not hide the spinner
         player.stop() // a stalled stream still holds the account's connection
         dropBuffer() // and so does the rewind buffer; "Try again" takes the channel in afresh
@@ -219,7 +220,7 @@ class Media3Engine(
     private val tick = object : Runnable {
         override fun run() {
             val p = player
-            if (request != null && pausedAtMs == null) {
+            if (request != null && pausedAtMs == null && !mpvActive) {
                 val buffering = p.playbackState == Player.STATE_BUFFERING
                 // Logged: these restarts were silent, and a loop of them (report #234) left nothing to go on.
                 if (reconnector.onSample(SystemClock.elapsedRealtime(), p.isPlaying, buffering, p.currentPosition)) {
@@ -601,6 +602,9 @@ class Media3Engine(
         alternatives: List<String>, subtitle: ExternalSubtitle?, quick: Boolean,
     ) {
         main.removeCallbacks(retryRunnable)
+        leaveMpv()
+        mpvTried = false
+        mpvRestarts = 0
         // Reports 327, 336: viewers left channels that never started before the 20 s check, so the log never said which
         // decoder held them. Now a channel left loading after 3 s or more notes how far each decoder got.
         val waited = SystemClock.elapsedRealtime() - requestedAtMs
@@ -642,7 +646,120 @@ class Media3Engine(
         val wantSoftware = channelKey in softwareVideoChannels
         if (wantSoftware != softwareVideo) { softwareVideo = wantSoftware; rebuildBeforeStart = true }
         _state.value = PlaybackState(channelKey = channelKey, isBuffering = true)
+        // A channel the viewer gave the second player, or one it rescued earlier this run, starts on it.
+        if (secondPlayerFits() && (SecondPlayerChannels.chosen(context, channelKey) || channelKey in mpvLearned) && startMpv("chosen for this channel")) return
         startCurrent()
+    }
+
+    /** Live channels only: films seek and resume, archives move through time, DRM needs the device's protection. */
+    private fun secondPlayerFits(): Boolean = request?.let { it.drm == null && !isFilm() } == true
+
+    /** A picture or format problem; a refusal, a missing channel or no connection would meet mpv the same way. */
+    private fun secondPlayerHelps(issue: PlaybackIssue) = issue == PlaybackIssue.UNSUPPORTED_FORMAT || issue == PlaybackIssue.UNKNOWN
+
+    private fun startMpv(reason: String): Boolean {
+        val r = request ?: return false
+        val view = boundView ?: return false.also { app.tiviate.data.EventLog.note("Player", "The second player can't start: no video view") }
+        val surface = when (val v = view.videoSurfaceView) {
+            is android.view.SurfaceView -> v.holder.surface?.takeIf { it.isValid }
+            is android.view.TextureView -> v.surfaceTexture?.let { android.view.Surface(it) }
+            else -> null
+        } ?: return false.also { app.tiviate.data.EventLog.note("Player", "The second player can't start: no video surface (${view.videoSurfaceView?.javaClass?.simpleName})") }
+        if (!mpv.available()) return false
+        mpvTried = true
+        main.removeCallbacks(retryRunnable)
+        reconnector.reset()
+        handingOver = false
+        player.stop()
+        dropBuffer()
+        // Media3 lets go of the surface; the black curtain it shows without a player would cover mpv's picture.
+        view.player = null
+        view.setShutterBackgroundColor(android.graphics.Color.TRANSPARENT)
+        (view.videoSurfaceView as? android.view.SurfaceView)?.holder?.addCallback(mpvSurface)
+        if (!mpv.start(r.url, r.headers, r.userAgent, surface)) { restoreMedia3View(); return false }
+        mpvActive = true
+        app.tiviate.data.EventLog.note("Player", "${app.tiviate.data.Logs.archiveForm(r.url)}: the second player (mpv) plays it ($reason)")
+        _state.update { it.copy(channelKey = r.channelKey, isBuffering = true, isPlaying = false, issue = null, issueDetail = null, error = null, retrying = 0, notice = null) }
+        return true
+    }
+
+    /** Back to Media3 (a new channel, a stop, or the viewer's choice). */
+    private fun leaveMpv() {
+        if (!mpvActive) return
+        mpvActive = false
+        mpvPlayer?.stop()
+        restoreMedia3View()
+    }
+
+    private fun restoreMedia3View() {
+        val view = boundView ?: return
+        (view.videoSurfaceView as? android.view.SurfaceView)?.holder?.removeCallback(mpvSurface)
+        view.setShutterBackgroundColor(android.graphics.Color.BLACK)
+        view.player = player
+    }
+
+    /** The video surface comes and goes with the screen (the app hidden, the layout rebuilt): mpv follows it. */
+    private val mpvSurface = object : android.view.SurfaceHolder.Callback {
+        override fun surfaceCreated(holder: android.view.SurfaceHolder) { if (mpvActive) mpvPlayer?.attach(holder.surface) }
+        override fun surfaceChanged(holder: android.view.SurfaceHolder, format: Int, width: Int, height: Int) = Unit
+        override fun surfaceDestroyed(holder: android.view.SurfaceHolder) { if (mpvActive) mpvPlayer?.detach() }
+    }
+
+    private val mpvListener = object : MpvPlayer.Listener {
+        override fun onPlaying() {
+            if (!mpvActive) return
+            request = request?.copy(played = true)
+            request?.channelKey?.let(mpvLearned::add)
+            _state.update { it.copy(isPlaying = true, isBuffering = false, retrying = 0, tracksVersion = it.tracksVersion + 1) }
+        }
+        override fun onBuffering(buffering: Boolean) { if (mpvActive) _state.update { it.copy(isBuffering = buffering) } }
+        override fun onTracks() {
+            if (!mpvActive) return
+            val tracks = mpvPlayer?.tracks().orEmpty()
+            _state.update { s ->
+                s.copy(
+                    tracksVersion = s.tracksVersion + 1,
+                    audioLanguages = tracks.filter { it.type == "audio" }.map { it.language },
+                    subtitleLanguages = tracks.filter { it.type == "sub" }.map { it.language },
+                )
+            }
+        }
+        override fun onStopped(error: Boolean, detail: String) {
+            if (!mpvActive) return
+            val r = request ?: return
+            // A live stream the server closed after it played: mpv opens it again, a few times a tune.
+            if (r.played && mpvRestarts < MPV_RESTARTS) {
+                mpvRestarts++
+                app.tiviate.data.EventLog.note("Player", "The second player lost the stream ($detail): opening it again")
+                val view = boundView
+                val surface = (view?.videoSurfaceView as? android.view.SurfaceView)?.holder?.surface?.takeIf { it.isValid }
+                if (surface != null && mpv.start(r.url, r.headers, r.userAgent, surface)) { _state.update { it.copy(isBuffering = true) }; return }
+            }
+            app.tiviate.data.EventLog.note("Player", "The second player couldn't play it either ($detail)")
+            request?.channelKey?.let(mpvLearned::remove)
+            leaveMpv()
+            gaveUp(PlaybackIssue.UNSUPPORTED_FORMAT, detail)
+        }
+    }
+
+    /**
+     * Options → Player: this channel plays with the other player, from now on (remembered for the channel). Null when it
+     * can't: the second player isn't in this build, or the channel is a film, an archive or protected.
+     */
+    fun switchPlayer(): Boolean? {
+        val r = request ?: return null
+        if (!secondPlayerFits()) return null.also { app.tiviate.data.EventLog.note("Player", "Options → Player: a film, an archive or a protected channel stays with the usual player") }
+        if (!mpv.available()) return null
+        val toMpv = !mpvActive
+        SecondPlayerChannels.choose(context, r.channelKey, toMpv)
+        if (toMpv) return if (startMpv("chosen in the options")) true else null
+        mpvLearned.remove(r.channelKey)
+        leaveMpv()
+        mpvTried = true // stays on Media3 for this tune
+        reconnector.reset()
+        _state.update { it.copy(isBuffering = true, issue = null, error = null, issueDetail = null) }
+        startCurrent()
+        return false
     }
 
     /** A film keeps its place when reconnecting or resuming after a long pause. */
@@ -650,6 +767,7 @@ class Media3Engine(
 
     private fun startCurrent(keepPlace: Boolean = false) {
         val r = request ?: return
+        if (mpvActive) return // the second player has the channel; a late retry must not start Media3 beside it
         allAudioPath = false // set again below, once the source is built
         if (rebuildBeforeStart) {
             rebuildBeforeStart = false
@@ -805,6 +923,21 @@ class Media3Engine(
     private val nonIdrHlsChannels = mutableSetOf<String>()
     /** The channel playing now when its stream is HLS (read by [stuckWithData]). */
     private var hlsChannelKey: String? = null
+
+    // ---- The second player (libmpv) ----
+    // When Media3 gives up on a picture or format problem, the same link plays with mpv on the same surface, once per tune;
+    // then, as before, the provider's other servers and the channel's copies. A refusal or a network failure skips it (mpv
+    // would meet the same answer). Settings → Playback switches the automatic step off; Options → Player picks one by hand.
+    private var mpvPlayer: MpvPlayer? = null
+    private val mpv: MpvPlayer get() = mpvPlayer ?: MpvPlayer(context).also { it.listener = mpvListener; mpvPlayer = it }
+    private var mpvActive = false
+    /** This tune went to the second player already: never back and forth. */
+    private var mpvTried = false
+    private var mpvRestarts = 0
+    /** Channels the second player rescued this run start on it next time (until Tiviate starts again). */
+    private val mpvLearned = HashSet<String>()
+    /** Options → Player and Stats: the second player plays the channel now. */
+    val onSecondPlayer: Boolean get() = mpvActive
     private val frozenPicture = FrozenPictureWatch()
 
     /** The video decoder gave its pictures out of order: the device's next decoder (its other hardware one, then software). */
@@ -996,6 +1129,12 @@ class Media3Engine(
 
     override fun togglePause() {
         if (request == null) return
+        if (mpvActive) {
+            val paused = !_state.value.isPaused
+            mpvPlayer?.setPaused(paused)
+            _state.update { it.copy(isPaused = paused) }
+            return
+        }
         val paused = pausedAtMs
         if (paused == null) {
             player.pause()
@@ -1026,6 +1165,7 @@ class Media3Engine(
     /** Leaves a pause and rejoins the live edge with a fresh connection. */
     fun goLive() {
         if (request == null) return
+        if (mpvActive) { if (_state.value.isPaused) togglePause(); return }
         pausedAtMs = null
         rewound = false
         _state.update { it.copy(isPaused = false) }
@@ -1033,7 +1173,10 @@ class Media3Engine(
     }
 
     override fun retryNow() {
-        // "Try again" starts over from the best known link, with format guessing allowed again.
+        // "Try again" starts over from the best known link, with format guessing allowed again (and the second player after it).
+        leaveMpv()
+        mpvTried = false
+        mpvRestarts = 0
         request = request?.let { r ->
             r.copy(url = workingUrl[r.channelKey] ?: r.originalUrl, forcedMime = null, triedOtherFormat = false, played = false)
         }
@@ -1222,6 +1365,7 @@ class Media3Engine(
     }
 
     override fun seekInfo(): SeekInfo? {
+        if (mpvActive) return null // live channels only on the second player
         val p = player
         // An archive knows its own span before the player has parsed anything: the bar is there from the
         // first moment of the stretch, so it does not blink away between one stretch and the next.
@@ -1244,6 +1388,7 @@ class Media3Engine(
     private var rewound = false
 
     override fun seekTo(positionMs: Long) {
+        if (mpvActive) return
         val info = seekInfo() ?: return
         // Discussion #184: in the programme on air, no nearer "now" than the archive may hold.
         val limit = archiveSpan?.takeIf { archiveToNow }?.let { onAirSeekLimit(it.first, System.currentTimeMillis()) } ?: info.durationMs
@@ -1273,6 +1418,7 @@ class Media3Engine(
     }
 
     override fun seekBy(deltaMs: Long) {
+        if (mpvActive) return
         seekInfo()?.let { seekTo(it.positionMs + deltaMs) }
     }
 
@@ -1306,6 +1452,7 @@ class Media3Engine(
         if (Looper.myLooper() != player.applicationLooper) { main.post { stop() }; return }
         main.removeCallbacks(retryRunnable)
         main.removeCallbacks(reopenRunnable)
+        leaveMpv()
         reopenAt = null
         request = null
         pausedAtMs = null
@@ -1319,14 +1466,24 @@ class Media3Engine(
 
     override fun release() {
         main.removeCallbacksAndMessages(null)
+        leaveMpv()
+        mpvPlayer?.release()
+        mpvPlayer = null
         liveBuffer?.clear()
         player.removeListener(listener)
         player.release()
     }
 
-    override fun audioTracks(): List<TrackOption> = options(C.TRACK_TYPE_AUDIO)
-    override fun textTracks(): List<TrackOption> = options(C.TRACK_TYPE_TEXT)
-    override fun videoTracks(): List<TrackOption> = options(C.TRACK_TYPE_VIDEO)
+    override fun audioTracks(): List<TrackOption> = if (mpvActive) mpvOptions("audio") else options(C.TRACK_TYPE_AUDIO)
+    override fun textTracks(): List<TrackOption> = if (mpvActive) mpvOptions("sub") else options(C.TRACK_TYPE_TEXT)
+    override fun videoTracks(): List<TrackOption> = if (mpvActive) emptyList() else options(C.TRACK_TYPE_VIDEO)
+
+    /** The second player's tracks; [TrackOption.groupIndex] carries mpv's track id. */
+    private fun mpvOptions(type: String): List<TrackOption> = mpvPlayer?.tracks().orEmpty().filter { it.type == type }.mapIndexed { i, t ->
+        val name = t.title ?: t.language?.let { Locale.forLanguageTag(it).displayLanguage.takeIf(String::isNotBlank) } ?: "Track ${i + 1}"
+        val channels = when (t.channels) { 0 -> null; 1 -> "mono"; 2 -> "stereo"; 6 -> "5.1"; 8 -> "7.1"; else -> "${t.channels} ch" }
+        TrackOption(t.id, 0, listOfNotNull(name, t.codec?.uppercase(Locale.ROOT), channels.takeIf { type == "audio" }).joinToString(" · "), t.selected, t.language, "mpv:${t.id}")
+    }
 
     override fun selectVideo(option: TrackOption?) {
         val builder = player.trackSelectionParameters.buildUpon()
@@ -1344,6 +1501,7 @@ class Media3Engine(
     fun isAutoQuality(): Boolean = player.trackSelectionParameters.overrides.values.none { it.type == C.TRACK_TYPE_VIDEO }
 
     override fun stats(): PlaybackStats {
+        if (mpvActive) return mpvPlayer?.stats() ?: PlaybackStats()
         val v = player.videoFormat
         val a = player.audioFormat
         return PlaybackStats(
@@ -1358,13 +1516,25 @@ class Media3Engine(
             bufferedMs = player.totalBufferedDuration,
             droppedFrames = player.videoDecoderCounters?.droppedBufferCount ?: 0,
             bandwidthKbps = androidx.media3.exoplayer.upstream.DefaultBandwidthMeter.getSingletonInstance(context).bitrateEstimate / 1000,
+            engine = "Media3",
+            decoder = videoDecoderName,
+            hdr = v?.let(::hdrKind),
         )
+    }
+
+    /** The HDR kind the stream states (what reaches the screen depends on the TV); null for SDR or unsaid. */
+    private fun hdrKind(f: Format): String? = when {
+        f.sampleMimeType == MimeTypes.VIDEO_DOLBY_VISION || f.codecs?.substringBefore('.')?.lowercase(Locale.ROOT) in setOf("dvhe", "dvh1", "dvav", "dva1") -> "Dolby Vision"
+        f.colorInfo?.colorTransfer == C.COLOR_TRANSFER_ST2084 -> "HDR10 (PQ)"
+        f.colorInfo?.colorTransfer == C.COLOR_TRANSFER_HLG -> "HLG"
+        else -> null
     }
 
     private fun codecName(f: Format): String =
         (f.codecs?.substringBefore('.')?.takeIf { it.isNotBlank() } ?: f.sampleMimeType?.substringAfter('/') ?: "?").uppercase(Locale.ROOT)
 
     override fun selectAudio(option: TrackOption) {
+        if (mpvActive) { mpvPlayer?.selectAudio(option.groupIndex); _state.update { it.copy(tracksVersion = it.tracksVersion + 1) }; return }
         request?.channelKey?.let { key -> TextPick(option.language, option.label, option.formatKey).let { audioPicks[key] = it; savePick(AUDIO_PICK, key, it) } }
         app.tiviate.data.EventLog.note("Player", "Audio picked: ${option.label}")
         applyAudio(option)
@@ -1437,6 +1607,7 @@ class Media3Engine(
     }
 
     override fun selectText(option: TrackOption?) {
+        if (mpvActive) { mpvPlayer?.selectSubtitle(option?.groupIndex); _state.update { it.copy(tracksVersion = it.tracksVersion + 1) }; return }
         request?.channelKey?.let { key -> option?.let { o -> TextPick(o.language, o.label, o.formatKey) }.let { textPicks[key] = it; savePick(TEXT_PICK, key, it) } }
         // A manual pick wins: the automatic choice must not replace it as more tracks arrive.
         subtitlesChecked = true
@@ -1567,6 +1738,9 @@ class Media3Engine(
             runCatching { androidx.media3.decoder.ffmpeg.FfmpegLibrary.supportsFormat(MimeTypes.AUDIO_MPEG_L2) }.getOrDefault(false)
         }
         private const val BUSY_NOTICE = "Your account is busy on another device — waiting for it to free up…"
+
+        /** How many times a tune the second player opens a live stream again after the server closed it. */
+        private const val MPV_RESTARTS = 3
 
         private const val TS_PAYLOAD_READER_FLAGS =
             DefaultTsPayloadReaderFactory.FLAG_ALLOW_NON_IDR_KEYFRAMES or DefaultTsPayloadReaderFactory.FLAG_DETECT_ACCESS_UNITS

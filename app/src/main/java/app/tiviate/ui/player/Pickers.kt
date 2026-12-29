@@ -471,6 +471,8 @@ fun statsLines(s: PlaybackStats): List<Pair<String, String>> = buildList {
         when (s.audioChannels) { 0 -> null; 1 -> "mono"; 2 -> "stereo"; 6 -> "5.1"; 8 -> "7.1"; else -> "${s.audioChannels} ch" },
         s.sampleRate.takeIf { it > 0 }?.let { "${it / 1000} kHz" },
     ).joinToString(" · ").ifEmpty { "—" })
+    s.hdr?.let { add(t("HDR") to it) }
+    s.engine?.let { add(t("Player") to listOfNotNull(it, s.decoder).joinToString(" · ")) }
     add(t("Buffer") to "%.1f s".format(s.bufferedMs / 1000f))
     add(t("Dropped") to "${s.droppedFrames} frames")
     add(t("Connection") to if (s.bandwidthKbps > 0) "%.1f Mbps".format(s.bandwidthKbps / 1000f) else "—")

@@ -110,7 +110,7 @@ val DEFAULT_OPTION_CARDS = listOf(
     "option_channels", "option_guide", "option_exit", "option_library", "option_recordings", "option_archive", "option_start_over", "option_playpause", "option_reload", "option_previous", "option_audio", "option_speed", "option_subtitles", "option_display", "option_zoom",
     "option_quality", "option_audio_sync", "option_subtitle_sync", "option_stats", "option_sleep", "option_screen_off", "option_record", "option_multiview", "option_favorite", "option_channel", "option_pip",
     // GitHub #206 (zlxyc): Sources could be neither hidden nor moved; last, where it always showed.
-    "option_external", "option_search", "option_assistant", "option_settings", "option_this_game", "option_sources",
+    "option_external", "option_player", "option_search", "option_assistant", "option_settings", "option_this_game", "option_sources",
 )
 
 /** Option cards added after viewers saved their own order, and the card each goes before then. */
@@ -211,6 +211,8 @@ data class AppSettings(
     val activePlaylistId: Long? = null,
     val bufferPreset: BufferPreset = BufferPreset.MEDIUM,
     val preferSoftwareDecoder: Boolean = false,
+    /** Settings → Playback: a channel the usual player can't play (its picture or format) is tried with mpv; on by default. */
+    val secondPlayer: Boolean = true,
     val tunneling: Boolean = false,
     /** Always play the best quality the TV supports; off = automatic (adapts to the connection). */
     val highestQuality: Boolean = true,
@@ -672,6 +674,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
             p.setOrRemove(ACTIVE_PLAYLIST, next.activePlaylistId)
             p[BUFFER] = next.bufferPreset.name
             p[SOFTWARE_DECODER] = next.preferSoftwareDecoder
+            p[SECOND_PLAYER] = next.secondPlayer
             p[TUNNELING] = next.tunneling
             p[HIGHEST_QUALITY] = next.highestQuality
             p[MATCH_REFRESH] = next.matchRefreshRate
@@ -927,6 +930,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         activePlaylistId = p[ACTIVE_PLAYLIST],
         bufferPreset = BufferPreset.fromStored(p[BUFFER]),
         preferSoftwareDecoder = p[SOFTWARE_DECODER] ?: false,
+        secondPlayer = p[SECOND_PLAYER] ?: true,
         tunneling = p[TUNNELING] ?: false,
         highestQuality = p[HIGHEST_QUALITY] ?: true,
         matchRefreshRate = p[MATCH_REFRESH] ?: false,
@@ -1198,6 +1202,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         private val ACTIVE_PLAYLIST = longPreferencesKey("active_playlist")
         private val BUFFER = stringPreferencesKey("buffer_preset")
         private val SOFTWARE_DECODER = booleanPreferencesKey("prefer_software_decoder")
+        private val SECOND_PLAYER = booleanPreferencesKey("second_player")
         private val TUNNELING = booleanPreferencesKey("tunneling")
         private val HIGHEST_QUALITY = booleanPreferencesKey("highest_quality")
         private val MATCH_REFRESH = booleanPreferencesKey("match_refresh_rate")

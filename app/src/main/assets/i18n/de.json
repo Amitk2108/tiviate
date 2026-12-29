@@ -1469,5 +1469,21 @@
 "Full HD": "Full HD",
 "Settings → API keys: connect with a code, and what you watch is marked watched there.": "Einstellungen → API-Schlüssel: mit einem Code verbinden, und was du schaust, wird dort als gesehen markiert.",
 "Only games my channels show": "Nur Spiele, die meine Sender zeigen",
-"Leaves out games none of your channels shows. Results stay.": "Lässt Spiele weg, die keiner deiner Sender zeigt. Ergebnisse bleiben."
+"Leaves out games none of your channels shows. Results stay.": "Lässt Spiele weg, die keiner deiner Sender zeigt. Ergebnisse bleiben.",
+"Second player when a channel won't play": "Zweiter Player, wenn ein Sender nicht läuft",
+"When the usual player can't play a channel (its picture or format), mpv tries it. Options → Player switches a channel by hand.": "Kann der übliche Player einen Sender nicht abspielen (Bild oder Format), versucht es mpv. Optionen → Player wechselt einen Sender von Hand.",
+"Player": "Player",
+"Usual": "Üblich",
+"This channel now plays with mpv": "Dieser Sender läuft jetzt mit mpv",
+"This channel now plays with the usual player": "Dieser Sender läuft jetzt mit dem üblichen Player",
+"The second player can't play this here": "Der zweite Player kann das hier nicht abspielen",
+"HDR": "HDR",
+"A second player": "Ein zweiter Player",
+"When a channel won't play (its picture or format), Tiviate tries it with a second player (mpv). Options → Player switches a channel by hand.": "Läuft ein Sender nicht (Bild oder Format), versucht Tiviate es mit einem zweiten Player (mpv). Optionen → Player wechselt einen Sender von Hand.",
+"More channels start": "Mehr Sender starten",
+"Channels without keyframes, streams that break for a moment and quality copies named in new ways now play or join their channel.": "Sender ohne Keyframes, Streams, die kurz abbrechen, und Qualitätskopien mit neuen Namen laufen jetzt oder gehören zu ihrem Sender.",
+"Stats tell more": "Statistik sagt mehr",
+"Stats show the player, the decoder in use and the picture's HDR kind.": "Die Statistik zeigt den Player, den verwendeten Decoder und die HDR-Art des Bildes.",
+"Fixes from your reports": "Korrekturen aus euren Berichten",
+"Crashes on big playlists, deleted playlists coming back, sync listing a TV twice, search and the phone's sheets.": "Abstürze bei großen Playlists, gelöschte Playlists, die zurückkamen, ein Fernseher doppelt in der Synchronisierung, Suche und die Telefon-Fenster."
 }

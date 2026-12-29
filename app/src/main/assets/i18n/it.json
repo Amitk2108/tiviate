@@ -1465,5 +1465,21 @@
 "Full HD": "Full HD",
 "Settings → API keys: connect with a code, and what you watch is marked watched there.": "Impostazioni → Chiavi API: collegati con un codice e ciò che guardi viene segnato lì come visto.",
 "Only games my channels show": "Solo le partite trasmesse dai miei canali",
-"Leaves out games none of your channels shows. Results stay.": "Esclude le partite che nessuno dei tuoi canali trasmette. I risultati restano."
+"Leaves out games none of your channels shows. Results stay.": "Esclude le partite che nessuno dei tuoi canali trasmette. I risultati restano.",
+"Second player when a channel won't play": "Secondo lettore quando un canale non parte",
+"When the usual player can't play a channel (its picture or format), mpv tries it. Options → Player switches a channel by hand.": "Quando il lettore abituale non riesce a riprodurre un canale (immagine o formato), ci prova mpv. Opzioni → Lettore cambia un canale a mano.",
+"Player": "Lettore",
+"Usual": "Abituale",
+"This channel now plays with mpv": "Questo canale ora va con mpv",
+"This channel now plays with the usual player": "Questo canale ora va con il lettore abituale",
+"The second player can't play this here": "Il secondo lettore non può riprodurre questo qui",
+"HDR": "HDR",
+"A second player": "Un secondo lettore",
+"When a channel won't play (its picture or format), Tiviate tries it with a second player (mpv). Options → Player switches a channel by hand.": "Se un canale non parte (immagine o formato), Tiviate prova un secondo lettore (mpv). Opzioni → Lettore cambia un canale a mano.",
+"More channels start": "Partono più canali",
+"Channels without keyframes, streams that break for a moment and quality copies named in new ways now play or join their channel.": "Canali senza fotogrammi chiave, flussi che si interrompono un attimo e copie di qualità con nomi nuovi ora partono o si uniscono al loro canale.",
+"Stats tell more": "Le statistiche dicono di più",
+"Stats show the player, the decoder in use and the picture's HDR kind.": "Le statistiche mostrano il lettore, il decoder in uso e il tipo di HDR dell'immagine.",
+"Fixes from your reports": "Correzioni dalle vostre segnalazioni",
+"Crashes on big playlists, deleted playlists coming back, sync listing a TV twice, search and the phone's sheets.": "Arresti con liste grandi, liste cancellate che tornavano, un televisore due volte nella sincronizzazione, la ricerca e i pannelli del telefono."
 }

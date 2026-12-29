@@ -1471,5 +1471,21 @@
 "Full HD": "Full HD",
 "Settings → API keys: connect with a code, and what you watch is marked watched there.": "Ustawienia → Klucze API: połącz kodem, a to, co oglądasz, jest tam oznaczane jako obejrzane.",
 "Only games my channels show": "Tylko mecze pokazywane przez moje kanały",
-"Leaves out games none of your channels shows. Results stay.": "Pomija mecze, których nie pokazuje żaden z Twoich kanałów. Wyniki zostają."
+"Leaves out games none of your channels shows. Results stay.": "Pomija mecze, których nie pokazuje żaden z Twoich kanałów. Wyniki zostają.",
+"Second player when a channel won't play": "Drugi odtwarzacz, gdy kanał nie działa",
+"When the usual player can't play a channel (its picture or format), mpv tries it. Options → Player switches a channel by hand.": "Gdy zwykły odtwarzacz nie odtworzy kanału (obrazu lub formatu), próbuje mpv. Opcje → Odtwarzacz przełącza kanał ręcznie.",
+"Player": "Odtwarzacz",
+"Usual": "Zwykły",
+"This channel now plays with mpv": "Ten kanał gra teraz w mpv",
+"This channel now plays with the usual player": "Ten kanał gra teraz w zwykłym odtwarzaczu",
+"The second player can't play this here": "Drugi odtwarzacz nie może tego tu odtworzyć",
+"HDR": "HDR",
+"A second player": "Drugi odtwarzacz",
+"When a channel won't play (its picture or format), Tiviate tries it with a second player (mpv). Options → Player switches a channel by hand.": "Gdy kanał nie działa (obraz lub format), Tiviate próbuje drugiego odtwarzacza (mpv). Opcje → Odtwarzacz przełącza kanał ręcznie.",
+"More channels start": "Więcej kanałów startuje",
+"Channels without keyframes, streams that break for a moment and quality copies named in new ways now play or join their channel.": "Kanały bez klatek kluczowych, strumienie, które na chwilę się rwą, i kopie jakości o nowych nazwach teraz grają lub dołączają do swojego kanału.",
+"Stats tell more": "Statystyki mówią więcej",
+"Stats show the player, the decoder in use and the picture's HDR kind.": "Statystyki pokazują odtwarzacz, używany dekoder i rodzaj HDR obrazu.",
+"Fixes from your reports": "Poprawki z waszych zgłoszeń",
+"Crashes on big playlists, deleted playlists coming back, sync listing a TV twice, search and the phone's sheets.": "Awarie przy dużych listach, usunięte listy, które wracały, telewizor dwa razy w synchronizacji, wyszukiwanie i panele w telefonie."
 }

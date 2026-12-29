@@ -19,8 +19,8 @@ android {
         applicationId = if (play) "com.amitdevstudio.couchwave" else "app.tiviate"
         minSdk = 24
         targetSdk = if (play) 36 else 35
-        versionCode = 79
-        versionName = if (play) "1.4.0" else "0.9.28"
+        versionCode = 80
+        versionName = if (play) "1.4.0" else "0.9.29"
         resValue("string", "app_name", if (play) "TVphile" else "Tiviate")
         testInstrumentationRunner = "app.tiviate.TiviateTestRunner"
         // Each instrumented test runs in a fresh process with cleared app data.
@@ -85,6 +85,21 @@ android {
 
     packaging {
         resources.excludes += setOf("/META-INF/{AL2.0,LGPL2.1}", "META-INF/versions/9/OSGI-INF/MANIFEST.MF")
+        jniLibs {
+            // The second player's libraries (libmpv) come compressed: stored as they are they added ~115 MB to the one APK.
+            useLegacyPackaging = true
+            pickFirsts += "**/libc++_shared.so"
+        }
+    }
+}
+
+// The GitHub APK leaves the second player out for x86 boxes (few, and ~25 MB more): it says so there. Debug builds keep it,
+// for the emulators.
+androidComponents {
+    onVariants(selector().withBuildType("release")) { variant ->
+        // libc++_shared too: only libmpv brings it (nothing else in the APK needs one).
+        val mpvLibs = listOf("libmpv", "libplayer", "libavcodec", "libavdevice", "libavfilter", "libavformat", "libavutil", "libswresample", "libswscale", "libc++_shared")
+        for (abi in listOf("x86", "x86_64")) for (lib in mpvLibs) variant.packaging.jniLibs.excludes.add("lib/$abi/$lib.so")
     }
 }
 
@@ -120,6 +135,7 @@ dependencies {
     implementation(libs.room.paging)
     // AC3/E-AC3/DTS/MP2 audio the TV chip cannot decode (GPL-3.0; see NOTICE).
     implementation(libs.media3.ffmpeg.decoder)
+    implementation(libs.libmpv)
     ksp(libs.room.compiler)
     androidTestImplementation(libs.room.testing)
     // room-testing reads schemas with kotlinx-serialization-json 1.8.1; tests resolve against the app's
