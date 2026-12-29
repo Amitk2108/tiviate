@@ -1,6 +1,10 @@
 package app.tiviate.ui.components
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.drawOutline
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -20,9 +24,12 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import app.tiviate.ui.theme.Tokens
+import androidx.compose.ui.focus.onFocusChanged
 
 /**
  * The one focusable building block: a tv-material Surface with Tiviate's focus look
@@ -40,6 +47,8 @@ fun FocusSurface(
     focusedContainer: Color = Tokens.Focused,
     scale: Float = Tokens.FocusScale,
     focusBorder: Color = Tokens.Cyan,
+    /** A thin edge while not focused (the new look's cards), or none. */
+    edge: Color? = null,
     content: @Composable BoxScope.() -> Unit,
 ) {
     val touch = LocalInputModeManager.current.inputMode == InputMode.Touch
@@ -47,12 +56,16 @@ fun FocusSurface(
     val longClick by rememberUpdatedState(onLongClick)
     val haptics = LocalHapticFeedback.current
     val ok = remember { OkPress() }
+    var focused by remember { androidx.compose.runtime.mutableStateOf(false) }
     Surface(
         onClick = { if (ok.swallowClick) ok.swallowClick = false else click() },
         // The remote's long press is handled by [OkPress], which never lets the TV Surface see a held OK; passing it
         // here keeps the long-click action for TalkBack and Switch Access.
         onLongClick = onLongClick,
-        modifier = modifier.onPreviewKeyEvent { ok.consume(it.nativeKeyEvent, longClick) }.pointerInput(Unit) {
+        modifier = modifier
+            // The new look's soft ring around the focused item (not on touch screens).
+            .then(if (touch) Modifier else Modifier.onFocusChanged { focused = it.isFocused }.focusRing({ focused }, shape, scale))
+            .onPreviewKeyEvent { ok.consume(it.nativeKeyEvent, longClick) }.pointerInput(Unit) {
             detectTapGestures(
                 onTap = { haptics.performHapticFeedback(HapticFeedbackType.VirtualKey); click() },
                 onLongPress = {
@@ -71,6 +84,7 @@ fun FocusSurface(
         ),
         scale = ClickableSurfaceDefaults.scale(focusedScale = if (app.tiviate.ui.theme.ThemeState.animations && !touch) scale else 1f),
         border = ClickableSurfaceDefaults.border(
+            border = edge?.let { Border(BorderStroke(1.dp, it), shape = shape) } ?: Border.None,
             focusedBorder = if (touch) Border.None else Border(BorderStroke(Tokens.FocusBorder, focusBorder), shape = shape),
         ),
         // No glow: it is drawn as a shadow, which is expensive on low-end TV GPUs. Border + scale read clearly.
@@ -129,3 +143,21 @@ val FocusRoom = androidx.compose.foundation.layout.PaddingValues(horizontal = FO
  * grid whose rows take the focus gets it as contentPadding (or adds it to its own).
  */
 val ListFocusRoom = androidx.compose.foundation.layout.PaddingValues(vertical = 8.dp)
+
+/**
+ * The new look's focus ring: a wide translucent outline just outside [shape], drawn only while [focused] (a cheap stroke,
+ * not a shadow: low-end TV GPUs drop frames on glows). [scale] is the item's focused growth, so the ring stays outside it.
+ */
+fun Modifier.focusRing(focused: () -> Boolean, shape: Shape, scale: Float = 1f): Modifier = drawBehind {
+    if (!focused()) return@drawBehind
+    val ring = Tokens.FocusRing.toPx()
+    val growX = size.width * (scale - 1f) / 2f
+    val growY = size.height * (scale - 1f) / 2f
+    val inset = ring / 2f
+    val w = size.width + 2 * (growX + inset)
+    val h = size.height + 2 * (growY + inset)
+    val outline = shape.createOutline(androidx.compose.ui.geometry.Size(w, h), layoutDirection, this)
+    translate(-(growX + inset), -(growY + inset)) {
+        drawOutline(outline, Tokens.FocusRingColor, style = Stroke(width = ring))
+    }
+}

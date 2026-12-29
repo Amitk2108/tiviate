@@ -94,7 +94,8 @@ enum class AccentColor(override val english: String, val argb: Long) : Labelled 
     YELLOW("Yellow", 0xFFE8E04A), LIME("Lime", 0xFFA6E04A), GREEN("Green", 0xFF45D483), TEAL("Teal", 0xFF2BC2A8),
 }
 
-enum class BackgroundTheme(override val english: String) : Labelled { DARK("Dark"), BLACK("Black"), BLUE_GREY("Blue grey") }
+/** DARK is the new navy look (stored name kept, so updates get it); CLASSIC is the look before the redesign. */
+enum class BackgroundTheme(override val english: String) : Labelled { DARK("Dark"), CLASSIC("Classic"), BLACK("Black"), GREY("Grey"), BLUE_GREY("Blue grey") }
 
 enum class FontSize(override val english: String, val scale: Float) : Labelled { SMALL("Small", 0.9f), MEDIUM("Medium", 1.0f), LARGE("Large", 1.15f), XLARGE("Extra large", 1.3f), LARGEST("Largest", 1.6f) }
 

@@ -1,5 +1,6 @@
 package app.tiviate.ui
 
+import app.tiviate.ui.theme.backdrop
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.imePadding
@@ -215,7 +216,7 @@ fun AppRoot() {
         fadeInScreen(fade, app.tiviate.ui.theme.ThemeState.animations && !(shown == Screen.Settings && graph.settings.latest.playInSettings))
     }
     CompositionLocalProvider(LocalNavigator provides nav, app.tiviate.ui.player.LocalVideoLayout provides videoLayout, LocalFormFactor provides formFactor) {
-        Box(Modifier.fillMaxSize().background(Tokens.Background)) {
+        Box(Modifier.fillMaxSize().backdrop()) {
             app.tiviate.ui.player.VideoHost(graph.player.engine)
             val playing by graph.player.engine.state.collectAsState()
             app.tiviate.ui.player.KeepScreenOn((playing.channelKey != null && !playing.isPaused) || nav.current == Screen.MultiView)
@@ -314,7 +315,7 @@ fun AppRoot() {
                 wasOpen = dialogOpen
             }
             Box(
-                Modifier.fillMaxSize().then(if (opaque) Modifier.background(Tokens.Background) else Modifier).graphicsLayer { alpha = fade.value }
+                Modifier.fillMaxSize().then(if (opaque) Modifier.backdrop() else Modifier).graphicsLayer { alpha = fade.value }
                     // While the update dialog is open the screen behind it gets no focus and no keys.
                     .onPreviewKeyEvent { dialogOpen }
                     // Discussion #184: a remote button set to a Favorites channel plays it from every screen, not only fullscreen

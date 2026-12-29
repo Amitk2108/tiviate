@@ -246,7 +246,7 @@ fun PlaylistPicker(playlists: List<PlaylistEntity>, activeId: Long?, onPick: (Pl
 private fun Pill(label: String, selected: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
     FocusSurface(
         onClick = onClick,
-        modifier = modifier.height(48.dp).then(if (selected) Modifier else Modifier.border(1.dp, Tokens.Raised, Tokens.PillShape)), // 48 dp: the touch-target minimum
+        modifier = modifier.height(48.dp).then(if (selected) Modifier else Modifier.border(1.dp, Tokens.Outline, Tokens.PillShape)), // 48 dp: the touch-target minimum
         container = if (selected) Tokens.Cyan else Color.Transparent,
         shape = Tokens.PillShape,
         scale = 1f,

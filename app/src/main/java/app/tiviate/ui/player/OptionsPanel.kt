@@ -46,6 +46,7 @@ import androidx.tv.material3.Icon
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -153,8 +154,15 @@ fun OptionsPanel(
         val backing = if (app.tiviate.ui.theme.ThemeState.solidInfoBar) Brush.verticalGradient(listOf(Color.Black, Color.Black))
             else Brush.verticalGradient(0f to Color.Transparent, 0.12f to Tokens.InfoScrim, 1f to Tokens.InfoScrim)
         Column(Modifier.fillMaxWidth().background(backing).padding(start = Tokens.SafeMargin, end = Tokens.SafeMargin, top = 24.dp, bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
-            channel?.let { ChannelInfo(it, info, playback, showNumber, now, source = source, catchup = catchup, number = number, seekable = seekable) }
-            top()
+            // New look: the channel's info and the seek bar on one floating card with a soft accent edge.
+            if (channel != null) Column(
+                Modifier.fillMaxWidth().background(Tokens.Surface.copy(alpha = 0.35f), Tokens.Shape)
+                    .border(1.dp, Tokens.Cyan.copy(alpha = 0.3f), Tokens.Shape).padding(horizontal = 16.dp, vertical = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                ChannelInfo(channel, info, playback, showNumber, now, source = source, catchup = catchup, number = number, seekable = seekable)
+                top()
+            } else top()
             // Tiles are sized so a whole number fits the width: no tile is cut at the screen edge.
             BoxWithConstraints(Modifier.fillMaxWidth()) {
             val gap = 8.dp
@@ -195,6 +203,7 @@ fun OptionsPanel(
                             .width(tileWidth).height(76.dp).testTag(o.tag),
                         container = Tokens.Raised.copy(alpha = 0.85f),
                         shape = Tokens.SmallShape,
+                        edge = Tokens.TileEdge,
                     ) {
                         Column(
                             Modifier.fillMaxSize().padding(horizontal = 8.dp, vertical = 8.dp),

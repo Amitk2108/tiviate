@@ -450,6 +450,7 @@ private fun MoveBanner(compact: Boolean, selected: Boolean, onClick: () -> Unit)
         onClick = onClick, modifier = Modifier.fillMaxWidth().testTag("settings_move_banner"),
         container = if (selected) Tokens.Selected else Tokens.Cyan.copy(alpha = 0.14f).compositeOver(Tokens.Surface),
         shape = if (compact) Tokens.PillShape else RoundedCornerShape(22.dp), scale = if (compact) 1.02f else 1f,
+        edge = Tokens.Cyan.copy(alpha = 0.45f), // new look: the banner in an accent outline
     ) {
         Row(
             Modifier.padding(horizontal = if (compact) 6.dp else 14.dp, vertical = if (compact) 6.dp else 14.dp),
@@ -489,7 +490,7 @@ private fun SectionTiles(modifier: Modifier, header: @Composable () -> Unit = {}
         if (results != null) results() else Section.listed.chunked(2).forEach { pair ->
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 pair.forEach { s ->
-                    FocusSurface(onClick = { onPick(s) }, modifier = Modifier.weight(1f).height(104.dp).testTag(s.tag), shape = RoundedCornerShape(22.dp), scale = 1f) {
+                    FocusSurface(onClick = { onPick(s) }, modifier = Modifier.weight(1f).height(104.dp).testTag(s.tag), shape = RoundedCornerShape(22.dp), scale = 1f, edge = Tokens.TileEdge) {
                         Column(Modifier.fillMaxSize().padding(14.dp), verticalArrangement = Arrangement.SpaceBetween) {
                             SectionBadge(s, lit = s == Section.GENERAL, size = 36.dp)
                             Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
@@ -1174,6 +1175,7 @@ private class PanelGeometry {
 internal fun SectionColumn(content: @Composable () -> Unit) {
     val geometry = remember { PanelGeometry() }
     val panel = Tokens.Surface
+    val edge = Tokens.TileEdge
     val line = Tokens.Background
     val top = LocalSectionTop.current
     androidx.compose.runtime.CompositionLocalProvider(
@@ -1184,7 +1186,12 @@ internal fun SectionColumn(content: @Composable () -> Unit) {
         { top?.invoke(); content() },
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(top = 6.dp, bottom = 48.dp).drawBehind {
             val corner = CornerRadius(24.dp.toPx())
-            geometry.panels.forEach { (top, bottom) -> drawRoundRect(panel, Offset(0f, top), Size(size.width, bottom - top), corner) }
+            geometry.panels.forEach { (top, bottom) ->
+                drawRoundRect(panel, Offset(0f, top), Size(size.width, bottom - top), corner)
+                // New look: a thin edge round each panel.
+                val half = 0.5.dp.toPx()
+                drawRoundRect(edge, Offset(half, top + half), Size(size.width - 2 * half, bottom - top - 2 * half), corner, style = androidx.compose.ui.graphics.drawscope.Stroke(1.dp.toPx()))
+            }
             val inset = 22.dp.toPx()
             geometry.lines.forEach { y -> drawLine(line, Offset(inset, y), Offset(size.width - inset, y), 1.dp.toPx()) }
         },

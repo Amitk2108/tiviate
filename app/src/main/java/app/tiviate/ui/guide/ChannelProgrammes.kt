@@ -17,7 +17,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.History
+import androidx.compose.material.icons.rounded.LiveTv
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
@@ -147,18 +149,21 @@ internal fun GuideTabs(listView: Boolean, focused: Boolean, onPick: (list: Boole
     ) {
         for ((label, list) in listOf(t("TV guide") to false, t("This channel") to true)) {
             val on = list == listView
-            Text(
-                label,
-                modifier = Modifier
+            val content = if (cable) CableStyle.Text else if (on && focused) Tokens.Background else if (on) Tokens.Text else Tokens.TextSecondary
+            // New look: pills with an icon; the picked one filled (bright while the tabs have focus), the other outlined.
+            Row(
+                Modifier
                     .focusProperties { canFocus = false }
                     .clickable { onPick(list) }
-                    .background(if (on && focused) { if (cable) CableStyle.Highlight else Tokens.Selector } else if (on) { if (cable) CableStyle.Cell else Tokens.Raised } else Color.Transparent, Tokens.PillShape)
+                    .background(if (on && focused) { if (cable) CableStyle.Highlight else Tokens.Selector } else if (on) { if (cable) CableStyle.Cell else Tokens.Selected } else Color.Transparent, Tokens.PillShape)
+                    .then(if (cable) Modifier else Modifier.border(1.dp, if (on) Tokens.Cyan.copy(alpha = 0.6f) else Tokens.Outline, Tokens.PillShape))
                     .padding(horizontal = 14.dp, vertical = 4.dp),
-                style = TextStyle(
-                    color = if (cable) CableStyle.Text else if (on && focused) Tokens.Background else if (on) Tokens.Text else Tokens.TextSecondary,
-                    fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold,
-                ),
-            )
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                if (!cable) Icon(if (list) Icons.Rounded.LiveTv else Icons.Rounded.CalendarMonth, null, tint = content, modifier = Modifier.size(16.dp))
+                Text(label, style = TextStyle(color = content, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold))
+            }
         }
     }
 }

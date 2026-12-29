@@ -54,6 +54,7 @@ import app.tiviate.data.db.ChannelEntity
 import app.tiviate.data.GuideHighlight
 import app.tiviate.data.db.ProgrammeEntity
 import app.tiviate.ui.components.ChannelLogo
+import app.tiviate.ui.components.focusRing
 import app.tiviate.ui.components.formatTime
 import app.tiviate.ui.theme.Tokens
 import app.tiviate.ui.t
@@ -192,7 +193,7 @@ fun GuideRow(
                 when {
                     focused == null -> Modifier
                     cable -> Modifier.testTag("guide_selected_row")
-                    else -> Modifier.border(3.dp, Tokens.Selector, Tokens.SmallShape).testTag("guide_selected_row")
+                    else -> Modifier.focusRing({ true }, Tokens.SmallShape).border(3.dp, Tokens.Selector, Tokens.SmallShape).testTag("guide_selected_row")
                 },
             ),
     ) {
@@ -380,6 +381,7 @@ private fun ChannelCell(channel: ChannelEntity?, isPlaying: Boolean, showNumber:
             .padding(end = 4.dp)
             .clip(Tokens.SmallShape)
             .background(if (rowFocused) Tokens.Raised else Tokens.Surface)
+            .border(1.dp, Tokens.TileEdge, Tokens.SmallShape)
             // The playing channel: a green edge on the left.
             .then(if (isPlaying) Modifier.drawBehind { drawRect(Tokens.Live, size = size.copy(width = 3.dp.toPx())) } else Modifier)
             .padding(horizontal = if (logoOnly) 6.dp else 10.dp),
@@ -471,7 +473,7 @@ private fun ProgrammeBlock(
     val bg = when {
         focused -> FOCUSED.compositeOver(Tokens.Background)
         empty -> Tokens.Background // a gap in the guide: a quiet dashed outline
-        live && highlight == GuideHighlight.ON_AIR -> Color(0xFF0F1A2E)
+        live && highlight == GuideHighlight.ON_AIR -> if (app.tiviate.ui.theme.ThemeState.background == app.tiviate.data.BackgroundTheme.CLASSIC) Color(0xFF0F1A2E) else Tokens.Cyan.copy(alpha = 0.07f).compositeOver(Tokens.Surface)
         else -> Tokens.Surface
     }
     val played = if (live && !empty && cluster == null) ((nowMs - startMs).toFloat() / (stopMs - startMs).coerceAtLeast(1)).coerceIn(0f, 1f) else 0f
@@ -496,6 +498,7 @@ private fun ProgrammeBlock(
             .padding(end = 3.dp)
             .clip(Tokens.SmallShape)
             .background(bg)
+            .then(if (!focused && !empty) Modifier.border(1.dp, Tokens.TileEdge, Tokens.SmallShape) else Modifier)
             .drawBehind {
                 val edge = edgePx()
                 if (elapsed > 0f) drawRect(ELAPSED, size = size.copy(width = size.width * elapsed))

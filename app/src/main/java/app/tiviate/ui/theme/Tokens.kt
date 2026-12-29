@@ -65,23 +65,31 @@ object ThemeState {
 /** Tiviate's own visual language, derived from the app logo (deep navy, blue → cyan). */
 object Tokens {
     val Background: Color get() = when (ThemeState.background) {
-        BackgroundTheme.DARK -> Color(0xFF05080F)
+        BackgroundTheme.DARK -> Color(0xFF050C1A)
+        BackgroundTheme.CLASSIC -> Color(0xFF05080F)
         BackgroundTheme.BLACK -> Color(0xFF000000)
+        BackgroundTheme.GREY -> Color(0xFF16181B)
         BackgroundTheme.BLUE_GREY -> Color(0xFF0F1720)
     }
     val Surface: Color get() = when (ThemeState.background) {
-        BackgroundTheme.DARK -> Color(0xFF0B1220)
+        BackgroundTheme.DARK -> Color(0xFF0C1A30)
+        BackgroundTheme.CLASSIC -> Color(0xFF0B1220)
         BackgroundTheme.BLACK -> Color(0xFF0B0B0B)
+        BackgroundTheme.GREY -> Color(0xFF202327)
         BackgroundTheme.BLUE_GREY -> Color(0xFF18232E)
     }
     val Raised: Color get() = when (ThemeState.background) {
-        BackgroundTheme.DARK -> Color(0xFF121C30)
+        BackgroundTheme.DARK -> Color(0xFF13243F)
+        BackgroundTheme.CLASSIC -> Color(0xFF121C30)
         BackgroundTheme.BLACK -> Color(0xFF171717)
+        BackgroundTheme.GREY -> Color(0xFF2B2F34)
         BackgroundTheme.BLUE_GREY -> Color(0xFF223140)
     }
     val Outline: Color get() = when (ThemeState.background) {
-        BackgroundTheme.DARK -> Color(0xFF1E2A44)
+        BackgroundTheme.DARK -> Color(0xFF1F3858)
+        BackgroundTheme.CLASSIC -> Color(0xFF1E2A44)
         BackgroundTheme.BLACK -> Color(0xFF282828)
+        BackgroundTheme.GREY -> Color(0xFF3A3F45)
         BackgroundTheme.BLUE_GREY -> Color(0xFF2E3F50)
     }
     val Text = Color(0xFFEAF2FF)
@@ -96,8 +104,8 @@ object Tokens {
     val Live = Color(0xFF3DDC84)
     /** The playing channel's outline: a light green, so the yellow selection stands out over it. */
     val LiveSoft = Color(0xFF9BEFC0).copy(alpha = 0.6f)
-    /** The channel the viewer is moving through with Up/Down in the guide: yellow, noticed at once. */
-    val Selector = Color(0xFFFFD23F)
+    /** The channel the viewer is moving through with Up/Down in the guide (new look: the accent, with its glow ring). */
+    val Selector: Color get() = if (ThemeState.background == BackgroundTheme.CLASSIC) Color(0xFFFFD23F) else Cyan
 
     /** Panel backgrounds over video; "UI transparency" makes them more see-through. */
     // Neutral black (not the navy background) so panels over the video never tint the picture blue.
@@ -118,7 +126,7 @@ object Tokens {
     val PillShape = RoundedCornerShape(50)
 
     /** Focused rows and cards: a glow of the accent over the raised surface (white text stays readable). */
-    val Focused: Color get() = Cyan.copy(alpha = 0.38f).compositeOver(Raised)
+    val Focused: Color get() = Cyan.copy(alpha = 0.22f).compositeOver(Raised)
     /** The selected (current) item when not focused: a faint accent tint. */
     val Selected: Color get() = Cyan.copy(alpha = 0.12f).compositeOver(Surface)
 
@@ -131,6 +139,15 @@ object Tokens {
     /** Focused items grow slightly; "Animations" off keeps them still. */
     val FocusScale: Float get() = if (ThemeState.animations) 1.03f else 1f
     val FocusBorder = 2.dp
+    /** The soft ring around a focused item (new look): drawn as a wide translucent outline, not a shadow (cheap on TVs). */
+    val FocusRing = 5.dp
+    val FocusRingColor: Color get() = Cyan.copy(alpha = 0.28f)
+    /** The thin edge round cards and guide tiles (new look). */
+    val TileEdge: Color get() = Outline.copy(alpha = 0.6f)
+
+    /** The new look's backdrop: deep blue, lighter at the top, with a soft light top right. Plain colours for Black / Blue-grey. */
+    val ScreenTop = Color(0xFF0A1B3A)
+    val ScreenBottom = Color(0xFF040A16)
 
     /** All UI motion stays short and simple so TV GPUs never drop frames. */
     const val MotionMs = 140

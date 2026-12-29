@@ -139,6 +139,15 @@ fun PhoneHome() {
         ) {
             val key = current?.let { "${it.playlistId}:${it.stableKey}" }
             VideoSlot(settings.displayModeFor(key), settings.zoomPercent, Modifier.fillMaxSize())
+            // New look: a Live pill on the picture while a channel plays live (not the archive).
+            val catchupPlay by graph.player.catchup.collectAsStateWithLifecycle()
+            if (playback.videoHeight > 0 && playback.issue == null && catchupPlay == null) Row(
+                Modifier.align(Alignment.TopStart).padding(10.dp).background(Tokens.Scrim, Tokens.PillShape).padding(horizontal = 9.dp, vertical = 3.dp).testTag("phone_live_pill"),
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp),
+            ) {
+                Box(Modifier.size(7.dp).background(Tokens.Cyan, androidx.compose.foundation.shape.CircleShape))
+                Text(t("Live"), style = TextStyle(color = Tokens.Text, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.Bold))
+            }
             when {
                 playback.channelKey == null -> FocusSurface(
                     onClick = { vm.ensurePlaying(autoplay = true) }, container = Color.Transparent, shape = Tokens.PillShape, scale = 1f,

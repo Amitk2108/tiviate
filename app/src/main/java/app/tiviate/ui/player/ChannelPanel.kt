@@ -312,7 +312,11 @@ fun ChannelPanel(
             Modifier
                 .width(if (descriptionUnderVideo) screenWidth * PreviewLayout.CHANNELS else 400.dp)
                 .fillMaxHeight()
-                .background(panelBackground())
+                // New look: a floating rounded panel with a thin edge (the layout with the description under the video keeps its full-height column).
+                .then(
+                    if (descriptionUnderVideo) Modifier.background(panelBackground())
+                    else Modifier.padding(12.dp).background(panelBackground(), RoundedCornerShape(22.dp)).border(1.dp, Tokens.TileEdge, RoundedCornerShape(22.dp)),
+                )
                 .padding(top = 24.dp, start = 16.dp, end = 12.dp)
                 .testTag("channel_panel"),
         ) {
@@ -632,7 +636,8 @@ internal fun ChannelRow(
     FocusSurface(
         onClick = onClick, onLongClick = onLongClick,
         modifier = modifier.fillMaxWidth().height(64.dp).then(if (isPlaying && !touch) Modifier.border(1.5.dp, Tokens.LiveSoft, RoundedCornerShape(14.dp)) else Modifier),
-        container = if (isPlaying && touch) Tokens.Selected else androidx.compose.ui.graphics.Color.Transparent, shape = RoundedCornerShape(14.dp), scale = 1.02f,
+        container = if (isPlaying && touch) Tokens.Selected else Tokens.Surface.copy(alpha = 0.45f), shape = RoundedCornerShape(14.dp), scale = 1.02f,
+        edge = if (isPlaying && !touch) null else Tokens.TileEdge, // new look: rows are cards
     ) {
         if (channel == null) return@FocusSurface
         Row(Modifier.fillMaxSize().padding(horizontal = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -685,7 +690,7 @@ internal fun ChannelRow(
 private fun DetailsCard(channel: ChannelEntity, info: NowNext?, now: Long, showDescription: Boolean, modifier: Modifier, badges: List<String> = emptyList()) {
     Box(modifier.fillMaxHeight().padding(Tokens.SafeMargin).testTag("channel_details"), contentAlignment = Alignment.BottomEnd) {
         Column(
-            Modifier.width(440.dp).background(panelBackground(), RoundedCornerShape(22.dp)).padding(20.dp),
+            Modifier.width(440.dp).background(panelBackground(), RoundedCornerShape(22.dp)).border(1.dp, Tokens.Cyan.copy(alpha = 0.35f), RoundedCornerShape(22.dp)).padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             val p = info?.now

@@ -1,5 +1,6 @@
 package app.tiviate.ui.player
 
+import app.tiviate.ui.theme.drawBackdrop
 import kotlin.math.abs
 import app.tiviate.ui.theme.ThemeState
 import androidx.compose.runtime.LaunchedEffect
@@ -131,12 +132,14 @@ fun Modifier.backgroundWithHole(color: Color, hole: () -> Rect?, cornerRadius: a
     var origin by remember { mutableStateOf(androidx.compose.ui.geometry.Offset.Zero) }
     onGloballyPositioned { origin = it.positionInRoot() }.drawBehind {
         val h = hole()?.translate(-origin)
+        // The screens' own background (new look): the backdrop gradient instead of the flat colour.
+        val paint: androidx.compose.ui.graphics.drawscope.DrawScope.() -> Unit = { if (color == app.tiviate.ui.theme.Tokens.Background) drawBackdrop() else drawRect(color) }
         if (h == null) {
-            drawRect(color)
+            paint()
         } else {
             val r = cornerRadius.toPx()
             val path = Path().apply { addRoundRect(androidx.compose.ui.geometry.RoundRect(h, CornerRadius(r, r))) }
-            clipPath(path, ClipOp.Difference) { drawRect(color) }
+            clipPath(path, ClipOp.Difference) { paint() }
         }
     }
 }

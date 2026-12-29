@@ -579,6 +579,18 @@ private fun GuideScreenBody() {
                     playback.issue != null -> Text(t(playback.issue!!.title), modifier = Modifier.padding(16.dp), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
                     playback.isBuffering -> app.tiviate.ui.components.Spinner(32.dp)
                 }
+                // New look: a LIVE pill on the preview while a channel plays live (not the archive).
+                val catchup by graph.player.catchup.collectAsStateWithLifecycle()
+                if (!cable && playback.videoHeight > 0 && playback.issue == null && catchup == null) {
+                    Row(
+                        Modifier.align(Alignment.TopStart).padding(8.dp).background(Tokens.Scrim, Tokens.PillShape)
+                            .padding(horizontal = 8.dp, vertical = 2.dp).testTag("guide_preview_live"),
+                        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp),
+                    ) {
+                        Box(Modifier.size(7.dp).background(Tokens.Cyan, androidx.compose.foundation.shape.CircleShape))
+                        Text(t("Live"), style = TextStyle(color = Tokens.Text, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.Bold))
+                    }
+                }
                 // Discussion #107: the playing channel's picture quality, as the info bar shows it.
                 if (playback.videoHeight > 0 && playback.issue == null) {
                     Text(

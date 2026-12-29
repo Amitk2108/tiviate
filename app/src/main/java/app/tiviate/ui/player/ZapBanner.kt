@@ -1,6 +1,7 @@
 package app.tiviate.ui.player
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -64,7 +65,12 @@ fun ZapBanner(
             .padding(start = Tokens.SafeMargin, end = Tokens.SafeMargin, top = 64.dp, bottom = 36.dp)
             .testTag("zap_banner"),
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        // New look: the same floating card as the options' info.
+        Column(
+            Modifier.fillMaxWidth().background(Tokens.Surface.copy(alpha = 0.35f), Tokens.Shape)
+                .border(1.dp, Tokens.Cyan.copy(alpha = 0.3f), Tokens.Shape).padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
             above()
             ChannelInfo(channel, info, playback, showNumber, now, source, catchup, number, seekable)
         }

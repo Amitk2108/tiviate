@@ -230,13 +230,14 @@ class ReadmeScreenshots {
         shot("20-settings-sports")
     }
 
-    /** Phones: Movies & Series and Sports. Run with -e phone true -e screenshots true, alone, after `pm clear`. */
+    /** Phones: Movies & Series, Sports, Live, the TV guide and Settings. Run with -e phone true -e screenshots true, alone, after `pm clear`. */
     @Test
     fun takePhoneScreenshots() {
         val args = InstrumentationRegistry.getArguments()
         assumeTrue(args.getString("screenshots") == "true" && args.getString("phone") == "true")
         xtreamLibrary()
-        runBlocking { graph.settings.update { it.copy(sports = it.sports.copy(sportsScores = true, sportsLeagues = setOf("soccer/eng.1"))) } }
+        // Not fullscreen on start: a phone would open sideways on the player, never on its home.
+        runBlocking { graph.settings.update { it.copy(startFullscreen = false, sports = it.sports.copy(sportsScores = true, sportsLeagues = setOf("soccer/eng.1"))) } }
         scenario = ActivityScenario.launch(MainActivity::class.java)
         rule.waitUntil(15_000) { rule.onAllNodesWithTagExists("phone_home") }
         rule.onNodeWithTag("tab_library").activate()
@@ -248,6 +249,17 @@ class ReadmeScreenshots {
         androidx.test.espresso.Espresso.closeSoftKeyboard() // Search puts the cursor in its field
         Thread.sleep(2_000)
         shot("phone-sports")
+        // The redesign's main phone screens: Live, the TV guide and Settings.
+        rule.onNodeWithTag("tab_live").activate()
+        rule.waitUntil(10_000) { rule.onAllNodesWithTagExists("phone_home") }
+        Thread.sleep(3_000)
+        shot("phone-live")
+        rule.onNodeWithTag("tab_guide").activate()
+        Thread.sleep(4_000)
+        shot("phone-guide")
+        rule.onNodeWithTag("tab_settings").activate()
+        rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("settings_screen") }
+        shot("phone-settings")
     }
 
     /**
