@@ -304,7 +304,21 @@ private fun TwoPaneSettings(video: (@Composable (Modifier) -> Unit)? = null) {
 
     // Scrolling lists reach the screen's bottom edge; a padding around them would slice rows off part-way up (see SectionColumn).
     Row(Modifier.fillMaxSize().padding(horizontal = Tokens.SafeMargin).testTag("settings_screen"), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
-        Column(Modifier.width(232.dp).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        val sidePanel = Tokens.Surface.copy(alpha = 0.55f)
+        val sideEdge = Tokens.TileEdge
+        Column(
+            Modifier.width(232.dp).fillMaxHeight().then(
+                // New look: the sections on a rounded panel, drawn round the column so the layout stays as it was.
+                // Not with the picture playing in the corner: the panel would tint it.
+                if (video != null) Modifier else Modifier.drawBehind {
+                    val out = 10.dp.toPx(); val top = 12.dp.toPx(); val corner = CornerRadius(24.dp.toPx())
+                    val box = Size(size.width + 2 * out, size.height - 2 * top)
+                    drawRoundRect(sidePanel, Offset(-out, top), box, corner)
+                    drawRoundRect(sideEdge, Offset(-out, top), box, corner, style = androidx.compose.ui.graphics.drawscope.Stroke(1.dp.toPx()))
+                },
+            ),
+            verticalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
             Text(t("Settings"), style = BigTitle, modifier = Modifier.padding(start = 10.dp, top = 20.dp, bottom = 14.dp))
             SettingsSearchField(query, { query = it }, firstResult)
             SectionList(section, first, Modifier.weight(1f).padding(top = 8.dp), spacing = 4.dp) { section = it; SettingsMemory.section = it; query = "" }
