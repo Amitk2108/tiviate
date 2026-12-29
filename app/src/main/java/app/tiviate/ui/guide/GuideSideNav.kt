@@ -204,6 +204,7 @@ fun GroupsColumn(
     /** Hold OK on a group (GitHub #14: its rename / hide / lock menu). */
     onHold: (Category) -> Unit = {},
 ) {
+    val cable = LocalCableGuide.current
     val counts = app.tiviate.ui.player.groupCountsShown()
     // Playlists as sections ([groupTree]): OK on the open one closes it, and opens it again.
     val tree = entries.any { it is GroupEntry.Header }
@@ -234,7 +235,7 @@ fun GroupsColumn(
             .width(268.dp)
             .fillMaxHeight()
             // Full height, with the right-hand corners rounded; a shade lighter than the side menu beside it.
-            .background(Tokens.Raised, RoundedCornerShape(topEnd = 28.dp, bottomEnd = 28.dp))
+            .background(if (cable) CableStyle.Column else Tokens.Raised, if (cable) androidx.compose.ui.graphics.RectangleShape else RoundedCornerShape(topEnd = 28.dp, bottomEnd = 28.dp))
             .padding(top = 20.dp, start = 12.dp, end = 12.dp)
             .onPreviewKeyEvent { e ->
                 if (e.key != Key.DirectionLeft || playlistsAt < 0) return@onPreviewKeyEvent false
@@ -256,7 +257,7 @@ fun GroupsColumn(
                     Icon(Icons.Rounded.PlaylistPlay, contentDescription = null, tint = Tokens.Text, modifier = Modifier.size(20.dp))
                 }
                 Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
-                    Text(it, maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Text, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold))
+                    Text(it, maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Text, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, fontFamily = if (cable) CableStyle.Family else null))
                     playlistKind?.let { kind -> Text(kind, maxLines = 1, style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize)) }
                 }
             }
@@ -309,9 +310,11 @@ fun GroupsColumn(
                                 is GroupEntry.Header -> "header_${e.playlist?.id}"
                             },
                         ),
-                    container = groupRowColor(isSelected),
-                    shape = Tokens.PillShape,
-                    scale = 1.02f,
+                    container = if (!cable) groupRowColor(isSelected) else if (isSelected) CableStyle.Cell else Color.Transparent,
+                    focusedContainer = if (cable) CableStyle.Highlight else Tokens.Focused,
+                    focusBorder = if (cable) CableStyle.Highlight else Tokens.Cyan,
+                    shape = if (cable) androidx.compose.ui.graphics.RectangleShape else Tokens.PillShape,
+                    scale = if (cable) 1f else 1.02f,
                 ) {
                     GroupRowContent(icon, label, isSelected, count, if (tree && e !is GroupEntry.Pick) e is GroupEntry.Header && open else null)
                 }
@@ -339,28 +342,31 @@ internal fun groupRowColor(selected: Boolean): Color = if (selected) Tokens.Cyan
  */
 @Composable
 internal fun GroupRowContent(icon: ImageVector, label: String, selected: Boolean, count: Int?, expand: Boolean? = null) {
+    val cable = LocalCableGuide.current
+    // The colours of the badge, its icon, the name and the count.
+    val badge = if (cable) CableStyle.Cell else if (selected) Tokens.Cyan else Tokens.Cyan.copy(alpha = 0.16f).compositeOver(Tokens.Raised)
+    val iconTint = if (cable) CableStyle.Text else if (selected) Tokens.Background else Tokens.Cyan
+    val nameColor = if (cable) CableStyle.Text else if (selected) Tokens.Cyan else Tokens.Text
+    val countColor = if (cable) CableStyle.Text else if (selected) Tokens.Cyan else Tokens.TextSecondary
     Row(
         Modifier.fillMaxWidth().padding(start = 6.dp, end = 12.dp, top = 5.dp, bottom = 5.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Box(
-            Modifier.size(30.dp).background(
-                if (selected) Tokens.Cyan else Tokens.Cyan.copy(alpha = 0.16f).compositeOver(Tokens.Raised),
-                if (selected) CircleShape else RoundedCornerShape(10.dp),
-            ),
+            Modifier.size(30.dp).background(badge, if (cable) androidx.compose.ui.graphics.RectangleShape else if (selected) CircleShape else RoundedCornerShape(10.dp)),
             contentAlignment = Alignment.Center,
-        ) { Icon(icon, contentDescription = null, tint = if (selected) Tokens.Background else Tokens.Cyan, modifier = Modifier.size(16.dp)) }
+        ) { Icon(icon, contentDescription = null, tint = iconTint, modifier = Modifier.size(16.dp)) }
         Text(
             label, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis,
-            style = TextStyle(color = if (selected) Tokens.Cyan else Tokens.Text, fontSize = Tokens.BodySize, fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium),
+            style = TextStyle(color = nameColor, fontSize = Tokens.BodySize, fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium, fontFamily = if (cable) CableStyle.Family else null),
         )
         if (expand != null) Icon(if (expand) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore, contentDescription = null, tint = Tokens.TextSecondary, modifier = Modifier.size(20.dp))
         // Channel count as a quiet badge on the right.
         count?.let {
             Text(
                 "$it",
-                style = TextStyle(color = if (selected) Tokens.Cyan else Tokens.TextSecondary, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.Bold),
+                style = TextStyle(color = countColor, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.Bold),
                 modifier = Modifier.background(Tokens.Background.copy(alpha = 0.45f), Tokens.PillShape).padding(horizontal = 9.dp, vertical = 2.dp).testTag("group_count"),
             )
         }

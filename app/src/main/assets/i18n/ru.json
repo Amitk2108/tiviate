@@ -1487,5 +1487,7 @@
 "Stats tell more": "Статистика говорит больше",
 "Stats show the player, the decoder in use and the picture's HDR kind.": "Статистика показывает плеер, используемый декодер и вид HDR картинки.",
 "Fixes from your reports": "Исправления по вашим отчётам",
-"Crashes on big playlists, deleted playlists coming back, sync listing a TV twice, search and the phone's sheets.": "Сбои на больших плейлистах, возвращение удалённых плейлистов, телевизор дважды в синхронизации, поиск и панели телефона."
+"Crashes on big playlists, deleted playlists coming back, sync listing a TV twice, search and the phone's sheets.": "Сбои на больших плейлистах, возвращение удалённых плейлистов, телевизор дважды в синхронизации, поиск и панели телефона.",
+"Guide style": "Стиль телегида",
+"Classic cable box": "Классическая кабельная приставка"
 }

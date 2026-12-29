@@ -179,13 +179,25 @@ fun GuideRow(
     guideLoaded: Boolean = true,
     /** Phones: short shows stay plain tiles and the line under a title says one thing ([ProgrammeBlock]). */
     compact: Boolean = false,
+    /** A heart on the channel (the classic cable box style). */
+    favorite: Boolean = false,
 ) {
+    val cable = LocalCableGuide.current
     Row(
-        Modifier.fillMaxWidth().height(rowHeight).padding(vertical = 2.dp)
-            // The selected row: one big yellow frame around the channel and its programmes (drawn over them).
-            .then(if (focused != null) Modifier.border(3.dp, Tokens.Selector, Tokens.SmallShape).testTag("guide_selected_row") else Modifier),
+        Modifier.fillMaxWidth().height(rowHeight)
+            // The selected row: one big yellow frame around the channel and its programmes (drawn over them). The cable
+            // style has no frame: its highlighted cell stands out by colour.
+            .then(if (cable) Modifier else Modifier.padding(vertical = 2.dp))
+            .then(
+                when {
+                    focused == null -> Modifier
+                    cable -> Modifier.testTag("guide_selected_row")
+                    else -> Modifier.border(3.dp, Tokens.Selector, Tokens.SmallShape).testTag("guide_selected_row")
+                },
+            ),
     ) {
-        ChannelCell(channel, isPlaying, showNumber, rowFocused = focused != null, width = channelWidth, number = number)
+        if (cable) CableChannelCell(channel, isPlaying, showNumber, favorite, channelWidth, number)
+        else ChannelCell(channel, isPlaying, showNumber, rowFocused = focused != null, width = channelWidth, number = number)
         Box(Modifier.width(stripWidth).fillMaxHeight().clipToBounds().slide(slide)) {
             val viewEnd = viewStartMs + windowMs
             val edge = if (slide == null) 0L else SLIDE_STEP_MS // sliding brings up to a step either side into view
@@ -252,6 +264,10 @@ fun GuideRow(
 /** The strip of a channel with no guide: one quiet dashed row; on the selected row it takes the focus look. */
 @Composable
 private fun NoGuideRow(focused: Boolean, hint: Boolean) {
+    if (LocalCableGuide.current) {
+        CableNoGuideRow(focused, if (hint) t("No guide") + " · " + t("OK plays the channel") else t("No guide"))
+        return
+    }
     val outline = Tokens.Outline
     Box(
         Modifier
@@ -444,6 +460,10 @@ private fun ProgrammeBlock(
     /** Several short shows in one tile ([GuideRow]): the line under the title ("6:11 pm  +3"); no progress bar of its own. */
     cluster: String? = null,
 ) {
+    if (LocalCableGuide.current) {
+        CableProgrammeBlock(title, startMs, stopMs, viewStartMs, windowMs, stripWidth, focused, empty, replay, reminded, recorded, isNew, genre, slide)
+        return
+    }
     val place = blockPlace(startMs, stopMs, viewStartMs, windowMs)
     val hidden = stripWidth * place.hidden
     val past = stopMs <= nowMs

@@ -2515,6 +2515,10 @@ private fun AppearanceSection() {
             NavRow(t("Manage groups"), { nav.push(Screen.ManageGroups(pid)) }, tag = "setting_manage_groups")
         }
         Heading(t("TV guide"))
+        // TVs only: the phone guide has one look.
+        if (LocalFormFactor.current == FormFactor.TV) ValueRow(t("Guide style"), settings.guideStyle.label, "setting_guide_style") {
+            update { it.copy(guideStyle = app.tiviate.data.GuideStyle.entries.after(it.guideStyle)) }
+        }
         ToggleRow(t("TV guide over the full-screen video"), settings.guideOverlay, { update { it.copy(guideOverlay = !it.guideOverlay) } }, tag = "setting_guide_overlay")
         if (!settings.guideOverlay) ToggleRow(t("Smaller video preview in the TV guide"), settings.guideSmallPreview, { update { it.copy(guideSmallPreview = !it.guideSmallPreview) } }, tag = "setting_guide_small_preview")
         ToggleRow(t("Two-line programme titles in the guide"), settings.twoLineTitles, { update { it.copy(twoLineTitles = !it.twoLineTitles) } }, tag = "setting_two_line_titles")

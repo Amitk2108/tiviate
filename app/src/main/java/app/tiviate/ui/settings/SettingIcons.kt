@@ -316,6 +316,7 @@ private val SETTING_ICONS: Map<String, ImageVector> = mapOf(
     "setting_manage_groups" to Icons.Rounded.Folder,
     "setting_guide_overlay" to Icons.Rounded.Layers,
     "setting_guide_small_preview" to Icons.Rounded.PictureInPicture,
+    "setting_guide_style" to Icons.Rounded.Palette,
     "setting_two_line_titles" to Icons.Rounded.TextFields,
     "setting_genre_colours" to Icons.Rounded.Palette,
     "setting_guide_highlight" to Icons.Rounded.Highlight,

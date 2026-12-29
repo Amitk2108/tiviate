@@ -90,7 +90,11 @@ import app.tiviate.ui.tf
 @Composable
 fun GuideScreen() {
     val settings by LocalGraph.current.settings.screenSettings.collectAsStateWithLifecycle(AppSettings())
-    GuideTextSize(settings) { GuideScreenBody() }
+    GuideTextSize(settings) {
+        androidx.compose.runtime.CompositionLocalProvider(LocalCableGuide provides (app.tiviate.ui.LocalFormFactor.current == app.tiviate.ui.FormFactor.TV && settings.guideStyle == app.tiviate.data.GuideStyle.CABLE)) {
+            GuideScreenBody()
+        }
+    }
 }
 
 @Composable
@@ -126,6 +130,10 @@ private fun GuideScreenBody() {
     LaunchedEffect(side) { if (side == SideNav.GRID) railStart = RailItem.TV }
     val playlists by vm.playlists.collectAsStateWithLifecycle()
     val playlist by vm.playlist.collectAsStateWithLifecycle()
+    val cable = LocalCableGuide.current
+    val channelWidth = if (cable) CableStyle.ChannelWidth else GUIDE_CHANNEL_WIDTH
+    val favorites by remember(playlist?.id) { playlist?.id?.let { graph.channels.favoriteKeys(it) } ?: kotlinx.coroutines.flow.flowOf(emptySet()) }
+        .collectAsStateWithLifecycle(emptySet())
     val showCatchup = rememberShowCatchup(playlist?.id, settings.showCatchupGroup)
     val archiveDays by remember(playlist?.id) { playlist?.id?.let { graph.db.channels().archiveDays(it) } ?: kotlinx.coroutines.flow.flowOf(0) }
         .collectAsStateWithLifecycle(0)
@@ -428,6 +436,8 @@ private fun GuideScreenBody() {
             AndroidKeyEvent.KEYCODE_MEDIA_FAST_FORWARD, AndroidKeyEvent.KEYCODE_MEDIA_NEXT -> state.jumpHours(2, rowProgrammes(state.row))
             AndroidKeyEvent.KEYCODE_MEDIA_REWIND, AndroidKeyEvent.KEYCODE_MEDIA_PREVIOUS -> state.jumpHours(-2, rowProgrammes(state.row))
             AndroidKeyEvent.KEYCODE_MENU -> { openSheet(); return true }
+            // Info: the highlighted show's whole description.
+            AndroidKeyEvent.KEYCODE_INFO -> { state.focused?.takeIf { it.programme != null }?.let { details = it }; return true }
             // The Guide key: this channel's programmes; again: back to the video.
             AndroidKeyEvent.KEYCODE_GUIDE -> { openList(); tick++; return true }
             else -> return false
@@ -498,7 +508,7 @@ private fun GuideScreenBody() {
     }
     Row(Modifier.fillMaxSize()) {
     if (side != SideNav.GRID) {
-        Row(Modifier.fillMaxHeight().background(Tokens.Background)) {
+        Row(Modifier.fillMaxHeight().background(if (cable) CableStyle.Background else Tokens.Background)) {
             if (side == SideNav.RAIL) {
                 NavRail(
                     onSearch = { side = SideNav.GRID; nav.push(Screen.Search) },
@@ -555,16 +565,13 @@ private fun GuideScreenBody() {
             .onGloballyPositioned { guideOrigin = it.positionInRoot() }
             .then(
                 // Report 248: Settings → Panel transparency reaches the guide over the video too (0 % keeps it as it was).
-                if (settings.guideOverlay) Modifier.background(Tokens.Background.copy(alpha = 0.82f * (1f - app.tiviate.ui.theme.ThemeState.transparency / 100f)))
-                else Modifier.backgroundWithHole(Tokens.Background, { previewRect?.translate(-guideOrigin) }, cornerRadius = 10.dp),
+                if (settings.guideOverlay) Modifier.background((if (cable) CableStyle.Background else Tokens.Background).copy(alpha = 0.82f * (1f - app.tiviate.ui.theme.ThemeState.transparency / 100f)))
+                else Modifier.backgroundWithHole(if (cable) CableStyle.Background else Tokens.Background, { previewRect?.translate(-guideOrigin) }, cornerRadius = if (cable) 0.dp else 10.dp),
             )
             .testTag("guide_screen"),
     ) {
-        // Top: live preview of the playing channel and details of the focused programme.
-        // "Smaller video preview in the TV guide" leaves more rows of the guide in view (Reddit, 5 Dec 2026).
-        val top = if (settings.guideSmallPreview) 0.25f else 0.4f
-        Row(Modifier.fillMaxWidth().weight(top).padding(start = Tokens.SafeMargin, end = Tokens.SafeMargin, top = 24.dp, bottom = 12.dp), horizontalArrangement = Arrangement.spacedBy(28.dp)) {
-            if (!settings.guideOverlay) Box(Modifier.fillMaxHeight().aspectRatio(16f / 9f).testTag("guide_preview"), contentAlignment = Alignment.Center) {
+        val preview: @Composable (Modifier) -> Unit = { size ->
+            Box(size.testTag("guide_preview"), contentAlignment = Alignment.Center) {
                 val playback by graph.player.engine.state.collectAsStateWithLifecycle()
                 VideoSlot(DisplayMode.FIT, 100, Modifier.fillMaxSize(), onBounds = { previewRect = it })
                 when {
@@ -586,27 +593,39 @@ private fun GuideScreenBody() {
                     )
                 }
             }
-            val focusedChannel = withTick(tick) { if (listView) listChannel else channelAt(state.row) }
-            withTick(tick) {
-                val listed = listProgrammes.getOrNull(listIndex)?.takeIf { listView }
-                FocusDetails(listed?.let { FocusBlock(it.startMs, it.stopMs, it) } ?: state.focused.takeIf { !listView }, focusedChannel, now, Modifier.weight(1f))
+        }
+        val focusedChannel = withTick(tick) { if (listView) listChannel else channelAt(state.row) }
+        val listed = withTick(tick) { listProgrammes.getOrNull(listIndex)?.takeIf { listView } }
+        val focusedShow = withTick(tick) { listed?.let { FocusBlock(it.startMs, it.stopMs, it) } ?: state.focused.takeIf { !listView } }
+        // Top: live preview of the playing channel and details of the focused programme.
+        // "Smaller video preview in the TV guide" leaves more rows of the guide in view (Reddit, 5 Dec 2026).
+        val top = if (settings.guideSmallPreview) 0.25f else 0.4f
+        if (cable) {
+            CableGuideTop(focusedShow, focusedChannel, if (settings.guideSmallPreview) 150.dp else 210.dp, preview.takeIf { !settings.guideOverlay })
+        } else {
+            Row(Modifier.fillMaxWidth().weight(top).padding(start = Tokens.SafeMargin, end = Tokens.SafeMargin, top = 24.dp, bottom = 12.dp), horizontalArrangement = Arrangement.spacedBy(28.dp)) {
+                if (!settings.guideOverlay) preview(Modifier.fillMaxHeight().aspectRatio(16f / 9f))
+                FocusDetails(focusedShow, focusedChannel, now, Modifier.weight(1f))
+                Clock(TextStyle(color = Tokens.Text, fontSize = Tokens.HeadingSize, fontWeight = FontWeight.Medium))
             }
-            Clock(TextStyle(color = Tokens.Text, fontSize = Tokens.HeadingSize, fontWeight = FontWeight.Medium))
         }
 
         BoxWithConstraints(
-            Modifier.fillMaxWidth().weight(1f - top).padding(horizontal = 12.dp)
+            Modifier.fillMaxWidth().weight(if (cable) 1f else 1f - top).padding(start = if (cable) CableStyle.EdgeMargin else 12.dp, end = if (cable) 0.dp else 12.dp)
                 // One holder takes the keys for the grid and "This channel" alike (the guide's own key handling).
                 .focusRequester(gridFocus).focusable().onKeyEvent { handleKey(it.nativeKeyEvent) },
         ) {
-            val stripWidth = maxWidth - GUIDE_CHANNEL_WIDTH
+            val stripWidth = maxWidth - channelWidth
             val viewStart = withTick(tick) { state.viewStartMs }
             Column(Modifier.fillMaxSize()) {
                 // Clicks (an air mouse, a tablet): a tab does what Left and Right do on the tabs; a programme is picked, a second click is OK.
-                GuideTabs(listView, tabsFocused) { list ->
-                    if (!list) listView = false else if (!listView) openList(current ?: channelAt(state.row))
-                    tabsFocused = false
-                    tick++
+                // The cable style keeps the tabs out of sight until Up reaches them.
+                if (!cable || tabsFocused || listView) {
+                    GuideTabs(listView, tabsFocused) { list ->
+                        if (!list) listView = false else if (!listView) openList(current ?: channelAt(state.row))
+                        tabsFocused = false
+                        tick++
+                    }
                 }
                 if (listView) {
                     ChannelProgrammes(listChannel, listProgrammes, now, listIndex.takeIf { !tabsFocused }, programmeList, guessCatchup = settings.catchupGuess, modifier = Modifier.fillMaxSize()) { p ->
@@ -617,11 +636,13 @@ private fun GuideScreenBody() {
                     }
                     return@Column
                 }
-                GuideHeader(viewStart, state.windowMs, state.slotMs, stripWidth, dayLabel(viewStart, now) + "  ·  " + categoryLabel(category), nowMs = now)
+                val heading = dayLabel(viewStart, now) + "  ·  " + categoryLabel(category)
+                if (cable) CableGuideHeader(viewStart, state.windowMs, state.slotMs, stripWidth, heading, channelWidth, now, slide = null)
+                else GuideHeader(viewStart, state.windowMs, state.slotMs, stripWidth, heading, nowMs = now)
                 // Touch screens (a tablet held sideways) and pointers (an air mouse on a TV box, TOX3 report #70; TVs once
                 // ignored them): drag sideways through time, up and down through channels; a click picks, a second plays.
                 val stripPx = with(androidx.compose.ui.platform.LocalDensity.current) { stripWidth.toPx() }
-                val channelPx = with(androidx.compose.ui.platform.LocalDensity.current) { GUIDE_CHANNEL_WIDTH.toPx() }
+                val channelPx = with(androidx.compose.ui.platform.LocalDensity.current) { channelWidth.toPx() }
                 Box(
                     Modifier.fillMaxSize().then(
                         Modifier.pointerInput(stripPx) {
@@ -643,9 +664,10 @@ private fun GuideScreenBody() {
                     val focusedRow = withTick(tick) { state.row }
                     val focusedBlock = withTick(tick) { state.focused }
                     val windowMs = state.windowMs
-                    NowLine(viewStart, state.windowMs, now, stripWidth) // under the rows: shows between tiles, behind no words
+                    if (!cable) NowLine(viewStart, state.windowMs, now, stripWidth) // under the rows: shows between tiles, behind no words
                     BoxWithConstraints(Modifier.fillMaxSize()) {
-                    val rowHeight = wholeRowHeight(maxHeight, usual = guideRowHeight(guideScale(settings)), smallest = 48.dp * guideScale(settings).coerceAtLeast(1f))
+                    val usualRow = if (cable) CableStyle.RowHeight * guideScale(settings).coerceAtLeast(1f) else guideRowHeight(guideScale(settings))
+                    val rowHeight = wholeRowHeight(maxHeight, usual = usualRow, smallest = 48.dp * guideScale(settings).coerceAtLeast(1f))
                     LazyColumn(
                         state = listState,
                         modifier = Modifier.fillMaxSize(),
@@ -686,6 +708,8 @@ private fun GuideScreenBody() {
                                 rowHeight = rowHeight,
                                 genreColours = settings.genreColours,
                                 guideLoaded = guideLoaded,
+                                channelWidth = channelWidth,
+                                favorite = channel != null && channel.playlistId == playlist?.id && channel.stableKey in favorites,
                             )
                             }
                         }

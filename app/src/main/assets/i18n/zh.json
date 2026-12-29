@@ -1485,5 +1485,7 @@
 "Stats tell more": "统计信息更详细",
 "Stats show the player, the decoder in use and the picture's HDR kind.": "统计信息显示播放器、正在使用的解码器和画面的 HDR 类型。",
 "Fixes from your reports": "根据你们的报告修复",
-"Crashes on big playlists, deleted playlists coming back, sync listing a TV twice, search and the phone's sheets.": "大播放列表崩溃、已删除的播放列表又回来、同步中电视出现两次、搜索和手机面板。"
+"Crashes on big playlists, deleted playlists coming back, sync listing a TV twice, search and the phone's sheets.": "大播放列表崩溃、已删除的播放列表又回来、同步中电视出现两次、搜索和手机面板。",
+"Guide style": "节目指南样式",
+"Classic cable box": "经典有线电视机顶盒"
 }

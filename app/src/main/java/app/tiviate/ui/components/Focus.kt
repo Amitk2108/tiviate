@@ -39,6 +39,7 @@ fun FocusSurface(
     container: Color = Tokens.Surface,
     focusedContainer: Color = Tokens.Focused,
     scale: Float = Tokens.FocusScale,
+    focusBorder: Color = Tokens.Cyan,
     content: @Composable BoxScope.() -> Unit,
 ) {
     val touch = LocalInputModeManager.current.inputMode == InputMode.Touch
@@ -70,7 +71,7 @@ fun FocusSurface(
         ),
         scale = ClickableSurfaceDefaults.scale(focusedScale = if (app.tiviate.ui.theme.ThemeState.animations && !touch) scale else 1f),
         border = ClickableSurfaceDefaults.border(
-            focusedBorder = if (touch) Border.None else Border(BorderStroke(Tokens.FocusBorder, Tokens.Cyan), shape = shape),
+            focusedBorder = if (touch) Border.None else Border(BorderStroke(Tokens.FocusBorder, focusBorder), shape = shape),
         ),
         // No glow: it is drawn as a shadow, which is expensive on low-end TV GPUs. Border + scale read clearly.
         glow = ClickableSurfaceDefaults.glow(glow = Glow.None, focusedGlow = Glow.None, pressedGlow = Glow.None),

@@ -3,7 +3,7 @@ package app.tiviate.data.ai
 
 import app.tiviate.data.*
 
-/** Every Settings row the assistant knows: 212 rows, 129 of them it can change. */
+/** Every Settings row the assistant knows: 213 rows, 130 of them it can change. */
 internal val SETTINGS_CATALOGUE: List<SettingInfo> = listOf(
     SettingInfo("setting_profiles", "Profiles", "Profiles", null, "Everyone who watches gets their own favourites, recent channels, Continue watching, My list and teams; Tiviate asks who's watching when it starts. A kids profile shows only the groups you choose, and leaving it needs the PIN."),
     SettingInfo("setting_add_profile", "Add profile", "Profiles", null, null),
@@ -179,6 +179,7 @@ internal val SETTINGS_CATALOGUE: List<SettingInfo> = listOf(
     SettingInfo("setting_home_watch_next", "Continue watching on the TV's home screen", "Appearance", "Groups list", "Films and episodes you haven't finished appear in the home screen's Watch Next row (Android TV, not Fire TV).", Change.Switch({ it.homeWatchNext }, { s, v -> s.copy(homeWatchNext = v) })),
     SettingInfo("setting_favorites_only", "Show Favorites only", "Appearance", "Groups list", "The groups list offers only your favorites, and every playlist opens on them.", Change.Switch({ it.favoritesOnly }, { s, v -> s.copy(favoritesOnly = v) })),
     SettingInfo("setting_manage_groups", "Manage groups", "Appearance", "Groups list", null),
+    SettingInfo("setting_guide_style", "Guide style", "Appearance", "TV guide", null, Change.Choice(choices(GuideStyle.entries), { it.guideStyle.name }, { s, v -> s.copy(guideStyle = GuideStyle.valueOf(v)) })),
     SettingInfo("setting_guide_overlay", "TV guide over the full-screen video", "Appearance", "TV guide", null, Change.Switch({ it.guideOverlay }, { s, v -> s.copy(guideOverlay = v) })),
     SettingInfo("setting_guide_small_preview", "Smaller video preview in the TV guide", "Appearance", "TV guide", null, Change.Switch({ it.guideSmallPreview }, { s, v -> s.copy(guideSmallPreview = v) })),
     SettingInfo("setting_two_line_titles", "Two-line programme titles in the guide", "Appearance", "TV guide", null, Change.Switch({ it.twoLineTitles }, { s, v -> s.copy(twoLineTitles = v) })),

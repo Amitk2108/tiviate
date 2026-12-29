@@ -1487,5 +1487,7 @@
 "Stats tell more": "Thống kê nói nhiều hơn",
 "Stats show the player, the decoder in use and the picture's HDR kind.": "Thống kê hiện trình phát, bộ giải mã đang dùng và loại HDR của hình.",
 "Fixes from your reports": "Sửa lỗi từ báo cáo của bạn",
-"Crashes on big playlists, deleted playlists coming back, sync listing a TV twice, search and the phone's sheets.": "Lỗi văng với danh sách lớn, danh sách đã xóa quay lại, TV hiện hai lần khi đồng bộ, tìm kiếm và các bảng trên điện thoại."
+"Crashes on big playlists, deleted playlists coming back, sync listing a TV twice, search and the phone's sheets.": "Lỗi văng với danh sách lớn, danh sách đã xóa quay lại, TV hiện hai lần khi đồng bộ, tìm kiếm và các bảng trên điện thoại.",
+"Guide style": "Kiểu lịch phát sóng",
+"Classic cable box": "Đầu thu cáp cổ điển"
 }
