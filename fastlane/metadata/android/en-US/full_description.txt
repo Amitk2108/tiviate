@@ -1,9 +1,9 @@
-Tiviate is a fast, modern live-TV player for Android TV, Fire TV, phones and tablets, for the IPTV subscription you already have. Every feature is free: no ads, no account, no trackers.
+TVphile (formerly Tiviate) is a fast, modern live-TV player for Android TV, Fire TV, phones and tablets, for the IPTV subscription you already have. Every feature is free: no ads, no account, no trackers.
 
 <b>Your sources</b>
 <ul>
 <li>M3U links and files, Xtream Codes logins and Stalker portals</li>
-<li>Several playlists at once; if a channel fails, Tiviate plays it from another one</li>
+<li>Several playlists at once; if a channel fails, TVphile plays it from another one</li>
 <li>XMLTV guides, matched to your channels automatically</li>
 </ul>
 
@@ -17,9 +17,9 @@ Tiviate is a fast, modern live-TV player for Android TV, Fire TV, phones and tab
 </ul>
 
 <b>Made for the remote</b>
-Tiviate is built for a TV remote first, with touch layouts for phones and tablets, in 41 languages.
+TVphile is built for a TV remote first, with touch layouts for phones and tablets, in 41 languages.
 
 <b>Privacy</b>
 Nothing is sent anywhere without your say-so. The optional online extras stay off until you turn them on: live sports scores (ESPN), and film details from TMDB, OMDb or OpenSubtitles with your own key.
 
-Tiviate is a player only. It does not provide, sell or host any channels, playlists or subscriptions.
+TVphile is a player only. It does not provide, sell or host any channels, playlists or subscriptions.
