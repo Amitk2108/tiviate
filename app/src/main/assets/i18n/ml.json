@@ -1497,5 +1497,13 @@
 "Recordings on more channels": "കൂടുതൽ ചാനലുകളിൽ റെക്കോർഡിംഗ്",
 "Channels whose server sends each viewer to a session address now record.": "ഓരോ കാഴ്ചക്കാരനെയും സെഷൻ വിലാസത്തിലേക്ക് അയയ്ക്കുന്ന സെർവറുള്ള ചാനലുകൾ ഇപ്പോൾ റെക്കോർഡ് ചെയ്യുന്നു.",
 "Stalker archive and Sports": "Stalker ആർക്കൈവും സ്പോർട്സ്-ഉം",
-"A portal channel's archive shows its whole week, and Sports finds Deportes channels and ACB and EuroCup games.": "പോർട്ടൽ ചാനലിന്റെ ആർക്കൈവ് മുഴുവൻ ആഴ്ചയും കാണിക്കുന്നു, സ്പോർട്സ് Deportes ചാനലുകളും ACB, EuroCup മത്സരങ്ങളും കണ്ടെത്തുന്നു."
+"A portal channel's archive shows its whole week, and Sports finds Deportes channels and ACB and EuroCup games.": "പോർട്ടൽ ചാനലിന്റെ ആർക്കൈവ് മുഴുവൻ ആഴ്ചയും കാണിക്കുന്നു, സ്പോർട്സ് Deportes ചാനലുകളും ACB, EuroCup മത്സരങ്ങളും കണ്ടെത്തുന്നു.",
+"Couldn't download the update. Check the connection and try again.": "അപ്‌ഡേറ്റ് ഡൗൺലോഡ് ചെയ്യാനായില്ല. കണക്ഷൻ പരിശോധിച്ച് വീണ്ടും ശ്രമിക്കുക.",
+"Second player fixes": "രണ്ടാം പ്ലെയർ പരിഹാരങ്ങൾ",
+"Leaving the app while the second player played no longer freezes it, and a channel given to it stays on it.": "രണ്ടാം പ്ലെയർ പ്ലേ ചെയ്യുമ്പോൾ ആപ്പ് വിട്ടാൽ ഇനി അത് നിശ്ചലമാകില്ല, അതിന് നൽകിയ ചാനൽ അതിൽത്തന്നെ തുടരും.",
+"Search and guides": "തിരയലും ഗൈഡുകളും",
+"Names are found with or without their spaces, and guides with relative links or +01:00 times now load.": "പേരുകൾ സ്പേസ് ഉള്ളതോ ഇല്ലാത്തതോ ആയി കണ്ടെത്താം, ആപേക്ഷിക ലിങ്കുകളോ +01:00 സമയങ്ങളോ ഉള്ള ഗൈഡുകൾ ഇപ്പോൾ ലോഡ് ആകും.",
+"On phones": "ഫോണുകളിൽ",
+"The Search tab shows the whole video, and the sheets dim the screen right up to it.": "തിരയൽ ടാബ് മുഴുവൻ വീഡിയോയും കാണിക്കുന്നു, ഷീറ്റുകൾ വീഡിയോ വരെ സ്ക്രീൻ മങ്ങിക്കുന്നു.",
+"Typed channel numbers on big playlists, reminders in picture-in-picture, update download errors and starting with the TV.": "വലിയ പ്ലേലിസ്റ്റുകളിൽ ടൈപ്പ് ചെയ്ത ചാനൽ നമ്പറുകൾ, പിക്ചർ-ഇൻ-പിക്ചറിലെ ഓർമ്മപ്പെടുത്തലുകൾ, അപ്ഡേറ്റ് ഡൗൺലോഡ് പിശകുകൾ, ടിവിക്കൊപ്പം ആരംഭിക്കൽ."
 }

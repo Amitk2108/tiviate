@@ -19,7 +19,8 @@ object XmltvTime {
         val second = if (i == 14) s.substring(12, 14).toInt() else 0
         if (month !in 1..12 || day !in 1..31 || hour > 23 || minute > 59 || second > 60) return null
 
-        val rest = s.substring(i).trim()
+        // "+01:00" as some guide makers write it, read as the spec's "+0100".
+        val rest = s.substring(i).trim().let { r -> if (r.length == 6 && r[3] == ':') r.removeRange(3, 4) else r }
         val offsetMinutes = when {
             rest.isEmpty() || rest.equals("UTC", true) || rest.equals("GMT", true) || rest == "Z" -> 0
             (rest[0] == '+' || rest[0] == '-') && rest.length >= 5 && rest.substring(1, 5).all { it.isDigit() } -> {

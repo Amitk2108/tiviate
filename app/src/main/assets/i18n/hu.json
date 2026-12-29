@@ -1497,5 +1497,13 @@
 "Recordings on more channels": "Felvétel több csatornán",
 "Channels whose server sends each viewer to a session address now record.": "Mostantól azok a csatornák is felvehetők, amelyek szervere minden nézőt munkamenet-címre küld tovább.",
 "Stalker archive and Sports": "Stalker archívum és Sport",
-"A portal channel's archive shows its whole week, and Sports finds Deportes channels and ACB and EuroCup games.": "Egy portálcsatorna archívuma a teljes hetet mutatja, a Sport pedig megtalálja a Deportes csatornákat és az ACB és EuroCup meccseket."
+"A portal channel's archive shows its whole week, and Sports finds Deportes channels and ACB and EuroCup games.": "Egy portálcsatorna archívuma a teljes hetet mutatja, a Sport pedig megtalálja a Deportes csatornákat és az ACB és EuroCup meccseket.",
+"Couldn't download the update. Check the connection and try again.": "A frissítést nem sikerült letölteni. Ellenőrizze a kapcsolatot, és próbálja újra.",
+"Second player fixes": "A második lejátszó javításai",
+"Leaving the app while the second player played no longer freezes it, and a channel given to it stays on it.": "Az alkalmazás elhagyása a második lejátszó lejátszása közben már nem fagyasztja le, és a neki átadott csatorna rajta marad.",
+"Search and guides": "Keresés és műsorújságok",
+"Names are found with or without their spaces, and guides with relative links or +01:00 times now load.": "A nevek szóközzel vagy anélkül is megtalálhatók, és a relatív linkű vagy +01:00 időpontú műsorújságok most betöltődnek.",
+"On phones": "Telefonokon",
+"The Search tab shows the whole video, and the sheets dim the screen right up to it.": "A Keresés lap a teljes videót mutatja, és a panelek pontosan a videóig sötétítik a képernyőt.",
+"Typed channel numbers on big playlists, reminders in picture-in-picture, update download errors and starting with the TV.": "Beírt csatornaszámok nagy listákon, emlékeztetők kép a képben módban, frissítésletöltési hibák és indulás a tévével."
 }

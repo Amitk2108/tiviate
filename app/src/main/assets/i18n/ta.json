@@ -1497,5 +1497,13 @@
 "Recordings on more channels": "மேலும் சேனல்களில் பதிவு",
 "Channels whose server sends each viewer to a session address now record.": "ஒவ்வொரு பார்வையாளரையும் அமர்வு முகவரிக்கு அனுப்பும் சேவையகம் கொண்ட சேனல்கள் இப்போது பதிவாகின்றன.",
 "Stalker archive and Sports": "Stalker காப்பகம் மற்றும் விளையாட்டு",
-"A portal channel's archive shows its whole week, and Sports finds Deportes channels and ACB and EuroCup games.": "போர்டல் சேனலின் காப்பகம் முழு வாரத்தையும் காட்டுகிறது, விளையாட்டு Deportes சேனல்களையும் ACB, EuroCup போட்டிகளையும் கண்டுபிடிக்கிறது."
+"A portal channel's archive shows its whole week, and Sports finds Deportes channels and ACB and EuroCup games.": "போர்டல் சேனலின் காப்பகம் முழு வாரத்தையும் காட்டுகிறது, விளையாட்டு Deportes சேனல்களையும் ACB, EuroCup போட்டிகளையும் கண்டுபிடிக்கிறது.",
+"Couldn't download the update. Check the connection and try again.": "புதுப்பிப்பைப் பதிவிறக்க முடியவில்லை. இணைப்பைச் சரிபார்த்து மீண்டும் முயலவும்.",
+"Second player fixes": "இரண்டாவது பிளேயர் திருத்தங்கள்",
+"Leaving the app while the second player played no longer freezes it, and a channel given to it stays on it.": "இரண்டாவது பிளேயர் இயங்கும்போது செயலியை விட்டு வெளியேறினால் இனி அது உறையாது, அதற்குக் கொடுத்த சேனல் அதிலேயே இருக்கும்.",
+"Search and guides": "தேடல் மற்றும் வழிகாட்டிகள்",
+"Names are found with or without their spaces, and guides with relative links or +01:00 times now load.": "பெயர்கள் இடைவெளியுடனோ இல்லாமலோ கிடைக்கும், சார்பு இணைப்புகள் அல்லது +01:00 நேரங்கள் கொண்ட வழிகாட்டிகள் இப்போது ஏறும்.",
+"On phones": "தொலைபேசிகளில்",
+"The Search tab shows the whole video, and the sheets dim the screen right up to it.": "தேடல் தாவல் முழு வீடியோவையும் காட்டும், தாள்கள் வீடியோ வரை திரையை மங்கச் செய்யும்.",
+"Typed channel numbers on big playlists, reminders in picture-in-picture, update download errors and starting with the TV.": "பெரிய பிளேலிஸ்ட்களில் தட்டச்சு செய்த சேனல் எண்கள், படத்தில் படம் பயன்முறையில் நினைவூட்டல்கள், புதுப்பிப்பு பதிவிறக்கப் பிழைகள் மற்றும் டிவியுடன் தொடங்குதல்."
 }

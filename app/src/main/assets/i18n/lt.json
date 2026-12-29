@@ -1496,5 +1496,13 @@
 "Recordings on more channels": "Įrašai daugiau kanalų",
 "Channels whose server sends each viewer to a session address now record.": "Kanalai, kurių serveris kiekvieną žiūrovą nukreipia į sesijos adresą, dabar įrašomi.",
 "Stalker archive and Sports": "Stalker archyvas ir Sportas",
-"A portal channel's archive shows its whole week, and Sports finds Deportes channels and ACB and EuroCup games.": "Portalo kanalo archyvas rodo visą savaitę, o Sportas randa Deportes kanalus ir ACB bei EuroCup rungtynes."
+"A portal channel's archive shows its whole week, and Sports finds Deportes channels and ACB and EuroCup games.": "Portalo kanalo archyvas rodo visą savaitę, o Sportas randa Deportes kanalus ir ACB bei EuroCup rungtynes.",
+"Couldn't download the update. Check the connection and try again.": "Nepavyko atsisiųsti atnaujinimo. Patikrinkite ryšį ir bandykite dar kartą.",
+"Second player fixes": "Antrojo grotuvo pataisymai",
+"Leaving the app while the second player played no longer freezes it, and a channel given to it stays on it.": "Išėjus iš programos, kol groja antrasis grotuvas, ji nebeužstringa, o jam atiduotas kanalas lieka jame.",
+"Search and guides": "Paieška ir programos",
+"Names are found with or without their spaces, and guides with relative links or +01:00 times now load.": "Pavadinimai randami su tarpais ir be jų, o programos su santykinėmis nuorodomis ar laikais +01:00 dabar įkeliamos.",
+"On phones": "Telefonuose",
+"The Search tab shows the whole video, and the sheets dim the screen right up to it.": "Paieškos skirtukas rodo visą vaizdo įrašą, o skydeliai patamsina ekraną iki pat jo.",
+"Typed channel numbers on big playlists, reminders in picture-in-picture, update download errors and starting with the TV.": "Įvesti kanalų numeriai dideliuose sąrašuose, priminimai vaizdo vaizde režimu, atnaujinimų atsisiuntimo klaidos ir paleidimas kartu su televizoriumi."
 }

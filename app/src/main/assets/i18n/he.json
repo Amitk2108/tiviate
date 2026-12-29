@@ -1497,5 +1497,13 @@
 "Recordings on more channels": "הקלטה בעוד ערוצים",
 "Channels whose server sends each viewer to a session address now record.": "ערוצים שהשרת שלהם שולח כל צופה לכתובת הפעלה מוקלטים עכשיו.",
 "Stalker archive and Sports": "ארכיון Stalker וספורט",
-"A portal channel's archive shows its whole week, and Sports finds Deportes channels and ACB and EuroCup games.": "הארכיון של ערוץ פורטל מציג שבוע שלם, וספורט מוצא ערוצי Deportes ומשחקי ACB ו-EuroCup."
+"A portal channel's archive shows its whole week, and Sports finds Deportes channels and ACB and EuroCup games.": "הארכיון של ערוץ פורטל מציג שבוע שלם, וספורט מוצא ערוצי Deportes ומשחקי ACB ו-EuroCup.",
+"Couldn't download the update. Check the connection and try again.": "לא ניתן היה להוריד את העדכון. בדקו את החיבור ונסו שוב.",
+"Second player fixes": "תיקונים בנגן השני",
+"Leaving the app while the second player played no longer freezes it, and a channel given to it stays on it.": "יציאה מהאפליקציה בזמן שהנגן השני מנגן כבר לא מקפיאה אותה, וערוץ שהועבר אליו נשאר בו.",
+"Search and guides": "חיפוש ומדריכים",
+"Names are found with or without their spaces, and guides with relative links or +01:00 times now load.": "שמות נמצאים עם רווחים או בלעדיהם, ומדריכים עם קישורים יחסיים או שעות כמו ‎+01:00 נטענים עכשיו.",
+"On phones": "בטלפונים",
+"The Search tab shows the whole video, and the sheets dim the screen right up to it.": "לשונית החיפוש מציגה את כל הווידאו, והחלוניות מעמעמות את המסך בדיוק עד אליו.",
+"Typed channel numbers on big playlists, reminders in picture-in-picture, update download errors and starting with the TV.": "מספרי ערוצים מוקלדים ברשימות גדולות, תזכורות בתמונה בתוך תמונה, שגיאות בהורדת עדכונים והפעלה יחד עם הטלוויזיה."
 }

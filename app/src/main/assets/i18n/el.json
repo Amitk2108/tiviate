@@ -1497,5 +1497,13 @@
 "Recordings on more channels": "Εγγραφές σε περισσότερα κανάλια",
 "Channels whose server sends each viewer to a session address now record.": "Κανάλια των οποίων ο διακομιστής στέλνει κάθε θεατή σε διεύθυνση συνεδρίας πλέον εγγράφονται.",
 "Stalker archive and Sports": "Αρχείο Stalker και Αθλητικά",
-"A portal channel's archive shows its whole week, and Sports finds Deportes channels and ACB and EuroCup games.": "Το αρχείο ενός καναλιού πύλης δείχνει όλη την εβδομάδα και τα Αθλητικά βρίσκουν κανάλια Deportes και αγώνες ACB και EuroCup."
+"A portal channel's archive shows its whole week, and Sports finds Deportes channels and ACB and EuroCup games.": "Το αρχείο ενός καναλιού πύλης δείχνει όλη την εβδομάδα και τα Αθλητικά βρίσκουν κανάλια Deportes και αγώνες ACB και EuroCup.",
+"Couldn't download the update. Check the connection and try again.": "Δεν ήταν δυνατή η λήψη της ενημέρωσης. Ελέγξτε τη σύνδεση και δοκιμάστε ξανά.",
+"Second player fixes": "Διορθώσεις στο δεύτερο πρόγραμμα αναπαραγωγής",
+"Leaving the app while the second player played no longer freezes it, and a channel given to it stays on it.": "Η έξοδος από την εφαρμογή ενώ παίζει το δεύτερο πρόγραμμα αναπαραγωγής δεν την παγώνει πια, και ένα κανάλι που του δόθηκε μένει σε αυτό.",
+"Search and guides": "Αναζήτηση και οδηγοί",
+"Names are found with or without their spaces, and guides with relative links or +01:00 times now load.": "Τα ονόματα βρίσκονται με ή χωρίς κενά, και οι οδηγοί με σχετικούς συνδέσμους ή ώρες +01:00 φορτώνουν πλέον.",
+"On phones": "Στα τηλέφωνα",
+"The Search tab shows the whole video, and the sheets dim the screen right up to it.": "Η καρτέλα Αναζήτηση δείχνει όλο το βίντεο, και τα παράθυρα σκουραίνουν την οθόνη ακριβώς ως αυτό.",
+"Typed channel numbers on big playlists, reminders in picture-in-picture, update download errors and starting with the TV.": "Πληκτρολογημένοι αριθμοί καναλιών σε μεγάλες λίστες, υπενθυμίσεις σε εικόνα σε εικόνα, σφάλματα λήψης ενημερώσεων και εκκίνηση με την τηλεόραση."
 }

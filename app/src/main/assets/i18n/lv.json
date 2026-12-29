@@ -1495,5 +1495,13 @@
 "Recordings on more channels": "Ieraksti vairāk kanālos",
 "Channels whose server sends each viewer to a session address now record.": "Tagad ierakstāmi kanāli, kuru serveris katru skatītāju novirza uz sesijas adresi.",
 "Stalker archive and Sports": "Stalker arhīvs un Sports",
-"A portal channel's archive shows its whole week, and Sports finds Deportes channels and ACB and EuroCup games.": "Portāla kanāla arhīvs rāda visu nedēļu, un Sports atrod Deportes kanālus un ACB un EuroCup spēles."
+"A portal channel's archive shows its whole week, and Sports finds Deportes channels and ACB and EuroCup games.": "Portāla kanāla arhīvs rāda visu nedēļu, un Sports atrod Deportes kanālus un ACB un EuroCup spēles.",
+"Couldn't download the update. Check the connection and try again.": "Atjauninājumu neizdevās lejupielādēt. Pārbaudiet savienojumu un mēģiniet vēlreiz.",
+"Second player fixes": "Otrā atskaņotāja labojumi",
+"Leaving the app while the second player played no longer freezes it, and a channel given to it stays on it.": "Iziešana no lietotnes, kamēr spēlē otrais atskaņotājs, to vairs nesasaldē, un tam nodotais kanāls paliek tajā.",
+"Search and guides": "Meklēšana un programmas",
+"Names are found with or without their spaces, and guides with relative links or +01:00 times now load.": "Nosaukumi tiek atrasti ar atstarpēm vai bez tām, un programmas ar relatīvām saitēm vai laikiem +01:00 tagad ielādējas.",
+"On phones": "Tālruņos",
+"The Search tab shows the whole video, and the sheets dim the screen right up to it.": "Cilne Meklēt rāda visu video, un paneļi aptumšo ekrānu tieši līdz tam.",
+"Typed channel numbers on big playlists, reminders in picture-in-picture, update download errors and starting with the TV.": "Ievadīti kanālu numuri lielos sarakstos, atgādinājumi attēls attēlā režīmā, atjauninājumu lejupielādes kļūdas un palaišana kopā ar televizoru."
 }

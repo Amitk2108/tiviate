@@ -1,4 +1,10 @@
 {
+  "0.9.31": [
+    {"title": "Second player fixes", "text": "Leaving the app while the second player played no longer freezes it, and a channel given to it stays on it."},
+    {"title": "Search and guides", "text": "Names are found with or without their spaces, and guides with relative links or +01:00 times now load."},
+    {"title": "On phones", "text": "The Search tab shows the whole video, and the sheets dim the screen right up to it."},
+    {"title": "Fixes from your reports", "text": "Typed channel numbers on big playlists, reminders in picture-in-picture, update download errors and starting with the TV."}
+  ],
   "0.9.30": [
     {"title": "Classic cable box guide", "text": "Settings → Appearance → Guide style: a flat blue TV guide with a big clock, like a cable box. TVs only."},
     {"title": "One bar on channels you can rewind", "text": "The seek bar is the only bar there, and the time left moves next to the programme's title."},

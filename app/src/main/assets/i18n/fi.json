@@ -1496,5 +1496,13 @@
 "Recordings on more channels": "Tallennus useammilta kanavilta",
 "Channels whose server sends each viewer to a session address now record.": "Kanavat, joiden palvelin ohjaa jokaisen katsojan istuntoosoitteeseen, tallentuvat nyt.",
 "Stalker archive and Sports": "Stalker-arkisto ja Urheilu",
-"A portal channel's archive shows its whole week, and Sports finds Deportes channels and ACB and EuroCup games.": "Portaalikanavan arkisto näyttää koko viikon, ja Urheilu löytää Deportes-kanavat sekä ACB- ja EuroCup-ottelut."
+"A portal channel's archive shows its whole week, and Sports finds Deportes channels and ACB and EuroCup games.": "Portaalikanavan arkisto näyttää koko viikon, ja Urheilu löytää Deportes-kanavat sekä ACB- ja EuroCup-ottelut.",
+"Couldn't download the update. Check the connection and try again.": "Päivitystä ei voitu ladata. Tarkista yhteys ja yritä uudelleen.",
+"Second player fixes": "Toisen soittimen korjaukset",
+"Leaving the app while the second player played no longer freezes it, and a channel given to it stays on it.": "Sovelluksesta poistuminen toisen soittimen soittaessa ei enää jäädytä sitä, ja sille annettu kanava pysyy siinä.",
+"Search and guides": "Haku ja oppaat",
+"Names are found with or without their spaces, and guides with relative links or +01:00 times now load.": "Nimet löytyvät välilyönneillä tai ilman, ja oppaat, joissa on suhteellisia linkkejä tai aikoja kuten +01:00, latautuvat nyt.",
+"On phones": "Puhelimissa",
+"The Search tab shows the whole video, and the sheets dim the screen right up to it.": "Haku-välilehti näyttää koko videon, ja paneelit himmentävät näytön tarkalleen videoon asti.",
+"Typed channel numbers on big playlists, reminders in picture-in-picture, update download errors and starting with the TV.": "Kirjoitetut kanavanumerot suurissa soittolistoissa, muistutukset kuva kuvassa -tilassa, päivitysten latausvirheet ja käynnistys television kanssa."
 }

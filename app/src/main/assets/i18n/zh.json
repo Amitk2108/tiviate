@@ -1495,5 +1495,13 @@
 "Recordings on more channels": "更多频道可以录制",
 "Channels whose server sends each viewer to a session address now record.": "服务器会把每位观众转到会话地址的频道现在可以录制了。",
 "Stalker archive and Sports": "Stalker 回看与体育",
-"A portal channel's archive shows its whole week, and Sports finds Deportes channels and ACB and EuroCup games.": "门户频道的回看显示整整一周，体育也能找到 Deportes 频道以及 ACB 和 EuroCup 比赛。"
+"A portal channel's archive shows its whole week, and Sports finds Deportes channels and ACB and EuroCup games.": "门户频道的回看显示整整一周，体育也能找到 Deportes 频道以及 ACB 和 EuroCup 比赛。",
+"Couldn't download the update. Check the connection and try again.": "无法下载更新。请检查网络连接后重试。",
+"Second player fixes": "第二播放器修复",
+"Leaving the app while the second player played no longer freezes it, and a channel given to it stays on it.": "第二播放器播放时离开应用不再卡死，交给它的频道也会留在它上面。",
+"Search and guides": "搜索和节目指南",
+"Names are found with or without their spaces, and guides with relative links or +01:00 times now load.": "名称有无空格都能找到，带相对链接或 +01:00 时间的节目指南现在可以加载。",
+"On phones": "手机上",
+"The Search tab shows the whole video, and the sheets dim the screen right up to it.": "搜索标签页显示完整视频，面板会将屏幕调暗到视频边缘为止。",
+"Typed channel numbers on big playlists, reminders in picture-in-picture, update download errors and starting with the TV.": "大型播放列表中输入的频道号、画中画中的提醒、更新下载错误以及随电视启动。"
 }

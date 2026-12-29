@@ -1497,5 +1497,13 @@
 "Recordings on more channels": "تسجيل المزيد من القنوات",
 "Channels whose server sends each viewer to a session address now record.": "القنوات التي يرسل خادمها كل مشاهد إلى عنوان جلسة خاص تُسجَّل الآن.",
 "Stalker archive and Sports": "أرشيف Stalker والرياضة",
-"A portal channel's archive shows its whole week, and Sports finds Deportes channels and ACB and EuroCup games.": "أرشيف قناة البوابة يعرض أسبوعه كاملاً، والرياضة تجد قنوات Deportes ومباريات ACB وEuroCup."
+"A portal channel's archive shows its whole week, and Sports finds Deportes channels and ACB and EuroCup games.": "أرشيف قناة البوابة يعرض أسبوعه كاملاً، والرياضة تجد قنوات Deportes ومباريات ACB وEuroCup.",
+"Couldn't download the update. Check the connection and try again.": "تعذّر تنزيل التحديث. تحقّق من الاتصال وحاول مرة أخرى.",
+"Second player fixes": "إصلاحات المشغّل الثاني",
+"Leaving the app while the second player played no longer freezes it, and a channel given to it stays on it.": "لم يعد التطبيق يتجمّد عند مغادرته أثناء تشغيل المشغّل الثاني، والقناة المُسندة إليه تبقى عليه.",
+"Search and guides": "البحث والأدلة",
+"Names are found with or without their spaces, and guides with relative links or +01:00 times now load.": "يُعثر على الأسماء مع المسافات أو بدونها، وتُحمَّل الآن الأدلة ذات الروابط النسبية أو الأوقات بصيغة ‎+01:00.",
+"On phones": "على الهواتف",
+"The Search tab shows the whole video, and the sheets dim the screen right up to it.": "يعرض تبويب البحث الفيديو كاملًا، وتُعتّم النوافذ الشاشة حتى الفيديو تمامًا.",
+"Typed channel numbers on big playlists, reminders in picture-in-picture, update download errors and starting with the TV.": "أرقام القنوات المكتوبة في القوائم الكبيرة، والتذكيرات في وضع صورة داخل صورة، وأخطاء تنزيل التحديث، والتشغيل مع التلفاز."
 }

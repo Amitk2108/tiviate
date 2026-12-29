@@ -318,6 +318,9 @@ class PhoneFeaturesTest {
         playFirstChannel()
         rule.onNodeWithTag("tab_search").performClick()
         rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("search_video") }
+        Thread.sleep(1_500) // GitHub #210: a look at the top of the video (the screen's background covered it)
+        InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand("screencap -p /sdcard/tiviate-phone/search_video.png").close()
+        Thread.sleep(800)
         rule.onNodeWithTag("search_field_input").performTextInput("beacon")
         rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("search_channel_0") }
         rule.onNodeWithTag("search_channel_0").performClick()

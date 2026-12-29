@@ -1490,5 +1490,13 @@
 "Recordings on more channels": "Opnemen op meer zenders",
 "Channels whose server sends each viewer to a session address now record.": "Zenders waarvan de server elke kijker doorstuurt naar een sessieadres, kunnen nu worden opgenomen.",
 "Stalker archive and Sports": "Stalker-archief en Sport",
-"A portal channel's archive shows its whole week, and Sports finds Deportes channels and ACB and EuroCup games.": "Het archief van een portaalzender toont de hele week, en Sport vindt Deportes-zenders en ACB- en EuroCup-wedstrijden."
+"A portal channel's archive shows its whole week, and Sports finds Deportes channels and ACB and EuroCup games.": "Het archief van een portaalzender toont de hele week, en Sport vindt Deportes-zenders en ACB- en EuroCup-wedstrijden.",
+"Couldn't download the update. Check the connection and try again.": "De update kon niet worden gedownload. Controleer de verbinding en probeer het opnieuw.",
+"Second player fixes": "Verbeteringen aan de tweede speler",
+"Leaving the app while the second player played no longer freezes it, and a channel given to it stays on it.": "De app verlaten terwijl de tweede speler speelt, laat hem niet meer vastlopen, en een kanaal dat eraan gegeven is, blijft erop.",
+"Search and guides": "Zoeken en gidsen",
+"Names are found with or without their spaces, and guides with relative links or +01:00 times now load.": "Namen worden met of zonder spaties gevonden, en gidsen met relatieve links of tijden als +01:00 laden nu.",
+"On phones": "Op telefoons",
+"The Search tab shows the whole video, and the sheets dim the screen right up to it.": "Het tabblad Zoeken toont de hele video, en de panelen dimmen het scherm precies tot aan de video.",
+"Typed channel numbers on big playlists, reminders in picture-in-picture, update download errors and starting with the TV.": "Getypte kanaalnummers bij grote playlists, herinneringen in beeld-in-beeld, fouten bij het downloaden van updates en starten met de tv."
 }

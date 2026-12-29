@@ -71,6 +71,16 @@ class ChannelRepositoryTest {
         assertEquals(emptyList<String>(), names("Ember"))
     }
 
+    /** Report 445: a typed number picks its place in the group, reading only up to it; out of range is no channel. */
+    @Test
+    fun aNumberPicksItsPlaceInTheGroup() = runBlocking {
+        val pid = seed()
+        assertEquals("C", repo.channelAt(pid, Category.All, 3)?.name)
+        assertEquals("C", repo.channelAt(pid, Category.Group("News"), 2)?.name)
+        assertEquals(null, repo.channelAt(pid, Category.All, 5))
+        assertEquals(null, repo.channelAt(pid, Category.All, 0))
+    }
+
     /** Reddit: an empty Catch-up group kept the remote stuck; it comes back at start only when a channel has an archive. */
     @Test
     fun aSavedCatchupGroupComesBackOnlyWithAnArchive() = runBlocking {
@@ -739,6 +749,9 @@ class ChannelRepositoryTest {
         // The same channel's repeats are its extra sources.
         val siblings = folded.siblingSources(own)
         assertEquals(listOf("s1", "s2"), siblings.map { it.channel.streamUrl })
+        // A number picks the place as listed: News One's repeats aren't rows, so place 2 is Sport Two.
+        assertEquals("Sport Two", folded.channelAt(pid, Category.All, 2)?.name)
+        assertEquals(null, folded.channelAt(pid, Category.All, 3))
     }
 
     /** Reddit (Mi Box user): favourites from every enabled playlist in one list, playlist by playlist; hidden channels stay out. */

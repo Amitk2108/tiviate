@@ -1497,5 +1497,13 @@
 "Recordings on more channels": "Daha fazla kanalda kayıt",
 "Channels whose server sends each viewer to a session address now record.": "Sunucusu her izleyiciyi bir oturum adresine yönlendiren kanallar artık kaydedilebiliyor.",
 "Stalker archive and Sports": "Stalker arşivi ve Spor",
-"A portal channel's archive shows its whole week, and Sports finds Deportes channels and ACB and EuroCup games.": "Bir portal kanalının arşivi tüm haftayı gösteriyor, Spor da Deportes kanallarını ve ACB ile EuroCup maçlarını buluyor."
+"A portal channel's archive shows its whole week, and Sports finds Deportes channels and ACB and EuroCup games.": "Bir portal kanalının arşivi tüm haftayı gösteriyor, Spor da Deportes kanallarını ve ACB ile EuroCup maçlarını buluyor.",
+"Couldn't download the update. Check the connection and try again.": "Güncelleme indirilemedi. Bağlantıyı kontrol edip tekrar deneyin.",
+"Second player fixes": "İkinci oynatıcı düzeltmeleri",
+"Leaving the app while the second player played no longer freezes it, and a channel given to it stays on it.": "İkinci oynatıcı oynarken uygulamadan çıkmak artık onu dondurmuyor, ona verilen kanal da onda kalıyor.",
+"Search and guides": "Arama ve rehberler",
+"Names are found with or without their spaces, and guides with relative links or +01:00 times now load.": "Adlar boşluklu da boşluksuz da bulunuyor, göreli bağlantılı ya da +01:00 saatli rehberler artık yükleniyor.",
+"On phones": "Telefonlarda",
+"The Search tab shows the whole video, and the sheets dim the screen right up to it.": "Ara sekmesi videonun tamamını gösteriyor, paneller de ekranı tam videoya kadar karartıyor.",
+"Typed channel numbers on big playlists, reminders in picture-in-picture, update download errors and starting with the TV.": "Büyük listelerde yazılan kanal numaraları, resim içinde resimde hatırlatıcılar, güncelleme indirme hataları ve TV ile birlikte açılma."
 }

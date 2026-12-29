@@ -1495,5 +1495,13 @@
 "Recordings on more channels": "Gravações em mais canais",
 "Channels whose server sends each viewer to a session address now record.": "Canais cujo servidor manda cada espectador para um endereço de sessão agora gravam.",
 "Stalker archive and Sports": "Arquivo Stalker e Esportes",
-"A portal channel's archive shows its whole week, and Sports finds Deportes channels and ACB and EuroCup games.": "O arquivo de um canal do portal mostra a semana inteira, e Esportes encontra canais Deportes e jogos da ACB e da EuroCup."
+"A portal channel's archive shows its whole week, and Sports finds Deportes channels and ACB and EuroCup games.": "O arquivo de um canal do portal mostra a semana inteira, e Esportes encontra canais Deportes e jogos da ACB e da EuroCup.",
+"Couldn't download the update. Check the connection and try again.": "Não foi possível baixar a atualização. Verifique a conexão e tente de novo.",
+"Second player fixes": "Correções do segundo player",
+"Leaving the app while the second player played no longer freezes it, and a channel given to it stays on it.": "Sair do app enquanto o segundo player toca não o trava mais, e um canal passado para ele fica nele.",
+"Search and guides": "Busca e guias",
+"Names are found with or without their spaces, and guides with relative links or +01:00 times now load.": "Os nomes são encontrados com ou sem espaços, e guias com links relativos ou horários +01:00 agora carregam.",
+"On phones": "Nos celulares",
+"The Search tab shows the whole video, and the sheets dim the screen right up to it.": "A aba Buscar mostra o vídeo inteiro, e os painéis escurecem a tela até ele.",
+"Typed channel numbers on big playlists, reminders in picture-in-picture, update download errors and starting with the TV.": "Números de canal digitados em listas grandes, lembretes no picture-in-picture, erros ao baixar atualizações e iniciar com a TV."
 }

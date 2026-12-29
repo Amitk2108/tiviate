@@ -108,6 +108,7 @@ class SecondPlayerTest {
     /** The picture moves into the guide's preview and back to fullscreen while mpv plays: mpv keeps it, the app answers. */
     @Test
     fun theSecondPlayerFollowsThePictureIntoTheGuideAndBack() {
+        org.junit.Assume.assumeTrue("TVs: Right opens the guide", app.tiviate.ui.forcedFormFactor == app.tiviate.ui.FormFactor.TV)
         val engine = graph.player.engine
         onMain { engine.switchPlayer() }
         rule.waitUntil(20_000) { engine.onSecondPlayer && engine.state.value.isPlaying }

@@ -1,6 +1,5 @@
 package app.tiviate
 
-import android.app.Application
 import android.os.Bundle
 import androidx.test.runner.AndroidJUnitRunner
 import app.tiviate.data.GuideStyle
@@ -21,10 +20,13 @@ class TiviateTestRunner : AndroidJUnitRunner() {
         super.onCreate(arguments)
     }
 
-    override fun callApplicationOnCreate(app: Application) {
-        super.callApplicationOnCreate(app)
+    override fun onStart() {
         // An installed test APK counts as an update: after each "pm clear" every test would open on What's New.
-        // Marked seen here; Release0928Test sets it lower itself to see the dialog.
-        kotlinx.coroutines.runBlocking { (app as TiviateApp).graph.settings.update { it.copy(seenVersionCode = BuildConfig.VERSION_CODE, guideStyle = if (cable) GuideStyle.CABLE else it.guideStyle) } }
+        // Marked seen here; Release0928Test sets it lower itself to see the dialog. Done on this (instrumentation) thread before
+        // the tests, not in callApplicationOnCreate: a cold debug build took over 10 s there and Android killed the app at start.
+        waitForIdleSync() // the main thread first finishes the app's own onCreate (which makes the graph)
+        val app = targetContext.applicationContext as TiviateApp
+        kotlinx.coroutines.runBlocking { app.graph.settings.update { it.copy(seenVersionCode = BuildConfig.VERSION_CODE, guideStyle = if (cable) GuideStyle.CABLE else it.guideStyle) } }
+        super.onStart()
     }
 }

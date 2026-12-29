@@ -1,0 +1,1 @@
+Fixed: the second player froze when leaving the app and dropped channels given to it; search finds names with or without spaces; guides with relative links or +01:00 times load; phones: the Search tab shows the whole video and sheets dim up to it; typed channel numbers on big playlists; reminders in picture-in-picture; update download errors; starting with the TV.

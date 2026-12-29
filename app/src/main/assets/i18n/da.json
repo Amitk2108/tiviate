@@ -1492,5 +1492,13 @@
 "Recordings on more channels": "Optagelser på flere kanaler",
 "Channels whose server sends each viewer to a session address now record.": "Kanaler, hvis server sender hver seer videre til en sessionsadresse, kan nu optages.",
 "Stalker archive and Sports": "Stalker-arkiv og Sport",
-"A portal channel's archive shows its whole week, and Sports finds Deportes channels and ACB and EuroCup games.": "En portalkanals arkiv viser hele ugen, og Sport finder Deportes-kanaler og ACB- og EuroCup-kampe."
+"A portal channel's archive shows its whole week, and Sports finds Deportes channels and ACB and EuroCup games.": "En portalkanals arkiv viser hele ugen, og Sport finder Deportes-kanaler og ACB- og EuroCup-kampe.",
+"Couldn't download the update. Check the connection and try again.": "Opdateringen kunne ikke hentes. Tjek forbindelsen, og prøv igen.",
+"Second player fixes": "Rettelser i den anden afspiller",
+"Leaving the app while the second player played no longer freezes it, and a channel given to it stays on it.": "At forlade appen, mens den anden afspiller spiller, får den ikke længere til at fryse, og en kanal givet til den bliver på den.",
+"Search and guides": "Søgning og guider",
+"Names are found with or without their spaces, and guides with relative links or +01:00 times now load.": "Navne findes med eller uden mellemrum, og guider med relative links eller tider som +01:00 indlæses nu.",
+"On phones": "På telefoner",
+"The Search tab shows the whole video, and the sheets dim the screen right up to it.": "Fanen Søg viser hele videoen, og arkene dæmper skærmen helt op til den.",
+"Typed channel numbers on big playlists, reminders in picture-in-picture, update download errors and starting with the TV.": "Indtastede kanalnumre på store playlister, påmindelser i billede-i-billede, fejl ved hentning af opdateringer og start sammen med tv'et."
 }

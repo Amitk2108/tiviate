@@ -1497,5 +1497,13 @@
 "Recordings on more channels": "আরও চ্যানেলে রেকর্ডিং",
 "Channels whose server sends each viewer to a session address now record.": "যেসব চ্যানেলের সার্ভার প্রত্যেক দর্শককে একটি সেশন ঠিকানায় পাঠায়, সেগুলো এখন রেকর্ড হয়।",
 "Stalker archive and Sports": "Stalker আর্কাইভ ও স্পোর্টস",
-"A portal channel's archive shows its whole week, and Sports finds Deportes channels and ACB and EuroCup games.": "পোর্টাল চ্যানেলের আর্কাইভে পুরো সপ্তাহ দেখায়, আর স্পোর্টস Deportes চ্যানেল এবং ACB ও EuroCup খেলা খুঁজে পায়।"
+"A portal channel's archive shows its whole week, and Sports finds Deportes channels and ACB and EuroCup games.": "পোর্টাল চ্যানেলের আর্কাইভে পুরো সপ্তাহ দেখায়, আর স্পোর্টস Deportes চ্যানেল এবং ACB ও EuroCup খেলা খুঁজে পায়।",
+"Couldn't download the update. Check the connection and try again.": "আপডেট ডাউনলোড করা যায়নি। সংযোগ দেখে আবার চেষ্টা করুন।",
+"Second player fixes": "দ্বিতীয় প্লেয়ারের সংশোধন",
+"Leaving the app while the second player played no longer freezes it, and a channel given to it stays on it.": "দ্বিতীয় প্লেয়ার চলার সময় অ্যাপ ছাড়লে এটি আর আটকে যায় না, আর এতে দেওয়া চ্যানেল এতেই থাকে।",
+"Search and guides": "সার্চ ও গাইড",
+"Names are found with or without their spaces, and guides with relative links or +01:00 times now load.": "নাম স্পেস সহ বা ছাড়া খুঁজে পাওয়া যায়, আর আপেক্ষিক লিংক বা +01:00 সময়ের গাইড এখন লোড হয়।",
+"On phones": "ফোনে",
+"The Search tab shows the whole video, and the sheets dim the screen right up to it.": "সার্চ ট্যাবে পুরো ভিডিও দেখা যায়, আর শিটগুলো ভিডিও পর্যন্ত স্ক্রিন ঝাপসা করে।",
+"Typed channel numbers on big playlists, reminders in picture-in-picture, update download errors and starting with the TV.": "বড় প্লেলিস্টে টাইপ করা চ্যানেল নম্বর, পিকচার-ইন-পিকচারে রিমাইন্ডার, আপডেট ডাউনলোডের ত্রুটি এবং টিভির সাথে চালু হওয়া।"
 }

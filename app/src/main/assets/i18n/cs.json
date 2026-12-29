@@ -1496,5 +1496,13 @@
 "Recordings on more channels": "Nahrávání více kanálů",
 "Channels whose server sends each viewer to a session address now record.": "Kanály, jejichž server posílá každého diváka na adresu relace, se nyní nahrávají.",
 "Stalker archive and Sports": "Archiv Stalker a Sport",
-"A portal channel's archive shows its whole week, and Sports finds Deportes channels and ACB and EuroCup games.": "Archiv kanálu portálu ukazuje celý týden a Sport najde kanály Deportes a zápasy ACB a EuroCup."
+"A portal channel's archive shows its whole week, and Sports finds Deportes channels and ACB and EuroCup games.": "Archiv kanálu portálu ukazuje celý týden a Sport najde kanály Deportes a zápasy ACB a EuroCup.",
+"Couldn't download the update. Check the connection and try again.": "Aktualizaci se nepodařilo stáhnout. Zkontrolujte připojení a zkuste to znovu.",
+"Second player fixes": "Opravy druhého přehrávače",
+"Leaving the app while the second player played no longer freezes it, and a channel given to it stays on it.": "Odchod z aplikace během přehrávání druhým přehrávačem ji už nezamrzne a kanál mu předaný na něm zůstane.",
+"Search and guides": "Hledání a programy",
+"Names are found with or without their spaces, and guides with relative links or +01:00 times now load.": "Názvy se najdou s mezerami i bez nich a programy s relativními odkazy nebo časy +01:00 se nyní načtou.",
+"On phones": "Na telefonech",
+"The Search tab shows the whole video, and the sheets dim the screen right up to it.": "Karta Hledat ukazuje celé video a panely ztmaví obrazovku přesně až k němu.",
+"Typed channel numbers on big playlists, reminders in picture-in-picture, update download errors and starting with the TV.": "Zadaná čísla kanálů ve velkých playlistech, připomínky v režimu obraz v obraze, chyby stahování aktualizací a spouštění s televizí."
 }

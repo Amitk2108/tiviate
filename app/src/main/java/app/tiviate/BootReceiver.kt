@@ -3,8 +3,9 @@ package app.tiviate
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.launch
 
 /**
  * "Start Tiviate when the TV turns on". Works on Fire TV and Android TV up to Android 9; newer
@@ -13,9 +14,17 @@ import kotlinx.coroutines.runBlocking
 class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val app = context.applicationContext as? TiviateApp ?: return
-        val enabled = runBlocking { app.graph.settings.settings.first().autoStartOnBoot } // a small local read
         // Google Play builds don't start with the TV (it needs "Display over other apps"; a Tiviate backup may have it on).
-        if (!enabled || BuildConfig.PLAY) return
-        context.startActivity(Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        if (BuildConfig.PLAY) return
+        // Read off the main thread: while the device boots, the settings file can take many seconds (ANR on the phone image, 29 Dec).
+        val pending = goAsync()
+        app.graph.appScope.launch(Dispatchers.IO) {
+            try {
+                if (app.graph.settings.settings.first().autoStartOnBoot)
+                    context.startActivity(Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            } finally {
+                pending.finish()
+            }
+        }
     }
 }

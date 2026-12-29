@@ -70,11 +70,11 @@ object ChannelQuery {
      */
     fun select(
         playlistId: Long, category: Category, sort: ChannelSort, columns: String = "c.*", includeHidden: Boolean = false, foldRepeats: Boolean = false,
-        qualityFirst: Int = 0, limit: Int = 0,
+        qualityFirst: Int = 0, limit: Int = 0, offset: Int = 0,
     ): SimpleSQLiteQuery {
         val p = parts(playlistId, category, sort, includeHidden)
         val listed = if (foldRepeats) "${p.where} AND $NOT_A_REPEAT" else p.where
-        val cap = if (limit > 0) " LIMIT $limit" else ""
+        val cap = if (limit > 0) " LIMIT $limit" + (if (offset > 0) " OFFSET $offset" else "") else ""
         if (qualityFirst <= 0) return SimpleSQLiteQuery("SELECT $columns FROM ${p.from} WHERE $listed ORDER BY ${p.orderBy}$cap", p.args.toTypedArray())
         // The better copy must be in the same list: the list's own conditions, asked of it (as `q`) with the same arguments.
         val fitC = fit("c", qualityFirst)

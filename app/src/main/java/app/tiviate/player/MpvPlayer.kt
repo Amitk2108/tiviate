@@ -141,12 +141,15 @@ internal class MpvPlayer(private val context: Context) {
 
     fun attach(target: Surface) {
         if (mpv == null || surface === target) return
-        if (surface != null) detach()
+        // From one surface to another: the video track rests meanwhile, as taking the picture output away mid-stream stalls mpv.
+        val moving = surface != null
+        if (moving) { onMpv(Unit) { m -> m.setPropertyString("vid", "no") }; detach() }
         surface = target
         onMpv(Unit) { m ->
             m.attachSurface(target)
             m.setOptionString("force-window", "yes")
             m.setPropertyString("vo", "gpu")
+            if (moving) m.setPropertyString("vid", "auto")
         }
     }
 

@@ -20,6 +20,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.composed
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Rect
@@ -29,6 +30,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
@@ -120,14 +122,21 @@ fun VideoHost(engine: PlaybackEngine) {
     }
 }
 
-/** A screen background with a (rounded) hole where the video shows through. [hole] is in this layout's coordinates. */
-fun Modifier.backgroundWithHole(color: Color, hole: () -> Rect?, cornerRadius: androidx.compose.ui.unit.Dp = 0.dp): Modifier = drawBehind {
-    val h = hole()
-    if (h == null) {
-        drawRect(color)
-    } else {
-        val r = cornerRadius.toPx()
-        val path = Path().apply { addRoundRect(androidx.compose.ui.geometry.RoundRect(h, CornerRadius(r, r))) }
-        clipPath(path, ClipOp.Difference) { drawRect(color) }
+/**
+ * A screen background with a (rounded) hole where the video shows through. [hole] is in the window's (root) coordinates, as
+ * [VideoSlot]'s onBounds gives them: a screen that starts below the status bar had the hole that much too low, and its
+ * background covered the top of the video (GitHub #210, phone Search).
+ */
+fun Modifier.backgroundWithHole(color: Color, hole: () -> Rect?, cornerRadius: androidx.compose.ui.unit.Dp = 0.dp): Modifier = composed {
+    var origin by remember { mutableStateOf(androidx.compose.ui.geometry.Offset.Zero) }
+    onGloballyPositioned { origin = it.positionInRoot() }.drawBehind {
+        val h = hole()?.translate(-origin)
+        if (h == null) {
+            drawRect(color)
+        } else {
+            val r = cornerRadius.toPx()
+            val path = Path().apply { addRoundRect(androidx.compose.ui.geometry.RoundRect(h, CornerRadius(r, r))) }
+            clipPath(path, ClipOp.Difference) { drawRect(color) }
+        }
     }
 }

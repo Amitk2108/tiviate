@@ -1497,5 +1497,13 @@
 "Recordings on more channels": "Запись большего числа каналов",
 "Channels whose server sends each viewer to a session address now record.": "Каналы, сервер которых перенаправляет каждого зрителя на адрес сеанса, теперь записываются.",
 "Stalker archive and Sports": "Архив Stalker и Спорт",
-"A portal channel's archive shows its whole week, and Sports finds Deportes channels and ACB and EuroCup games.": "Архив канала портала показывает всю неделю, а Спорт находит каналы Deportes и матчи ACB и EuroCup."
+"A portal channel's archive shows its whole week, and Sports finds Deportes channels and ACB and EuroCup games.": "Архив канала портала показывает всю неделю, а Спорт находит каналы Deportes и матчи ACB и EuroCup.",
+"Couldn't download the update. Check the connection and try again.": "Не удалось скачать обновление. Проверьте подключение и попробуйте ещё раз.",
+"Second player fixes": "Исправления второго плеера",
+"Leaving the app while the second player played no longer freezes it, and a channel given to it stays on it.": "Выход из приложения, пока играет второй плеер, больше не замораживает его, а переданный ему канал остаётся на нём.",
+"Search and guides": "Поиск и телегиды",
+"Names are found with or without their spaces, and guides with relative links or +01:00 times now load.": "Названия находятся с пробелами и без, а телегиды с относительными ссылками или временем вида +01:00 теперь загружаются.",
+"On phones": "На телефонах",
+"The Search tab shows the whole video, and the sheets dim the screen right up to it.": "Вкладка «Поиск» показывает всё видео, а панели затемняют экран ровно до него.",
+"Typed channel numbers on big playlists, reminders in picture-in-picture, update download errors and starting with the TV.": "Набранные номера каналов в больших плейлистах, напоминания в режиме «картинка в картинке», ошибки загрузки обновлений и запуск вместе с телевизором."
 }

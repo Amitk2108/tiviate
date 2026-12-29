@@ -1492,5 +1492,13 @@
 "Recordings on more channels": "Înregistrări pe mai multe canale",
 "Channels whose server sends each viewer to a session address now record.": "Canalele al căror server trimite fiecare spectator la o adresă de sesiune se înregistrează acum.",
 "Stalker archive and Sports": "Arhiva Stalker și Sport",
-"A portal channel's archive shows its whole week, and Sports finds Deportes channels and ACB and EuroCup games.": "Arhiva unui canal de portal arată toată săptămâna, iar Sport găsește canalele Deportes și meciurile ACB și EuroCup."
+"A portal channel's archive shows its whole week, and Sports finds Deportes channels and ACB and EuroCup games.": "Arhiva unui canal de portal arată toată săptămâna, iar Sport găsește canalele Deportes și meciurile ACB și EuroCup.",
+"Couldn't download the update. Check the connection and try again.": "Actualizarea nu a putut fi descărcată. Verificați conexiunea și încercați din nou.",
+"Second player fixes": "Remedieri ale celui de-al doilea player",
+"Leaving the app while the second player played no longer freezes it, and a channel given to it stays on it.": "Ieșirea din aplicație în timp ce cântă al doilea player nu o mai blochează, iar un canal dat lui rămâne pe el.",
+"Search and guides": "Căutare și ghiduri",
+"Names are found with or without their spaces, and guides with relative links or +01:00 times now load.": "Numele sunt găsite cu sau fără spații, iar ghidurile cu linkuri relative sau ore +01:00 se încarcă acum.",
+"On phones": "Pe telefoane",
+"The Search tab shows the whole video, and the sheets dim the screen right up to it.": "Fila Căutare arată tot videoclipul, iar panourile întunecă ecranul exact până la el.",
+"Typed channel numbers on big playlists, reminders in picture-in-picture, update download errors and starting with the TV.": "Numere de canal tastate în liste mari, mementouri în imagine în imagine, erori la descărcarea actualizărilor și pornirea odată cu televizorul."
 }

@@ -1497,5 +1497,13 @@
 "Recordings on more channels": "Ghi được nhiều kênh hơn",
 "Channels whose server sends each viewer to a session address now record.": "Các kênh có máy chủ chuyển mỗi người xem tới một địa chỉ phiên giờ đã ghi được.",
 "Stalker archive and Sports": "Lưu trữ Stalker và Thể thao",
-"A portal channel's archive shows its whole week, and Sports finds Deportes channels and ACB and EuroCup games.": "Kho lưu trữ của kênh cổng hiển thị cả tuần, và Thể thao tìm thấy các kênh Deportes cùng các trận ACB và EuroCup."
+"A portal channel's archive shows its whole week, and Sports finds Deportes channels and ACB and EuroCup games.": "Kho lưu trữ của kênh cổng hiển thị cả tuần, và Thể thao tìm thấy các kênh Deportes cùng các trận ACB và EuroCup.",
+"Couldn't download the update. Check the connection and try again.": "Không tải được bản cập nhật. Hãy kiểm tra kết nối rồi thử lại.",
+"Second player fixes": "Sửa lỗi trình phát thứ hai",
+"Leaving the app while the second player played no longer freezes it, and a channel given to it stays on it.": "Rời ứng dụng khi trình phát thứ hai đang phát không còn làm ứng dụng bị treo, và kênh đã giao cho nó vẫn ở lại trên nó.",
+"Search and guides": "Tìm kiếm và lịch phát sóng",
+"Names are found with or without their spaces, and guides with relative links or +01:00 times now load.": "Tên được tìm thấy dù có hay không có dấu cách, và lịch phát sóng có liên kết tương đối hoặc giờ +01:00 giờ đã tải được.",
+"On phones": "Trên điện thoại",
+"The Search tab shows the whole video, and the sheets dim the screen right up to it.": "Thẻ Tìm kiếm hiển thị toàn bộ video, và các bảng làm tối màn hình vừa đến video.",
+"Typed channel numbers on big playlists, reminders in picture-in-picture, update download errors and starting with the TV.": "Số kênh nhập trên danh sách lớn, lời nhắc trong chế độ hình trong hình, lỗi tải bản cập nhật và khởi động cùng TV."
 }

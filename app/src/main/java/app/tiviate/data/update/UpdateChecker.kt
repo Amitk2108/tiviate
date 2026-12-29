@@ -132,6 +132,7 @@ object UpdateChecker {
             for (page in pages) {
                 if (runCatching { context.startActivity(page.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.isSuccess) break
             }
+            app.tiviate.data.EventLog.note("Update", "Install unknown apps isn't allowed for Tiviate yet: its settings page opened")
             return false
         }
         val uri = FileProvider.getUriForFile(context, "${context.packageName}.files", apk)
@@ -141,6 +142,8 @@ object UpdateChecker {
         // The system installer is asked by name; without one, Android chooses as before.
         val named = systemInstaller(context, view)?.let { Intent(view).setComponent(it) }
         if (named == null || runCatching { context.startActivity(named) }.isFailure) context.startActivity(view)
+        // The installer's own answer doesn't come back here: where the update stops, the log shows how far it got (report 477).
+        app.tiviate.data.EventLog.note("Update", "installer opened: ${named?.component?.packageName ?: "Android's choice"}")
         return true
     }
 

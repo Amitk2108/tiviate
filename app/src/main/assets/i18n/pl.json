@@ -1497,5 +1497,13 @@
 "Recordings on more channels": "Nagrywanie większej liczby kanałów",
 "Channels whose server sends each viewer to a session address now record.": "Kanały, których serwer przekierowuje każdego widza na adres sesji, teraz się nagrywają.",
 "Stalker archive and Sports": "Archiwum Stalker i Sport",
-"A portal channel's archive shows its whole week, and Sports finds Deportes channels and ACB and EuroCup games.": "Archiwum kanału portalu pokazuje cały tydzień, a Sport znajduje kanały Deportes oraz mecze ACB i EuroCup."
+"A portal channel's archive shows its whole week, and Sports finds Deportes channels and ACB and EuroCup games.": "Archiwum kanału portalu pokazuje cały tydzień, a Sport znajduje kanały Deportes oraz mecze ACB i EuroCup.",
+"Couldn't download the update. Check the connection and try again.": "Nie udało się pobrać aktualizacji. Sprawdź połączenie i spróbuj ponownie.",
+"Second player fixes": "Poprawki drugiego odtwarzacza",
+"Leaving the app while the second player played no longer freezes it, and a channel given to it stays on it.": "Wyjście z aplikacji, gdy gra drugi odtwarzacz, już jej nie zawiesza, a przekazany mu kanał na nim zostaje.",
+"Search and guides": "Wyszukiwanie i przewodniki",
+"Names are found with or without their spaces, and guides with relative links or +01:00 times now load.": "Nazwy znajdują się ze spacjami lub bez, a przewodniki z linkami względnymi lub godzinami +01:00 teraz się wczytują.",
+"On phones": "Na telefonach",
+"The Search tab shows the whole video, and the sheets dim the screen right up to it.": "Karta Szukaj pokazuje całe wideo, a panele przyciemniają ekran dokładnie do niego.",
+"Typed channel numbers on big playlists, reminders in picture-in-picture, update download errors and starting with the TV.": "Wpisywane numery kanałów na dużych listach, przypomnienia w obrazie w obrazie, błędy pobierania aktualizacji i start razem z telewizorem."
 }

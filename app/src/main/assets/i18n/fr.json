@@ -1493,5 +1493,13 @@
 "Recordings on more channels": "Enregistrements sur plus de chaînes",
 "Channels whose server sends each viewer to a session address now record.": "Les chaînes dont le serveur envoie chaque spectateur vers une adresse de session s'enregistrent désormais.",
 "Stalker archive and Sports": "Archive Stalker et Sports",
-"A portal channel's archive shows its whole week, and Sports finds Deportes channels and ACB and EuroCup games.": "L'archive d'une chaîne de portail montre toute la semaine, et Sports trouve les chaînes Deportes et les matchs de l'ACB et de l'EuroCup."
+"A portal channel's archive shows its whole week, and Sports finds Deportes channels and ACB and EuroCup games.": "L'archive d'une chaîne de portail montre toute la semaine, et Sports trouve les chaînes Deportes et les matchs de l'ACB et de l'EuroCup.",
+"Couldn't download the update. Check the connection and try again.": "Impossible de télécharger la mise à jour. Vérifiez la connexion et réessayez.",
+"Second player fixes": "Corrections du second lecteur",
+"Leaving the app while the second player played no longer freezes it, and a channel given to it stays on it.": "Quitter l'appli pendant que le second lecteur joue ne la fige plus, et une chaîne qui lui est confiée y reste.",
+"Search and guides": "Recherche et guides",
+"Names are found with or without their spaces, and guides with relative links or +01:00 times now load.": "Les noms sont trouvés avec ou sans espaces, et les guides aux liens relatifs ou aux heures +01:00 se chargent désormais.",
+"On phones": "Sur téléphone",
+"The Search tab shows the whole video, and the sheets dim the screen right up to it.": "L'onglet Recherche montre toute la vidéo, et les panneaux assombrissent l'écran jusqu'à elle.",
+"Typed channel numbers on big playlists, reminders in picture-in-picture, update download errors and starting with the TV.": "Numéros de chaîne tapés sur les grandes listes, rappels en image dans l'image, erreurs de téléchargement des mises à jour et démarrage avec la TV."
 }

@@ -1497,5 +1497,13 @@
 "Recordings on more channels": "और चैनलों पर रिकॉर्डिंग",
 "Channels whose server sends each viewer to a session address now record.": "जिन चैनलों का सर्वर हर दर्शक को एक सेशन पते पर भेजता है, वे अब रिकॉर्ड होते हैं।",
 "Stalker archive and Sports": "Stalker आर्काइव और स्पोर्ट्स",
-"A portal channel's archive shows its whole week, and Sports finds Deportes channels and ACB and EuroCup games.": "पोर्टल चैनल का आर्काइव पूरा हफ़्ता दिखाता है, और स्पोर्ट्स Deportes चैनल तथा ACB और EuroCup मैच ढूँढता है।"
+"A portal channel's archive shows its whole week, and Sports finds Deportes channels and ACB and EuroCup games.": "पोर्टल चैनल का आर्काइव पूरा हफ़्ता दिखाता है, और स्पोर्ट्स Deportes चैनल तथा ACB और EuroCup मैच ढूँढता है।",
+"Couldn't download the update. Check the connection and try again.": "अपडेट डाउनलोड नहीं हो सका। कनेक्शन जाँचें और फिर से कोशिश करें।",
+"Second player fixes": "दूसरे प्लेयर के सुधार",
+"Leaving the app while the second player played no longer freezes it, and a channel given to it stays on it.": "दूसरा प्लेयर चलते समय ऐप छोड़ने पर अब वह अटकता नहीं, और उसे दिया गया चैनल उसी पर रहता है।",
+"Search and guides": "खोज और गाइड",
+"Names are found with or without their spaces, and guides with relative links or +01:00 times now load.": "नाम स्पेस के साथ या बिना मिल जाते हैं, और रिलेटिव लिंक या +01:00 समय वाली गाइड अब लोड होती हैं।",
+"On phones": "फ़ोन पर",
+"The Search tab shows the whole video, and the sheets dim the screen right up to it.": "खोज टैब पूरा वीडियो दिखाता है, और शीट वीडियो तक स्क्रीन को धुंधला करती हैं।",
+"Typed channel numbers on big playlists, reminders in picture-in-picture, update download errors and starting with the TV.": "बड़ी प्लेलिस्ट में टाइप किए चैनल नंबर, पिक्चर-इन-पिक्चर में रिमाइंडर, अपडेट डाउनलोड की गड़बड़ियाँ और टीवी के साथ शुरू होना।"
 }

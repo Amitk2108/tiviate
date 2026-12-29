@@ -2,6 +2,30 @@
 
 All notable changes to Tiviate. Versions follow `versionName` in `app/build.gradle.kts`.
 
+## 0.9.31 — 2026-12-29
+
+### Fixed
+- **Second player (mpv)**: leaving the app while mpv played froze Tiviate (mpv's decoder stalled when the picture's
+  surface went, and the screen waited for mpv). mpv's video track now rests while the surface is away or moves (the
+  sound goes on with "Keep playing in the background"), its decoder copies pictures out, and every mpv call runs on its
+  own thread with a short wait (a stuck mpv hands the channel to the usual player). A channel given to mpv comes back on
+  it with the app and follows the picture into the guide (report 480). Android 7 boxes, where mpv can't run, no longer
+  show the Player card (report 478).
+- **Search** finds "Sport Klub" for "Sportklub" and the other way round, from the start of a word (report 480).
+- **Guides** linked relative to the playlist (`url-tvg="epg.php?…"`) or without `http://` load (report 448), and guide
+  times written with a colon (`+01:00`) are read instead of dropping every programme.
+- **Phones** (#210): the Search tab no longer covers the top of the video with a black strip; the Playlists and Subtitle
+  sync sheets dim the screen right up to the video.
+- **Typed channel numbers**: one row is read instead of the whole group (report 445: a big playlist froze the box), and
+  the place counts the list as shown when repeats or quality copies play as one channel.
+- Media3's own timeouts restart the channel at once instead of reading as "no connection" (reports 279, 438); a channel
+  where "Every sound track on HLS channels" failed is remembered for a week (reports 427, 479); a reminder due in
+  picture-in-picture plays its programme there (report 455).
+- **Start with the TV** reads its setting off the screen's thread (Android could report Tiviate as not responding while
+  the device booted).
+- **Updates**: a failed download says so (it said "Couldn't check for updates") and the log shows how far an update got
+  (report 477).
+
 ## 0.9.30 — 2026-12-29
 
 ### New

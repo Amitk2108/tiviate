@@ -1497,5 +1497,13 @@
 "Recordings on more channels": "Снимање више канала",
 "Channels whose server sends each viewer to a session address now record.": "Канали чији сервер шаље сваког гледаоца на адресу сесије сада се снимају.",
 "Stalker archive and Sports": "Stalker архива и Спорт",
-"A portal channel's archive shows its whole week, and Sports finds Deportes channels and ACB and EuroCup games.": "Архива канала портала приказује целу недељу, а Спорт проналази канале Deportes и утакмице ACB и EuroCup."
+"A portal channel's archive shows its whole week, and Sports finds Deportes channels and ACB and EuroCup games.": "Архива канала портала приказује целу недељу, а Спорт проналази канале Deportes и утакмице ACB и EuroCup.",
+"Couldn't download the update. Check the connection and try again.": "Ажурирање није могло да се преузме. Проверите везу и покушајте поново.",
+"Second player fixes": "Исправке другог плејера",
+"Leaving the app while the second player played no longer freezes it, and a channel given to it stays on it.": "Излазак из апликације док свира други плејер је више не замрзава, а канал који му је дат остаје на њему.",
+"Search and guides": "Претрага и водичи",
+"Names are found with or without their spaces, and guides with relative links or +01:00 times now load.": "Имена се проналазе са размацима или без њих, а водичи са релативним линковима или временима +01:00 сада се учитавају.",
+"On phones": "На телефонима",
+"The Search tab shows the whole video, and the sheets dim the screen right up to it.": "Картица Претрага приказује цео видео, а панели затамњују екран тачно до њега.",
+"Typed channel numbers on big playlists, reminders in picture-in-picture, update download errors and starting with the TV.": "Укуцани бројеви канала на великим листама, подсетници у слици у слици, грешке при преузимању ажурирања и покретање са телевизором."
 }

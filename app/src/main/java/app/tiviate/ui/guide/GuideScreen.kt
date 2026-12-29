@@ -3,8 +3,6 @@ package app.tiviate.ui.guide
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
-import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.rounded.PlayCircle
 import app.tiviate.ui.player.backgroundWithHole
@@ -490,7 +488,6 @@ private fun GuideScreenBody() {
     }
     var previewRect by remember { mutableStateOf<androidx.compose.ui.geometry.Rect?>(null) }
     // The preview's bounds are on-screen; the guide column starts further right while the groups are open.
-    var guideOrigin by remember { mutableStateOf(androidx.compose.ui.geometry.Offset.Zero) }
     // Moving through the groups shows that group's channels after a short pause (no OK needed).
     LaunchedEffect(browsing) {
         val c = browsing ?: return@LaunchedEffect
@@ -562,11 +559,10 @@ private fun GuideScreenBody() {
     }
     Column(
         Modifier.weight(1f).fillMaxHeight()
-            .onGloballyPositioned { guideOrigin = it.positionInRoot() }
             .then(
                 // Report 248: Settings → Panel transparency reaches the guide over the video too (0 % keeps it as it was).
                 if (settings.guideOverlay) Modifier.background((if (cable) CableStyle.Background else Tokens.Background).copy(alpha = 0.82f * (1f - app.tiviate.ui.theme.ThemeState.transparency / 100f)))
-                else Modifier.backgroundWithHole(if (cable) CableStyle.Background else Tokens.Background, { previewRect?.translate(-guideOrigin) }, cornerRadius = if (cable) 0.dp else 10.dp),
+                else Modifier.backgroundWithHole(if (cable) CableStyle.Background else Tokens.Background, { previewRect }, cornerRadius = if (cable) 0.dp else 10.dp),
             )
             .testTag("guide_screen"),
     ) {

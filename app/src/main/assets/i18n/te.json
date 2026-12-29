@@ -1497,5 +1497,13 @@
 "Recordings on more channels": "మరిన్ని ఛానెల్‌లలో రికార్డింగ్",
 "Channels whose server sends each viewer to a session address now record.": "ప్రతి వీక్షకుడిని సెషన్ చిరునామాకు పంపే సర్వర్ ఉన్న ఛానెల్‌లు ఇప్పుడు రికార్డ్ అవుతాయి.",
 "Stalker archive and Sports": "Stalker ఆర్కైవ్ మరియు క్రీడలు",
-"A portal channel's archive shows its whole week, and Sports finds Deportes channels and ACB and EuroCup games.": "పోర్టల్ ఛానెల్ ఆర్కైవ్ మొత్తం వారాన్ని చూపిస్తుంది, క్రీడలు Deportes ఛానెల్‌లను మరియు ACB, EuroCup మ్యాచ్‌లను కనుగొంటుంది."
+"A portal channel's archive shows its whole week, and Sports finds Deportes channels and ACB and EuroCup games.": "పోర్టల్ ఛానెల్ ఆర్కైవ్ మొత్తం వారాన్ని చూపిస్తుంది, క్రీడలు Deportes ఛానెల్‌లను మరియు ACB, EuroCup మ్యాచ్‌లను కనుగొంటుంది.",
+"Couldn't download the update. Check the connection and try again.": "అప్‌డేట్ డౌన్‌లోడ్ కాలేదు. కనెక్షన్ చూసి మళ్లీ ప్రయత్నించండి.",
+"Second player fixes": "రెండో ప్లేయర్ సవరణలు",
+"Leaving the app while the second player played no longer freezes it, and a channel given to it stays on it.": "రెండో ప్లేయర్ ప్లే అవుతుండగా యాప్ నుంచి బయటకు వెళ్తే ఇక అది ఆగిపోదు, దానికి ఇచ్చిన ఛానెల్ దానిలోనే ఉంటుంది.",
+"Search and guides": "శోధన మరియు గైడ్‌లు",
+"Names are found with or without their spaces, and guides with relative links or +01:00 times now load.": "పేర్లు ఖాళీలతో లేదా లేకుండా దొరుకుతాయి, సాపేక్ష లింక్‌లు లేదా +01:00 సమయాల గైడ్‌లు ఇప్పుడు లోడ్ అవుతాయి.",
+"On phones": "ఫోన్‌లలో",
+"The Search tab shows the whole video, and the sheets dim the screen right up to it.": "శోధన ట్యాబ్ మొత్తం వీడియోను చూపుతుంది, షీట్‌లు వీడియో వరకు స్క్రీన్‌ను మసకబారుస్తాయి.",
+"Typed channel numbers on big playlists, reminders in picture-in-picture, update download errors and starting with the TV.": "పెద్ద ప్లేలిస్ట్‌లలో టైప్ చేసిన ఛానెల్ నంబర్‌లు, పిక్చర్-ఇన్-పిక్చర్‌లో రిమైండర్‌లు, అప్‌డేట్ డౌన్‌లోడ్ లోపాలు మరియు టీవీతో పాటు ప్రారంభం."
 }

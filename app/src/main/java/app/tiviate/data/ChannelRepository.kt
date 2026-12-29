@@ -134,7 +134,10 @@ class ChannelRepository(
     suspend fun favoriteAt(playlistId: Long, position: Int): ChannelEntity? = list(playlistId, Category.Favorites).getOrNull(position - 1)
 
     /** The channel at [place] (from 1) in [category], as listed: what a number picks where groups count from 1. */
-    suspend fun channelAt(playlistId: Long, category: Category, place: Int): ChannelEntity? = list(playlistId, category).getOrNull(place - 1)
+    // Report 445: the whole group was read for one number (tens of thousands of rows on a big list: the box froze); one row now,
+    // counted in the list as shown (repeats and quality copies folded, as zapping and placeOf count).
+    suspend fun channelAt(playlistId: Long, category: Category, place: Int): ChannelEntity? =
+        if (place < 1) null else orderedIds(playlistId, category, limit = 1, offset = place - 1).firstOrNull()?.let { db.channels().byId(it) }
 
     /** [channel]'s place (from 1) in [category]; null when it isn't listed there (opened from search, say). */
     suspend fun placeOf(playlistId: Long, category: Category, channel: ChannelEntity): Int? =
@@ -182,10 +185,10 @@ class ChannelRepository(
 
     /** Channels of [category] in list order (ids only), for zapping and positions. */
     // With the setting on, the browsing lists show one row per channel (repeats play as extra sources): zapping skips the repeats too.
-    private suspend fun orderedIds(playlistId: Long, category: Category): List<Long> {
+    private suspend fun orderedIds(playlistId: Long, category: Category, limit: Int = 0, offset: Int = 0): List<Long> {
         val fold = repeatsAsSources.first() && (category == Category.All || category is Category.Group)
         val quality = if (foldsQuality(category)) qualityFirst.first() else 0
-        return db.channels().idsRaw(ChannelQuery.select(playlistId, category, sortFor(category), columns = "c.id", foldRepeats = fold, qualityFirst = quality))
+        return db.channels().idsRaw(ChannelQuery.select(playlistId, category, sortFor(category), columns = "c.id", foldRepeats = fold, qualityFirst = quality, limit = limit, offset = offset))
     }
 
     @Volatile private var ranked = false

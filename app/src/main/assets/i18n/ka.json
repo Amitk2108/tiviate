@@ -1497,5 +1497,13 @@
 "Recordings on more channels": "ჩაწერა მეტ არხზე",
 "Channels whose server sends each viewer to a session address now record.": "არხები, რომელთა სერვერი თითოეულ მაყურებელს სესიის მისამართზე აგზავნის, ახლა იწერება.",
 "Stalker archive and Sports": "Stalker არქივი და სპორტი",
-"A portal channel's archive shows its whole week, and Sports finds Deportes channels and ACB and EuroCup games.": "პორტალის არხის არქივი მთელ კვირას აჩვენებს, სპორტი კი პოულობს Deportes არხებს და ACB და EuroCup მატჩებს."
+"A portal channel's archive shows its whole week, and Sports finds Deportes channels and ACB and EuroCup games.": "პორტალის არხის არქივი მთელ კვირას აჩვენებს, სპორტი კი პოულობს Deportes არხებს და ACB და EuroCup მატჩებს.",
+"Couldn't download the update. Check the connection and try again.": "განახლების ჩამოტვირთვა ვერ მოხერხდა. შეამოწმეთ კავშირი და სცადეთ ხელახლა.",
+"Second player fixes": "მეორე პლეერის შესწორებები",
+"Leaving the app while the second player played no longer freezes it, and a channel given to it stays on it.": "აპიდან გასვლა, როცა მეორე პლეერი უკრავს, აღარ ყინავს მას, და მისთვის გადაცემული არხი მასზე რჩება.",
+"Search and guides": "ძიება და გიდები",
+"Names are found with or without their spaces, and guides with relative links or +01:00 times now load.": "სახელები იძებნება ჰარით ან მის გარეშე, და ფარდობითი ბმულებით ან +01:00 დროებით გიდები ახლა იტვირთება.",
+"On phones": "ტელეფონებზე",
+"The Search tab shows the whole video, and the sheets dim the screen right up to it.": "ძიების ჩანართი მთელ ვიდეოს აჩვენებს, ხოლო პანელები ეკრანს ვიდეომდე აბნელებს.",
+"Typed channel numbers on big playlists, reminders in picture-in-picture, update download errors and starting with the TV.": "აკრეფილი არხის ნომრები დიდ სიებში, შეხსენებები სურათი-სურათში რეჟიმში, განახლების ჩამოტვირთვის შეცდომები და ტელევიზორთან ერთად ჩართვა."
 }
