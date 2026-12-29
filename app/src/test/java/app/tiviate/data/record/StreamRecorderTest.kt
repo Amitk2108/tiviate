@@ -98,6 +98,41 @@ class StreamRecorderTest {
         assertEquals("three connections (0 s, 3 s, 6 s)", "TSDATA".repeat(3), data)
     }
 
+    /**
+     * Report 435 (nobef): the server sends each viewer on to a session address, and the lists' links are relative to that
+     * one. Resolved against the address asked for, every list and segment was missed and the recording ended at once.
+     */
+    @Test
+    fun hlsBehindARedirectResolvesItsLinksWhereTheListCameFrom() {
+        routes["/tve/index.m3u8"] = { MockResponse().setResponseCode(302).setHeader("Location", "/s1/tve/index.m3u8") }
+        routes["/s1/tve/index.m3u8"] = { body("#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=900000\nv1/index.m3u8\n") }
+        // The media list asked for by its own address goes to another session address again.
+        routes["/s1/tve/v1/index.m3u8"] = { MockResponse().setResponseCode(302).setHeader("Location", "/s2/tve/v1/index.m3u8") }
+        routes["/s2/tve/v1/index.m3u8"] = { body("#EXTM3U\n#EXT-X-TARGETDURATION:4\n#EXT-X-MEDIA-SEQUENCE:1\n#EXTINF:4,\nseg1.ts\n#EXTINF:4,\nseg2.ts\n#EXT-X-ENDLIST\n") }
+        listOf(1, 2).forEach { n -> routes["/s2/tve/v1/seg$n.ts"] = { body("[$n]") } }
+        val (ext, data) = record("/tve/index.m3u8", untilMs = 60_000)
+        assertEquals("ts", ext)
+        assertEquals("[1][2]", data)
+    }
+
+    /** Report 435: the same with the sound in a list of its own (kept as a folder). */
+    @Test
+    fun aFolderBehindARedirectResolvesEachListWhereItCameFrom() {
+        routes["/tve/index.m3u8"] = { MockResponse().setResponseCode(302).setHeader("Location", "/s1/tve/index.m3u8") }
+        routes["/s1/tve/index.m3u8"] = {
+            body("#EXTM3U\n#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID=\"a\",NAME=\"en\",DEFAULT=YES,URI=\"a1/index.m3u8\"\n#EXT-X-STREAM-INF:BANDWIDTH=900000,AUDIO=\"a\"\nv1/index.m3u8\n")
+        }
+        val list = "#EXTM3U\n#EXT-X-TARGETDURATION:4\n#EXT-X-MEDIA-SEQUENCE:1\n#EXTINF:4,\nseg1.ts\n#EXT-X-ENDLIST\n"
+        listOf("v1", "a1").forEach { t ->
+            routes["/s1/tve/$t/index.m3u8"] = { MockResponse().setResponseCode(302).setHeader("Location", "/s2/tve/$t/index.m3u8") }
+            routes["/s2/tve/$t/index.m3u8"] = { body(list) }
+            routes["/s2/tve/$t/seg1.ts"] = { body("[$t]") }
+        }
+        val master = recordFolder("/tve/index.m3u8", untilMs = 60_000)
+        assertEquals("[v1]", File(master.parentFile, "video/0.ts").readText())
+        assertEquals("[a1]", File(master.parentFile, "audio0/0.ts").readText())
+    }
+
     @Test
     fun hlsFollowsTheBestVariantAndAppendsSegmentsOnce() {
         routes["/hls/master.m3u8"] = {

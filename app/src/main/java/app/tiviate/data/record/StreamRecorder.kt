@@ -181,8 +181,9 @@ class StreamRecorder(
         val head = source.buffer.snapshot(minOf(16L, source.buffer.size).toInt()).utf8()
         val hls = url.substringBefore('?').endsWith(".m3u8") || first.header("Content-Type").orEmpty().contains("mpegurl", ignoreCase = true) || Hls.isPlaylist(head)
         if (hls) {
+            // Report 435: a server that sends each viewer on to a session address; its lists' links are relative to that one.
             val text = first.use { it.body.string() }
-            recordHls(url, text, userAgent, headers, untilMs, open, openMaster, onProgress, folder, fromMs)
+            recordHls(first.request.url.toString(), text, userAgent, headers, untilMs, open, openMaster, onProgress, folder, fromMs)
         } else {
             recordPlain(url, first, userAgent, headers, untilMs, if (folder) Parts(openMaster(), partBytes, clock) else OneFile(open), onProgress)
         }
@@ -274,7 +275,7 @@ class StreamRecorder(
         val hls = url.substringBefore('?').endsWith(".m3u8") || first.header("Content-Type").orEmpty().contains("mpegurl", ignoreCase = true) || Hls.isPlaylist(head)
         if (hls) {
             val text = first.use { it.body.string() }
-            recordHls(url, text, userAgent, headers, untilMs, open, openMaster, onProgress) // a film's playlist ends
+            recordHls(first.request.url.toString(), text, userAgent, headers, untilMs, open, openMaster, onProgress) // a film's playlist ends
         } else {
             downloadPlain(url, first, userAgent, headers, open, onProgress, untilMs, plainExtension)
         }
@@ -383,6 +384,9 @@ class StreamRecorder(
         fromMs: Long? = null, // null: all the list holds (a download)
     ): Long {
         var playlistUrl = url
+        // Where the list last came from, after the server's redirects: its relative links are resolved against it (report
+        // 435), as the player does; the list itself is asked for at its own address again, as the player asks for it.
+        var base = url
         var text = firstText
         // Discussion #180: on a FAT32 drive a media list (no variants) is kept as a folder too, under a master list of one.
         if (folder && !Hls.isMaster(text)) {
@@ -399,7 +403,7 @@ class StreamRecorder(
                 return recordHlsFolder(text, variant, audio, subtitles, userAgent, headers, untilMs, openMaster, onProgress, fromMs)
             }
             playlistUrl = variant.uri
-            text = getText(playlistUrl, userAgent, headers)
+            fetch(playlistUrl, userAgent, headers).let { base = it.url; text = it.text }
         }
         var out: OutputStream? = null
         var total = 0L
@@ -408,7 +412,7 @@ class StreamRecorder(
         try {
             while (true) {
                 coroutineContext.ensureActive()
-                val media = Hls.media(text, playlistUrl)
+                val media = Hls.media(text, base)
                 if (media.encrypted) throw IOException("This stream is encrypted and can't be recorded")
                 if (fromMs != null && lastSequence < 0 && !media.ended) lastSequence = Hls.startOf(media, behind(media, fromMs)) - 1
                 val o = out ?: open(media.extension).also { o -> out = o; media.init?.let { total += copy(it, userAgent, headers, o) } }
@@ -422,7 +426,7 @@ class StreamRecorder(
                 if (media.ended || clock() >= untilMs) return total
                 pause((media.targetDurationMs / 2).coerceIn(1_000, 6_000))
                 text = try {
-                    getText(playlistUrl, userAgent, headers).also { failures = 0 }
+                    fetch(playlistUrl, userAgent, headers).also { failures = 0; base = it.url }.text
                 } catch (e: IOException) {
                     if (++failures > MAX_FAILURES) throw e
                     text
@@ -439,6 +443,8 @@ class StreamRecorder(
     /** One list of a recording kept as a folder (the picture, or one language's sound or subtitles), saved into [dir]. */
     private class Track(val url: String, val dir: File, val subtitles: Boolean = false) {
         var text = ""
+        /** Where [text] came from after redirects: its links are relative to it (report 435). */
+        var base = url
         var last = -1L
         var count = 0
         var failures = 0
@@ -460,17 +466,17 @@ class StreamRecorder(
         val root = masterFile.parentFile ?: throw IOException("No folder for the recording")
         val audioDirs = audio.indices.map { "audio$it" }
         // Subtitles are extra: a list that doesn't load is left out, and picture and sound record as before (review of #178).
-        val subtitleLists = subtitles.mapNotNull { s -> try { s to getText(s.uri, userAgent, headers) } catch (e: IOException) { null } }
+        val subtitleLists = subtitles.mapNotNull { s -> try { s to fetch(s.uri, userAgent, headers) } catch (e: IOException) { null } }
         val subtitleDirs = subtitleLists.indices.map { "subtitles$it" }
         val tracks = listOf(Track(variant.uri, File(root, "video"))) +
             audio.zip(audioDirs) { a, dir -> Track(a.uri, File(root, dir)) } +
-            subtitleLists.zip(subtitleDirs) { (s, text), dir -> Track(s.uri, File(root, dir), subtitles = true).also { it.text = text } }
-        tracks.forEach { if (!it.subtitles) it.text = getText(it.url, userAgent, headers) }
+            subtitleLists.zip(subtitleDirs) { (s, got), dir -> Track(s.uri, File(root, dir), subtitles = true).also { it.text = got.text; it.base = got.url } }
+        tracks.forEach { t -> if (!t.subtitles) fetch(t.url, userAgent, headers).let { t.text = it.text; t.base = it.url } }
 
         // Live windows of different lengths: each list starts as far back as the shortest one reaches (and no further
         // than the recording is wanted from), so the sound starts with the picture.
         // Subtitle lists don't shorten it (they may reach less far): they follow it.
-        val medias = tracks.map { Hls.media(it.text, it.url) }
+        val medias = tracks.map { Hls.media(it.text, it.base) }
         val shortest = tracks.zip(medias).filterNot { (t, m) -> t.subtitles || m.ended }.minOfOrNull { (_, m) -> m.segments.sumOf { it.durationMs } }
         val reach = if (shortest == null || fromMs == null || medias[0].ended) shortest else minOf(shortest, pictureReach(medias[0], fromMs))
         if (reach != null) tracks.zip(medias).forEach { (t, m) -> if (!m.ended) t.last = Hls.startOf(m, reach) - 1 }
@@ -486,7 +492,7 @@ class StreamRecorder(
                 coroutineContext.ensureActive()
                 for (t in tracks) {
                     if (t.ended) continue
-                    val media = Hls.media(t.text, t.url)
+                    val media = Hls.media(t.text, t.base)
                     if (media.encrypted) throw IOException("This stream is encrypted and can't be recorded")
                     t.targetMs = media.targetDurationMs
                     val list = t.list ?: run {
@@ -522,7 +528,7 @@ class StreamRecorder(
                 for (t in tracks) {
                     if (t.ended) continue
                     t.text = try {
-                        getText(t.url, userAgent, headers).also { t.failures = 0 }
+                        fetch(t.url, userAgent, headers).also { t.failures = 0; t.base = it.url }.text
                     } catch (e: IOException) {
                         // A subtitle list gone for good ends there; the recording goes on without it.
                         if (++t.failures > MAX_FAILURES) { if (t.subtitles) t.ended = true else throw e }
@@ -563,7 +569,11 @@ class StreamRecorder(
     private fun save(url: String, file: File, userAgent: String, headers: Map<String, String>): Long =
         file.outputStream().use { copy(url, userAgent, headers, it) }
 
-    private fun getText(url: String, userAgent: String, headers: Map<String, String>): String = get(url, userAgent, headers).use { it.body.string() }
+    /** A list's text and the address it really came from, after the server's redirects. */
+    private class Fetched(val url: String, val text: String)
+
+    private fun fetch(url: String, userAgent: String, headers: Map<String, String>): Fetched =
+        get(url, userAgent, headers).use { Fetched(it.request.url.toString(), it.body.string()) }
 
     private fun get(url: String, userAgent: String, headers: Map<String, String>): Response {
         val request = Request.Builder().url(url).header("User-Agent", userAgent).apply { headers.forEach { (k, v) -> header(k, v) } }.build()
