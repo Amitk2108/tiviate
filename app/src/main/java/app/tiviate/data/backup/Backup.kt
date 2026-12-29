@@ -24,7 +24,15 @@ class Backup(private val db: TiviateDatabase, private val settings: SettingsStor
         "watch_progress", "vod_mark", "title_pref",
     )
 
-    suspend fun toJson(nowMs: Long = System.currentTimeMillis()): String = withContext(Dispatchers.IO) {
+    /**
+     * The whole setup for the move to the Google Play build on this same device (owner: "nothing lost, even the smallest
+     * setting"): [toJson] plus this device's own settings (sign-ins, keys, sync setup) and [prefs], the small stores kept
+     * outside the settings (AppMove). Only which version was last seen stays behind, so What's New still shows.
+     */
+    suspend fun toMoveJson(prefs: JSONObject, nowMs: Long = System.currentTimeMillis()): String = JSONObject(toJson(nowMs, forMove = true))
+        .put("move", true).put("prefs", prefs).toString(1)
+
+    suspend fun toJson(nowMs: Long = System.currentTimeMillis(), forMove: Boolean = false): String = withContext(Dispatchers.IO) {
         val sql = db.openHelper.readableDatabase
         val out = JSONObject()
             .put("app", app.tiviate.APP_NAME)
@@ -49,7 +57,7 @@ class Backup(private val db: TiviateDatabase, private val settings: SettingsStor
             ),
         )
         // This device's own sync setup (and its passwords) stays here.
-        out.put("settings", encodeSettings(settings.exportRaw().filterKeys { !app.tiviate.data.SettingsStore.deviceOnly(it) }))
+        out.put("settings", encodeSettings(settings.exportRaw().filterKeys { if (forMove) it !in MOVE_LOCAL else !app.tiviate.data.SettingsStore.deviceOnly(it) }))
         out.toString(1)
     }
 
@@ -132,6 +140,8 @@ class Backup(private val db: TiviateDatabase, private val settings: SettingsStor
     suspend fun restore(json: String, own: (String) -> Boolean = app.tiviate.data.SettingsStore::deviceOnly, reloadPlaylist: suspend (Long) -> Unit) {
         val root = JSONObject(json)
         checkHeader(root)
+        // The move from the other build on this device brings its own sign-ins and sync setup too ([toMoveJson]).
+        val own: (String) -> Boolean = if (root.optBoolean("move")) { k -> k in MOVE_LOCAL } else own
         val t = root.getJSONObject("tables")
         withContext(Dispatchers.IO) {
             val sql = db.openHelper.writableDatabase
@@ -241,6 +251,9 @@ class Backup(private val db: TiviateDatabase, private val settings: SettingsStor
         }
 
         const val FORMAT = 1
+
+        /** What a move leaves where it was: which version this copy last showed What's New for, and its update check. */
+        val MOVE_LOCAL = setOf("seen_version_code", "last_update_check")
 
         /** Every table, children before parents, cleared before a restore. */
         private val CLEAR_ORDER = listOf(

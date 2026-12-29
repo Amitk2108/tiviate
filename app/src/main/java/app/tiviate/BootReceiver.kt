@@ -14,8 +14,8 @@ import kotlinx.coroutines.launch
 class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val app = context.applicationContext as? TiviateApp ?: return
-        // Google Play builds don't start with the TV (it needs "Display over other apps"; a Tiviate backup may have it on).
-        if (BuildConfig.PLAY) return
+        // Google Play builds don't ask for "Display over other apps": they open at start-up where Android allows it without (9 and older).
+        if (BuildConfig.PLAY && android.os.Build.VERSION.SDK_INT >= 29) return
         // Read off the main thread: while the device boots, the settings file can take many seconds (ANR on the phone image, 29 Dec).
         val pending = goAsync()
         app.graph.appScope.launch(Dispatchers.IO) {

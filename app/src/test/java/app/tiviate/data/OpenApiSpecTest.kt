@@ -72,7 +72,7 @@ class OpenApiSpecTest {
     fun theSpecIsAnOpenApiDocumentForThePhoneLink() {
         val spec = spec()
         assertTrue("an OpenAPI 3 document", (spec["openapi"] as String).startsWith("3."))
-        assertEquals("Tiviate phone link", spec.at("info", "title"))
+        assertEquals("TVphile phone link", spec.at("info", "title"))
         assertEquals("the endpoints PhoneLink serves", paths(), (spec.at("paths") as Map<*, *>).keys)
         assertTrue("the page is a GET", spec.at("paths", "/", "get") is Map<*, *>)
         assertTrue("sending is a POST", spec.at("paths", "/send", "post") is Map<*, *>)

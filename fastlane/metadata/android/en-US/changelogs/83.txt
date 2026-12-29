@@ -1,0 +1,1 @@
+Tiviate is now TVphile: same app, new name and icon (it is on Google Play as TVphile too). New: Settings > About > Move to TVphile on Google Play moves everything in one step on devices with Google Play. Website: amitcoder.com/tvphile.

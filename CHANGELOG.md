@@ -2,6 +2,20 @@
 
 All notable changes to Tiviate. Versions follow `versionName` in `app/build.gradle.kts`.
 
+## 1.6.0 — 2026-12-29
+
+### Changed
+- **Tiviate is now TVphile**: the GitHub build takes the Google Play build's name, icon and version numbers (both are
+  1.6.0 from here). Same app, same features; the package (`app.tiviate`) stays, so it updates in place and keeps
+  everything. The old icon is in Settings → Appearance → App icon ("Tiviate"). Website: https://amitcoder.com/tvphile
+
+### New
+- **Move to TVphile on Google Play** (Settings → About, on devices with Google Play): install it from Play, then
+  "Move my data to TVphile" hands it the playlists, favourites, channel changes, guide links, film progress and settings;
+  TVphile asks before it replaces what it has. Then "Uninstall this copy" opens this copy's app page. Recordings stay on
+  the device. Fire TV and other boxes without Google Play keep the GitHub build, which goes on updating.
+- About links the website (and, in the Google Play build, the privacy policy there).
+
 ## 0.9.31 — 2026-12-29
 
 ### Fixed

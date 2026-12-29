@@ -19,9 +19,10 @@ android {
         applicationId = if (play) "com.amitdevstudio.couchwave" else "app.tiviate"
         minSdk = 24
         targetSdk = if (play) 36 else 35
-        versionCode = 82
-        versionName = if (play) "1.5.0" else "0.9.31"
-        resValue("string", "app_name", if (play) "TVphile" else "Tiviate")
+        versionCode = 83
+        // One name and one version for both builds since 1.6.0 (Tiviate became TVphile; the package names stay).
+        versionName = "1.6.0"
+        resValue("string", "app_name", "TVphile")
         testInstrumentationRunner = "app.tiviate.TiviateTestRunner"
         // Each instrumented test runs in a fresh process with cleared app data.
         testInstrumentationRunnerArguments["clearPackageData"] = "true"
@@ -33,8 +34,6 @@ android {
     if (project.hasProperty("fdroid")) sourceSets["release"].manifest.srcFile("src/fdroid/AndroidManifest.xml")
     if (play) {
         sourceSets["release"].manifest.srcFile("src/play/AndroidManifest.xml")
-        // Build types' resources win over main's: TVphile's icon and banner replace Tiviate's.
-        listOf("debug", "release").forEach { sourceSets[it].res.srcDir("src/play/res") }
     }
 
     // No Google-encrypted dependency list in the APK: F-Droid and IzzyOnDroid reject it.

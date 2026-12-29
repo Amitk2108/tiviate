@@ -47,6 +47,9 @@
             <action android:name="android.intent.action.VIEW" />
             <data android:mimeType="application/vnd.android.package-archive" />
         </intent>
+        <!-- Moving to TVphile on Google Play (Settings → About): is it installed, and is Google Play here at all. -->
+        <package android:name="com.amitdevstudio.couchwave" />
+        <package android:name="com.android.vending" />
     </queries>
 
     <!-- enableOnBackInvokedCallback=false: with targetSdk 36 (the Play build) Back would no longer reach
@@ -101,6 +104,21 @@
             android:enabled="true"
             android:exported="true"
             android:icon="@mipmap/ic_launcher"
+            android:label="@string/app_name"
+            android:targetActivity=".TiviateActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <!-- The icon Tiviate had before it became TVphile (Settings → Appearance → App icon). -->
+        <activity-alias
+            android:name=".icon.Tiviate"
+            android:banner="@drawable/banner_tiviate"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_tiviate"
             android:label="@string/app_name"
             android:targetActivity=".TiviateActivity">
             <intent-filter>

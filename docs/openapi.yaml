@@ -1,6 +1,6 @@
 openapi: 3.0.3
 info:
-  title: Tiviate phone link
+  title: TVphile phone link
   version: "1"
   license:
     name: GPL-3.0

@@ -17,12 +17,18 @@ class BootReceiverTest {
 
     @Test
     fun opensTiviateOnBootOnlyWhenTurnedOn() {
+        // The setting is read off the main thread now (goAsync): the answer comes a moment later.
+        fun started(waitMs: Long): Intent? {
+            val until = System.currentTimeMillis() + waitMs
+            while (System.currentTimeMillis() < until) shadowOf(app).nextStartedActivity?.let { return it } ?: Thread.sleep(50)
+            return null
+        }
         runBlocking { app.graph.settings.update { it.copy(autoStartOnBoot = false) } }
         BootReceiver().onReceive(app, Intent(Intent.ACTION_BOOT_COMPLETED))
-        assertNull("off: stays closed", shadowOf(app).nextStartedActivity)
+        assertNull("off: stays closed", started(1_000))
 
         runBlocking { app.graph.settings.update { it.copy(autoStartOnBoot = true) } }
         BootReceiver().onReceive(app, Intent(Intent.ACTION_BOOT_COMPLETED))
-        assertEquals(MainActivity::class.java.name, shadowOf(app).nextStartedActivity?.component?.className)
+        assertEquals(MainActivity::class.java.name, started(5_000)?.component?.className)
     }
 }

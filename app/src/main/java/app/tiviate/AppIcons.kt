@@ -15,8 +15,10 @@ import androidx.annotation.DrawableRes
 object AppIcons {
     data class Choice(val key: String, val alias: String, val label: String, @DrawableRes val preview: Int)
 
-    val all = listOf(
-        Choice("classic", "app.tiviate.MainActivity", "Classic", R.drawable.icon_preview_classic),
+    val all = listOfNotNull(
+        Choice("classic", "app.tiviate.MainActivity", "TVphile", R.drawable.icon_preview_tvphile),
+        // The old name's icon: not in the Google Play build (another app's name close to it, Play's trademark rules).
+        Choice("tiviate", "app.tiviate.icon.Tiviate", "Tiviate", R.drawable.icon_preview_classic).takeIf { !BuildConfig.PLAY },
         Choice("tv", "app.tiviate.icon.Tv", "TV", R.drawable.icon_preview_tv),
         Choice("retro", "app.tiviate.icon.Retro", "Retro TV", R.drawable.icon_preview_retro),
         Choice("play", "app.tiviate.icon.Play", "Play", R.drawable.icon_preview_play),
