@@ -1469,5 +1469,7 @@
 "Open the page": "Otvoriť stránku",
 "Best": "Najlepšia",
 "Full HD": "Full HD",
-"Settings → API keys: connect with a code, and what you watch is marked watched there.": "Nastavenia → Kľúče API: pripojte sa kódom a to, čo sledujete, sa tam označí ako pozreté."
+"Settings → API keys: connect with a code, and what you watch is marked watched there.": "Nastavenia → Kľúče API: pripojte sa kódom a to, čo sledujete, sa tam označí ako pozreté.",
+"Only games my channels show": "Len zápasy, ktoré vysielajú moje kanály",
+"Leaves out games none of your channels shows. Results stay.": "Vynechá zápasy, ktoré nevysiela žiadny z vašich kanálov. Výsledky zostanú."
 }

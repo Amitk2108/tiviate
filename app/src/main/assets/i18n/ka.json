@@ -1469,5 +1469,7 @@
 "Open the page": "გვერდის გახსნა",
 "Best": "საუკეთესო",
 "Full HD": "Full HD",
-"Settings → API keys: connect with a code, and what you watch is marked watched there.": "პარამეტრები → API გასაღებები: დაუკავშირდით კოდით და რასაც უყურებთ, იქ ნანახად მოინიშნება."
+"Settings → API keys: connect with a code, and what you watch is marked watched there.": "პარამეტრები → API გასაღებები: დაუკავშირდით კოდით და რასაც უყურებთ, იქ ნანახად მოინიშნება.",
+"Only games my channels show": "მხოლოდ თამაშები, რომლებსაც ჩემი არხები აჩვენებს",
+"Leaves out games none of your channels shows. Results stay.": "გამოტოვებს თამაშებს, რომლებსაც არცერთი თქვენი არხი არ აჩვენებს. შედეგები რჩება."
 }

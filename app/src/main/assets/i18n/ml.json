@@ -1469,5 +1469,7 @@
 "Open the page": "പേജ് തുറക്കുക",
 "Best": "മികച്ചത്",
 "Full HD": "ഫുൾ HD",
-"Settings → API keys: connect with a code, and what you watch is marked watched there.": "ക്രമീകരണം → API കീകൾ: ഒരു കോഡ് ഉപയോഗിച്ച് ബന്ധിപ്പിക്കുക, നിങ്ങൾ കാണുന്നത് അവിടെ കണ്ടതായി അടയാളപ്പെടുത്തും."
+"Settings → API keys: connect with a code, and what you watch is marked watched there.": "ക്രമീകരണം → API കീകൾ: ഒരു കോഡ് ഉപയോഗിച്ച് ബന്ധിപ്പിക്കുക, നിങ്ങൾ കാണുന്നത് അവിടെ കണ്ടതായി അടയാളപ്പെടുത്തും.",
+"Only games my channels show": "എന്റെ ചാനലുകൾ കാണിക്കുന്ന കളികൾ മാത്രം",
+"Leaves out games none of your channels shows. Results stay.": "നിങ്ങളുടെ ഒരു ചാനലും കാണിക്കാത്ത കളികൾ ഒഴിവാക്കുന്നു. ഫലങ്ങൾ നിലനിൽക്കും."
 }

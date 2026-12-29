@@ -1469,5 +1469,7 @@
 "Open the page": "Відкрити сторінку",
 "Best": "Найкраща",
 "Full HD": "Full HD",
-"Settings → API keys: connect with a code, and what you watch is marked watched there.": "Налаштування → Ключі API: під’єднайтеся за кодом, і те, що ви дивитеся, позначатиметься там переглянутим."
+"Settings → API keys: connect with a code, and what you watch is marked watched there.": "Налаштування → Ключі API: під’єднайтеся за кодом, і те, що ви дивитеся, позначатиметься там переглянутим.",
+"Only games my channels show": "Лише ігри на моїх каналах",
+"Leaves out games none of your channels shows. Results stay.": "Приховує ігри, які не показує жоден із ваших каналів. Результати лишаються."
 }

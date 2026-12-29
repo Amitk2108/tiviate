@@ -30,6 +30,22 @@ class QualityFamilyTest {
         assertEquals(2, QualityFamily.rank("HDTV Info"))
     }
 
+    /** GitHub #202, Romerski's playlist after 0.9.28: bare heights, "HD 1080" and copy letters. */
+    @Test
+    fun heightsAndCopyLettersJoinTheFamily() {
+        val dazn = listOf("Dazn F1 HD 1080", "Dazn F1 HD 1080 (B)", "Dazn F1 HD 1080 (C)", "Dazn F1 HD")
+        assertEquals(setOf("dazn f1"), dazn.map { QualityFamily.of(it) }.toSet())
+        assertEquals(listOf(4, 4, 4, 3), dazn.map(QualityFamily::rank))
+        val laLiga = listOf("M. La Liga TV HD 1080 (B)", "M. La Liga TV HD 1080 (C)", "M. La Liga TV HD 1080 (D)", "M. La Liga TV HD")
+        assertEquals(1, laLiga.map { QualityFamily.of(it) }.toSet().size)
+        // A longer tag may mean another channel at another provider: it stays.
+        assertNotEquals(QualityFamily.of("M. La Liga TV HD"), QualityFamily.of("M. La Liga TV HD 1080 (OR)"))
+        // A number with no quality word beside it is the channel's own.
+        assertNotEquals(QualityFamily.of("Channel 720"), QualityFamily.of("Channel 1080"))
+        assertEquals(2, QualityFamily.rank("Channel 720"))
+        assertEquals(5, QualityFamily.rank("Movies UHD 2160"))
+    }
+
     @Test
     fun theChosenQualityFitsBestThenTheBestBelowThenTheNearestAbove() {
         fun pick(preferred: Int, vararg ranks: Int) = ranks.maxBy { QualityFamily.fit(it, preferred) }

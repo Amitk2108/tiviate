@@ -62,6 +62,8 @@ object RemoteButtons {
     const val PREVIOUS_PLAYLIST = "previous_playlist"
     /** Discussion #184: Sports on a button (the channel's programmes and archive are the Archive card's). */
     const val SPORTS = "sports"
+    /** Reddit (Tokyotree): the channel playing leaves the list (Manage visibility brings it back), the next one plays. */
+    const val HIDE_CHANNEL = "hide_channel"
 
     /** "favorite_3": the channel in place 3 of Favorites (GitHub #172: a button for a channel, on boxes without number keys). */
     const val FAVORITE = "favorite_"
@@ -76,7 +78,7 @@ object RemoteButtons {
     val ACTIONS: List<Pair<String, String>> = listOf(
         NOTHING to "Nothing", OPTIONS to "Player options", INFO to "Info bar", GROUPS to "Groups", LIBRARY to "Movies & Series", EXIT to "Exit Tiviate",
         CHANNEL_UP to "Next channel", CHANNEL_DOWN to "Previous channel in the list", NEXT_PLAYLIST to "Next playlist", PREVIOUS_PLAYLIST to "Previous playlist",
-        SPORTS to "Sports",
+        SPORTS to "Sports", HIDE_CHANNEL to "Hide channel",
     ) + (1..9).map { "$FAVORITE$it" to "Favorites: channel $it" } +
         listOf(
             "option_channels", "option_guide", "option_archive", "option_previous", "option_playpause", "option_audio", "option_subtitles", "option_subtitle_sync", "option_audio_sync",

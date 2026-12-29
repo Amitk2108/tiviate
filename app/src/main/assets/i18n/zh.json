@@ -1467,5 +1467,7 @@
 "Open the page": "打开页面",
 "Best": "最佳",
 "Full HD": "全高清",
-"Settings → API keys: connect with a code, and what you watch is marked watched there.": "设置 → API 密钥：用代码连接后，你观看的内容会在那边标为已看。"
+"Settings → API keys: connect with a code, and what you watch is marked watched there.": "设置 → API 密钥：用代码连接后，你观看的内容会在那边标为已看。",
+"Only games my channels show": "只看我的频道播出的比赛",
+"Leaves out games none of your channels shows. Results stay.": "不显示你的频道都不播出的比赛。比分结果保留。"
 }

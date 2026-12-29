@@ -1462,5 +1462,7 @@
 "Open the page": "Pagina openen",
 "Best": "Beste",
 "Full HD": "Full HD",
-"Settings → API keys: connect with a code, and what you watch is marked watched there.": "Instellingen → API-sleutels: verbind met een code, en wat je kijkt, wordt daar als bekeken gemarkeerd."
+"Settings → API keys: connect with a code, and what you watch is marked watched there.": "Instellingen → API-sleutels: verbind met een code, en wat je kijkt, wordt daar als bekeken gemarkeerd.",
+"Only games my channels show": "Alleen wedstrijden die mijn zenders uitzenden",
+"Leaves out games none of your channels shows. Results stay.": "Laat wedstrijden weg die geen van je zenders uitzendt. Uitslagen blijven."
 }

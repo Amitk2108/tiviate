@@ -1468,5 +1468,7 @@
 "Open the page": "Odpri stran",
 "Best": "Najboljša",
 "Full HD": "Full HD",
-"Settings → API keys: connect with a code, and what you watch is marked watched there.": "Nastavitve → Ključi API: povežite se s kodo in kar gledate, se tam označi kot ogledano."
+"Settings → API keys: connect with a code, and what you watch is marked watched there.": "Nastavitve → Ključi API: povežite se s kodo in kar gledate, se tam označi kot ogledano.",
+"Only games my channels show": "Samo tekme, ki jih prikazujejo moji kanali",
+"Leaves out games none of your channels shows. Results stay.": "Izpusti tekme, ki jih ne prikazuje noben vaš kanal. Rezultati ostanejo."
 }

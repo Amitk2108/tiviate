@@ -1469,5 +1469,7 @@
 "Open the page": "فتح الصفحة",
 "Best": "الأفضل",
 "Full HD": "Full HD",
-"Settings → API keys: connect with a code, and what you watch is marked watched there.": "الإعدادات → مفاتيح API: اربط برمز، وما تشاهده يُحدَّد هناك كمُشاهَد."
+"Settings → API keys: connect with a code, and what you watch is marked watched there.": "الإعدادات → مفاتيح API: اربط برمز، وما تشاهده يُحدَّد هناك كمُشاهَد.",
+"Only games my channels show": "المباريات التي تعرضها قنواتي فقط",
+"Leaves out games none of your channels shows. Results stay.": "يستبعد المباريات التي لا تعرضها أي من قنواتك. تبقى النتائج."
 }

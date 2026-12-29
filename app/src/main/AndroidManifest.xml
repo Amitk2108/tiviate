@@ -74,6 +74,13 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:scheme="tiviate" android:host="play" />
             </intent-filter>
+            <!-- Discussion #184: "tiviate://live" from a button app (TV Quick Actions and the like) brings back the live TV
+                 screen from anywhere in Tiviate. Not BROWSABLE either. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="tiviate" android:host="live" />
+            </intent-filter>
             <!-- A Tiviate backup opened from a file manager: Tiviate offers to restore it. -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />

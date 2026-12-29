@@ -40,6 +40,12 @@ import app.tiviate.ui.usesPhoneLayout
 import app.tiviate.ui.theme.Tokens
 import kotlin.math.roundToInt
 
+private tailrec fun android.content.Context.activity(): android.app.Activity? = when (this) {
+    is android.app.Activity -> this
+    is android.content.ContextWrapper -> baseContext.activity()
+    else -> null
+}
+
 /** Phones (and tablets held upright) show popups as bottom sheets; TVs and sideways tablets keep their dialogs. */
 @Composable
 fun usesBottomSheets(): Boolean =
@@ -59,6 +65,15 @@ fun BottomSheet(onDismiss: (() -> Unit)?, tag: String, content: @Composable Colu
     LaunchedEffect(Unit) { shown = true }
     var drag by remember { mutableFloatStateOf(0f) }
     val top = LocalSheetTop.current
+    // GitHub #210 (trmdi): a sheet in its own window (Groups, Audio, Subtitles…) took the theme's fullscreen flag, meant for
+    // TVs, and hid the phone's status bar, leaving a black strip: it shows the bars as the screen behind it does.
+    val sheetView = androidx.compose.ui.platform.LocalView.current
+    val behind = androidx.compose.ui.platform.LocalContext.current.activity()?.window?.decorView
+    androidx.compose.runtime.SideEffect {
+        val window = (sheetView.parent as? androidx.compose.ui.window.DialogWindowProvider)?.window ?: return@SideEffect
+        val barShown = behind?.let { androidx.core.view.ViewCompat.getRootWindowInsets(it)?.isVisible(androidx.core.view.WindowInsetsCompat.Type.statusBars()) } == true
+        if (barShown) window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_FULLSCREEN)
+    }
     if (top > 0.dp) {
         // Its dialog window would dim the video too.
         val view = androidx.compose.ui.platform.LocalView.current

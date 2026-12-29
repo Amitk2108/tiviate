@@ -100,7 +100,8 @@ internal fun failure(code: Int, json: JSONObject?, text: String): AiException {
         code == 402 || "credit" in lower || "balance" in lower || "quota" in lower || "billing" in lower -> AiException.Kind.CREDIT
         code == 404 || (code == 400 && "model" in lower) -> AiException.Kind.MODEL
         code == 429 -> AiException.Kind.CREDIT
-        code == 529 || code == 503 || code == 502 || code == 500 -> AiException.Kind.BUSY
+        // Report 443: OpenRouter's "Provider returned error" is the model's own server failing: busy, so another try or model.
+        code == 529 || code == 503 || code == 502 || code == 500 || "provider returned error" in lower -> AiException.Kind.BUSY
         else -> AiException.Kind.OTHER
     }
     return AiException(kind, message)
@@ -207,6 +208,9 @@ internal class OpenAiChat(
     /** Without the system message: it is written again from the app's own words when the chat carries on. */
     override fun history(): JSONArray = JSONArray().apply { for (i in 1 until messages.length()) put(messages.get(i)) }
 
+    private val groq = "groq.com" in address.lowercase()
+    private fun schemaFor(schema: JSONObject) = if (groq) nullableOptionals(schema) else schema
+
     override suspend fun ask(text: String): AiReply {
         messages.put(JSONObject().put("role", "user").put("content", text))
         return send()
@@ -223,7 +227,7 @@ internal class OpenAiChat(
             .put("messages", messages)
             .apply {
                 if (tools.isNotEmpty()) {
-                    put("tools", JSONArray().apply { tools.forEach { put(JSONObject().put("type", "function").put("function", JSONObject().put("name", it.name).put("description", it.description).put("parameters", it.schema))) } })
+                    put("tools", JSONArray().apply { tools.forEach { put(JSONObject().put("type", "function").put("function", JSONObject().put("name", it.name).put("description", it.description).put("parameters", schemaFor(it.schema)))) } })
                     put("tool_choice", "auto")
                 }
             }
@@ -260,6 +264,23 @@ internal class OpenAiChat(
     }
 
     companion object {
+        /**
+         * Reports 464, 475: Groq checks each call against the schema, and its models send null for a parameter they leave out
+         * ("/channel_id: expected integer, but got null"). For Groq the optional ones also take null; others keep plain types
+         * (Gemini's schema takes no list of types).
+         */
+        internal fun nullableOptionals(schema: JSONObject): JSONObject {
+            val copy = JSONObject(schema.toString())
+            val required = copy.optJSONArray("required")?.let { r -> (0 until r.length()).map { r.optString(it) }.toSet() }.orEmpty()
+            val props = copy.optJSONObject("properties") ?: return copy
+            props.keys().forEach { k ->
+                val p = props.optJSONObject(k) ?: return@forEach
+                val type = p.opt("type")
+                if (k !in required && type is String && type != "array" && type != "object") p.put("type", JSONArray().put(type).put("null"))
+            }
+            return copy
+        }
+
         suspend fun models(http: OkHttpClient, key: String?, address: String): List<String> {
             val request = aiRequest(address, "models") { if (!key.isNullOrBlank()) header("Authorization", "Bearer $key"); get() }
             val data = get(http, request).optJSONArray("data") ?: JSONArray()

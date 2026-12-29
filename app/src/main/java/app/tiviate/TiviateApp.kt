@@ -25,6 +25,16 @@ class TiviateApp : Application(), SingletonImageLoader.Factory {
         graph = AppGraph(this)
         // Owner (0.7.7): useful features on by default, also for earlier installs, once.
         graph.appScope.launch(kotlinx.coroutines.Dispatchers.IO) { graph.settings.turnOnNewDefaults() }
+        // A playlist deleted just before Tiviate was closed: its channels, films and guide go now (the playlist went at once).
+        graph.appScope.launch(kotlinx.coroutines.Dispatchers.IO) { runCatching { graph.playlists.deleteLeftovers() } }
+        // GitHub #202: quality copies named in new ways ("HD 1080 (B)") join their channel without waiting for a playlist update.
+        graph.appScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+            val prefs = getSharedPreferences("quality_family", MODE_PRIVATE)
+            if (prefs.getInt("version", 1) < app.tiviate.core.match.QualityFamily.VERSION) runCatching {
+                graph.channels.forgetQuality()
+                prefs.edit().putInt("version", app.tiviate.core.match.QualityFamily.VERSION).apply()
+            }
+        }
         // Problems Tiviate notices go to the developer when the viewer turned automatic reports on (Settings → About).
         app.tiviate.data.EventLog.onProblem = { note ->
             graph.appScope.launch(kotlinx.coroutines.Dispatchers.IO) {

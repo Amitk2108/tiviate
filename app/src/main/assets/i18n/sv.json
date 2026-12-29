@@ -1466,5 +1466,7 @@
 "Open the page": "Öppna sidan",
 "Best": "Bästa",
 "Full HD": "Full HD",
-"Settings → API keys: connect with a code, and what you watch is marked watched there.": "Inställningar → API-nycklar: anslut med en kod, så markeras det du tittar på som sett där."
+"Settings → API keys: connect with a code, and what you watch is marked watched there.": "Inställningar → API-nycklar: anslut med en kod, så markeras det du tittar på som sett där.",
+"Only games my channels show": "Bara matcher som mina kanaler visar",
+"Leaves out games none of your channels shows. Results stay.": "Utelämnar matcher som ingen av dina kanaler visar. Resultat stannar kvar."
 }

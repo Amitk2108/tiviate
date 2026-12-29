@@ -1469,5 +1469,7 @@
 "Open the page": "פתיחת הדף",
 "Best": "הטובה ביותר",
 "Full HD": "Full HD",
-"Settings → API keys: connect with a code, and what you watch is marked watched there.": "הגדרות → מפתחות API: מתחברים עם קוד, ומה שאתם צופים בו מסומן שם כנצפה."
+"Settings → API keys: connect with a code, and what you watch is marked watched there.": "הגדרות → מפתחות API: מתחברים עם קוד, ומה שאתם צופים בו מסומן שם כנצפה.",
+"Only games my channels show": "רק משחקים שהערוצים שלי משדרים",
+"Leaves out games none of your channels shows. Results stay.": "משמיט משחקים שאף אחד מהערוצים שלך לא משדר. התוצאות נשארות."
 }

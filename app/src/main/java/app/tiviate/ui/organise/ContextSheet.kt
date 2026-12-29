@@ -309,6 +309,25 @@ fun ChannelSheet(
                     }
                 })
             }
+            // GitHub #95 (trinix4k): live-event channels without a guide had no Record here: the channel from now, for an hour,
+            // as the player's Record card does when the guide doesn't say.
+            if (settings.recordingAllowed && ch != null && (start == null || stop == null)) {
+                val running = activeRecordings.firstOrNull { it.playlistId == ch.playlistId && it.stableKey == ch.stableKey && it.startMs <= System.currentTimeMillis() }
+                add(SheetItem.Row("sheet_record", if (running != null) t("Stop recording") else t("Record")) {
+                    scope.launch {
+                        if (running != null) {
+                            app.tiviate.data.record.Recordings.stop(context, running.id)
+                            onMessage(t("Recording stopped"))
+                        } else {
+                            val now = System.currentTimeMillis()
+                            val until = now + 60 * 60_000
+                            app.tiviate.data.record.Recordings.schedule(context, ch, ch.name, now, until)
+                            onMessage(tf("Recording until %s", android.text.format.DateFormat.getTimeFormat(context).format(java.util.Date(until))))
+                        }
+                        onClose()
+                    }
+                })
+            }
             // Record series: this show on this channel, each time the guide lists it.
             if (settings.recordingAllowed && ch != null) {
                 val series = settings.seriesRecordings.mapNotNull(app.tiviate.data.record.SeriesRecordings.Rule::parse)

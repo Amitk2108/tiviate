@@ -189,18 +189,31 @@ class ChannelRepository(
     }
 
     @Volatile private var ranked = false
+    @Volatile private var indexRebuilt = false
 
     /** Rows synced before GitHub #202 get their quality family now, once, instead of at the next playlist update. */
     private suspend fun rankUnranked() {
         if (ranked) return
         ranked = true
-        val rows = db.channels().unranked().map { r -> (r.originalName ?: r.name).let { Triple(r.id, QualityFamily.of(it), QualityFamily.rank(it)) } }
-        if (rows.isNotEmpty()) db.withTransaction { rows.forEach { (id, family, rank) -> db.channels().setQuality(id, family, rank) } }
+        // A few thousand at a time: a whole 100 000-channel list of names doesn't fit a TV's memory.
+        while (true) {
+            val rows = db.channels().unranked(app.tiviate.data.db.DELETE_BATCH).map { r -> (r.originalName ?: r.name).let { Triple(r.id, QualityFamily.of(it), QualityFamily.rank(it)) } }
+            if (rows.isEmpty()) break
+            db.withTransaction { rows.forEach { (id, family, rank) -> db.channels().setQuality(id, family, rank) } }
+        }
     }
 
-    /** All channels of [category] in list order (managers and pickers). */
-    suspend fun list(playlistId: Long, category: Category, includeHidden: Boolean = false): List<ChannelEntity> =
-        db.channels().listRaw(ChannelQuery.select(playlistId, category, sortFor(category), includeHidden = includeHidden))
+    /** [QualityFamily]'s rules changed: every stored family is worked out again, in small writes ([rankUnranked] does it). */
+    suspend fun forgetQuality() = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+        val sql = db.openHelper.writableDatabase
+        val batch = app.tiviate.data.db.DELETE_BATCH
+        while (sql.compileStatement("UPDATE channel SET qualityRank = 0 WHERE rowid IN (SELECT rowid FROM channel WHERE qualityRank != 0 LIMIT $batch)").use { it.executeUpdateDelete() } >= batch) Unit
+        ranked = false
+    }
+
+    /** All channels of [category] in list order (managers and pickers). [limit] > 0: only the first rows, read as such (a whole 100 000-channel list doesn't fit a TV's memory; reports 463, 471). */
+    suspend fun list(playlistId: Long, category: Category, includeHidden: Boolean = false, limit: Int = 0): List<ChannelEntity> =
+        db.channels().listRaw(ChannelQuery.select(playlistId, category, sortFor(category), includeHidden = includeHidden, limit = limit))
 
     suspend fun first(playlistId: Long, category: Category): ChannelEntity? =
         orderedIds(playlistId, category).firstOrNull()?.let { db.channels().byId(it) }
@@ -398,9 +411,10 @@ class ChannelRepository(
 
     /** The same channel in the viewer's other playlists: the best copy per provider account, best first; never the channel's own account. */
     suspend fun elsewhere(channel: ChannelEntity): List<PlaylistChannel> {
-        val playlists = db.playlists().all()
-        val account = playlists.firstOrNull { it.id == channel.playlistId }?.accountKey
-        val others = playlists.filter { it.enabled && it.accountKey != account }.associateBy { it.id }
+        // Every other playlist, the same provider account's too: a viewer's three lists of one login hold the channel at other
+        // links, and leaving them out left Sources and the switch on a failure with nothing (email, 27 Dec). The same link
+        // twice is what isn't worth showing.
+        val others = db.playlists().all().filter { it.enabled && it.id != channel.playlistId }.associateBy { it.id }
         val own = matchIds(channel)
         val ids = listOfNotNull(ChannelMatch.usable(own.tvgId), ChannelMatch.usable(own.guideId)).distinct()
         val pattern = NameNormalizer.words(own.name).takeIf { it.isNotEmpty() }?.joinToString("%", prefix = "%", postfix = "%")
@@ -414,7 +428,10 @@ class ChannelRepository(
                 ),
             )
             .map { it.second }
-            .distinctBy { it.playlist.accountKey }
+            // A "+1" channel shows the programmes an hour later: not the same channel to switch to (it shares the guide id).
+            .filter { it.channel.streamUrl != channel.streamUrl && timeShift(it.channel.originalName ?: it.channel.name) == timeShift(own.name) }
+            .distinctBy { it.channel.streamUrl }
+            .take(12) // shortcut: Sources lists at most 12 links from the other playlists; a count nobody's list came near
     }
 
     /**
@@ -438,6 +455,9 @@ class ChannelRepository(
         if (ids.isEmpty() && pattern == null) return emptyList()
         return db.channels().siblingCandidates(channel.playlistId, channel.id, ids, pattern).filter { ChannelMatch.rank(own, matchIds(it)) != null }
     }
+
+    private val TIME_SHIFT = Regex("""(?<![\p{L}\p{N}])\+\s?(\d{1,2})(?!\p{N})""")
+    private fun timeShift(name: String): String? = TIME_SHIFT.find(name)?.groupValues?.get(1)
 
     /** The provider's own ids and name ([ChannelEntity.name] may be the viewer's). */
     private fun matchIds(c: ChannelEntity) = ChannelMatch.Ids(c.tvgId, c.epgRef?.substringAfter(':'), c.originalName ?: c.name)
@@ -534,8 +554,13 @@ class ChannelRepository(
         // "Play a channel's repeats as its sources": search folds the repeats like the browsing lists do —
         // one row per channel, the repeats staying out (they remain extra sources of the row kept here).
         if (repeatsAsSources.first()) found = found.distinctBy { it.stableKey }
-        // shortcut: only an index that finds nothing is checked; one missing some channels isn't noticed.
-        if (found.isEmpty() && containing == null && db.channels().visibleNames(playlistId).any { nameMatches(it, text) }) {
+        // Report 441: "Sport Klub" for a channel written "SportKlub" (and "USA Network" for "USANetwork"): the words joined.
+        val words = text.lowercase().split(NON_WORD).filter { it.isNotEmpty() }
+        if (found.isEmpty() && containing == null && words.size in 2..4) found = db.channels().search(playlistId, words.joinToString("") + "*")
+        // shortcut: only an index that finds nothing is checked; one missing some channels isn't noticed. Rebuilt once a run at
+        // most: on a big list each rebuild held the database, and the screens waited on it (report 440).
+        if (found.isEmpty() && containing == null && !indexRebuilt && db.channels().visibleNames(playlistId).any { nameMatches(it, text) }) {
+            indexRebuilt = true
             // The index missed channels that are there (GitHub #52: a TV found nothing for "ТНТ"): it is built again.
             EventLog.problem("Search", "the index missed channels, rebuilding it")
             kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { db.openHelper.writableDatabase.execSQL("INSERT INTO channel_fts(channel_fts) VALUES('rebuild')") }

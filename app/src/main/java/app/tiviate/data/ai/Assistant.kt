@@ -137,7 +137,10 @@ class Assistant internal constructor(
                     s.aiModel?.let(tried::add)
                     // Reports 331, 417, 423-428: the chosen model was retired ("no longer available to new users"), and so was
                     // the next "flash" one: the model the service names instead, else the newest other, up to MODEL_TRIES, kept.
-                    val other = if (e.kind == AiException.Kind.MODEL && tried.size <= MODEL_TRIES) otherModel(s, e, tried) else null
+                    // Report 450: Gemini still "experiencing high demand" after a second try: another of its models answers this
+                    // question (the viewer's choice is kept for the next).
+                    val busyAgain = e.kind == AiException.Kind.BUSY && busyRetried
+                    val other = if ((e.kind == AiException.Kind.MODEL || busyAgain) && tried.size <= MODEL_TRIES) otherModel(s, e, tried, keep = !busyAgain) else null
                     when {
                         // Report 326: Gemini "experiencing high demand" passes in seconds: asked once more before giving up.
                         e.kind == AiException.Kind.BUSY && !busyRetried -> {
@@ -215,15 +218,15 @@ class Assistant internal constructor(
      * likeliest chat model from the service's own list, saved as the viewer's choice. [avoid]: one that just failed.
      */
     /** Another model for a [e] that says this one can't be used: the one the service suggests, else [pickModel]'s, kept. */
-    private suspend fun otherModel(s: AppSettings, e: AiException, tried: Set<String>): AppSettings? {
+    private suspend fun otherModel(s: AppSettings, e: AiException, tried: Set<String>, keep: Boolean = true): AppSettings? {
         if (s.aiService.defaultModel != null || s.aiService == AiService.OFF) return null
         val address = s.aiAddress?.ifBlank { null } ?: s.aiService.address ?: return null
         val models = runCatching { OpenAiChat.models(graph.http, s.aiKey, address) }.getOrDefault(emptyList())
         val left = models.filter { m -> tried.none { sameModel(it, m) } }
         val pick = suggestedModel(e.detail)?.let { named -> left.firstOrNull { sameModel(it, named) } ?: named.takeIf { models.isEmpty() && tried.none { t -> sameModel(t, named) } } }
             ?: pickModel(left) ?: return null
-        EventLog.note("Assistant", "${s.aiModel} unavailable: using $pick")
-        graph.settings.update { it.copy(aiModel = pick) }
+        EventLog.note("Assistant", "${s.aiModel} unavailable: using $pick" + if (keep) "" else " for this question")
+        if (keep) graph.settings.update { it.copy(aiModel = pick) }
         return s.copy(aiModel = pick)
     }
 
@@ -231,7 +234,15 @@ class Assistant internal constructor(
         if (s.aiModel != null || s.aiService.defaultModel != null || s.aiService == AiService.OFF) return s
         val address = s.aiAddress?.ifBlank { null } ?: s.aiService.address ?: return s
         if (s.aiService.needsKey && s.aiKey.isNullOrBlank()) return s
-        val models = runCatching { OpenAiChat.models(graph.http, s.aiKey, address) }.getOrDefault(emptyList())
+        // Reports 461, 468-470: a key the service refused or an Ollama it couldn't reach showed as "No model chosen". The
+        // service's own answer is the one to show.
+        val models = try {
+            OpenAiChat.models(graph.http, s.aiKey, address)
+        } catch (e: AiException) {
+            throw e
+        } catch (e: java.io.IOException) {
+            throw AiException(AiException.Kind.NETWORK, e.message ?: e.javaClass.simpleName)
+        }
         val pick = pickModel(models, avoid) ?: return s
         EventLog.note("Assistant", "${if (avoid == null) "no model chosen" else "$avoid unavailable"}: using $pick")
         graph.settings.update { it.copy(aiModel = pick) }

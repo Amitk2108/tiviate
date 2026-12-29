@@ -110,7 +110,7 @@ class PlayerViewModel(private val graph: AppGraph) : ViewModel() {
     }
 
     /** The channel's sources: its own link first, then its quality copies and repeats in the same list ("Show a channel's quality
-     *  copies as one", "Play a channel's repeats as its sources"), then the same channel in the viewer's other playlists, one per provider account (Reddit,
+     *  copies as one", "Play a channel's repeats as its sources"), then the same channel's other links in the viewer's other playlists (Reddit,
      *  Winter_Lychee3761: several sources of one channel to pick from). Called only when the Sources list opens; it fills
      *  the cache for the line labels. */
     suspend fun sources(channel: ChannelEntity): List<PlaylistChannel> {
@@ -249,6 +249,18 @@ class PlayerViewModel(private val graph: AppGraph) : ViewModel() {
                 delay(250)
                 tune(next)
             }
+        }
+    }
+
+    /** A remote button's "Hide channel" (Reddit, Tokyotree): the channel playing leaves the list and the next one plays. */
+    fun hideCurrent() {
+        val pid = _playlist.value?.id ?: return
+        val ch = controller.current.value ?: return
+        viewModelScope.launch {
+            val next = repo.neighbor(pid, _category.value, ch, forward = true)?.takeIf { it.id != ch.id }
+            repo.setHidden(ch.playlistId, listOf(ch.stableKey), true)
+            showToast(app.tiviate.ui.t("Hidden — show it again in Manage visibility"))
+            next?.let { tune(it) }
         }
     }
 

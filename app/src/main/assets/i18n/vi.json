@@ -1469,5 +1469,7 @@
 "Open the page": "Mở trang",
 "Best": "Tốt nhất",
 "Full HD": "Full HD",
-"Settings → API keys: connect with a code, and what you watch is marked watched there.": "Cài đặt → Khóa API: kết nối bằng một mã, và những gì bạn xem sẽ được đánh dấu đã xem ở đó."
+"Settings → API keys: connect with a code, and what you watch is marked watched there.": "Cài đặt → Khóa API: kết nối bằng một mã, và những gì bạn xem sẽ được đánh dấu đã xem ở đó.",
+"Only games my channels show": "Chỉ các trận kênh của tôi chiếu",
+"Leaves out games none of your channels shows. Results stay.": "Bỏ các trận không kênh nào của bạn chiếu. Kết quả vẫn giữ."
 }

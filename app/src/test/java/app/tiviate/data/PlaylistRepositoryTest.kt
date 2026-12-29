@@ -368,4 +368,40 @@ class PlaylistRepositoryTest {
             sync.join()
         }
     }
+
+    private suspend fun manyChannels(playlistId: Long, n: Int) = h.db.channels().insertAll((1..n).map {
+        app.tiviate.data.db.ChannelEntity(
+            playlistId = playlistId, stableKey = "k$it", number = it, name = "Channel $it", groupName = "G${it % 7}", logoUrl = null,
+            streamUrl = "http://h/$it.ts", tvgId = null, tvgName = null, userAgent = null, referrer = null, epgRef = null,
+            logoFallback = null, catchupDays = null, sortIndex = it, syncStamp = 1,
+        )
+    })
+
+    /** GitHub #217: a big playlist (12 000 channels here, 780 000 for the viewer) goes in several short writes, all of it. */
+    @Test
+    fun aBigPlaylistIsDeletedWhole() = runBlocking {
+        val repo = repo()
+        val big = repo.addM3uUrl("Big", h.url("/big.m3u"), null, null)
+        val other = repo.addM3uUrl("Other", h.url("/other.m3u"), null, null)
+        manyChannels(big, 12_000)
+        manyChannels(other, 3)
+        repo.delete(big)
+        assertEquals(null, h.db.playlists().get(big))
+        assertEquals(0, h.db.channels().count(big))
+        assertEquals("another playlist keeps its channels", 3, h.db.channels().count(other))
+    }
+
+    /** GitHub #217: Tiviate closed while a deleted playlist's channels were going: the playlist stays gone, the next start clears the rest. */
+    @Test
+    fun whatAnInterruptedDeleteLeftIsClearedAtStart() = runBlocking {
+        val repo = repo()
+        val kept = repo.addM3uUrl("Kept", h.url("/kept.m3u"), null, null)
+        manyChannels(kept, 2)
+        val gone = repo.addM3uUrl("Gone", h.url("/gone.m3u"), null, null)
+        manyChannels(gone, 6_000)
+        h.db.playlists().delete(gone) // as a delete stopped right after its first write leaves it
+        repo.deleteLeftovers()
+        assertEquals(0, h.db.channels().count(gone))
+        assertEquals(2, h.db.channels().count(kept))
+    }
 }

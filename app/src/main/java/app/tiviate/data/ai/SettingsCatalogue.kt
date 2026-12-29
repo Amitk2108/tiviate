@@ -3,7 +3,7 @@ package app.tiviate.data.ai
 
 import app.tiviate.data.*
 
-/** Every Settings row the assistant knows: 210 rows, 127 of them it can change. */
+/** Every Settings row the assistant knows: 211 rows, 128 of them it can change. */
 internal val SETTINGS_CATALOGUE: List<SettingInfo> = listOf(
     SettingInfo("setting_profiles", "Profiles", "Profiles", null, "Everyone who watches gets their own favourites, recent channels, Continue watching, My list and teams; Tiviate asks who's watching when it starts. A kids profile shows only the groups you choose, and leaving it needs the PIN."),
     SettingInfo("setting_add_profile", "Add profile", "Profiles", null, null),
@@ -93,6 +93,7 @@ internal val SETTINGS_CATALOGUE: List<SettingInfo> = listOf(
     SettingInfo("setting_update_interval", "Update the guide every", "TV guide", "Updates", null),
     SettingInfo("setting_show_sports", "Show Sports", "Sports", null, "Off takes Sports out of the menus and the games out of an empty Search. Turn it back on here.", Change.Switch({ it.showSports }, { s, v -> s.copy(showSports = v) })),
     SettingInfo("setting_sports_scores", "Scores and fixtures from the internet", "Sports", null, "Downloads public scores, schedules and tables from ESPN for the leagues below: while Sports is open, and for This game, Live now, game reminders and the team options you turn on below. ESPN sees your IP address, the app and Android versions, and which leagues and days are asked for. Nothing about your channels or playlists is sent.", Change.Switch({ it.sports.sportsScores }, { s, v -> s.copy(sports = s.sports.copy(sportsScores = v)) })),
+    SettingInfo("setting_sports_with_channel_only", "Only games my channels show", "Sports", null, "Leaves out games none of your channels shows. Results stay.", Change.Switch({ it.sports.sportsWithChannelOnly }, { s, v -> s.copy(sports = s.sports.copy(sportsWithChannelOnly = v)) })),
     SettingInfo("setting_sports_best_quality", "Best quality first", "Sports", null, "A game's channels list 4K first, then FHD, HD and SD, as their names say.", Change.Switch({ it.sports.sportsBestQuality }, { s, v -> s.copy(sports = s.sports.copy(sportsBestQuality = v)) })),
     SettingInfo("setting_sports_hide_scores", "Hide scores", "Sports", null, "Spoiler-free: scores stay hidden until you ask. OK on a finished game, or hold OK on any game, shows its score.", Change.Choice(choices(ScoreSpoilers.entries), { it.sports.sportsHideScores.name }, { s, v -> s.copy(sports = s.sports.copy(sportsHideScores = ScoreSpoilers.valueOf(v))) })),
     SettingInfo("setting_goal_alerts", "Goal alerts for my teams", "Sports", null, "While Tiviate is open, a goal of a team you follow (football, hockey) shows for a few seconds over any screen.", Change.Switch({ it.goalAlerts }, { s, v -> s.copy(goalAlerts = v) })),

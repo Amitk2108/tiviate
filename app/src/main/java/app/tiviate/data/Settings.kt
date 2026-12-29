@@ -177,6 +177,8 @@ data class SportsPrefs(
     val sportsPreview: Boolean = false,
     /** Sports → "Live events only" (Reddit, flchamp89): what is on now and the provider's event channels, not what starts later. */
     val sportsLiveOnly: Boolean = false,
+    /** Discussion #184 (drnks1-rgb): games none of the viewer's channels shows stay out of the scores (finished ones stay). */
+    val sportsWithChannelOnly: Boolean = false,
     /** Choose a channel's remembered picks, each as [SportsPicks] keeps it. */
     val sportsPicks: Set<String> = emptySet(),
     /** Countries ("US", "GB") whose channels a game's list puts first; empty: none. */
@@ -882,6 +884,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
             p[SPORTS_HIDE_SCORES] = next.sports.sportsHideScores.name
             p[SPORTS_PREVIEW] = next.sports.sportsPreview
             p[SPORTS_LIVE_ONLY] = next.sports.sportsLiveOnly
+            p[SPORTS_WITH_CHANNEL_ONLY] = next.sports.sportsWithChannelOnly
             p[GOAL_ALERTS] = next.goalAlerts
             p[SPORTS_PICKS] = next.sports.sportsPicks
             p[SPORTS_COUNTRIES] = next.sports.sportsCountries
@@ -1165,6 +1168,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
             sportsHideScores = enumOr(p[SPORTS_HIDE_SCORES], ScoreSpoilers.OFF),
             sportsPreview = p[SPORTS_PREVIEW] ?: false,
             sportsLiveOnly = p[SPORTS_LIVE_ONLY] ?: false,
+            sportsWithChannelOnly = p[SPORTS_WITH_CHANNEL_ONLY] ?: false,
             sportsPicks = p[SPORTS_PICKS] ?: emptySet(),
             sportsCountries = p[SPORTS_COUNTRIES] ?: emptySet(),
             sportsPlaylistId = p[SPORTS_PLAYLIST],
@@ -1429,6 +1433,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         private val SPORTS_HIDE_SCORES = stringPreferencesKey("sports_hide_scores")
         private val SPORTS_PREVIEW = booleanPreferencesKey("sports_preview")
         private val SPORTS_LIVE_ONLY = booleanPreferencesKey("sports_live_only")
+        private val SPORTS_WITH_CHANNEL_ONLY = booleanPreferencesKey("sports_with_channel_only")
         private val GOAL_ALERTS = booleanPreferencesKey("goal_alerts")
         private val SPORTS_PICKS = stringSetPreferencesKey("sports_picks")
         private val SPORTS_COUNTRIES = stringSetPreferencesKey("sports_countries")

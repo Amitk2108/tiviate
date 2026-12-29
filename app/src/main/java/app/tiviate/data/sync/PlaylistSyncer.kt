@@ -11,6 +11,7 @@ import app.tiviate.data.db.ChannelEntity
 import app.tiviate.data.db.PlaylistEntity
 import app.tiviate.data.db.PlaylistType
 import app.tiviate.data.db.TiviateDatabase
+import app.tiviate.data.db.deleteInBatches
 import java.io.InputStream
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -79,7 +80,7 @@ class PlaylistSyncer(
             writer.flush()
             // Deleted while it loaded (GitHub #90: Delete no longer waits for a load that hangs): leave nothing behind.
             if (db.playlists().get(playlist.id) == null) {
-                db.channels().deleteAll(playlist.id)
+                db.deleteInBatches("channel", "playlistId", playlist.id)
                 throw SyncException("Playlist not found")
             }
             // An empty answer (expired account page, provider hiccup) must not wipe the viewer's channels
@@ -105,7 +106,7 @@ class PlaylistSyncer(
      * panel's JSON API (player_api.php) with the login in the link: TiviMate and other players do the same.
      */
     private fun syncM3uUrl(p: PlaylistEntity, writer: ChannelWriter, keepOneNumber: Boolean): PlaylistSyncResult {
-        val url = requireNotNull(p.url)
+        val url = app.tiviate.core.m3u.ShareLinks.direct(requireNotNull(p.url))
         val panel = app.tiviate.core.xtream.xtreamCredentialsFromM3uUrl(url)
         return try {
             slowHttp.getOrThrow(url, p.userAgent, "Playlist").use { syncM3u(it.body.byteStream(), writer, keepOneNumber, single = p.name to url) }

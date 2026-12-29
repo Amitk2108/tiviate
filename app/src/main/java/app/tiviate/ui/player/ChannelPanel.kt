@@ -85,6 +85,7 @@ import androidx.compose.ui.layout.ContentScale
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.first
 import app.tiviate.ui.t
 import app.tiviate.ui.tf
 
@@ -218,7 +219,6 @@ fun ChannelPanel(
     var focused by remember { mutableStateOf<ChannelEntity?>(current) }
     // Each row's focus handle, to give the focus back to the row the channel menu was opened on.
     val rowHandles = remember(category) { HashMap<Long, FocusRequester>() }
-    LaunchedEffect(refocus) { if (refocus > 0) focusSoon(focused?.let { rowHandles[it.id] } ?: rowFocus) }
     val now = rememberNow()
     val focusManager = LocalFocusManager.current
     // Autoplay: the channel you rest on starts playing after a short pause.
@@ -239,10 +239,26 @@ fun ChannelPanel(
     fun wrapTo(index: Int) = holdScope.launch {
         listState.scrollToItem(index)
         repeat(30) {
+            // The list can reload meanwhile (report 452: 40 rows left of 9 671); peek past its end throws.
+            if (index >= channels.itemCount) return@launch
             val id = channels.peek(index)?.id
             if (id != null && runCatching { rowHandles.getOrPut(id) { FocusRequester() }.requestFocus() }.isSuccess) return@launch
             delay(16)
         }
+    }
+    LaunchedEffect(refocus) {
+        if (refocus <= 0) return@LaunchedEffect
+        val held = focused
+        val at = focusedIndex
+        focusSoon(held?.let { rowHandles[it.id] } ?: rowFocus)
+        // The held row may have just left the list (Hide channel; Reddit, Tokyotree: Up/Down then started at the top): the
+        // channel now in its place takes the focus.
+        if (held == null || at < 0) return@LaunchedEffect
+        val gone = kotlinx.coroutines.withTimeoutOrNull(2_000) {
+            androidx.compose.runtime.snapshotFlow { channels.itemCount > 0 && channels.peek(at.coerceAtMost(channels.itemCount - 1))?.id.let { it != null && it != held.id } }
+                .first { it }
+        }
+        if (gone == true) wrapTo(at.coerceAtMost(channels.itemCount - 1))
     }
     val hold = remember(wrap, channels, rowHandles) { HoldStepper { delta ->
         val first = firstStep.getAndSet(false)

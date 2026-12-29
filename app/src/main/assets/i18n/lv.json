@@ -1467,5 +1467,7 @@
 "Open the page": "Atvērt lapu",
 "Best": "Labākā",
 "Full HD": "Full HD",
-"Settings → API keys: connect with a code, and what you watch is marked watched there.": "Iestatījumi → API atslēgas: savienojiet ar kodu, un tas, ko skatāties, tur tiek atzīmēts kā skatīts."
+"Settings → API keys: connect with a code, and what you watch is marked watched there.": "Iestatījumi → API atslēgas: savienojiet ar kodu, un tas, ko skatāties, tur tiek atzīmēts kā skatīts.",
+"Only games my channels show": "Tikai spēles, ko rāda mani kanāli",
+"Leaves out games none of your channels shows. Results stay.": "Izlaiž spēles, ko nerāda neviens no jūsu kanāliem. Rezultāti paliek."
 }

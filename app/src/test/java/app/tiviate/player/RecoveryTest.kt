@@ -20,6 +20,18 @@ class RetryPolicyTest {
 
 class PlaybackIssueTest {
 
+    /** GitHub #217 (PL| Paramount Channel HD): a channel that played, then got bytes it can't read mid-stream, reconnects. */
+    @Test
+    fun unreadableDataAfterThePictureReconnects() {
+        val unsupported = PlaybackException.ERROR_CODE_PARSING_CONTAINER_UNSUPPORTED
+        assertEquals(PlaybackIssue.UNKNOWN, PlaybackIssue.classify(null, unsupported, played = true))
+        assertEquals(PlaybackIssue.UNKNOWN, PlaybackIssue.classify(null, PlaybackException.ERROR_CODE_PARSING_CONTAINER_MALFORMED, played = true))
+        assertTrue(PlaybackIssue.UNKNOWN.retry.nextDelay(0) != null)
+        // Never started: still a format this device can't read. A decoder that can't take it is the device's either way.
+        assertEquals(PlaybackIssue.UNSUPPORTED_FORMAT, PlaybackIssue.classify(null, unsupported, played = false))
+        assertEquals(PlaybackIssue.UNSUPPORTED_FORMAT, PlaybackIssue.classify(null, PlaybackException.ERROR_CODE_DECODER_INIT_FAILED, played = true))
+    }
+
     @Test
     fun classifiesHttpStatuses() {
         assertEquals(PlaybackIssue.ACCOUNT_BUSY, PlaybackIssue.classify(httpStatus = 458, errorCode = 0))

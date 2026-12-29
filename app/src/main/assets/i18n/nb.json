@@ -1465,5 +1465,7 @@
 "Open the page": "Åpne siden",
 "Best": "Beste",
 "Full HD": "Full HD",
-"Settings → API keys: connect with a code, and what you watch is marked watched there.": "Innstillinger → API-nøkler: koble til med en kode, så merkes det du ser som sett der."
+"Settings → API keys: connect with a code, and what you watch is marked watched there.": "Innstillinger → API-nøkler: koble til med en kode, så merkes det du ser som sett der.",
+"Only games my channels show": "Bare kamper kanalene mine viser",
+"Leaves out games none of your channels shows. Results stay.": "Utelater kamper som ingen av kanalene dine viser. Resultater blir."
 }

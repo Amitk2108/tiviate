@@ -202,7 +202,7 @@ fun SearchScreen(sports: Boolean = false, radar: Boolean = false) {
                 val pid = graph.settings.settings.first().activePlaylistId
                 if (radar) radarNow = pid?.let { graph.channels.radar(it) } ?: app.tiviate.data.RadarNow(emptyList(), emptyList())
                 else if (sports || sportsShown) games = pid?.let { graph.channels.sports(it) } ?: SportsNow(emptyList(), emptyList())
-                if (showBoard) board = graph.scores.board(pid, day)
+                if (showBoard) board = graph.scores.board(pid, day)?.let { b -> if (graph.settings.latest.sports.sportsWithChannelOnly) withChannelsOnly(b) else b }
                 delay(30_000)
             }
         }
@@ -492,6 +492,24 @@ fun SearchScreen(sports: Boolean = false, radar: Boolean = false) {
                 if (b.mine.isNotEmpty()) LeagueRow(t("My teams"), b.mine.size, leagueFilter == MY_TEAMS, "sports_league_mine", androidx.compose.material.icons.Icons.Rounded.Star) { leagueFilter = MY_TEAMS }
                 b.leagues.forEach { (league, games) -> LeagueRow(t(league.name), games.size, leagueFilter == league.id, "sports_league_${league.id}") { leagueFilter = league.id } }
             }
+        }
+    }
+
+    /** GitHub #216 (Romerski): without the internet's scores the side held only "Live events only"; a header instead. */
+    @Composable
+    fun SportsHeader() {
+        val liveOnly = searchSettings.sports.sportsLiveOnly
+        Row(
+            Modifier.fillMaxWidth().padding(start = Tokens.SafeMargin, end = Tokens.SafeMargin, top = Tokens.SafeMargin),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Box(Modifier.size(44.dp).background(Tokens.Cyan.copy(alpha = 0.16f), androidx.compose.foundation.shape.RoundedCornerShape(14.dp)), contentAlignment = Alignment.Center) {
+                androidx.tv.material3.Icon(androidx.compose.material.icons.Icons.Rounded.SportsSoccer, contentDescription = null, tint = Tokens.Cyan, modifier = Modifier.size(24.dp))
+            }
+            Text(t("Sports"), modifier = Modifier.weight(1f), style = TextStyle(color = Tokens.Text, fontSize = 26.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = (-0.3).sp))
+            app.tiviate.ui.library.Chip(
+                t("Live events only") + ": " + (if (liveOnly) t("On") else t("Off")), liveOnly, "sports_live_only", Modifier.focusRequester(liveOnlyChip),
+            ) { graph.appScope.launch { graph.settings.update { it.copy(sports = it.sports.copy(sportsLiveOnly = !it.sports.sportsLiveOnly)) } } }
         }
     }
 
@@ -840,8 +858,10 @@ fun SearchScreen(sports: Boolean = false, radar: Boolean = false) {
     }
     when {
         tvSports -> Row(Modifier.weight(1f).fillMaxWidth()) {
-            SportsSide()
+            val sideNeeded = (showBoard && scoresOn == true) || sportsMode
+            if (sideNeeded) SportsSide()
             Column(Modifier.weight(1f).fillMaxHeight()) {
+                if (!sideNeeded) SportsHeader()
                 SportsTop()
                 if (liveTv) SportsLiveTv(activePid ?: searchSettings.activePlaylistId, current, ::play, Modifier.weight(1f).padding(start = Tokens.SafeMargin - 14.dp, end = Tokens.SafeMargin - 14.dp, top = 6.dp))
                 else bodyColumn()

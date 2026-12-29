@@ -149,7 +149,7 @@ class GuideViewModel(private val graph: AppGraph) : ViewModel() {
         val pid = _playlist.value?.id ?: return
         if (!prefetched.add(pid)) return
         viewModelScope.launch {
-            val channels = repo.list(pid, Category.All).take(600)
+            val channels = repo.list(pid, Category.All, limit = 600)
             app.tiviate.ui.components.prefetchLogos(context, channels, sizePx)
         }
     }

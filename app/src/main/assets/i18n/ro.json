@@ -1464,5 +1464,7 @@
 "Open the page": "Deschide pagina",
 "Best": "Cea mai bună",
 "Full HD": "Full HD",
-"Settings → API keys: connect with a code, and what you watch is marked watched there.": "Setări → Chei API: conectează-te cu un cod, iar ce urmărești e marcat acolo ca vizionat."
+"Settings → API keys: connect with a code, and what you watch is marked watched there.": "Setări → Chei API: conectează-te cu un cod, iar ce urmărești e marcat acolo ca vizionat.",
+"Only games my channels show": "Doar meciurile pe care le arată canalele mele",
+"Leaves out games none of your channels shows. Results stay.": "Lasă deoparte meciurile pe care nu le arată niciunul dintre canalele tale. Rezultatele rămân."
 }

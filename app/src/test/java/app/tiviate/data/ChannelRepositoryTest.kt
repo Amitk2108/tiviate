@@ -612,14 +612,16 @@ class ChannelRepositoryTest {
     }
 
     @Test
-    fun elsewhereFindsTheBestCopyPerAccountAndSkipsWhatTheViewerHid() = runBlocking {
+    fun elsewhereFindsEveryOtherLinkAndSkipsWhatTheViewerHid() = runBlocking {
         val own = playlist("Own")
         val viewer = channel(own, "UK: News One FHD", tvgId = "news1.uk")
         channel(own, "News One")
         val a1 = playlist("A1", xtreamServer = "http://S:80")
         channel(a1, "News One +1", tvgId = "news1.uk")
         channel(a1, "News One HD", tvgId = "NEWS1.UK")
-        channel(playlist("A2", xtreamServer = "http://s:80"), "News One", tvgId = "news1.uk") // A1's login: one account
+        // A1's login in another list: its own link, so it counts too (email, 27 Dec: three lists of one login).
+        val a2 = playlist("A2", xtreamServer = "http://s:80")
+        channel(a2, "News One", tvgId = "news1.uk")
         channel(playlist("Guide"), "N1", epgRef = "7:news1.uk")
         val names = playlist("Names")
         channel(names, "DE: News One")
@@ -630,7 +632,7 @@ class ChannelRepositoryTest {
         channel(playlist("Off", enabled = false), "News One", tvgId = "news1.uk")
 
         val found = repo.elsewhere(viewer)
-        assertEquals(listOf("A1/News One HD", "Guide/N1", "Names/News One"), found.map { "${it.playlist.name}/${it.channel.name}" })
+        assertEquals(listOf("A1/News One HD", "A2/News One", "Guide/N1", "Names/News One"), found.map { "${it.playlist.name}/${it.channel.name}" })
         assertEquals("not the hidden ones", shown.id, found.last().channel.id)
 
         val alpha = channel(own, "Alpha", tvgId = "1346")

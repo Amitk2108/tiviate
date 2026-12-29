@@ -317,6 +317,19 @@ fun AppRoot() {
                 Modifier.fillMaxSize().then(if (opaque) Modifier.background(Tokens.Background) else Modifier).graphicsLayer { alpha = fade.value }
                     // While the update dialog is open the screen behind it gets no focus and no keys.
                     .onPreviewKeyEvent { dialogOpen }
+                    // Discussion #184: a remote button set to a Favorites channel plays it from every screen, not only fullscreen
+                    // (the player's own screen handles it there). Only the extra buttons: OK and the arrows keep moving around.
+                    .onPreviewKeyEvent { e ->
+                        val code = e.nativeKeyEvent.keyCode
+                        if (nav.current == Screen.Player || app.tiviate.ui.player.RemoteButtons.KEYS.none { it.first == code }) return@onPreviewKeyEvent false
+                        val place = app.tiviate.ui.player.RemoteButtons.favoritePlace(appSettings.buttonActions[code]) ?: return@onPreviewKeyEvent false
+                        if (e.nativeKeyEvent.action == android.view.KeyEvent.ACTION_DOWN && e.nativeKeyEvent.repeatCount == 0) graph.appScope.launch {
+                            val pid = appSettings.activePlaylistId ?: return@launch
+                            // Played as from the TV home screen: fullscreen, a locked channel asks for the PIN.
+                            graph.channels.channelAt(pid, app.tiviate.data.Category.Favorites, place)?.let { graph.openChannel.value = it.playlistId to it.stableKey }
+                        }
+                        true
+                    }
                     .focusProperties { onEnter = { if (dialogOpen) cancelFocusChange() } }
                     .focusRequester(screensFocus)
                     .focusGroup()

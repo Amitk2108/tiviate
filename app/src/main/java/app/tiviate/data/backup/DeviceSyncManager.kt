@@ -97,13 +97,19 @@ class DeviceSyncManager(private val graph: AppGraph, private val context: Contex
      */
     suspend fun joinCloud(code: String, direction: SyncDirection = SyncDirection.AUTO): SyncResult {
         val before = graph.settings.settings.first()
-        graph.settings.update { it.copy(syncMode = "cloud", syncCloudCode = code, syncCloudDevice = java.util.UUID.randomUUID().toString()) }
+        // GitHub #222: the relay lists a device as soon as it reads the setup, before the restore is done; a new id on each
+        // try listed the same TV twice. A try again keeps this device's id (a removed one gets a new id, see syncNow).
+        val device = before.syncCloudDevice ?: joinDevice ?: java.util.UUID.randomUUID().toString().also { joinDevice = it }
+        graph.settings.update { it.copy(syncMode = "cloud", syncCloudCode = code, syncCloudDevice = device) }
         val result = syncNow(direction)
         if (result == SyncResult.FAILED && graph.settings.latest.syncCloudCode == code) {
             graph.settings.update { it.copy(syncMode = before.syncMode, syncCloudCode = before.syncCloudCode, syncCloudDevice = before.syncCloudDevice) }
         }
         return result
     }
+
+    /** The id a join that failed used, for the next try in this run (GitHub #222). */
+    private var joinDevice: String? = null
 
     /** A one-time link code that brings this device's sync code to a new one (null without a sync code). */
     suspend fun offerCloudLink(): String? = graph.settings.settings.first().syncCloudCode?.let { CloudLinks(graph.http).offer(it) }
@@ -166,7 +172,10 @@ class DeviceSyncManager(private val graph: AppGraph, private val context: Contex
             if (target is CloudStore) {
                 _cloudDevices.value = target.devices
                 // The code was changed or deleted elsewhere, or this device was removed: it stops (Settings says why).
-                if (problem is CloudGone || problem is CloudRemoved) graph.settings.update { it.copy(syncMode = "off", syncCloudCode = null, syncCloudDevice = null) }
+                if (problem is CloudGone || problem is CloudRemoved) {
+                    joinDevice = null
+                    graph.settings.update { it.copy(syncMode = "off", syncCloudCode = null, syncCloudDevice = null) }
+                }
             }
             app.tiviate.data.EventLog.note("Sync", "${target.id.substringBefore(':')}: $result" + (problem?.let { " ($it)" } ?: ""))
             graph.settings.update { it.copy(syncLastAt = System.currentTimeMillis(), syncLastResult = result.name) }

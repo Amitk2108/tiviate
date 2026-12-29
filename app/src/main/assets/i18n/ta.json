@@ -1469,5 +1469,7 @@
 "Open the page": "பக்கத்தைத் திற",
 "Best": "சிறந்தது",
 "Full HD": "ஃபுல் HD",
-"Settings → API keys: connect with a code, and what you watch is marked watched there.": "அமைப்புகள் → API விசைகள்: ஒரு குறியீட்டால் இணையுங்கள், நீங்கள் பார்ப்பவை அங்கே பார்த்ததாகக் குறிக்கப்படும்."
+"Settings → API keys: connect with a code, and what you watch is marked watched there.": "அமைப்புகள் → API விசைகள்: ஒரு குறியீட்டால் இணையுங்கள், நீங்கள் பார்ப்பவை அங்கே பார்த்ததாகக் குறிக்கப்படும்.",
+"Only games my channels show": "என் சேனல்கள் காட்டும் போட்டிகள் மட்டும்",
+"Leaves out games none of your channels shows. Results stay.": "உங்கள் எந்த சேனலும் காட்டாத போட்டிகளை விட்டுவிடும். முடிவுகள் இருக்கும்."
 }

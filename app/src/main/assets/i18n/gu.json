@@ -1469,5 +1469,7 @@
 "Open the page": "પેજ ખોલો",
 "Best": "શ્રેષ્ઠ",
 "Full HD": "ફુલ HD",
-"Settings → API keys: connect with a code, and what you watch is marked watched there.": "સેટિંગ → API કી: કોડ વડે જોડો, અને તમે જે જુઓ તે ત્યાં જોયેલું ચિહ્નિત થાય છે."
+"Settings → API keys: connect with a code, and what you watch is marked watched there.": "સેટિંગ → API કી: કોડ વડે જોડો, અને તમે જે જુઓ તે ત્યાં જોયેલું ચિહ્નિત થાય છે.",
+"Only games my channels show": "ફક્ત મારી ચેનલો બતાવે તે રમતો",
+"Leaves out games none of your channels shows. Results stay.": "તમારી કોઈ ચેનલ ન બતાવે તે રમતો છોડી દે છે. પરિણામો રહે છે."
 }

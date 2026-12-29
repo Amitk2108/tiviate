@@ -103,7 +103,8 @@ fun ChannelInfo(channel: ChannelEntity, info: NowNext?, playback: PlaybackState,
                 info.next?.let { next ->
                     Text(tf("Next: %s  %s", formatTime(next.startMs), next.title), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
-            } else {
+            } else if (channel.epgRef != null) {
+                // Discussion #212: a channel with no guide linked at all never gets one: the line is left out there.
                 Text(t("No programme information"), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize))
             }
         }

@@ -1469,5 +1469,7 @@
 "Open the page": "পেজ খুলুন",
 "Best": "সেরা",
 "Full HD": "ফুল HD",
-"Settings → API keys: connect with a code, and what you watch is marked watched there.": "সেটিংস → API কী: একটি কোড দিয়ে যুক্ত করুন, আর আপনি যা দেখেন তা সেখানে দেখা হয়েছে বলে চিহ্নিত হয়।"
+"Settings → API keys: connect with a code, and what you watch is marked watched there.": "সেটিংস → API কী: একটি কোড দিয়ে যুক্ত করুন, আর আপনি যা দেখেন তা সেখানে দেখা হয়েছে বলে চিহ্নিত হয়।",
+"Only games my channels show": "শুধু আমার চ্যানেলে দেখানো খেলা",
+"Leaves out games none of your channels shows. Results stay.": "আপনার কোনো চ্যানেল যে খেলা দেখায় না, তা বাদ দেয়। ফলাফল থাকে।"
 }

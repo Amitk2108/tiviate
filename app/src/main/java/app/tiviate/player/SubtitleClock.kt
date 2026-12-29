@@ -219,9 +219,14 @@ internal class SubtitleClockExtractorsFactory(
 internal class SubtitleClockHlsExtractorFactory(
     /** Second try for playlists that name only the video codec; see Media3Engine's HLS retry. */
     private val ignorePlaylistCodecs: Boolean = false,
+    /** GitHub #221: streams without IDR frames; their I-frames count as keyframes (see Media3Engine's nonIdrHlsChannels). */
+    private val allowNonIdrKeyframes: Boolean = false,
 ) : HlsExtractorFactory {
 
-    private val fallback = DefaultHlsExtractorFactory()
+    private val fallback = if (allowNonIdrKeyframes) {
+        DefaultHlsExtractorFactory(DefaultTsPayloadReaderFactory.FLAG_ALLOW_NON_IDR_KEYFRAMES, true)
+            .experimentalSetCodecsToParseWithinGopSampleDependencies(C.VIDEO_CODEC_FLAG_H264 or C.VIDEO_CODEC_FLAG_H265)
+    } else DefaultHlsExtractorFactory()
     private var subtitleParserFactory: SubtitleParser.Factory = DefaultSubtitleParserFactory()
     private var parseSubtitlesDuringExtraction = false
 
@@ -271,6 +276,7 @@ internal class SubtitleClockHlsExtractorFactory(
     /** [DefaultHlsExtractorFactory]'s MPEG-TS setup, with the subtitle clock guard in the payload readers. */
     private fun createTsExtractor(format: Format, declaredCaptionFormats: List<Format>?, timestampAdjuster: TimestampAdjuster): TsExtractor {
         var flags = DefaultTsPayloadReaderFactory.FLAG_IGNORE_SPLICE_INFO_STREAM
+        if (allowNonIdrKeyframes) flags = flags or DefaultTsPayloadReaderFactory.FLAG_ALLOW_NON_IDR_KEYFRAMES
         val captionFormats = if (declaredCaptionFormats != null) {
             // The playlist declares closed caption renditions: ignore the stream's descriptors.
             flags = flags or DefaultTsPayloadReaderFactory.FLAG_OVERRIDE_CAPTION_DESCRIPTORS

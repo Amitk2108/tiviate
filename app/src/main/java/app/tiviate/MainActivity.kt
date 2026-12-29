@@ -212,6 +212,7 @@ class TiviateActivity : ComponentActivity() {
         HomeChannels.parse(intent.dataString)?.let { graph.openChannel.value = it }
         HomeChannels.parseTitle(intent.dataString)?.let { graph.openTitle.value = it }
         backupFileIn(intent)?.let { graph.restoreRequest.value = it }
+        if (intent.data?.scheme == "tiviate" && intent.data?.host == "live") graph.openScreen.tryEmit(app.tiviate.ui.Screen.Player)
         intent.getStringExtra(app.tiviate.data.SportsAlertWorker.EXTRA_GAME)?.let {
             app.tiviate.ui.search.SportsMode.pendingGame = it
             graph.openScreen.tryEmit(app.tiviate.ui.Screen.Sports)

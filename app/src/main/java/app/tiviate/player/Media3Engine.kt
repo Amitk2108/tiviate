@@ -724,6 +724,8 @@ class Media3Engine(
         // Reports 278, 279, 330 (setting, off by default): a live HLS channel read as one TS stream, so every sound PID is a track.
         // Not archives, films, DRM or the rewind buffer; a link that failed so before it played goes back to the HLS player.
         allAudioPath = settings.hlsAllAudio && isHls && live && local == null && r.drm == null && r.channelKey !in allAudioFailed
+        hlsChannelKey = r.channelKey.takeIf { isHls && !allAudioPath && r.drm == null }
+        val nonIdr = isHls && r.channelKey in nonIdrHlsChannels
         val rawSource = try {
             if (allAudioPath) {
                 androidx.media3.exoplayer.source.ProgressiveMediaSource.Factory({ HlsAsTsDataSource(dataSource.createDataSource()) }, extractors)
@@ -731,12 +733,17 @@ class Media3Engine(
             } else if (hlsReadStream == r.url && r.drm == null && isHls) {
                 // Second try without trusting the playlist's CODECS; the subtitle clock guard when the setting is on.
                 androidx.media3.exoplayer.hls.HlsMediaSource.Factory(dataSource).setAllowChunklessPreparation(false)
-                    .setExtractorFactory(if (syncSubtitleClock) SubtitleClockHlsExtractorFactory(ignorePlaylistCodecs = true) else HlsIgnoringPlaylistCodecs)
+                    .setExtractorFactory(
+                        if (syncSubtitleClock) SubtitleClockHlsExtractorFactory(ignorePlaylistCodecs = true, allowNonIdrKeyframes = nonIdr)
+                        else HlsIgnoringPlaylistCodecs(if (nonIdr) nonIdrHlsExtractors() else androidx.media3.exoplayer.hls.HlsExtractorFactory.DEFAULT),
+                    )
                     .createMediaSource(item)
             } else if (syncSubtitleClock && isHls && r.drm == null) {
                 // HLS segments get the subtitle clock guard (see SubtitleClock.kt); DRM keeps the default path.
                 androidx.media3.exoplayer.hls.HlsMediaSource.Factory(dataSource)
-                    .setExtractorFactory(SubtitleClockHlsExtractorFactory()).createMediaSource(item)
+                    .setExtractorFactory(SubtitleClockHlsExtractorFactory(allowNonIdrKeyframes = nonIdr)).createMediaSource(item)
+            } else if (nonIdr && r.drm == null) {
+                androidx.media3.exoplayer.hls.HlsMediaSource.Factory(dataSource).setExtractorFactory(nonIdrHlsExtractors()).createMediaSource(item)
             } else factory.createMediaSource(item)
         } catch (e: IllegalStateException) {
             val kind = android.net.Uri.parse(r.url).scheme ?: "?"
@@ -790,6 +797,14 @@ class Media3Engine(
      * software decoder until Tiviate restarted, and a TV then played them all slowly and with greyish colours.
      */
     private val softwareVideoChannels = mutableSetOf<String>()
+    /**
+     * GitHub #221 (tv.team on an Amlogic box): HLS channels whose H.264 has no IDR frames at all. Media3's HLS reader then
+     * marks no sample as a keyframe and gives the decoder nothing ("picture 0 in"); after such a stall the channel's I-frames
+     * count as keyframes, as on plain TS links, for this run of the app.
+     */
+    private val nonIdrHlsChannels = mutableSetOf<String>()
+    /** The channel playing now when its stream is HLS (read by [stuckWithData]). */
+    private var hlsChannelKey: String? = null
     private val frozenPicture = FrozenPictureWatch()
 
     /** The video decoder gave its pictures out of order: the device's next decoder (its other hardware one, then software). */
@@ -815,15 +830,20 @@ class Media3Engine(
     private fun stuckWithData(p: ExoPlayer): Boolean {
         val video = p.videoDecoderCounters?.also { it.ensureUpdated() }
         val pictureStuck = p.videoFormat != null && (video == null || video.renderedOutputBufferCount <= 1)
+        // A decoder that was given nothing ("picture 0 in") isn't the one stuck: another decoder can't help (GitHub #221).
+        val pictureNoInput = p.videoFormat != null && video != null && video.queuedInputBufferCount == 0
+        val hlsKey = hlsChannelKey
         // The picture waits for the sound's clock: one stuck in the device's Dolby decoder stops both, and kaczi99 found
         // "Prefer software video decoder" didn't help. Sound the device decodes itself, other than AAC, goes first.
         val ownSound = !softwareAudio && !settings.preferSoftwareAudio && p.audioFormat?.sampleMimeType in DEVICE_DECODED_SOUND
         when {
+            pictureNoInput && hlsKey != null && nonIdrHlsChannels.add(hlsKey) ->
+                app.tiviate.data.EventLog.note("Player", "Stuck with the stream downloaded and no picture reaching the decoder: the stream's I-frames count as keyframes for this channel")
             ownSound -> {
                 softwareAudio = true
                 app.tiviate.data.EventLog.note("Player", "Stuck with the stream downloaded: Tiviate's own sound decoder (${p.audioFormat?.sampleMimeType}) from now on")
             }
-            pictureStuck && !softwareVideo && !settings.preferSoftwareDecoder && !settings.useTunneling -> {
+            pictureStuck && !pictureNoInput && !softwareVideo && !settings.preferSoftwareDecoder && !settings.useTunneling -> {
                 softwareVideo = true
                 request?.channelKey?.let(softwareVideoChannels::add)
                 app.tiviate.data.EventLog.note("Player", "Stuck with the stream downloaded and no pictures out: software video decoder for this channel")
@@ -930,7 +950,7 @@ class Media3Engine(
             }
         }
         val status = httpStatus(error)
-        val issue = PlaybackIssue.classify(status, error.errorCode)
+        val issue = PlaybackIssue.classify(status, error.errorCode, played = r.played)
         // The server doesn't know this link: the next form of it.
         val next = r.alternatives.firstOrNull()
         if (next != null && !r.played && StreamFallback.nextFormWorthTrying(issue)) {
@@ -1791,15 +1811,24 @@ internal fun pickSubtitle(languages: List<String?>): Int? =
  * left out (Raima's TOX3, reports #152 #153). For the second try on such a link, the segments are read for what they hold.
  * Used when the subtitle clock setting is off; with it on, [SubtitleClockHlsExtractorFactory] does the same and guards subtitles.
  */
-private object HlsIgnoringPlaylistCodecs : androidx.media3.exoplayer.hls.HlsExtractorFactory by androidx.media3.exoplayer.hls.HlsExtractorFactory.DEFAULT {
+private class HlsIgnoringPlaylistCodecs(
+    private val base: androidx.media3.exoplayer.hls.HlsExtractorFactory,
+) : androidx.media3.exoplayer.hls.HlsExtractorFactory by base {
     override fun createExtractor(
         uri: android.net.Uri, format: androidx.media3.common.Format, muxedCaptionFormats: List<androidx.media3.common.Format>?,
         timestampAdjuster: androidx.media3.common.util.TimestampAdjuster, responseHeaders: Map<String, List<String>>,
         sniffingExtractorInput: androidx.media3.extractor.ExtractorInput, playerId: androidx.media3.exoplayer.analytics.PlayerId,
-    ) = androidx.media3.exoplayer.hls.HlsExtractorFactory.DEFAULT.createExtractor(
+    ) = base.createExtractor(
         uri, format.buildUpon().setCodecs(null).build(), muxedCaptionFormats, timestampAdjuster, responseHeaders, sniffingExtractorInput, playerId,
     )
 }
+
+/**
+ * Media3's HLS reader as its no-argument default (CEA-608 offered, H.264/H.265 sample dependencies read), with I-frames
+ * counted as keyframes: for streams without IDR frames (GitHub #221). Only that constructor sets the dependencies itself.
+ */
+private fun nonIdrHlsExtractors() = androidx.media3.exoplayer.hls.DefaultHlsExtractorFactory(DefaultTsPayloadReaderFactory.FLAG_ALLOW_NON_IDR_KEYFRAMES, true)
+    .experimentalSetCodecsToParseWithinGopSampleDependencies(C.VIDEO_CODEC_FLAG_H264 or C.VIDEO_CODEC_FLAG_H265)
 
 /**
  * A live stream opened as it comes, its length unknown (report #234). With a length, Media3's TS reader jumps to the stream's

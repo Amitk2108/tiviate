@@ -1469,5 +1469,7 @@
 "Open the page": "पेज खोलें",
 "Best": "सबसे अच्छी",
 "Full HD": "फ़ुल HD",
-"Settings → API keys: connect with a code, and what you watch is marked watched there.": "सेटिंग्स → API कुंजियाँ: एक कोड से जोड़ें, और आप जो देखते हैं वह वहाँ देखा हुआ मार्क होता है।"
+"Settings → API keys: connect with a code, and what you watch is marked watched there.": "सेटिंग्स → API कुंजियाँ: एक कोड से जोड़ें, और आप जो देखते हैं वह वहाँ देखा हुआ मार्क होता है।",
+"Only games my channels show": "केवल वे मैच जो मेरे चैनल दिखाते हैं",
+"Leaves out games none of your channels shows. Results stay.": "उन मैचों को हटा देता है जिन्हें आपका कोई चैनल नहीं दिखाता। नतीजे बने रहते हैं।"
 }

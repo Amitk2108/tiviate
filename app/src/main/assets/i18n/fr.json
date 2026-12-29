@@ -1465,5 +1465,7 @@
 "Open the page": "Ouvrir la page",
 "Best": "La meilleure",
 "Full HD": "Full HD",
-"Settings → API keys: connect with a code, and what you watch is marked watched there.": "Paramètres → Clés API : connectez-vous avec un code, et ce que vous regardez y est marqué comme vu."
+"Settings → API keys: connect with a code, and what you watch is marked watched there.": "Paramètres → Clés API : connectez-vous avec un code, et ce que vous regardez y est marqué comme vu.",
+"Only games my channels show": "Seulement les matchs diffusés par mes chaînes",
+"Leaves out games none of your channels shows. Results stay.": "Écarte les matchs qu'aucune de vos chaînes ne diffuse. Les résultats restent."
 }
