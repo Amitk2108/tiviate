@@ -1484,5 +1484,13 @@
 "Fixes from your reports": "Remedieri din rapoartele voastre",
 "Crashes on big playlists, deleted playlists coming back, sync listing a TV twice, search and the phone's sheets.": "Blocări la liste mari, liste șterse care reveneau, un televizor de două ori în sincronizare, căutarea și panourile de pe telefon.",
 "Guide style": "Stilul ghidului",
-"Classic cable box": "Decodor clasic de cablu"
+"Classic cable box": "Decodor clasic de cablu",
+"Classic cable box guide": "Ghid ca un decodor clasic de cablu",
+"Settings → Appearance → Guide style: a flat blue TV guide with a big clock, like a cable box. TVs only.": "Setări → Aspect → Stilul ghidului: un ghid TV albastru și simplu, cu un ceas mare, ca un decodor de cablu. Doar pe televizoare.",
+"One bar on channels you can rewind": "O singură bară pe canalele care se pot derula înapoi",
+"The seek bar is the only bar there, and the time left moves next to the programme's title.": "Bara de derulare este singura bară acolo, iar timpul rămas trece lângă titlul emisiunii.",
+"Recordings on more channels": "Înregistrări pe mai multe canale",
+"Channels whose server sends each viewer to a session address now record.": "Canalele al căror server trimite fiecare spectator la o adresă de sesiune se înregistrează acum.",
+"Stalker archive and Sports": "Arhiva Stalker și Sport",
+"A portal channel's archive shows its whole week, and Sports finds Deportes channels and ACB and EuroCup games.": "Arhiva unui canal de portal arată toată săptămâna, iar Sport găsește canalele Deportes și meciurile ACB și EuroCup."
 }

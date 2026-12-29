@@ -1489,5 +1489,13 @@
 "Fixes from your reports": "আপনাদের রিপোর্ট থেকে সমাধান",
 "Crashes on big playlists, deleted playlists coming back, sync listing a TV twice, search and the phone's sheets.": "বড় প্লেলিস্টে ক্র্যাশ, মুছে ফেলা প্লেলিস্ট ফিরে আসা, সিঙ্কে টিভি দুবার দেখানো, সার্চ ও ফোনের শিট।",
 "Guide style": "গাইডের ধরন",
-"Classic cable box": "ক্লাসিক কেবল বক্স"
+"Classic cable box": "ক্লাসিক কেবল বক্স",
+"Classic cable box guide": "ক্লাসিক কেবল বক্স গাইড",
+"Settings → Appearance → Guide style: a flat blue TV guide with a big clock, like a cable box. TVs only.": "সেটিংস → চেহারা → গাইডের ধরন: বড় ঘড়িসহ একটি সাদামাটা নীল টিভি গাইড, কেবল বক্সের মতো। শুধু টিভিতে।",
+"One bar on channels you can rewind": "রিওয়াইন্ড করা যায় এমন চ্যানেলে একটি বার",
+"The seek bar is the only bar there, and the time left moves next to the programme's title.": "সেখানে শুধু সিক বারটি থাকে, আর বাকি সময় অনুষ্ঠানের নামের পাশে দেখায়।",
+"Recordings on more channels": "আরও চ্যানেলে রেকর্ডিং",
+"Channels whose server sends each viewer to a session address now record.": "যেসব চ্যানেলের সার্ভার প্রত্যেক দর্শককে একটি সেশন ঠিকানায় পাঠায়, সেগুলো এখন রেকর্ড হয়।",
+"Stalker archive and Sports": "Stalker আর্কাইভ ও স্পোর্টস",
+"A portal channel's archive shows its whole week, and Sports finds Deportes channels and ACB and EuroCup games.": "পোর্টাল চ্যানেলের আর্কাইভে পুরো সপ্তাহ দেখায়, আর স্পোর্টস Deportes চ্যানেল এবং ACB ও EuroCup খেলা খুঁজে পায়।"
 }

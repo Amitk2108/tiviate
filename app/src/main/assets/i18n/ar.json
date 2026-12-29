@@ -1489,5 +1489,13 @@
 "Fixes from your reports": "إصلاحات من بلاغاتكم",
 "Crashes on big playlists, deleted playlists coming back, sync listing a TV twice, search and the phone's sheets.": "أعطال مع القوائم الكبيرة، وعودة قوائم محذوفة، وظهور التلفاز مرتين في المزامنة، والبحث، ولوحات الهاتف.",
 "Guide style": "نمط الدليل",
-"Classic cable box": "جهاز كابل كلاسيكي"
+"Classic cable box": "جهاز كابل كلاسيكي",
+"Classic cable box guide": "دليل جهاز الكابل الكلاسيكي",
+"Settings → Appearance → Guide style: a flat blue TV guide with a big clock, like a cable box. TVs only.": "الإعدادات → المظهر → نمط الدليل: دليل تلفزيون أزرق بسيط مع ساعة كبيرة، مثل جهاز الكابل. للتلفزيونات فقط.",
+"One bar on channels you can rewind": "شريط واحد في القنوات التي يمكن إرجاعها",
+"The seek bar is the only bar there, and the time left moves next to the programme's title.": "شريط التقديم هو الشريط الوحيد هناك، والوقت المتبقي ينتقل بجانب عنوان البرنامج.",
+"Recordings on more channels": "تسجيل المزيد من القنوات",
+"Channels whose server sends each viewer to a session address now record.": "القنوات التي يرسل خادمها كل مشاهد إلى عنوان جلسة خاص تُسجَّل الآن.",
+"Stalker archive and Sports": "أرشيف Stalker والرياضة",
+"A portal channel's archive shows its whole week, and Sports finds Deportes channels and ACB and EuroCup games.": "أرشيف قناة البوابة يعرض أسبوعه كاملاً، والرياضة تجد قنوات Deportes ومباريات ACB وEuroCup."
 }

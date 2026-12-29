@@ -1,0 +1,1 @@
+New: Classic cable box guide style (Settings > Appearance > Guide style, TVs). Fixed: one bar on channels that can be rewound, recordings on channels behind session redirects, a Stalker portal channel's whole archive week, Sports finds Deportes channels and ACB and EuroCup games.

@@ -1488,5 +1488,13 @@
 "Fixes from your reports": "Opravy z vašich hlášení",
 "Crashes on big playlists, deleted playlists coming back, sync listing a TV twice, search and the phone's sheets.": "Pády u velkých playlistů, smazané playlisty, které se vracely, televize v synchronizaci dvakrát, hledání a panely v telefonu.",
 "Guide style": "Styl průvodce",
-"Classic cable box": "Klasický kabelový přijímač"
+"Classic cable box": "Klasický kabelový přijímač",
+"Classic cable box guide": "Průvodce jako klasický kabelový přijímač",
+"Settings → Appearance → Guide style: a flat blue TV guide with a big clock, like a cable box. TVs only.": "Nastavení → Vzhled → Styl průvodce: plochý modrý TV průvodce s velkými hodinami, jako kabelový přijímač. Jen na televizorech.",
+"One bar on channels you can rewind": "Jeden pruh u kanálů s přetáčením",
+"The seek bar is the only bar there, and the time left moves next to the programme's title.": "Posuvník je tam jediný pruh a zbývající čas se přesune vedle názvu pořadu.",
+"Recordings on more channels": "Nahrávání více kanálů",
+"Channels whose server sends each viewer to a session address now record.": "Kanály, jejichž server posílá každého diváka na adresu relace, se nyní nahrávají.",
+"Stalker archive and Sports": "Archiv Stalker a Sport",
+"A portal channel's archive shows its whole week, and Sports finds Deportes channels and ACB and EuroCup games.": "Archiv kanálu portálu ukazuje celý týden a Sport najde kanály Deportes a zápasy ACB a EuroCup."
 }

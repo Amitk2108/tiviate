@@ -1487,5 +1487,13 @@
 "Fixes from your reports": "Correções dos vossos relatórios",
 "Crashes on big playlists, deleted playlists coming back, sync listing a TV twice, search and the phone's sheets.": "Falhas com listas grandes, listas apagadas que voltavam, uma TV duas vezes na sincronização, a pesquisa e os painéis do telemóvel.",
 "Guide style": "Estilo do guia",
-"Classic cable box": "Box de cabo clássica"
+"Classic cable box": "Box de cabo clássica",
+"Classic cable box guide": "Guia ao estilo de box de cabo clássica",
+"Settings → Appearance → Guide style: a flat blue TV guide with a big clock, like a cable box. TVs only.": "Definições → Aparência → Estilo do guia: um guia de TV azul e simples com um relógio grande, como uma box de cabo. Só em televisores.",
+"One bar on channels you can rewind": "Uma barra nos canais que se podem recuar",
+"The seek bar is the only bar there, and the time left moves next to the programme's title.": "A barra de avanço é a única barra ali, e o tempo restante passa para junto do título do programa.",
+"Recordings on more channels": "Gravações em mais canais",
+"Channels whose server sends each viewer to a session address now record.": "Os canais cujo servidor envia cada espectador para um endereço de sessão já gravam.",
+"Stalker archive and Sports": "Arquivo Stalker e Desporto",
+"A portal channel's archive shows its whole week, and Sports finds Deportes channels and ACB and EuroCup games.": "O arquivo de um canal do portal mostra a semana inteira, e o Desporto encontra canais Deportes e jogos da ACB e da EuroCup."
 }

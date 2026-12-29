@@ -1489,5 +1489,13 @@
 "Fixes from your reports": "Исправления по вашим отчётам",
 "Crashes on big playlists, deleted playlists coming back, sync listing a TV twice, search and the phone's sheets.": "Сбои на больших плейлистах, возвращение удалённых плейлистов, телевизор дважды в синхронизации, поиск и панели телефона.",
 "Guide style": "Стиль телегида",
-"Classic cable box": "Классическая кабельная приставка"
+"Classic cable box": "Классическая кабельная приставка",
+"Classic cable box guide": "Телегид как у классической кабельной приставки",
+"Settings → Appearance → Guide style: a flat blue TV guide with a big clock, like a cable box. TVs only.": "Настройки → Внешний вид → Стиль телегида: простой синий телегид с большими часами, как у кабельной приставки. Только на телевизорах.",
+"One bar on channels you can rewind": "Одна полоса на каналах с перемоткой",
+"The seek bar is the only bar there, and the time left moves next to the programme's title.": "Там остаётся только полоса перемотки, а оставшееся время показано рядом с названием передачи.",
+"Recordings on more channels": "Запись большего числа каналов",
+"Channels whose server sends each viewer to a session address now record.": "Каналы, сервер которых перенаправляет каждого зрителя на адрес сеанса, теперь записываются.",
+"Stalker archive and Sports": "Архив Stalker и Спорт",
+"A portal channel's archive shows its whole week, and Sports finds Deportes channels and ACB and EuroCup games.": "Архив канала портала показывает всю неделю, а Спорт находит каналы Deportes и матчи ACB и EuroCup."
 }

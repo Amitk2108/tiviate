@@ -1488,5 +1488,13 @@
 "Fixes from your reports": "Popravki iz vaših poročil",
 "Crashes on big playlists, deleted playlists coming back, sync listing a TV twice, search and the phone's sheets.": "Sesutja pri velikih seznamih, izbrisani seznami, ki so se vračali, televizor dvakrat pri sinhronizaciji, iskanje in plošče na telefonu.",
 "Guide style": "Slog vodnika",
-"Classic cable box": "Klasičen kabelski sprejemnik"
+"Classic cable box": "Klasičen kabelski sprejemnik",
+"Classic cable box guide": "Vodnik kot klasičen kabelski sprejemnik",
+"Settings → Appearance → Guide style: a flat blue TV guide with a big clock, like a cable box. TVs only.": "Nastavitve → Videz → Slog vodnika: preprost moder TV-vodnik z veliko uro, kot na kabelskem sprejemniku. Samo na televizorjih.",
+"One bar on channels you can rewind": "En trak na kanalih, ki jih lahko previjete nazaj",
+"The seek bar is the only bar there, and the time left moves next to the programme's title.": "Trak za previjanje je tam edini trak, preostali čas pa se premakne ob naslov oddaje.",
+"Recordings on more channels": "Snemanje več kanalov",
+"Channels whose server sends each viewer to a session address now record.": "Kanali, katerih strežnik vsakega gledalca pošlje na naslov seje, se zdaj snemajo.",
+"Stalker archive and Sports": "Arhiv Stalker in Šport",
+"A portal channel's archive shows its whole week, and Sports finds Deportes channels and ACB and EuroCup games.": "Arhiv kanala portala prikaže cel teden, Šport pa najde kanale Deportes in tekme ACB in EuroCup."
 }

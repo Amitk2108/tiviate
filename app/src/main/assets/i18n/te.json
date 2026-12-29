@@ -1489,5 +1489,13 @@
 "Fixes from your reports": "మీ నివేదికల నుంచి సవరణలు",
 "Crashes on big playlists, deleted playlists coming back, sync listing a TV twice, search and the phone's sheets.": "పెద్ద ప్లేలిస్ట్‌లలో క్రాష్‌లు, తొలగించిన ప్లేలిస్ట్‌లు తిరిగి రావడం, సింక్‌లో టీవీ రెండుసార్లు, శోధన, ఫోన్ షీట్‌లు.",
 "Guide style": "గైడ్ శైలి",
-"Classic cable box": "క్లాసిక్ కేబుల్ బాక్స్"
+"Classic cable box": "క్లాసిక్ కేబుల్ బాక్స్",
+"Classic cable box guide": "క్లాసిక్ కేబుల్ బాక్స్ గైడ్",
+"Settings → Appearance → Guide style: a flat blue TV guide with a big clock, like a cable box. TVs only.": "సెట్టింగ్‌లు → రూపురేఖలు → గైడ్ శైలి: పెద్ద గడియారంతో సాదా నీలి టీవీ గైడ్, కేబుల్ బాక్స్ లాగా. టీవీల్లో మాత్రమే.",
+"One bar on channels you can rewind": "వెనక్కి తిప్పగల ఛానెల్‌లలో ఒకే బార్",
+"The seek bar is the only bar there, and the time left moves next to the programme's title.": "అక్కడ సీక్ బార్ మాత్రమే ఉంటుంది, మిగిలిన సమయం కార్యక్రమం పేరు పక్కకు వస్తుంది.",
+"Recordings on more channels": "మరిన్ని ఛానెల్‌లలో రికార్డింగ్",
+"Channels whose server sends each viewer to a session address now record.": "ప్రతి వీక్షకుడిని సెషన్ చిరునామాకు పంపే సర్వర్ ఉన్న ఛానెల్‌లు ఇప్పుడు రికార్డ్ అవుతాయి.",
+"Stalker archive and Sports": "Stalker ఆర్కైవ్ మరియు క్రీడలు",
+"A portal channel's archive shows its whole week, and Sports finds Deportes channels and ACB and EuroCup games.": "పోర్టల్ ఛానెల్ ఆర్కైవ్ మొత్తం వారాన్ని చూపిస్తుంది, క్రీడలు Deportes ఛానెల్‌లను మరియు ACB, EuroCup మ్యాచ్‌లను కనుగొంటుంది."
 }

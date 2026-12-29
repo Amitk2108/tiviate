@@ -1486,5 +1486,13 @@
 "Fixes from your reports": "Rättelser från era rapporter",
 "Crashes on big playlists, deleted playlists coming back, sync listing a TV twice, search and the phone's sheets.": "Krascher med stora spellistor, raderade spellistor som kom tillbaka, en tv två gånger i synkroniseringen, sökning och telefonens paneler.",
 "Guide style": "Guidens stil",
-"Classic cable box": "Klassisk kabelbox"
+"Classic cable box": "Klassisk kabelbox",
+"Classic cable box guide": "Guide som en klassisk kabelbox",
+"Settings → Appearance → Guide style: a flat blue TV guide with a big clock, like a cable box. TVs only.": "Inställningar → Utseende → Guidens stil: en enkel blå TV-guide med stor klocka, som en kabelbox. Endast på TV.",
+"One bar on channels you can rewind": "En linje på kanaler du kan spola tillbaka",
+"The seek bar is the only bar there, and the time left moves next to the programme's title.": "Spollinjen är den enda linjen där, och återstående tid flyttas bredvid programmets titel.",
+"Recordings on more channels": "Inspelning på fler kanaler",
+"Channels whose server sends each viewer to a session address now record.": "Kanaler vars server skickar varje tittare vidare till en sessionsadress kan nu spelas in.",
+"Stalker archive and Sports": "Stalker-arkiv och Sport",
+"A portal channel's archive shows its whole week, and Sports finds Deportes channels and ACB and EuroCup games.": "En portalkanals arkiv visar hela veckan, och Sport hittar Deportes-kanaler samt ACB- och EuroCup-matcher."
 }

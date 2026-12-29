@@ -1487,5 +1487,13 @@
 "Fixes from your reports": "根据你们的报告修复",
 "Crashes on big playlists, deleted playlists coming back, sync listing a TV twice, search and the phone's sheets.": "大播放列表崩溃、已删除的播放列表又回来、同步中电视出现两次、搜索和手机面板。",
 "Guide style": "节目指南样式",
-"Classic cable box": "经典有线电视机顶盒"
+"Classic cable box": "经典有线电视机顶盒",
+"Classic cable box guide": "经典有线电视机顶盒风格指南",
+"Settings → Appearance → Guide style: a flat blue TV guide with a big clock, like a cable box. TVs only.": "设置 → 外观 → 节目指南样式: 简洁的蓝色电视节目指南，配有大时钟，就像有线电视机顶盒。仅限电视。",
+"One bar on channels you can rewind": "可回看频道只显示一条进度条",
+"The seek bar is the only bar there, and the time left moves next to the programme's title.": "这里只保留拖动进度条，剩余时间移到节目标题旁边。",
+"Recordings on more channels": "更多频道可以录制",
+"Channels whose server sends each viewer to a session address now record.": "服务器会把每位观众转到会话地址的频道现在可以录制了。",
+"Stalker archive and Sports": "Stalker 回看与体育",
+"A portal channel's archive shows its whole week, and Sports finds Deportes channels and ACB and EuroCup games.": "门户频道的回看显示整整一周，体育也能找到 Deportes 频道以及 ACB 和 EuroCup 比赛。"
 }

@@ -2,6 +2,25 @@
 
 All notable changes to Tiviate. Versions follow `versionName` in `app/build.gradle.kts`.
 
+## 0.9.30 — 2026-12-29
+
+### New
+- **Classic cable box guide style** (pull request #219, mfyameen): Settings → Appearance → Guide style on TVs. A flat
+  blue grid with the programme's picture, details and a large clock above it, logos, numbers and a heart on favorites in
+  the channel column, and a matching groups column. Off by default; phones keep their guide. Info opens the highlighted
+  programme's description in either style.
+
+### Fixed
+- **One bar on channels that can be rewound** (#150): the info bar and the options showed the programme's progress line
+  and the seek bar; the seek bar is now the one bar, with the time left next to the programme's title.
+- **Recordings on channels whose server sends each viewer to a session address** (report 435): the recorder looked for
+  the stream's pieces at the first address and stopped within seconds; it now follows the server, as the player does.
+  The log also says how a recording ended.
+- **A Stalker portal channel's whole archive** (#142): the portal's guide holds about a day of the past; the channel's
+  earlier days now come from the portal when its programme list opens.
+- **Sports** finds "Deportes" channels and ACB and EuroCup games when the guide gives no sports category (#205,
+  Romerski).
+
 ## 0.9.29 — 2026-12-29
 
 ### New

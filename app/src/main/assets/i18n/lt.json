@@ -1488,5 +1488,13 @@
 "Fixes from your reports": "Pataisymai iš jūsų pranešimų",
 "Crashes on big playlists, deleted playlists coming back, sync listing a TV twice, search and the phone's sheets.": "Strigimai su dideliais sąrašais, ištrinti grįžtantys sąrašai, televizorius sinchronizacijoje du kartus, paieška ir telefono langai.",
 "Guide style": "Programos stilius",
-"Classic cable box": "Klasikinis kabelinės TV priedėlis"
+"Classic cable box": "Klasikinis kabelinės TV priedėlis",
+"Classic cable box guide": "Programa kaip klasikinis kabelinės TV priedėlis",
+"Settings → Appearance → Guide style: a flat blue TV guide with a big clock, like a cable box. TVs only.": "Nustatymai → Išvaizda → Programos stilius: paprasta mėlyna TV programa su dideliu laikrodžiu, kaip kabelinės TV priedėlyje. Tik televizoriuose.",
+"One bar on channels you can rewind": "Viena juosta kanaluose, kuriuos galima persukti atgal",
+"The seek bar is the only bar there, and the time left moves next to the programme's title.": "Ten tik persukimo juosta, o likęs laikas rodomas šalia laidos pavadinimo.",
+"Recordings on more channels": "Įrašai daugiau kanalų",
+"Channels whose server sends each viewer to a session address now record.": "Kanalai, kurių serveris kiekvieną žiūrovą nukreipia į sesijos adresą, dabar įrašomi.",
+"Stalker archive and Sports": "Stalker archyvas ir Sportas",
+"A portal channel's archive shows its whole week, and Sports finds Deportes channels and ACB and EuroCup games.": "Portalo kanalo archyvas rodo visą savaitę, o Sportas randa Deportes kanalus ir ACB bei EuroCup rungtynes."
 }

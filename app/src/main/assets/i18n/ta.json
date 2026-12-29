@@ -1489,5 +1489,13 @@
 "Fixes from your reports": "உங்கள் அறிக்கைகளிலிருந்து திருத்தங்கள்",
 "Crashes on big playlists, deleted playlists coming back, sync listing a TV twice, search and the phone's sheets.": "பெரிய பிளேலிஸ்டுகளில் செயலிழப்பு, நீக்கிய பிளேலிஸ்டுகள் திரும்புதல், ஒத்திசைவில் டிவி இருமுறை, தேடல், போனின் பேனல்கள்.",
 "Guide style": "வழிகாட்டியின் பாணி",
-"Classic cable box": "கிளாசிக் கேபிள் பெட்டி"
+"Classic cable box": "கிளாசிக் கேபிள் பெட்டி",
+"Classic cable box guide": "கிளாசிக் கேபிள் பெட்டி வழிகாட்டி",
+"Settings → Appearance → Guide style: a flat blue TV guide with a big clock, like a cable box. TVs only.": "அமைப்புகள் → தோற்றம் → வழிகாட்டியின் பாணி: பெரிய கடிகாரத்துடன் எளிய நீல டிவி வழிகாட்டி, கேபிள் பெட்டி போல. டிவிகளில் மட்டும்.",
+"One bar on channels you can rewind": "பின்னோக்கிச் செல்லக்கூடிய சேனல்களில் ஒரே பட்டை",
+"The seek bar is the only bar there, and the time left moves next to the programme's title.": "அங்கு தேடல் பட்டை மட்டுமே இருக்கும், மீதமுள்ள நேரம் நிகழ்ச்சியின் பெயருக்கு அருகில் வரும்.",
+"Recordings on more channels": "மேலும் சேனல்களில் பதிவு",
+"Channels whose server sends each viewer to a session address now record.": "ஒவ்வொரு பார்வையாளரையும் அமர்வு முகவரிக்கு அனுப்பும் சேவையகம் கொண்ட சேனல்கள் இப்போது பதிவாகின்றன.",
+"Stalker archive and Sports": "Stalker காப்பகம் மற்றும் விளையாட்டு",
+"A portal channel's archive shows its whole week, and Sports finds Deportes channels and ACB and EuroCup games.": "போர்டல் சேனலின் காப்பகம் முழு வாரத்தையும் காட்டுகிறது, விளையாட்டு Deportes சேனல்களையும் ACB, EuroCup போட்டிகளையும் கண்டுபிடிக்கிறது."
 }

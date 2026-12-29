@@ -1488,5 +1488,13 @@
 "Fixes from your reports": "Korjauksia raporteistanne",
 "Crashes on big playlists, deleted playlists coming back, sync listing a TV twice, search and the phone's sheets.": "Kaatumiset suurilla soittolistoilla, poistettujen listojen paluu, televisio kahdesti synkronoinnissa, haku ja puhelimen paneelit.",
 "Guide style": "Oppaan tyyli",
-"Classic cable box": "Perinteinen kaapelivastaanotin"
+"Classic cable box": "Perinteinen kaapelivastaanotin",
+"Classic cable box guide": "Opas perinteisen kaapelivastaanottimen tyyliin",
+"Settings → Appearance → Guide style: a flat blue TV guide with a big clock, like a cable box. TVs only.": "Asetukset → Ulkoasu → Oppaan tyyli: yksinkertainen sininen TV-opas isolla kellolla, kuin kaapelivastaanottimessa. Vain televisioissa.",
+"One bar on channels you can rewind": "Yksi palkki kanavilla, joita voi kelata taaksepäin",
+"The seek bar is the only bar there, and the time left moves next to the programme's title.": "Kelauspalkki on siellä ainoa palkki, ja jäljellä oleva aika siirtyy ohjelman nimen viereen.",
+"Recordings on more channels": "Tallennus useammilta kanavilta",
+"Channels whose server sends each viewer to a session address now record.": "Kanavat, joiden palvelin ohjaa jokaisen katsojan istuntoosoitteeseen, tallentuvat nyt.",
+"Stalker archive and Sports": "Stalker-arkisto ja Urheilu",
+"A portal channel's archive shows its whole week, and Sports finds Deportes channels and ACB and EuroCup games.": "Portaalikanavan arkisto näyttää koko viikon, ja Urheilu löytää Deportes-kanavat sekä ACB- ja EuroCup-ottelut."
 }

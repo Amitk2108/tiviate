@@ -1489,5 +1489,13 @@
 "Fixes from your reports": "Sửa lỗi từ báo cáo của bạn",
 "Crashes on big playlists, deleted playlists coming back, sync listing a TV twice, search and the phone's sheets.": "Lỗi văng với danh sách lớn, danh sách đã xóa quay lại, TV hiện hai lần khi đồng bộ, tìm kiếm và các bảng trên điện thoại.",
 "Guide style": "Kiểu lịch phát sóng",
-"Classic cable box": "Đầu thu cáp cổ điển"
+"Classic cable box": "Đầu thu cáp cổ điển",
+"Classic cable box guide": "Lịch phát sóng kiểu đầu thu cáp cổ điển",
+"Settings → Appearance → Guide style: a flat blue TV guide with a big clock, like a cable box. TVs only.": "Cài đặt → Giao diện → Kiểu lịch phát sóng: lịch phát sóng màu xanh đơn giản với đồng hồ lớn, như đầu thu cáp. Chỉ trên TV.",
+"One bar on channels you can rewind": "Một thanh trên các kênh tua lại được",
+"The seek bar is the only bar there, and the time left moves next to the programme's title.": "Ở đó chỉ còn thanh tua, và thời gian còn lại nằm cạnh tên chương trình.",
+"Recordings on more channels": "Ghi được nhiều kênh hơn",
+"Channels whose server sends each viewer to a session address now record.": "Các kênh có máy chủ chuyển mỗi người xem tới một địa chỉ phiên giờ đã ghi được.",
+"Stalker archive and Sports": "Lưu trữ Stalker và Thể thao",
+"A portal channel's archive shows its whole week, and Sports finds Deportes channels and ACB and EuroCup games.": "Kho lưu trữ của kênh cổng hiển thị cả tuần, và Thể thao tìm thấy các kênh Deportes cùng các trận ACB và EuroCup."
 }

@@ -1489,5 +1489,13 @@
 "Fixes from your reports": "Raporlarınızdan düzeltmeler",
 "Crashes on big playlists, deleted playlists coming back, sync listing a TV twice, search and the phone's sheets.": "Büyük listelerde çökmeler, silinen listelerin geri gelmesi, eşitlemede iki kez görünen TV, arama ve telefondaki paneller.",
 "Guide style": "Rehber stili",
-"Classic cable box": "Klasik kablo TV kutusu"
+"Classic cable box": "Klasik kablo TV kutusu",
+"Classic cable box guide": "Klasik kablo TV kutusu rehberi",
+"Settings → Appearance → Guide style: a flat blue TV guide with a big clock, like a cable box. TVs only.": "Ayarlar → Görünüm → Rehber stili: büyük saatli sade mavi bir TV rehberi, kablo TV kutusu gibi. Yalnızca TV'lerde.",
+"One bar on channels you can rewind": "Geri sarılabilen kanallarda tek çubuk",
+"The seek bar is the only bar there, and the time left moves next to the programme's title.": "Orada yalnızca sarma çubuğu kalır, kalan süre programın adının yanına geçer.",
+"Recordings on more channels": "Daha fazla kanalda kayıt",
+"Channels whose server sends each viewer to a session address now record.": "Sunucusu her izleyiciyi bir oturum adresine yönlendiren kanallar artık kaydedilebiliyor.",
+"Stalker archive and Sports": "Stalker arşivi ve Spor",
+"A portal channel's archive shows its whole week, and Sports finds Deportes channels and ACB and EuroCup games.": "Bir portal kanalının arşivi tüm haftayı gösteriyor, Spor da Deportes kanallarını ve ACB ile EuroCup maçlarını buluyor."
 }
