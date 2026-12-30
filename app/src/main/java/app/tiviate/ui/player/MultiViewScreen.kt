@@ -19,6 +19,9 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.automirrored.rounded.VolumeUp
+import androidx.compose.material.icons.rounded.Add
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -288,8 +291,12 @@ fun MultiViewScreen() {
         }
     }
     if (tiles.all { it == null } && !picking) {
-        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            Text(t("OK: choose a channel for the selected tile"), style = AppTextStyle(color = Tokens.Text, fontSize = Tokens.BodySize))
+        Box(Modifier.fillMaxSize().padding(bottom = 22.dp), contentAlignment = Alignment.BottomCenter) {
+            Text(
+                t("OK: choose a channel for the selected tile"),
+                modifier = Modifier.background(Tokens.Raised, Tokens.PillShape).border(1.dp, Tokens.TileEdge, Tokens.PillShape).padding(horizontal = 20.dp, vertical = 9.dp),
+                style = AppTextStyle(color = Tokens.Text, fontSize = Tokens.BodySize, fontWeight = FontWeight.Medium),
+            )
         }
     }
     if (picking) {
@@ -497,18 +504,32 @@ private fun Tile(choice: TileChoice?, index: Int, selected: Boolean, sound: Bool
                 modifier = Modifier.fillMaxSize(),
             )
         }
+        if (choice == null) {
+            Column(Modifier.align(Alignment.Center).padding(8.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(12.dp)) {
+                val tint = if (selected) Tokens.Selector else Tokens.TextSecondary
+                Box(Modifier.background(tint.copy(alpha = 0.14f), androidx.compose.foundation.shape.RoundedCornerShape(16.dp)).padding(12.dp)) {
+                    androidx.tv.material3.Icon(androidx.compose.material.icons.Icons.Rounded.Add, contentDescription = null, tint = tint, modifier = Modifier.size(30.dp))
+                }
+                Text(t("Empty · OK to choose a channel"), textAlign = androidx.compose.ui.text.style.TextAlign.Center, style = AppTextStyle(color = if (selected) Tokens.Text else Tokens.TextSecondary, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.Medium))
+            }
+            return@Box
+        }
+        Row(
+            Modifier.align(Alignment.TopStart).padding(10.dp).background(Tokens.Scrim, Tokens.PillShape).padding(horizontal = 12.dp, vertical = 5.dp),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(7.dp),
+        ) {
+        // The tile whose sound is on says so.
+        if (sound) androidx.tv.material3.Icon(androidx.compose.material.icons.Icons.AutoMirrored.Rounded.VolumeUp, contentDescription = null, tint = Tokens.Selector, modifier = Modifier.size(16.dp))
         Text(
             when {
-                choice == null -> t("Empty · OK to choose a channel")
                 failed && noDecoder -> tf("%s · this device can't play another picture at once", choice.picked.name)
                 failed -> tf("%s · can't play (connection limit?)", choice.picked.name)
                 else -> listOfNotNull(choice.picked.name, choice.note).joinToString(" · ")
             },
             maxLines = 1, overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.align(if (choice == null) Alignment.Center else Alignment.TopStart).padding(8.dp)
-                .background(Tokens.Scrim, Tokens.SmallShape).padding(horizontal = 8.dp, vertical = 4.dp),
             style = AppTextStyle(color = if (selected) Tokens.Selector else Tokens.Text, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.Medium),
         )
+        }
     }
 }
 

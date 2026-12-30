@@ -7,6 +7,20 @@ import android.content.pm.ActivityInfo
 import android.view.KeyEvent as AndroidKeyEvent
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
+import androidx.compose.material.icons.rounded.AspectRatio
+import androidx.compose.material.icons.rounded.Audiotrack
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Pause
+import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.SkipNext
+import androidx.compose.material.icons.rounded.Speed
+import androidx.compose.material.icons.rounded.Subtitles
+import androidx.compose.material.icons.rounded.Timer
+import androidx.compose.material.icons.rounded.VideoLibrary
+import androidx.compose.material.icons.Icons
+import app.tiviate.ui.components.roomForFocus
+import app.tiviate.ui.components.FocusRoom
+import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -15,6 +29,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -306,28 +321,32 @@ fun VodPlayerScreen(item: VodPlay) {
                     .background(Tokens.Scrim, Tokens.Shape).border(1.dp, Tokens.Cyan.copy(alpha = 0.3f), Tokens.Shape).padding(horizontal = 20.dp, vertical = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                Text(item.title, maxLines = 1, overflow = TextOverflow.Ellipsis, style = AppTextStyle(color = Tokens.Text, fontSize = Tokens.HeadingSize, fontWeight = FontWeight.SemiBold))
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    ActionButton(if (playback.isPaused) t("Play") else t("Pause"), { engine.togglePause(); touched() }, Modifier.focusRequester(pause), primary = true, tag = "vod_pause")
-                    ActionButton(t("Audio"), { picker = "audio" }, tag = "vod_audio")
-                    ActionButton(t("Subtitles"), { picker = "subtitles" }, tag = "vod_subtitles")
+                Text(item.title, maxLines = 1, overflow = TextOverflow.Ellipsis, style = AppTextStyle(color = Tokens.Text, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold))
+                // The buttons scroll sideways: a series has nine, more than a phone's or, in some languages, a TV's width.
+                Row(
+                    Modifier.roomForFocus().horizontalScroll(androidx.compose.foundation.rememberScrollState()).padding(FocusRoom),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    ActionButton(if (playback.isPaused) t("Play") else t("Pause"), { engine.togglePause(); touched() }, Modifier.focusRequester(pause), primary = true, tag = "vod_pause", icon = if (playback.isPaused) Icons.Rounded.PlayArrow else Icons.Rounded.Pause)
+                    ActionButton(t("Audio"), { picker = "audio" }, tag = "vod_audio", icon = Icons.Rounded.Audiotrack)
+                    ActionButton(t("Subtitles"), { picker = "subtitles" }, tag = "vod_subtitles", icon = Icons.Rounded.Subtitles)
                     val subOffset = titleSubtitleOffset ?: settings.subtitleOffsetMs
                     ActionButton(
                         if (subOffset == 0) t("Subtitle sync") else "${t("Subtitle sync")} ${app.tiviate.ui.player.subtitleSyncDeltaLabel(subOffset)}",
                         { picker = "subtitle_sync" },
-                        tag = "vod_subtitle_sync",
+                        tag = "vod_subtitle_sync", icon = Icons.Rounded.Timer,
                     )
-                    ActionButton(t("Display"), { picker = "display" }, tag = "vod_display")
-                    if (settings.filmSpeed) ActionButton(tf("Speed %s", speedLabel(engine.speed)), { picker = "speed" }, tag = "vod_speed")
+                    ActionButton(t("Display"), { picker = "display" }, tag = "vod_display", icon = Icons.Rounded.AspectRatio)
+                    if (settings.filmSpeed) ActionButton(tf("Speed %s", speedLabel(engine.speed)), { picker = "speed" }, tag = "vod_speed", icon = Icons.Rounded.Speed)
                     // Any episode of the series, without leaving the player.
-                    if (item.seriesId != null) ActionButton(t("Episodes"), { picker = "episodes" }, tag = "vod_episodes")
+                    if (item.seriesId != null) ActionButton(t("Episodes"), { picker = "episodes" }, tag = "vod_episodes", icon = Icons.Rounded.VideoLibrary)
                     if (item.seriesId != null) {
                         ActionButton(t("Intro ends here"), {
                             engine.seekInfo()?.positionMs?.let { at -> introEnd = at; rememberChoice { it.copy(introEndMs = at) } }
                             touched()
-                        }, tag = "vod_intro_set")
+                        }, tag = "vod_intro_set", icon = Icons.Rounded.SkipNext)
                     }
-                    if (touch) ActionButton(t("Close"), { nav.back() }, tag = "vod_close")
+                    if (touch) ActionButton(t("Close"), { nav.back() }, tag = "vod_close", icon = Icons.Rounded.Close)
                 }
                 SeekBar(engine, onUse = ::touched)
             }

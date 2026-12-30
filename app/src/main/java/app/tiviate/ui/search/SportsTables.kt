@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -28,6 +29,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Star
+import androidx.compose.material.icons.rounded.EmojiEvents
+import androidx.compose.material.icons.rounded.Groups
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -67,6 +70,7 @@ import app.tiviate.ui.components.ActionButton
 import app.tiviate.ui.components.FocusRoom
 import app.tiviate.ui.components.FocusSurface
 import app.tiviate.ui.components.ListFocusRoom
+import app.tiviate.ui.components.ScrollText
 import app.tiviate.ui.components.formatTime
 import app.tiviate.ui.components.roomForFocus
 import app.tiviate.ui.guide.dayLabel
@@ -110,7 +114,7 @@ fun StandingsScreen(start: String?) {
 
     Box(Modifier.fillMaxSize().backdrop().testTag("sports_standings")) {
         Column(Modifier.fillMaxSize().padding(start = Tokens.SafeMargin, end = Tokens.SafeMargin, top = Tokens.SafeMargin), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(t("Standings"), style = AppTextStyle(color = Tokens.Text, fontSize = Tokens.TitleSize, fontWeight = FontWeight.ExtraBold))
+            app.tiviate.ui.components.ScreenTitle(Icons.Rounded.EmojiEvents, t("Standings"))
             if (leagues.isEmpty()) {
                 Text(t("None of your leagues has a table. Pick leagues in Settings → Sports."), style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize))
                 return@Column
@@ -130,17 +134,24 @@ fun StandingsScreen(start: String?) {
                         .border(1.dp, Tokens.TileEdge, androidx.compose.foundation.shape.RoundedCornerShape(20.dp)).padding(24.dp).testTag("standings_empty"),
                     style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize),
                 )
-                else -> BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
+                // New look: the table on one card, with what the coloured edges mean under it.
+                else -> BoxWithConstraints(
+                    Modifier.weight(1f).fillMaxWidth().padding(bottom = Tokens.SafeMargin)
+                        .background(Tokens.Surface, RoundedCornerShape(20.dp)).border(1.dp, Tokens.TileEdge, RoundedCornerShape(20.dp)),
+                ) {
                     val wide = maxWidth > 640.dp
-                    LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(4.dp), contentPadding = PaddingValues(top = 8.dp, bottom = Tokens.SafeMargin)) {
+                    val side = if (wide) 14.dp else 4.dp
+                    LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(2.dp), contentPadding = PaddingValues(start = side, end = side, top = 8.dp, bottom = 14.dp)) {
                         tb.groups.forEach { g ->
                             item(key = "h:${g.name}") { TableHeader(g, wide) }
                             items(g.rows, key = { "${g.name}:${it.teamId}" }) { row ->
                                 val self = remember { FocusRequester() }
                                 val starred = (Leagues.family(league.orEmpty()) to row.teamId) in followed
-                                TableRow(row, g.draws != null, wide, starred, Modifier.focusRequester(self).testTag("standings_row_${row.teamId}")) { opener[0] = self; menu = row }
+                                TableRow(row, g, wide, starred, Modifier.focusRequester(self).testTag("standings_row_${row.teamId}")) { opener[0] = self; menu = row }
                             }
                         }
+                        val zones = tb.groups.flatMap { it.rows }.mapNotNull { r -> r.zoneColor?.let { c -> r.zone?.takeIf(String::isNotBlank)?.let { it to c } } }.distinct()
+                        if (zones.isNotEmpty()) item(key = "zones") { ZoneLegend(zones) }
                     }
                 }
             }
@@ -166,14 +177,35 @@ fun StandingsScreen(start: String?) {
     }
 }
 
-private val COLUMN = 44.dp
+private val COLUMN = 48.dp
+
+/** What the coloured edges of the table's rows mean (Champions League, relegation), in the league's own words. */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+private fun ZoneLegend(zones: List<Pair<String, Int>>) {
+    androidx.compose.foundation.layout.FlowRow(
+        Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 12.dp).testTag("standings_zones"),
+        horizontalArrangement = Arrangement.spacedBy(20.dp), verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        zones.forEach { (name, color) ->
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                Box(Modifier.size(10.dp).background(Color(0xFF000000 or color.toLong()), RoundedCornerShape(3.dp)))
+                Text(name, maxLines = 1, style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
+            }
+        }
+    }
+}
+
+/** Football's tables have neither: no columns of dashes for them. */
+private fun Standings.Group.hasStreak() = rows.any { it.streak != null }
+private fun Standings.Group.hasLastTen() = rows.any { it.lastTen != null }
 
 @Composable
 private fun TableHeader(g: Standings.Group, wide: Boolean) {
     Column(Modifier.fillMaxWidth().padding(top = 10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         if (g.name.isNotBlank()) Text(g.name, style = AppTextStyle(color = Tokens.Text, fontSize = 17.sp, fontWeight = FontWeight.Bold))
         Row(Modifier.fillMaxWidth().padding(start = 18.dp, end = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text("#", modifier = Modifier.width(30.dp), style = headerStyle())
+            Text("#", modifier = Modifier.padding(end = 10.dp).width(34.dp), textAlign = TextAlign.Center, style = headerStyle())
             Text(t("Team"), modifier = Modifier.weight(1f).padding(start = 40.dp), style = headerStyle())
             Cell(t("P"), header = true)
             Cell(t("W"), header = true)
@@ -181,19 +213,26 @@ private fun TableHeader(g: Standings.Group, wide: Boolean) {
             Cell(t("L"), header = true)
             if (wide) Cell(t("+/-"), header = true)
             Cell(t("Pts"), header = true)
-            if (wide) Cell(t("Streak"), header = true, width = 64.dp)
-            if (wide) Cell(t("Last 10"), header = true, width = 72.dp)
+            if (wide && g.hasStreak()) Cell(t("Streak"), header = true, width = 64.dp)
+            if (wide && g.hasLastTen()) Cell(t("Last 10"), header = true, width = 72.dp)
         }
     }
 }
 
 @Composable
-private fun TableRow(row: Standings.Row, draws: Boolean, wide: Boolean, followed: Boolean, modifier: Modifier, onOpen: () -> Unit) {
-    FocusSurface(onClick = onOpen, onLongClick = onOpen, modifier = modifier.fillMaxWidth(), shape = Tokens.RowShape, scale = 1.01f) {
+private fun TableRow(row: Standings.Row, g: Standings.Group, wide: Boolean, followed: Boolean, modifier: Modifier, onOpen: () -> Unit) {
+    FocusSurface(
+        onClick = onOpen, onLongClick = onOpen, modifier = modifier.fillMaxWidth(), shape = Tokens.RowShape, scale = 1.01f,
+        container = if (followed) Tokens.Selected else Color.Transparent,
+    ) {
         Row(Modifier.fillMaxWidth().heightIn(min = 44.dp), verticalAlignment = Alignment.CenterVertically) {
             // The zone (Champions League, relegation) as a coloured edge.
-            Box(Modifier.width(6.dp).height(36.dp).background(row.zoneColor?.let { Color(0xFF000000 or it.toLong()) } ?: Color.Transparent, RoundedCornerShape(3.dp)))
-            Text("${row.position}", modifier = Modifier.padding(start = 12.dp).width(30.dp), style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize, fontWeight = FontWeight.Bold))
+            Box(Modifier.padding(start = 5.dp).width(4.dp).height(26.dp).background(row.zoneColor?.let { Color(0xFF000000 or it.toLong()) } ?: Color.Transparent, RoundedCornerShape(3.dp)))
+            Text(
+                "${row.position}", textAlign = TextAlign.Center, maxLines = 1,
+                modifier = Modifier.padding(start = 9.dp, end = 10.dp).width(34.dp).background(Tokens.Raised, Tokens.PillShape).padding(vertical = 2.dp),
+                style = AppTextStyle(color = Tokens.Text, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.Bold),
+            )
             TeamLogo(row.logo, row.short, 28.dp)
             Row(Modifier.weight(1f).padding(start = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(row.name, modifier = Modifier.weight(1f, fill = false), maxLines = 1, overflow = TextOverflow.Ellipsis, style = AppTextStyle(color = Tokens.Text, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold))
@@ -201,12 +240,17 @@ private fun TableRow(row: Standings.Row, draws: Boolean, wide: Boolean, followed
             }
             Cell(row.played)
             Cell(row.wins)
-            if (draws) Cell(row.draws)
+            if (g.draws != null) Cell(row.draws)
             Cell(row.losses)
             if (wide) Cell(row.diff)
-            Cell(row.points, bold = true)
-            if (wide) Cell(row.streak, width = 64.dp)
-            if (wide) Cell(row.lastTen, width = 72.dp)
+            // The points stand out: they are what the table is read for.
+            Text(
+                row.points ?: "–", textAlign = TextAlign.Center, maxLines = 1,
+                modifier = Modifier.width(COLUMN).padding(horizontal = 3.dp).background(Tokens.Cyan.copy(alpha = 0.16f), Tokens.PillShape).padding(vertical = 2.dp),
+                style = AppTextStyle(color = Tokens.Cyan, fontSize = Tokens.BodySize, fontWeight = FontWeight.ExtraBold),
+            )
+            if (wide && g.hasStreak()) Cell(row.streak, width = 64.dp)
+            if (wide && g.hasLastTen()) Cell(row.lastTen, width = 72.dp)
             Box(Modifier.width(12.dp))
         }
     }
@@ -253,7 +297,7 @@ fun MyTeamsScreen() {
 
     Column(Modifier.fillMaxSize().backdrop().padding(start = Tokens.SafeMargin, end = Tokens.SafeMargin, top = Tokens.SafeMargin).testTag("sports_my_teams"), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            Text(t("My teams"), modifier = Modifier.weight(1f), style = AppTextStyle(color = Tokens.Text, fontSize = Tokens.TitleSize, fontWeight = FontWeight.ExtraBold))
+            app.tiviate.ui.components.ScreenTitle(Icons.Rounded.Groups, t("My teams"), Modifier.weight(1f))
             ActionButton(t("Add a team"), { nav.push(Screen.Standings(null)) }, Modifier.focusRequester(add), tag = "my_teams_add", icon = Icons.Rounded.Add)
         }
         if (!settings.sports.sportsScores) {
@@ -303,25 +347,32 @@ private fun TeamBlock(team: FollowedTeam, hideScores: Boolean, onFocusTarget: (F
     val now = System.currentTimeMillis()
     val next = season?.games.orEmpty().filter { it.state != GameState.POST && it.startMs < now + 14 * 24 * 3_600_000L }.sortedBy { it.startMs }.take(8)
     val header = remember { FocusRequester() }
-    Column(Modifier.fillMaxWidth().background(Tokens.Surface, RoundedCornerShape(22.dp)).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        FocusSurface(
-            onClick = { onFocusTarget(header); onOpen(season) }, onLongClick = { onFocusTarget(header); onHold(season) },
-            modifier = Modifier.fillMaxWidth().focusRequester(header).testTag("my_team_${team.teamId}"), shape = Tokens.RowShape, container = Tokens.Raised,
-        ) {
-            Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                TeamLogo(own?.logo ?: place?.let { (g, i) -> g.rows[i].logo }, own?.short ?: team.name, 44.dp)
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                    Text(team.name, maxLines = 1, overflow = TextOverflow.Ellipsis, style = AppTextStyle(color = Tokens.Text, fontSize = Tokens.HeadingSize, fontWeight = FontWeight.Bold))
-                    val line = listOfNotNull(league?.name?.let(::t), season?.record?.takeIf { !hideScores }, season?.standing?.takeIf { !hideScores }).joinToString("  ·  ")
-                    Text(line.ifEmpty { if (season == null) t("Loading…") else "" }, maxLines = 1, overflow = TextOverflow.Ellipsis, style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
+    @Composable
+    fun Team(modifier: Modifier) = FocusSurface(
+        onClick = { onFocusTarget(header); onOpen(season) }, onLongClick = { onFocusTarget(header); onHold(season) },
+        modifier = modifier.focusRequester(header).testTag("my_team_${team.teamId}"), shape = Tokens.RowShape, container = Tokens.Raised, edge = Tokens.TileEdge,
+    ) {
+        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                TeamLogo(own?.logo ?: place?.let { (g, i) -> g.rows[i].logo }, own?.short ?: team.name, 48.dp)
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    ScrollText(team.name, style = AppTextStyle(color = Tokens.Text, fontSize = Tokens.HeadingSize, fontWeight = FontWeight.Bold))
+                    Text(league?.name?.let(::t) ?: if (season == null) t("Loading…") else "", maxLines = 1, overflow = TextOverflow.Ellipsis, style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
                 }
-                Text(t("Whole season"), style = AppTextStyle(color = Tokens.Cyan, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold))
             }
+            val facts = if (hideScores) emptyList() else listOfNotNull(season?.record, season?.standing)
+            if (facts.isNotEmpty()) FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                facts.forEach { Text(it, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.background(Tokens.Cyan.copy(alpha = 0.14f), Tokens.PillShape).padding(horizontal = 10.dp, vertical = 3.dp), style = AppTextStyle(color = Tokens.Text, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold)) }
+            }
+            Text(t("Whole season"), style = AppTextStyle(color = Tokens.Cyan, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold))
         }
-        // The table around the team: two places above and below.
+    }
+    @Composable
+    fun Table(modifier: Modifier) {
+        // The table around the team: five places, two above and two below it where there are.
         if (!hideScores) place?.let { (g, i) ->
-            val rows = g.rows.subList((i - 2).coerceAtLeast(0), (i + 3).coerceAtMost(g.rows.size))
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            val rows = (i - 2).coerceIn(0, (g.rows.size - 5).coerceAtLeast(0)).let { from -> g.rows.subList(from, (from + 5).coerceAtMost(g.rows.size)) }
+            Column(modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 rows.forEach { r ->
                     val us = r.teamId == team.teamId
                     Row(Modifier.fillMaxWidth().background(if (us) Tokens.Selected else Color.Transparent, Tokens.SmallShape).padding(horizontal = 10.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -333,6 +384,9 @@ private fun TeamBlock(team: FollowedTeam, hideScores: Boolean, onFocusTarget: (F
                 }
             }
         }
+    }
+    @Composable
+    fun Next() = Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         when {
             season == null -> Unit
             next.isEmpty() -> Text(t("No games in the next two weeks."), style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
@@ -342,6 +396,17 @@ private fun TeamBlock(team: FollowedTeam, hideScores: Boolean, onFocusTarget: (F
                     GameLine(g, team.teamId, hideScores, Modifier.focusRequester(self), { onFocusTarget(self); onOpen(season) }) { onFocusTarget(self); onHold(season) }
                 }
             }
+        }
+    }
+    BoxWithConstraints(Modifier.fillMaxWidth().background(Tokens.Surface, RoundedCornerShape(22.dp)).border(1.dp, Tokens.TileEdge, RoundedCornerShape(22.dp)).padding(16.dp)) {
+        if (maxWidth > 760.dp) Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+            Team(Modifier.width(250.dp))
+            if (!hideScores && place != null) Table(Modifier.weight(0.8f))
+            Box(Modifier.weight(1f)) { Next() }
+        } else Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Team(Modifier.fillMaxWidth())
+            Table(Modifier.fillMaxWidth())
+            Next()
         }
     }
 }
@@ -363,14 +428,16 @@ private fun GameLine(g: Game, teamId: String, hideScore: Boolean, modifier: Modi
         g.state == GameState.LIVE -> if (hideScore) t("Live") else g.status ?: t("Live")
         else -> null
     }
-    FocusSurface(onClick = onClick, onLongClick = onHold, modifier = modifier.fillMaxWidth(), shape = Tokens.RowShape, scale = 1.01f) {
-        Row(Modifier.padding(horizontal = 12.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(
-                dayLabel(g.startMs, now) + if (g.timeValid) " · " + formatTime(g.startMs) else "", modifier = Modifier.width(170.dp), maxLines = 1,
-                style = AppTextStyle(color = Tokens.Cyan, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold),
-            )
-            them?.let { TeamLogo(it.logo, it.short, 26.dp) }
-            Text(vs, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis, style = AppTextStyle(color = Tokens.Text, fontSize = Tokens.BodySize, fontWeight = FontWeight.Medium))
+    FocusSurface(onClick = onClick, onLongClick = onHold, modifier = modifier.fillMaxWidth(), shape = Tokens.RowShape, scale = 1.01f, edge = Tokens.TileEdge) {
+        Row(Modifier.padding(horizontal = 12.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            them?.let { TeamLogo(it.logo, it.short, 30.dp) }
+            Column(Modifier.weight(1f)) {
+                Text(
+                    dayLabel(g.startMs, now) + if (g.timeValid) " · " + formatTime(g.startMs) else "", maxLines = 1,
+                    style = AppTextStyle(color = Tokens.Cyan, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold),
+                )
+                ScrollText(vs, style = AppTextStyle(color = Tokens.Text, fontSize = Tokens.BodySize, fontWeight = FontWeight.Medium))
+            }
             result?.let { StatusPill(g.state, it) }
         }
     }

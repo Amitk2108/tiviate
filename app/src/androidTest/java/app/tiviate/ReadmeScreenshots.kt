@@ -275,7 +275,7 @@ class ReadmeScreenshots {
         // -e theme GLASS (any Background choice) and -e font CONDENSED: every screen in that look.
         val theme = args.getString("theme")?.let { app.tiviate.data.BackgroundTheme.valueOf(it) } ?: app.tiviate.data.BackgroundTheme.DARK
         val font = args.getString("font")?.let { app.tiviate.data.AppFont.valueOf(it) } ?: app.tiviate.data.AppFont.SYSTEM
-        runBlocking { graph.settings.update { it.copy(startFullscreen = false, backgroundTheme = theme, appFont = font) } }
+        runBlocking { graph.settings.update { it.copy(startFullscreen = false, backgroundTheme = theme, appFont = font, aiService = app.tiviate.data.ai.AiService.OLLAMA, recentSearches = listOf("Sintel", "News", "Football"), sports = it.sports.copy(sportsScores = args.getString("scores") != "false", sportsTeams = setOf("soccer/eng.1\u001F359\u001FArsenal", "soccer/eng.1\u001F362\u001FNorthbridge FC"))) } }
         scenario = ActivityScenario.launch(MainActivity::class.java)
         rule.waitUntil(20_000) { app.tiviate.ui.Navigator.latest?.current.let { it != null && it != app.tiviate.ui.Screen.Loading } }
         // Phones (-e phone true): from the phone's own home, held upright (the TV guide turns a phone sideways).
@@ -313,9 +313,13 @@ class ReadmeScreenshots {
             "23-multiview" to app.tiviate.ui.Screen.MultiView,
             "24-assistant" to app.tiviate.ui.Screen.Assistant,
             "25-film-player" to app.tiviate.ui.Screen.VodPlayer(film),
+            "26-episode-player" to app.tiviate.ui.Screen.VodPlayer(film.copy(title = "Agent 327 · S1 E2 Operation Lisbon", seriesId = 21, seriesName = "Agent 327")),
         )
         val nav = app.tiviate.ui.Navigator.latest!!
-        for ((name, screen) in screens) {
+        sampleRecordings(pid)
+        // -e only 06,07,22: just these screens.
+        val only = args.getString("only")?.split(",")
+        for ((name, screen) in screens.filter { s -> only == null || only.any { s.first.startsWith(it) } }) {
             InstrumentationRegistry.getInstrumentation().runOnMainSync { nav.push(screen) }
             Thread.sleep(3_000)
             androidx.test.espresso.Espresso.closeSoftKeyboard()
@@ -323,6 +327,25 @@ class ReadmeScreenshots {
             InstrumentationRegistry.getInstrumentation().runOnMainSync { while (nav.canGoBack) nav.back() }
             Thread.sleep(800)
         }
+    }
+
+    /** Recordings in every state, for the Recordings screen (rows only: nothing is recorded). */
+    private fun sampleRecordings(pid: Long) = runBlocking {
+        val now = System.currentTimeMillis() / 60_000 * 60_000
+        val min = 60_000L
+        val dao = graph.db.recordings()
+        val keys = graph.db.channels().allInPlaylist(pid)
+        fun row(i: Int, title: String, start: Long, length: Long, status: String, bytes: Long = 0, error: String? = null, url: String? = null) = app.tiviate.data.db.RecordingEntity(
+            playlistId = pid, stableKey = keys[i % keys.size].stableKey, channelName = keys[i % keys.size].name, title = title,
+            startMs = start, stopMs = start + length, status = status, bytes = bytes, error = error, url = url, path = if (bytes > 0) "/storage/emulated/0/Movies/$i.ts" else null,
+        )
+        listOf(
+            row(0, "Evening News", now - 12 * min, 30 * min, app.tiviate.data.db.RecordingStatus.RECORDING, 450_000_000),
+            row(1, "Football Highlights with a rather long title that does not fit on one line", now - 300 * min, 105 * min, app.tiviate.data.db.RecordingStatus.DONE, 3_200_000_000),
+            row(2, "Nature Film", now + 1_440 * min, 120 * min, app.tiviate.data.db.RecordingStatus.SCHEDULED),
+            row(3, "Cooking Show", now - 500 * min, 30 * min, app.tiviate.data.db.RecordingStatus.FAILED, error = "No space left"),
+            row(4, "Sintel", now - 900 * min, 0, app.tiviate.data.db.RecordingStatus.DONE, 700_000_000, url = "http://example.com/movie/1.mp4"),
+        ).forEach { dao.insert(it) }
     }
 
     /**
@@ -336,6 +359,7 @@ class ReadmeScreenshots {
         app.tiviate.data.MetaEndpoints.omdb = fixtures.url("/omdb").trimEnd('/')
         app.tiviate.data.SportsEndpoints.espn = fixtures.url("/espn")
         app.tiviate.data.SportsEndpoints.cricket = fixtures.url("/espn/cricket/scorepanel")
+        app.tiviate.data.SportsEndpoints.standings = fixtures.url("/standings")
         val pid = runBlocking {
             val id = graph.playlists.addXtream("My IPTV", app.tiviate.core.xtream.XtreamCredentials(fixtures.url("/").trimEnd('/'), "u", "p"), preferHls = true)
             graph.playlists.sync(id).first { it is SyncProgress.Done || it is SyncProgress.Failed }

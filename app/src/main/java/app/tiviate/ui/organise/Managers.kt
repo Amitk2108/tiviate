@@ -2,7 +2,6 @@ package app.tiviate.ui.organise
 
 import app.tiviate.ui.theme.backdrop
 import app.tiviate.ui.theme.AppTextStyle
-import app.tiviate.ui.components.ListFocusRoom
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -49,13 +48,30 @@ import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.paging.compose.itemKey
 import androidx.compose.material.icons.rounded.VerticalAlignBottom
 import androidx.compose.material.icons.rounded.VerticalAlignTop
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Dashboard
+import androidx.compose.material.icons.rounded.EmojiEvents
+import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.Folder
+import androidx.compose.material.icons.rounded.Menu
+import androidx.compose.material.icons.rounded.SettingsRemote
+import androidx.compose.material.icons.rounded.SwapVert
+import androidx.compose.material.icons.rounded.Visibility
+import androidx.compose.material.icons.rounded.VisibilityOff
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.tv.material3.Icon
 import androidx.tv.material3.Text
 import app.tiviate.data.Category
 import app.tiviate.data.ChannelSort
 import app.tiviate.data.db.GroupRow
 import app.tiviate.ui.LocalGraph
 import app.tiviate.ui.LocalNavigator
+import app.tiviate.data.db.ChannelEntity
 import app.tiviate.ui.components.ActionButton
+import app.tiviate.ui.components.ChannelLogo
+import app.tiviate.ui.components.ScreenTitle
 import app.tiviate.ui.components.FocusSurface
 import app.tiviate.ui.player.categoryLabel
 import app.tiviate.ui.player.focusSoon
@@ -64,16 +80,36 @@ import kotlinx.coroutines.launch
 import app.tiviate.ui.t
 import app.tiviate.ui.tf
 
+/** The lists' bottom margin is inside the scroll, so a half-shown row runs to the screen's edge instead of being cut above it. */
+private val ManagerRoom = androidx.compose.foundation.layout.PaddingValues(top = 8.dp, bottom = Tokens.SafeMargin)
+
 @Composable
-private fun ManagerFrame(title: String, hint: String, tag: String, actions: @Composable () -> Unit = {}, content: @Composable () -> Unit) {
+private fun ManagerFrame(icon: ImageVector, title: String, hint: String, tag: String, actions: @Composable () -> Unit = {}, content: @Composable () -> Unit) {
     val nav = LocalNavigator.current
     BackHandler { nav.back() }
-    Column(Modifier.fillMaxSize().backdrop().padding(Tokens.SafeMargin).testTag(tag), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text(title, style = AppTextStyle(color = Tokens.Text, fontSize = Tokens.TitleSize, fontWeight = FontWeight.SemiBold))
-        Text(hint, style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
+    Column(Modifier.fillMaxSize().backdrop().padding(start = Tokens.SafeMargin, top = Tokens.SafeMargin, end = Tokens.SafeMargin).testTag(tag), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        ScreenTitle(icon, title, hint = hint)
         // GitHub #201 (djjuniord-boop): on a phone held upright Hide all / Show all ran off the edge, out of reach: they wrap.
         androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) { actions() }
         content()
+    }
+}
+
+/** A row's number (a channel's, or its place in the list) in a small tile. */
+@Composable
+private fun NumberTile(text: String, active: Boolean = false) {
+    Box(
+        Modifier.widthIn(min = 38.dp).background(if (active) Tokens.Cyan.copy(alpha = 0.18f) else Tokens.Raised, RoundedCornerShape(10.dp)).padding(horizontal = 8.dp, vertical = 4.dp),
+        contentAlignment = Alignment.Center,
+    ) { Text(text, maxLines = 1, style = AppTextStyle(color = if (active) Tokens.Cyan else Tokens.TextSecondary, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.Bold)) }
+}
+
+/** What a row is now ("Shown", "Hidden"), with an open or a crossed-out eye. */
+@Composable
+private fun ShownState(shown: Boolean, text: String = if (shown) t("Shown") else t("Hidden"), color: Color = if (shown) Tokens.Cyan else Tokens.TextSecondary) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Icon(if (shown) Icons.Rounded.Visibility else Icons.Rounded.VisibilityOff, contentDescription = null, tint = color, modifier = Modifier.size(18.dp))
+        Text(text, style = AppTextStyle(color = color, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold))
     }
 }
 
@@ -91,6 +127,7 @@ private fun ChannelVisibility(playlistId: Long, category: Category) {
     val first = remember { FocusRequester() }
     LaunchedEffect(items.itemCount > 0) { if (items.itemCount > 0) focusSoon(first) }
     ManagerFrame(
+        Icons.Rounded.Visibility,
         tf("Manage visibility · %s", categoryLabel(category)),
         t("OK shows or hides a channel. Hidden channels disappear from the lists, the guide and zapping."),
         "manage_visibility",
@@ -110,7 +147,7 @@ private fun ChannelVisibility(playlistId: Long, category: Category) {
             }, tag = "visibility_invert")
         },
     ) {
-        LazyColumn(verticalArrangement = Arrangement.spacedBy(6.dp), contentPadding = ListFocusRoom) {
+        LazyColumn(verticalArrangement = Arrangement.spacedBy(6.dp), contentPadding = ManagerRoom) {
             items(count = items.itemCount, key = items.itemKey { it.id }) { i ->
                 val ch = items[i]
                 FocusSurface(
@@ -119,10 +156,11 @@ private fun ChannelVisibility(playlistId: Long, category: Category) {
                     container = Tokens.Surface.copy(alpha = 0.7f), edge = Tokens.TileEdge, // new look: rows are cards
                     scale = 1.01f,
                 ) {
-                    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text("${ch?.number ?: ""}", modifier = Modifier.padding(end = 16.dp), style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize))
+                    Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                        NumberTile("${ch?.number ?: ""}")
+                        ch?.let { ChannelLogo(it, 34.dp) }
                         app.tiviate.ui.components.ScrollText(ch?.name.orEmpty(), modifier = Modifier.weight(1f), style = AppTextStyle(color = if (ch?.hidden == true) Tokens.TextSecondary else Tokens.Text, fontSize = Tokens.BodySize))
-                        Text(if (ch?.hidden == true) t("Hidden") else t("Shown"), style = AppTextStyle(color = if (ch?.hidden == true) Tokens.TextSecondary else Tokens.Cyan, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold))
+                        ShownState(ch?.hidden != true)
                     }
                 }
             }
@@ -135,15 +173,21 @@ private fun ReorderChannels(playlistId: Long, category: Category) {
     val graph = LocalGraph.current
     val scope = rememberCoroutineScope()
     val list = remember { mutableStateListOf<Pair<String, String>>() }
+    val channels = remember { HashMap<String, ChannelEntity>() } // by the list's keys, for the logos
     var loads by remember { mutableStateOf(0) }
     var removing by remember { mutableStateOf(false) }
     LaunchedEffect(playlistId, category, loads) {
         list.clear()
         // Global favorites and own groups gather several playlists: the key names the playlist too (Juan Carlos).
         val across = category == Category.AllFavorites || category is Category.Custom
-        list.addAll(graph.channels.list(playlistId, category).map { (if (across) "${it.playlistId}|${it.stableKey}" else it.stableKey) to "${it.number}  ${it.name}" })
+        list.addAll(graph.channels.list(playlistId, category).map { ch ->
+            val key = if (across) "${ch.playlistId}|${ch.stableKey}" else ch.stableKey
+            channels[key] = ch
+            key to "${ch.number}  ${ch.name}"
+        })
     }
     ManagerFrame(
+        if (category == Category.Favorites) Icons.Rounded.Favorite else Icons.Rounded.SwapVert,
         if (category == Category.Favorites) t("Manage Favorites") else tf("Reorder channels · %s", categoryLabel(category)),
         if (removing) t("OK removes a channel from Favorites; OK again puts it back.") else t("OK picks a channel; Up/Down move it; Left/Right send it to the top or bottom; OK again puts it down."),
         "reorder_channels",
@@ -160,7 +204,7 @@ private fun ReorderChannels(playlistId: Long, category: Category) {
         if (removing) {
             FavoriteRemoval(playlistId, list.toList())
         } else {
-            ReorderList(list, onDrop = { ordered ->
+            ReorderList(list, logo = { key -> channels[key]?.let { ChannelLogo(it, 34.dp) } }, onDrop = { ordered ->
                 scope.launch {
                     // Only these two lists key their rows "playlistId|stableKey"; the others' keys aren't numbers before a '|'.
                     fun pairs() = ordered.map { (key, _) -> key.substringBefore('|').toLong() to key.substringAfter('|') }
@@ -182,7 +226,7 @@ private fun FavoriteRemoval(playlistId: Long, rows: List<Pair<String, String>>) 
     val removed = remember { mutableStateListOf<String>() }
     val first = remember { FocusRequester() }
     LaunchedEffect(rows.isNotEmpty()) { if (rows.isNotEmpty()) focusSoon(first) }
-    LazyColumn(verticalArrangement = Arrangement.spacedBy(6.dp), contentPadding = ListFocusRoom) {
+    LazyColumn(verticalArrangement = Arrangement.spacedBy(6.dp), contentPadding = ManagerRoom) {
         itemsIndexed(rows, key = { _, r -> r.first }) { i, (key, label) ->
             val gone = key in removed
             FocusSurface(
@@ -235,7 +279,7 @@ fun ManageGroupsScreen(playlistId: Long) {
     val shown = remember(groups, filter) { matching(groups, filter) { it.label ?: it.name } }
     LaunchedEffect(groups.isNotEmpty(), reorder) { if (groups.isNotEmpty() && !reorder) focusSoon(first) }
     ManagerFrame(
-        t("Manage groups"),
+        Icons.Rounded.Folder, t("Manage groups"),
         if (reorder) t("OK picks a group; Up/Down move it; Left/Right send it to the top or bottom; OK again puts it down.") else t("OK shows or hides a group."),
         "manage_groups",
         actions = {
@@ -265,7 +309,7 @@ fun ManageGroupsScreen(playlistId: Long) {
             ReorderList(list, onDrop = { ordered -> scope.launch { graph.channels.reorderGroups(playlistId, ordered.map { it.first }) } })
         } else {
             GroupFilter(filter, { filter = it }, "groups_filter")
-            LazyColumn(verticalArrangement = Arrangement.spacedBy(6.dp), contentPadding = ListFocusRoom) {
+            LazyColumn(verticalArrangement = Arrangement.spacedBy(6.dp), contentPadding = ManagerRoom) {
                 itemsIndexed(shown, key = { _, g -> g.name }) { i, g ->
                     FocusSurface(
                         onClick = {
@@ -281,7 +325,7 @@ fun ManageGroupsScreen(playlistId: Long) {
                     ) {
                         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                             app.tiviate.ui.components.ScrollText((g.label ?: g.name) + "  ·  ${g.count}", modifier = Modifier.weight(1f), style = AppTextStyle(color = if (g.hidden) Tokens.TextSecondary else Tokens.Text, fontSize = Tokens.BodySize))
-                            Text(if (g.hidden) t("Hidden") else t("Shown"), style = AppTextStyle(color = if (g.hidden) Tokens.TextSecondary else Tokens.Cyan, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold))
+                            ShownState(!g.hidden)
                         }
                     }
                 }
@@ -327,7 +371,7 @@ fun ManageLibraryGroupsScreen(playlistId: Long, series: Boolean) {
     var filter by remember { mutableStateOf("") }
     val shown = remember(groups, filter, other) { matching(groups, filter) { it.name ?: other } }
     ManagerFrame(
-        t("Manage groups"),
+        Icons.Rounded.Folder, t("Manage groups"),
         when {
             reorder -> t("OK picks a group; Up/Down move it; Left/Right send it to the top or bottom; OK again puts it down.")
             locking -> note ?: t("OK locks or unlocks a group: its titles ask for the PIN.")
@@ -350,7 +394,7 @@ fun ManageLibraryGroupsScreen(playlistId: Long, series: Boolean) {
             return@ManagerFrame
         }
         GroupFilter(filter, { filter = it }, "library_groups_filter")
-        LazyColumn(verticalArrangement = Arrangement.spacedBy(6.dp), contentPadding = ListFocusRoom) {
+        LazyColumn(verticalArrangement = Arrangement.spacedBy(6.dp), contentPadding = ManagerRoom) {
             itemsIndexed(shown, key = { _, g -> g.name?.let { "g:$it" } ?: "other" }) { i, g ->
                 val locked = app.tiviate.data.Parental.libraryGroupKey(playlistId, series, g.name) in settings.lockedGroups
                 FocusSurface(
@@ -362,7 +406,7 @@ fun ManageLibraryGroupsScreen(playlistId: Long, series: Boolean) {
                     Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                         app.tiviate.ui.components.ScrollText((g.name ?: t("Other")) + "  ·  ${g.count}", modifier = Modifier.weight(1f), style = AppTextStyle(color = if (g.hidden) Tokens.TextSecondary else Tokens.Text, fontSize = Tokens.BodySize))
                         if (locking) Text(if (locked) t("Locked") else t("Not locked"), modifier = Modifier.testTag("library_group_lock_$i"), style = AppTextStyle(color = if (locked) Tokens.Cyan else Tokens.TextSecondary, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold))
-                        else Text(if (g.hidden) t("Hidden") else t("Shown"), style = AppTextStyle(color = if (g.hidden) Tokens.TextSecondary else Tokens.Cyan, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold))
+                        else ShownState(!g.hidden)
                     }
                 }
             }
@@ -375,7 +419,7 @@ fun ManageLibraryGroupsScreen(playlistId: Long, series: Boolean) {
  * the top/bottom, OK again drops it and [onDrop] gets the new order. Items are (key, label).
  */
 @Composable
-fun ReorderList(items: SnapshotStateList<Pair<String, String>>, onDrop: (List<Pair<String, String>>) -> Unit, tag: String = "reorder_list") {
+fun ReorderList(items: SnapshotStateList<Pair<String, String>>, onDrop: (List<Pair<String, String>>) -> Unit, tag: String = "reorder_list", logo: (@Composable (String) -> Unit)? = null) {
     var picked by remember { mutableStateOf<String?>(null) }
     val first = remember { FocusRequester() }
     val listState = androidx.compose.foundation.lazy.rememberLazyListState()
@@ -389,7 +433,7 @@ fun ReorderList(items: SnapshotStateList<Pair<String, String>>, onDrop: (List<Pa
         items.add(to.coerceIn(0, items.size), item)
         scope.launch { listState.scrollToItem((to - 3).coerceAtLeast(0)) }
     }
-    LazyColumn(state = listState, modifier = Modifier.testTag(tag), verticalArrangement = Arrangement.spacedBy(6.dp), contentPadding = ListFocusRoom) {
+    LazyColumn(state = listState, modifier = Modifier.testTag(tag), verticalArrangement = Arrangement.spacedBy(6.dp), contentPadding = ManagerRoom) {
         itemsIndexed(items, key = { _, it -> it.first }) { i, (key, label) ->
             val isPicked = picked == key
             FocusSurface(
@@ -415,8 +459,12 @@ fun ReorderList(items: SnapshotStateList<Pair<String, String>>, onDrop: (List<Pa
                 edge = if (isPicked) Tokens.Cyan else Tokens.TileEdge,
                 scale = 1.01f,
             ) {
-                Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(label, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis, style = AppTextStyle(color = Tokens.Text, fontSize = Tokens.BodySize))
+                Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = if (logo != null) 8.dp else 11.dp), verticalAlignment = Alignment.CenterVertically) {
+                    // "12  Aurora News": a channel's own number goes in the tile; other lists show the place in the order.
+                    val number = label.substringBefore("  ", "").takeIf { n -> logo != null && n.isNotEmpty() && n.all(Char::isDigit) }
+                    NumberTile(number ?: "${i + 1}", active = isPicked)
+                    logo?.let { Box(Modifier.padding(start = 14.dp)) { it(key) } }
+                    Text(if (number != null) label.substringAfter("  ") else label, modifier = Modifier.padding(start = 14.dp).weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis, style = AppTextStyle(color = Tokens.Text, fontSize = Tokens.BodySize, fontWeight = if (isPicked) FontWeight.SemiBold else FontWeight.Medium))
                     if (isPicked && touch) {
                         // Reddit (opolanin26): to the top or the bottom in one tap, as Left/Right do on a TV.
                         listOf(
@@ -465,7 +513,7 @@ fun OptionCardsScreen() {
     val graph = LocalGraph.current
     val settings by graph.settings.settings.collectAsState(initial = app.tiviate.data.AppSettings())
     ShowHideOrder(
-        t("Option cards"), "option_cards", "cards_mode", "card_row_", settings.optionCards, settings.hiddenOptionCards, OPTION_CARD_TITLES,
+        Icons.Rounded.Dashboard, t("Option cards"), "option_cards", "cards_mode", "card_row_", settings.optionCards, settings.hiddenOptionCards, OPTION_CARD_TITLES,
         showHint = t("OK shows or hides a card in the fullscreen options (Down / Menu)."),
         orderHint = t("OK picks a card; Up/Down move it; Left/Right send it to the start or end; OK again puts it down."),
         showLabel = t("Show or hide cards"),
@@ -484,7 +532,7 @@ fun LeagueOrderScreen() {
         val country = java.util.Locale.getDefault().country
         list.addAll(app.tiviate.data.SportsScores.orderedLeagues(graph.settings.latest, country).map { it.id to t(it.name) })
     }
-    ManagerFrame(t("Order of the leagues"), t("OK picks a league; Up/Down move it; Left/Right send it to the start or end; OK again puts it down."), "league_order") {
+    ManagerFrame(Icons.Rounded.EmojiEvents, t("Order of the leagues"), t("OK picks a league; Up/Down move it; Left/Right send it to the start or end; OK again puts it down."), "league_order") {
         ReorderList(list, onDrop = { ordered -> scope.launch { graph.settings.update { it.copy(sports = it.sports.copy(sportsLeagueOrder = ordered.map { p -> p.first })) } } })
     }
 }
@@ -501,7 +549,7 @@ fun SideMenuScreen() {
     val graph = LocalGraph.current
     val settings by graph.settings.settings.collectAsState(initial = app.tiviate.data.AppSettings())
     ShowHideOrder(
-        t("Side menu"), "side_menu", "menu_mode", "menu_row_", settings.menuEntries, settings.hiddenMenuEntries, MENU_ENTRY_TITLES,
+        Icons.Rounded.Menu, t("Side menu"), "side_menu", "menu_mode", "menu_row_", settings.menuEntries, settings.hiddenMenuEntries, MENU_ENTRY_TITLES,
         showHint = t("OK shows or hides an entry in the TV side menu."),
         orderHint = t("OK picks an entry; Up/Down move it; Left/Right send it to the start or end; OK again puts it down."),
         showLabel = t("Show or hide entries"),
@@ -514,7 +562,7 @@ fun SideMenuScreen() {
 /** A list of things to show or hide with OK, or to put in order ([ReorderList]); [fixed] ones always show. */
 @Composable
 private fun ShowHideOrder(
-    title: String, tag: String, modeTag: String, rowTag: String,
+    icon: ImageVector, title: String, tag: String, modeTag: String, rowTag: String,
     order: List<String>, hidden: Set<String>, names: Map<String, String>,
     showHint: String, orderHint: String, showLabel: String, fixed: Set<String> = emptySet(),
     saveOrder: suspend (List<String>) -> Unit, toggle: suspend (String) -> Unit,
@@ -526,13 +574,13 @@ private fun ShowHideOrder(
     val first = remember { FocusRequester() }
     LaunchedEffect(reorder) { if (!reorder) focusSoon(first) }
     ManagerFrame(
-        title, if (reorder) orderHint else showHint, tag,
+        icon, title, if (reorder) orderHint else showHint, tag,
         actions = { ActionButton(if (reorder) showLabel else t("Change the order"), { reorder = !reorder }, tag = modeTag) },
     ) {
         if (reorder) {
             ReorderList(list, onDrop = { ordered -> scope.launch { saveOrder(ordered.map { p -> p.first }) } })
         } else {
-            LazyColumn(verticalArrangement = Arrangement.spacedBy(6.dp), contentPadding = ListFocusRoom) {
+            LazyColumn(verticalArrangement = Arrangement.spacedBy(6.dp), contentPadding = ManagerRoom) {
                 itemsIndexed(order, key = { _, t -> t }) { i, item ->
                     val always = item in fixed
                     val off = !always && item in hidden
@@ -544,10 +592,7 @@ private fun ShowHideOrder(
                     ) {
                         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                             Text(t(names[item] ?: item), modifier = Modifier.weight(1f), style = AppTextStyle(color = if (off) Tokens.TextSecondary else Tokens.Text, fontSize = Tokens.BodySize))
-                            Text(
-                                if (always) t("Always shown") else if (off) t("Hidden") else t("Shown"),
-                                style = AppTextStyle(color = if (off || always) Tokens.TextSecondary else Tokens.Cyan, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold),
-                            )
+                            if (always) ShownState(true, t("Always shown"), Tokens.TextSecondary) else ShownState(!off)
                         }
                     }
                 }
@@ -600,7 +645,7 @@ fun RemoteButtonsScreen() {
     fun closeAll() { picking?.let { scope.launch { focusSoon(rows.getValue(it)) } }; picking = null; kind = null }
     Box(Modifier.fillMaxSize()) {
         ManagerFrame(
-            t("Remote buttons"),
+            Icons.Rounded.SettingsRemote, t("Remote buttons"),
             t("Give the remote's buttons your own action in fullscreen: for a press, a double press and a hold. Hold Back for 5 seconds on any screen to bring back the normal keys."),
             "remote_buttons",
             actions = {
@@ -609,7 +654,7 @@ fun RemoteButtonsScreen() {
                 }, tag = "buttons_reset")
             },
         ) {
-            LazyColumn(verticalArrangement = Arrangement.spacedBy(6.dp), contentPadding = ListFocusRoom) {
+            LazyColumn(verticalArrangement = Arrangement.spacedBy(6.dp), contentPadding = ManagerRoom) {
                 item(key = "advanced") {
                     app.tiviate.ui.components.ToggleRow(
                         t("Advanced: OK, the arrows and CH± too"), settings.remoteAdvanced,

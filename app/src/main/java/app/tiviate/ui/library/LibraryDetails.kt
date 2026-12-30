@@ -400,7 +400,7 @@ private fun ExtraButtons(playlistId: Long, itemKey: String, trailer: String?, ti
     val favorite by remember(playlistId, itemKey) { graph.library.isMarked(playlistId, itemKey, LibraryRepository.FAVORITE) }.collectAsStateWithLifecycle(false)
     if (LocalFormFactor.current == FormFactor.PHONE) {
         // Phones: icons with their names under them, side by side, as video apps on phones have them.
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             if (trailer != null) IconAction(Icons.Rounded.Movie, t("Trailer"), "details_trailer") { Trailer.open(context, trailer, title) }
             IconAction(if (onList) Icons.Rounded.Check else Icons.Rounded.Add, if (onList) t("On my list") else t("My list"), "details_mylist") {
                 scope.launch { graph.library.toggleMark(playlistId, itemKey, LibraryRepository.MY_LIST) }
@@ -438,10 +438,10 @@ private fun ExtraButtons(playlistId: Long, itemKey: String, trailer: String?, ti
 
 /** A phone's action: its icon over its name, a wide touch target. */
 @Composable
-private fun IconAction(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, tag: String, onClick: () -> Unit) {
-    FocusSurface(onClick = onClick, modifier = Modifier.widthIn(min = 72.dp, max = 96.dp).testTag(tag), container = androidx.compose.ui.graphics.Color.Transparent, shape = RoundedCornerShape(14.dp), scale = 1f) {
+private fun androidx.compose.foundation.layout.RowScope.IconAction(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, tag: String, onClick: () -> Unit) {
+    FocusSurface(onClick = onClick, modifier = Modifier.weight(1f).testTag(tag), container = Tokens.Surface, edge = Tokens.TileEdge, shape = RoundedCornerShape(16.dp), scale = 1f) {
         Column(Modifier.align(Alignment.Center).padding(vertical = 8.dp, horizontal = 4.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Icon(icon, contentDescription = null, tint = Tokens.Text, modifier = Modifier.size(26.dp))
+            Icon(icon, contentDescription = null, tint = Tokens.Cyan, modifier = Modifier.size(24.dp))
             Text(label, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center, style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.Medium))
         }
     }
@@ -617,11 +617,12 @@ private fun EpisodeCard(e: XtreamEpisode, prog: WatchProgressEntity?, watched: B
 /** An episode on a phone: its picture (with how far it was watched, or a tick), number and title, length, the start of its story. */
 @Composable
 private fun EpisodeRow(e: XtreamEpisode, prog: WatchProgressEntity?, watched: Boolean, at: Long, fallback: String?, modifier: Modifier, onLongClick: (() -> Unit)?, onClick: () -> Unit) {
-    FocusSurface(onClick = onClick, onLongClick = onLongClick, modifier = modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp), scale = 1f) {
+    FocusSurface(onClick = onClick, onLongClick = onLongClick, modifier = modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp), scale = 1f, edge = Tokens.TileEdge) {
         Row(Modifier.padding(10.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Box(Modifier.width(132.dp).aspectRatio(16f / 9f).clip(RoundedCornerShape(10.dp)).background(Tokens.Raised), contentAlignment = Alignment.Center) {
                 Text("E${e.episode}", style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize, fontWeight = FontWeight.Bold))
                 RemoteImage(e.image ?: fallback, Modifier.fillMaxSize())
+                Icon(Icons.Rounded.PlayArrow, contentDescription = null, tint = Tokens.Text, modifier = Modifier.size(32.dp).background(Tokens.Scrim, CircleShape).padding(5.dp))
                 if (watched) Box(
                     Modifier.align(Alignment.TopEnd).padding(6.dp).size(22.dp).background(Tokens.Background.copy(alpha = 0.8f), CircleShape),
                     contentAlignment = Alignment.Center,

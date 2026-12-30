@@ -4,6 +4,10 @@ import app.tiviate.ui.theme.AppTextStyle
 import app.tiviate.ui.components.roomForFocus
 import app.tiviate.ui.components.FocusRoom
 import androidx.compose.foundation.background
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -52,21 +56,21 @@ fun PersonScreen(playlistId: Long, personId: Long) {
     val first = remember { FocusRequester() }
     LaunchedEffect(inPlaylist.isNotEmpty()) { if (inPlaylist.isNotEmpty()) focusSoon(first) }
     val p = person
-    Column(Modifier.fillMaxSize().padding(Tokens.SafeMargin).testTag("person_screen"), verticalArrangement = Arrangement.spacedBy(18.dp)) {
+    Column(Modifier.fillMaxSize().padding(start = Tokens.SafeMargin, top = Tokens.SafeMargin, end = Tokens.SafeMargin).testTag("person_screen"), verticalArrangement = Arrangement.spacedBy(18.dp)) {
         if (p == null) {
             Text(t("Loading…"), style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize))
             return@Column
         }
         Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
-            Box(Modifier.width(if (phone) 96.dp else 140.dp).aspectRatio(2f / 3f).background(Tokens.Raised, Tokens.SmallShape)) {
+            Box(Modifier.width(if (phone) 96.dp else 140.dp).aspectRatio(2f / 3f).clip(RoundedCornerShape(18.dp)).background(Tokens.Raised).border(1.dp, Tokens.Cyan.copy(alpha = 0.45f), RoundedCornerShape(18.dp))) {
                 RemoteImage(graph.meta.image(p.photo, "w185"), Modifier.fillMaxSize())
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text(p.name, style = AppTextStyle(color = Tokens.Text, fontSize = Tokens.TitleSize, fontWeight = FontWeight.SemiBold))
+                Text(p.name, style = AppTextStyle(color = Tokens.Text, fontSize = 30.sp, fontWeight = FontWeight.ExtraBold))
                 p.biography?.let { Text(it, maxLines = 6, overflow = TextOverflow.Ellipsis, style = AppTextStyle(color = Tokens.Text, fontSize = Tokens.BodySize)) }
             }
         }
-        Text(t("In your playlist"), style = AppTextStyle(color = Tokens.Text, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold))
+        Text(t("In your playlist"), style = AppTextStyle(color = Tokens.Text, fontSize = Tokens.HeadingSize, fontWeight = FontWeight.Bold))
         if (inPlaylist.isEmpty()) {
             Text(t("None of their films or series are in this playlist."), style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize))
         }

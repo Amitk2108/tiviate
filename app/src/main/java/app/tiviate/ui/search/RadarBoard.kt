@@ -78,25 +78,23 @@ internal fun radarKinds(): List<Triple<ProgrammeKind?, String, ImageVector>> = l
     Triple(ProgrammeKind.DOCUMENTARIES, t("Documentaries"), Icons.Rounded.Explore),
 )
 
-/** A TV's left column: the title, what Radar lists, and the kinds with how many shows each has. */
+/** A TV's top line: the title and what Radar lists, over all three columns. */
+@Composable
+internal fun RadarHeader() {
+    app.tiviate.ui.components.ScreenTitle(
+        Icons.Rounded.Radar, t("Radar"), Modifier.fillMaxWidth().padding(start = Tokens.SafeMargin, top = Tokens.SafeMargin, end = Tokens.SafeMargin),
+        t("What started in the last half hour and what starts in the next two hours, from your TV guide."),
+    )
+}
+
+/** A TV's left column: the kinds with how many shows each has. */
 @Composable
 internal fun RadarSide(kind: ProgrammeKind?, found: RadarNow?, first: FocusRequester, onKind: (ProgrammeKind?) -> Unit) {
     Column(
-        Modifier.width(270.dp).fillMaxHeight().verticalScroll(rememberScrollState())
-            .padding(start = Tokens.SafeMargin, top = Tokens.SafeMargin, bottom = Tokens.SafeMargin),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+        Modifier.width(262.dp).fillMaxHeight().verticalScroll(rememberScrollState())
+            .padding(start = Tokens.SafeMargin, top = 8.dp, end = 8.dp, bottom = Tokens.SafeMargin),
+        verticalArrangement = Arrangement.spacedBy(9.dp),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Box(Modifier.size(44.dp).background(Tokens.Cyan.copy(alpha = 0.16f), RoundedCornerShape(14.dp)), contentAlignment = Alignment.Center) {
-                Icon(Icons.Rounded.Radar, contentDescription = null, tint = Tokens.Cyan, modifier = Modifier.size(24.dp))
-            }
-            Text(t("Radar"), style = AppTextStyle(color = Tokens.Text, fontSize = 26.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = (-0.3).sp))
-        }
-        Text(
-            t("What started in the last half hour and what starts in the next two hours, from your TV guide."),
-            modifier = Modifier.padding(start = 2.dp, bottom = 8.dp),
-            style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize),
-        )
         radarKinds().forEachIndexed { i, (k, label, icon) ->
             LeagueRow(label, found?.count(k), k == kind, "radar_kind_$i", icon, if (i == 0) Modifier.focusRequester(first) else Modifier) { onKind(k) }
         }
@@ -201,7 +199,7 @@ private fun RadarRow(
                 Row(Modifier.padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     ChannelLogo(hit.channel, 36.dp)
                     Column(Modifier.weight(1f)) {
-                        Text(p.title, maxLines = 1, overflow = TextOverflow.Ellipsis, style = AppTextStyle(color = Tokens.Text, fontSize = 15.sp, fontWeight = FontWeight.Bold))
+                        app.tiviate.ui.components.ScrollText(p.title, style = AppTextStyle(color = Tokens.Text, fontSize = 15.sp, fontWeight = FontWeight.Bold))
                         Text(hit.channel.name, maxLines = 1, overflow = TextOverflow.Ellipsis, style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
                     }
                     if (reminded) Icon(Icons.Rounded.Notifications, contentDescription = t("Reminder set"), tint = Tokens.Cyan, modifier = Modifier.size(18.dp))
@@ -255,10 +253,12 @@ internal fun RadarDetails(hit: ProgrammeHit?, now: Long, playing: Boolean, remin
             style = AppTextStyle(color = Tokens.Cyan, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold),
         )
         if (started) Progress(p.startMs, p.stopMs, now, Modifier)
-        p.description?.takeIf { it.isNotBlank() }?.let {
-            Text(it, modifier = Modifier.weight(1f, fill = false).padding(top = 4.dp), overflow = TextOverflow.Ellipsis, style = AppTextStyle(color = Tokens.Text, fontSize = Tokens.CaptionSize, lineHeight = 19.sp))
+        // The story takes the room there is, so what OK does stays at the panel's foot.
+        val story = p.description?.takeIf { it.isNotBlank() }
+        story?.let {
+            Text(it, modifier = Modifier.weight(1f).padding(top = 4.dp), overflow = TextOverflow.Ellipsis, style = AppTextStyle(color = Tokens.Text, fontSize = Tokens.CaptionSize, lineHeight = 19.sp))
         }
-        Spacer(Modifier.weight(1f))
+        if (story == null) Spacer(Modifier.weight(1f))
         // What OK does here: a show on air plays (fullscreen when it already does); one to come offers the guide's choices.
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(

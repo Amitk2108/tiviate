@@ -5,6 +5,7 @@ import app.tiviate.ui.components.ListFocusRoom
 import app.tiviate.ui.components.roomForFocus
 import app.tiviate.ui.components.FocusRoom
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.FlowRow
@@ -169,7 +170,7 @@ private fun GameRow(
 internal fun DayTab(day: SportsDay, selected: Boolean, modifier: Modifier, compact: Boolean = false, onClick: () -> Unit) {
     FocusSurface(
         onClick = onClick, modifier = modifier.testTag("sports_day_${day.name.lowercase()}"), shape = Tokens.PillShape,
-        container = if (selected) Tokens.Selected else Tokens.Surface, scale = 1.05f,
+        container = if (selected) Tokens.Selected else Tokens.Surface, scale = 1.05f, edge = if (selected) Tokens.Cyan.copy(alpha = 0.7f) else Tokens.TileEdge,
     ) {
         Text(
             day.label, modifier = Modifier.padding(horizontal = if (compact) 11.dp else 18.dp, vertical = 8.dp),
@@ -251,13 +252,13 @@ private fun WhereLine(g: BoardGame) {
 /** A game: league (a star for a followed team) and its state, the two sides with their badges and scores (or the event's name), where it's on. */
 @Composable
 private fun GameCard(g: BoardGame, mine: Boolean, hideScore: Boolean, modifier: Modifier, onOk: () -> Unit, onHold: () -> Unit) {
-    FocusSurface(onClick = onOk, onLongClick = onHold, modifier = modifier.width(290.dp), shape = RoundedCornerShape(18.dp)) { GameCardBody(g, mine, hideScore) }
+    FocusSurface(onClick = onOk, onLongClick = onHold, modifier = modifier.width(290.dp), shape = RoundedCornerShape(18.dp), edge = Tokens.TileEdge) { GameCardBody(g, mine, hideScore) }
 }
 
 /** Sports Mode: the selected game beside the big player, as its card shows it. Not focusable: OK is on the cards. */
 @Composable
 internal fun GameSummary(g: BoardGame, hideScore: Boolean, modifier: Modifier) {
-    Box(modifier.background(Tokens.Surface, RoundedCornerShape(22.dp)).padding(4.dp).testTag("sports_mode_game")) { GameCardBody(g, g.followed.isNotEmpty(), hideScore) }
+    Box(modifier.background(Tokens.Surface, RoundedCornerShape(22.dp)).border(1.dp, Tokens.TileEdge, RoundedCornerShape(22.dp)).padding(4.dp).testTag("sports_mode_game")) { GameCardBody(g, g.followed.isNotEmpty(), hideScore) }
 }
 
 @Composable
@@ -346,8 +347,9 @@ internal fun LeagueRow(
     modifier: Modifier = Modifier, onClick: () -> Unit,
 ) {
     FocusSurface(
-        onClick = onClick, modifier = modifier.fillMaxWidth().testTag(tag), shape = Tokens.PillShape,
-        container = if (selected) Tokens.Selected else androidx.compose.ui.graphics.Color.Transparent, scale = 1.02f,
+        onClick = onClick, modifier = modifier.fillMaxWidth().testTag(tag), shape = RoundedCornerShape(14.dp),
+        container = if (selected) Tokens.Selected else Tokens.Surface, scale = 1.02f,
+        edge = if (selected) Tokens.Cyan.copy(alpha = 0.7f) else Tokens.TileEdge,
     ) {
         Row(Modifier.padding(start = 6.dp, end = 14.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(11.dp)) {
             Box(Modifier.size(28.dp).background(if (selected) Tokens.Cyan else Tokens.Cyan.copy(alpha = 0.14f), CircleShape), contentAlignment = Alignment.Center) {
@@ -376,7 +378,7 @@ internal fun DayTabs(day: SportsDay, todayTab: FocusRequester, onDay: (SportsDay
 @Composable
 internal fun BigGame(g: BoardGame, hideScore: Boolean, modifier: Modifier) {
     val game = g.game
-    Column(modifier.background(Tokens.Surface, RoundedCornerShape(22.dp)).padding(horizontal = 20.dp, vertical = 14.dp).testTag("sports_big_game"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(modifier.background(Tokens.Surface, RoundedCornerShape(22.dp)).border(1.dp, Tokens.TileEdge, RoundedCornerShape(22.dp)).padding(horizontal = 20.dp, vertical = 14.dp).testTag("sports_big_game"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             if (g.followed.isNotEmpty()) Icon(Icons.Rounded.Star, contentDescription = null, tint = Tokens.Selector, modifier = Modifier.size(16.dp))
             Text(t(g.league.name), modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis, style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.Bold))

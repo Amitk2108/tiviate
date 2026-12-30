@@ -26,7 +26,13 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.Build
+import androidx.compose.material.icons.rounded.LiveTv
 import androidx.compose.material.icons.rounded.Mic
+import androidx.compose.material.icons.rounded.Movie
+import androidx.compose.material.icons.rounded.Schedule
+import androidx.compose.material.icons.rounded.Subtitles
+import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.tv.material3.Icon
 import androidx.tv.material3.Text
 import androidx.compose.runtime.Composable
@@ -132,16 +138,10 @@ fun AssistantScreen() {
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Row(Modifier.fillMaxWidth().padding(top = if (tv) 28.dp else 16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Box(Modifier.size(44.dp).background(Tokens.Cyan.copy(alpha = 0.16f), CircleShape), contentAlignment = Alignment.Center) {
-                Icon(Icons.Rounded.AutoAwesome, contentDescription = null, tint = Tokens.Cyan, modifier = Modifier.size(24.dp))
-            }
-            Column(Modifier.weight(1f)) {
-                Text(t("Ask Tiviate"), style = AppTextStyle(color = Tokens.Text, fontSize = 28.sp, fontWeight = FontWeight.ExtraBold))
-                if (ready) Text(
-                    settings.aiService.label + "  ·  " + (settings.aiModel ?: settings.aiService.defaultModel ?: t("Choose one")),
-                    style = AppTextStyle(color = Tokens.TextSecondary, fontSize = 13.sp), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-                )
-            }
+            app.tiviate.ui.components.ScreenTitle(
+                Icons.Rounded.AutoAwesome, t("Ask Tiviate"), Modifier.weight(1f),
+                hint = if (ready) settings.aiService.label + "  ·  " + (settings.aiModel ?: settings.aiService.defaultModel ?: t("Choose one")) else null,
+            )
             // TVs: questions typed or spoken on the phone (Fire TV keeps its microphone for Alexa).
             if (tv && ready) ActionButton(if (phone) t("Hide") else t("Type on your phone"), { phone = !phone }, tag = "assistant_phone")
             if (turns.isNotEmpty() && asking == null) ActionButton(t("New conversation"), { assistant.newConversation() }, tag = "assistant_new")
@@ -229,7 +229,7 @@ fun AssistantScreen() {
             if (canSpeak) {
                 FocusSurface(
                     onClick = { runCatching { listen.launch(speech) } },
-                    modifier = Modifier.size(52.dp).testTag("assistant_mic"), shape = CircleShape, container = Tokens.Surface,
+                    modifier = Modifier.size(46.dp).testTag("assistant_mic"), shape = CircleShape, container = Tokens.Surface, edge = Tokens.TileEdge,
                 ) {
                     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Icon(Icons.Rounded.Mic, contentDescription = t("Voice search"), tint = Tokens.Text) }
                 }
@@ -264,18 +264,18 @@ private fun SetUp(onSetUp: () -> Unit) {
 @Composable
 private fun Suggestions(tv: Boolean, onPick: (String) -> Unit) {
     val ideas = listOf(
-        t("What's on now?"),
-        t("Play the news"),
-        t("What films are on tonight?"),
-        t("Make the subtitles bigger"),
-        t("How do I hide a group?"),
-        t("Why isn't this channel playing?"),
+        t("What's on now?") to Icons.Rounded.Schedule,
+        t("Play the news") to Icons.Rounded.LiveTv,
+        t("What films are on tonight?") to Icons.Rounded.Movie,
+        t("Make the subtitles bigger") to Icons.Rounded.Subtitles,
+        t("How do I hide a group?") to Icons.Rounded.VisibilityOff,
+        t("Why isn't this channel playing?") to Icons.Rounded.Build,
     )
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(t("Try:"), style = AppTextStyle(color = Tokens.TextSecondary, fontSize = 15.sp))
         @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
         androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            ideas.forEachIndexed { i, idea -> ActionButton(idea, { onPick(idea) }, tag = "assistant_idea_$i") }
+            ideas.forEachIndexed { i, (idea, icon) -> ActionButton(idea, { onPick(idea) }, tag = "assistant_idea_$i", icon = icon) }
         }
     }
 }
@@ -284,8 +284,8 @@ private fun Suggestions(tv: Boolean, onPick: (String) -> Unit) {
 private fun Question(q: String) {
     Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
         Text(
-            q, style = AppTextStyle(color = Tokens.Text, fontSize = 17.sp, lineHeight = 23.sp),
-            modifier = Modifier.widthIn(max = 640.dp).background(Tokens.Raised, RoundedCornerShape(18.dp)).padding(horizontal = 16.dp, vertical = 10.dp),
+            q, style = AppTextStyle(color = Tokens.Background, fontSize = 17.sp, lineHeight = 23.sp, fontWeight = FontWeight.SemiBold),
+            modifier = Modifier.widthIn(max = 640.dp).background(Tokens.Cyan, RoundedCornerShape(20.dp, 20.dp, 6.dp, 20.dp)).padding(horizontal = 18.dp, vertical = 11.dp),
         )
     }
 }
@@ -305,8 +305,12 @@ private fun TurnView(
     Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.testTag("assistant_turn")) {
         Question(turn.question)
         val error = turn.error
-        Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Icon(Icons.Rounded.AutoAwesome, contentDescription = null, tint = if (error != null) Tokens.Danger else Tokens.Cyan, modifier = Modifier.padding(top = 3.dp).size(18.dp))
+        val card = RoundedCornerShape(20.dp, 20.dp, 20.dp, 6.dp)
+        Row(
+            Modifier.widthIn(max = 820.dp).fillMaxWidth().background(Tokens.Surface, card).border(1.dp, if (error != null) Tokens.Danger.copy(alpha = 0.5f) else Tokens.TileEdge, card).padding(horizontal = 16.dp, vertical = 14.dp),
+            verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Icon(Icons.Rounded.AutoAwesome, contentDescription = null, tint = if (error != null) Tokens.Danger else Tokens.Cyan, modifier = Modifier.padding(top = 3.dp).size(20.dp))
             Text(
                 if (error != null) app.tiviate.ui.settings.aiProblem(error) else turn.answer.ifEmpty { t("Done.") },
                 style = AppTextStyle(color = if (error != null) Tokens.Danger else Tokens.Text, fontSize = 17.sp, lineHeight = 24.sp),
@@ -314,7 +318,7 @@ private fun TurnView(
             )
         }
         @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
-        androidx.compose.foundation.layout.FlowRow(Modifier.padding(start = 28.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             turn.effects.forEach { e ->
                 when (e) {
                     is Assistant.Effect.Changed -> ActionButton(

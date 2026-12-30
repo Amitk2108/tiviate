@@ -122,6 +122,21 @@ class FixtureServer {
             """{"team":{"id":"$id","displayName":"$name","shortDisplayName":"$name"},"stats":[{"name":"rank","value":$rank,"displayValue":"$rank"},""" +
                 """{"name":"gamesPlayed","displayValue":"13"},{"name":"wins","displayValue":"${points / 3}"},{"name":"ties","abbreviation":"D","displayValue":"${points % 3}"},""" +
                 """{"name":"losses","displayValue":"1"},{"name":"points","value":$points,"displayValue":"$points"}]}"""
+        // For the screenshots: a full table of made-up teams, with its zones.
+        if (pretty) {
+            val names = listOf("Arsenal", "Lakeside United", "Hilltown City", "Northbridge FC", "Westford Rangers", "Evermoor FC", "Crestvale United", "Ashford Town", "Millbrook", "Stonehaven", "Oakridge FC", "Pinecrest Town", "Meadowview FC", "Harbour Athletic", "Redcliff", "Fernvale", "Kingsmere", "Southgate FC", "Eastbrook", "Ironbridge")
+            val rows = names.mapIndexed { i, name ->
+                val points = 32 - i * 3 / 2
+                val won = points / 3
+                val drawn = points % 3
+                val zone = when (i) { in 0..3 -> "Champions League" to "#3DDC84"; 4 -> "Europa League" to "#4D9BFF"; in 17..19 -> "Relegation" to "#FF5A6E"; else -> null }
+                """{"team":{"id":"${359 + i}","displayName":"$name","shortDisplayName":"$name"},"stats":[{"name":"rank","value":${i + 1},"displayValue":"${i + 1}"},""" +
+                    """{"name":"gamesPlayed","displayValue":"14"},{"name":"wins","displayValue":"$won"},{"name":"ties","abbreviation":"D","displayValue":"$drawn"},""" +
+                    """{"name":"losses","displayValue":"${14 - won - drawn}"},{"name":"pointDifferential","displayValue":"${if (i < 10) "+" else ""}${18 - i * 2}"},{"name":"points","value":$points,"displayValue":"$points"}]""" +
+                    (zone?.let { ""","note":{"description":"${it.first}","color":"${it.second}"}""" } ?: "") + "}"
+            }
+            return """{"name":"English Premier League","standings":{"entries":[${rows.joinToString(",")}]}}"""
+        }
         return """{"name":"English Premier League","standings":{"entries":[${team("359", "Arsenal", 1, 30)},${team("363", "Chelsea", 2, 25)}]}}"""
     }
 
@@ -509,6 +524,20 @@ class FixtureServer {
                 """{"team":{"displayName":"Chelsea"},"roster":[{"starter":true,"athlete":{"displayName":"Robert Sanchez"}}]}],""" +
                 """"standings":{"groups":[{"standings":{"entries":[{"team":"Arsenal","stats":[{"name":"gamesPlayed","displayValue":"13"},{"name":"points","displayValue":"30"}]}]}}]}}""",
         )
+        // For the screenshots: a followed team's next games, against the made-up teams of the table above.
+        if (pretty && path.endsWith("/schedule")) {
+            val iso = java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm'Z'", java.util.Locale.US).apply { timeZone = java.util.TimeZone.getTimeZone("UTC") }
+            val us = path.substringBeforeLast('/').substringAfterLast('/')
+            val name = if (us == "359") "Arsenal" else "Northbridge FC"
+            val day = 24 * 3_600_000L
+            val events = listOf("Evermoor FC" to 1, "Harbour Athletic" to 5, "Crestvale United" to 9).mapIndexed { i, (other, days) ->
+                fun side(at: String, id: String, n: String) = """{"homeAway":"$at","team":{"id":"$id","displayName":"$n","shortDisplayName":"$n","name":"$n"}}"""
+                val home = i % 2 == 0
+                """{"id":"77$us$i","date":"${iso.format(java.util.Date(System.currentTimeMillis() / day * day + days * day + (15 + i) * 3_600_000L))}","name":"$other","competitions":[{"status":{"type":{"state":"pre"}},""" +
+                    """"competitors":[${side(if (home) "home" else "away", us, name)},${side(if (home) "away" else "home", "9$i", other)}]}]}"""
+            }
+            return MockResponse().setBody("""{"team":{"recordSummary":"${if (us == "359") "10-2-2" else "8-3-3"}","standingSummary":"${if (us == "359") "1st" else "4th"} in the table"},"events":[${events.joinToString(",")}]}""")
+        }
         if (path != "/espn/soccer/eng.1/scoreboard") return MockResponse().setBody("""{"events":[]}""")
         val now = System.currentTimeMillis()
         val kickoff = java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm'Z'", java.util.Locale.US)

@@ -504,7 +504,7 @@ private fun HomeRows(
                     .focusRestorer()
                     .focusGroup(),
                 verticalArrangement = Arrangement.spacedBy(if (phone) 16.dp else 10.dp), contentPadding = PaddingValues(top = 8.dp, bottom = 24.dp)) {
-                if (phone && shown != null) item(key = "hero") { Hero(pid, shown, filmDetails, Modifier.fillMaxWidth(), full = true) }
+                if (phone && shown != null) item(key = "hero") { Hero(pid, shown, filmDetails, Modifier.fillMaxWidth(), full = true, page = pool.indexOf(shown), pages = pool.size) }
                 if (resumeHere.isNotEmpty()) item(key = "resume") { Box(Modifier.homeRow("resume")) { ResumeRow(pid, resumeHere, if (phone) 200.dp else card * 3.4f, newEpisodes, onResumeHold) } }
                 if (top10.isNotEmpty()) item(key = "top10") { Box(Modifier.homeRow("top10")) { TitleRow(pid, t("Top 10 today"), "top10", top10, card, newEpisodes, highlight, ranked = true, showAll = null) } }
                 because?.let { (name, titles) ->
@@ -583,7 +583,7 @@ private fun EmptyLibrary(pid: Long, series: Boolean) {
 
 /** One title large: its name, facts, rating, description (when there is room) and Watch now / More info. */
 @Composable
-private fun Hero(pid: Long, shown: Any, filmDetails: Map<Long, XtreamDetails>, modifier: Modifier, full: Boolean) {
+private fun Hero(pid: Long, shown: Any, filmDetails: Map<Long, XtreamDetails>, modifier: Modifier, full: Boolean, page: Int = 0, pages: Int = 0) {
     val graph = LocalGraph.current
     val nav = LocalNavigator.current
     val scope = rememberCoroutineScope()
@@ -613,7 +613,7 @@ private fun Hero(pid: Long, shown: Any, filmDetails: Map<Long, XtreamDetails>, m
         // Owner, 15 Dec ("when the carousel changes the whole screen shakes"; "the poster is cut"): a card of a fixed height,
         // titles fading into each other inside it so the rows below never move; the poster whole on the left (filling the
         // card cut posters off), the same picture darkened behind for atmosphere.
-        Box(modifier.fillMaxWidth().height(300.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(24.dp)).background(Tokens.Surface).testTag("library_hero")) {
+        Box(modifier.fillMaxWidth().height(312.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(24.dp)).background(Tokens.Surface).border(1.dp, Tokens.TileEdge, androidx.compose.foundation.shape.RoundedCornerShape(24.dp)).testTag("library_hero")) {
             Crossfade(shown, animationSpec = if (ThemeState.animations) tween(500) else snap(), label = "hero card") { item ->
                 val (name, parts, rating) = when (item) {
                     is MovieEntity -> Triple(item.name, filmParts(filmDetails[item.streamId] ?: XtreamDetails()), filmDetails[item.streamId]?.rating ?: item.rating)
@@ -627,7 +627,7 @@ private fun Hero(pid: Long, shown: Any, filmDetails: Map<Long, XtreamDetails>, m
                     RemoteImage(wide ?: poster, Modifier.fillMaxSize())
                     Box(Modifier.fillMaxSize().background(Tokens.Background.copy(alpha = 0.72f)))
                     Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0.4f to Color.Transparent, 1f to Tokens.Background.copy(alpha = 0.9f))))
-                    Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                    Column(Modifier.fillMaxSize().padding(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 26.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                         Row(Modifier.weight(1f).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                             Box(
                                 Modifier.fillMaxHeight().aspectRatio(2f / 3f).clip(androidx.compose.foundation.shape.RoundedCornerShape(16.dp)).background(Tokens.Raised)
@@ -649,6 +649,10 @@ private fun Hero(pid: Long, shown: Any, filmDetails: Map<Long, XtreamDetails>, m
                         }
                     }
                 }
+            }
+            // Which of the titles in turn this is; outside the crossfade, so the dots don't fade with the card.
+            if (pages > 1 && page >= 0) Row(Modifier.align(Alignment.BottomCenter).padding(bottom = 10.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                repeat(pages) { i -> Box(Modifier.height(6.dp).width(if (i == page) 18.dp else 6.dp).background(if (i == page) Tokens.Cyan else Tokens.TextSecondary.copy(alpha = 0.4f), androidx.compose.foundation.shape.CircleShape)) }
             }
         }
         return
@@ -760,8 +764,9 @@ private fun ResumeRow(pid: Long, resume: List<Resume>, cardWidth: Dp, newEpisode
                             if (next == null && !p.finished) ProgressLine((p.positionMs.toFloat() / p.durationMs.coerceAtLeast(1)).coerceIn(0f, 1f))
                         }
                     } else Column {
-                        Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).background(Tokens.Raised)) {
+                        Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).background(Tokens.Raised), contentAlignment = Alignment.Center) {
                             RemoteImage(next?.poster ?: p.poster, Modifier.fillMaxSize())
+                            androidx.tv.material3.Icon(Icons.Rounded.PlayArrow, contentDescription = null, tint = Tokens.Text, modifier = Modifier.size(40.dp).background(Tokens.Scrim, androidx.compose.foundation.shape.CircleShape).padding(7.dp))
                             if (p.seriesId != null && p.seriesId in newEpisodes) NewEpisodesTag("library_resume_new_${p.seriesId}", Modifier.align(Alignment.TopStart))
                         }
                         // Finished, next episode not known (provider didn't answer): the card opens the series.

@@ -799,7 +799,7 @@ fun SearchScreen(sports: Boolean = false, radar: Boolean = false) {
                                     if (i % 3 == 2 && i + 1 < stops.size) down = stops[i + 1]
                                     if (i % 3 == 0 && i > 0) up = stops[i - 1]
                                 }
-                                FocusSurface(onClick = { lastOpened = "search_channel_$i"; play(c) }, modifier = Modifier.width(240.dp).then(step).reopenAt("search_channel_$i", reopen).testTag("search_channel_$i"), shape = Tokens.RowShape) {
+                                FocusSurface(onClick = { lastOpened = "search_channel_$i"; play(c) }, modifier = Modifier.width(240.dp).then(step).reopenAt("search_channel_$i", reopen).testTag("search_channel_$i"), shape = Tokens.RowShape, edge = Tokens.TileEdge) {
                                     Row(Modifier.padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                                         ChannelLogo(c, 40.dp)
                                         Column {
@@ -841,7 +841,7 @@ fun SearchScreen(sports: Boolean = false, radar: Boolean = false) {
                             lastOpened = "search_title_$i"
                             if (searchSettings.searchHistoryOn) { val q = text; graph.appScope.launch { graph.settings.update { it.copy(recentSearches = app.tiviate.data.rememberSearch(it.recentSearches, q)) } } }
                             nav.push(screen)
-                        }, modifier = Modifier.width(220.dp).reopenAt("search_title_$i", reopen).testTag("search_title_$i"), shape = androidx.compose.foundation.shape.RoundedCornerShape(18.dp)) {
+                        }, modifier = Modifier.width(220.dp).reopenAt("search_title_$i", reopen).testTag("search_title_$i"), shape = androidx.compose.foundation.shape.RoundedCornerShape(18.dp), edge = Tokens.TileEdge) {
                             Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                 Text(name, maxLines = 2, overflow = TextOverflow.Ellipsis, style = AppTextStyle(color = Tokens.Text, fontSize = Tokens.BodySize, fontWeight = FontWeight.Medium))
                                 Text(kind, style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
@@ -874,11 +874,14 @@ fun SearchScreen(sports: Boolean = false, radar: Boolean = false) {
                 else bodyColumn()
             }
         }
-        tvRadar -> Row(Modifier.weight(1f).fillMaxWidth()) {
+        // New look: the title over all three columns, which start level.
+        tvRadar -> Column(Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            RadarHeader()
+            Row(Modifier.weight(1f).fillMaxWidth()) {
             RadarSide(radarKind, radarNow, radarFirst) { radarKind = it }
-            timeline(Modifier.padding(start = 20.dp, top = Tokens.SafeMargin - 8.dp).width(380.dp).fillMaxHeight())
+            timeline(Modifier.padding(start = 12.dp).width(396.dp).fillMaxHeight())
             Column(
-                Modifier.weight(1f).fillMaxHeight().padding(start = 24.dp, top = Tokens.SafeMargin, end = Tokens.SafeMargin, bottom = Tokens.SafeMargin),
+                Modifier.weight(1f).fillMaxHeight().padding(start = 24.dp, top = 8.dp, end = Tokens.SafeMargin, bottom = Tokens.SafeMargin),
                 verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
                 if (current != null) androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth()) { Preview(maxWidth) }
@@ -891,6 +894,7 @@ fun SearchScreen(sports: Boolean = false, radar: Boolean = false) {
                     hit != null && app.tiviate.data.Reminders.key(hit.channel.playlistId, hit.channel.stableKey, hit.programme.startMs) in reminders,
                     searchSettings.recordingAllowed && !kids, Modifier.fillMaxWidth().weight(1f),
                 )
+            }
             }
         }
         radar -> Column(Modifier.weight(1f).fillMaxWidth().padding(horizontal = Tokens.SafeMargin), verticalArrangement = Arrangement.spacedBy(10.dp)) {

@@ -1,13 +1,31 @@
 package app.tiviate.ui.library
 
 import androidx.compose.material.icons.rounded.FiberManualRecord
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import app.tiviate.ui.components.ScreenTitle
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.material.icons.rounded.VideoLibrary
+import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.Stop
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Download
+import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.CalendarToday
+import androidx.compose.material.icons.rounded.Schedule
+import androidx.compose.material.icons.rounded.SdStorage
+import androidx.compose.material.icons.rounded.Movie
+import androidx.compose.material.icons.rounded.Tv
 import androidx.compose.foundation.border
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Box
 import app.tiviate.ui.theme.AppTextStyle
-import app.tiviate.ui.components.ListFocusRoom
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -28,7 +46,6 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -80,8 +97,8 @@ fun RecordingsScreen() {
         nav.push(Screen.VodPlayer(VodPlay(r.playlistId, "recording:${r.id}", "${r.title} · ${r.channelName}", null, Recordings.playUrl(path))))
     }
 
-    Column(Modifier.fillMaxSize().padding(Tokens.SafeMargin).testTag("recordings_screen"), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        Text(t("Recordings"), style = AppTextStyle(color = Tokens.Text, fontSize = Tokens.TitleSize, fontWeight = FontWeight.SemiBold))
+    Column(Modifier.fillMaxSize().padding(start = Tokens.SafeMargin, top = Tokens.SafeMargin, end = Tokens.SafeMargin).testTag("recordings_screen"), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        ScreenTitle(Icons.Rounded.VideoLibrary, t("Recordings"))
         notice?.let { Text(it, modifier = Modifier.testTag("recordings_notice"), style = AppTextStyle(color = Tokens.Cyan, fontSize = Tokens.BodySize)) }
         if (recordings.isEmpty()) {
             // New look: the empty state centred on a panel, with a recording mark, instead of a line at the top.
@@ -101,22 +118,18 @@ fun RecordingsScreen() {
                 ActionButton(t("Back"), { nav.back() }, Modifier.focusRequester(first))
             }
         }
-        LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp), contentPadding = ListFocusRoom) {
-            itemsIndexed(recordings, key = { _, r -> r.id }) { i, r ->
-                Column(Modifier.fillMaxWidth().testTag("recording_$i"), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(r.title, maxLines = 1, overflow = TextOverflow.Ellipsis, style = AppTextStyle(color = Tokens.Text, fontSize = Tokens.BodySize, fontWeight = FontWeight.Medium))
-                    val time = android.text.format.DateFormat.getMediumDateFormat(context).format(java.util.Date(r.startMs)) + " " +
-                        android.text.format.DateFormat.getTimeFormat(context).format(java.util.Date(r.startMs))
-                    val size = if (r.bytes > 0) "  ·  " + android.text.format.Formatter.formatShortFileSize(context, r.bytes) else ""
-                    Text("${r.channelName}  ·  $time${if (r.url == null) "  ·  " + clock(r.stopMs - r.startMs) else ""}$size", style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
+        androidx.compose.foundation.layout.BoxWithConstraints {
+            val wide = maxWidth > 760.dp
+            // The margin under the list is inside it: a card scrolls out at the screen's edge, not cut flat above it.
+            LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp), contentPadding = PaddingValues(top = 8.dp, bottom = Tokens.SafeMargin)) {
+                itemsIndexed(recordings, key = { _, r -> r.id }) { i, r ->
                     val where = whereLabel(r, copyState[r.id], nasOn)
-                    Text(statusLabel(r) + where?.let { "  ·  $it" }.orEmpty(), style = AppTextStyle(color = if (r.status == RecordingStatus.FAILED) Tokens.Danger else Tokens.Cyan, fontSize = Tokens.CaptionSize))
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                    RecordingCard(r, where, wide, Modifier.testTag("recording_$i")) {
                         val firstModifier = if (i == 0) Modifier.focusRequester(first) else Modifier
                         when (r.status) {
-                            RecordingStatus.DONE -> ActionButton(t("Play"), { play(r) }, firstModifier, primary = true, tag = "recording_play_$i")
-                            RecordingStatus.RECORDING -> ActionButton(if (r.url != null) t("Stop download") else t("Stop recording"), { graph.appScope.launch { Recordings.stop(context, r.id) } }, firstModifier, tag = "recording_stop_$i")
-                            RecordingStatus.SCHEDULED -> ActionButton(t("Cancel"), { graph.appScope.launch { Recordings.stop(context, r.id) } }, firstModifier, tag = "recording_cancel_$i")
+                            RecordingStatus.DONE -> ActionButton(t("Play"), { play(r) }, firstModifier, primary = true, tag = "recording_play_$i", icon = Icons.Rounded.PlayArrow)
+                            RecordingStatus.RECORDING -> ActionButton(if (r.url != null) t("Stop download") else t("Stop recording"), { graph.appScope.launch { Recordings.stop(context, r.id) } }, firstModifier, tag = "recording_stop_$i", icon = Icons.Rounded.Stop)
+                            RecordingStatus.SCHEDULED -> ActionButton(t("Cancel"), { graph.appScope.launch { Recordings.stop(context, r.id) } }, firstModifier, tag = "recording_cancel_$i", icon = Icons.Rounded.Close)
                         }
                         if (Recordings.savable(r)) {
                             val busy = r.id in saving
@@ -132,25 +145,109 @@ fun RecordingsScreen() {
                                         saving = saving - r.id
                                     }
                                 }
-                            }, tag = "recording_save_$i")
+                            }, tag = "recording_save_$i", icon = Icons.Rounded.Download, iconOnly = wide && !busy)
                         }
                         if (copyState[r.id] == WorkInfo.State.FAILED && !NetworkFolder.isRemote(r.path)) {
-                            ActionButton(t("Copy again"), { graph.appScope.launch { NetworkFolder.queueIfOn(context, r.id) } }, tag = "recording_copy_$i")
+                            ActionButton(t("Copy again"), { graph.appScope.launch { NetworkFolder.queueIfOn(context, r.id) } }, tag = "recording_copy_$i", icon = Icons.Rounded.Refresh)
                         }
                         if (r.status != RecordingStatus.RECORDING) {
                             val busy = r.id in deleting
+                            val beside = r.status == RecordingStatus.DONE || r.status == RecordingStatus.SCHEDULED
                             ActionButton(if (busy) t("Deleting…") else t("Delete"), {
                                 if (!busy) {
                                     deleting = deleting + r.id
                                     graph.appScope.launch { try { Recordings.delete(context, r.id) } finally { deleting = deleting - r.id } }
                                 }
-                            }, if (r.status == RecordingStatus.DONE || r.status == RecordingStatus.SCHEDULED) Modifier else firstModifier, tag = "recording_delete_$i", danger = true)
+                            }, if (beside) Modifier else firstModifier, tag = "recording_delete_$i", danger = true, icon = Icons.Rounded.Delete, iconOnly = wide && beside && !busy)
                         }
                     }
                 }
             }
         }
     }
+}
+
+/**
+ * One recording as a card: its channel's logo, title, when and how long, its state as a badge, and its [buttons]: at the
+ * right on a TV ([wide]), under the text on a phone. The card lights up while one of its buttons has the focus.
+ */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+private fun RecordingCard(r: RecordingEntity, where: String?, wide: Boolean, modifier: Modifier, buttons: @Composable () -> Unit) {
+    val graph = LocalGraph.current
+    val context = LocalContext.current
+    val channel by androidx.compose.runtime.produceState<app.tiviate.data.db.ChannelEntity?>(null, r.id) { if (r.url == null) value = graph.db.channels().byKey(r.playlistId, r.stableKey) }
+    var active by remember { mutableStateOf(false) }
+    val touch = androidx.compose.ui.platform.LocalInputModeManager.current.inputMode == androidx.compose.ui.input.InputMode.Touch
+    val lit = active && !touch
+    val shape = RoundedCornerShape(18.dp)
+    val texts: @Composable (Modifier) -> Unit = { m ->
+        Column(m, verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            app.tiviate.ui.components.ScrollText(r.title, scroll = lit, style = AppTextStyle(color = Tokens.Text, fontSize = Tokens.HeadingSize, fontWeight = FontWeight.Bold))
+            Text(r.channelName, maxLines = 1, overflow = TextOverflow.Ellipsis, style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                val at = java.util.Date(r.startMs)
+                Fact(Icons.Rounded.CalendarToday, android.text.format.DateFormat.getMediumDateFormat(context).format(at) + ", " + android.text.format.DateFormat.getTimeFormat(context).format(at))
+                if (r.url == null) Fact(Icons.Rounded.Schedule, clock(r.stopMs - r.startMs))
+                if (r.bytes > 0) Fact(Icons.Rounded.SdStorage, android.text.format.Formatter.formatShortFileSize(context, r.bytes))
+            }
+        }
+    }
+    val state: @Composable (Modifier) -> Unit = { m ->
+        Column(m, verticalArrangement = Arrangement.spacedBy(5.dp)) {
+            StatusBadge(r)
+            listOfNotNull(r.error?.takeIf { r.status == RecordingStatus.FAILED }, where).forEach {
+                Text(it, maxLines = 3, overflow = TextOverflow.Ellipsis, style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
+            }
+        }
+    }
+    val logo: @Composable () -> Unit = {
+        Box(
+            Modifier.size(width = if (wide) 104.dp else 60.dp, height = 60.dp).background(Tokens.Cyan.copy(alpha = 0.10f), RoundedCornerShape(12.dp)),
+            contentAlignment = Alignment.Center,
+        ) {
+            val c = channel
+            if (c != null) app.tiviate.ui.components.ChannelLogo(c, 40.dp)
+            else androidx.tv.material3.Icon(if (r.url != null) Icons.Rounded.Movie else Icons.Rounded.Tv, contentDescription = null, tint = Tokens.Cyan, modifier = Modifier.size(28.dp))
+        }
+    }
+    val frame = modifier.fillMaxWidth().onFocusChanged { active = it.hasFocus }
+        .background(if (lit) Tokens.Selected else Tokens.Surface, shape).border(if (lit) 2.dp else 1.dp, if (lit) Tokens.Cyan else Tokens.TileEdge, shape).padding(12.dp)
+    if (wide) Row(frame, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+        logo()
+        texts(Modifier.weight(1f))
+        state(Modifier.width(190.dp))
+        Row(Modifier.widthIn(min = 200.dp), horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.End), verticalAlignment = Alignment.CenterVertically) { buttons() }
+    } else Column(frame, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) { logo(); texts(Modifier.weight(1f)) }
+        state(Modifier.fillMaxWidth())
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) { buttons() }
+    }
+}
+
+/** A small icon and what it tells: the date, the length, the size. */
+@Composable
+private fun Fact(icon: androidx.compose.ui.graphics.vector.ImageVector, text: String) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+        androidx.tv.material3.Icon(icon, contentDescription = null, tint = Tokens.TextSecondary, modifier = Modifier.size(14.dp))
+        Text(text, maxLines = 1, style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
+    }
+}
+
+/** The recording's state in a coloured pill: red while it records or when it failed, green when done, cyan when planned. */
+@Composable
+private fun StatusBadge(r: RecordingEntity) {
+    val color = when (r.status) {
+        RecordingStatus.RECORDING, RecordingStatus.FAILED -> Tokens.Danger
+        RecordingStatus.DONE -> Tokens.Live
+        RecordingStatus.SCHEDULED -> Tokens.Cyan
+        else -> Tokens.TextSecondary
+    }
+    Text(
+        statusLabel(r), maxLines = 1,
+        modifier = Modifier.background(color.copy(alpha = 0.14f), Tokens.PillShape).border(1.dp, color.copy(alpha = 0.55f), Tokens.PillShape).padding(horizontal = 11.dp, vertical = 4.dp),
+        style = AppTextStyle(color = color, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.Bold),
+    )
 }
 
 /** Where a finished recording is: on the network folder, on its way there, or on this device (said only once the network folder was used). */
@@ -171,5 +268,5 @@ private fun statusLabel(r: RecordingEntity): String = when (r.status) {
     RecordingStatus.RECORDING -> if (r.url != null) t("● Downloading") else t("● Recording")
     RecordingStatus.DONE -> if (r.url != null) t("Downloaded") else t("Recorded")
     RecordingStatus.CANCELLED -> t("Cancelled")
-    else -> r.error?.let { tf("Failed: %s", it) } ?: t("Failed")
+    else -> t("Failed") // the reason stands under the badge
 }

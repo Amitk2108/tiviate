@@ -1,5 +1,7 @@
 package app.tiviate.ui.components
 
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.text.style.TextOverflow
 import app.tiviate.ui.theme.AppTextStyle
 import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -251,6 +253,8 @@ fun ActionButton(
     tag: String? = null,
     icon: ImageVector? = null,
     danger: Boolean = false,
+    /** Only the [icon] is drawn; [text] is what a screen reader says. */
+    iconOnly: Boolean = false,
 ) {
     val fg = when {
         primary -> Tokens.Background
@@ -271,12 +275,26 @@ fun ActionButton(
     ) {
         Row(
             // Centred: a button stretched to the full width (a phone's Play) keeps its words in the middle.
-            Modifier.align(Alignment.Center).padding(horizontal = if (icon != null) 16.dp else 20.dp, vertical = 9.dp),
+            Modifier.align(Alignment.Center).padding(horizontal = if (iconOnly) 10.dp else if (icon != null) 16.dp else 20.dp, vertical = if (iconOnly) 10.dp else 9.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            icon?.let { Icon(it, contentDescription = null, tint = fg, modifier = Modifier.size(18.dp)) }
-            Text(text, maxLines = 1, style = AppTextStyle(color = fg, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold))
+            icon?.let { Icon(it, contentDescription = text.takeIf { iconOnly }, tint = fg, modifier = Modifier.size(18.dp)) }
+            if (!iconOnly) Text(text, maxLines = 1, style = AppTextStyle(color = fg, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold))
+        }
+    }
+}
+
+/** The new look's screen title: a tinted tile with [icon], the name, and one line on what the screen does ([hint]). */
+@Composable
+fun ScreenTitle(icon: ImageVector, title: String, modifier: Modifier = Modifier, hint: String? = null) {
+    Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+        Box(Modifier.size(48.dp).background(Tokens.Cyan.copy(alpha = 0.16f), RoundedCornerShape(14.dp)), contentAlignment = Alignment.Center) {
+            Icon(icon, contentDescription = null, tint = Tokens.Cyan, modifier = Modifier.size(26.dp))
+        }
+        Column(Modifier.weight(1f)) {
+            Text(title, maxLines = 2, overflow = TextOverflow.Ellipsis, style = AppTextStyle(color = Tokens.Text, fontSize = 26.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = (-0.3).sp))
+            hint?.let { Text(it, style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize)) }
         }
     }
 }
