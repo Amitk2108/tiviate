@@ -841,8 +841,32 @@ class Media3Engine(
         val view = boundView ?: return
         (view.videoSurfaceView as? android.view.SurfaceView)?.holder?.removeCallback(mpvSurface)
         view.setShutterBackgroundColor(android.graphics.Color.BLACK)
+        // Reports 489 and 496: an mpv that stopped answering keeps the picture's surface, and every channel after it failed as
+        // "unsupported format" (a decoder can't be set up on a surface another one holds) until the screen was built again.
+        // Taken out of the screen and put back, the video's layer gets a new one (hiding it doesn't: Media3 keeps the surface
+        // as long as the layer is attached). The usual player waits for it, as the old one still looks usable meanwhile.
+        val layer = view.videoSurfaceView as? android.view.SurfaceView
+        val frame = layer?.parent as? android.view.ViewGroup
+        if (mpvPlayer?.holdsTheScreen == true && frame != null) {
+            layer.holder.addCallback(object : android.view.SurfaceHolder.Callback {
+                override fun surfaceCreated(holder: android.view.SurfaceHolder) {
+                    main.post { holder.removeCallback(this) }
+                    if (boundView === view && !mpvActive) view.player = player
+                }
+                override fun surfaceChanged(holder: android.view.SurfaceHolder, format: Int, width: Int, height: Int) = Unit
+                override fun surfaceDestroyed(holder: android.view.SurfaceHolder) = Unit
+            })
+            val place = frame.indexOfChild(layer)
+            frame.removeView(layer)
+            frame.addView(layer, place)
+            return
+        }
         view.player = player
     }
+
+    /** For tests: the second player stops answering while it plays. */
+    @androidx.annotation.VisibleForTesting
+    fun hangSecondPlayer(ms: Long) { mpvPlayer?.hang(ms) }
 
     /** mpv's picture was put away with its surface ([mpvSurface]): it comes back with the surface. */
     private var mpvSuspended = false

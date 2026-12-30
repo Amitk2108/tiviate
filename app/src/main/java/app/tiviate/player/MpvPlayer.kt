@@ -58,13 +58,32 @@ internal class MpvPlayer(private val context: Context) {
         return try {
             job.get(waitMs, java.util.concurrent.TimeUnit.MILLISECONDS)
         } catch (e: java.util.concurrent.TimeoutException) {
-            stuck = true
-            app.tiviate.data.EventLog.problem("Player", "The second player stopped answering; the usual player takes the channels")
+            giveUp()
             orElse
         } catch (e: Exception) {
             orElse
         }
     }
+
+    /** Given up on for this run, and maybe still holding the picture's surface: the usual player needs a new one. */
+    val holdsTheScreen: Boolean get() = stuck
+
+    /**
+     * mpv gave no answer in time. Should it come back later, it stops and lets go of the picture then: what was asked of it
+     * before (a channel to open) would otherwise still run, and play over the channel on screen.
+     */
+    private fun giveUp() {
+        stuck = true
+        surface = null
+        app.tiviate.data.EventLog.problem("Player", "The second player stopped answering; the usual player takes the channels")
+        val m = mpv ?: return
+        worker.execute { runCatching { m.command(arrayOf("stop")); m.setPropertyString("vo", "null"); m.setOptionString("force-window", "no"); m.detachSurface() } }
+    }
+
+    /** For tests: mpv's thread hangs for [ms], as on the TVs of reports 489 and 496. */
+    @androidx.annotation.VisibleForTesting
+    fun hang(ms: Long) = worker.execute { Thread.sleep(ms) }
+
     private var loadFailed = false
     private var surface: Surface? = null
     /** Events after a stop (mpv reports the stopped file) belong to no one. */
@@ -184,8 +203,7 @@ internal class MpvPlayer(private val context: Context) {
         worker.execute(gate)
         main.postDelayed({
             if (starting === gate && !gate.isDone && !stuck) {
-                stuck = true
-                app.tiviate.data.EventLog.problem("Player", "The second player stopped answering; the usual player takes the channels")
+                giveUp()
                 if (active) listener?.onStopped(true, "mpv didn't start")
             }
         }, START_WAIT_MS)

@@ -13,6 +13,13 @@ All notable changes to Tiviate. Versions follow `versionName` in `app/build.grad
   (5 seconds at most), also when zapping through several channels. Settings → Playback → "Black screen while switching
   channels" still gives black.
 
+### Fixed
+- **Channels play again after the second player hangs** (reports 489, 496): a second player (mpv) that stopped answering
+  kept hold of the screen, and every channel after it failed with "unsupported format" for minutes. The usual player now
+  gets a fresh screen at once, and a second player that wakes up later stays quiet.
+- **Fewer reports about things the app can't change** (report 495): a recording that stops because the channel is
+  protected or the server refused it is written in the log, not sent as a problem.
+
 ## 1.6.1 — 2026-12-30
 
 ### Fixed

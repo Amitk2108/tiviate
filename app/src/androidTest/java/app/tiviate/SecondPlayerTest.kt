@@ -70,6 +70,20 @@ class SecondPlayerTest {
         assertFalse(engine.onSecondPlayer)
     }
 
+    /** Reports 489 and 496: an mpv that hung kept the picture's surface, and every channel after it was "unsupported format". */
+    @Test
+    fun aSecondPlayerThatHangsGivesTheScreenBack() {
+        val engine = graph.player.engine
+        onMain { engine.switchPlayer() }
+        rule.waitUntil(20_000) { engine.onSecondPlayer && engine.state.value.isPlaying }
+        onMain { engine.hangSecondPlayer(60_000) }
+        onMain { engine.switchPlayer() }
+        var shown = 0
+        rule.waitUntil(20_000) { onMain { shown = engine.pictureCounts()?.second ?: 0 }; engine.state.value.issue != null || shown >= 50 }
+        assertEquals("the usual player shows the channel: $shown pictures\n${app.tiviate.data.EventLog.text().takeLast(900)}", null, engine.state.value.issue)
+        assertTrue(shown >= 50)
+    }
+
     /**
      * Report 480: a channel given to mpv came back with the app on the usual player, as the picture's surface wasn't there
      * yet when it started ("The second player can't start: no video surface"). It waits for the surface now.
