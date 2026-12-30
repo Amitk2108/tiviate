@@ -136,6 +136,30 @@ class OutOfOrderWatchTest {
     }
 }
 
+class SentPicturesTest {
+    private fun sent(vararg ms: Long) { SentPictures.reset(); ms.forEach { SentPictures.onPicture(it * 1_000) } }
+
+    @Test
+    fun timesThatOnlyRiseAreTheStreamsFault() {
+        sent(0, 40, 80, 120, 160)
+        assertTrue(SentPictures.timesAreWrong)
+    }
+
+    @Test
+    fun theFieldsOfGitHub170AreTheDecodersFault() {
+        sent(0, 20, 80, 100, 40, 60)
+        assertFalse(SentPictures.timesAreWrong)
+    }
+
+    @Test
+    fun aJumpInTheStreamIsNoReorderingAndNothingSentSaysNothing() {
+        sent(20_000, 20_040, 10_000, 10_040)
+        assertTrue(SentPictures.timesAreWrong)
+        sent()
+        assertFalse(SentPictures.timesAreWrong)
+    }
+}
+
 class StallWatchdogTest {
 
     @Test

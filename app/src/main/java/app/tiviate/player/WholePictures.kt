@@ -81,6 +81,34 @@ internal class WholePictureReader(private val reader: TsPayloadReader, private v
 }
 
 /**
+ * What the plain TS channel playing now sent its H.264 decoder, for when pictures come out of order: whose fault it is.
+ * shortcut: one for the app, as one player at a time reads through [WholePictures]; a second one needs its own.
+ */
+internal object SentPictures {
+    /** Pictures went through here (HLS, DASH, HEVC and the like don't: nothing is known of those). */
+    @Volatile var seen = false
+    /** Some came as two fields. */
+    @Volatile var fields = false
+    /** Some had an earlier time than the one sent before: the stream says that its pictures are to be put in order. */
+    @Volatile var reordered = false
+    private var lastUs = C.TIME_UNSET
+
+    fun reset() { seen = false; fields = false; reordered = false; lastUs = C.TIME_UNSET }
+
+    fun onPicture(timeUs: Long) {
+        if (lastUs != C.TIME_UNSET && lastUs - timeUs in 1L until 1_000_000L) reordered = true
+        lastUs = timeUs
+        seen = true
+    }
+
+    /**
+     * True when the times themselves are wrong: sent only rising, they come back out of order because the decoder put the
+     * pictures in their right order. Every decoder does, so another one changes nothing.
+     */
+    val timesAreWrong get() = seen && !reordered
+}
+
+/**
  * Sits between the reader and the track. The reader writes the stream's bytes and then says where each piece ends;
  * a piece without a picture (and, with [joinFields], a first field) is kept back here until what it belongs with has come.
  */
@@ -179,6 +207,7 @@ internal class WholePictures(private val track: TrackOutput, private val joinFie
         end = to
         this.flags = pieceFlags
         crypto = pieceCrypto
+        if (kind.isField) SentPictures.fields = true
         if (kind.isField && joinFields) {
             first = kind
             firstEnd = to
@@ -225,6 +254,7 @@ internal class WholePictures(private val track: TrackOutput, private val joinFie
 
     /** The input from [start] to [to] goes to the track. */
     private fun handOver(to: Long) {
+        SentPictures.onPicture(timeUs)
         track.sampleMetadata(timeUs, flags, (to - start).toInt(), (written - to).toInt(), crypto)
         start = -1
         first = null

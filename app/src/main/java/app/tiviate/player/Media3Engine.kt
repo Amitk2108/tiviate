@@ -982,6 +982,7 @@ class Media3Engine(
         frozenPicture.reset()
         jerking.reset()
         outOfOrder.reset()
+        SentPictures.reset()
         // A player-side client: same pool as the app's, plus the catch-up end tag (see SealCatchupInterceptor).
         val network = OkHttpDataSource.Factory(http.newBuilder().addInterceptor(SealCatchupInterceptor()).addInterceptor(ManifestTokenInterceptor()).build())
             .setUserAgent(r.userAgent)
@@ -1177,16 +1178,22 @@ class Media3Engine(
         val key = request?.channelKey ?: return
         val avoided = avoidedDecoders[key].orEmpty()
         if (settings.useTunneling || name in avoided) return
+        if (SentPictures.timesAreWrong) {
+            app.tiviate.data.EventLog.note("Player", "Pictures came out of order from $name, but the stream's own times are wrong: the decoder stays")
+            return
+        }
         // GitHub #170: the decoder was given a picture's two fields one by one. Before it is given up, it gets them
-        // together (plain TS links only: HLS is read by Media3's own HLS part).
-        if (settings.ts.wholePictures && key != hlsChannelKey && fieldsTogether.add(key)) {
-            app.tiviate.data.EventLog.problem("Player", "The video decoder $name gave its pictures out of order (the picture stuttered): both fields of a picture go to it together on this channel")
+        // together (interlaced H.264 on plain TS links only: elsewhere there are no fields to join, reports 512, 527, 529).
+        if (SentPictures.fields && fieldsTogether.add(key)) {
+            app.tiviate.data.EventLog.note("Player", "The video decoder $name gave its pictures out of order (the picture stuttered): both fields of a picture go to it together on this channel")
             rebuildAndResume()
             return
         }
         avoidedDecoders[key] = avoided + name
         avoidedNow = avoided + name
-        app.tiviate.data.EventLog.problem("Player", "The video decoder $name gave its pictures out of order (the picture stuttered): the next decoder for this channel")
+        val message = "The video decoder $name gave its pictures out of order (the picture stuttered): the next decoder for this channel"
+        // Reported only when the decoder before it did the same: the first change is the cure (report 529).
+        if (avoided.isEmpty()) app.tiviate.data.EventLog.note("Player", message) else app.tiviate.data.EventLog.problem("Player", message)
         rebuildAndResume()
     }
 
