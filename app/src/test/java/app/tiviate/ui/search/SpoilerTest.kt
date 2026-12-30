@@ -6,6 +6,7 @@ import app.tiviate.core.sports.Leagues
 import app.tiviate.core.sports.Side
 import app.tiviate.data.BoardGame
 import app.tiviate.data.ScoreSpoilers
+import app.tiviate.data.SportsBoard
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -29,5 +30,17 @@ class SpoilerTest {
         assertEquals("a game not started has no score to hide", listOf("1", "2"), hidden(ScoreSpoilers.ALL))
         assertEquals(listOf("2"), hidden(ScoreSpoilers.FOLLOWED))
         assertEquals(listOf("1"), hidden(ScoreSpoilers.ALL, revealed = setOf("2")))
+    }
+
+    /** Discussion #184 (drnks1-rgb): with every score hidden the results go, and a league with nothing else goes with them. */
+    @Test
+    fun theBoardWithoutResultsKeepsGamesOnNowAndToCome() {
+        val live = card("1", GameState.LIVE)
+        val done = card("2", GameState.POST)
+        val later = card("3", GameState.PRE)
+        val league = live.league
+        val board = withoutResults(SportsBoard(listOf(done, later), listOf(league to listOf(live, done), league to listOf(done)), failed = false, seenProgrammes = emptySet()))
+        assertEquals(listOf(later), board.mine)
+        assertEquals(listOf(league to listOf(live)), board.leagues)
     }
 }

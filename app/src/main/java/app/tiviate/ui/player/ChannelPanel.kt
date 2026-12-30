@@ -822,7 +822,8 @@ private fun CategoriesRail(
         verticalArrangement = Arrangement.spacedBy(3.dp),
         contentPadding = androidx.compose.foundation.layout.PaddingValues(top = 24.dp, bottom = 8.dp),
     ) {
-        itemsIndexed(shown, key = { i, e -> "$i-${e.hashCode()}" }) { i, entry ->
+        // By its group, not its count: a sync changing the counts built every row again (report #501).
+        itemsIndexed(shown, key = { i, e -> "$i-${if (e is RailEntry.Pick) e.category.hashCode() else e.hashCode()}" }) { i, entry ->
             if (entry is RailEntry.Header && entry.playlist == null) {
                 Text(
                     t("All playlists"), modifier = Modifier.padding(start = 12.dp, top = 4.dp).testTag("rail_header_all"),

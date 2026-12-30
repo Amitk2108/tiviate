@@ -295,10 +295,13 @@ internal const val MY_TEAMS = "\u0000my-teams"
 
 /** The games the left column's choice shows: the day's games of every league (followed teams first), My teams, or one league. */
 /** Settings → Sports → Only games my channels show (discussion #184): the games no channel of the viewer's shows go; results stay. */
-internal fun withChannelsOnly(board: SportsBoard): SportsBoard {
-    fun shown(g: BoardGame) = g.channels.isNotEmpty() || g.game.state == app.tiviate.core.sports.GameState.POST
-    return board.copy(mine = board.mine.filter(::shown), leagues = board.leagues.map { (l, games) -> l to games.filter(::shown) }.filter { it.second.isNotEmpty() })
-}
+internal fun withChannelsOnly(board: SportsBoard): SportsBoard = board.only { it.channels.isNotEmpty() || it.game.state == GameState.POST }
+
+/** Settings → Sports → Hide scores, All games (discussion #184): a finished game without its score only takes up room. */
+internal fun withoutResults(board: SportsBoard): SportsBoard = board.only { it.game.state != GameState.POST }
+
+private fun SportsBoard.only(shown: (BoardGame) -> Boolean): SportsBoard =
+    copy(mine = mine.filter(shown), leagues = leagues.map { (l, games) -> l to games.filter(shown) }.filter { it.second.isNotEmpty() })
 
 internal fun boardGames(board: SportsBoard, league: String?): List<BoardGame> = when (league) {
     null -> board.leagues.flatMap { it.second }.sortedByDescending { it.followed.isNotEmpty() }

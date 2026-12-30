@@ -164,7 +164,11 @@ fun SearchScreen(sports: Boolean = false, radar: Boolean = false) {
     var leagueFilter by remember { mutableStateOf<String?>(null) }
     // Discussion #199 (DonRQ): the sport picked above the guide's games (null: all of them).
     var sportFilter by remember { mutableStateOf<String?>(null) }
-    var board by remember { mutableStateOf<SportsBoard?>(null) }
+    var loadedBoard by remember { mutableStateOf<SportsBoard?>(null) }
+    val scoresHidden by remember { graph.settings.screenSettings.map { it.sports.sportsHideScores == app.tiviate.data.ScoreSpoilers.ALL } }
+        .collectAsStateWithLifecycle(graph.settings.latest.sports.sportsHideScores == app.tiviate.data.ScoreSpoilers.ALL)
+    // Yesterday is nothing but results: there they stay, and OK still shows a hidden score.
+    val board by remember { androidx.compose.runtime.derivedStateOf { loadedBoard?.let { if (scoresHidden && day != SportsDay.YESTERDAY) withoutResults(it) else it } } }
     var reload by remember { mutableIntStateOf(0) }
     // Where the focus starts is decided once: a refresh never takes it back, nor does a board that arrives after a key press.
     var placed by remember { mutableStateOf(false) }
@@ -202,7 +206,7 @@ fun SearchScreen(sports: Boolean = false, radar: Boolean = false) {
                 val pid = graph.settings.settings.first().activePlaylistId
                 if (radar) radarNow = pid?.let { graph.channels.radar(it) } ?: app.tiviate.data.RadarNow(emptyList(), emptyList())
                 else if (sports || sportsShown) games = pid?.let { graph.channels.sports(it) } ?: SportsNow(emptyList(), emptyList())
-                if (showBoard) board = graph.scores.board(pid, day)?.let { b -> if (graph.settings.latest.sports.sportsWithChannelOnly) withChannelsOnly(b) else b }
+                if (showBoard) loadedBoard = graph.scores.board(pid, day)?.let { b -> if (graph.settings.latest.sports.sportsWithChannelOnly) withChannelsOnly(b) else b }
                 delay(30_000)
             }
         }
@@ -361,9 +365,9 @@ fun SearchScreen(sports: Boolean = false, radar: Boolean = false) {
     fun hidden(g: BoardGame) = scoreHidden(g, searchSettings.sports.sportsHideScores, revealed)
 
     // A sports notification was tapped: its game on top, with its details, once the board has it.
-    LaunchedEffect(board, SportsMode.pendingGame) {
+    LaunchedEffect(loadedBoard, SportsMode.pendingGame) {
         val key = SportsMode.pendingGame ?: return@LaunchedEffect
-        val b = board ?: return@LaunchedEffect
+        val b = loadedBoard ?: return@LaunchedEffect // with the results left out of the rows: a "Final score" notification leads to one
         if (!sports) return@LaunchedEffect
         SportsMode.pendingGame = null
         (b.mine + b.leagues.flatMap { it.second }).firstOrNull { "${it.game.league}|${it.game.id}" == key }?.let { focusedGame = it; detailsFor = it }
@@ -471,7 +475,7 @@ fun SearchScreen(sports: Boolean = false, radar: Boolean = false) {
                 }
                 Text(t("Sports"), style = TextStyle(color = Tokens.Text, fontSize = 26.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = (-0.3).sp))
             }
-            if (withBoard) DayTabs(day, todayTab) { if (it != day) { day = it; board = null; leagueFilter = null } }
+            if (withBoard) DayTabs(day, todayTab) { if (it != day) { day = it; loadedBoard = null; leagueFilter = null } }
             // Reddit (flchamp89): "Live events only" leaves out what starts later; the choice is kept.
             app.tiviate.ui.components.ToggleRow(
                 t("Live events only"), searchSettings.sports.sportsLiveOnly, { graph.appScope.launch { graph.settings.update { it.copy(sports = it.sports.copy(sportsLiveOnly = !it.sports.sportsLiveOnly)) } } },
@@ -697,7 +701,7 @@ fun SearchScreen(sports: Boolean = false, radar: Boolean = false) {
             }
             if (withBoard) {
                 if (tvSports) SportsBoardByState(board, leagueFilter, firstCard, ::openGame, ::holdGame, { focusedCard[0] = it }, ::hidden) { focusedGame = it; focusedHit = null }
-                else SportsBoardRows(board, day, { if (it != day) { day = it; board = null } }, firstCard, todayTab, ::openGame, ::holdGame, { focusedCard[0] = it }, ::hidden) { focusedGame = it }
+                else SportsBoardRows(board, day, { if (it != day) { day = it; loadedBoard = null } }, firstCard, todayTab, ::openGame, ::holdGame, { focusedCard[0] = it }, ::hidden) { focusedGame = it }
             }
             // The guide's own rows are today's; under the board they leave out what it shows as SHOWING IT.
             if (!withBoard || day == SportsDay.TODAY) {

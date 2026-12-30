@@ -115,13 +115,6 @@ fun SeekBar(
     val scope = rememberCoroutineScope()
     var holding by remember { mutableStateOf<Job?>(null) }
     var heldSince by remember { mutableLongStateOf(0L) }
-    fun holdStep(): Long = when (SystemClock.elapsedRealtime() - heldSince) {
-        in Long.MIN_VALUE..1_500 -> STEP_MS
-        in 1_500..4_000 -> 30_000L
-        in 4_000..9_000 -> 60_000L
-        in 9_000..16_000 -> 3 * 60_000L
-        else -> 10 * 60_000L
-    }
     fun startHold(direction: Int) {
         jump(direction * STEP_MS)
         heldSince = SystemClock.elapsedRealtime()
@@ -129,7 +122,7 @@ fun SeekBar(
         holding = scope.launch {
             while (true) {
                 delay(300)
-                jump(direction * holdStep())
+                jump(direction * seekHoldStepMs(SystemClock.elapsedRealtime() - heldSince))
             }
         }
     }

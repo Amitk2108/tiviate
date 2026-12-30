@@ -273,17 +273,20 @@ private fun PhoneGuideBody(modifier: Modifier, embedded: Boolean) {
         }
         if (!embedded) PhoneBottomBar(PhoneTab.GUIDE)
     }
+    // Its own window, as "This channel": drawn in the column below the video it took all the guide's room (GitHub #210, trmdi).
     details?.let { (ch, block) ->
-        ProgrammeDetails(ch, block, now, onWatch = {
-            details = null
-            // A programme that already aired plays from the archive when the channel has one.
-            if (block.stopMs <= System.currentTimeMillis() && vm.playCatchup(ch, block)) {
-                haptics.performHapticFeedback(HapticFeedbackType.Confirm)
-                if (!embedded) nav.replaceAll(Screen.Player)
-            } else {
-                watch(ch)
-            }
-        }, onClose = { details = null })
+        androidx.compose.ui.window.Dialog({ details = null }, androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+            ProgrammeDetails(ch, block, now, onWatch = {
+                details = null
+                // A programme that already aired plays from the archive when the channel has one.
+                if (block.stopMs <= System.currentTimeMillis() && vm.playCatchup(ch, block)) {
+                    haptics.performHapticFeedback(HapticFeedbackType.Confirm)
+                    if (!embedded) nav.replaceAll(Screen.Player)
+                } else {
+                    watch(ch)
+                }
+            }, onClose = { details = null })
+        }
     }
 }
 
