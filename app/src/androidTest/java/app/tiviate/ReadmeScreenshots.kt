@@ -272,9 +272,17 @@ class ReadmeScreenshots {
         assumeTrue(args.getString("allscreens") == "true")
         val prefix = args.getString("shotprefix") ?: "screen"
         xtreamLibrary()
-        runBlocking { graph.settings.update { it.copy(startFullscreen = false) } }
+        // -e theme GLASS (any Background choice) and -e font CONDENSED: every screen in that look.
+        val theme = args.getString("theme")?.let { app.tiviate.data.BackgroundTheme.valueOf(it) } ?: app.tiviate.data.BackgroundTheme.DARK
+        val font = args.getString("font")?.let { app.tiviate.data.AppFont.valueOf(it) } ?: app.tiviate.data.AppFont.SYSTEM
+        runBlocking { graph.settings.update { it.copy(startFullscreen = false, backgroundTheme = theme, appFont = font) } }
         scenario = ActivityScenario.launch(MainActivity::class.java)
         rule.waitUntil(20_000) { app.tiviate.ui.Navigator.latest?.current.let { it != null && it != app.tiviate.ui.Screen.Loading } }
+        // Phones (-e phone true): from the phone's own home, held upright (the TV guide turns a phone sideways).
+        if (args.getString("phone") == "true") {
+            InstrumentationRegistry.getInstrumentation().runOnMainSync { app.tiviate.ui.Navigator.latest!!.replaceAll(app.tiviate.ui.Screen.Player) }
+            scenario?.onActivity { app.tiviate.ui.phone.Rotation.fullscreen(it, on = false) }
+        }
         Thread.sleep(3_000)
         shot("$prefix-00-home")
         val pid = runBlocking { graph.settings.latest.activePlaylistId!! }

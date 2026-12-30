@@ -1,5 +1,6 @@
 package app.tiviate.ui.library
 
+import androidx.compose.foundation.border
 import app.tiviate.ui.theme.AppTextStyle
 import android.app.Activity
 import android.content.pm.ActivityInfo
@@ -300,7 +301,9 @@ fun VodPlayerScreen(item: VodPlay) {
         }
         if (controls && picker != "subtitle_sync") {
             Column(
-                Modifier.align(Alignment.BottomCenter).fillMaxWidth().background(Tokens.Scrim).padding(horizontal = Tokens.SafeMargin, vertical = 16.dp),
+                // New look: the same floating card as the live player's (a soft accent edge), not a flat strip.
+                Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(horizontal = Tokens.SafeMargin, vertical = 20.dp)
+                    .background(Tokens.Scrim, Tokens.Shape).border(1.dp, Tokens.Cyan.copy(alpha = 0.3f), Tokens.Shape).padding(horizontal = 20.dp, vertical = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 Text(item.title, maxLines = 1, overflow = TextOverflow.Ellipsis, style = AppTextStyle(color = Tokens.Text, fontSize = Tokens.HeadingSize, fontWeight = FontWeight.SemiBold))
