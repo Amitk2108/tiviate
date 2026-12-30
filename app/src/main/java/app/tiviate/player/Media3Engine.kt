@@ -290,16 +290,23 @@ class Media3Engine(
                 // Tunnelled video shows frames the app can't check for a frozen picture; a software decoder in use has nothing to fall back to.
                 val video = p.videoFormat
                 if (video != null && !softwareVideo && !settings.preferSoftwareDecoder && !settings.useTunneling) {
-                    val shown = p.videoDecoderCounters?.let { it.ensureUpdated(); it.renderedOutputBufferCount.toLong() }
-                    if (shown != null && frozenPicture.onSample(SystemClock.elapsedRealtime(), p.isPlaying, shown, p.currentPosition)) {
+                    val c = p.videoDecoderCounters?.also { it.ensureUpdated() }
+                    // Without a surface (another app on top) no picture can be shown.
+                    val surface = (boundView?.videoSurfaceView as? android.view.SurfaceView)?.holder?.surface?.isValid != false
+                    if (c != null && frozenPicture.onSample(
+                            SystemClock.elapsedRealtime(), p.isPlaying && surface, c.renderedOutputBufferCount.toLong(), p.currentPosition,
+                            leftOut = c.droppedBufferCount.toLong() + c.skippedOutputBufferCount,
+                        )
+                    ) {
                         val key = request?.channelKey
                         val what = "The picture stopped while the sound played (${video.sampleMimeType} ${video.width}×${video.height})"
                         if (key != null && newDecoderChannels.add(key)) {
-                            app.tiviate.data.EventLog.problem("Player", "$what: a new decoder for this channel")
+                            // No report yet: the new decoder usually brings the picture back (505). A second freeze is one.
+                            app.tiviate.data.EventLog.note("Player", "$what: a new decoder for this channel; ${decoderCounts(p)}")
                         } else {
                             softwareVideo = true
                             key?.let(softwareVideoChannels::add)
-                            app.tiviate.data.EventLog.problem("Player", "$what: software video decoder for this channel")
+                            app.tiviate.data.EventLog.problem("Player", "$what: software video decoder for this channel. ${decoderCounts(p)}")
                         }
                         rebuildAndResume()
                     }
