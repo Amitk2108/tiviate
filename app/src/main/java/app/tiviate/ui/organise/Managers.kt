@@ -1,5 +1,6 @@
 package app.tiviate.ui.organise
 
+import app.tiviate.ui.theme.backdrop
 import app.tiviate.ui.theme.AppTextStyle
 import app.tiviate.ui.components.ListFocusRoom
 import androidx.activity.compose.BackHandler
@@ -67,7 +68,7 @@ import app.tiviate.ui.tf
 private fun ManagerFrame(title: String, hint: String, tag: String, actions: @Composable () -> Unit = {}, content: @Composable () -> Unit) {
     val nav = LocalNavigator.current
     BackHandler { nav.back() }
-    Column(Modifier.fillMaxSize().background(Tokens.Background).padding(Tokens.SafeMargin).testTag(tag), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(Modifier.fillMaxSize().backdrop().padding(Tokens.SafeMargin).testTag(tag), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(title, style = AppTextStyle(color = Tokens.Text, fontSize = Tokens.TitleSize, fontWeight = FontWeight.SemiBold))
         Text(hint, style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
         // GitHub #201 (djjuniord-boop): on a phone held upright Hide all / Show all ran off the edge, out of reach: they wrap.
@@ -409,10 +410,12 @@ fun ReorderList(items: SnapshotStateList<Pair<String, String>>, onDrop: (List<Pa
                             else -> false
                         }
                     },
-                container = if (isPicked) Tokens.Raised else Color.Transparent,
+                // New look: each entry a card; the one picked up to move gets the accent edge.
+                container = if (isPicked) Tokens.Raised else Tokens.Surface.copy(alpha = 0.7f),
+                edge = if (isPicked) Tokens.Cyan else Tokens.TileEdge,
                 scale = 1.01f,
             ) {
-                Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(label, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis, style = AppTextStyle(color = Tokens.Text, fontSize = Tokens.BodySize))
                     if (isPicked && touch) {
                         // Reddit (opolanin26): to the top or the bottom in one tap, as Left/Right do on a TV.

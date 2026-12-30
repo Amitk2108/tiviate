@@ -1,8 +1,10 @@
 package app.tiviate.ui.search
 
+import app.tiviate.ui.theme.backdrop
 import app.tiviate.ui.theme.AppTextStyle
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -106,7 +108,7 @@ fun StandingsScreen(start: String?) {
     LaunchedEffect(Unit) { focusSoon(chip) }
     BackHandler(enabled = menu == null) { nav.back() }
 
-    Box(Modifier.fillMaxSize().background(Tokens.Background).testTag("sports_standings")) {
+    Box(Modifier.fillMaxSize().backdrop().testTag("sports_standings")) {
         Column(Modifier.fillMaxSize().padding(start = Tokens.SafeMargin, end = Tokens.SafeMargin, top = Tokens.SafeMargin), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(t("Standings"), style = AppTextStyle(color = Tokens.Text, fontSize = Tokens.TitleSize, fontWeight = FontWeight.ExtraBold))
             if (leagues.isEmpty()) {
@@ -121,7 +123,13 @@ fun StandingsScreen(start: String?) {
             val tb = table
             when {
                 tb == null -> Text(t("Loading…"), style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize))
-                tb.groups.isEmpty() -> Text(t("No table for this league yet."), modifier = Modifier.testTag("standings_empty"), style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize))
+                // New look: the empty state on a panel, not loose on the background.
+                tb.groups.isEmpty() -> Text(
+                    t("No table for this league yet."),
+                    modifier = Modifier.fillMaxWidth().background(Tokens.Surface, androidx.compose.foundation.shape.RoundedCornerShape(20.dp))
+                        .border(1.dp, Tokens.TileEdge, androidx.compose.foundation.shape.RoundedCornerShape(20.dp)).padding(24.dp).testTag("standings_empty"),
+                    style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize),
+                )
                 else -> BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
                     val wide = maxWidth > 640.dp
                     LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(4.dp), contentPadding = PaddingValues(top = 8.dp, bottom = Tokens.SafeMargin)) {
@@ -243,7 +251,7 @@ fun MyTeamsScreen() {
     BackHandler(enabled = full == null && menu == null) { nav.back() }
     fun refocus() { scope.launch { focusSoon(opener[0] ?: add) } }
 
-    Column(Modifier.fillMaxSize().background(Tokens.Background).padding(start = Tokens.SafeMargin, end = Tokens.SafeMargin, top = Tokens.SafeMargin).testTag("sports_my_teams"), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(Modifier.fillMaxSize().backdrop().padding(start = Tokens.SafeMargin, end = Tokens.SafeMargin, top = Tokens.SafeMargin).testTag("sports_my_teams"), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             Text(t("My teams"), modifier = Modifier.weight(1f), style = AppTextStyle(color = Tokens.Text, fontSize = Tokens.TitleSize, fontWeight = FontWeight.ExtraBold))
             ActionButton(t("Add a team"), { nav.push(Screen.Standings(null)) }, Modifier.focusRequester(add), tag = "my_teams_add", icon = Icons.Rounded.Add)

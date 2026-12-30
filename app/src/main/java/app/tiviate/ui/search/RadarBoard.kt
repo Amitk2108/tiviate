@@ -195,7 +195,7 @@ private fun RadarRow(
         FocusSurface(
             onClick = { onOk(hit) },
             modifier = modifier.weight(1f).testTag(tag).onFocusChanged { focused = it.isFocused; if (it.isFocused) onFocus(hit) },
-            shape = RoundedCornerShape(16.dp), scale = 1.02f,
+            shape = RoundedCornerShape(16.dp), scale = 1.02f, edge = Tokens.TileEdge,
         ) {
             Column {
                 Row(Modifier.padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -227,7 +227,7 @@ private fun Progress(startMs: Long, stopMs: Long, now: Long, modifier: Modifier)
 @Composable
 internal fun RadarDetails(hit: ProgrammeHit?, now: Long, playing: Boolean, reminded: Boolean, canRecord: Boolean, modifier: Modifier) {
     Column(
-        modifier.background(Tokens.Surface, RoundedCornerShape(22.dp)).padding(18.dp).testTag("radar_details"),
+        modifier.background(Tokens.Surface, RoundedCornerShape(22.dp)).border(1.dp, Tokens.TileEdge, RoundedCornerShape(22.dp)).padding(18.dp).testTag("radar_details"),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         if (hit == null) {

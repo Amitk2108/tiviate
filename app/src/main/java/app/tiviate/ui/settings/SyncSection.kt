@@ -1,5 +1,6 @@
 package app.tiviate.ui.settings
 
+import app.tiviate.ui.theme.backdrop
 import app.tiviate.ui.theme.AppTextStyle
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -307,7 +308,7 @@ internal fun SyncCodeDialog(onClose: () -> Unit) {
     var lacking by remember { mutableStateOf(false) }
     // Its own window over the first screen, like "Restore a backup": room for the phone panel, and the remote stays in it.
     androidx.compose.ui.window.Dialog(onClose, androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
-      androidx.compose.foundation.layout.Box(Modifier.fillMaxSize().background(Tokens.Background).testTag("sync_code_dialog"), contentAlignment = Alignment.TopCenter) {
+      androidx.compose.foundation.layout.Box(Modifier.fillMaxSize().backdrop().testTag("sync_code_dialog"), contentAlignment = Alignment.TopCenter) {
         Column(
             Modifier.widthIn(max = 1000.dp).fillMaxWidth().verticalScroll(androidx.compose.foundation.rememberScrollState()).padding(horizontal = 32.dp, vertical = 32.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),

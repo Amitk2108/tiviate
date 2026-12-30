@@ -355,7 +355,8 @@ internal fun LeagueRow(
                 else Text(name.take(2).uppercase(), maxLines = 1, style = AppTextStyle(color = if (selected) Tokens.Background else Tokens.Cyan, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold))
             }
             Text(name, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis, style = AppTextStyle(color = if (selected) Tokens.Cyan else Tokens.Text, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold))
-            count?.let { Text("$it", style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.Bold)) }
+            // New look: the count in a small pill.
+            count?.let { Text("$it", modifier = Modifier.background(if (selected) Tokens.Cyan.copy(alpha = 0.18f) else Tokens.Raised, Tokens.PillShape).padding(horizontal = 9.dp, vertical = 1.dp), style = AppTextStyle(color = if (selected) Tokens.Cyan else Tokens.TextSecondary, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.Bold)) }
         }
     }
 }

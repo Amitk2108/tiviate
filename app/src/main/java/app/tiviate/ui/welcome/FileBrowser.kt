@@ -1,5 +1,6 @@
 package app.tiviate.ui.welcome
 
+import app.tiviate.ui.theme.backdrop
 import app.tiviate.ui.theme.AppTextStyle
 import app.tiviate.ui.components.ListFocusRoom
 import android.Manifest
@@ -99,7 +100,7 @@ fun FileBrowser(
 @Composable
 fun BackupBrowserDialog(onPicked: (android.net.Uri) -> Unit, onCancel: () -> Unit, systemPicker: () -> Unit) {
     androidx.compose.ui.window.Dialog(onCancel, androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
-        androidx.compose.foundation.layout.Box(Modifier.fillMaxSize().background(Tokens.Background)) {
+        androidx.compose.foundation.layout.Box(Modifier.fillMaxSize().backdrop()) {
             // Opens where "Back up now" saves: Download/Tiviate, or Documents/Tiviate where Download isn't allowed.
             val saved = remember { listOf(Environment.DIRECTORY_DOWNLOADS, Environment.DIRECTORY_DOCUMENTS).map { File(Environment.getExternalStoragePublicDirectory(it), app.tiviate.APP_NAME) }.firstOrNull { it.isDirectory } }
             FileBrowser({ onPicked(android.net.Uri.fromFile(File(it))) }, onCancel, t("Restore a backup"), setOf("json"), systemPicker, saved)

@@ -1,5 +1,6 @@
 package app.tiviate.ui.assistant
 
+import app.tiviate.ui.theme.backdrop
 import app.tiviate.ui.theme.AppTextStyle
 import androidx.compose.foundation.background
 import androidx.compose.foundation.verticalScroll
@@ -126,7 +127,7 @@ fun AssistantScreen() {
     }
 
     Column(
-        Modifier.fillMaxSize().background(Tokens.Background).padding(horizontal = if (tv) Tokens.SafeMargin * 2 else 16.dp).testTag("assistant_screen"),
+        Modifier.fillMaxSize().backdrop().padding(horizontal = if (tv) Tokens.SafeMargin * 2 else 16.dp).testTag("assistant_screen"),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Row(Modifier.fillMaxWidth().padding(top = if (tv) 28.dp else 16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
