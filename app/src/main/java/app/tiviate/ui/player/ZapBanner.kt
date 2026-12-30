@@ -88,7 +88,7 @@ fun ChannelInfo(channel: ChannelEntity, info: NowNext?, playback: PlaybackState,
             source?.let { Text(it, maxLines = 1, overflow = TextOverflow.Ellipsis, style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize)) }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 if (showNumber) Text("${number ?: channel.number}", style = AppTextStyle(color = Tokens.Cyan, fontSize = Tokens.HeadingSize, fontWeight = FontWeight.Bold))
-                Text(channel.name, style = AppTextStyle(color = Tokens.Text, fontSize = Tokens.TitleSize, fontWeight = FontWeight.SemiBold), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                app.tiviate.ui.components.ScrollText(channel.name, modifier = Modifier.weight(1f, fill = false), style = AppTextStyle(color = Tokens.Text, fontSize = Tokens.TitleSize, fontWeight = FontWeight.SemiBold), scroll = true)
                 if (app.tiviate.ui.theme.ThemeState.showStreamBadges) Badges(playback)
             }
             val current = info?.now
@@ -101,7 +101,7 @@ fun ChannelInfo(channel: ChannelEntity, info: NowNext?, playback: PlaybackState,
             } else if (current != null) {
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text("${formatTime(current.startMs)} – ${formatTime(current.stopMs)}", style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize))
-                    Text(current.title, style = AppTextStyle(color = Tokens.Text, fontSize = Tokens.BodySize, fontWeight = FontWeight.Medium), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                    app.tiviate.ui.components.ScrollText(current.title, style = AppTextStyle(color = Tokens.Text, fontSize = Tokens.BodySize, fontWeight = FontWeight.Medium), modifier = Modifier.weight(1f, fill = false), scroll = true)
                     // GitHub #150: with the seek bar shown, one bar is enough: the time left goes beside the title.
                     if (seekable) Text(tf("%d min left", minutesLeft(current.stopMs, now)), maxLines = 1, softWrap = false, style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize), modifier = Modifier.testTag("info_min_left"))
                 }

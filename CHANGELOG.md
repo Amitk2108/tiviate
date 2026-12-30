@@ -2,6 +2,73 @@
 
 All notable changes to Tiviate. Versions follow `versionName` in `app/build.gradle.kts`.
 
+## Unreleased
+
+### New
+- **Long names scroll** (reports 493, 494): a name cut off with "…" scrolls by while its row is focused, so all of it can
+  be read: channels and programmes in the channel list and the guide, groups, search results, episodes, the lists in
+  Settings, and the info bar. Three times, then it rests; not with animations off, nor for names given two lines.
+- **The last picture stays while the next channel loads** (Reddit, Beneficial_Pool7643): many TVs cleared the video on
+  every switch, so it went through black. A still of the last picture now bridges it until the new channel's first one
+  (5 seconds at most), also when zapping through several channels. Settings → Playback → "Black screen while switching
+  channels" still gives black.
+
+### Fixed
+- **Channels play again after the second player hangs** (reports 489, 496): a second player (mpv) that stopped answering
+  kept hold of the screen, and every channel after it failed with "unsupported format" for minutes. The usual player now
+  gets a fresh screen at once, and a second player that wakes up later stays quiet.
+- **Fewer reports about things the app can't change** (report 495): a recording that stops because the channel is
+  protected or the server refused it is written in the log, not sent as a problem.
+
+## 1.6.1 — 2026-12-30
+
+### Fixed
+- **`.ts` channels hand the video decoder whole pictures** (for the jerking picture in Reddit, GitHub #170, discussions
+  #208 and #224, and reports 414, 416, 438, 490, 491): the decoder was handed each picture in pieces. TVphile reads these links so that streams without access
+  unit delimiters play, and that cut every picture into two or three inputs, the first ones holding no picture at all.
+  In the reports, channels at 24 to 30 fps played in full that way, while the ones that jerked had far more pieces a
+  second and lost half of their pictures or more. A picture now reaches the decoder as one input, as Media3 gives it by
+  default. Not confirmed yet on a TV that jerked. On interlaced channels a second field whose packet carries no time was
+  dropped (androidx/media#3515), so half of every picture never arrived: it is kept now. And when a decoder gives a
+  channel's pictures back out of order (#170), both fields of a picture go to it together before another decoder is
+  tried. Settings → Playback → Advanced → "Whole pictures for the video decoder" turns all of this off.
+- **A frozen picture gets a new hardware decoder first**: when the picture stopped while the sound played, the channel
+  went straight to the software decoder, which is too slow for Full HD on many boxes. In the reports nearly all of these
+  freezes came on a decoder kept from the channel before, so the channel now gets a new one, and the software one only
+  if it freezes again (reports 467, 479, 488, 489).
+- **One channel no longer takes the device's video decoder from all the others**: a decoder that gave one channel's
+  pictures out of order was left out for every channel until the app was started again (discussion #224). It is now
+  left out for that channel only.
+- **Search on big playlists** (reports 485, 486): without statistics the database walked the whole playlist and asked
+  the search index again for every channel. One search ran for 200 seconds, and the films and series lists stayed
+  empty until it ended. The index is asked once.
+- **A damaged database no longer takes every playlist with it** (reports 337, 483): when SQLite reported damage, the
+  whole database was deleted and the app closed on "connection is closed". A database that is whole apart from its
+  search index is now kept and the index is built again; one that is damaged has its playlists, favourites, groups and
+  watch progress saved first, and they come back at the next start.
+- **Second player (mpv)**: its first start on a device read every font, took longer than a second and a half and was
+  given up as "stopped answering" (reports 482, 488). mpv now starts without the screen waiting for it and keeps a font
+  cache, so the next starts are quick.
+- **HLS channels without IDR frames** (GitHub #221, report 481): a channel whose sound decodes while no picture reaches
+  the decoder is read the other way after a few seconds, not after the "stuck loading" time, and is remembered between
+  runs.
+- **Groups loop** in the guide's side menu and the channel panel: Down on the last group goes to the first and Up on
+  the first to the last, with "Loop lists" on (Reddit).
+- **A remote button set to a Favorites channel, and `tiviate://live`**, also work while the channel list or the options
+  are open (discussion #184).
+- **Sync**: a device joining with a code keeps its place if the app closes before the join ends, instead of joining as
+  a second device (GitHub #222).
+- The database's write-ahead log is cut back after a guide refresh, as intended since discussion #50 (the request was
+  made but never run).
+
+### New
+- **Problem reports go by themselves**: when a picture jerks or freezes, a decoder gets stuck or the app closes, the log
+  goes to the developer (logins taken out, at most one problem report a day). A notice says so once at the first start,
+  and nothing is sent before it. Settings → About → "Send crash and problem reports automatically" turns it off.
+- Reports name the screen's mode and the refresh rates it offers.
+- The log notes what a watched channel was given and showed ("Watched 84 s: pictures 2100 in, 2096 shown, 2 late…;
+  25.00 fps, screen 60.00 Hz"), so a report of a jerking picture shows where the pictures went.
+
 ## 1.6.0 — 2026-12-29
 
 ### Changed

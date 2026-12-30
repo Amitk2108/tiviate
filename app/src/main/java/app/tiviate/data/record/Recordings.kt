@@ -422,7 +422,10 @@ class RecordingWorker(context: Context, params: WorkerParameters) : CoroutineWor
         } catch (e: Exception) {
             // Reports are public: an error's own words only when they name no server (HTTP codes, the recorder's own reasons).
             val why = e.message?.takeIf { it.startsWith("HTTP ") || "://" !in it && !Regex("""\d+\.\d+\.\d+\.\d+|[a-z0-9-]+\.[a-z]{2,}""", RegexOption.IGNORE_CASE).containsMatchIn(it) }
-            app.tiviate.data.EventLog.problem("Recording", "stopped after ${bytes / 1_048_576} MB: ${e.javaClass.simpleName}${why?.let { " ($it)" }.orEmpty()}")
+            val line = "stopped after ${bytes / 1_048_576} MB: ${e.javaClass.simpleName}${why?.let { " ($it)" }.orEmpty()}"
+            // Only what is Tiviate's own to fix goes to the developer by itself: not a protected channel or a server's refusal (report 495).
+            if (why != null && (why.startsWith("HTTP ") || "is encrypted" in why)) app.tiviate.data.EventLog.note("Recording", line)
+            else app.tiviate.data.EventLog.problem("Recording", line)
             dao.setFile(id, file?.path, bytes)
             dao.setStatus(id, if (bytes > 0 && download == null) RecordingStatus.DONE else RecordingStatus.FAILED, e.message ?: t("Recording failed"))
         }

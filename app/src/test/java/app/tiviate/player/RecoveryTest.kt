@@ -344,3 +344,22 @@ class FormatFallbackTest {
         assertFalse("a busy account stays busy", StreamFallback.nextFormWorthTrying(PlaybackIssue.ACCOUNT_BUSY))
     }
 }
+
+/** A picture that jerks (Reddit, ex58). */
+class JerkWatchTest {
+    /** Pictures a second shown and left out, sampled each second; the second at which the watch says so, or null. */
+    private fun jerksAfter(shown: Int, late: Int, seconds: Int = 60, playing: (Int) -> Boolean = { true }): Int? {
+        val watch = JerkWatch()
+        return (0..seconds).firstOrNull { watch.onSample(it * 1_000L, playing(it), it * shown.toLong(), it * late.toLong()) }
+    }
+
+    @Test
+    fun aPictureThatJerksIsNoticedOnce() {
+        assertEquals("7 of 60 pictures shown, as on ex58's TV", 20, jerksAfter(shown = 7, late = 53))
+        assertEquals("every picture shown", null, jerksAfter(shown = 50, late = 0))
+        assertEquals("one now and then", null, jerksAfter(shown = 48, late = 2))
+        assertEquals("the stream stops every 8 s: the provider, not the picture", null, jerksAfter(shown = 30, late = 30) { it % 8 != 0 })
+        val watch = JerkWatch()
+        assertEquals("once for a channel", 1, (0..120).count { watch.onSample(it * 1_000L, true, it * 7L, it * 53L) })
+    }
+}

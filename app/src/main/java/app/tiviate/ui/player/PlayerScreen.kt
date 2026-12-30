@@ -389,6 +389,9 @@ fun PlayerScreen() {
         }
     }
 
+    // Discussion #184: tiviate://live leads back to the picture from the channel list and the options too, not only from other screens.
+    LaunchedEffect(Unit) { graph.openScreen.collect { if (it == Screen.Player) vm.close() } }
+
     var archiveSkipAt by remember { mutableLongStateOf(0L) }
     // A held Left/Right in the archive: a few steps a second whatever the remote's repeat rate, growing while held (GitHub #81).
     fun archiveSkip(native: AndroidKeyEvent, back: Boolean) {
@@ -583,6 +586,11 @@ fun PlayerScreen() {
                 when {
                     screenOff -> { if (native.action == AndroidKeyEvent.ACTION_DOWN) { screenOff = false; wakeKey = native.keyCode }; true }
                     wakeKey == native.keyCode -> { if (native.action == AndroidKeyEvent.ACTION_UP) wakeKey = null; true }
+                    // Discussion #184: a button set to a Favorites channel also plays it with the channel list or the options open.
+                    !inFullscreen && RemoteButtons.KEYS.any { k -> k.first == native.keyCode } && RemoteButtons.favoritePlace(settings.buttonActions[native.keyCode]) != null -> {
+                        if (native.action == AndroidKeyEvent.ACTION_DOWN && native.repeatCount == 0) { vm.close(); runAction(settings.buttonActions.getValue(native.keyCode)) }
+                        true
+                    }
                     else -> false
                 }
             }
@@ -620,8 +628,12 @@ fun PlayerScreen() {
         if (showStats) StatsOverlay(engine)
         sideLevel?.let { (zone, level) -> SideLevelIndicator(zone, level, Modifier.align(if (zone < 0) Alignment.CenterStart else Alignment.CenterEnd).padding(horizontal = 48.dp)) }
 
-        // Switching: the previous channel's picture is still on screen (TextureView), so the spinner waits.
-        val holdingLastFrame = settings.videoTextureView && !settings.blackOnSwitch &&
+        // Switching: the previous channel's picture is still on screen (TextureView, or the still of it), so the spinner waits.
+        val held by engine.heldPicture.collectAsStateWithLifecycle()
+        // Once the wait is over the spinner shows by itself, also when nothing else on the screen changes.
+        var waited by remember(held) { mutableStateOf(false) }
+        LaunchedEffect(held) { if (held != null) { delay(1_500); waited = true } }
+        val holdingLastFrame = (settings.videoTextureView || (held != null && !waited)) && !settings.blackOnSwitch &&
             playback.retrying == 0 && playback.notice == null && ChannelSwitch.holdingRecent()
         if (playback.isBuffering && !playback.isPaused && playback.error == null && !holdingLastFrame) BufferingIndicator(playback.retrying, playback.notice)
         if (playback.isPaused) PausedBadge()

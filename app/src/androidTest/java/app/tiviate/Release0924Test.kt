@@ -56,5 +56,17 @@ class Release0924Test {
         rule.waitForIdle()
         Remote.press(KeyEvent.KEYCODE_PROG_RED)
         rule.waitUntil(10_000) { graph.player.current.value?.stableKey == channels[4].stableKey }
+
+        // Discussion #184: with the channel list open too, and tiviate://live closes the options.
+        rule.runOnUiThread { graph.player.tune(channels[0], null) }
+        rule.waitUntil(10_000) { graph.player.current.value?.stableKey == channels[0].stableKey }
+        rule.openCategories()
+        Remote.press(KeyEvent.KEYCODE_PROG_RED)
+        rule.waitUntil(10_000) { graph.player.current.value?.stableKey == channels[4].stableKey }
+        rule.waitUntil(5_000) { !rule.onAllNodesWithTagExists("channel_panel") }
+        Remote.down()
+        rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("options_panel") }
+        graph.openScreen.tryEmit(app.tiviate.ui.Screen.Player)
+        rule.waitUntil(5_000) { !rule.onAllNodesWithTagExists("options_panel") }
     }
 }

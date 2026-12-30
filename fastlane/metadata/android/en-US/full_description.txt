@@ -20,6 +20,6 @@ TVphile (formerly Tiviate) is a fast, modern live-TV player for Android TV, Fire
 TVphile is built for a TV remote first, with touch layouts for phones and tablets, in 41 languages.
 
 <b>Privacy</b>
-Nothing is sent anywhere without your say-so. The optional online extras stay off until you turn them on: live sports scores (ESPN), and film details from TMDB, OMDb or OpenSubtitles with your own key.
+When the app crashes or a picture jerks or freezes, a problem report without your logins goes to the developer; Settings → About turns this off. The optional online extras stay off until you turn them on: live sports scores (ESPN), and film details from TMDB, OMDb or OpenSubtitles with your own key.
 
 TVphile is a player only. It does not provide, sell or host any channels, playlists or subscriptions.

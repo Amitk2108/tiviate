@@ -1533,5 +1533,15 @@
 "Tiviate is an independent project. It is not affiliated with any other IPTV app or provider, and contains none of their code, images or text.": "Tiviate là một dự án độc lập. Nó không liên kết với bất kỳ ứng dụng IPTV hay nhà cung cấp nào khác, và không chứa mã, hình ảnh hay văn bản của họ.",
 "Works on TVs with Android 9 and older. Newer Android opens apps at start-up only with \"Display over other apps\", which the Google Play version doesn't ask for.": "Hoạt động trên TV chạy Android 9 trở xuống. Android mới hơn chỉ mở ứng dụng khi khởi động nếu có quyền \"Hiển thị trên các ứng dụng khác\", mà bản Google Play không xin.",
 "2. Update TVphile on Google Play first": "2. Hãy cập nhật TVphile trên Google Play trước",
-"Version 1.6.0 or newer takes every setting along": "Phiên bản 1.6.0 trở lên mang theo mọi cài đặt"
+"Version 1.6.0 or newer takes every setting along": "Phiên bản 1.6.0 trở lên mang theo mọi cài đặt",
+"Whole pictures for the video decoder": "Hình ảnh nguyên vẹn cho bộ giải mã video",
+"On: a .ts channel's picture reaches the decoder in one piece. Turn it off if a channel that played well doesn't any more.": "Bật: hình của kênh .ts đến bộ giải mã nguyên một khối. Tắt nếu một kênh đang phát tốt không còn phát được.",
+"Each picture now reaches the video decoder in one piece.": "Mỗi hình giờ đến bộ giải mã video nguyên một khối.",
+"Search on big playlists": "Tìm kiếm trong danh sách phát lớn",
+"A search no longer keeps the whole app waiting, and the film and series lists stay in place while it runs.": "Tìm kiếm không còn bắt cả ứng dụng phải chờ, và danh sách phim và phim bộ vẫn ở nguyên chỗ trong lúc tìm.",
+"Playlists survive a damaged database": "Danh sách phát sống sót khi cơ sở dữ liệu hỏng",
+"If the device damages the database, the playlists, favourites and groups come back by themselves at the next start.": "Nếu thiết bị làm hỏng cơ sở dữ liệu, danh sách phát, mục yêu thích và nhóm tự quay lại ở lần mở sau.",
+"The second player's first start, groups that loop from the last to the first, HLS channels without a picture, and joining a sync with a code.": "Lần khởi động đầu của trình phát thứ hai, các nhóm vòng từ cuối về đầu, kênh HLS không có hình và tham gia đồng bộ bằng mã.",
+"TVphile sends problem reports by itself": "TVphile tự gửi báo cáo sự cố",
+"When a picture jerks or freezes, or the app closes, its log goes to the developer to find the cause. It names the device, the channels played and the provider's server. Logins are taken out. You can turn this off in Settings → About.": "Khi hình bị giật hoặc đứng, hoặc ứng dụng tự đóng, nhật ký của nó được gửi cho nhà phát triển để tìm nguyên nhân. Nhật ký ghi thiết bị, các kênh đã phát và máy chủ của nhà cung cấp. Thông tin đăng nhập được gỡ bỏ. Bạn có thể tắt trong Cài đặt → Giới thiệu."
 }

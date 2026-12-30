@@ -1529,5 +1529,15 @@
 "Tiviate is an independent project. It is not affiliated with any other IPTV app or provider, and contains none of their code, images or text.": "Tiviate est un projet indépendant. Il n'est affilié à aucune autre appli IPTV ni à aucun fournisseur, et ne contient rien de leur code, de leurs images ou de leurs textes.",
 "Works on TVs with Android 9 and older. Newer Android opens apps at start-up only with \"Display over other apps\", which the Google Play version doesn't ask for.": "Fonctionne sur les TV sous Android 9 ou antérieur. Les Android plus récents n'ouvrent une appli au démarrage qu'avec « Afficher par-dessus les autres applis », que la version Google Play ne demande pas.",
 "2. Update TVphile on Google Play first": "2. Mettez d'abord TVphile à jour sur Google Play",
-"Version 1.6.0 or newer takes every setting along": "La version 1.6.0 ou plus récente reprend tous les réglages"
+"Version 1.6.0 or newer takes every setting along": "La version 1.6.0 ou plus récente reprend tous les réglages",
+"Whole pictures for the video decoder": "Images entières pour le décodeur vidéo",
+"On: a .ts channel's picture reaches the decoder in one piece. Turn it off if a channel that played well doesn't any more.": "Activé : l'image d'une chaîne .ts arrive au décodeur en un seul morceau. Désactivez-le si une chaîne qui marchait bien ne marche plus.",
+"Each picture now reaches the video decoder in one piece.": "Chaque image arrive désormais au décodeur vidéo en un seul morceau.",
+"Search on big playlists": "Recherche dans les grandes playlists",
+"A search no longer keeps the whole app waiting, and the film and series lists stay in place while it runs.": "Une recherche ne fait plus attendre toute l'application, et les listes de films et de séries restent en place pendant ce temps.",
+"Playlists survive a damaged database": "Les playlists survivent à une base de données endommagée",
+"If the device damages the database, the playlists, favourites and groups come back by themselves at the next start.": "Si l'appareil endommage la base de données, les playlists, les favoris et les groupes reviennent d'eux-mêmes au prochain démarrage.",
+"The second player's first start, groups that loop from the last to the first, HLS channels without a picture, and joining a sync with a code.": "Le premier démarrage du second lecteur, les groupes qui bouclent du dernier au premier, les chaînes HLS sans image et la connexion à une synchronisation par code.",
+"TVphile sends problem reports by itself": "TVphile envoie lui-même les rapports de problème",
+"When a picture jerks or freezes, or the app closes, its log goes to the developer to find the cause. It names the device, the channels played and the provider's server. Logins are taken out. You can turn this off in Settings → About.": "Quand une image saccade ou se fige, ou que l'application se ferme, son journal est envoyé au développeur pour trouver la cause. Il indique l'appareil, les chaînes lues et le serveur du fournisseur. Les identifiants sont retirés. Vous pouvez désactiver cela dans Paramètres → À propos."
 }

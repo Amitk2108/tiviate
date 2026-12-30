@@ -1528,5 +1528,15 @@
 "Tiviate is an independent project. It is not affiliated with any other IPTV app or provider, and contains none of their code, images or text.": "Tiviate er et uafhængigt projekt. Det er ikke tilknyttet nogen anden IPTV-app eller udbyder og indeholder ingen af deres kode, billeder eller tekst.",
 "Works on TVs with Android 9 and older. Newer Android opens apps at start-up only with \"Display over other apps\", which the Google Play version doesn't ask for.": "Virker på tv'er med Android 9 og ældre. Nyere Android åbner kun apps ved opstart med \"Vis oven på andre apps\", som Google Play-versionen ikke beder om.",
 "2. Update TVphile on Google Play first": "2. Opdater først TVphile på Google Play",
-"Version 1.6.0 or newer takes every setting along": "Version 1.6.0 eller nyere tager alle indstillinger med"
+"Version 1.6.0 or newer takes every setting along": "Version 1.6.0 eller nyere tager alle indstillinger med",
+"Whole pictures for the video decoder": "Hele billeder til videodekoderen",
+"On: a .ts channel's picture reaches the decoder in one piece. Turn it off if a channel that played well doesn't any more.": "Til: billedet fra en .ts-kanal når dekoderen i ét stykke. Slå fra, hvis en kanal, der spillede fint, ikke gør det mere.",
+"Each picture now reaches the video decoder in one piece.": "Hvert billede når nu videodekoderen i ét stykke.",
+"Search on big playlists": "Søgning i store playlister",
+"A search no longer keeps the whole app waiting, and the film and series lists stay in place while it runs.": "En søgning lader ikke længere hele appen vente, og film- og serielisterne bliver på plads, mens den kører.",
+"Playlists survive a damaged database": "Playlister overlever en beskadiget database",
+"If the device damages the database, the playlists, favourites and groups come back by themselves at the next start.": "Hvis enheden beskadiger databasen, kommer playlister, favoritter og grupper tilbage af sig selv ved næste start.",
+"The second player's first start, groups that loop from the last to the first, HLS channels without a picture, and joining a sync with a code.": "Den anden afspillers første start, grupper der går rundt fra den sidste til den første, HLS-kanaler uden billede og tilslutning til synkronisering med en kode.",
+"TVphile sends problem reports by itself": "TVphile sender selv problemrapporter",
+"When a picture jerks or freezes, or the app closes, its log goes to the developer to find the cause. It names the device, the channels played and the provider's server. Logins are taken out. You can turn this off in Settings → About.": "Når et billede hakker eller fryser, eller appen lukker, sendes dens log til udvikleren for at finde årsagen. Den nævner enheden, de afspillede kanaler og udbyderens server. Logins fjernes. Du kan slå det fra i Indstillinger → Om."
 }

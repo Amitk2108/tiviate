@@ -498,9 +498,9 @@ and check which channels are missing a TV guide. Keep everything on my local net
 - **Automatic stream fallback**: when a channel fails as `.ts`, TVphile tries the `.m3u8` link (or the other
   way round) and remembers the one that worked
 - **Quick start-up**: a baseline profile ships with the app, so it opens fast from the first launch
-- No accounts, no ads, no analytics, no tracking — nothing leaves your TV except the requests to your own
-  provider, the update check and what you turn on yourself (your API keys, sports scores, a bug report you
-  choose to send: see [PRIVACY.md](PRIVACY.md))
+- No accounts, no ads, no analytics, no tracking. Besides the requests to your own provider, the update check and the online extras you
+  use, problem reports go to the developer when the app crashes or a picture jerks or freezes, with logins taken out;
+  Settings → About turns them off ([privacy policy](PRIVACY.md))
 
 ---
 
@@ -634,7 +634,7 @@ Bug reports, ideas, translations and pull requests are welcome — see **[CONTRI
   and are used here only to describe compatibility, comparison or where data comes from. TVphile is not
   affiliated with or endorsed by ESPN; its optional scores come from ESPN's public website.
   TVphile uses Trakt but is not endorsed or certified by Trakt.
-- **Privacy.** No accounts, no analytics, no ads, no tracking. Your playlist logins are stored only on your
+- **Privacy.** No accounts, no analytics, no ads, no tracking. Problem reports can be turned off in Settings → About. Your playlist logins are stored only on your
   device, and the only network requests go to the addresses you entered (your provider, guide links and
   logo hosts) and, unless you turn it off, a daily update check with GitHub (`api.github.com`) that sends
   nothing about you. Only if you enter your own keys for TMDB, OMDb or OpenSubtitles (*Settings → API keys*),

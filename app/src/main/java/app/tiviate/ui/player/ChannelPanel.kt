@@ -655,11 +655,10 @@ internal fun ChannelRow(
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(
+                    app.tiviate.ui.components.ScrollText(
                         (if (isFavorite) "★ " else "") + channel.name,
                         modifier = Modifier.weight(1f, fill = false),
                         maxLines = if (app.tiviate.ui.theme.ThemeState.twoLineNames) 2 else 1,
-                        overflow = TextOverflow.Ellipsis,
                         style = AppTextStyle(color = if (isPlaying) Tokens.Cyan else Tokens.Text, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold),
                     )
                     ArchiveMark(channel)
@@ -667,7 +666,7 @@ internal fun ChannelRow(
                 }
                 val p = info?.now
                 if (p != null) {
-                    Text(p.title, maxLines = 1, overflow = TextOverflow.Ellipsis, style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
+                    app.tiviate.ui.components.ScrollText(p.title, style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
                     ProgressLine(progressOf(p.startMs, p.stopMs, now), height = 2.dp, color = if (touch && !isPlaying) Tokens.TextSecondary.copy(alpha = 0.55f) else Tokens.Cyan)
                 }
             }
@@ -782,6 +781,13 @@ private fun CategoriesRail(
     var focusedAt by remember { androidx.compose.runtime.mutableIntStateOf(-1) }
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     val browse = rememberSettledBrowse(onBrowse)
+    // Reddit (Djjubee): the groups loop as the channel list does ("Loop lists"): Up on the first goes to the last, Down on
+    // the last to the first. The press itself only; a hold stops at the end.
+    val graph = app.tiviate.ui.LocalGraph.current
+    val topIndex = shown.indexOfFirst { !(it is RailEntry.Header && it.playlist == null) }
+    val bottomIndex = shown.lastIndex
+    val topFocus = remember { FocusRequester() }
+    val bottomFocus = remember { FocusRequester() }
     LaunchedEffect(Unit) {
         repeat(10) {
             if (runCatching { first.requestFocus() }.isSuccess) return@LaunchedEffect
@@ -801,6 +807,14 @@ private fun CategoriesRail(
                 when {
                     e.type != KeyEventType.KeyDown -> false
                     e.key == Key.DirectionRight -> { browse.flush(); onClose(); true }
+                    e.key == Key.DirectionUp && focusedAt == topIndex && bottomIndex > topIndex && topIndex >= 0 && e.nativeKeyEvent.repeatCount == 0 && graph.settings.latest.wrapLists -> {
+                        scope.launch { state.scrollToItem(bottomIndex); focusSoon(bottomFocus) }
+                        true
+                    }
+                    e.key == Key.DirectionDown && focusedAt == bottomIndex && bottomIndex > topIndex && topIndex >= 0 && e.nativeKeyEvent.repeatCount == 0 && graph.settings.latest.wrapLists -> {
+                        scope.launch { state.scrollToItem(topIndex); focusSoon(topFocus) }
+                        true
+                    }
                     // A fresh press only: the held Left that opened the rail mustn't run on into the playlists.
                     e.key == Key.DirectionLeft && playlistsAt >= 0 && focusedAt < playlistsAt && e.nativeKeyEvent.repeatCount == 0 -> {
                         scope.launch { state.scrollToItem(playlistsAt); focusSoon(playlistFocus) }
@@ -854,6 +868,8 @@ private fun CategoriesRail(
                 onLongClick = (entry as? RailEntry.Pick)?.let { p -> { onHold(p.category) } },
                 modifier = (if (i == selectedIndex) Modifier.focusRequester(first) else Modifier)
                     .then(if (i == playlistsAt) Modifier.focusRequester(playlistFocus) else Modifier)
+                    .then(if (i == topIndex) Modifier.focusRequester(topFocus) else Modifier)
+                    .then(if (i == bottomIndex) Modifier.focusRequester(bottomFocus) else Modifier)
                     .then(if (entry is RailEntry.SwitchPlaylist) Modifier.testTag("rail_playlist_${entry.playlist.id}") else Modifier)
                     .then(if (entry is RailEntry.Header) Modifier.testTag("rail_header_${entry.playlist?.id}") else Modifier)
                     // A section's lists sit a little in from its title.

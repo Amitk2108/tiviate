@@ -40,15 +40,13 @@ class PhoneFlowTest {
     private val ui get() = InstrumentationRegistry.getInstrumentation().uiAutomation
 
     @Before
-    fun wipeAppState() {
-        // Make the test idempotent: delete the app's persisted state (playlists, settings) so every
-        // run starts like a fresh install, without reinstalling the packages (which retriggers
-        // vendor security prompts on some phones and kills the run).
-        val ctx = InstrumentationRegistry.getInstrumentation().targetContext
-        ctx.filesDir.parentFile?.let { root ->
-            for (name in listOf("files", "databases", "shared_prefs", "cache", "code_cache")) {
-                java.io.File(root, name).deleteRecursively()
-            }
+    fun startWithoutPlaylists() {
+        // Every run starts without a playlist. The app's folders are no longer deleted here: the app is already running
+        // by now with its database open, and deleting the folder under it failed every query afterwards ("Directory
+        // …/databases doesn't exist"). The test runner clears the app's data before each test anyway.
+        runBlocking {
+            graph.playlists.playlists.first().forEach { graph.playlists.delete(it.id) }
+            graph.settings.update { it.copy(activePlaylistId = null) }
         }
     }
 

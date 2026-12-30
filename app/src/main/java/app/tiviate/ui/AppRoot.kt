@@ -283,6 +283,13 @@ fun AppRoot() {
                     graph.appScope.launch(kotlinx.coroutines.Dispatchers.IO) { runCatching { app.tiviate.data.Reports.send(appContext, graph.http, "crash", "") } }
                 }
             }
+            // Problem reports go by themselves: said once, at a start, with a way to turn it off. Who turned them on before isn't asked.
+            var reportsNotice by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+            LaunchedEffect(Unit) {
+                if (!app.tiviate.data.Reports.noticeDue(appContext)) return@LaunchedEffect
+                if (graph.settings.settings.first().autoCrashReports) app.tiviate.data.Reports.noticed(appContext) else reportsNotice = true
+            }
+            val noticeShown = reportsNotice && nav.current !is Screen.Welcome && nav.current !is Screen.AddPlaylist
             // After an update (not a fresh install): what's new in this version, once.
             var whatsNew by remember { mutableStateOf<List<app.tiviate.data.update.WhatsNew.Item>>(emptyList()) }
             LaunchedEffect(Unit) {
@@ -300,7 +307,7 @@ fun AppRoot() {
                 graph.settings.update { it.copy(seenVersionCode = current) }
             }
             val dialogOpen = app.tiviate.ui.components.UpdatePrompt.release != null || pinRequest != null || settingsLocked || reminderDue != null || askProfile || crashOffer || restoreUri != null || restoreJson != null ||
-                whatsNew.isNotEmpty()
+                whatsNew.isNotEmpty() || noticeShown
             // The dialog kept the focus away from the screen; when it closes, hand the focus back
             // (otherwise nothing is focused and the first key press is lost).
             val screensFocus = remember { androidx.compose.ui.focus.FocusRequester() }
@@ -486,6 +493,23 @@ fun AppRoot() {
                     },
                     tag = "crash_offer", onDismiss = { crashOffer = false; app.tiviate.data.Logs.forgetCrash(appContext.filesDir) },
                 )
+                }
+                noticeShown -> {
+                    fun done(on: Boolean) {
+                        reportsNotice = false
+                        app.tiviate.data.Reports.noticed(appContext)
+                        graph.appScope.launch(kotlinx.coroutines.Dispatchers.IO) { graph.settings.update { it.copy(autoCrashReports = on) } }
+                    }
+                    BackHandler { done(on = true) }
+                    app.tiviate.ui.player.ChoiceDialog(
+                        t("TVphile sends problem reports by itself"),
+                        listOf(
+                            app.tiviate.ui.player.Choice(t("OK"), false) { done(on = true) },
+                            app.tiviate.ui.player.Choice(t("Turn off"), false) { done(on = false) },
+                        ),
+                        message = t("When a picture jerks or freezes, or the app closes, its log goes to the developer to find the cause. It names the device, the channels played and the provider's server. Logins are taken out. You can turn this off in Settings → About."),
+                        tag = "reports_notice", onDismiss = { done(on = true) },
+                    )
                 }
                 grownUpsOnly -> app.tiviate.ui.components.PinDialog(t("This is for grown-ups. Enter the PIN"), onPin = ::unlock, onCancel = { nav.back() })
                 settingsLocked -> app.tiviate.ui.components.PinDialog(t("Enter the PIN to open Settings"), onPin = ::unlock, onCancel = { nav.back() })

@@ -1533,5 +1533,15 @@
 "Tiviate is an independent project. It is not affiliated with any other IPTV app or provider, and contains none of their code, images or text.": "Tiviate je nezávislý projekt. Nie je spojený so žiadnou inou IPTV aplikáciou ani poskytovateľom a neobsahuje žiadny ich kód, obrázky ani texty.",
 "Works on TVs with Android 9 and older. Newer Android opens apps at start-up only with \"Display over other apps\", which the Google Play version doesn't ask for.": "Funguje na televízoroch s Androidom 9 a starším. Novší Android otvára aplikácie pri spustení len s povolením „Zobrazovať cez iné aplikácie“, o ktoré verzia z Google Play nežiada.",
 "2. Update TVphile on Google Play first": "2. Najprv aktualizujte TVphile na Google Play",
-"Version 1.6.0 or newer takes every setting along": "Verzia 1.6.0 alebo novšia prenesie všetky nastavenia"
+"Version 1.6.0 or newer takes every setting along": "Verzia 1.6.0 alebo novšia prenesie všetky nastavenia",
+"Whole pictures for the video decoder": "Celé snímky pre dekodér videa",
+"On: a .ts channel's picture reaches the decoder in one piece. Turn it off if a channel that played well doesn't any more.": "Zapnuté: snímka kanála .ts príde do dekodéra vcelku. Vypnite, ak kanál, ktorý hral dobre, už nehrá.",
+"Each picture now reaches the video decoder in one piece.": "Každá snímka teraz príde do dekodéra videa vcelku.",
+"Search on big playlists": "Hľadanie vo veľkých playlistoch",
+"A search no longer keeps the whole app waiting, and the film and series lists stay in place while it runs.": "Hľadanie už nenechá čakať celú aplikáciu a zoznamy filmov a seriálov pri ňom zostávajú na mieste.",
+"Playlists survive a damaged database": "Playlisty prežijú poškodenú databázu",
+"If the device damages the database, the playlists, favourites and groups come back by themselves at the next start.": "Keď zariadenie poškodí databázu, playlisty, obľúbené a skupiny sa pri ďalšom spustení samy vrátia.",
+"The second player's first start, groups that loop from the last to the first, HLS channels without a picture, and joining a sync with a code.": "Prvé spustenie druhého prehrávača, skupiny, ktoré idú dokola z poslednej na prvú, kanály HLS bez obrazu a pripojenie k synchronizácii kódom.",
+"TVphile sends problem reports by itself": "TVphile posiela hlásenia o problémoch sám",
+"When a picture jerks or freezes, or the app closes, its log goes to the developer to find the cause. It names the device, the channels played and the provider's server. Logins are taken out. You can turn this off in Settings → About.": "Keď sa obraz trhá alebo zamrzne, alebo sa aplikácia zavrie, jej záznam odíde vývojárovi, aby našiel príčinu. Obsahuje zariadenie, prehrávané kanály a server poskytovateľa. Prihlasovacie údaje sa odstránia. Vypnúť to môžete v Nastavenia → O aplikácii."
 }

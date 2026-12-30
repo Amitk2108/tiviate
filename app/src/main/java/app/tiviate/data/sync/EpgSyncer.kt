@@ -116,7 +116,8 @@ class EpgSyncer(
         relinked.forEach { EpgLinker(db, clock, loose, idOnly).relink(it) }
         db.epg().deleteEndedBefore(clock() - pastMs, clock() - archiveMs)
         // Discussion #50: a refresh writes the whole guide again; the database's write-ahead log stays that big unless cut back.
-        runCatching { db.openHelper.writableDatabase.query("PRAGMA wal_checkpoint(TRUNCATE)").close() }
+        // Read, not only asked: a query runs when its first row is read, and closed unread this one never ran.
+        runCatching { db.openHelper.writableDatabase.query("PRAGMA wal_checkpoint(TRUNCATE)").use { it.moveToFirst() } }
         return EpgSyncResult(total, ok, failed)
     }
 

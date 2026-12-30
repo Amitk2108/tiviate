@@ -61,7 +61,7 @@ class Release0918Test {
 
     private fun openSection(tag: String) {
         rule.openCategories()
-        Remote.down(8) // Settings is the last entry
+        rule.downUntilFocused("Settings") // the last entry; one press more goes round to the first ("Loop lists")
         Remote.ok()
         rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("settings_screen") }
         rule.onNodeWithTag(tag).activate()

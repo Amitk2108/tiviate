@@ -1,6 +1,14 @@
 package app.tiviate.ui.player
 
 import app.tiviate.ui.theme.drawBackdrop
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.Alignment
+import androidx.compose.foundation.layout.requiredSize
+import androidx.compose.foundation.background
+import androidx.compose.foundation.Image
 import kotlin.math.abs
 import app.tiviate.ui.theme.ThemeState
 import androidx.compose.runtime.LaunchedEffect
@@ -120,6 +128,23 @@ fun VideoHost(engine: PlaybackEngine) {
             blackOnSwitch = spec.blackOnSwitch,
             textureView = settings.videoTextureView,
         )
+        val held by engine.heldPicture.collectAsStateWithLifecycle()
+        held?.let { still ->
+            // Where that channel's picture was, on black: the next one's size may already be known.
+            androidx.compose.foundation.layout.BoxWithConstraints(
+                Modifier
+                    .offset { IntOffset(b.left.roundToInt(), b.top.roundToInt()) }
+                    .size(with(density) { b.width.toDp() }, with(density) { b.height.toDp() })
+                    .clipToBounds().background(Color.Black).testTag("held_picture"),
+                contentAlignment = Alignment.Center,
+            ) {
+                val frame = videoFrame(spec.mode, spec.zoomPercent, constraints.maxWidth, constraints.maxHeight, still.width, still.height)
+                Image(
+                    remember(still) { still.bitmap.asImageBitmap() }, contentDescription = null, contentScale = ContentScale.FillBounds,
+                    modifier = Modifier.requiredSize(with(density) { frame.width.toDp() }, with(density) { frame.height.toDp() }),
+                )
+            }
+        }
     }
 }
 

@@ -45,6 +45,17 @@ object Reports {
         runCatching { send(context, http, "problem", note) }
     }
 
+    /**
+     * Owner, 30 Dec 2026: reports go by themselves for everyone, and Settings → About turns that off. The setting is turned
+     * on by the notice that says so, shown once at a start: nothing is sent before it was seen.
+     */
+    fun noticeDue(context: Context): Boolean = available && !notices(context).getBoolean(NOTICE, false)
+
+    fun noticed(context: Context) = notices(context).edit().putBoolean(NOTICE, true).apply()
+
+    private fun notices(context: Context) = context.getSharedPreferences(NOTICE, Context.MODE_PRIVATE)
+    private const val NOTICE = "reports_notice"
+
     internal fun problemDue(dir: java.io.File, nowMs: Long): Boolean =
         java.io.File(dir, LAST_PROBLEM).takeIf { it.exists() }?.readText()?.trim()?.toLongOrNull()?.let { nowMs - it >= DAY } ?: true
 

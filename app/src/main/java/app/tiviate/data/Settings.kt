@@ -218,6 +218,14 @@ data class NasPrefs(
     val nasPass: String? = null,
 )
 
+/** Settings → Playback → Advanced: how plain MPEG-TS links are read. One class, as AppSettings' constructor is at the JVM's limit of parameters. */
+data class TsReading(
+    /** Each picture goes to the decoder in one piece (WholePictures.kt). Off reads these links as before 1.6.1. */
+    val wholePictures: Boolean = true,
+    /** Beta: put DVB subtitle pages on the stream's own clock (see SubtitleClock.kt). Off keeps main's extractors. */
+    val syncDvbSubtitles: Boolean = false,
+)
+
 data class AppSettings(
     val activePlaylistId: Long? = null,
     val bufferPreset: BufferPreset = BufferPreset.MEDIUM,
@@ -292,8 +300,7 @@ data class AppSettings(
     val preferredAudioLanguage: String? = null,
     val subtitlesForAll: Boolean = false,
     val preferredTextLanguage: String? = null,
-    /** Beta: put DVB subtitle pages on the stream's own clock (see SubtitleClock.kt). Off keeps main's extractors. */
-    val syncDvbSubtitles: Boolean = false,
+    val ts: TsReading = TsReading(),
     /** Reports 278, 279, 330: live HLS channels of plain TS segments read as one stream, so every sound track shows (HlsAsTsDataSource). */
     val hlsAllAudio: Boolean = false,
     val displayMode: DisplayMode = DisplayMode.FIT,
@@ -732,7 +739,8 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
             p.setOrRemove(AUDIO_LANG, next.preferredAudioLanguage)
             p[SUBS_FOR_ALL] = next.subtitlesForAll
             p.setOrRemove(TEXT_LANG, next.preferredTextLanguage)
-            p[SYNC_DVB_SUBS] = next.syncDvbSubtitles
+            p[SYNC_DVB_SUBS] = next.ts.syncDvbSubtitles
+            p[WHOLE_PICTURES] = next.ts.wholePictures
             p[HLS_ALL_AUDIO] = next.hlsAllAudio
             p[DISPLAY_MODE] = next.displayMode.name
             p[ZOOM] = next.zoomPercent
@@ -987,7 +995,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         preferredAudioLanguage = p[AUDIO_LANG],
         subtitlesForAll = p[SUBS_FOR_ALL] ?: false,
         preferredTextLanguage = p[TEXT_LANG],
-        syncDvbSubtitles = p[SYNC_DVB_SUBS] ?: false,
+        ts = TsReading(wholePictures = p[WHOLE_PICTURES] ?: true, syncDvbSubtitles = p[SYNC_DVB_SUBS] ?: false),
         hlsAllAudio = p[HLS_ALL_AUDIO] ?: false,
         displayMode = p[DISPLAY_MODE]?.let { runCatching { DisplayMode.valueOf(it) }.getOrNull() } ?: DisplayMode.FIT,
         zoomPercent = p[ZOOM] ?: 100,
@@ -1265,6 +1273,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         private val SUBS_FOR_ALL = booleanPreferencesKey("subtitles_for_all")
         private val TEXT_LANG = stringPreferencesKey("preferred_text_language")
         private val SYNC_DVB_SUBS = booleanPreferencesKey("sync_dvb_subtitles")
+        private val WHOLE_PICTURES = booleanPreferencesKey("whole_pictures")
         private val HLS_ALL_AUDIO = booleanPreferencesKey("hls_all_audio")
         private val DISPLAY_MODE = stringPreferencesKey("display_mode")
         private val ZOOM = intPreferencesKey("zoom_percent")

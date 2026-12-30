@@ -104,12 +104,12 @@ fun androidx.compose.ui.test.junit4.ComposeTestRule.downToRailSettings() = downT
  * In a list or side menu: Down until the entry showing [text] has the focus (the entries above it depend on the
  * playlist and on what is turned on, e.g. the Catch-up group).
  */
-fun androidx.compose.ui.test.junit4.ComposeTestRule.downUntilFocused(text: String, tries: Int = 12) {
+fun androidx.compose.ui.test.junit4.ComposeTestRule.downUntilFocused(text: String, tries: Int = 12, press: () -> Unit = { Remote.down() }) {
     val focused = androidx.compose.ui.test.isFocused() and
         (androidx.compose.ui.test.hasText(text, substring = true) or androidx.compose.ui.test.hasAnyDescendant(androidx.compose.ui.test.hasText(text, substring = true)))
     repeat(tries) {
         if (onAllNodes(focused, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()) return
-        Remote.down()
+        press()
         waitForIdle()
     }
     throw AssertionError("never reached \"$text\"")

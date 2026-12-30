@@ -121,7 +121,7 @@ private fun ChannelVisibility(playlistId: Long, category: Category) {
                 ) {
                     Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                         Text("${ch?.number ?: ""}", modifier = Modifier.padding(end = 16.dp), style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize))
-                        Text(ch?.name.orEmpty(), modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis, style = AppTextStyle(color = if (ch?.hidden == true) Tokens.TextSecondary else Tokens.Text, fontSize = Tokens.BodySize))
+                        app.tiviate.ui.components.ScrollText(ch?.name.orEmpty(), modifier = Modifier.weight(1f), style = AppTextStyle(color = if (ch?.hidden == true) Tokens.TextSecondary else Tokens.Text, fontSize = Tokens.BodySize))
                         Text(if (ch?.hidden == true) t("Hidden") else t("Shown"), style = AppTextStyle(color = if (ch?.hidden == true) Tokens.TextSecondary else Tokens.Cyan, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold))
                     }
                 }
@@ -192,7 +192,7 @@ private fun FavoriteRemoval(playlistId: Long, rows: List<Pair<String, String>>) 
                 scale = 1.01f,
             ) {
                 Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(label, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis, style = AppTextStyle(color = if (gone) Tokens.TextSecondary else Tokens.Text, fontSize = Tokens.BodySize))
+                    app.tiviate.ui.components.ScrollText(label, modifier = Modifier.weight(1f), style = AppTextStyle(color = if (gone) Tokens.TextSecondary else Tokens.Text, fontSize = Tokens.BodySize))
                     Text(if (gone) t("Removed") else t("Favorite"), style = AppTextStyle(color = if (gone) Tokens.TextSecondary else Tokens.Cyan, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold))
                 }
             }
@@ -280,7 +280,7 @@ fun ManageGroupsScreen(playlistId: Long) {
                         scale = 1.01f,
                     ) {
                         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Text((g.label ?: g.name) + "  ·  ${g.count}", modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis, style = AppTextStyle(color = if (g.hidden) Tokens.TextSecondary else Tokens.Text, fontSize = Tokens.BodySize))
+                            app.tiviate.ui.components.ScrollText((g.label ?: g.name) + "  ·  ${g.count}", modifier = Modifier.weight(1f), style = AppTextStyle(color = if (g.hidden) Tokens.TextSecondary else Tokens.Text, fontSize = Tokens.BodySize))
                             Text(if (g.hidden) t("Hidden") else t("Shown"), style = AppTextStyle(color = if (g.hidden) Tokens.TextSecondary else Tokens.Cyan, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold))
                         }
                     }
@@ -360,7 +360,7 @@ fun ManageLibraryGroupsScreen(playlistId: Long, series: Boolean) {
                     scale = 1.01f,
                 ) {
                     Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text((g.name ?: t("Other")) + "  ·  ${g.count}", modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis, style = AppTextStyle(color = if (g.hidden) Tokens.TextSecondary else Tokens.Text, fontSize = Tokens.BodySize))
+                        app.tiviate.ui.components.ScrollText((g.name ?: t("Other")) + "  ·  ${g.count}", modifier = Modifier.weight(1f), style = AppTextStyle(color = if (g.hidden) Tokens.TextSecondary else Tokens.Text, fontSize = Tokens.BodySize))
                         if (locking) Text(if (locked) t("Locked") else t("Not locked"), modifier = Modifier.testTag("library_group_lock_$i"), style = AppTextStyle(color = if (locked) Tokens.Cyan else Tokens.TextSecondary, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold))
                         else Text(if (g.hidden) t("Hidden") else t("Shown"), style = AppTextStyle(color = if (g.hidden) Tokens.TextSecondary else Tokens.Cyan, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold))
                     }

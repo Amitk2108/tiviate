@@ -231,6 +231,14 @@ fun GroupsColumn(
     val leftPress = remember { app.tiviate.ui.components.LongPressDetector() }
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     val browse = app.tiviate.ui.player.rememberSettledBrowse(onBrowse)
+    // Reddit (Djjubee): the groups loop as the channel list does ("Loop lists"): Up on the first goes to the last, Down on
+    // the last to the first. The press itself only; a hold stops at the end.
+    val graph = app.tiviate.ui.LocalGraph.current
+    val topIndex = shown.indexOfFirst { !(it is GroupEntry.Header && it.playlist == null) }
+    val bottomIndex = shown.lastIndex
+    val topFocus = remember { FocusRequester() }
+    val bottomFocus = remember { FocusRequester() }
+    var focusedAt by remember { androidx.compose.runtime.mutableIntStateOf(-1) }
     Column(
         Modifier
             .width(268.dp)
@@ -248,6 +256,14 @@ fun GroupsColumn(
                 true
             }
             .leftRight(onLeft) { browse.flush(); onRight() }
+            .onPreviewKeyEvent { e ->
+                if (e.type != KeyEventType.KeyDown || e.nativeKeyEvent.repeatCount != 0 || topIndex < 0 || bottomIndex <= topIndex || !graph.settings.latest.wrapLists) return@onPreviewKeyEvent false
+                when {
+                    e.key == Key.DirectionUp && focusedAt == topIndex -> { scope.launch { listState.scrollToItem(bottomIndex); focusSoon(bottomFocus) }; true }
+                    e.key == Key.DirectionDown && focusedAt == bottomIndex -> { scope.launch { listState.scrollToItem(topIndex); focusSoon(topFocus) }; true }
+                    else -> false
+                }
+            }
             .testTag("guide_groups"),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
@@ -300,10 +316,12 @@ fun GroupsColumn(
                     onLongClick = (e as? GroupEntry.Pick)?.let { p -> { onHold(p.category) } },
                     modifier = (if (i == selectedIndex) Modifier.focusRequester(first) else Modifier)
                         .then(if (i == playlistsAt) Modifier.focusRequester(playlistFocus) else Modifier)
+                        .then(if (i == topIndex) Modifier.focusRequester(topFocus) else Modifier)
+                        .then(if (i == bottomIndex) Modifier.focusRequester(bottomFocus) else Modifier)
                         // A section's lists sit a little in from its title.
                         .padding(start = if (tree && e is GroupEntry.Pick) 12.dp else 0.dp)
                         .fillMaxWidth()
-                        .onFocusChanged { if (it.isFocused && e is GroupEntry.Pick) browse.focus(e.category) }
+                        .onFocusChanged { if (it.isFocused) { focusedAt = i; if (e is GroupEntry.Pick) browse.focus(e.category) } }
                         .testTag(
                             "group_" + when (e) {
                                 is GroupEntry.Pick -> e.label
@@ -358,8 +376,8 @@ internal fun GroupRowContent(icon: ImageVector, label: String, selected: Boolean
             Modifier.size(30.dp).background(badge, if (cable) androidx.compose.ui.graphics.RectangleShape else if (selected) CircleShape else RoundedCornerShape(10.dp)),
             contentAlignment = Alignment.Center,
         ) { Icon(icon, contentDescription = null, tint = iconTint, modifier = Modifier.size(16.dp)) }
-        Text(
-            label, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis,
+        app.tiviate.ui.components.ScrollText(
+            label, modifier = Modifier.weight(1f),
             style = AppTextStyle(color = nameColor, fontSize = Tokens.BodySize, fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium, fontFamily = if (cable) CableStyle.Family else null),
         )
         if (expand != null) Icon(if (expand) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore, contentDescription = null, tint = Tokens.TextSecondary, modifier = Modifier.size(20.dp))
@@ -486,8 +504,8 @@ private fun RailRow(icon: ImageVector, label: String, tag: String, onClick: () -
                     contentAlignment = Alignment.Center,
                 ) { Icon(icon, contentDescription = null, tint = if (selected) Tokens.Background else Tokens.Cyan, modifier = Modifier.size(17.dp)) }
             }
-            Text(
-                label, maxLines = 1, overflow = TextOverflow.Ellipsis,
+            app.tiviate.ui.components.ScrollText(
+                label,
                 style = AppTextStyle(color = if (selected) Tokens.Cyan else Tokens.Text, fontSize = Tokens.BodySize, fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium),
             )
         }

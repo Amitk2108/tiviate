@@ -1533,5 +1533,15 @@
 "Tiviate is an independent project. It is not affiliated with any other IPTV app or provider, and contains none of their code, images or text.": "Το Tiviate είναι ανεξάρτητο έργο. Δεν συνδέεται με καμία άλλη εφαρμογή IPTV ή πάροχο και δεν περιέχει κώδικα, εικόνες ή κείμενα τους.",
 "Works on TVs with Android 9 and older. Newer Android opens apps at start-up only with \"Display over other apps\", which the Google Play version doesn't ask for.": "Λειτουργεί σε τηλεοράσεις με Android 9 και παλαιότερα. Τα νεότερα Android ανοίγουν εφαρμογές στην εκκίνηση μόνο με την άδεια «Εμφάνιση πάνω από άλλες εφαρμογές», την οποία η έκδοση του Google Play δεν ζητά.",
 "2. Update TVphile on Google Play first": "2. Ενημερώστε πρώτα το TVphile στο Google Play",
-"Version 1.6.0 or newer takes every setting along": "Η έκδοση 1.6.0 ή νεότερη μεταφέρει όλες τις ρυθμίσεις"
+"Version 1.6.0 or newer takes every setting along": "Η έκδοση 1.6.0 ή νεότερη μεταφέρει όλες τις ρυθμίσεις",
+"Whole pictures for the video decoder": "Ολόκληρες εικόνες για τον αποκωδικοποιητή βίντεο",
+"On: a .ts channel's picture reaches the decoder in one piece. Turn it off if a channel that played well doesn't any more.": "Ενεργό: η εικόνα ενός καναλιού .ts φτάνει στον αποκωδικοποιητή ολόκληρη. Απενεργοποιήστε το αν ένα κανάλι που έπαιζε καλά δεν παίζει πια.",
+"Each picture now reaches the video decoder in one piece.": "Κάθε εικόνα φτάνει πλέον στον αποκωδικοποιητή βίντεο ολόκληρη.",
+"Search on big playlists": "Αναζήτηση σε μεγάλες λίστες",
+"A search no longer keeps the whole app waiting, and the film and series lists stay in place while it runs.": "Η αναζήτηση δεν αφήνει πια όλη την εφαρμογή να περιμένει, και οι λίστες ταινιών και σειρών μένουν στη θέση τους όσο τρέχει.",
+"Playlists survive a damaged database": "Οι λίστες αντέχουν μια κατεστραμμένη βάση δεδομένων",
+"If the device damages the database, the playlists, favourites and groups come back by themselves at the next start.": "Αν η συσκευή καταστρέψει τη βάση δεδομένων, οι λίστες, τα αγαπημένα και οι ομάδες επιστρέφουν μόνα τους στην επόμενη εκκίνηση.",
+"The second player's first start, groups that loop from the last to the first, HLS channels without a picture, and joining a sync with a code.": "Η πρώτη εκκίνηση του δεύτερου player, ομάδες που γυρίζουν από την τελευταία στην πρώτη, κανάλια HLS χωρίς εικόνα και η σύνδεση σε συγχρονισμό με κωδικό.",
+"TVphile sends problem reports by itself": "Το TVphile στέλνει μόνο του αναφορές προβλημάτων",
+"When a picture jerks or freezes, or the app closes, its log goes to the developer to find the cause. It names the device, the channels played and the provider's server. Logins are taken out. You can turn this off in Settings → About.": "Όταν η εικόνα κολλάει ή παγώνει, ή κλείνει η εφαρμογή, το αρχείο καταγραφής της πηγαίνει στον προγραμματιστή για να βρεθεί η αιτία. Αναφέρει τη συσκευή, τα κανάλια που έπαιξαν και τον διακομιστή του παρόχου. Τα στοιχεία σύνδεσης αφαιρούνται. Μπορείτε να το απενεργοποιήσετε στις Ρυθμίσεις → Σχετικά."
 }
