@@ -44,7 +44,16 @@ object Logs {
     private fun heap(): String = Runtime.getRuntime().let { "heap ${(it.totalMemory() - it.freeMemory()) / MB} of ${it.maxMemory() / MB} MB" }
 
     internal fun resources(context: Context): String =
-        "${heap()} · storage free ${context.filesDir.usableSpace / MB} MB · database ${context.getDatabasePath("tiviate.db").length() / MB} MB"
+        "${heap()} · storage free ${context.filesDir.usableSpace / MB} MB · database ${context.getDatabasePath("tiviate.db").length() / MB} MB" + screen(context)
+
+    /** The screen's mode and the refresh rates it offers: a picture that jerks may only need another one. */
+    private fun screen(context: Context): String = runCatching {
+        val display = (context.getSystemService(Context.DISPLAY_SERVICE) as android.hardware.display.DisplayManager).getDisplay(android.view.Display.DEFAULT_DISPLAY)
+        val now = display.mode
+        fun hz(f: Float) = String.format(java.util.Locale.ROOT, "%.2f", f)
+        val rates = display.supportedModes.filter { it.physicalWidth == now.physicalWidth && it.physicalHeight == now.physicalHeight }.map { hz(it.refreshRate) }.distinct()
+        " · screen ${now.physicalWidth}×${now.physicalHeight} ${hz(now.refreshRate)} Hz (offers ${rates.joinToString(", ")})"
+    }.getOrDefault("")
 
     private const val MB = 1024L * 1024L
 

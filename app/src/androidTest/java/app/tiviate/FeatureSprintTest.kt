@@ -63,7 +63,7 @@ class FeatureSprintTest {
 
     private fun openSettings() {
         rule.openCategories()
-        Remote.down(8) // Settings is the last entry; extra presses stop there
+        rule.downUntilFocused("Settings") // the last entry; one press more goes round to the first ("Loop lists")
         Remote.ok()
         rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("settings_screen") || rule.onAllNodesWithTagExists("pin_dialog") }
         rule.waitForIdle()

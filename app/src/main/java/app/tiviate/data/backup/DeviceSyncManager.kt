@@ -100,16 +100,25 @@ class DeviceSyncManager(private val graph: AppGraph, private val context: Contex
         // GitHub #222: the relay lists a device as soon as it reads the setup, before the restore is done; a new id on each
         // try listed the same TV twice. A try again keeps this device's id (a removed one gets a new id, see syncNow).
         val device = before.syncCloudDevice ?: joinDevice ?: java.util.UUID.randomUUID().toString().also { joinDevice = it }
+        app.tiviate.data.EventLog.note("Sync", "joining with a code (${if (before.syncCloudDevice != null) "this device's id" else "a new or kept id"}, $direction)")
         graph.settings.update { it.copy(syncMode = "cloud", syncCloudCode = code, syncCloudDevice = device) }
         val result = syncNow(direction)
         if (result == SyncResult.FAILED && graph.settings.latest.syncCloudCode == code) {
             graph.settings.update { it.copy(syncMode = before.syncMode, syncCloudCode = before.syncCloudCode, syncCloudDevice = before.syncCloudDevice) }
         }
+        // Joined: the id lives in the settings from here on.
+        if (result != SyncResult.FAILED) joinDevice = null
         return result
     }
 
-    /** The id a join that failed used, for the next try in this run (GitHub #222). */
-    private var joinDevice: String? = null
+    /**
+     * The id a join that failed used, for the next try (GitHub #222). Kept on the device, not only in memory: the app
+     * closed or restarted between two tries gave the second one a new id, and the TV was listed twice (Romerski).
+     */
+    private var joinDevice: String?
+        get() = joinPrefs.getString("device", null)
+        set(value) { joinPrefs.edit().apply { if (value == null) remove("device") else putString("device", value) }.apply() }
+    private val joinPrefs get() = context.getSharedPreferences("sync_join", Context.MODE_PRIVATE)
 
     /** A one-time link code that brings this device's sync code to a new one (null without a sync code). */
     suspend fun offerCloudLink(): String? = graph.settings.settings.first().syncCloudCode?.let { CloudLinks(graph.http).offer(it) }

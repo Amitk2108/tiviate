@@ -104,7 +104,7 @@ class Release0922Test {
     fun theSideMenuSettingHidesAnEntryButNotTv() {
         launch(addM3u("/list.m3u"))
         rule.openCategories()
-        Remote.down(8) // Settings is the last entry
+        rule.downUntilFocused("Settings") // the last entry; one press more goes round to the first ("Loop lists")
         Remote.ok()
         rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("settings_screen") }
         rule.waitForIdle()
@@ -167,7 +167,8 @@ class Release0922Test {
     @Test
     fun theSourcesListHasTheChannelInAnotherPlaylist() {
         val first = addM3u("/list.m3u")
-        addM3u("/list.m3u", name = "Second")
+        // Its own links: the same link in another playlist isn't a second source (27 Dec).
+        addM3u("/list2.m3u", name = "Second")
         launch(first)
         val name = graph.player.current.value?.name
         Remote.down()

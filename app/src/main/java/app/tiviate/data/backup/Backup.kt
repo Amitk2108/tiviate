@@ -18,11 +18,7 @@ import org.json.JSONObject
  */
 class Backup(private val db: TiviateDatabase, private val settings: SettingsStore, private val appVersion: String) {
 
-    /** Tables copied row by row. */
-    private val tables = listOf(
-        "playlist", "favorite", "history", "group_pref", "custom_group", "custom_group_member", "profile", "kids_group",
-        "watch_progress", "vod_mark", "title_pref",
-    )
+    private val tables = TABLES
 
     /**
      * The whole setup for the move to the Google Play build on this same device (owner: "nothing lost, even the smallest
@@ -158,7 +154,8 @@ class Backup(private val db: TiviateDatabase, private val settings: SettingsStor
                 sql.endTransaction()
             }
         }
-        importSettings(root, own)
+        // A setup saved from a damaged database (DamageGuard) has no settings: those were never lost.
+        if (root.has("settings")) importSettings(root, own)
 
         val playlistIds = (0 until (t.optJSONArray("playlist")?.length() ?: 0)).map { t.getJSONArray("playlist").getJSONObject(it).getLong("id") }
         for (id in playlistIds) runCatching { reloadPlaylist(id) }
@@ -251,6 +248,12 @@ class Backup(private val db: TiviateDatabase, private val settings: SettingsStor
         }
 
         const val FORMAT = 1
+
+        /** Tables copied row by row. */
+        internal val TABLES = listOf(
+            "playlist", "favorite", "history", "group_pref", "custom_group", "custom_group_member", "profile", "kids_group",
+            "watch_progress", "vod_mark", "title_pref",
+        )
 
         /** What a move leaves where it was: which version this copy last showed What's New for, and its update check. */
         val MOVE_LOCAL = setOf("seen_version_code", "last_update_check")

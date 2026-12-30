@@ -38,10 +38,22 @@ internal class MpvPlayer(private val context: Context) {
     /** mpv missed an answer: it isn't asked again (each ask would hold the screen's thread [WAIT_MS] more). */
     @Volatile private var stuck = false
 
-    /** [block] on mpv's thread, waited for at most [waitMs]; [orElse] without mpv or when it doesn't answer in time. */
+    /**
+     * A start still under way on mpv's thread. The first one in a run sets up mpv's picture output and reads the device's
+     * subtitle fonts, which took longer than [WAIT_MS] on TVs (reports 482, 488, 489): the screen froze for that long and
+     * mpv was then given up on for the whole run. Nothing of a start is waited for now, and what is asked of mpv meanwhile
+     * runs after it, in order.
+     */
+    @Volatile private var starting: java.util.concurrent.Future<*>? = null
+
+    /** [block] on mpv's thread, waited for at most [waitMs]; [orElse] without mpv, when it doesn't answer in time, or during a start. */
     private fun <T> onMpv(orElse: T, waitMs: Long = WAIT_MS, block: (MPVLib) -> T): T {
         val m = mpv ?: return orElse
         if (stuck) return orElse
+        if (starting?.isDone == false) {
+            worker.execute { runCatching { block(m) } }
+            return orElse
+        }
         val job = worker.submit<T> { block(m) }
         return try {
             job.get(waitMs, java.util.concurrent.TimeUnit.MILLISECONDS)
@@ -74,6 +86,9 @@ internal class MpvPlayer(private val context: Context) {
     companion object {
         /** How long the screen's thread waits for one mpv call; a healthy one answers in milliseconds. */
         private const val WAIT_MS = 1_500L
+
+        /** How long a start may take on mpv's own thread before mpv counts as stuck (nothing waits for it meanwhile). */
+        private const val START_WAIT_MS = 20_000L
 
         /**
          * Whether this device can have the second player at all, without starting it: Android 8 or later, and this build's
@@ -108,6 +123,12 @@ internal class MpvPlayer(private val context: Context) {
                 m.setOptionString("demuxer-max-back-bytes", "0")
                 // Servers send TS in bursts with gaps of 8-9 s; a shorter wait read those as a dropped connection.
                 m.setOptionString("network-timeout", "30")
+                // The subtitle fonts: without a font configuration of its own, every start of the app read all of the
+                // device's fonts again (1.5 s and more on TVs); with one, what it finds is kept in the app's cache.
+                fontConfigDir()?.let { dir ->
+                    m.setOptionString("config", "yes")
+                    m.setOptionString("config-dir", dir)
+                }
                 m.init()
                 m.addObserver(observer)
                 m.observeProperty("paused-for-cache", MPVLib.MpvFormat.MPV_FORMAT_FLAG)
@@ -120,13 +141,37 @@ internal class MpvPlayer(private val context: Context) {
         }
     }
 
-    /** Plays [url] on [surface]; false when mpv isn't available here. */
+    /**
+     * The folder mpv reads its font configuration from: the device's fonts, and where to keep what it found in them.
+     * Null when it can't be written (mpv then reads the fonts at each start, as before).
+     */
+    private fun fontConfigDir(): String? = runCatching {
+        val dir = java.io.File(context.filesDir, "mpv").apply { mkdirs() }
+        val cache = java.io.File(context.cacheDir, "mpv-fonts").apply { mkdirs() }
+        val text = "<?xml version=\"1.0\"?>\n<!DOCTYPE fontconfig SYSTEM \"fonts.dtd\">\n<fontconfig>\n" +
+            "  <dir>/system/fonts</dir>\n  <cachedir>${cache.absolutePath}</cachedir>\n</fontconfig>\n"
+        java.io.File(dir, "fonts.conf").let { if (!it.exists() || it.readText() != text) it.writeText(text) }
+        dir.absolutePath
+    }.getOrNull()
+
+    /**
+     * Plays [url] on [surface]; false when mpv isn't available here. Not waited for ([starting]): [Listener.onPlaying]
+     * says it plays, [Listener.onStopped] that it couldn't (or that mpv didn't start within [START_WAIT_MS]).
+     */
     fun start(url: String, headers: Map<String, String>, userAgent: String, surface: Surface): Boolean {
         lib() ?: return false
-        attach(surface)
+        if (stuck) return false
         active = true
         started = false
-        return onMpv(false) { m ->
+        val began = android.os.SystemClock.elapsedRealtime()
+        // Done once everything queued before it has run on mpv's thread; until then nothing waits for mpv ([onMpv]).
+        val gate = java.util.concurrent.FutureTask<Unit> {
+            val took = android.os.SystemClock.elapsedRealtime() - began
+            if (took > WAIT_MS) app.tiviate.data.EventLog.note("Player", "The second player took ${took / 100 / 10f} s to start")
+        }
+        starting = gate
+        attach(surface)
+        onMpv(Unit) { m ->
             m.setPropertyString("user-agent", userAgent)
             // One header at a time: a value with a comma would split a comma list.
             m.command(arrayOf("change-list", "http-header-fields", "clr", ""))
@@ -135,8 +180,16 @@ internal class MpvPlayer(private val context: Context) {
             m.setPropertyBoolean("pause", false)
             m.setPropertyString("vid", "auto") // a channel after a hidden picture: its video again
             m.command(arrayOf("loadfile", url))
-            true
         }
+        worker.execute(gate)
+        main.postDelayed({
+            if (starting === gate && !gate.isDone && !stuck) {
+                stuck = true
+                app.tiviate.data.EventLog.problem("Player", "The second player stopped answering; the usual player takes the channels")
+                if (active) listener?.onStopped(true, "mpv didn't start")
+            }
+        }, START_WAIT_MS)
+        return true
     }
 
     fun attach(target: Surface) {

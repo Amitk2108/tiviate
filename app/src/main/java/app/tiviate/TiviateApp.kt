@@ -25,6 +25,12 @@ class TiviateApp : Application(), SingletonImageLoader.Factory {
         graph = AppGraph(this)
         // Owner (0.7.7): useful features on by default, also for earlier installs, once.
         graph.appScope.launch(kotlinx.coroutines.Dispatchers.IO) { graph.settings.turnOnNewDefaults() }
+        // A database SQLite found damaged started again (reports 337 and 483): the playlists saved from it come back.
+        graph.appScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+            runCatching {
+                app.tiviate.data.db.DamageGuard.restoreRescued(this@TiviateApp, app.tiviate.data.backup.Backup(graph.db, graph.settings, BuildConfig.VERSION_NAME)) { graph.playlists.syncChannels(it) }
+            }
+        }
         // A playlist deleted just before Tiviate was closed: its channels, films and guide go now (the playlist went at once).
         graph.appScope.launch(kotlinx.coroutines.Dispatchers.IO) { runCatching { graph.playlists.deleteLeftovers() } }
         // GitHub #202: quality copies named in new ways ("HD 1080 (B)") join their channel without waiting for a playlist update.

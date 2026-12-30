@@ -1525,5 +1525,15 @@
 "Tiviate is an independent project. It is not affiliated with any other IPTV app or provider, and contains none of their code, images or text.": "Tiviate 是一个独立项目。它与任何其他 IPTV 应用或提供商无关，也不包含它们的任何代码、图片或文字。",
 "Works on TVs with Android 9 and older. Newer Android opens apps at start-up only with \"Display over other apps\", which the Google Play version doesn't ask for.": "适用于 Android 9 及更早版本的电视。较新的 Android 仅在获得\"显示在其他应用上层\"权限时才会在开机时打开应用，而 Google Play 版本不会申请此权限。",
 "2. Update TVphile on Google Play first": "2. 请先在 Google Play 上更新 TVphile",
-"Version 1.6.0 or newer takes every setting along": "1.6.0 或更高版本会带走所有设置"
+"Version 1.6.0 or newer takes every setting along": "1.6.0 或更高版本会带走所有设置",
+"Whole pictures for the video decoder": "为视频解码器提供完整画面",
+"On: a .ts channel's picture reaches the decoder in one piece. Turn it off if a channel that played well doesn't any more.": "开启：.ts 频道的画面整幅送达解码器。如果原本播放正常的频道不再正常，请关闭。",
+"Each picture now reaches the video decoder in one piece.": "现在每幅画面都整幅送达视频解码器。",
+"Search on big playlists": "在大型播放列表中搜索",
+"A search no longer keeps the whole app waiting, and the film and series lists stay in place while it runs.": "搜索不再让整个应用等待，搜索进行时电影和剧集列表保持原位。",
+"Playlists survive a damaged database": "数据库损坏时播放列表得以保留",
+"If the device damages the database, the playlists, favourites and groups come back by themselves at the next start.": "如果设备损坏了数据库，播放列表、收藏和分组会在下次启动时自行恢复。",
+"The second player's first start, groups that loop from the last to the first, HLS channels without a picture, and joining a sync with a code.": "第二播放器的首次启动、从最后一个循环到第一个的分组、没有画面的 HLS 频道，以及用代码加入同步。",
+"TVphile sends problem reports by itself": "TVphile 会自动发送问题报告",
+"When a picture jerks or freezes, or the app closes, its log goes to the developer to find the cause. It names the device, the channels played and the provider's server. Logins are taken out. You can turn this off in Settings → About.": "当画面卡顿、定格或应用意外关闭时，其日志会发送给开发者以查找原因。日志包含设备、播放过的频道和提供商的服务器名称。登录信息会被去除。可在 设置 → 关于 中关闭。"
 }

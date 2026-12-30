@@ -128,13 +128,14 @@ carries it only locked, see below).
 
 ## Reports to the developer
 
-To help fix bugs, you can send a report from **Settings → About → Send a report to the developer**, or after Tiviate
-closed unexpectedly. Nothing is sent unless you choose to, or you turned on **Send crash and problem reports
-automatically** (off until you turn it on).
+To help fix bugs, Tiviate sends a report to the developer by itself when it closed unexpectedly, and when it notices a
+problem that is its own to fix, such as a stream it can't decode, a picture that jerks or freezes, or a broken search
+index (at most one such report a day). It says so once, before the first one can be sent, and **Settings → About → Send
+crash and problem reports automatically** turns it off at any time. Versions before 1.6.1 sent nothing by themselves
+unless you turned this on.
 
-With that turned on, Tiviate also sends a report by itself when it notices a problem that is its own to fix, such as a
-stream it can't decode or a broken search index, at most one such report a day. Problems on the provider's side (a
-channel that is down, an account that is busy) are not sent.
+Problems on the provider's side (a channel that is down, an account that is busy) are not sent by themselves. You can
+also send a report yourself from **Settings → About → Send a report to the developer**.
 
 A report holds:
 

@@ -154,6 +154,37 @@ class FrozenPictureWatch(private val limitMs: Long = 6_000) {
 }
 
 /**
+ * A picture that jerks: the decoder's pictures come too late and are left out while the sound plays on (Reddit, ex58). Viewers
+ * saw it and the log didn't. Two spans of [spanMs] in a row, playing without a stop, with a quarter of the pictures left out.
+ */
+class JerkWatch(private val spanMs: Long = 10_000) {
+    private var since = -1L
+    private var shown = 0L
+    private var late = 0L
+    private var bad = 0
+    private var reported = false
+
+    fun reset() { since = -1L; bad = 0; reported = false }
+
+    /** The pictures shown and left out so far. True once for each channel that is opened. */
+    fun onSample(nowMs: Long, playing: Boolean, shownNow: Long, lateNow: Long): Boolean {
+        if (reported) return false
+        // Waiting for data, paused, or a new decoder whose counts start again: a new span.
+        if (!playing || since < 0 || shownNow < shown || lateNow < late) {
+            since = if (playing) nowMs else -1L
+            shown = shownNow; late = lateNow; bad = 0
+            return false
+        }
+        if (nowMs - since < spanMs) return false
+        val pictures = shownNow - shown + lateNow - late
+        bad = if (pictures >= 100 && (lateNow - late) * 4 >= pictures) bad + 1 else 0
+        since = nowMs; shown = shownNow; late = lateNow
+        reported = bad >= 2
+        return reported
+    }
+}
+
+/**
  * GitHub #170 (Lenovo TB138FC, a 1080i50 TS channel): the tablet's video decoder handed its pictures back in the order they
  * were decoded, not the order they are shown, so the picture stuttered while VLC played it smoothly. Counts pictures that
  * come earlier in the stream than the one before (by under a second: a jump in the stream or a seek is more) within

@@ -348,4 +348,18 @@ class GuideTest {
         rule.waitUntil(3_000) { !rule.onAllNodesWithTagExists("guide_groups") }
         org.junit.Assert.assertTrue(rule.onAllNodesWithTagExists("guide_screen") && !rule.textExists("Press Back again to exit"))
     }
+
+    /** Reddit (Djjubee): the groups loop as the channel list does: Down on the last group goes to the first, Up on the first to the last. */
+    @Test
+    fun theGroupsListLoops() {
+        openGuide()
+        Remote.left()
+        rule.waitUntil(3_000) { rule.onAllNodesWithTagExists("guide_groups") }
+        rule.waitForIdle()
+        rule.downUntilFocused("Entertainment") // the last group
+        Remote.down()
+        rule.waitUntil(3_000) { runCatching { rule.onNodeWithTag("group_Favorites").assertIsFocused() }.isSuccess }
+        Remote.up()
+        rule.waitUntil(3_000) { runCatching { rule.onNodeWithTag("group_Entertainment").assertIsFocused() }.isSuccess }
+    }
 }

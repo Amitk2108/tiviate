@@ -1,4 +1,10 @@
 {
+  "1.6.1": [
+    {"title": "Whole pictures for the video decoder", "text": "Each picture now reaches the video decoder in one piece."},
+    {"title": "Search on big playlists", "text": "A search no longer keeps the whole app waiting, and the film and series lists stay in place while it runs."},
+    {"title": "Playlists survive a damaged database", "text": "If the device damages the database, the playlists, favourites and groups come back by themselves at the next start."},
+    {"title": "Fixes from your reports", "text": "The second player's first start, groups that loop from the last to the first, HLS channels without a picture, and joining a sync with a code."}
+  ],
   "1.6.0": [
     {"title": "Tiviate is now TVphile", "text": "Same app and features, with a new name and icon. It is on Google Play as TVphile too, where it updates by itself."},
     {"title": "Move to Google Play in one step", "text": "In the GitHub version: Settings → Move to TVphile on Google Play. Install it, then move everything with one button."},

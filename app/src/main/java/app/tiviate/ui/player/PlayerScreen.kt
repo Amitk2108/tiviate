@@ -389,6 +389,9 @@ fun PlayerScreen() {
         }
     }
 
+    // Discussion #184: tiviate://live leads back to the picture from the channel list and the options too, not only from other screens.
+    LaunchedEffect(Unit) { graph.openScreen.collect { if (it == Screen.Player) vm.close() } }
+
     var archiveSkipAt by remember { mutableLongStateOf(0L) }
     // A held Left/Right in the archive: a few steps a second whatever the remote's repeat rate, growing while held (GitHub #81).
     fun archiveSkip(native: AndroidKeyEvent, back: Boolean) {
@@ -583,6 +586,11 @@ fun PlayerScreen() {
                 when {
                     screenOff -> { if (native.action == AndroidKeyEvent.ACTION_DOWN) { screenOff = false; wakeKey = native.keyCode }; true }
                     wakeKey == native.keyCode -> { if (native.action == AndroidKeyEvent.ACTION_UP) wakeKey = null; true }
+                    // Discussion #184: a button set to a Favorites channel also plays it with the channel list or the options open.
+                    !inFullscreen && RemoteButtons.KEYS.any { k -> k.first == native.keyCode } && RemoteButtons.favoritePlace(settings.buttonActions[native.keyCode]) != null -> {
+                        if (native.action == AndroidKeyEvent.ACTION_DOWN && native.repeatCount == 0) { vm.close(); runAction(settings.buttonActions.getValue(native.keyCode)) }
+                        true
+                    }
                     else -> false
                 }
             }

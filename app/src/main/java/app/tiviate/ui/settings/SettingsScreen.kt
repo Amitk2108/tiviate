@@ -2425,8 +2425,14 @@ private fun PlayerSection() {
             ToggleRow(t("Tunneled playback"), settings.tunneling, { update { it.copy(tunneling = !it.tunneling) } }, tag = "setting_tunneling")
             ToggleRow(t("Use TextureView for the video"), settings.videoTextureView, { update { it.copy(videoTextureView = !it.videoTextureView) } }, tag = "setting_texture_view", caption = t("Keeps the last picture on screen while switching (some TVs turn green without it); may cost HDR or overlays on others."))
             ToggleRow(
-                t("Sync DVB subtitles to the picture (beta)"), settings.syncDvbSubtitles,
-                { update { it.copy(syncDvbSubtitles = !it.syncDvbSubtitles) } },
+                t("Whole pictures for the video decoder"), settings.ts.wholePictures,
+                { update { it.copy(ts = it.ts.copy(wholePictures = !it.ts.wholePictures)) } },
+                tag = "setting_whole_pictures",
+                caption = t("On: a .ts channel's picture reaches the decoder in one piece. Turn it off if a channel that played well doesn't any more."),
+            )
+            ToggleRow(
+                t("Sync DVB subtitles to the picture (beta)"), settings.ts.syncDvbSubtitles,
+                { update { it.copy(ts = it.ts.copy(syncDvbSubtitles = !it.ts.syncDvbSubtitles)) } },
                 tag = "setting_sync_dvb_subs",
                 caption = t("On: subtitle pages from providers that send them on another clock are put back on the stream's clock. Off keeps the player exactly as before."),
             )

@@ -1527,5 +1527,15 @@
 "Tiviate is an independent project. It is not affiliated with any other IPTV app or provider, and contains none of their code, images or text.": "Tiviate مشروع مستقل. لا يرتبط بأي تطبيق IPTV آخر أو أي مزوّد، ولا يحتوي على أي من شيفرتهم أو صورهم أو نصوصهم.",
 "Works on TVs with Android 9 and older. Newer Android opens apps at start-up only with \"Display over other apps\", which the Google Play version doesn't ask for.": "يعمل على أجهزة التلفاز بنظام Android 9 والأقدم. أنظمة Android الأحدث تفتح التطبيقات عند التشغيل فقط مع إذن \"الظهور فوق التطبيقات الأخرى\"، ونسخة Google Play لا تطلبه.",
 "2. Update TVphile on Google Play first": "2. حدّث TVphile على Google Play أولًا",
-"Version 1.6.0 or newer takes every setting along": "الإصدار 1.6.0 أو الأحدث ينقل كل الإعدادات"
+"Version 1.6.0 or newer takes every setting along": "الإصدار 1.6.0 أو الأحدث ينقل كل الإعدادات",
+"Whole pictures for the video decoder": "صور كاملة لوحدة فك ترميز الفيديو",
+"On: a .ts channel's picture reaches the decoder in one piece. Turn it off if a channel that played well doesn't any more.": "تشغيل: تصل صورة قناة ‎.ts إلى وحدة فك الترميز قطعة واحدة. أوقفه إذا لم تعد قناة كانت تعمل جيدًا تعمل.",
+"Each picture now reaches the video decoder in one piece.": "تصل كل صورة الآن إلى وحدة فك ترميز الفيديو قطعة واحدة.",
+"Search on big playlists": "البحث في القوائم الكبيرة",
+"A search no longer keeps the whole app waiting, and the film and series lists stay in place while it runs.": "لم يعد البحث يجعل التطبيق كله ينتظر، وتبقى قوائم الأفلام والمسلسلات في مكانها أثناء البحث.",
+"Playlists survive a damaged database": "القوائم تنجو من تلف قاعدة البيانات",
+"If the device damages the database, the playlists, favourites and groups come back by themselves at the next start.": "إذا أتلف الجهاز قاعدة البيانات، تعود القوائم والمفضلة والمجموعات من تلقاء نفسها عند التشغيل التالي.",
+"The second player's first start, groups that loop from the last to the first, HLS channels without a picture, and joining a sync with a code.": "أول تشغيل للمشغل الثاني، والمجموعات التي تدور من الأخيرة إلى الأولى، وقنوات HLS بلا صورة، والانضمام إلى المزامنة برمز.",
+"TVphile sends problem reports by itself": "يرسل TVphile تقارير المشكلات تلقائيًا",
+"When a picture jerks or freezes, or the app closes, its log goes to the developer to find the cause. It names the device, the channels played and the provider's server. Logins are taken out. You can turn this off in Settings → About.": "عندما تتقطع الصورة أو تتجمد، أو يُغلق التطبيق، يُرسل سجله إلى المطوّر لمعرفة السبب. يذكر السجل الجهاز والقنوات التي شُغّلت وخادم المزوّد. تُحذف بيانات الدخول. يمكنك إيقاف ذلك من الإعدادات ← حول."
 }

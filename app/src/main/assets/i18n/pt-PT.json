@@ -1525,5 +1525,15 @@
 "Tiviate is an independent project. It is not affiliated with any other IPTV app or provider, and contains none of their code, images or text.": "O Tiviate é um projeto independente. Não tem ligação a nenhuma outra app de IPTV nem fornecedor, e não contém nada do código, das imagens ou dos textos deles.",
 "Works on TVs with Android 9 and older. Newer Android opens apps at start-up only with \"Display over other apps\", which the Google Play version doesn't ask for.": "Funciona em TVs com Android 9 ou anterior. O Android mais recente só abre apps ao ligar com \"Sobrepor a outras apps\", que a versão do Google Play não pede.",
 "2. Update TVphile on Google Play first": "2. Primeiro atualize o TVphile no Google Play",
-"Version 1.6.0 or newer takes every setting along": "A versão 1.6.0 ou mais recente leva todas as definições"
+"Version 1.6.0 or newer takes every setting along": "A versão 1.6.0 ou mais recente leva todas as definições",
+"Whole pictures for the video decoder": "Imagens inteiras para o descodificador de vídeo",
+"On: a .ts channel's picture reaches the decoder in one piece. Turn it off if a channel that played well doesn't any more.": "Ativado: a imagem de um canal .ts chega ao descodificador numa só peça. Desative se um canal que funcionava bem deixar de funcionar.",
+"Each picture now reaches the video decoder in one piece.": "Cada imagem chega agora ao descodificador de vídeo numa só peça.",
+"Search on big playlists": "Pesquisa em listas grandes",
+"A search no longer keeps the whole app waiting, and the film and series lists stay in place while it runs.": "Uma pesquisa já não deixa a aplicação inteira à espera, e as listas de filmes e séries ficam no lugar enquanto decorre.",
+"Playlists survive a damaged database": "As listas sobrevivem a uma base de dados danificada",
+"If the device damages the database, the playlists, favourites and groups come back by themselves at the next start.": "Se o dispositivo danificar a base de dados, as listas, os favoritos e os grupos voltam sozinhos no arranque seguinte.",
+"The second player's first start, groups that loop from the last to the first, HLS channels without a picture, and joining a sync with a code.": "O primeiro arranque do segundo leitor, grupos que dão a volta do último para o primeiro, canais HLS sem imagem e a adesão a uma sincronização com um código.",
+"TVphile sends problem reports by itself": "O TVphile envia relatórios de problemas sozinho",
+"When a picture jerks or freezes, or the app closes, its log goes to the developer to find the cause. It names the device, the channels played and the provider's server. Logins are taken out. You can turn this off in Settings → About.": "Quando uma imagem dá saltos ou congela, ou a aplicação fecha, o registo dela vai para o programador encontrar a causa. Indica o dispositivo, os canais reproduzidos e o servidor do fornecedor. Os dados de acesso são retirados. Pode desativar isto em Definições → Acerca."
 }

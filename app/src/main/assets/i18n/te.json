@@ -1527,5 +1527,15 @@
 "Tiviate is an independent project. It is not affiliated with any other IPTV app or provider, and contains none of their code, images or text.": "Tiviate ఒక స్వతంత్ర ప్రాజెక్ట్. ఇది వేరే ఏ IPTV యాప్‌తో లేదా ప్రొవైడర్‌తో సంబంధం లేదు, వారి కోడ్, చిత్రాలు లేదా టెక్స్ట్ ఏవీ ఇందులో లేవు.",
 "Works on TVs with Android 9 and older. Newer Android opens apps at start-up only with \"Display over other apps\", which the Google Play version doesn't ask for.": "Android 9 మరియు పాత టీవీలలో పనిచేస్తుంది. కొత్త Android ప్రారంభంలో యాప్‌లను \"ఇతర యాప్‌లపై చూపించు\" అనుమతి ఉంటేనే తెరుస్తుంది, దాన్ని Google Play వెర్షన్ అడగదు.",
 "2. Update TVphile on Google Play first": "2. ముందు Google Play లో TVphile అప్‌డేట్ చేయండి",
-"Version 1.6.0 or newer takes every setting along": "వెర్షన్ 1.6.0 లేదా కొత్తది అన్ని సెట్టింగ్‌లను తీసుకెళ్తుంది"
+"Version 1.6.0 or newer takes every setting along": "వెర్షన్ 1.6.0 లేదా కొత్తది అన్ని సెట్టింగ్‌లను తీసుకెళ్తుంది",
+"Whole pictures for the video decoder": "వీడియో డీకోడర్‌కు పూర్తి చిత్రాలు",
+"On: a .ts channel's picture reaches the decoder in one piece. Turn it off if a channel that played well doesn't any more.": "ఆన్: .ts ఛానెల్ చిత్రం డీకోడర్‌కు ఒకే ముక్కగా చేరుతుంది. బాగా ప్లే అయిన ఛానెల్ ఇప్పుడు కాకపోతే ఆఫ్ చేయండి.",
+"Each picture now reaches the video decoder in one piece.": "ప్రతి చిత్రం ఇప్పుడు వీడియో డీకోడర్‌కు ఒకే ముక్కగా చేరుతుంది.",
+"Search on big playlists": "పెద్ద ప్లేలిస్ట్‌లలో శోధన",
+"A search no longer keeps the whole app waiting, and the film and series lists stay in place while it runs.": "శోధన ఇకపై మొత్తం యాప్‌ను వేచి ఉంచదు, అది జరుగుతున్నప్పుడు సినిమాలు, సిరీస్ జాబితాలు స్థానంలోనే ఉంటాయి.",
+"Playlists survive a damaged database": "డేటాబేస్ దెబ్బతిన్నా ప్లేలిస్ట్‌లు నిలుస్తాయి",
+"If the device damages the database, the playlists, favourites and groups come back by themselves at the next start.": "పరికరం డేటాబేస్‌ను దెబ్బతీస్తే, ప్లేలిస్ట్‌లు, ఇష్టమైనవి, సమూహాలు తదుపరి ప్రారంభంలో వాటంతట అవే తిరిగి వస్తాయి.",
+"The second player's first start, groups that loop from the last to the first, HLS channels without a picture, and joining a sync with a code.": "రెండవ ప్లేయర్ మొదటి ప్రారంభం, చివరి నుండి మొదటికి తిరిగే సమూహాలు, చిత్రం లేని HLS ఛానెళ్లు, కోడ్‌తో సింక్‌లో చేరడం.",
+"TVphile sends problem reports by itself": "TVphile సమస్య నివేదికలను తానే పంపుతుంది",
+"When a picture jerks or freezes, or the app closes, its log goes to the developer to find the cause. It names the device, the channels played and the provider's server. Logins are taken out. You can turn this off in Settings → About.": "చిత్రం తడబడినా, ఆగిపోయినా, లేదా యాప్ మూసుకుపోయినా, కారణం కనుగొనడానికి దాని లాగ్ డెవలపర్‌కు వెళ్తుంది. అందులో పరికరం, ప్లే చేసిన ఛానెళ్లు, ప్రొవైడర్ సర్వర్ పేరు ఉంటాయి. లాగిన్ వివరాలు తీసివేయబడతాయి. సెట్టింగ్‌లు → గురించి లో దీన్ని ఆఫ్ చేయవచ్చు."
 }

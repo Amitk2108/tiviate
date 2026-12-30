@@ -226,9 +226,13 @@ interface ChannelDao {
     @Query("SELECT c.* FROM channel c WHERE c.playlistId = :playlistId AND c.number = :number AND c.hidden = 0 AND ${ChannelQuery.KIDS_OK} ORDER BY c.sortIndex LIMIT 1")
     suspend fun byNumber(playlistId: Long, number: Int): ChannelEntity?
 
+    /**
+     * The index is asked once, in a subquery. Joined to it, a database without statistics walked the playlist and asked
+     * the index again for every channel: 200 s for one search on a big list, with every other screen waiting (report 485).
+     */
     @Query(
-        """SELECT c.* FROM channel c JOIN channel_fts ON c.id = channel_fts.rowid
-           WHERE channel_fts MATCH :ftsQuery AND c.playlistId = :playlistId AND ${ChannelQuery.VISIBLE}
+        """SELECT c.* FROM channel c
+           WHERE c.id IN (SELECT rowid FROM channel_fts WHERE channel_fts MATCH :ftsQuery) AND c.playlistId = :playlistId AND ${ChannelQuery.VISIBLE}
            ORDER BY c.sortIndex LIMIT :limit""",
     )
     suspend fun search(playlistId: Long, ftsQuery: String, limit: Int = 50): List<ChannelEntity>
@@ -255,8 +259,8 @@ interface ChannelDao {
 
     /** [search] with the shortest names first, so a network's own channels ("FOX 5") aren't cut off by its many others in a big list. */
     @Query(
-        """SELECT c.* FROM channel c JOIN channel_fts ON c.id = channel_fts.rowid
-           WHERE channel_fts MATCH :ftsQuery AND c.playlistId = :playlistId AND ${ChannelQuery.VISIBLE}
+        """SELECT c.* FROM channel c
+           WHERE c.id IN (SELECT rowid FROM channel_fts WHERE channel_fts MATCH :ftsQuery) AND c.playlistId = :playlistId AND ${ChannelQuery.VISIBLE}
            ORDER BY length(c.name), c.sortIndex LIMIT :limit""",
     )
     suspend fun searchShortest(playlistId: Long, ftsQuery: String, limit: Int = 200): List<ChannelEntity>

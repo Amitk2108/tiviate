@@ -110,6 +110,20 @@ class DaoTest {
         assertEquals(listOf("Star Sports 1"), db.channels().search(playlistId, "spo*").map { it.name })
     }
 
+    /** Report 485: without statistics the database walked the playlist and asked the text index again for every channel (200 s). */
+    @Test
+    fun searchAsksTheIndexOnceOnABigList() = runTest {
+        val other = db.playlists().insert(PlaylistEntity(name = "Q", type = PlaylistType.M3U_URL, url = "http://h/q.m3u"))
+        db.channels().insertAll((1..12_000).map { channel(it, "A").copy(name = "Sport $it") })
+        db.channels().insertAll((1..12_000).map { channel(it, "A").copy(playlistId = other, name = "News $it") })
+        val started = System.nanoTime()
+        assertEquals("a playlist without the word", emptyList<String>(), db.channels().search(other, "sport*").map { it.name })
+        assertEquals(50, db.channels().search(playlistId, "sport*").size)
+        assertEquals(200, db.channels().searchShortest(playlistId, "sport*").size)
+        val ms = (System.nanoTime() - started) / 1_000_000
+        assertTrue("the searches took $ms ms", ms < 1_500)
+    }
+
     @Test
     fun byNumberFindsChannel() = runTest {
         db.channels().insertAll(listOf(channel(7, "A")))
