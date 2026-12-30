@@ -1,9 +1,11 @@
 package app.tiviate.ui.library
 
+import app.tiviate.ui.theme.AppTextStyle
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.fillMaxHeight
 import app.tiviate.ui.components.roomForFocus
 import app.tiviate.ui.components.FocusRoom
 import androidx.compose.foundation.background
@@ -278,10 +280,10 @@ fun SeriesDetailsScreen(playlistId: Long, seriesId: Long) {
         actions = { first ->
             when {
                 failed -> {
-                    Text(t("The episodes couldn't be loaded."), style = TextStyle(color = Tokens.Danger, fontSize = Tokens.BodySize))
+                    Text(t("The episodes couldn't be loaded."), style = AppTextStyle(color = Tokens.Danger, fontSize = Tokens.BodySize))
                     ActionButton(t("Try again"), { attempt++ }, first, tag = "series_retry")
                 }
-                info == null -> Text(t("Loading episodes…"), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize))
+                info == null -> Text(t("Loading episodes…"), style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize))
                 start != null -> {
                     val e = start.episode
                     val label = when {
@@ -342,10 +344,10 @@ private fun ratingBadges(r: Ratings?) = listOfNotNull(r?.imdb?.let { "details_im
 /** A section's name over its row, as in Search and Settings. */
 @Composable
 private fun SectionTitle(text: String) {
-    Text(text, style = TextStyle(color = Tokens.Text, fontSize = 17.sp, fontWeight = FontWeight.Bold))
+    Text(text, style = AppTextStyle(color = Tokens.Text, fontSize = 17.sp, fontWeight = FontWeight.Bold))
 }
 
-/** The cast: portrait photos with the name and the part; OK opens a person's page. */
+/** The cast: wide cards, the photo (or the first letter) beside the name and the part; OK opens a person's page. */
 @Composable
 private fun CastRow(cast: List<TmdbCast>, onPerson: (Long) -> Unit) {
     val graph = LocalGraph.current
@@ -353,15 +355,15 @@ private fun CastRow(cast: List<TmdbCast>, onPerson: (Long) -> Unit) {
         SectionTitle(t("Cast"))
         LazyRow(Modifier.roomForFocus(), contentPadding = FocusRoom, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             itemsIndexed(cast.take(15), key = { _, c -> c.id }) { i, c ->
-                FocusSurface(onClick = { onPerson(c.id) }, modifier = Modifier.width(112.dp).testTag("details_cast_$i"), shape = RoundedCornerShape(14.dp), scale = 1.05f) {
-                    Column {
-                        Box(Modifier.fillMaxWidth().aspectRatio(2f / 3f).background(Tokens.Raised), contentAlignment = Alignment.Center) {
-                            Text(c.name.take(1), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.TitleSize))
+                FocusSurface(onClick = { onPerson(c.id) }, modifier = Modifier.width(250.dp).testTag("details_cast_$i"), shape = RoundedCornerShape(14.dp), scale = 1.04f, edge = Tokens.TileEdge) {
+                    Row(Modifier.height(84.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Box(Modifier.fillMaxHeight().aspectRatio(2f / 3f).background(Tokens.Raised), contentAlignment = Alignment.Center) {
+                            Text(c.name.take(1), style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.TitleSize))
                             RemoteImage(graph.meta.image(c.photo, "w185"), Modifier.fillMaxSize())
                         }
-                        Column(Modifier.padding(horizontal = 8.dp, vertical = 7.dp)) {
-                            Text(c.name, maxLines = 2, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Text, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold))
-                            c.character?.let { Text(it, maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize)) }
+                        Column(Modifier.weight(1f).padding(horizontal = 12.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                            Text(c.name, maxLines = 2, overflow = TextOverflow.Ellipsis, style = AppTextStyle(color = Tokens.Text, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold))
+                            c.character?.let { Text(it, maxLines = 1, overflow = TextOverflow.Ellipsis, style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize)) }
                         }
                     }
                 }
@@ -440,7 +442,7 @@ private fun IconAction(icon: androidx.compose.ui.graphics.vector.ImageVector, la
     FocusSurface(onClick = onClick, modifier = Modifier.widthIn(min = 72.dp, max = 96.dp).testTag(tag), container = androidx.compose.ui.graphics.Color.Transparent, shape = RoundedCornerShape(14.dp), scale = 1f) {
         Column(Modifier.align(Alignment.Center).padding(vertical = 8.dp, horizontal = 4.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Icon(icon, contentDescription = null, tint = Tokens.Text, modifier = Modifier.size(26.dp))
-            Text(label, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center, style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.Medium))
+            Text(label, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center, style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.Medium))
         }
     }
 }
@@ -565,36 +567,38 @@ private fun Episodes(
 private fun SeasonTab(n: Int, count: Int, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
     FocusSurface(
         onClick = onClick, modifier = modifier.testTag("series_season_$n"), shape = Tokens.PillShape, scale = 1.04f,
-        container = if (selected) Tokens.Selected else Tokens.Surface,
+        container = if (selected) Tokens.Cyan else Tokens.Surface, focusedContainer = if (selected) Tokens.Text else Tokens.Focused,
+        edge = if (selected) null else Tokens.TileEdge,
     ) {
         Row(Modifier.padding(horizontal = 16.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(tf("Season %d", n), maxLines = 1, style = TextStyle(color = if (selected) Tokens.Cyan else Tokens.Text, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold))
-            Text("$count", maxLines = 1, style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.Bold))
+            Text(tf("Season %d", n), maxLines = 1, style = AppTextStyle(color = if (selected) Tokens.Background else Tokens.Text, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold))
+            Text("$count", maxLines = 1, style = AppTextStyle(color = if (selected) Tokens.Background else Tokens.TextSecondary, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.Bold))
         }
     }
 }
 
-/** An episode on a TV: its picture (the series' poster without one) with how far it was watched, number and title, length, the start of its story. */
+/** An episode on a TV: a wide card, its picture (the series' poster without one, how far it was watched) beside number and title, length, the start of its story. */
 @Composable
 private fun EpisodeCard(e: XtreamEpisode, prog: WatchProgressEntity?, watched: Boolean, at: Long, fallback: String?, modifier: Modifier, onLongClick: (() -> Unit)?, onClick: () -> Unit) {
     var focused by remember { mutableStateOf(false) }
     FocusSurface(
         onClick = onClick, onLongClick = onLongClick,
-        modifier = modifier.width(272.dp).zIndex(if (focused) 1f else 0f).onFocusChanged { focused = it.isFocused },
-        shape = RoundedCornerShape(16.dp), scale = 1.04f,
+        modifier = modifier.width(380.dp).zIndex(if (focused) 1f else 0f).onFocusChanged { focused = it.isFocused },
+        shape = RoundedCornerShape(16.dp), scale = 1.04f, edge = Tokens.TileEdge,
     ) {
-        Column {
-            Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).background(Tokens.Raised), contentAlignment = Alignment.Center) {
-                Text("E${e.episode}", style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.TitleSize, fontWeight = FontWeight.Bold))
+        Row(Modifier.height(108.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.fillMaxHeight().aspectRatio(16f / 9f).background(Tokens.Raised), contentAlignment = Alignment.Center) {
+                Text("E${e.episode}", style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.TitleSize, fontWeight = FontWeight.Bold))
                 RemoteImage(e.image ?: fallback, Modifier.fillMaxSize())
+                Icon(Icons.Rounded.PlayArrow, contentDescription = null, tint = Tokens.Text, modifier = Modifier.size(30.dp).background(Tokens.Scrim, CircleShape).padding(5.dp))
                 if (watched) Box(
                     Modifier.align(Alignment.TopEnd).padding(8.dp).size(26.dp).background(Tokens.Background.copy(alpha = 0.8f), CircleShape),
                     contentAlignment = Alignment.Center,
                 ) { Icon(Icons.Rounded.Check, contentDescription = t("Watched"), tint = Tokens.Cyan, modifier = Modifier.size(16.dp)) }
                 if (at > 0 && prog != null) ProgressLine((at.toFloat() / prog.durationMs.coerceAtLeast(1)).coerceIn(0f, 1f), Modifier.align(Alignment.BottomStart))
             }
-            Column(Modifier.padding(horizontal = 12.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                Text("${e.episode}. ${e.title}", maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold))
+            Column(Modifier.weight(1f).padding(horizontal = 12.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Text("E${e.episode} · ${e.title}", maxLines = 1, overflow = TextOverflow.Ellipsis, style = AppTextStyle(color = Tokens.Text, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold))
                 val facts = listOfNotNull(
                     e.airDate,
                     when {
@@ -603,8 +607,8 @@ private fun EpisodeCard(e: XtreamEpisode, prog: WatchProgressEntity?, watched: B
                         else -> e.durationSec?.let { runtime(it) }
                     },
                 )
-                if (facts.isNotEmpty()) Text(facts.joinToString("  ·  "), maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
-                Text(e.plot.orEmpty(), maxLines = 2, minLines = 2, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize, lineHeight = 17.sp))
+                if (facts.isNotEmpty()) Text(facts.joinToString("  ·  "), maxLines = 1, overflow = TextOverflow.Ellipsis, style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
+                Text(e.plot.orEmpty(), maxLines = 2, overflow = TextOverflow.Ellipsis, style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize, lineHeight = 17.sp))
             }
         }
     }
@@ -616,7 +620,7 @@ private fun EpisodeRow(e: XtreamEpisode, prog: WatchProgressEntity?, watched: Bo
     FocusSurface(onClick = onClick, onLongClick = onLongClick, modifier = modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp), scale = 1f) {
         Row(Modifier.padding(10.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Box(Modifier.width(132.dp).aspectRatio(16f / 9f).clip(RoundedCornerShape(10.dp)).background(Tokens.Raised), contentAlignment = Alignment.Center) {
-                Text("E${e.episode}", style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize, fontWeight = FontWeight.Bold))
+                Text("E${e.episode}", style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize, fontWeight = FontWeight.Bold))
                 RemoteImage(e.image ?: fallback, Modifier.fillMaxSize())
                 if (watched) Box(
                     Modifier.align(Alignment.TopEnd).padding(6.dp).size(22.dp).background(Tokens.Background.copy(alpha = 0.8f), CircleShape),
@@ -625,7 +629,7 @@ private fun EpisodeRow(e: XtreamEpisode, prog: WatchProgressEntity?, watched: Bo
                 if (at > 0 && prog != null) ProgressLine((at.toFloat() / prog.durationMs.coerceAtLeast(1)).coerceIn(0f, 1f), Modifier.align(Alignment.BottomStart))
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                Text("${e.episode}. ${e.title}", maxLines = 2, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold))
+                Text("${e.episode}. ${e.title}", maxLines = 2, overflow = TextOverflow.Ellipsis, style = AppTextStyle(color = Tokens.Text, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold))
                 val facts = listOfNotNull(
                     when {
                         watched -> t("Watched")
@@ -634,8 +638,8 @@ private fun EpisodeRow(e: XtreamEpisode, prog: WatchProgressEntity?, watched: Bo
                     },
                     e.airDate,
                 )
-                if (facts.isNotEmpty()) Text(facts.joinToString("  ·  "), maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
-                e.plot?.takeIf { it.isNotBlank() }?.let { Text(it, maxLines = 2, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize, lineHeight = 17.sp)) }
+                if (facts.isNotEmpty()) Text(facts.joinToString("  ·  "), maxLines = 1, overflow = TextOverflow.Ellipsis, style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
+                e.plot?.takeIf { it.isNotBlank() }?.let { Text(it, maxLines = 2, overflow = TextOverflow.Ellipsis, style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize, lineHeight = 17.sp)) }
             }
         }
     }
@@ -646,10 +650,10 @@ private fun EpisodeRow(e: XtreamEpisode, prog: WatchProgressEntity?, watched: Bo
 private fun PosterArt(poster: String?, title: String, width: Dp) {
     Box(
         Modifier.width(width).aspectRatio(2f / 3f).clip(RoundedCornerShape(18.dp)).background(Tokens.Raised)
-            .border(1.dp, Tokens.Outline, RoundedCornerShape(18.dp)).testTag("details_poster"),
+            .border(1.dp, Tokens.Cyan.copy(alpha = 0.45f), RoundedCornerShape(18.dp)).testTag("details_poster"),
         contentAlignment = Alignment.Center,
     ) {
-        Text(title.take(1), style = TextStyle(color = Tokens.TextSecondary, fontSize = 48.sp, fontWeight = FontWeight.Bold))
+        Text(title.take(1), style = AppTextStyle(color = Tokens.TextSecondary, fontSize = 48.sp, fontWeight = FontWeight.Bold))
         RemoteImage(poster, Modifier.fillMaxSize())
     }
 }
@@ -685,19 +689,19 @@ private fun DetailsLayout(
         val heading = @Composable {
             // The group, unless the facts already say it (a group named after the genre).
             kicker?.takeIf { k -> k.isNotBlank() && parts.none { it.equals(k, ignoreCase = true) } }?.let {
-                Text(it, maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Cyan, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.Bold))
+                Text(it, maxLines = 1, overflow = TextOverflow.Ellipsis, style = AppTextStyle(color = Tokens.Cyan, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.Bold))
             }
-            Text(title, maxLines = 2, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Text, fontSize = if (narrow) Tokens.TitleSize else 34.sp, fontWeight = FontWeight.ExtraBold, lineHeight = if (narrow) 30.sp else 40.sp, letterSpacing = (-0.3).sp))
+            Text(title, maxLines = 2, overflow = TextOverflow.Ellipsis, style = AppTextStyle(color = Tokens.Text, fontSize = if (narrow) Tokens.TitleSize else 34.sp, fontWeight = FontWeight.ExtraBold, lineHeight = if (narrow) 30.sp else 40.sp, letterSpacing = (-0.3).sp))
             MetaLine(parts, if (badges.any { it.first == "details_imdb" }) null else rating, badges)
         }
         val body = @Composable {
-            plot?.let { Text(it, maxLines = if (narrow) 6 else 3, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize, lineHeight = 22.sp)) }
-            director?.takeIf { it.isNotBlank() }?.let { Text(tf("Director: %s", it), maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize)) }
-            castNames?.takeIf { it.isNotBlank() }?.let { Text(tf("Cast: %s", it), maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize)) }
+            plot?.let { Text(it, maxLines = if (narrow) 6 else 3, overflow = TextOverflow.Ellipsis, style = AppTextStyle(color = Tokens.Text, fontSize = Tokens.BodySize, lineHeight = 22.sp)) }
+            director?.takeIf { it.isNotBlank() }?.let { Text(tf("Director: %s", it), maxLines = 1, overflow = TextOverflow.Ellipsis, style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize)) }
+            castNames?.takeIf { it.isNotBlank() }?.let { Text(tf("Cast: %s", it), maxLines = 1, overflow = TextOverflow.Ellipsis, style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize)) }
             watched?.let { (part, left) ->
                 Row(Modifier.padding(top = 2.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     ProgressLine(part, Modifier.width(180.dp), height = 4.dp)
-                    Text(left, style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold))
+                    Text(left, style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold))
                 }
             }
             Box(Modifier.padding(top = 4.dp)) { Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { actions(firstAction) } }
@@ -710,7 +714,7 @@ private fun DetailsLayout(
                 Text(
                     t("More details, pictures and cast: add a free TMDB key") + "  ›",
                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
-                    style = TextStyle(color = Tokens.Cyan, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold),
+                    style = AppTextStyle(color = Tokens.Cyan, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold),
                 )
             }
         }

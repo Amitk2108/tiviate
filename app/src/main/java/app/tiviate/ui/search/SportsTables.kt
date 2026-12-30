@@ -1,5 +1,6 @@
 package app.tiviate.ui.search
 
+import app.tiviate.ui.theme.AppTextStyle
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -107,9 +108,9 @@ fun StandingsScreen(start: String?) {
 
     Box(Modifier.fillMaxSize().background(Tokens.Background).testTag("sports_standings")) {
         Column(Modifier.fillMaxSize().padding(start = Tokens.SafeMargin, end = Tokens.SafeMargin, top = Tokens.SafeMargin), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(t("Standings"), style = TextStyle(color = Tokens.Text, fontSize = Tokens.TitleSize, fontWeight = FontWeight.ExtraBold))
+            Text(t("Standings"), style = AppTextStyle(color = Tokens.Text, fontSize = Tokens.TitleSize, fontWeight = FontWeight.ExtraBold))
             if (leagues.isEmpty()) {
-                Text(t("None of your leagues has a table. Pick leagues in Settings → Sports."), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize))
+                Text(t("None of your leagues has a table. Pick leagues in Settings → Sports."), style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize))
                 return@Column
             }
             LazyRow(Modifier.roomForFocus(), contentPadding = FocusRoom, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -119,8 +120,8 @@ fun StandingsScreen(start: String?) {
             }
             val tb = table
             when {
-                tb == null -> Text(t("Loading…"), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize))
-                tb.groups.isEmpty() -> Text(t("No table for this league yet."), modifier = Modifier.testTag("standings_empty"), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize))
+                tb == null -> Text(t("Loading…"), style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize))
+                tb.groups.isEmpty() -> Text(t("No table for this league yet."), modifier = Modifier.testTag("standings_empty"), style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize))
                 else -> BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
                     val wide = maxWidth > 640.dp
                     LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(4.dp), contentPadding = PaddingValues(top = 8.dp, bottom = Tokens.SafeMargin)) {
@@ -162,7 +163,7 @@ private val COLUMN = 44.dp
 @Composable
 private fun TableHeader(g: Standings.Group, wide: Boolean) {
     Column(Modifier.fillMaxWidth().padding(top = 10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        if (g.name.isNotBlank()) Text(g.name, style = TextStyle(color = Tokens.Text, fontSize = 17.sp, fontWeight = FontWeight.Bold))
+        if (g.name.isNotBlank()) Text(g.name, style = AppTextStyle(color = Tokens.Text, fontSize = 17.sp, fontWeight = FontWeight.Bold))
         Row(Modifier.fillMaxWidth().padding(start = 18.dp, end = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Text("#", modifier = Modifier.width(30.dp), style = headerStyle())
             Text(t("Team"), modifier = Modifier.weight(1f).padding(start = 40.dp), style = headerStyle())
@@ -184,10 +185,10 @@ private fun TableRow(row: Standings.Row, draws: Boolean, wide: Boolean, followed
         Row(Modifier.fillMaxWidth().heightIn(min = 44.dp), verticalAlignment = Alignment.CenterVertically) {
             // The zone (Champions League, relegation) as a coloured edge.
             Box(Modifier.width(6.dp).height(36.dp).background(row.zoneColor?.let { Color(0xFF000000 or it.toLong()) } ?: Color.Transparent, RoundedCornerShape(3.dp)))
-            Text("${row.position}", modifier = Modifier.padding(start = 12.dp).width(30.dp), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize, fontWeight = FontWeight.Bold))
+            Text("${row.position}", modifier = Modifier.padding(start = 12.dp).width(30.dp), style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize, fontWeight = FontWeight.Bold))
             TeamLogo(row.logo, row.short, 28.dp)
             Row(Modifier.weight(1f).padding(start = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(row.name, modifier = Modifier.weight(1f, fill = false), maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold))
+                Text(row.name, modifier = Modifier.weight(1f, fill = false), maxLines = 1, overflow = TextOverflow.Ellipsis, style = AppTextStyle(color = Tokens.Text, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold))
                 if (followed) Icon(Icons.Rounded.Star, contentDescription = t("Following"), tint = Tokens.Selector, modifier = Modifier.size(15.dp))
             }
             Cell(row.played)
@@ -207,17 +208,17 @@ private fun TableRow(row: Standings.Row, draws: Boolean, wide: Boolean, followed
 private fun Cell(text: String?, header: Boolean = false, bold: Boolean = false, width: Dp = COLUMN) {
     Text(
         text ?: "–", modifier = Modifier.width(width), textAlign = TextAlign.Center, maxLines = 1,
-        style = if (header) headerStyle() else TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize, fontWeight = if (bold) FontWeight.ExtraBold else FontWeight.Medium),
+        style = if (header) headerStyle() else AppTextStyle(color = Tokens.Text, fontSize = Tokens.BodySize, fontWeight = if (bold) FontWeight.ExtraBold else FontWeight.Medium),
     )
 }
 
-private fun headerStyle() = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.Bold)
+private fun headerStyle() = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.Bold)
 
 @Composable
 internal fun SportsToast(text: String, modifier: Modifier) {
     Text(
         text, modifier = modifier.padding(24.dp).background(Tokens.Raised, Tokens.PillShape).padding(horizontal = 20.dp, vertical = 10.dp).testTag("sports_toast"),
-        style = TextStyle(color = Tokens.Cyan, fontSize = Tokens.BodySize, fontWeight = FontWeight.Medium),
+        style = AppTextStyle(color = Tokens.Cyan, fontSize = Tokens.BodySize, fontWeight = FontWeight.Medium),
     )
 }
 
@@ -244,15 +245,15 @@ fun MyTeamsScreen() {
 
     Column(Modifier.fillMaxSize().background(Tokens.Background).padding(start = Tokens.SafeMargin, end = Tokens.SafeMargin, top = Tokens.SafeMargin).testTag("sports_my_teams"), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            Text(t("My teams"), modifier = Modifier.weight(1f), style = TextStyle(color = Tokens.Text, fontSize = Tokens.TitleSize, fontWeight = FontWeight.ExtraBold))
+            Text(t("My teams"), modifier = Modifier.weight(1f), style = AppTextStyle(color = Tokens.Text, fontSize = Tokens.TitleSize, fontWeight = FontWeight.ExtraBold))
             ActionButton(t("Add a team"), { nav.push(Screen.Standings(null)) }, Modifier.focusRequester(add), tag = "my_teams_add", icon = Icons.Rounded.Add)
         }
         if (!settings.sports.sportsScores) {
-            Text(t("For scores and every game of your leagues, turn on Settings → Sports."), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize))
+            Text(t("For scores and every game of your leagues, turn on Settings → Sports."), style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize))
             return@Column
         }
         if (follows.isEmpty()) {
-            Text(t("None yet: add a team from Standings, or hold OK on a game in Sports."), modifier = Modifier.testTag("my_teams_empty"), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize))
+            Text(t("None yet: add a team from Standings, or hold OK on a game in Sports."), modifier = Modifier.testTag("my_teams_empty"), style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize))
             return@Column
         }
         LazyColumn(Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(20.dp), contentPadding = PaddingValues(top = 8.dp, bottom = Tokens.SafeMargin)) {
@@ -302,11 +303,11 @@ private fun TeamBlock(team: FollowedTeam, hideScores: Boolean, onFocusTarget: (F
             Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 TeamLogo(own?.logo ?: place?.let { (g, i) -> g.rows[i].logo }, own?.short ?: team.name, 44.dp)
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                    Text(team.name, maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Text, fontSize = Tokens.HeadingSize, fontWeight = FontWeight.Bold))
+                    Text(team.name, maxLines = 1, overflow = TextOverflow.Ellipsis, style = AppTextStyle(color = Tokens.Text, fontSize = Tokens.HeadingSize, fontWeight = FontWeight.Bold))
                     val line = listOfNotNull(league?.name?.let(::t), season?.record?.takeIf { !hideScores }, season?.standing?.takeIf { !hideScores }).joinToString("  ·  ")
-                    Text(line.ifEmpty { if (season == null) t("Loading…") else "" }, maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
+                    Text(line.ifEmpty { if (season == null) t("Loading…") else "" }, maxLines = 1, overflow = TextOverflow.Ellipsis, style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
                 }
-                Text(t("Whole season"), style = TextStyle(color = Tokens.Cyan, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold))
+                Text(t("Whole season"), style = AppTextStyle(color = Tokens.Cyan, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold))
             }
         }
         // The table around the team: two places above and below.
@@ -317,16 +318,16 @@ private fun TeamBlock(team: FollowedTeam, hideScores: Boolean, onFocusTarget: (F
                     val us = r.teamId == team.teamId
                     Row(Modifier.fillMaxWidth().background(if (us) Tokens.Selected else Color.Transparent, Tokens.SmallShape).padding(horizontal = 10.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                         Box(Modifier.width(4.dp).height(18.dp).background(r.zoneColor?.let { Color(0xFF000000 or it.toLong()) } ?: Color.Transparent))
-                        Text("${r.position}", modifier = Modifier.padding(start = 8.dp).width(28.dp), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.Bold))
-                        Text(r.name, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = if (us) Tokens.Cyan else Tokens.Text, fontSize = Tokens.CaptionSize, fontWeight = if (us) FontWeight.Bold else FontWeight.Medium))
-                        Text(listOfNotNull(r.played?.let { tf("%s played", it) }, r.points?.let { tf("%s pts", it) }).joinToString("  ·  "), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
+                        Text("${r.position}", modifier = Modifier.padding(start = 8.dp).width(28.dp), style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.Bold))
+                        Text(r.name, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis, style = AppTextStyle(color = if (us) Tokens.Cyan else Tokens.Text, fontSize = Tokens.CaptionSize, fontWeight = if (us) FontWeight.Bold else FontWeight.Medium))
+                        Text(listOfNotNull(r.played?.let { tf("%s played", it) }, r.points?.let { tf("%s pts", it) }).joinToString("  ·  "), style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
                     }
                 }
             }
         }
         when {
             season == null -> Unit
-            next.isEmpty() -> Text(t("No games in the next two weeks."), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
+            next.isEmpty() -> Text(t("No games in the next two weeks."), style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
             else -> next.forEach { g ->
                 androidx.compose.runtime.key(g.id) {
                     val self = remember { FocusRequester() }
@@ -358,10 +359,10 @@ private fun GameLine(g: Game, teamId: String, hideScore: Boolean, modifier: Modi
         Row(Modifier.padding(horizontal = 12.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(
                 dayLabel(g.startMs, now) + if (g.timeValid) " · " + formatTime(g.startMs) else "", modifier = Modifier.width(170.dp), maxLines = 1,
-                style = TextStyle(color = Tokens.Cyan, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold),
+                style = AppTextStyle(color = Tokens.Cyan, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold),
             )
             them?.let { TeamLogo(it.logo, it.short, 26.dp) }
-            Text(vs, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize, fontWeight = FontWeight.Medium))
+            Text(vs, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis, style = AppTextStyle(color = Tokens.Text, fontSize = Tokens.BodySize, fontWeight = FontWeight.Medium))
             result?.let { StatusPill(g.state, it) }
         }
     }
@@ -376,7 +377,7 @@ private fun SeasonDialog(team: FollowedTeam, season: TeamSeason, hideScores: Boo
     val first = remember { FocusRequester() }
     LaunchedEffect(Unit) { if (games.isNotEmpty()) focusSoon(first) }
     app.tiviate.ui.organise.DialogFrame(tf("%s · Season", team.name), "my_team_season", width = 760, onDismiss = onClose) {
-        if (games.isEmpty()) Text(t("No games for this team yet."), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize))
+        if (games.isEmpty()) Text(t("No games for this team yet."), style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize))
         LazyColumn(Modifier.heightIn(max = 460.dp), state = list, verticalArrangement = Arrangement.spacedBy(2.dp), contentPadding = ListFocusRoom) {
             itemsIndexed(games, key = { _, g -> g.id }) { i, g ->
                 GameLine(g, team.teamId, hideScores, if (i == next) Modifier.focusRequester(first) else Modifier, {}, {})

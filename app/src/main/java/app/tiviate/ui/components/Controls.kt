@@ -1,5 +1,6 @@
 package app.tiviate.ui.components
 
+import app.tiviate.ui.theme.AppTextStyle
 import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -123,7 +124,7 @@ fun TvTextField(
                 value = value,
                 onValueChange = onValueChange,
                 singleLine = true,
-                textStyle = TextStyle(color = Tokens.Text, fontSize = textSize),
+                textStyle = AppTextStyle(color = Tokens.Text, fontSize = textSize),
                 cursorBrush = SolidColor(Tokens.Cyan),
                 visualTransformation = if (password) PasswordVisualTransformation() else VisualTransformation.None,
                 keyboardOptions = KeyboardOptions(
@@ -152,7 +153,7 @@ fun TvTextField(
                     }
                     .padding(horizontal = 14.dp, vertical = if (pill) 16.dp else 12.dp),
                 decorationBox = { inner ->
-                    if (value.isEmpty() && hint.isNotEmpty()) Text(hint, maxLines = 1, style = TextStyle(color = Tokens.TextSecondary, fontSize = textSize))
+                    if (value.isEmpty() && hint.isNotEmpty()) Text(hint, maxLines = 1, style = AppTextStyle(color = Tokens.TextSecondary, fontSize = textSize))
                     inner()
                 },
             )
@@ -161,7 +162,7 @@ fun TvTextField(
     // On TV the caller's modifier goes on this column: a Row weight passed in (Search) worked vertically on the field
     // inside and stretched it over the screen, hiding the results (GitHub #52, 0.8.0). Touch puts it on the field below.
     Column((if (touch) Modifier else modifier).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        if (label.isNotEmpty()) Text(label, style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.Medium))
+        if (label.isNotEmpty()) Text(label, style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.Medium))
         if (touch) {
             val context = androidx.compose.ui.platform.LocalContext.current
             val haptics = androidx.compose.ui.platform.LocalHapticFeedback.current
@@ -261,6 +262,7 @@ fun ActionButton(
         modifier = modifier.then(if (tag != null) Modifier.testTag(tag) else Modifier),
         shape = Tokens.PillShape,
         container = if (primary) Tokens.Cyan else Tokens.Raised,
+        edge = if (primary) null else Tokens.TileEdge, // new look: secondary buttons outlined
         focusedContainer = when {
             primary -> Tokens.Text
             danger -> Tokens.Danger.copy(alpha = 0.3f).compositeOver(Tokens.Raised)
@@ -274,7 +276,7 @@ fun ActionButton(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             icon?.let { Icon(it, contentDescription = null, tint = fg, modifier = Modifier.size(18.dp)) }
-            Text(text, maxLines = 1, style = TextStyle(color = fg, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold))
+            Text(text, maxLines = 1, style = AppTextStyle(color = fg, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold))
         }
     }
 }
@@ -288,7 +290,7 @@ fun InfoChip(icon: ImageVector, text: String, tint: Color = Tokens.TextSecondary
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(16.dp))
-        Text(text, maxLines = 1, style = TextStyle(color = if (tint == Tokens.TextSecondary) Tokens.Text else tint, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.Medium))
+        Text(text, maxLines = 1, style = AppTextStyle(color = if (tint == Tokens.TextSecondary) Tokens.Text else tint, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.Medium))
     }
 }
 
@@ -349,8 +351,8 @@ fun RowIcon(icon: ImageVector, danger: Boolean = false) {
 @Composable
 fun RowText(label: String, caption: String?, modifier: Modifier = Modifier, color: Color = Tokens.Text) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(3.dp)) {
-        Text(label, style = TextStyle(color = color, fontSize = Tokens.BodySize, fontWeight = FontWeight.Medium))
-        caption?.let { Text(it, style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize, lineHeight = 17.sp)) }
+        Text(label, style = AppTextStyle(color = color, fontSize = Tokens.BodySize, fontWeight = FontWeight.Medium))
+        caption?.let { Text(it, style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize, lineHeight = 17.sp)) }
     }
 }
 

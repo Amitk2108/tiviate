@@ -1,5 +1,6 @@
 package app.tiviate.ui.guide
 
+import app.tiviate.ui.theme.AppTextStyle
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -88,7 +89,7 @@ fun ChannelProgrammes(
 ) {
     Box(modifier.testTag("guide_channel_programmes")) {
         if (channel == null || programmes.isEmpty()) {
-            Text(t("No programme information"), modifier = Modifier.align(Alignment.Center), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize))
+            Text(t("No programme information"), modifier = Modifier.align(Alignment.Center), style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize))
             return@Box
         }
         LazyColumn(state = state, modifier = Modifier.fillMaxSize(), userScrollEnabled = onClick != null, contentPadding = PaddingValues(vertical = 4.dp)) {
@@ -96,7 +97,7 @@ fun ChannelProgrammes(
                 Column {
                     val day = dayLabel(p.startMs, now)
                     if (i == 0 || dayLabel(programmes[i - 1].startMs, now) != day) {
-                        Text(day, modifier = Modifier.padding(start = 12.dp, top = 8.dp, bottom = 4.dp), style = TextStyle(color = Tokens.Cyan, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold))
+                        Text(day, modifier = Modifier.padding(start = 12.dp, top = 8.dp, bottom = 4.dp), style = AppTextStyle(color = Tokens.Cyan, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold))
                     }
                     // Never focusable: on a TV the guide takes the remote's keys in one place.
                     ProgrammeLine(channel, p, now, i == selected, guessCatchup, descriptions, if (onClick == null) Modifier else Modifier.focusProperties { canFocus = false }.clickable { onClick(p) })
@@ -120,20 +121,20 @@ private fun ProgrammeLine(channel: ChannelEntity, p: ProgrammeEntity, now: Long,
     ) {
         Text(
             formatTime(p.startMs), modifier = Modifier.width(56.dp),
-            style = TextStyle(color = if (live) Tokens.Cyan else Tokens.TextSecondary, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold),
+            style = AppTextStyle(color = if (live) Tokens.Cyan else Tokens.TextSecondary, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold),
         )
         if (replay) Icon(Icons.Rounded.History, contentDescription = t("Catch-up"), tint = Tokens.Cyan, modifier = Modifier.size(14.dp))
         androidx.compose.foundation.layout.Column(Modifier.weight(1f)) {
             Text(
                 // GitHub #33: a long title wraps (up to three lines) instead of being cut.
                 p.title, maxLines = 3, overflow = TextOverflow.Ellipsis,
-                style = TextStyle(
+                style = AppTextStyle(
                     color = if (p.stopMs <= now && !selected) Tokens.TextSecondary else Tokens.Text,
                     fontSize = Tokens.BodySize, fontWeight = if (live || selected) FontWeight.SemiBold else FontWeight.Normal,
                 ),
             )
             if (descriptions) p.description?.takeIf { it.isNotBlank() }?.let {
-                Text(it, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.testTag("programme_description"), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
+                Text(it, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.testTag("programme_description"), style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
             }
         }
     }
@@ -162,7 +163,7 @@ internal fun GuideTabs(listView: Boolean, focused: Boolean, onPick: (list: Boole
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 if (!cable) Icon(if (list) Icons.Rounded.LiveTv else Icons.Rounded.CalendarMonth, null, tint = content, modifier = Modifier.size(16.dp))
-                Text(label, style = TextStyle(color = content, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold))
+                Text(label, style = AppTextStyle(color = content, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold))
             }
         }
     }

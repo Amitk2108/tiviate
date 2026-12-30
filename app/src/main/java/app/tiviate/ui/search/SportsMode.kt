@@ -1,5 +1,6 @@
 package app.tiviate.ui.search
 
+import app.tiviate.ui.theme.AppTextStyle
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -87,7 +88,7 @@ internal fun SportsLiveTv(playlistId: Long?, current: ChannelEntity?, onPlay: (C
             }
         }
         if (shown != null && channels.itemCount == 0 && channels.loadState.refresh !is androidx.paging.LoadState.Loading) {
-            Text(t("No channels in this group."), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize))
+            Text(t("No channels in this group."), style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize))
         }
         LazyVerticalGrid(
             columns = GridCells.Adaptive(250.dp),
@@ -104,7 +105,7 @@ internal fun SportsLiveTv(playlistId: Long?, current: ChannelEntity?, onPlay: (C
                         c?.let { ChannelLogo(it, 36.dp) }
                         Text(
                             c?.name.orEmpty(), maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false),
-                            style = TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold),
+                            style = AppTextStyle(color = Tokens.Text, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold),
                         )
                         if (c != null && c.stableKey == current?.stableKey && c.playlistId == current.playlistId) app.tiviate.ui.guide.PlayingBars("sports_live_tv_playing")
                     }

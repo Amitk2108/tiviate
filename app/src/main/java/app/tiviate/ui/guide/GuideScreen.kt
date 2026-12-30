@@ -1,5 +1,6 @@
 package app.tiviate.ui.guide
 
+import app.tiviate.ui.theme.AppTextStyle
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
@@ -576,7 +577,7 @@ private fun GuideScreenBody() {
                         androidx.compose.material.icons.Icons.Rounded.PlayCircle, contentDescription = null,
                         tint = Tokens.TextSecondary, modifier = Modifier.size(56.dp),
                     )
-                    playback.issue != null -> Text(t(playback.issue!!.title), modifier = Modifier.padding(16.dp), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
+                    playback.issue != null -> Text(t(playback.issue!!.title), modifier = Modifier.padding(16.dp), style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
                     playback.isBuffering -> app.tiviate.ui.components.Spinner(32.dp)
                 }
                 // New look: a LIVE pill on the preview while a channel plays live (not the archive).
@@ -588,7 +589,7 @@ private fun GuideScreenBody() {
                         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp),
                     ) {
                         Box(Modifier.size(7.dp).background(Tokens.Cyan, androidx.compose.foundation.shape.CircleShape))
-                        Text(t("Live"), style = TextStyle(color = Tokens.Text, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.Bold))
+                        Text(t("Live"), style = AppTextStyle(color = Tokens.Text, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.Bold))
                     }
                 }
                 // Discussion #107: the playing channel's picture quality, as the info bar shows it.
@@ -597,7 +598,7 @@ private fun GuideScreenBody() {
                         app.tiviate.ui.player.resolutionLabel(playback.videoHeight, playback.videoWidth),
                         modifier = Modifier.align(Alignment.BottomEnd).padding(8.dp).background(Tokens.Scrim, Tokens.SmallShape)
                             .padding(horizontal = 8.dp, vertical = 2.dp).testTag("guide_preview_quality"),
-                        style = TextStyle(color = Tokens.Text, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold),
+                        style = AppTextStyle(color = Tokens.Text, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold),
                     )
                 }
             }
@@ -614,7 +615,7 @@ private fun GuideScreenBody() {
             Row(Modifier.fillMaxWidth().weight(top).padding(start = Tokens.SafeMargin, end = Tokens.SafeMargin, top = 24.dp, bottom = 12.dp), horizontalArrangement = Arrangement.spacedBy(28.dp)) {
                 if (!settings.guideOverlay) preview(Modifier.fillMaxHeight().aspectRatio(16f / 9f))
                 FocusDetails(focusedShow, focusedChannel, now, Modifier.weight(1f))
-                Clock(TextStyle(color = Tokens.Text, fontSize = Tokens.HeadingSize, fontWeight = FontWeight.Medium))
+                Clock(AppTextStyle(color = Tokens.Text, fontSize = Tokens.HeadingSize, fontWeight = FontWeight.Medium))
             }
         }
 
@@ -824,24 +825,24 @@ private fun FocusDetails(block: FocusBlock?, channel: app.tiviate.data.db.Channe
     val card = (block != null || channel != null) && maxWidth - maxHeight * 0.87f - 20.dp >= 240.dp
     Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
         Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            channel?.name?.let { Text(it, maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Cyan, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold)) }
+            channel?.name?.let { Text(it, maxLines = 1, overflow = TextOverflow.Ellipsis, style = AppTextStyle(color = Tokens.Cyan, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold)) }
             // Discussion #212: no title line for a channel with no guide linked at all (it never gets one).
-            if (p != null || channel?.epgRef != null) Text(p?.title ?: t("No programme information"), maxLines = 2, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Text, fontSize = Tokens.HeadingSize, fontWeight = FontWeight.SemiBold))
+            if (p != null || channel?.epgRef != null) Text(p?.title ?: t("No programme information"), maxLines = 2, overflow = TextOverflow.Ellipsis, style = AppTextStyle(color = Tokens.Text, fontSize = Tokens.HeadingSize, fontWeight = FontWeight.SemiBold))
             if (block != null) {
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text("${formatTime(block.startMs)} – ${formatTime(block.stopMs)}" + (p?.episode?.let { "  ·  $it" } ?: ""), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize))
+                    Text("${formatTime(block.startMs)} – ${formatTime(block.stopMs)}" + (p?.episode?.let { "  ·  $it" } ?: ""), style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize))
                     if (p?.isNew == true) app.tiviate.ui.components.NewBadge()
                 }
                 // No room for the card: the time left as a line under the times, as before.
                 if (live && !card) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                         ProgressLine(progressOf(block.startMs, block.stopMs, now), Modifier.weight(1f))
-                        Text(tf("%d min left", minutesLeft(block.stopMs, now)), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
+                        Text(tf("%d min left", minutesLeft(block.stopMs, now)), style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
                     }
                 }
             }
             // Discussion #132 (dav-hofmann): as much of it as the space below holds, not four lines with room left under them.
-            p?.description?.let { Text(it, modifier = Modifier.weight(1f, fill = false).testTag("guide_description"), overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Text, fontSize = Tokens.CaptionSize)) }
+            p?.description?.let { Text(it, modifier = Modifier.weight(1f, fill = false).testTag("guide_description"), overflow = TextOverflow.Ellipsis, style = AppTextStyle(color = Tokens.Text, fontSize = Tokens.CaptionSize)) }
         }
         // Design 4: the time left as a ring on a card, over the programme's picture or the channel's logo.
         if (card) {
@@ -892,14 +893,14 @@ private fun TimeCard(pictureUrl: String?, channel: app.tiviate.data.db.ChannelEn
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     TimeRing(played, Modifier.size(20.dp), stroke = 3.dp)
-                    Text(tf("%d min", minutes), maxLines = 1, style = TextStyle(color = Tokens.Text, fontSize = 13.sp, fontWeight = FontWeight.Bold))
+                    Text(tf("%d min", minutes), maxLines = 1, style = AppTextStyle(color = Tokens.Text, fontSize = 13.sp, fontWeight = FontWeight.Bold))
                 }
             } else {
                 // A plain card (the channel's logo): the ring big in the middle.
                 val ring = (maxHeight * 0.55f).coerceIn(44.dp, 84.dp)
                 Box(Modifier.align(Alignment.Center).size(ring).testTag("guide_time_ring"), contentAlignment = Alignment.Center) {
                     TimeRing(played, Modifier.fillMaxSize(), stroke = 6.dp)
-                    Text(tf("%d min", minutes), maxLines = 1, style = TextStyle(color = Tokens.Text, fontSize = (ring.value * 0.19f).sp, fontWeight = FontWeight.ExtraBold))
+                    Text(tf("%d min", minutes), maxLines = 1, style = AppTextStyle(color = Tokens.Text, fontSize = (ring.value * 0.19f).sp, fontWeight = FontWeight.ExtraBold))
                 }
             }
         }
@@ -917,14 +918,14 @@ internal fun ProgrammeDetailsDialog(p: app.tiviate.data.db.ProgrammeEntity?, sta
     Box(Modifier.fillMaxSize().background(Tokens.Scrim).testTag("programme_details"), contentAlignment = Alignment.Center) {
         Column(Modifier.width(620.dp).background(Tokens.Surface, Tokens.Shape).padding(28.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             p?.iconUrl?.let { RemoteImage(it, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxWidth().height(240.dp).background(Tokens.Raised, Tokens.SmallShape)) }
-            Text(p?.title ?: t("No programme information"), style = TextStyle(color = Tokens.Text, fontSize = Tokens.TitleSize, fontWeight = FontWeight.SemiBold))
+            Text(p?.title ?: t("No programme information"), style = AppTextStyle(color = Tokens.Text, fontSize = Tokens.TitleSize, fontWeight = FontWeight.SemiBold))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text("${formatTime(startMs)} – ${formatTime(stopMs)}", style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize))
+                Text("${formatTime(startMs)} – ${formatTime(stopMs)}", style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize))
                 if (p?.isNew == true) app.tiviate.ui.components.NewBadge()
             }
-            p?.description?.let { Text(it, style = TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize)) }
+            p?.description?.let { Text(it, style = AppTextStyle(color = Tokens.Text, fontSize = Tokens.BodySize)) }
             FocusSurface(onClick = onClose, modifier = Modifier.focusRequester(first), container = Tokens.Raised) {
-                Text(t("Close"), modifier = Modifier.padding(horizontal = 22.dp, vertical = 12.dp), style = TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold))
+                Text(t("Close"), modifier = Modifier.padding(horizontal = 22.dp, vertical = 12.dp), style = AppTextStyle(color = Tokens.Text, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold))
             }
         }
     }

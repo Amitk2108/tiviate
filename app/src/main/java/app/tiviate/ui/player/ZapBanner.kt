@@ -1,5 +1,6 @@
 package app.tiviate.ui.player
 
+import app.tiviate.ui.theme.AppTextStyle
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -84,41 +85,41 @@ fun ChannelInfo(channel: ChannelEntity, info: NowNext?, playback: PlaybackState,
         ChannelLogo(channel, 88.dp)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             // "Show playlist and group name"
-            source?.let { Text(it, maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize)) }
+            source?.let { Text(it, maxLines = 1, overflow = TextOverflow.Ellipsis, style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize)) }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                if (showNumber) Text("${number ?: channel.number}", style = TextStyle(color = Tokens.Cyan, fontSize = Tokens.HeadingSize, fontWeight = FontWeight.Bold))
-                Text(channel.name, style = TextStyle(color = Tokens.Text, fontSize = Tokens.TitleSize, fontWeight = FontWeight.SemiBold), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                if (showNumber) Text("${number ?: channel.number}", style = AppTextStyle(color = Tokens.Cyan, fontSize = Tokens.HeadingSize, fontWeight = FontWeight.Bold))
+                Text(channel.name, style = AppTextStyle(color = Tokens.Text, fontSize = Tokens.TitleSize, fontWeight = FontWeight.SemiBold), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 if (app.tiviate.ui.theme.ThemeState.showStreamBadges) Badges(playback)
             }
             val current = info?.now
             if (catchup != null) {
                 // GitHub #229: from the archive, the programme being watched, not the one on air now (nor what's next).
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text("${formatTime(catchup.startMs)} – ${formatTime(catchup.stopMs)}", style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize))
-                    Text(catchup.title ?: t("Catch-up"), style = TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize, fontWeight = FontWeight.Medium), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text("${formatTime(catchup.startMs)} – ${formatTime(catchup.stopMs)}", style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize))
+                    Text(catchup.title ?: t("Catch-up"), style = AppTextStyle(color = Tokens.Text, fontSize = Tokens.BodySize, fontWeight = FontWeight.Medium), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             } else if (current != null) {
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text("${formatTime(current.startMs)} – ${formatTime(current.stopMs)}", style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize))
-                    Text(current.title, style = TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize, fontWeight = FontWeight.Medium), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                    Text("${formatTime(current.startMs)} – ${formatTime(current.stopMs)}", style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize))
+                    Text(current.title, style = AppTextStyle(color = Tokens.Text, fontSize = Tokens.BodySize, fontWeight = FontWeight.Medium), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
                     // GitHub #150: with the seek bar shown, one bar is enough: the time left goes beside the title.
-                    if (seekable) Text(tf("%d min left", minutesLeft(current.stopMs, now)), maxLines = 1, softWrap = false, style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize), modifier = Modifier.testTag("info_min_left"))
+                    if (seekable) Text(tf("%d min left", minutesLeft(current.stopMs, now)), maxLines = 1, softWrap = false, style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize), modifier = Modifier.testTag("info_min_left"))
                 }
                 if (!seekable) Row(Modifier.testTag("info_progress"), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                     // GitHub #150: a fixed 520 dp left the text no room on a phone held sideways; squeezed to one letter a line, it
                     // stretched the bar over the whole screen. The line takes up to 520 dp of what the text leaves.
                     ProgressLine(progressOf(current.startMs, current.stopMs, now), Modifier.widthIn(max = 520.dp).weight(1f, fill = false))
-                    Text(tf("%d min left", minutesLeft(current.stopMs, now)), maxLines = 1, softWrap = false, style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
+                    Text(tf("%d min left", minutesLeft(current.stopMs, now)), maxLines = 1, softWrap = false, style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
                 }
                 info.next?.let { next ->
-                    Text(tf("Next: %s  %s", formatTime(next.startMs), next.title), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(tf("Next: %s  %s", formatTime(next.startMs), next.title), style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             } else if (channel.epgRef != null) {
                 // Discussion #212: a channel with no guide linked at all never gets one: the line is left out there.
-                Text(t("No programme information"), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize))
+                Text(t("No programme information"), style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize))
             }
         }
-        Clock(TextStyle(color = Tokens.Text, fontSize = Tokens.HeadingSize, fontWeight = FontWeight.Medium))
+        Clock(AppTextStyle(color = Tokens.Text, fontSize = Tokens.HeadingSize, fontWeight = FontWeight.Medium))
     }
 }
 
@@ -143,7 +144,7 @@ internal fun BadgeRow(labels: List<String>, modifier: Modifier = Modifier) {
         labels.forEach {
             Text(
                 it,
-                style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.Medium),
+                style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.Medium),
                 modifier = Modifier.background(Tokens.Raised, Tokens.SmallShape).padding(horizontal = 8.dp, vertical = 2.dp),
             )
         }

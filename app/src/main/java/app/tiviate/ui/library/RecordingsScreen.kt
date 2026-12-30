@@ -1,5 +1,6 @@
 package app.tiviate.ui.library
 
+import app.tiviate.ui.theme.AppTextStyle
 import app.tiviate.ui.components.ListFocusRoom
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -74,25 +75,25 @@ fun RecordingsScreen() {
     }
 
     Column(Modifier.fillMaxSize().padding(Tokens.SafeMargin).testTag("recordings_screen"), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        Text(t("Recordings"), style = TextStyle(color = Tokens.Text, fontSize = Tokens.TitleSize, fontWeight = FontWeight.SemiBold))
-        notice?.let { Text(it, modifier = Modifier.testTag("recordings_notice"), style = TextStyle(color = Tokens.Cyan, fontSize = Tokens.BodySize)) }
+        Text(t("Recordings"), style = AppTextStyle(color = Tokens.Text, fontSize = Tokens.TitleSize, fontWeight = FontWeight.SemiBold))
+        notice?.let { Text(it, modifier = Modifier.testTag("recordings_notice"), style = AppTextStyle(color = Tokens.Cyan, fontSize = Tokens.BodySize)) }
         if (recordings.isEmpty()) {
             Text(
                 t("Nothing recorded yet. In the TV guide, long-press OK on a programme and pick Record; while watching, open the options and pick Record."),
-                style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize),
+                style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize),
             )
             ActionButton(t("Back"), { nav.back() }, Modifier.focusRequester(first))
         }
         LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp), contentPadding = ListFocusRoom) {
             itemsIndexed(recordings, key = { _, r -> r.id }) { i, r ->
                 Column(Modifier.fillMaxWidth().testTag("recording_$i"), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(r.title, maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize, fontWeight = FontWeight.Medium))
+                    Text(r.title, maxLines = 1, overflow = TextOverflow.Ellipsis, style = AppTextStyle(color = Tokens.Text, fontSize = Tokens.BodySize, fontWeight = FontWeight.Medium))
                     val time = android.text.format.DateFormat.getMediumDateFormat(context).format(java.util.Date(r.startMs)) + " " +
                         android.text.format.DateFormat.getTimeFormat(context).format(java.util.Date(r.startMs))
                     val size = if (r.bytes > 0) "  ·  " + android.text.format.Formatter.formatShortFileSize(context, r.bytes) else ""
-                    Text("${r.channelName}  ·  $time${if (r.url == null) "  ·  " + clock(r.stopMs - r.startMs) else ""}$size", style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
+                    Text("${r.channelName}  ·  $time${if (r.url == null) "  ·  " + clock(r.stopMs - r.startMs) else ""}$size", style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
                     val where = whereLabel(r, copyState[r.id], nasOn)
-                    Text(statusLabel(r) + where?.let { "  ·  $it" }.orEmpty(), style = TextStyle(color = if (r.status == RecordingStatus.FAILED) Tokens.Danger else Tokens.Cyan, fontSize = Tokens.CaptionSize))
+                    Text(statusLabel(r) + where?.let { "  ·  $it" }.orEmpty(), style = AppTextStyle(color = if (r.status == RecordingStatus.FAILED) Tokens.Danger else Tokens.Cyan, fontSize = Tokens.CaptionSize))
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
                         val firstModifier = if (i == 0) Modifier.focusRequester(first) else Modifier
                         when (r.status) {

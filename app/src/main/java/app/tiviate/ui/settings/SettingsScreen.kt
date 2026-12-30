@@ -1,5 +1,6 @@
 package app.tiviate.ui.settings
 
+import app.tiviate.ui.theme.AppTextStyle
 import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.positionInRoot
@@ -343,7 +344,7 @@ private fun TwoPaneSettings(video: (@Composable (Modifier) -> Unit)? = null) {
 }
 
 /** Page titles in Settings (design A): big and bold, like the welcome screen's. */
-private val BigTitle = TextStyle(color = Tokens.Text, fontSize = 30.sp, lineHeight = 34.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = (-0.6).sp)
+private val BigTitle = AppTextStyle(color = Tokens.Text, fontSize = 30.sp, lineHeight = 34.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = (-0.6).sp)
 
 /**
  * Phones: what a section's scroll starts with (its big title, so the title scrolls away with the rows instead of
@@ -404,7 +405,7 @@ private fun PhoneSettings() {
                 }
                 Text(
                     s.label, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.graphicsLayer { alpha = shown },
-                    style = TextStyle(color = Tokens.Text, fontSize = 18.sp, fontWeight = FontWeight.Bold),
+                    style = AppTextStyle(color = Tokens.Text, fontSize = 18.sp, fontWeight = FontWeight.Bold),
                 )
             }
             Box(Modifier.weight(1f).fillMaxWidth().padding(top = 6.dp)) {
@@ -444,7 +445,7 @@ private fun SectionList(selectedSection: Section?, first: FocusRequester, modifi
                 ) {
                     Row(Modifier.padding(start = 6.dp, end = 12.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         SectionBadge(s, selected, 28.dp)
-                        Text(s.label, maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = if (selected) Tokens.Cyan else Tokens.Text, fontSize = Tokens.BodySize, fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium))
+                        Text(s.label, maxLines = 1, overflow = TextOverflow.Ellipsis, style = AppTextStyle(color = if (selected) Tokens.Cyan else Tokens.Text, fontSize = Tokens.BodySize, fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium))
                     }
                 }
             }
@@ -473,8 +474,8 @@ private fun MoveBanner(compact: Boolean, selected: Boolean, onClick: () -> Unit)
             SectionBadge(Section.MOVE, lit = true, size = if (compact) 28.dp else 36.dp)
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 // The TV's section list is narrow: the section's short name there.
-                Text(if (compact) Section.MOVE.label else t("Move to TVphile on Google Play"), maxLines = if (compact) 1 else 2, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Text, fontSize = if (compact) Tokens.BodySize else 15.5.sp, fontWeight = FontWeight.Bold))
-                if (!compact) Text(t("Install it, then move everything with one button"), style = TextStyle(color = Tokens.TextSecondary, fontSize = 12.sp))
+                Text(if (compact) Section.MOVE.label else t("Move to TVphile on Google Play"), maxLines = if (compact) 1 else 2, overflow = TextOverflow.Ellipsis, style = AppTextStyle(color = Tokens.Text, fontSize = if (compact) Tokens.BodySize else 15.5.sp, fontWeight = FontWeight.Bold))
+                if (!compact) Text(t("Install it, then move everything with one button"), style = AppTextStyle(color = Tokens.TextSecondary, fontSize = 12.sp))
             }
         }
     }
@@ -508,8 +509,8 @@ private fun SectionTiles(modifier: Modifier, header: @Composable () -> Unit = {}
                         Column(Modifier.fillMaxSize().padding(14.dp), verticalArrangement = Arrangement.SpaceBetween) {
                             SectionBadge(s, lit = s == Section.GENERAL, size = 36.dp)
                             Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
-                                Text(s.label, maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Text, fontSize = 15.5.sp, fontWeight = FontWeight.Bold))
-                                sectionSummary(s, settings)?.let { Text(it, maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.TextSecondary, fontSize = 12.sp)) }
+                                Text(s.label, maxLines = 1, overflow = TextOverflow.Ellipsis, style = AppTextStyle(color = Tokens.Text, fontSize = 15.5.sp, fontWeight = FontWeight.Bold))
+                                sectionSummary(s, settings)?.let { Text(it, maxLines = 1, overflow = TextOverflow.Ellipsis, style = AppTextStyle(color = Tokens.TextSecondary, fontSize = 12.sp)) }
                             }
                         }
                     }
@@ -909,10 +910,10 @@ private fun AiSection() {
                 Modifier.fillMaxWidth().background(Tokens.Surface, RoundedCornerShape(24.dp)).padding(18.dp).testTag("setting_mcp_url"),
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                Text(urlText, style = TextStyle(color = if (mcpState.address != null) Tokens.Cyan else Tokens.TextSecondary, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold))
+                Text(urlText, style = AppTextStyle(color = if (mcpState.address != null) Tokens.Cyan else Tokens.TextSecondary, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold))
                 Text(
                     t("Send your fixed code as Authorization: Bearer <code>."),
-                    style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize),
+                    style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize),
                 )
             }
         }
@@ -948,19 +949,19 @@ private fun AiSection() {
                             Modifier.clip(RoundedCornerShape(14.dp)).testTag("setting_skill_qr"),
                         )
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Text(t("Skill file"), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
-                            Text(skillUrl, modifier = Modifier.testTag("setting_skill_url"), style = TextStyle(color = Tokens.Cyan, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold))
+                            Text(t("Skill file"), style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
+                            Text(skillUrl, modifier = Modifier.testTag("setting_skill_url"), style = AppTextStyle(color = Tokens.Cyan, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold))
                             restUrl?.let {
-                                Text(tf("REST API: %s", it), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
+                                Text(tf("REST API: %s", it), style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
                             }
                         }
                     }
                     Text(
                         t("Scan the QR code or open this link to get SKILL.md for your AI agent (also in docs/SKILL.md on GitHub). Send your fixed code as Authorization: Bearer <code>."),
-                        style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize, lineHeight = 19.sp),
+                        style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize, lineHeight = 19.sp),
                     )
                 } else {
-                    Text(mcpState.error ?: t("Waiting for Wi-Fi…"), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
+                    Text(mcpState.error ?: t("Waiting for Wi-Fi…"), style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
                 }
             }
         }
@@ -1155,17 +1156,17 @@ private fun TrackerRows(settings: AppSettings, onConnect: (Tracker) -> Unit, onO
 /** How to get each key, step by step (also in docs/API_KEYS.md). */
 @Composable
 private fun ApiKeysGuide() {
-    val step = TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize)
+    val step = AppTextStyle(color = Tokens.Text, fontSize = Tokens.BodySize)
     Column(Modifier.fillMaxWidth().background(Tokens.Surface, RoundedCornerShape(24.dp)).padding(20.dp).testTag("apikeys_guide_text"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Caption(t("Use a phone or a computer for the websites; then type each key here once, or paste it on a phone."))
-        Text("TMDB", style = TextStyle(color = Tokens.Cyan, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold))
+        Text("TMDB", style = AppTextStyle(color = Tokens.Cyan, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold))
         Text(t("1. Create a free account on themoviedb.org."), style = step)
         Text(t("2. In your account settings, open API and ask for an API key (personal use)."), style = step)
         Text(t("3. Copy the \"API Key\" (the short one, not the long \"Read Access Token\") into TMDB here."), style = step)
-        Text("OMDb", style = TextStyle(color = Tokens.Cyan, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold))
+        Text("OMDb", style = AppTextStyle(color = Tokens.Cyan, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold))
         Text(t("1. Open omdbapi.com/apikey.aspx, choose FREE (1,000 lookups a day) and enter your email."), style = step)
         Text(t("2. Open the link in the email to turn the key on, then copy the key into OMDb here."), style = step)
-        Text("OpenSubtitles", style = TextStyle(color = Tokens.Cyan, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold))
+        Text("OpenSubtitles", style = AppTextStyle(color = Tokens.Cyan, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold))
         Text(t("1. Create a free account on opensubtitles.com."), style = step)
         Text(t("2. Open opensubtitles.com/consumers, add a consumer (any name) and copy its API key into OpenSubtitles here."), style = step)
         Text(t("3. A free key allows a few subtitle downloads a day."), style = step)
@@ -1256,7 +1257,7 @@ internal fun SectionColumn(content: @Composable () -> Unit) {
 }
 
 @Composable
-internal fun Caption(text: String) = Text(text, Modifier.padding(horizontal = 16.dp), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize, lineHeight = 17.sp))
+internal fun Caption(text: String) = Text(text, Modifier.padding(horizontal = 16.dp), style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize, lineHeight = 17.sp))
 
 /** A setting showing its current value in a pill; OK moves to the next choice. Its help line, if any, sits under the name. */
 @Composable
@@ -1272,7 +1273,7 @@ internal fun ValueRow(label: String, value: String, tag: String, caption: String
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     swatch?.let { Box(Modifier.size(14.dp).background(it, CircleShape)) }
-                    Text(value, maxLines = 2, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Cyan, fontSize = 14.sp, fontWeight = FontWeight.Bold))
+                    Text(value, maxLines = 2, overflow = TextOverflow.Ellipsis, style = AppTextStyle(color = Tokens.Cyan, fontSize = 14.sp, fontWeight = FontWeight.Bold))
                 }
             }
         }
@@ -1329,7 +1330,7 @@ private fun StepperRow(label: String, labelTag: String, minus: String, minusTag:
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        SideOrUnder(Modifier.weight(1f), { Text(label, Modifier.testTag(labelTag), style = TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize, fontWeight = FontWeight.Medium)) }) {
+        SideOrUnder(Modifier.weight(1f), { Text(label, Modifier.testTag(labelTag), style = AppTextStyle(color = Tokens.Text, fontSize = Tokens.BodySize, fontWeight = FontWeight.Medium)) }) {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 ActionButton(minus, onMinus, Modifier.leftTo(app.tiviate.ui.components.LocalRowLeft.current), tag = minusTag)
                 ActionButton(plus, onPlus, tag = plusTag)
@@ -1357,7 +1358,7 @@ private fun StatePill(text: String, color: androidx.compose.ui.graphics.Color, t
     Text(
         text,
         Modifier.background(color.copy(alpha = 0.16f).compositeOver(Tokens.Surface), Tokens.PillShape).padding(horizontal = 12.dp, vertical = 5.dp).testTag(tag),
-        style = TextStyle(color = color, fontSize = 13.sp, fontWeight = FontWeight.Bold),
+        style = AppTextStyle(color = color, fontSize = 13.sp, fontWeight = FontWeight.Bold),
     )
 }
 
@@ -1701,7 +1702,7 @@ private fun ParentalSection() {
 }
 
 @Composable
-internal fun Heading(text: String) = Text(text, Modifier.padding(start = 4.dp, top = 14.dp, bottom = 2.dp), style = TextStyle(color = Tokens.Text, fontSize = 17.sp, fontWeight = FontWeight.Bold))
+internal fun Heading(text: String) = Text(text, Modifier.padding(start = 4.dp, top = 14.dp, bottom = 2.dp), style = AppTextStyle(color = Tokens.Text, fontSize = 17.sp, fontWeight = FontWeight.Bold))
 
 @Composable
 private fun PlaylistsSection() {
@@ -1717,7 +1718,7 @@ private fun PlaylistsSection() {
         val first = remember { FocusRequester() }
         LaunchedEffect(Unit) { focusSoon(first) }
         Column(Modifier.fillMaxWidth().background(Tokens.Surface, Tokens.Shape).padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(tf("Delete “%s”?", pending.name), style = TextStyle(color = Tokens.Text, fontSize = Tokens.HeadingSize, fontWeight = FontWeight.SemiBold))
+            Text(tf("Delete “%s”?", pending.name), style = AppTextStyle(color = Tokens.Text, fontSize = Tokens.HeadingSize, fontWeight = FontWeight.SemiBold))
             Caption(t("Its channels, favorites and history on this device are removed."))
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 ActionButton(t("Delete"), {
@@ -1922,9 +1923,9 @@ private fun PlaylistCard(index: Int, p: PlaylistEntity, active: Boolean, movable
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text(p.name, Modifier.weight(1f, fill = false), maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Text, fontSize = 19.sp, fontWeight = FontWeight.Bold))
-                    if (active) Text(t("Active"), style = TextStyle(color = Tokens.Background, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.Bold), modifier = Modifier.background(Tokens.Cyan, Tokens.PillShape).padding(horizontal = 10.dp, vertical = 2.dp))
-                    if (!p.enabled) Text(t("Off"), style = TextStyle(color = Tokens.Text, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.Bold), modifier = Modifier.background(Tokens.TextSecondary.copy(alpha = 0.35f), Tokens.PillShape).padding(horizontal = 10.dp, vertical = 2.dp).testTag("playlist_off_$index"))
+                    Text(p.name, Modifier.weight(1f, fill = false), maxLines = 1, overflow = TextOverflow.Ellipsis, style = AppTextStyle(color = Tokens.Text, fontSize = 19.sp, fontWeight = FontWeight.Bold))
+                    if (active) Text(t("Active"), style = AppTextStyle(color = Tokens.Background, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.Bold), modifier = Modifier.background(Tokens.Cyan, Tokens.PillShape).padding(horizontal = 10.dp, vertical = 2.dp))
+                    if (!p.enabled) Text(t("Off"), style = AppTextStyle(color = Tokens.Text, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.Bold), modifier = Modifier.background(Tokens.TextSecondary.copy(alpha = 0.35f), Tokens.PillShape).padding(horizontal = 10.dp, vertical = 2.dp).testTag("playlist_off_$index"))
                 }
                 Text(
                     when (p.type) {
@@ -1933,7 +1934,7 @@ private fun PlaylistCard(index: Int, p: PlaylistEntity, active: Boolean, movable
                         PlaylistType.XTREAM -> t("Xtream Codes")
                         PlaylistType.STALKER -> t("Stalker portal")
                     },
-                    style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize),
+                    style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize),
                 )
             }
         }
@@ -1949,7 +1950,7 @@ private fun PlaylistCard(index: Int, p: PlaylistEntity, active: Boolean, movable
                 a.maxConnections?.let { InfoChip(Icons.Rounded.Devices, "${a.activeConnections ?: 0}/$it") }
             }
         }
-        p.lastError?.let { Text(it, style = TextStyle(color = Tokens.Danger, fontSize = Tokens.CaptionSize)) }
+        p.lastError?.let { Text(it, style = AppTextStyle(color = Tokens.Danger, fontSize = Tokens.CaptionSize)) }
     }
     if (!active && p.enabled) NavRow(t("Use this playlist"), onUse, tag = "playlist_use_$index", icon = Icons.Rounded.PlayArrow)
     NavRow(if (syncing) t("Updating…") else t("Update now"), {
@@ -2472,7 +2473,7 @@ private fun Folded(title: String, tag: String, content: @Composable () -> Unit) 
     if (target != null && !open) LaunchedEffect(target) { kotlinx.coroutines.delay(300); if (SettingsMemory.target.value == target) open = true }
     FocusSurface(onClick = { open = !open }, modifier = Modifier.fillMaxWidth().padding(top = 8.dp).heightIn(min = 56.dp).testTag(tag), container = Color.Transparent, shape = Tokens.RowShape) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(title, modifier = Modifier.weight(1f), style = TextStyle(color = Tokens.Text, fontSize = 17.sp, fontWeight = FontWeight.Bold))
+            Text(title, modifier = Modifier.weight(1f), style = AppTextStyle(color = Tokens.Text, fontSize = 17.sp, fontWeight = FontWeight.Bold))
             Icon(if (open) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore, contentDescription = null, tint = Tokens.TextSecondary)
         }
     }
@@ -2501,7 +2502,7 @@ private fun AppIconPicker() {
                     androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(c.preview), contentDescription = null, modifier = Modifier.size(64.dp))
                     Text(
                         t(c.label), maxLines = 1, overflow = TextOverflow.Ellipsis,
-                        style = TextStyle(color = if (selected) Tokens.Cyan else Tokens.Text, fontSize = Tokens.CaptionSize, fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal),
+                        style = AppTextStyle(color = if (selected) Tokens.Cyan else Tokens.Text, fontSize = Tokens.CaptionSize, fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal),
                     )
                 }
             }
@@ -2520,6 +2521,7 @@ private fun AppearanceSection() {
         ValueRow(t("Accent colour"), settings.accent.label, "setting_accent", swatch = androidx.compose.ui.graphics.Color(settings.accent.argb)) { update { it.copy(accent = app.tiviate.data.AccentColor.entries.after(it.accent)) } }
         ValueRow(t("Background"), settings.backgroundTheme.label, "setting_background") { update { it.copy(backgroundTheme = app.tiviate.data.BackgroundTheme.entries.after(it.backgroundTheme)) } }
         ValueRow(t("Font size"), settings.fontSize.label, "setting_font_size") { update { it.copy(fontSize = app.tiviate.data.FontSize.entries.after(it.fontSize)) } }
+        ValueRow(t("Font"), settings.appFont.label, "setting_font") { update { it.copy(appFont = app.tiviate.data.AppFont.entries.after(it.appFont)) } }
         // Reddit (dberthia): the guide's text apart from the rest of the app.
         ValueRow(t("TV guide font size"), settings.guideFontSize?.label ?: t("Same as the app"), "setting_guide_font_size") {
             update { it.copy(guideFontSize = app.tiviate.ui.guide.nextGuideFontSize(it.guideFontSize)) }
@@ -2699,7 +2701,7 @@ private fun AboutSection() {
             // The same line in both builds: naming another app invites a trademark flag (Google Play), and this says it all.
             LegalText(t("Tiviate is an independent project. It is not affiliated with any other IPTV app or provider, and contains none of their code, images or text."))
             LegalText(t("No accounts, no ads and no tracking: your logins stay on this device."))
-            Text(t("Licence: GNU GPL v3.0"), style = TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize, fontWeight = FontWeight.Medium))
+            Text(t("Licence: GNU GPL v3.0"), style = AppTextStyle(color = Tokens.Text, fontSize = Tokens.BodySize, fontWeight = FontWeight.Medium))
             LegalText(
                 t("Open-source components: AndroidX Media3 (ExoPlayer), Jetpack Compose & Compose for TV, Room, WorkManager, ") +
                     t("DataStore, Paging (Apache-2.0); OkHttp & Okio, Moshi (Apache-2.0); Coil (Apache-2.0); XZ for Java (0BSD); Kotlin (Apache-2.0); ") +
@@ -2726,7 +2728,7 @@ private fun Modifier.reachableByRemote(): Modifier {
 }
 
 @Composable
-private fun LegalText(text: String) = Text(text, style = TextStyle(color = Tokens.TextSecondary, fontSize = 13.sp, lineHeight = 19.sp))
+private fun LegalText(text: String) = Text(text, style = AppTextStyle(color = Tokens.TextSecondary, fontSize = 13.sp, lineHeight = 19.sp))
 
 /** About's header (design A): the app with its version and what it is, then who made it. */
 @Composable
@@ -2737,29 +2739,29 @@ private fun AboutHero() {
             androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(app.tiviate.R.mipmap.ic_launcher_foreground), contentDescription = null, modifier = Modifier.size(84.dp))
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text(app.tiviate.APP_NAME, style = TextStyle(color = Tokens.Text, fontSize = 28.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = (-0.5).sp))
+                    Text(app.tiviate.APP_NAME, style = AppTextStyle(color = Tokens.Text, fontSize = 28.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = (-0.5).sp))
                     Text(
                         BuildConfig.VERSION_NAME,
                         Modifier.background(Tokens.Cyan.copy(alpha = 0.16f).compositeOver(Tokens.Surface), Tokens.PillShape).padding(horizontal = 12.dp, vertical = 4.dp),
-                        style = TextStyle(color = Tokens.Cyan, fontSize = 14.sp, fontWeight = FontWeight.Bold),
+                        style = AppTextStyle(color = Tokens.Cyan, fontSize = 14.sp, fontWeight = FontWeight.Bold),
                     )
                 }
-                Text(t("A player for your own IPTV playlists. Tiviate doesn't provide any channels or content."), style = TextStyle(color = Tokens.TextSecondary, fontSize = 14.sp, lineHeight = 20.sp))
+                Text(t("A player for your own IPTV playlists. Tiviate doesn't provide any channels or content."), style = AppTextStyle(color = Tokens.TextSecondary, fontSize = 14.sp, lineHeight = 20.sp))
             }
         }
         Box(Modifier.fillMaxWidth().height(1.dp).background(Tokens.Background))
         // Who made it.
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             Box(Modifier.size(48.dp).background(Tokens.BrandGradient, CircleShape), contentAlignment = Alignment.Center) {
-                Text("AK", style = TextStyle(color = Tokens.Text, fontSize = 16.sp, fontWeight = FontWeight.Bold))
+                Text("AK", style = AppTextStyle(color = Tokens.Text, fontSize = 16.sp, fontWeight = FontWeight.Bold))
             }
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(tf("Made by %s", AUTHOR_NAME), style = TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold))
-                Text("github.com/$AUTHOR_GITHUB", style = TextStyle(color = Tokens.Cyan, fontSize = 14.sp, fontWeight = FontWeight.Medium))
+                Text(tf("Made by %s", AUTHOR_NAME), style = AppTextStyle(color = Tokens.Text, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold))
+                Text("github.com/$AUTHOR_GITHUB", style = AppTextStyle(color = Tokens.Cyan, fontSize = 14.sp, fontWeight = FontWeight.Medium))
                 // Google Play builds update only through Play.
                 Text(
                     if (BuildConfig.PLAY) tf("Source code: %s", PROJECT_URL) else tf("Source code and updates: %s", PROJECT_URL),
-                    style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize),
+                    style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize),
                 )
             }
         }
@@ -2786,8 +2788,8 @@ private fun SupportRows() {
             )) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     app.tiviate.ui.components.QrImage(uri, 120.dp, Modifier.testTag(tag))
-                    Text(label, style = TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold))
-                    Text(shown, style = TextStyle(color = Tokens.Cyan, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.Medium))
+                    Text(label, style = AppTextStyle(color = Tokens.Text, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold))
+                    Text(shown, style = AppTextStyle(color = Tokens.Cyan, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.Medium))
                 }
             }
         }
@@ -2818,8 +2820,8 @@ private fun LinkPanel(title: String, url: String, tag: String) {
         Row(Modifier.fillMaxWidth().reachableByRemote().background(Tokens.Surface, AboutPanel).padding(20.dp), horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
             app.tiviate.ui.components.QrImage(url, 96.dp, Modifier.testTag(tag))
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(title, style = TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold))
-                Text(url.removePrefix("https://"), style = TextStyle(color = Tokens.Cyan, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.Medium))
+                Text(title, style = AppTextStyle(color = Tokens.Text, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold))
+                Text(url.removePrefix("https://"), style = AppTextStyle(color = Tokens.Cyan, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.Medium))
             }
         }
     } else {
@@ -3143,7 +3145,7 @@ private fun BackupRows() {
     status?.let { Caption(it) }
     confirm?.let { uri ->
         Column(Modifier.fillMaxWidth().background(Tokens.Surface, RoundedCornerShape(24.dp)).padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(t("Restore this backup?"), style = TextStyle(color = Tokens.Text, fontSize = 18.sp, fontWeight = FontWeight.Bold))
+            Text(t("Restore this backup?"), style = AppTextStyle(color = Tokens.Text, fontSize = 18.sp, fontWeight = FontWeight.Bold))
             Caption(t("It replaces the playlists, favourites and settings on this TV."))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 ActionButton(t("Restore"), { confirm = null; restore(uri) }, primary = true, tag = "backup_confirm")

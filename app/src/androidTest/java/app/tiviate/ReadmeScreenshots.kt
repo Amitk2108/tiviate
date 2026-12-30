@@ -263,6 +263,61 @@ class ReadmeScreenshots {
     }
 
     /**
+     * Every screen once, for the redesign: run with -e allscreens true (and -e shotprefix tv, phone…), alone, after
+     * `pm clear`. Each screen is opened over the TV guide / phone home and closed again after its shot.
+     */
+    @Test
+    fun takeAllScreens() {
+        val args = InstrumentationRegistry.getArguments()
+        assumeTrue(args.getString("allscreens") == "true")
+        val prefix = args.getString("shotprefix") ?: "screen"
+        xtreamLibrary()
+        runBlocking { graph.settings.update { it.copy(startFullscreen = false) } }
+        scenario = ActivityScenario.launch(MainActivity::class.java)
+        rule.waitUntil(20_000) { app.tiviate.ui.Navigator.latest?.current.let { it != null && it != app.tiviate.ui.Screen.Loading } }
+        Thread.sleep(3_000)
+        shot("$prefix-00-home")
+        val pid = runBlocking { graph.settings.latest.activePlaylistId!! }
+        val film = app.tiviate.data.VodPlay(pid, "movie:512", "Sintel", fixtures.url("/img/poster_512.png"), fixtures.url("/movie/u/p/512.m3u8"))
+        val screens = listOf<Pair<String, app.tiviate.ui.Screen>>(
+            "01-welcome" to app.tiviate.ui.Screen.Welcome,
+            "02-add-m3u" to app.tiviate.ui.Screen.AddPlaylist(app.tiviate.data.db.PlaylistType.M3U_URL),
+            "03-add-xtream" to app.tiviate.ui.Screen.AddPlaylist(app.tiviate.data.db.PlaylistType.XTREAM),
+            "04-search" to app.tiviate.ui.Screen.Search,
+            "05-sports" to app.tiviate.ui.Screen.Sports,
+            "06-radar" to app.tiviate.ui.Screen.Radar,
+            "07-standings" to app.tiviate.ui.Screen.Standings(null),
+            "08-my-teams" to app.tiviate.ui.Screen.MyTeams,
+            "09-league-order" to app.tiviate.ui.Screen.LeagueOrder,
+            "10-manage-channels" to app.tiviate.ui.Screen.ManageChannels(pid, app.tiviate.data.Category.All, reorder = false),
+            "11-reorder-channels" to app.tiviate.ui.Screen.ManageChannels(pid, app.tiviate.data.Category.All, reorder = true),
+            "12-manage-groups" to app.tiviate.ui.Screen.ManageGroups(pid),
+            "13-library-groups" to app.tiviate.ui.Screen.ManageLibraryGroups(pid, series = false),
+            "14-option-cards" to app.tiviate.ui.Screen.OptionCards,
+            "15-side-menu" to app.tiviate.ui.Screen.SideMenu,
+            "16-remote-buttons" to app.tiviate.ui.Screen.RemoteButtonSettings,
+            "17-library" to app.tiviate.ui.Screen.Library,
+            "18-library-all" to app.tiviate.ui.Screen.LibraryAll(series = false, category = null, all = true),
+            "19-film" to app.tiviate.ui.Screen.MovieDetails(pid, 512),
+            "20-series" to app.tiviate.ui.Screen.SeriesDetails(pid, 21),
+            "21-person" to app.tiviate.ui.Screen.Person(pid, 1001),
+            "22-recordings" to app.tiviate.ui.Screen.Recordings,
+            "23-multiview" to app.tiviate.ui.Screen.MultiView,
+            "24-assistant" to app.tiviate.ui.Screen.Assistant,
+            "25-film-player" to app.tiviate.ui.Screen.VodPlayer(film),
+        )
+        val nav = app.tiviate.ui.Navigator.latest!!
+        for ((name, screen) in screens) {
+            InstrumentationRegistry.getInstrumentation().runOnMainSync { nav.push(screen) }
+            Thread.sleep(3_000)
+            androidx.test.espresso.Espresso.closeSoftKeyboard()
+            shot("$prefix-$name")
+            InstrumentationRegistry.getInstrumentation().runOnMainSync { while (nav.canGoBack) nav.back() }
+            Thread.sleep(800)
+        }
+    }
+
+    /**
      * The Xtream test library (the Blender Foundation's open films, CC-BY, with drawn posters), the online extras and
      * the scores pointed at the test server, and two films half watched.
      */

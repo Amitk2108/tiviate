@@ -1,5 +1,6 @@
 package app.tiviate.ui.library
 
+import app.tiviate.ui.theme.AppTextStyle
 import app.tiviate.ui.components.roomForFocus
 import app.tiviate.ui.components.FocusRoom
 import androidx.compose.foundation.background
@@ -53,7 +54,7 @@ fun PersonScreen(playlistId: Long, personId: Long) {
     val p = person
     Column(Modifier.fillMaxSize().padding(Tokens.SafeMargin).testTag("person_screen"), verticalArrangement = Arrangement.spacedBy(18.dp)) {
         if (p == null) {
-            Text(t("Loading…"), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize))
+            Text(t("Loading…"), style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize))
             return@Column
         }
         Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
@@ -61,13 +62,13 @@ fun PersonScreen(playlistId: Long, personId: Long) {
                 RemoteImage(graph.meta.image(p.photo, "w185"), Modifier.fillMaxSize())
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text(p.name, style = TextStyle(color = Tokens.Text, fontSize = Tokens.TitleSize, fontWeight = FontWeight.SemiBold))
-                p.biography?.let { Text(it, maxLines = 6, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize)) }
+                Text(p.name, style = AppTextStyle(color = Tokens.Text, fontSize = Tokens.TitleSize, fontWeight = FontWeight.SemiBold))
+                p.biography?.let { Text(it, maxLines = 6, overflow = TextOverflow.Ellipsis, style = AppTextStyle(color = Tokens.Text, fontSize = Tokens.BodySize)) }
             }
         }
-        Text(t("In your playlist"), style = TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold))
+        Text(t("In your playlist"), style = AppTextStyle(color = Tokens.Text, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold))
         if (inPlaylist.isEmpty()) {
-            Text(t("None of their films or series are in this playlist."), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize))
+            Text(t("None of their films or series are in this playlist."), style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize))
         }
         LazyRow(Modifier.roomForFocus(), contentPadding = FocusRoom, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             itemsIndexed(inPlaylist) { i, item ->

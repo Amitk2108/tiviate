@@ -1,5 +1,6 @@
 package app.tiviate.ui.components
 
+import app.tiviate.ui.theme.AppTextStyle
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusGroup
@@ -60,13 +61,13 @@ fun ReminderPrompt(reminder: Reminder, onWatch: () -> Unit, onDismiss: () -> Uni
 @Composable
 private fun ReminderBody(reminder: Reminder, watch: FocusRequester, onWatch: () -> Unit, onDismiss: () -> Unit, autoSwitch: Boolean) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(t("Reminder"), style = TextStyle(color = Tokens.Cyan, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold))
-            Text(reminder.title, maxLines = 2, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Text, fontSize = Tokens.HeadingSize, fontWeight = FontWeight.SemiBold))
-            Text(tf("Starts at %1\$s on %2\$s", formatTime(reminder.startMs), reminder.channelName), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
+            Text(t("Reminder"), style = AppTextStyle(color = Tokens.Cyan, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold))
+            Text(reminder.title, maxLines = 2, overflow = TextOverflow.Ellipsis, style = AppTextStyle(color = Tokens.Text, fontSize = Tokens.HeadingSize, fontWeight = FontWeight.SemiBold))
+            Text(tf("Starts at %1\$s on %2\$s", formatTime(reminder.startMs), reminder.channelName), style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
             // Counts down to the start (reminders can come up to 15 minutes early).
             val now by produceState(System.currentTimeMillis()) { while (true) { value = System.currentTimeMillis(); delay(1_000) } }
             reminderCountdown(reminder.startMs - now)?.let {
-                Text(if (autoSwitch) tf("Switching in %s", it) else tf("Starts in %s", it), modifier = Modifier.testTag("reminder_countdown"), style = TextStyle(color = Tokens.Cyan, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold))
+                Text(if (autoSwitch) tf("Switching in %s", it) else tf("Starts in %s", it), modifier = Modifier.testTag("reminder_countdown"), style = AppTextStyle(color = Tokens.Cyan, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold))
             }
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 ActionButton(if (reminder.game != null) t("Watch game") else t("Watch"), onWatch, Modifier.focusRequester(watch), primary = true, tag = "reminder_watch")

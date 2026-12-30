@@ -1,5 +1,6 @@
 package app.tiviate.ui.organise
 
+import app.tiviate.ui.theme.AppTextStyle
 import app.tiviate.ui.components.ListFocusRoom
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -51,7 +52,7 @@ fun DialogFrame(title: String, tag: String, width: Int = 620, onDismiss: (() -> 
     if (app.tiviate.ui.components.usesBottomSheets()) {
         app.tiviate.ui.components.BottomSheet(onDismiss, tag) {
             Column(Modifier.fillMaxWidth().weight(1f, fill = false), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(title, style = TextStyle(color = Tokens.Text, fontSize = Tokens.HeadingSize, fontWeight = FontWeight.SemiBold))
+                Text(title, style = AppTextStyle(color = Tokens.Text, fontSize = Tokens.HeadingSize, fontWeight = FontWeight.SemiBold))
                 content()
             }
         }
@@ -59,7 +60,7 @@ fun DialogFrame(title: String, tag: String, width: Int = 620, onDismiss: (() -> 
     }
     Box(Modifier.fillMaxSize().background(Tokens.ScrimSoft).testTag(tag), contentAlignment = Alignment.Center) {
         Column(Modifier.width(width.dp).background(Tokens.Surface, Tokens.Shape).padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(title, style = TextStyle(color = Tokens.Text, fontSize = Tokens.HeadingSize, fontWeight = FontWeight.SemiBold))
+            Text(title, style = AppTextStyle(color = Tokens.Text, fontSize = Tokens.HeadingSize, fontWeight = FontWeight.SemiBold))
             content()
         }
     }
@@ -126,7 +127,7 @@ fun AssignGuideDialog(channel: ChannelEntity, onDismiss: (() -> Unit)? = null, o
                 }
             }
         }
-        if (choices.isEmpty()) Text(t("Nothing in the guide matches."), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
+        if (choices.isEmpty()) Text(t("Nothing in the guide matches."), style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
     }
 }
 
@@ -163,8 +164,8 @@ fun AddToGroupDialog(playlistId: Long, keys: List<String>, onDismiss: (() -> Uni
 private fun Row(label: String, selected: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
     FocusSurface(onClick = onClick, modifier = modifier.fillMaxWidth().testTag("row_$label"), scale = 1.02f) {
         androidx.compose.foundation.layout.Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(label, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize))
-            if (selected) Text("✓", style = TextStyle(color = Tokens.Cyan, fontSize = Tokens.HeadingSize, fontWeight = FontWeight.Bold))
+            Text(label, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis, style = AppTextStyle(color = Tokens.Text, fontSize = Tokens.BodySize))
+            if (selected) Text("✓", style = AppTextStyle(color = Tokens.Cyan, fontSize = Tokens.HeadingSize, fontWeight = FontWeight.Bold))
         }
     }
 }

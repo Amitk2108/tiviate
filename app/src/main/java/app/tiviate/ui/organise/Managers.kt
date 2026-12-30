@@ -1,5 +1,6 @@
 package app.tiviate.ui.organise
 
+import app.tiviate.ui.theme.AppTextStyle
 import app.tiviate.ui.components.ListFocusRoom
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
@@ -67,8 +68,8 @@ private fun ManagerFrame(title: String, hint: String, tag: String, actions: @Com
     val nav = LocalNavigator.current
     BackHandler { nav.back() }
     Column(Modifier.fillMaxSize().background(Tokens.Background).padding(Tokens.SafeMargin).testTag(tag), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text(title, style = TextStyle(color = Tokens.Text, fontSize = Tokens.TitleSize, fontWeight = FontWeight.SemiBold))
-        Text(hint, style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
+        Text(title, style = AppTextStyle(color = Tokens.Text, fontSize = Tokens.TitleSize, fontWeight = FontWeight.SemiBold))
+        Text(hint, style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
         // GitHub #201 (djjuniord-boop): on a phone held upright Hide all / Show all ran off the edge, out of reach: they wrap.
         androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) { actions() }
         content()
@@ -118,9 +119,9 @@ private fun ChannelVisibility(playlistId: Long, category: Category) {
                     scale = 1.01f,
                 ) {
                     Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text("${ch?.number ?: ""}", modifier = Modifier.padding(end = 16.dp), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize))
-                        Text(ch?.name.orEmpty(), modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = if (ch?.hidden == true) Tokens.TextSecondary else Tokens.Text, fontSize = Tokens.BodySize))
-                        Text(if (ch?.hidden == true) t("Hidden") else t("Shown"), style = TextStyle(color = if (ch?.hidden == true) Tokens.TextSecondary else Tokens.Cyan, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold))
+                        Text("${ch?.number ?: ""}", modifier = Modifier.padding(end = 16.dp), style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize))
+                        Text(ch?.name.orEmpty(), modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis, style = AppTextStyle(color = if (ch?.hidden == true) Tokens.TextSecondary else Tokens.Text, fontSize = Tokens.BodySize))
+                        Text(if (ch?.hidden == true) t("Hidden") else t("Shown"), style = AppTextStyle(color = if (ch?.hidden == true) Tokens.TextSecondary else Tokens.Cyan, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold))
                     }
                 }
             }
@@ -190,8 +191,8 @@ private fun FavoriteRemoval(playlistId: Long, rows: List<Pair<String, String>>) 
                 scale = 1.01f,
             ) {
                 Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(label, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = if (gone) Tokens.TextSecondary else Tokens.Text, fontSize = Tokens.BodySize))
-                    Text(if (gone) t("Removed") else t("Favorite"), style = TextStyle(color = if (gone) Tokens.TextSecondary else Tokens.Cyan, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold))
+                    Text(label, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis, style = AppTextStyle(color = if (gone) Tokens.TextSecondary else Tokens.Text, fontSize = Tokens.BodySize))
+                    Text(if (gone) t("Removed") else t("Favorite"), style = AppTextStyle(color = if (gone) Tokens.TextSecondary else Tokens.Cyan, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold))
                 }
             }
         }
@@ -278,8 +279,8 @@ fun ManageGroupsScreen(playlistId: Long) {
                         scale = 1.01f,
                     ) {
                         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Text((g.label ?: g.name) + "  ·  ${g.count}", modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = if (g.hidden) Tokens.TextSecondary else Tokens.Text, fontSize = Tokens.BodySize))
-                            Text(if (g.hidden) t("Hidden") else t("Shown"), style = TextStyle(color = if (g.hidden) Tokens.TextSecondary else Tokens.Cyan, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold))
+                            Text((g.label ?: g.name) + "  ·  ${g.count}", modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis, style = AppTextStyle(color = if (g.hidden) Tokens.TextSecondary else Tokens.Text, fontSize = Tokens.BodySize))
+                            Text(if (g.hidden) t("Hidden") else t("Shown"), style = AppTextStyle(color = if (g.hidden) Tokens.TextSecondary else Tokens.Cyan, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold))
                         }
                     }
                 }
@@ -358,9 +359,9 @@ fun ManageLibraryGroupsScreen(playlistId: Long, series: Boolean) {
                     scale = 1.01f,
                 ) {
                     Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text((g.name ?: t("Other")) + "  ·  ${g.count}", modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = if (g.hidden) Tokens.TextSecondary else Tokens.Text, fontSize = Tokens.BodySize))
-                        if (locking) Text(if (locked) t("Locked") else t("Not locked"), modifier = Modifier.testTag("library_group_lock_$i"), style = TextStyle(color = if (locked) Tokens.Cyan else Tokens.TextSecondary, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold))
-                        else Text(if (g.hidden) t("Hidden") else t("Shown"), style = TextStyle(color = if (g.hidden) Tokens.TextSecondary else Tokens.Cyan, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold))
+                        Text((g.name ?: t("Other")) + "  ·  ${g.count}", modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis, style = AppTextStyle(color = if (g.hidden) Tokens.TextSecondary else Tokens.Text, fontSize = Tokens.BodySize))
+                        if (locking) Text(if (locked) t("Locked") else t("Not locked"), modifier = Modifier.testTag("library_group_lock_$i"), style = AppTextStyle(color = if (locked) Tokens.Cyan else Tokens.TextSecondary, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold))
+                        else Text(if (g.hidden) t("Hidden") else t("Shown"), style = AppTextStyle(color = if (g.hidden) Tokens.TextSecondary else Tokens.Cyan, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold))
                     }
                 }
             }
@@ -412,7 +413,7 @@ fun ReorderList(items: SnapshotStateList<Pair<String, String>>, onDrop: (List<Pa
                 scale = 1.01f,
             ) {
                 Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(label, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize))
+                    Text(label, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis, style = AppTextStyle(color = Tokens.Text, fontSize = Tokens.BodySize))
                     if (isPicked && touch) {
                         // Reddit (opolanin26): to the top or the bottom in one tap, as Left/Right do on a TV.
                         listOf(
@@ -432,12 +433,12 @@ fun ReorderList(items: SnapshotStateList<Pair<String, String>>, onDrop: (List<Pa
                                 when (step) {
                                     Int.MIN_VALUE -> androidx.tv.material3.Icon(androidx.compose.material.icons.Icons.Rounded.VerticalAlignTop, contentDescription = null, tint = Tokens.Cyan)
                                     Int.MAX_VALUE -> androidx.tv.material3.Icon(androidx.compose.material.icons.Icons.Rounded.VerticalAlignBottom, contentDescription = null, tint = Tokens.Cyan)
-                                    else -> Text(arrow, style = TextStyle(color = Tokens.Cyan, fontSize = Tokens.HeadingSize))
+                                    else -> Text(arrow, style = AppTextStyle(color = Tokens.Cyan, fontSize = Tokens.HeadingSize))
                                 }
                             }
                         }
                     } else if (isPicked) {
-                        Text(t("Moving ↕"), style = TextStyle(color = Tokens.Cyan, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold))
+                        Text(t("Moving ↕"), style = AppTextStyle(color = Tokens.Cyan, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold))
                     }
                 }
             }
@@ -539,10 +540,10 @@ private fun ShowHideOrder(
                         scale = 1.01f,
                     ) {
                         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Text(t(names[item] ?: item), modifier = Modifier.weight(1f), style = TextStyle(color = if (off) Tokens.TextSecondary else Tokens.Text, fontSize = Tokens.BodySize))
+                            Text(t(names[item] ?: item), modifier = Modifier.weight(1f), style = AppTextStyle(color = if (off) Tokens.TextSecondary else Tokens.Text, fontSize = Tokens.BodySize))
                             Text(
                                 if (always) t("Always shown") else if (off) t("Hidden") else t("Shown"),
-                                style = TextStyle(color = if (off || always) Tokens.TextSecondary else Tokens.Cyan, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold),
+                                style = AppTextStyle(color = if (off || always) Tokens.TextSecondary else Tokens.Cyan, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold),
                             )
                         }
                     }
@@ -625,10 +626,10 @@ fun RemoteButtonsScreen() {
                         scale = 1.01f,
                     ) {
                         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Text(t(label), modifier = Modifier.weight(1f), style = TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize))
+                            Text(t(label), modifier = Modifier.weight(1f), style = AppTextStyle(color = Tokens.Text, fontSize = Tokens.BodySize))
                             Text(
                                 set.joinToString("  ·  ").ifEmpty { t("Default") },
-                                style = TextStyle(color = if (set.isEmpty()) Tokens.TextSecondary else Tokens.Cyan, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold),
+                                style = AppTextStyle(color = if (set.isEmpty()) Tokens.TextSecondary else Tokens.Cyan, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold),
                             )
                         }
                     }

@@ -1,5 +1,6 @@
 package app.tiviate.ui.library
 
+import app.tiviate.ui.theme.AppTextStyle
 import android.app.Activity
 import android.content.pm.ActivityInfo
 import android.view.KeyEvent as AndroidKeyEvent
@@ -292,7 +293,7 @@ fun VodPlayerScreen(item: VodPlay) {
         sideLevel?.let { (zone, level) -> app.tiviate.ui.player.SideLevelIndicator(zone, level, Modifier.align(if (zone < 0) Alignment.CenterStart else Alignment.CenterEnd).padding(horizontal = 48.dp).testTag("vod_side_level")) }
         when {
             playback.issue != null -> Column(Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text(t(playback.issue!!.title), style = TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize))
+                Text(t(playback.issue!!.title), style = AppTextStyle(color = Tokens.Text, fontSize = Tokens.BodySize))
                 ActionButton(t("Try again"), { engine.retryNow() }, tag = "vod_retry")
             }
             playback.isBuffering && !playback.isPaused -> Box(Modifier.align(Alignment.Center)) { Spinner(48.dp) }
@@ -302,7 +303,7 @@ fun VodPlayerScreen(item: VodPlay) {
                 Modifier.align(Alignment.BottomCenter).fillMaxWidth().background(Tokens.Scrim).padding(horizontal = Tokens.SafeMargin, vertical = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                Text(item.title, maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Text, fontSize = Tokens.HeadingSize, fontWeight = FontWeight.SemiBold))
+                Text(item.title, maxLines = 1, overflow = TextOverflow.Ellipsis, style = AppTextStyle(color = Tokens.Text, fontSize = Tokens.HeadingSize, fontWeight = FontWeight.SemiBold))
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                     ActionButton(if (playback.isPaused) t("Play") else t("Pause"), { engine.togglePause(); touched() }, Modifier.focusRequester(pause), primary = true, tag = "vod_pause")
                     ActionButton(t("Audio"), { picker = "audio" }, tag = "vod_audio")

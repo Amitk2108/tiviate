@@ -1,5 +1,6 @@
 package app.tiviate.ui.player
 
+import app.tiviate.ui.theme.AppTextStyle
 import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.History
@@ -213,10 +214,10 @@ fun OptionsPanel(
                             Icon(optionIcon(o.tag), contentDescription = null, tint = Tokens.Text, modifier = Modifier.size(22.dp))
                             androidx.compose.foundation.text.BasicText(
                                 o.title, maxLines = 2, overflow = TextOverflow.Ellipsis,
-                                style = TextStyle(color = Tokens.Text, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center, lineHeight = Tokens.CaptionSize * 1.1f),
+                                style = AppTextStyle(color = Tokens.Text, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center, lineHeight = Tokens.CaptionSize * 1.1f),
                                 autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = 9.sp, maxFontSize = Tokens.CaptionSize, stepSize = 0.5.sp),
                             )
-                            o.value?.let { Text(it, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center, style = TextStyle(color = Tokens.TextSecondary, fontSize = 11.sp)) }
+                            o.value?.let { Text(it, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center, style = AppTextStyle(color = Tokens.TextSecondary, fontSize = 11.sp)) }
                         }
                     }
                 }

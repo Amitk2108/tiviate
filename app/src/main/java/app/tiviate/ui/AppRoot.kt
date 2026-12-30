@@ -55,7 +55,7 @@ private val KIDS_SCREENS = setOf(Screen.Loading, Screen.Player, Screen.Guide, Sc
 fun AppRoot() {
     val graph = LocalGraph.current
     val context = LocalContext.current
-    val nav = remember { Navigator(Screen.Loading) }
+    val nav = remember { Navigator(Screen.Loading).also { Navigator.latest = it } }
     // Which layouts to use: TV, or the touch layouts on phones and upright tablets.
     val config = androidx.compose.ui.platform.LocalConfiguration.current
     val formFactor = forcedFormFactor ?: remember(config.smallestScreenWidthDp) { formFactorOf(isTvDevice(context), config.smallestScreenWidthDp) }

@@ -157,6 +157,7 @@ internal val SETTINGS_CATALOGUE: List<SettingInfo> = listOf(
     SettingInfo("setting_accent", "Accent colour", "Appearance", null, null, Change.Choice(choices(AccentColor.entries), { it.accent.name }, { s, v -> s.copy(accent = AccentColor.valueOf(v)) })),
     SettingInfo("setting_background", "Background", "Appearance", null, null, Change.Choice(choices(BackgroundTheme.entries), { it.backgroundTheme.name }, { s, v -> s.copy(backgroundTheme = BackgroundTheme.valueOf(v)) })),
     SettingInfo("setting_font_size", "Font size", "Appearance", null, null, Change.Choice(choices(FontSize.entries), { it.fontSize.name }, { s, v -> s.copy(fontSize = FontSize.valueOf(v)) })),
+    SettingInfo("setting_font", "Font", "Appearance", null, null, Change.Choice(choices(AppFont.entries), { it.appFont.name }, { s, v -> s.copy(appFont = AppFont.valueOf(v)) })),
     SettingInfo("setting_guide_font_size", "TV guide font size", "Appearance", null, null),
     SettingInfo("setting_transparency", "Panel transparency", "Appearance", null, null, Change.Choice(listOf("0", "20", "40", "60").map { it to it }, { it.panelTransparency.toString() }, { s, v -> s.copy(panelTransparency = v.toInt()) })),
     SettingInfo("setting_solid_info_bar", "Solid black info bar", "Appearance", null, null, Change.Switch({ it.solidInfoBar }, { s, v -> s.copy(solidInfoBar = v) })),

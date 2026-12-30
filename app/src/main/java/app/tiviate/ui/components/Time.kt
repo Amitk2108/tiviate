@@ -116,7 +116,7 @@ fun NewBadge(modifier: androidx.compose.ui.Modifier = androidx.compose.ui.Modifi
         maxLines = 1, softWrap = false,
         modifier = modifier.border(1.dp, app.tiviate.ui.theme.Tokens.Cyan, app.tiviate.ui.theme.Tokens.PillShape)
             .padding(horizontal = 8.dp, vertical = 1.dp).testTag("programme_new"),
-        style = androidx.compose.ui.text.TextStyle(color = app.tiviate.ui.theme.Tokens.Cyan, fontSize = app.tiviate.ui.theme.Tokens.CaptionSize, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold),
+        style = app.tiviate.ui.theme.AppTextStyle(color = app.tiviate.ui.theme.Tokens.Cyan, fontSize = app.tiviate.ui.theme.Tokens.CaptionSize, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold),
     )
 }
 

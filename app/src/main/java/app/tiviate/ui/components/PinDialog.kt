@@ -1,5 +1,6 @@
 package app.tiviate.ui.components
 
+import app.tiviate.ui.theme.AppTextStyle
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -131,13 +132,13 @@ fun PinDialog(title: String, onPin: (String) -> Boolean, onCancel: () -> Unit) {
 @Composable
 private fun PinPad(title: String, entered: Int, message: String, first: FocusRequester, onCancel: () -> Unit, onDelete: () -> Unit, onDigit: (Char) -> Unit) {
     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        Text(title, style = TextStyle(color = Tokens.Text, fontSize = Tokens.HeadingSize, fontWeight = FontWeight.SemiBold))
+        Text(title, style = AppTextStyle(color = Tokens.Text, fontSize = Tokens.HeadingSize, fontWeight = FontWeight.SemiBold))
         Row(horizontalArrangement = Arrangement.spacedBy(14.dp), modifier = Modifier.testTag("pin_dots")) {
             repeat(Parental.PIN_LENGTH) { i ->
                 Box(Modifier.size(16.dp).background(if (i < entered) Tokens.Cyan else Tokens.Outline, CircleShape))
             }
         }
-        Text(message, modifier = Modifier.testTag("pin_message"), style = TextStyle(color = Tokens.Danger, fontSize = Tokens.CaptionSize))
+        Text(message, modifier = Modifier.testTag("pin_message"), style = AppTextStyle(color = Tokens.Danger, fontSize = Tokens.CaptionSize))
         val keys = listOf("1", "2", "3", "4", "5", "6", "7", "8", "9", "cancel", "0", "delete")
         keys.chunked(3).forEach { row ->
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -155,7 +156,7 @@ private fun PinPad(title: String, entered: Int, message: String, first: FocusReq
                         shape = Tokens.SmallShape,
                     ) {
                         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                            Text(label, style = TextStyle(color = Tokens.Text, fontSize = if (k.length == 1) Tokens.HeadingSize else Tokens.CaptionSize, fontWeight = FontWeight.SemiBold))
+                            Text(label, style = AppTextStyle(color = Tokens.Text, fontSize = if (k.length == 1) Tokens.HeadingSize else Tokens.CaptionSize, fontWeight = FontWeight.SemiBold))
                         }
                     }
                 }

@@ -88,14 +88,20 @@ enum class ChannelSort(override val english: String) : Labelled {
 /** What a playlist opens on when you switch to it. */
 enum class OpenOn(override val english: String) : Labelled { ALL("All channels"), FAVORITES("Favorites") }
 
+/** Blue, Indigo, Purple, Pink and Red were lightened a little (30 Dec): as text in pills they were hard to read on some backgrounds (ThemeContrastTest). */
 enum class AccentColor(override val english: String, val argb: Long) : Labelled {
-    CYAN("Cyan", 0xFF2EC5E8), BLUE("Blue", 0xFF3B8BFF), INDIGO("Indigo", 0xFF6C7BFF), PURPLE("Purple", 0xFFB06CFF),
-    PINK("Pink", 0xFFFF5FA2), RED("Red", 0xFFFF5A5A), ORANGE("Orange", 0xFFFF9A3C), AMBER("Amber", 0xFFFFC23D),
+    CYAN("Cyan", 0xFF2EC5E8), BLUE("Blue", 0xFF62A2FF), INDIGO("Indigo", 0xFF8F9AFF), PURPLE("Purple", 0xFFBF87FF),
+    PINK("Pink", 0xFFFF68A7), RED("Red", 0xFFFF7171), ORANGE("Orange", 0xFFFF9A3C), AMBER("Amber", 0xFFFFC23D),
     YELLOW("Yellow", 0xFFE8E04A), LIME("Lime", 0xFFA6E04A), GREEN("Green", 0xFF45D483), TEAL("Teal", 0xFF2BC2A8),
 }
 
-/** DARK is the new navy look (stored name kept, so updates get it); CLASSIC is the look before the redesign. */
-enum class BackgroundTheme(override val english: String) : Labelled { DARK("Dark"), CLASSIC("Classic"), BLACK("Black"), GREY("Grey"), BLUE_GREY("Blue grey") }
+/** DARK is the new navy look (stored name kept, so updates get it); CLASSIC is the look before the redesign. Colours: ui/theme/Palette.kt. */
+enum class BackgroundTheme(override val english: String) : Labelled {
+    DARK("Dark"), CLASSIC("Classic"), BLACK("Black"), BLACK_GREY("Black & grey"), GREY("Grey"), BLUE_GREY("Blue grey"), MIDNIGHT("Midnight"), GLASS("Glass"),
+}
+
+/** Settings → Appearance → Font (ui/theme/AppFonts.kt). */
+enum class AppFont(override val english: String) : Labelled { SYSTEM("Default"), CONDENSED("Condensed") }
 
 enum class FontSize(override val english: String, val scale: Float) : Labelled { SMALL("Small", 0.9f), MEDIUM("Medium", 1.0f), LARGE("Large", 1.15f), XLARGE("Extra large", 1.3f), LARGEST("Largest", 1.6f) }
 
@@ -565,6 +571,7 @@ data class AppSettings(
     val accent: AccentColor = AccentColor.CYAN,
     val backgroundTheme: BackgroundTheme = BackgroundTheme.DARK,
     val fontSize: FontSize = FontSize.MEDIUM,
+    val appFont: AppFont = AppFont.SYSTEM,
     /** Panel transparency, 0 (solid) to 60 %. */
     val panelTransparency: Int = 0,
     val clockSize: ClockSize = ClockSize.MEDIUM,
@@ -907,6 +914,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
             p[ACCENT] = next.accent.name
             p[BACKGROUND] = next.backgroundTheme.name
             p[FONT_SIZE] = next.fontSize.name
+            p[APP_FONT] = next.appFont.name
             p[TRANSPARENCY] = next.panelTransparency
             p[CLOCK_SIZE] = next.clockSize.name
             p[CLOCK_DATE] = next.clockShowDate
@@ -1148,6 +1156,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         accent = enumOr(p[ACCENT], AccentColor.CYAN),
         backgroundTheme = enumOr(p[BACKGROUND], BackgroundTheme.DARK),
         fontSize = enumOr(p[FONT_SIZE], FontSize.MEDIUM),
+        appFont = enumOr(p[APP_FONT], AppFont.SYSTEM),
         panelTransparency = p[TRANSPARENCY] ?: 0,
         clockSize = enumOr(p[CLOCK_SIZE], ClockSize.MEDIUM),
         clockShowDate = p[CLOCK_DATE] ?: false,
@@ -1460,6 +1469,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         private val ACCENT = stringPreferencesKey("accent")
         private val BACKGROUND = stringPreferencesKey("background_theme")
         private val FONT_SIZE = stringPreferencesKey("font_size")
+        private val APP_FONT = stringPreferencesKey("app_font")
         private val TRANSPARENCY = intPreferencesKey("panel_transparency")
         private val CLOCK_SIZE = stringPreferencesKey("clock_size")
         private val CLOCK_DATE = booleanPreferencesKey("clock_show_date")

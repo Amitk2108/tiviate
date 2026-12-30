@@ -628,7 +628,7 @@ fun PlayerScreen() {
         if (recordingNow != null && inFullscreen) {
             androidx.tv.material3.Text(
                 "● REC", modifier = Modifier.align(Alignment.TopStart).padding(28.dp).testTag("rec_badge"),
-                style = androidx.compose.ui.text.TextStyle(color = Tokens.Danger, fontSize = Tokens.CaptionSize, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold),
+                style = app.tiviate.ui.theme.AppTextStyle(color = Tokens.Danger, fontSize = Tokens.CaptionSize, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold),
             )
         }
         // Watching a catch-up: with no overlay up, a catch-up looks exactly like live. A badge in the
@@ -638,7 +638,7 @@ fun PlayerScreen() {
                 // On a dark backing: grey text alone vanished on bright pictures (checked on screen).
                 t("Catch-up"), modifier = Modifier.align(Alignment.TopEnd).padding(28.dp)
                     .background(Color.Black.copy(alpha = 0.6f), Tokens.SmallShape).padding(horizontal = 10.dp, vertical = 4.dp).testTag("catchup_badge"),
-                style = androidx.compose.ui.text.TextStyle(color = Tokens.Text, fontSize = Tokens.CaptionSize, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold),
+                style = app.tiviate.ui.theme.AppTextStyle(color = Tokens.Text, fontSize = Tokens.CaptionSize, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold),
             )
         }
 
@@ -828,7 +828,7 @@ fun PlayerScreen() {
             }
             Box(Modifier.fillMaxSize().padding(28.dp), contentAlignment = align) {
                 app.tiviate.ui.components.Clock(
-                    androidx.compose.ui.text.TextStyle(color = Tokens.Text, fontSize = Tokens.HeadingSize, fontWeight = androidx.compose.ui.text.font.FontWeight.Medium),
+                    app.tiviate.ui.theme.AppTextStyle(color = Tokens.Text, fontSize = Tokens.HeadingSize, fontWeight = androidx.compose.ui.text.font.FontWeight.Medium),
                     Modifier.background(Tokens.Scrim, Tokens.SmallShape).padding(horizontal = 12.dp, vertical = 6.dp),
                 )
             }
@@ -845,7 +845,7 @@ fun PlayerScreen() {
             ) {
                 if (hint) androidx.tv.material3.Text(
                     t("Screen off. Press any button to bring the picture back."),
-                    style = androidx.compose.ui.text.TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize),
+                    style = app.tiviate.ui.theme.AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize),
                 )
             }
         }
@@ -869,7 +869,7 @@ internal fun SideLevelIndicator(zone: Int, level: Float, modifier: Modifier) {
         Box(Modifier.width(6.dp).height(140.dp).background(Tokens.Raised, Tokens.PillShape), contentAlignment = Alignment.BottomCenter) {
             Box(Modifier.fillMaxWidth().fillMaxHeight(level.coerceIn(0f, 1f)).background(Tokens.Cyan, Tokens.PillShape))
         }
-        androidx.tv.material3.Text("${(level * 100).roundToInt()}%", style = androidx.compose.ui.text.TextStyle(color = Tokens.Text, fontSize = Tokens.CaptionSize))
+        androidx.tv.material3.Text("${(level * 100).roundToInt()}%", style = app.tiviate.ui.theme.AppTextStyle(color = Tokens.Text, fontSize = Tokens.CaptionSize))
     }
 }
 

@@ -1,5 +1,6 @@
 package app.tiviate.ui.phone
 
+import app.tiviate.ui.theme.AppTextStyle
 import androidx.compose.ui.layout.positionOnScreen
 import androidx.compose.foundation.layout.isImeVisible
 import android.app.Activity
@@ -146,7 +147,7 @@ fun PhoneHome() {
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp),
             ) {
                 Box(Modifier.size(7.dp).background(Tokens.Cyan, androidx.compose.foundation.shape.CircleShape))
-                Text(t("Live"), style = TextStyle(color = Tokens.Text, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.Bold))
+                Text(t("Live"), style = AppTextStyle(color = Tokens.Text, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.Bold))
             }
             when {
                 playback.channelKey == null -> FocusSurface(
@@ -154,7 +155,7 @@ fun PhoneHome() {
                     modifier = Modifier.testTag("phone_play_last"),
                 ) { Icon(Icons.Rounded.PlayCircle, contentDescription = t("Play"), tint = Tokens.Text, modifier = Modifier.size(64.dp)) }
                 playback.issue != null -> Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(t(playback.issue!!.title), style = TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize))
+                    Text(t(playback.issue!!.title), style = AppTextStyle(color = Tokens.Text, fontSize = Tokens.BodySize))
                     app.tiviate.ui.components.ActionButton(t("Try again"), { graph.player.retry() })
                 }
                 playback.isBuffering -> Spinner(40.dp)
@@ -245,7 +246,7 @@ fun PhoneHome() {
             Box(Modifier.weight(1f).fillMaxWidth().background(Tokens.Background)) {
                 if (q.isNotEmpty() && found.isEmpty()) Text(
                     tf("Nothing found for “%s”", q), modifier = Modifier.align(Alignment.TopCenter).padding(24.dp).testTag("phone_channel_search_none"),
-                    style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize),
+                    style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize),
                 )
                 LazyColumn(Modifier.fillMaxSize().testTag("phone_channel_search_results"), contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)) {
                     items(found.size, key = { found[it].id }) { i ->
@@ -303,7 +304,7 @@ fun PhoneHome() {
             // Tablets held upright have room for what's on next beside each channel.
             val wide = maxWidth >= 600.dp
             if (channels.itemCount == 0) {
-                Text(t("No channels here yet"), modifier = Modifier.align(Alignment.Center), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize))
+                Text(t("No channels here yet"), modifier = Modifier.align(Alignment.Center), style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize))
             }
             LazyColumn(
                 state = listState,
@@ -334,7 +335,7 @@ fun PhoneHome() {
                             Text(
                                 info?.next?.let { tf("Next  %s  %s", formatTime(it.startMs), it.title) } ?: "",
                                 modifier = Modifier.width(280.dp).padding(start = 12.dp), maxLines = 2, overflow = TextOverflow.Ellipsis,
-                                style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize),
+                                style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize),
                             )
                         }
                     }
@@ -383,7 +384,7 @@ private fun ThisChannel(
         if (channel != null) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 app.tiviate.ui.components.ChannelLogo(channel, 32.dp)
-                Text(channel.name, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold))
+                Text(channel.name, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis, style = AppTextStyle(color = Tokens.Text, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold))
                 if (other) app.tiviate.ui.components.ActionButton(t("Watch"), { watchOrHandOver(context, graph.settings.latest, channel) { vm.tune(channel) } }, tag = "phone_programmes_watch")
             }
         }
@@ -419,32 +420,32 @@ private fun NowStrip(vm: PlayerViewModel, now: Long, source: String? = null, des
     LaunchedEffect(ch?.epgRef) { ch?.epgRef?.let { vm.loadNowNext(listOf(it)) } }
     Column(Modifier.fillMaxWidth().background(Tokens.Background).padding(horizontal = 16.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
         if (ch == null) {
-            Text(t("Tap a channel to start watching"), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize))
+            Text(t("Tap a channel to start watching"), style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize))
             return@Column
         }
         val p = ch.epgRef?.let { vm.nowNext[it] }?.now
         // GitHub #229: from the archive, the programme being watched, not the one on air now.
         val archived by LocalGraph.current.player.catchup.collectAsStateWithLifecycle()
-        Text(ch.name, maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Cyan, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold))
+        Text(ch.name, maxLines = 1, overflow = TextOverflow.Ellipsis, style = AppTextStyle(color = Tokens.Cyan, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold))
         source?.let { listOfNotNull(it, ch.groupName).joinToString("  ·  ") }?.let {
-            Text(it, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.testTag("phone_now_source"), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
+            Text(it, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.testTag("phone_now_source"), style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
         }
         archived?.let { a ->
-            Text(a.title ?: t("Catch-up"), maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Text, fontSize = Tokens.HeadingSize, fontWeight = FontWeight.SemiBold))
-            Text(t("Catch-up") + "  ·  ${formatTime(a.startMs)} – ${formatTime(a.stopMs)}", style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
+            Text(a.title ?: t("Catch-up"), maxLines = 1, overflow = TextOverflow.Ellipsis, style = AppTextStyle(color = Tokens.Text, fontSize = Tokens.HeadingSize, fontWeight = FontWeight.SemiBold))
+            Text(t("Catch-up") + "  ·  ${formatTime(a.startMs)} – ${formatTime(a.stopMs)}", style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
             return@Column
         }
         // Discussion #212: no title line for a channel with no guide linked at all (it never gets one).
-        if (p != null || ch.epgRef != null) Text(p?.title ?: t("No programme information"), maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Text, fontSize = Tokens.HeadingSize, fontWeight = FontWeight.SemiBold))
+        if (p != null || ch.epgRef != null) Text(p?.title ?: t("No programme information"), maxLines = 1, overflow = TextOverflow.Ellipsis, style = AppTextStyle(color = Tokens.Text, fontSize = Tokens.HeadingSize, fontWeight = FontWeight.SemiBold))
         if (p != null) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text("${formatTime(p.startMs)} – ${formatTime(p.stopMs)}", style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
+                Text("${formatTime(p.startMs)} – ${formatTime(p.stopMs)}", style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
                 ProgressLine(progressOf(p.startMs, p.stopMs, now), Modifier.weight(1f))
-                Text(tf("%d min left", minutesLeft(p.stopMs, now)), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
+                Text(tf("%d min left", minutesLeft(p.stopMs, now)), style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
             }
             // GitHub #146 (trmdi): phones showed a description only in a programme's details; the TV shows it under the list.
             if (descriptions) p.description?.takeIf { it.isNotBlank() }?.let {
-                Text(it, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.testTag("phone_now_description"), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
+                Text(it, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.testTag("phone_now_description"), style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
             }
         }
     }

@@ -1,5 +1,6 @@
 package app.tiviate.ui.welcome
 
+import app.tiviate.ui.theme.AppTextStyle
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -113,7 +114,7 @@ fun WelcomeScreen() {
             ActionButton(t("Try free demo channels"), {
                 scope.launch { nav.push(Screen.Syncing(graph.playlists.addDemo(t("Demo: free open movies")))) }
             }, tag = "welcome_demo", icon = Icons.Rounded.PlayCircle)
-            Text(t("Open movies from the Blender Foundation (CC BY). Delete the Demo playlist like any other."), Modifier.padding(start = 4.dp), style = TextStyle(color = Tokens.TextSecondary, fontSize = 12.5.sp, lineHeight = 18.sp))
+            Text(t("Open movies from the Blender Foundation (CC BY). Delete the Demo playlist like any other."), Modifier.padding(start = 4.dp), style = AppTextStyle(color = Tokens.TextSecondary, fontSize = 12.5.sp, lineHeight = 18.sp))
         }
     }
     val sources: @Composable (Dp, Boolean) -> Unit = { height, phone ->
@@ -142,14 +143,14 @@ fun WelcomeScreen() {
                 Column {
                     Logo(64.dp)
                     Headline(40.sp, Modifier.padding(top = 12.dp))
-                    Text(t("Add the playlist from your TV provider to start watching. Tiviate is a player only and includes no channels."), Modifier.padding(top = 14.dp), style = TextStyle(color = Tokens.TextSecondary, fontSize = 14.5.sp, lineHeight = 21.sp))
-                    Text(t("Add your playlist"), Modifier.padding(top = 28.dp, bottom = 10.dp), style = TextStyle(color = Tokens.TextSecondary, fontSize = 13.sp, fontWeight = FontWeight.Medium))
+                    Text(t("Add the playlist from your TV provider to start watching. Tiviate is a player only and includes no channels."), Modifier.padding(top = 14.dp), style = AppTextStyle(color = Tokens.TextSecondary, fontSize = 14.5.sp, lineHeight = 21.sp))
+                    Text(t("Add your playlist"), Modifier.padding(top = 28.dp, bottom = 10.dp), style = AppTextStyle(color = Tokens.TextSecondary, fontSize = 13.sp, fontWeight = FontWeight.Medium))
                     sources(136.dp, true)
                     Box(Modifier.padding(top = 16.dp)) { demo() }
                 }
                 Column(Modifier.fillMaxWidth().padding(top = 24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     restore()
-                    Text(caption, style = TextStyle(color = Tokens.TextSecondary, fontSize = 12.5.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center))
+                    Text(caption, style = AppTextStyle(color = Tokens.TextSecondary, fontSize = 12.5.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center))
                 }
             }
         } else {
@@ -162,11 +163,11 @@ fun WelcomeScreen() {
                 Column(Modifier.weight(1f)) {
                     Logo(76.dp)
                     Headline(46.sp, Modifier.padding(top = 14.dp))
-                    Text(t("Add the playlist from your TV provider to start watching. Tiviate is a player only and includes no channels."), Modifier.padding(top = 16.dp).widthIn(max = 330.dp), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize, lineHeight = 22.sp))
+                    Text(t("Add the playlist from your TV provider to start watching. Tiviate is a player only and includes no channels."), Modifier.padding(top = 16.dp).widthIn(max = 330.dp), style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize, lineHeight = 22.sp))
                     // Wraps: with "Sync from another device" beside Restore, one row cut the last button's words.
                     @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
                     androidx.compose.foundation.layout.FlowRow(Modifier.padding(top = 28.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) { restore() }
-                    Text(caption, Modifier.padding(top = 10.dp, start = 4.dp).widthIn(max = 320.dp), style = TextStyle(color = Tokens.TextSecondary, fontSize = 12.5.sp, lineHeight = 18.sp))
+                    Text(caption, Modifier.padding(top = 10.dp, start = 4.dp).widthIn(max = 320.dp), style = AppTextStyle(color = Tokens.TextSecondary, fontSize = 12.5.sp, lineHeight = 18.sp))
                 }
                 Column(Modifier.weight(1.3f), verticalArrangement = Arrangement.spacedBy(18.dp)) {
                     sources(160.dp, false)
@@ -191,7 +192,7 @@ private fun Headline(fontSize: TextUnit, modifier: Modifier) {
         append(text)
         if (nameAt >= 0) addStyle(SpanStyle(color = Tokens.Cyan), nameAt, nameAt + APP_NAME.length)
     }
-    Text(styled, modifier, style = TextStyle(color = Tokens.Text, fontSize = fontSize, lineHeight = fontSize * 1.04f, fontWeight = FontWeight.ExtraBold, letterSpacing = (-0.025).em))
+    Text(styled, modifier, style = AppTextStyle(color = Tokens.Text, fontSize = fontSize, lineHeight = fontSize * 1.04f, fontWeight = FontWeight.ExtraBold, letterSpacing = (-0.025).em))
 }
 
 /**
@@ -231,8 +232,8 @@ private fun SourceCard(icon: ImageVector, title: String, subtitle: String, modif
                 if (lit && !phone) Icon(Icons.AutoMirrored.Rounded.ArrowForward, contentDescription = null, tint = Tokens.Text, modifier = Modifier.size(22.dp))
             }
             Column(verticalArrangement = Arrangement.spacedBy(if (phone) 3.dp else 4.dp)) {
-                Text(title, maxLines = 2, style = TextStyle(color = Tokens.Text, fontSize = if (phone) 17.sp else 20.sp, fontWeight = FontWeight.Bold))
-                Text(subtitle, maxLines = 2, style = TextStyle(color = if (lit) Tokens.Text.copy(alpha = 0.85f) else Tokens.TextSecondary, fontSize = if (phone) 12.5.sp else 13.sp, lineHeight = if (phone) 17.sp else 18.sp))
+                Text(title, maxLines = 2, style = AppTextStyle(color = Tokens.Text, fontSize = if (phone) 17.sp else 20.sp, fontWeight = FontWeight.Bold))
+                Text(subtitle, maxLines = 2, style = AppTextStyle(color = if (lit) Tokens.Text.copy(alpha = 0.85f) else Tokens.TextSecondary, fontSize = if (phone) 12.5.sp else 13.sp, lineHeight = if (phone) 17.sp else 18.sp))
             }
         }
     }

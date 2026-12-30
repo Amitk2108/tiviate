@@ -1,5 +1,6 @@
 package app.tiviate.ui.guide
 
+import app.tiviate.ui.theme.AppTextStyle
 import kotlinx.coroutines.launch
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.rounded.Folder
@@ -257,8 +258,8 @@ fun GroupsColumn(
                     Icon(Icons.Rounded.PlaylistPlay, contentDescription = null, tint = Tokens.Text, modifier = Modifier.size(20.dp))
                 }
                 Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
-                    Text(it, maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Text, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, fontFamily = if (cable) CableStyle.Family else null))
-                    playlistKind?.let { kind -> Text(kind, maxLines = 1, style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize)) }
+                    Text(it, maxLines = 1, overflow = TextOverflow.Ellipsis, style = AppTextStyle(color = Tokens.Text, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, fontFamily = if (cable) CableStyle.Family else null))
+                    playlistKind?.let { kind -> Text(kind, maxLines = 1, style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize)) }
                 }
             }
         }
@@ -269,7 +270,7 @@ fun GroupsColumn(
                 if (e is GroupEntry.Header && e.playlist == null) {
                     Text(
                         t("All playlists"), modifier = Modifier.padding(start = 12.dp, top = 4.dp).testTag("group_header_all"),
-                        style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold),
+                        style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold),
                     )
                     return@items
                 }
@@ -359,14 +360,14 @@ internal fun GroupRowContent(icon: ImageVector, label: String, selected: Boolean
         ) { Icon(icon, contentDescription = null, tint = iconTint, modifier = Modifier.size(16.dp)) }
         Text(
             label, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis,
-            style = TextStyle(color = nameColor, fontSize = Tokens.BodySize, fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium, fontFamily = if (cable) CableStyle.Family else null),
+            style = AppTextStyle(color = nameColor, fontSize = Tokens.BodySize, fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium, fontFamily = if (cable) CableStyle.Family else null),
         )
         if (expand != null) Icon(if (expand) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore, contentDescription = null, tint = Tokens.TextSecondary, modifier = Modifier.size(20.dp))
         // Channel count as a quiet badge on the right.
         count?.let {
             Text(
                 "$it",
-                style = TextStyle(color = countColor, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.Bold),
+                style = AppTextStyle(color = countColor, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.Bold),
                 modifier = Modifier.background(Tokens.Background.copy(alpha = 0.45f), Tokens.PillShape).padding(horizontal = 9.dp, vertical = 2.dp).testTag("group_count"),
             )
         }
@@ -458,7 +459,7 @@ fun NavRail(
         Row(Modifier.padding(start = 6.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             // The logo layer of the adaptive icon (as on the welcome screen); the Play build's resources give TVphile's.
             androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(app.tiviate.R.mipmap.ic_launcher_foreground), contentDescription = null, modifier = Modifier.size(40.dp))
-            Text(t("Tiviate"), maxLines = 1, style = TextStyle(color = Tokens.Text, fontSize = 23.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = (-0.4).sp))
+            Text(t("Tiviate"), maxLines = 1, style = AppTextStyle(color = Tokens.Text, fontSize = 23.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = (-0.4).sp))
         }
         top.forEach { Entry(it) }
         Spacer(Modifier.weight(1f))
@@ -473,7 +474,7 @@ private fun RailRow(icon: ImageVector, label: String, tag: String, onClick: () -
         Row(Modifier.padding(start = 6.dp, end = 12.dp, top = 5.dp, bottom = 5.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             if (avatar != null) {
                 Box(Modifier.size(32.dp).background(Tokens.BrandGradient, CircleShape), contentAlignment = Alignment.Center) {
-                    Text(avatar, style = TextStyle(color = Tokens.Text, fontSize = 13.sp, fontWeight = FontWeight.ExtraBold))
+                    Text(avatar, style = AppTextStyle(color = Tokens.Text, fontSize = 13.sp, fontWeight = FontWeight.ExtraBold))
                 }
             } else {
                 // The screen it is on: a filled circle; the others: a tonal square badge.
@@ -487,7 +488,7 @@ private fun RailRow(icon: ImageVector, label: String, tag: String, onClick: () -
             }
             Text(
                 label, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                style = TextStyle(color = if (selected) Tokens.Cyan else Tokens.Text, fontSize = Tokens.BodySize, fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium),
+                style = AppTextStyle(color = if (selected) Tokens.Cyan else Tokens.Text, fontSize = Tokens.BodySize, fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium),
             )
         }
     }

@@ -1,5 +1,6 @@
 package app.tiviate.ui.settings
 
+import app.tiviate.ui.theme.AppTextStyle
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -91,19 +92,19 @@ internal fun TrackerConnectDialog(tracker: Tracker, onClose: () -> Unit) {
     }
     code?.let { c -> LaunchedEffect(c) { while (true) { left = (c.expiresAtMs - System.currentTimeMillis()).coerceAtLeast(0); delay(1_000) } } }
     DialogFrame(tf("Connect %s", tracker.label), "tracker_connect", width = 720, onDismiss = onClose) {
-        val body = TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize)
+        val body = AppTextStyle(color = Tokens.Text, fontSize = Tokens.BodySize)
         val c = code
         when {
             problem != null -> Text(problem.orEmpty(), Modifier.testTag("tracker_connect_problem"), style = body)
-            c == null -> Text(t("Asking for a code…"), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize))
+            c == null -> Text(t("Asking for a code…"), style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize))
             else -> FlowRow(horizontalArrangement = Arrangement.spacedBy(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp), itemVerticalAlignment = Alignment.CenterVertically) {
                 QrImage(c.qrUrl, 168.dp, Modifier.testTag("tracker_connect_qr"))
                 Column(Modifier.widthIn(max = 440.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(tf("On your phone or computer, open %s and enter this code:", c.url), style = body)
-                    Text(c.userCode, Modifier.testTag("tracker_connect_code"), style = TextStyle(color = Tokens.Cyan, fontSize = 40.sp, fontWeight = FontWeight.Bold, letterSpacing = 4.sp))
+                    Text(c.userCode, Modifier.testTag("tracker_connect_code"), style = AppTextStyle(color = Tokens.Cyan, fontSize = 40.sp, fontWeight = FontWeight.Bold, letterSpacing = 4.sp))
                     Text(
                         tf("Or scan the QR code. The code works for %s more.", "%d:%02d".format(left / 60_000, left / 1_000 % 60)),
-                        style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize),
+                        style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize),
                     )
                 }
             }

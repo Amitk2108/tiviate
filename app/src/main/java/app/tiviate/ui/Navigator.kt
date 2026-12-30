@@ -51,6 +51,11 @@ sealed interface Screen {
 
 /** A tiny back stack; screens are cheap to recreate and state that must survive lives in view models/DB. */
 class Navigator(initial: Screen) {
+    companion object {
+        /** The app's navigator, for tests that open every screen (the redesign's screenshots). */
+        @androidx.annotation.VisibleForTesting var latest: Navigator? = null
+    }
+
     private val stack = mutableStateListOf(initial)
 
     val current: Screen get() = stack.last()

@@ -1,5 +1,6 @@
 package app.tiviate.ui.player
 
+import app.tiviate.ui.theme.AppTextStyle
 import android.app.Activity
 import android.content.Context
 import android.content.pm.ActivityInfo
@@ -288,7 +289,7 @@ fun MultiViewScreen() {
     }
     if (tiles.all { it == null } && !picking) {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            Text(t("OK: choose a channel for the selected tile"), style = TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize))
+            Text(t("OK: choose a channel for the selected tile"), style = AppTextStyle(color = Tokens.Text, fontSize = Tokens.BodySize))
         }
     }
     if (picking) {
@@ -504,7 +505,7 @@ private fun Tile(choice: TileChoice?, index: Int, selected: Boolean, sound: Bool
             maxLines = 1, overflow = TextOverflow.Ellipsis,
             modifier = Modifier.align(if (choice == null) Alignment.Center else Alignment.TopStart).padding(8.dp)
                 .background(Tokens.Scrim, Tokens.SmallShape).padding(horizontal = 8.dp, vertical = 4.dp),
-            style = TextStyle(color = if (selected) Tokens.Selector else Tokens.Text, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.Medium),
+            style = AppTextStyle(color = if (selected) Tokens.Selector else Tokens.Text, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.Medium),
         )
     }
 }

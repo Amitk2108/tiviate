@@ -1,5 +1,6 @@
 package app.tiviate.ui.phone
 
+import app.tiviate.ui.theme.AppTextStyle
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
@@ -253,7 +254,7 @@ private fun PhoneGuideBody(modifier: Modifier, embedded: Boolean) {
                     // it showed only in the gaps between tiles, in pieces.
                     NowLine(viewStart, windowMs, now, stripWidth, channelWidth = LOGO_COLUMN, slide = slide)
                     if (items.itemCount == 0) {
-                        Text(t("No channels here yet"), modifier = Modifier.align(Alignment.Center), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize))
+                        Text(t("No channels here yet"), modifier = Modifier.align(Alignment.Center), style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize))
                     }
                     // Moved away from now: a small button back to it, over the grid's corner.
                     if (nowGone) {
@@ -264,7 +265,7 @@ private fun PhoneGuideBody(modifier: Modifier, embedded: Boolean) {
                         ) {
                             Row(Modifier.align(Alignment.Center).padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                 androidx.tv.material3.Icon(androidx.compose.material.icons.Icons.Rounded.Schedule, contentDescription = null, tint = Tokens.Background, modifier = Modifier.size(18.dp))
-                                Text(t("Now"), style = TextStyle(color = Tokens.Background, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.Bold))
+                                Text(t("Now"), style = AppTextStyle(color = Tokens.Background, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.Bold))
                             }
                         }
                     }
@@ -365,13 +366,13 @@ private fun ProgrammeSheet(
     app.tiviate.ui.components.BottomSheet(onClose, "phone_programme_scrim") {
         Column(Modifier.fillMaxWidth().padding(horizontal = 4.dp).testTag("phone_programme_sheet"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             val p = block.programme
-            Text(channel.name, style = TextStyle(color = Tokens.Cyan, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold))
-            Text(p?.title ?: t("No programme information"), maxLines = 2, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Text, fontSize = Tokens.HeadingSize, fontWeight = FontWeight.SemiBold))
+            Text(channel.name, style = AppTextStyle(color = Tokens.Cyan, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold))
+            Text(p?.title ?: t("No programme information"), maxLines = 2, overflow = TextOverflow.Ellipsis, style = AppTextStyle(color = Tokens.Text, fontSize = Tokens.HeadingSize, fontWeight = FontWeight.SemiBold))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text("${formatTime(block.startMs)} – ${formatTime(block.stopMs)}", style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
+                Text("${formatTime(block.startMs)} – ${formatTime(block.stopMs)}", style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
                 if (p?.isNew == true) app.tiviate.ui.components.NewBadge()
             }
-            p?.description?.let { Text(it, maxLines = 6, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Text, fontSize = Tokens.CaptionSize)) }
+            p?.description?.let { Text(it, maxLines = 6, overflow = TextOverflow.Ellipsis, style = AppTextStyle(color = Tokens.Text, fontSize = Tokens.CaptionSize)) }
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 ActionButton(t("Watch"), onWatch, primary = true, tag = "phone_watch")
                 // Still to come: a reminder shortly before it starts.

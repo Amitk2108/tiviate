@@ -1,5 +1,6 @@
 package app.tiviate.ui.library
 
+import app.tiviate.ui.theme.AppTextStyle
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.rounded.Movie
 import androidx.compose.material.icons.rounded.Tv
@@ -13,6 +14,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -111,7 +113,7 @@ fun LibraryAllScreen(series: Boolean, category: String?, all: Boolean, newestFir
                 Text(
                     if (everything) (if (series) t("Series") else t("Movies")) else chosen ?: t("Other"),
                     maxLines = 1, overflow = TextOverflow.Ellipsis,
-                    style = TextStyle(color = Tokens.Text, fontSize = if (phone) Tokens.TitleSize else 28.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = (-0.3).sp),
+                    style = AppTextStyle(color = Tokens.Text, fontSize = if (phone) Tokens.TitleSize else 28.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = (-0.3).sp),
                 )
             }
             LazyRow(Modifier.roomForFocus(), contentPadding = FocusRoom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -173,7 +175,7 @@ internal fun LibraryGrid(
         LaunchedEffect(searching) { onSearching(searching) }
         if (count == 0 && !searching) {
             val empty = if (search.isNotEmpty()) t("No titles match this search.") else t("Nothing here yet. Movies and series load after the channels; check again in a minute.")
-            Text(empty, style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize))
+            Text(empty, style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize))
         }
         Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
             LazyVerticalGrid(
@@ -226,11 +228,11 @@ private fun InfoPanel(item: Any?, film: XtreamDetails?) {
 internal fun TitleInfo(name: String, parts: List<String>, rating: String?, plot: String?, plotLines: Int, big: Boolean = false) {
     Text(
         name, maxLines = 2, overflow = TextOverflow.Ellipsis,
-        style = if (big) TextStyle(color = Tokens.Text, fontSize = 36.sp, fontWeight = FontWeight.ExtraBold, lineHeight = 42.sp, letterSpacing = (-0.3).sp)
-        else TextStyle(color = Tokens.Text, fontSize = Tokens.HeadingSize, fontWeight = FontWeight.SemiBold),
+        style = if (big) AppTextStyle(color = Tokens.Text, fontSize = 36.sp, fontWeight = FontWeight.ExtraBold, lineHeight = 42.sp, letterSpacing = (-0.3).sp)
+        else AppTextStyle(color = Tokens.Text, fontSize = Tokens.HeadingSize, fontWeight = FontWeight.SemiBold),
     )
     MetaLine(parts, rating)
-    plot?.let { Text(it, maxLines = plotLines, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize)) }
+    plot?.let { Text(it, maxLines = plotLines, overflow = TextOverflow.Ellipsis, style = AppTextStyle(color = Tokens.Text, fontSize = Tokens.BodySize)) }
 }
 
 /** Facts side by side with room between them, and the rating in a small pill (no dots or separators). */
@@ -240,18 +242,24 @@ internal fun MetaLine(parts: List<String>, rating: String?, badges: List<Pair<St
     if (parts.isEmpty() && shownRating == null && badges.isEmpty()) return
     // Wrapping onto a second line where the room ends (a phone's card): a squeezed pill broke its "★ 6.1" in two.
     androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp), itemVerticalAlignment = Alignment.CenterVertically) {
-        parts.forEach { Text(it, maxLines = 1, softWrap = false, style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.Medium)) }
+        parts.forEach { Text(it, maxLines = 1, softWrap = false, style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.Medium)) }
         shownRating?.let {
             Text(
                 "★ $it", Modifier.background(Tokens.Raised, Tokens.PillShape).padding(horizontal = 10.dp, vertical = 3.dp), maxLines = 1, softWrap = false,
-                style = TextStyle(color = Tokens.Cyan, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold),
+                style = AppTextStyle(color = Tokens.Cyan, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold),
             )
         }
         // IMDb / Rotten Tomatoes (with the viewer's keys).
         badges.forEach { (tag, text) ->
+            // New look: the score in the accent colour after its source ("IMDb 7.4").
+            val cut = text.lastIndexOf(' ')
+            val shown = androidx.compose.ui.text.buildAnnotatedString {
+                append(text)
+                if (cut > 0) addStyle(androidx.compose.ui.text.SpanStyle(color = Tokens.Cyan), cut + 1, text.length)
+            }
             Text(
-                text, Modifier.testTag(tag).background(Tokens.Raised, Tokens.PillShape).padding(horizontal = 10.dp, vertical = 3.dp), maxLines = 1, softWrap = false,
-                style = TextStyle(color = Tokens.Text, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold),
+                shown, Modifier.testTag(tag).background(Tokens.Raised, Tokens.PillShape).border(1.dp, Tokens.TileEdge, Tokens.PillShape).padding(horizontal = 10.dp, vertical = 3.dp), maxLines = 1, softWrap = false,
+                style = AppTextStyle(color = Tokens.Text, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold),
             )
         }
     }
@@ -268,9 +276,11 @@ internal fun seriesParts(s: SeriesEntity) = listOfNotNull(s.year, s.genre)
 internal fun Chip(label: String, selected: Boolean, tag: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
     FocusSurface(
         onClick = onClick, modifier = modifier.testTag(tag), shape = Tokens.PillShape, scale = 1.04f,
-        container = if (selected) Tokens.Selected else Tokens.Surface,
+        // New look: the picked chip filled with the accent, the others outlined.
+        container = if (selected) Tokens.Cyan else Tokens.Surface, focusedContainer = if (selected) Tokens.Text else Tokens.Focused,
+        edge = if (selected) null else Tokens.TileEdge,
     ) {
-        Text(label, modifier = Modifier.padding(horizontal = 16.dp, vertical = 9.dp), maxLines = 1, style = TextStyle(color = if (selected) Tokens.Cyan else Tokens.Text, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.Medium))
+        Text(label, modifier = Modifier.padding(horizontal = 16.dp, vertical = 9.dp), maxLines = 1, style = AppTextStyle(color = if (selected) Tokens.Background else Tokens.Text, fontSize = Tokens.CaptionSize, fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium))
     }
 }
 
@@ -287,7 +297,7 @@ internal fun NewEpisodesTag(tag: String, modifier: Modifier) {
     Text(
         t("New episodes"),
         modifier.padding(6.dp).background(Tokens.Cyan, Tokens.PillShape).padding(horizontal = 8.dp, vertical = 3.dp).testTag(tag),
-        style = TextStyle(color = Tokens.Background, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold),
+        style = AppTextStyle(color = Tokens.Background, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold),
     )
 }
 
@@ -303,20 +313,20 @@ internal fun PosterCard(
     ) {
         Column {
             Box(Modifier.fillMaxWidth().aspectRatio(2f / 3f).background(Tokens.Raised), contentAlignment = Alignment.Center) {
-                Text(title.take(1), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.TitleSize))
+                Text(title.take(1), style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.TitleSize))
                 RemoteImage(poster, Modifier.fillMaxSize())
                 // Top 10: its place, large, in the corner.
                 if (rank != null) {
                     Text(
                         "$rank", Modifier.align(Alignment.BottomStart).padding(6.dp).background(Tokens.Background.copy(alpha = 0.85f), Tokens.SmallShape).padding(horizontal = 10.dp),
-                        style = TextStyle(color = Tokens.Cyan, fontSize = Tokens.TitleSize, fontWeight = FontWeight.Bold),
+                        style = AppTextStyle(color = Tokens.Cyan, fontSize = Tokens.TitleSize, fontWeight = FontWeight.Bold),
                     )
                 }
                 if (newTag != null) NewEpisodesTag(newTag, Modifier.align(Alignment.TopStart))
             }
             Text(
                 title, maxLines = if (width != null) 1 else 2, minLines = if (width != null) 1 else 2, overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(horizontal = 9.dp, vertical = 8.dp), style = TextStyle(color = Tokens.Text, fontSize = 13.sp, fontWeight = FontWeight.Medium),
+                modifier = Modifier.padding(horizontal = 9.dp, vertical = 8.dp), style = AppTextStyle(color = Tokens.Text, fontSize = 13.sp, fontWeight = FontWeight.Medium),
             )
         }
     }

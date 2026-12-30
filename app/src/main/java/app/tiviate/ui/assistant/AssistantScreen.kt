@@ -1,5 +1,6 @@
 package app.tiviate.ui.assistant
 
+import app.tiviate.ui.theme.AppTextStyle
 import androidx.compose.foundation.background
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.rememberScrollState
@@ -133,10 +134,10 @@ fun AssistantScreen() {
                 Icon(Icons.Rounded.AutoAwesome, contentDescription = null, tint = Tokens.Cyan, modifier = Modifier.size(24.dp))
             }
             Column(Modifier.weight(1f)) {
-                Text(t("Ask Tiviate"), style = TextStyle(color = Tokens.Text, fontSize = 28.sp, fontWeight = FontWeight.ExtraBold))
+                Text(t("Ask Tiviate"), style = AppTextStyle(color = Tokens.Text, fontSize = 28.sp, fontWeight = FontWeight.ExtraBold))
                 if (ready) Text(
                     settings.aiService.label + "  ·  " + (settings.aiModel ?: settings.aiService.defaultModel ?: t("Choose one")),
-                    style = TextStyle(color = Tokens.TextSecondary, fontSize = 13.sp), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                    style = AppTextStyle(color = Tokens.TextSecondary, fontSize = 13.sp), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                 )
             }
             // TVs: questions typed or spoken on the phone (Fire TV keeps its microphone for Alexa).
@@ -187,7 +188,7 @@ fun AssistantScreen() {
                 item {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Question(q)
-                        Text(working ?: t("Thinking…"), style = TextStyle(color = Tokens.TextSecondary, fontSize = 15.sp), modifier = Modifier.testTag("assistant_working"))
+                        Text(working ?: t("Thinking…"), style = AppTextStyle(color = Tokens.TextSecondary, fontSize = 15.sp), modifier = Modifier.testTag("assistant_working"))
                     }
                 }
             }
@@ -213,7 +214,7 @@ fun AssistantScreen() {
             )
         }
         }
-        note?.let { Text(it, style = TextStyle(color = Tokens.Cyan, fontSize = 14.sp)) }
+        note?.let { Text(it, style = AppTextStyle(color = Tokens.Cyan, fontSize = 14.sp)) }
         Row(Modifier.fillMaxWidth().padding(bottom = if (tv) 24.dp else 12.dp), verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             // In a box of its own: on touch screens the field fills its parent's width, which pushed Ask off the row.
             Box(Modifier.weight(1f)) {
@@ -249,10 +250,10 @@ private fun SetUp(onSetUp: () -> Unit) {
         Modifier.fillMaxWidth().background(Tokens.Surface, RoundedCornerShape(24.dp)).padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Text(t("Talk to Tiviate in your own words"), style = TextStyle(color = Tokens.Text, fontSize = 20.sp, fontWeight = FontWeight.Bold))
+        Text(t("Talk to Tiviate in your own words"), style = AppTextStyle(color = Tokens.Text, fontSize = 20.sp, fontWeight = FontWeight.Bold))
         Text(
             t("Ask Tiviate in your own words: play a channel, find what's on, record, change a setting, or ask how something works and why a channel won't play. It uses your own AI key, so each question costs a little on that AI account."),
-            style = TextStyle(color = Tokens.TextSecondary, fontSize = 15.sp, lineHeight = 21.sp),
+            style = AppTextStyle(color = Tokens.TextSecondary, fontSize = 15.sp, lineHeight = 21.sp),
         )
         ActionButton(t("Set up the AI assistant"), onSetUp, primary = true, tag = "assistant_setup")
     }
@@ -269,7 +270,7 @@ private fun Suggestions(tv: Boolean, onPick: (String) -> Unit) {
         t("Why isn't this channel playing?"),
     )
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text(t("Try:"), style = TextStyle(color = Tokens.TextSecondary, fontSize = 15.sp))
+        Text(t("Try:"), style = AppTextStyle(color = Tokens.TextSecondary, fontSize = 15.sp))
         @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
         androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             ideas.forEachIndexed { i, idea -> ActionButton(idea, { onPick(idea) }, tag = "assistant_idea_$i") }
@@ -281,7 +282,7 @@ private fun Suggestions(tv: Boolean, onPick: (String) -> Unit) {
 private fun Question(q: String) {
     Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
         Text(
-            q, style = TextStyle(color = Tokens.Text, fontSize = 17.sp, lineHeight = 23.sp),
+            q, style = AppTextStyle(color = Tokens.Text, fontSize = 17.sp, lineHeight = 23.sp),
             modifier = Modifier.widthIn(max = 640.dp).background(Tokens.Raised, RoundedCornerShape(18.dp)).padding(horizontal = 16.dp, vertical = 10.dp),
         )
     }
@@ -306,7 +307,7 @@ private fun TurnView(
             Icon(Icons.Rounded.AutoAwesome, contentDescription = null, tint = if (error != null) Tokens.Danger else Tokens.Cyan, modifier = Modifier.padding(top = 3.dp).size(18.dp))
             Text(
                 if (error != null) app.tiviate.ui.settings.aiProblem(error) else turn.answer.ifEmpty { t("Done.") },
-                style = TextStyle(color = if (error != null) Tokens.Danger else Tokens.Text, fontSize = 17.sp, lineHeight = 24.sp),
+                style = AppTextStyle(color = if (error != null) Tokens.Danger else Tokens.Text, fontSize = 17.sp, lineHeight = 24.sp),
                 modifier = Modifier.weight(1f).testTag("assistant_answer"),
             )
         }
@@ -332,7 +333,7 @@ private fun TurnView(
                     }
                     is Assistant.Effect.ReportSent -> Text(
                         tf("Sent, report number %d. Mention it when you write about the problem.", e.number),
-                        style = TextStyle(color = Tokens.Cyan, fontSize = 15.sp), modifier = Modifier.testTag("assistant_report_sent"),
+                        style = AppTextStyle(color = Tokens.Cyan, fontSize = 15.sp), modifier = Modifier.testTag("assistant_report_sent"),
                     )
                     else -> Unit
                 }

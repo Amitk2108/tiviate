@@ -1,5 +1,6 @@
 package app.tiviate.ui.search
 
+import app.tiviate.ui.theme.AppTextStyle
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -89,12 +90,12 @@ internal fun RadarSide(kind: ProgrammeKind?, found: RadarNow?, first: FocusReque
             Box(Modifier.size(44.dp).background(Tokens.Cyan.copy(alpha = 0.16f), RoundedCornerShape(14.dp)), contentAlignment = Alignment.Center) {
                 Icon(Icons.Rounded.Radar, contentDescription = null, tint = Tokens.Cyan, modifier = Modifier.size(24.dp))
             }
-            Text(t("Radar"), style = TextStyle(color = Tokens.Text, fontSize = 26.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = (-0.3).sp))
+            Text(t("Radar"), style = AppTextStyle(color = Tokens.Text, fontSize = 26.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = (-0.3).sp))
         }
         Text(
             t("What started in the last half hour and what starts in the next two hours, from your TV guide."),
             modifier = Modifier.padding(start = 2.dp, bottom = 8.dp),
-            style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize),
+            style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize),
         )
         radarKinds().forEachIndexed { i, (k, label, icon) ->
             LeagueRow(label, found?.count(k), k == kind, "radar_kind_$i", icon, if (i == 0) Modifier.focusRequester(first) else Modifier) { onKind(k) }
@@ -139,7 +140,7 @@ internal fun RadarTimeline(
         found.started.isEmpty() && found.soon.isEmpty() -> Text(
             t("Nothing in your TV guide starts around now. Radar lists what the guide shows starting in the last half hour and the next two hours."),
             modifier = modifier.padding(top = 8.dp).testTag("radar_empty"),
-            style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize),
+            style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize),
         )
         else -> {
             val started = remember(found) { found.started.asReversed() }
@@ -172,7 +173,7 @@ private fun NowMarker(now: Long) {
         Text(
             t("Now") + " · " + formatTime(now), maxLines = 1,
             modifier = Modifier.background(Tokens.Cyan, Tokens.PillShape).padding(horizontal = 12.dp, vertical = 4.dp),
-            style = TextStyle(color = Tokens.Background, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.Bold),
+            style = AppTextStyle(color = Tokens.Background, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.Bold),
         )
         Box(Modifier.weight(1f).height(2.dp).background(Tokens.Cyan))
     }
@@ -189,7 +190,7 @@ private fun RadarRow(
     // The focused row draws over its neighbours: a later row would cover the bottom of its focus ring.
     Row(Modifier.fillMaxWidth().zIndex(if (focused) 1f else 0f).padding(top = if (showTime) 4.dp else 0.dp)) {
         Box(Modifier.width(TIME_COLUMN).padding(top = 12.dp)) {
-            if (showTime) Text(formatTime(p.startMs), maxLines = 1, style = TextStyle(color = Tokens.Text, fontSize = 14.sp, fontWeight = FontWeight.Bold))
+            if (showTime) Text(formatTime(p.startMs), maxLines = 1, style = AppTextStyle(color = Tokens.Text, fontSize = 14.sp, fontWeight = FontWeight.Bold))
         }
         FocusSurface(
             onClick = { onOk(hit) },
@@ -200,8 +201,8 @@ private fun RadarRow(
                 Row(Modifier.padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     ChannelLogo(hit.channel, 36.dp)
                     Column(Modifier.weight(1f)) {
-                        Text(p.title, maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Text, fontSize = 15.sp, fontWeight = FontWeight.Bold))
-                        Text(hit.channel.name, maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
+                        Text(p.title, maxLines = 1, overflow = TextOverflow.Ellipsis, style = AppTextStyle(color = Tokens.Text, fontSize = 15.sp, fontWeight = FontWeight.Bold))
+                        Text(hit.channel.name, maxLines = 1, overflow = TextOverflow.Ellipsis, style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
                     }
                     if (reminded) Icon(Icons.Rounded.Notifications, contentDescription = t("Reminder set"), tint = Tokens.Cyan, modifier = Modifier.size(18.dp))
                 }
@@ -239,30 +240,30 @@ internal fun RadarDetails(hit: ProgrammeHit?, now: Long, playing: Boolean, remin
         val started = p.startMs <= now
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             ChannelLogo(hit.channel, 30.dp)
-            Text(hit.channel.name, maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Cyan, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold))
+            Text(hit.channel.name, maxLines = 1, overflow = TextOverflow.Ellipsis, style = AppTextStyle(color = Tokens.Cyan, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold))
         }
-        Text(p.title, maxLines = 3, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Text, fontSize = 20.sp, fontWeight = FontWeight.Bold, lineHeight = 25.sp))
+        Text(p.title, maxLines = 3, overflow = TextOverflow.Ellipsis, style = AppTextStyle(color = Tokens.Text, fontSize = 20.sp, fontWeight = FontWeight.Bold, lineHeight = 25.sp))
         Text(
             formatTime(p.startMs) + " – " + formatTime(p.stopMs) + p.episode?.takeIf { it.isNotBlank() }?.let { " · $it" }.orEmpty(),
-            maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize),
+            maxLines = 1, overflow = TextOverflow.Ellipsis, style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize),
         )
         val ago = ((now - p.startMs) / 60_000).toInt()
         Text(
             if (started) (if (ago < 1) t("Just started") else tf("Started %s ago", tf("%d min", ago))) + " · " + timeLeft(minutesLeft(p.stopMs, now))
             else tf("Starts in %s", app.tiviate.ui.components.hoursMinutes(minutesLeft(p.startMs, now))),
             maxLines = 2, modifier = Modifier.testTag("radar_details_when"),
-            style = TextStyle(color = Tokens.Cyan, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold),
+            style = AppTextStyle(color = Tokens.Cyan, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold),
         )
         if (started) Progress(p.startMs, p.stopMs, now, Modifier)
         p.description?.takeIf { it.isNotBlank() }?.let {
-            Text(it, modifier = Modifier.weight(1f, fill = false).padding(top = 4.dp), overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Text, fontSize = Tokens.CaptionSize, lineHeight = 19.sp))
+            Text(it, modifier = Modifier.weight(1f, fill = false).padding(top = 4.dp), overflow = TextOverflow.Ellipsis, style = AppTextStyle(color = Tokens.Text, fontSize = Tokens.CaptionSize, lineHeight = 19.sp))
         }
         Spacer(Modifier.weight(1f))
         // What OK does here: a show on air plays (fullscreen when it already does); one to come offers the guide's choices.
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(
                 "OK", maxLines = 1, modifier = Modifier.border(1.dp, Tokens.Outline, RoundedCornerShape(6.dp)).padding(horizontal = 6.dp, vertical = 1.dp),
-                style = TextStyle(color = Tokens.TextSecondary, fontSize = 11.sp, fontWeight = FontWeight.Bold),
+                style = AppTextStyle(color = Tokens.TextSecondary, fontSize = 11.sp, fontWeight = FontWeight.Bold),
             )
             Text(
                 when {
@@ -270,7 +271,7 @@ internal fun RadarDetails(hit: ProgrammeHit?, now: Long, playing: Boolean, remin
                     started -> t("Watch now")
                     else -> listOfNotNull(if (reminded) t("Cancel reminder") else t("Remind me"), t("Record").takeIf { canRecord }, t("Watch now")).joinToString(" · ")
                 },
-                maxLines = 2, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize),
+                maxLines = 2, overflow = TextOverflow.Ellipsis, style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize),
             )
         }
     }

@@ -42,6 +42,7 @@ import androidx.compose.material.icons.rounded.FolderOff
 import androidx.compose.material.icons.rounded.FolderOpen
 import androidx.compose.material.icons.rounded.FormatListNumbered
 import androidx.compose.material.icons.rounded.FormatSize
+import androidx.compose.material.icons.rounded.FontDownload
 import androidx.compose.material.icons.rounded.Fullscreen
 import androidx.compose.material.icons.rounded.Grade
 import androidx.compose.material.icons.rounded.GridView
@@ -293,6 +294,7 @@ private val SETTING_ICONS: Map<String, ImageVector> = mapOf(
     "setting_accent" to Icons.Rounded.Palette,
     "setting_background" to Icons.Rounded.Wallpaper,
     "setting_font_size" to Icons.Rounded.FormatSize,
+    "setting_font" to Icons.Rounded.FontDownload,
     "setting_guide_font_size" to Icons.Rounded.FormatSize,
     "setting_transparency" to Icons.Rounded.Opacity,
     "setting_solid_info_bar" to Icons.Rounded.Opacity,

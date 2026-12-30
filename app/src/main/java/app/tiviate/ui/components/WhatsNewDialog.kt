@@ -1,5 +1,6 @@
 package app.tiviate.ui.components
 
+import app.tiviate.ui.theme.AppTextStyle
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -34,8 +35,8 @@ fun WhatsNewDialog(version: String, items: List<WhatsNew.Item>, onClose: () -> U
         Column(Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             items.forEach { item ->
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(t(item.title), style = TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize, fontWeight = FontWeight.Bold))
-                    if (item.text.isNotEmpty()) Text(t(item.text), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
+                    Text(t(item.title), style = AppTextStyle(color = Tokens.Text, fontSize = Tokens.BodySize, fontWeight = FontWeight.Bold))
+                    if (item.text.isNotEmpty()) Text(t(item.text), style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
                 }
             }
         }

@@ -1,5 +1,6 @@
 package app.tiviate.ui.settings
 
+import app.tiviate.ui.theme.AppTextStyle
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -130,7 +131,7 @@ internal fun SyncSection() {
         val last = problem?.takeIf { settings.syncLastResult == SyncResult.FAILED.name }?.let(::problemLabel) ?: resultLabel(settings.syncLastResult)
         (message ?: last?.takeIf { settings.syncLastAt > 0 }?.let {
             it + " · " + android.text.format.DateUtils.getRelativeTimeSpanString(settings.syncLastAt)
-        })?.let { Text(it, modifier = Modifier.testTag("setting_sync_status"), style = TextStyle(color = Tokens.Cyan, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold)) }
+        })?.let { Text(it, modifier = Modifier.testTag("setting_sync_status"), style = AppTextStyle(color = Tokens.Cyan, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold)) }
     }
 }
 
@@ -179,7 +180,7 @@ private fun CloudSync(onJoined: suspend (SyncResult) -> Unit) {
             InfoRow(t("One-time code"), caption = t("Enter it on the new device: Settings → Sync → Sync code, or \"Restore with a sync code\" on its first screen. It works once, within 10 minutes.")) {
                 Text(
                     app.tiviate.data.backup.LinkCode.pretty(current), modifier = Modifier.testTag("sync_cloud_link_code"),
-                    style = TextStyle(color = Tokens.Cyan, fontSize = 26.sp, fontWeight = FontWeight.Bold, letterSpacing = 3.sp),
+                    style = AppTextStyle(color = Tokens.Cyan, fontSize = 26.sp, fontWeight = FontWeight.Bold, letterSpacing = 3.sp),
                 )
             }
             NavRow(t("Cancel the one-time code"), { link = null; graph.appScope.launch { graph.deviceSync.cancelCloudLink(current) } }, tag = "sync_cloud_link_cancel")
@@ -188,7 +189,7 @@ private fun CloudSync(onJoined: suspend (SyncResult) -> Unit) {
             Text(
                 if (shown) app.tiviate.data.backup.SyncCode.pretty(code) else "••••-••••-••••-" + code.takeLast(4),
                 modifier = Modifier.testTag("sync_cloud_code"),
-                style = TextStyle(color = Tokens.Cyan, fontSize = 22.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp),
+                style = AppTextStyle(color = Tokens.Cyan, fontSize = 22.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp),
             )
         }
         NavRow(if (shown) t("Hide the code") else t("Show the code"), { shown = !shown }, tag = "sync_cloud_show")
@@ -311,7 +312,7 @@ internal fun SyncCodeDialog(onClose: () -> Unit) {
             Modifier.widthIn(max = 1000.dp).fillMaxWidth().verticalScroll(androidx.compose.foundation.rememberScrollState()).padding(horizontal = 32.dp, vertical = 32.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-        Text(t("Restore with a sync code"), style = TextStyle(color = Tokens.Text, fontSize = Tokens.HeadingSize, fontWeight = FontWeight.SemiBold))
+        Text(t("Restore with a sync code"), style = AppTextStyle(color = Tokens.Text, fontSize = Tokens.HeadingSize, fontWeight = FontWeight.SemiBold))
         if (!lacking) Caption(t("On one of your other devices, open Settings → Sync and choose \"Link a device with a one-time code\", then enter that code here (its sync code works too). Their playlists, favourites and settings come to this one."))
         CloudJoin(
             autoFocus = true,
@@ -347,7 +348,7 @@ private fun WifiSync(onSync: (SyncStore) -> Unit) {
     // Design A: this device's code, the search and the devices found sit in the panel under "Way to sync".
     if (hosting) {
         InfoRow(tf("This device (%s), code:", host.name), caption = t("Open Settings → Sync on the other device too, on the same Wi-Fi.")) {
-            Text(code, modifier = Modifier.testTag("sync_wifi_code"), style = TextStyle(color = Tokens.Cyan, fontSize = 28.sp, fontWeight = FontWeight.Bold, letterSpacing = 4.sp))
+            Text(code, modifier = Modifier.testTag("sync_wifi_code"), style = AppTextStyle(color = Tokens.Cyan, fontSize = 28.sp, fontWeight = FontWeight.Bold, letterSpacing = 4.sp))
         }
     } else {
         Caption(t("Open Settings → Sync on the other device too, on the same Wi-Fi."))
@@ -400,8 +401,8 @@ private fun DriveSync() {
         NavRow(t("Sign out"), { graph.appScope.launch { graph.settings.update { it.copy(syncDriveRefresh = null) } } }, tag = "sync_drive_sign_out", caption = t("Signed in to Google Drive."))
     }
     code?.let { c ->
-        Text(tf("On your phone or computer, open %s and enter:", c.url), style = TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize))
-        Text(c.userCode, modifier = Modifier.testTag("sync_drive_code"), style = TextStyle(color = Tokens.Cyan, fontSize = 26.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp))
+        Text(tf("On your phone or computer, open %s and enter:", c.url), style = AppTextStyle(color = Tokens.Text, fontSize = Tokens.BodySize))
+        Text(c.userCode, modifier = Modifier.testTag("sync_drive_code"), style = AppTextStyle(color = Tokens.Cyan, fontSize = 26.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp))
         app.tiviate.ui.components.QrImage(c.url, 120.dp)
         LaunchedEffect(c) {
             val auth = DriveAuth(graph.http, clientId, secret)

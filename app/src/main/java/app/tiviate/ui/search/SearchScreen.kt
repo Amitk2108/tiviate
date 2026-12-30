@@ -1,7 +1,10 @@
 package app.tiviate.ui.search
 
+import app.tiviate.ui.theme.AppTextStyle
 import androidx.compose.material.icons.rounded.AutoAwesome
 import app.tiviate.ui.player.tryFocus
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.isImeVisible
 import app.tiviate.ui.components.roomForFocus
 import app.tiviate.ui.components.FocusRoom
@@ -423,7 +426,7 @@ fun SearchScreen(sports: Boolean = false, radar: Boolean = false) {
                 current?.name.orEmpty() + if (previewFocused) " · " + t("Fullscreen") else "",
                 modifier = Modifier.width(width).testTag("search_video_channel"), maxLines = 1,
                 overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-                style = TextStyle(color = if (previewFocused) Tokens.Cyan else Tokens.TextSecondary, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold),
+                style = AppTextStyle(color = if (previewFocused) Tokens.Cyan else Tokens.TextSecondary, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold),
             )
         }
     }
@@ -469,7 +472,7 @@ fun SearchScreen(sports: Boolean = false, radar: Boolean = false) {
                 Box(Modifier.size(44.dp).background(Tokens.Cyan.copy(alpha = 0.16f), androidx.compose.foundation.shape.RoundedCornerShape(14.dp)), contentAlignment = Alignment.Center) {
                     androidx.tv.material3.Icon(androidx.compose.material.icons.Icons.Rounded.SportsSoccer, contentDescription = null, tint = Tokens.Cyan, modifier = Modifier.size(24.dp))
                 }
-                Text(t("Sports"), style = TextStyle(color = Tokens.Text, fontSize = 26.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = (-0.3).sp))
+                Text(t("Sports"), style = AppTextStyle(color = Tokens.Text, fontSize = 26.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = (-0.3).sp))
             }
             if (withBoard) DayTabs(day, todayTab) { if (it != day) { day = it; board = null; leagueFilter = null } }
             // Reddit (flchamp89): "Live events only" leaves out what starts later; the choice is kept.
@@ -487,7 +490,7 @@ fun SearchScreen(sports: Boolean = false, radar: Boolean = false) {
             }
             val b = board
             if (withBoard && b != null && (b.leagues.isNotEmpty() || b.mine.isNotEmpty())) {
-                Text(t("Leagues"), modifier = Modifier.padding(start = 8.dp, top = 6.dp), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.Bold))
+                Text(t("Leagues"), modifier = Modifier.padding(start = 8.dp, top = 6.dp), style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.Bold))
                 LeagueRow(t("All"), b.leagues.sumOf { it.second.size }, leagueFilter == null, "sports_league_all", androidx.compose.material.icons.Icons.Rounded.SportsSoccer) { leagueFilter = null }
                 if (b.mine.isNotEmpty()) LeagueRow(t("My teams"), b.mine.size, leagueFilter == MY_TEAMS, "sports_league_mine", androidx.compose.material.icons.Icons.Rounded.Star) { leagueFilter = MY_TEAMS }
                 b.leagues.forEach { (league, games) -> LeagueRow(t(league.name), games.size, leagueFilter == league.id, "sports_league_${league.id}") { leagueFilter = league.id } }
@@ -506,7 +509,7 @@ fun SearchScreen(sports: Boolean = false, radar: Boolean = false) {
             Box(Modifier.size(44.dp).background(Tokens.Cyan.copy(alpha = 0.16f), androidx.compose.foundation.shape.RoundedCornerShape(14.dp)), contentAlignment = Alignment.Center) {
                 androidx.tv.material3.Icon(androidx.compose.material.icons.Icons.Rounded.SportsSoccer, contentDescription = null, tint = Tokens.Cyan, modifier = Modifier.size(24.dp))
             }
-            Text(t("Sports"), modifier = Modifier.weight(1f), style = TextStyle(color = Tokens.Text, fontSize = 26.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = (-0.3).sp))
+            Text(t("Sports"), modifier = Modifier.weight(1f), style = AppTextStyle(color = Tokens.Text, fontSize = 26.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = (-0.3).sp))
             app.tiviate.ui.library.Chip(
                 t("Live events only") + ": " + (if (liveOnly) t("On") else t("Off")), liveOnly, "sports_live_only", Modifier.focusRequester(liveOnlyChip),
             ) { graph.appScope.launch { graph.settings.update { it.copy(sports = it.sports.copy(sportsLiveOnly = !it.sports.sportsLiveOnly)) } } }
@@ -530,24 +533,28 @@ fun SearchScreen(sports: Boolean = false, radar: Boolean = false) {
             ?: games?.later?.takeIf { sportFilter != null && !searchSettings.sports.sportsLiveOnly }?.firstOrNull(ofSport))
             ?.let { ProgrammeHit(it.programme, it.channels.first()) } else null
         if (big == null && hit == null && current == null && !sportsMode) return
-        Row(Modifier.fillMaxWidth().padding(start = Tokens.SafeMargin, end = Tokens.SafeMargin, top = Tokens.SafeMargin).height(if (sportsMode) 236.dp else 166.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+        Row(Modifier.fillMaxWidth().padding(start = Tokens.SafeMargin, end = Tokens.SafeMargin, top = Tokens.SafeMargin).then(if (sportsMode || big != null) Modifier.height(if (sportsMode) 236.dp else 166.dp) else Modifier.height(IntrinsicSize.Min)), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             // Sports Mode: the big player first, the game beside it.
             if (sportsMode) {
                 if (current != null) Preview(380.dp)
                 else Box(Modifier.width(380.dp).aspectRatio(16f / 9f).background(Tokens.Surface, androidx.compose.foundation.shape.RoundedCornerShape(18.dp)).padding(16.dp), contentAlignment = Alignment.Center) {
-                    Text(t("Rest on a live game to watch it here."), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
+                    Text(t("Rest on a live game to watch it here."), style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
                 }
             }
             when {
                 // Reddit (flchamp89): a programme from the guide's rows has its details here.
-                hit != null -> Column(
-                    Modifier.weight(1f).fillMaxHeight().background(Tokens.Surface, androidx.compose.foundation.shape.RoundedCornerShape(22.dp)).padding(horizontal = 20.dp, vertical = 14.dp).testTag("sports_details"),
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                hit != null -> Row(
+                    Modifier.weight(1f).fillMaxHeight().background(Tokens.Surface, androidx.compose.foundation.shape.RoundedCornerShape(22.dp))
+                        .border(1.dp, Tokens.TileEdge, androidx.compose.foundation.shape.RoundedCornerShape(22.dp)).padding(horizontal = 20.dp, vertical = 14.dp).testTag("sports_details"),
+                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(18.dp),
                 ) {
-                    Text(hit.channel.name, maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Cyan, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold))
-                    Text(hit.programme.title, maxLines = 2, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Text, fontSize = Tokens.HeadingSize, fontWeight = FontWeight.Bold))
-                    Text("${formatTime(hit.programme.startMs)} – ${formatTime(hit.programme.stopMs)}", style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
-                    hit.programme.description?.let { Text(it, maxLines = 3, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Text, fontSize = Tokens.CaptionSize)) }
+                    ChannelLogo(hit.channel, 84.dp)
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text(hit.channel.name, maxLines = 1, overflow = TextOverflow.Ellipsis, style = AppTextStyle(color = Tokens.Cyan, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold))
+                        Text(hit.programme.title, maxLines = 2, overflow = TextOverflow.Ellipsis, style = AppTextStyle(color = Tokens.Text, fontSize = Tokens.HeadingSize, fontWeight = FontWeight.Bold))
+                        Text("${formatTime(hit.programme.startMs)} – ${formatTime(hit.programme.stopMs)}", style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
+                        hit.programme.description?.let { Text(it, maxLines = 3, overflow = TextOverflow.Ellipsis, style = AppTextStyle(color = Tokens.Text, fontSize = Tokens.CaptionSize)) }
+                    }
                 }
                 big != null && sportsMode -> GameSummary(big, hidden(big), Modifier.weight(1f))
                 big != null -> BigGame(big, hidden(big), Modifier.weight(1f).fillMaxHeight())
@@ -590,7 +597,7 @@ fun SearchScreen(sports: Boolean = false, radar: Boolean = false) {
                             contentDescription = null, tint = Tokens.Cyan, modifier = Modifier.size(24.dp),
                         )
                     }
-                    Text(if (sports) t("Sports") else if (radar) t("Radar") else t("Search"), style = TextStyle(color = Tokens.Text, fontSize = 28.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = (-0.3).sp))
+                    Text(if (sports) t("Sports") else if (radar) t("Radar") else t("Search"), style = AppTextStyle(color = Tokens.Text, fontSize = 28.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = (-0.3).sp))
                 }
             }
             if (!phone && current != null) Preview(320.dp)
@@ -685,7 +692,7 @@ fun SearchScreen(sports: Boolean = false, radar: Boolean = false) {
             if (sports && !tvSports) app.tiviate.ui.library.Chip(
                 t("Live events only") + ": " + (if (liveOnly) t("On") else t("Off")), liveOnly, "sports_live_only", Modifier.focusRequester(liveOnlyChip),
             ) { graph.appScope.launch { graph.settings.update { it.copy(sports = it.sports.copy(sportsLiveOnly = !it.sports.sportsLiveOnly)) } } }
-            val secondary = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize)
+            val secondary = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize)
             val withBoard = showBoard && scoresOn == true
             if ((withBoard || sportsMode) && !tvSports) androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 if (withBoard) app.tiviate.ui.components.ActionButton(t("Standings"), { nav.push(Screen.Standings(null)) }, tag = "sports_standings_open", icon = androidx.compose.material.icons.Icons.Rounded.Leaderboard)
@@ -741,7 +748,7 @@ fun SearchScreen(sports: Boolean = false, radar: Boolean = false) {
                                     ) {
                                         Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                                             ChannelLogo(c, 32.dp)
-                                            Text(c.name, maxLines = 3, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize, fontWeight = FontWeight.Medium))
+                                            Text(c.name, maxLines = 3, overflow = TextOverflow.Ellipsis, style = AppTextStyle(color = Tokens.Text, fontSize = Tokens.BodySize, fontWeight = FontWeight.Medium))
                                         }
                                     }
                                 }
@@ -764,7 +771,7 @@ fun SearchScreen(sports: Boolean = false, radar: Boolean = false) {
         }
 
         if (text.isNotBlank() && result.channels.isEmpty() && result.programmes.isEmpty() && result.later.isEmpty() && result.archive.isEmpty() && titles.isEmpty()) {
-            Text(if (searching) t("Searching…") else tf("Nothing found for “%s”", text), modifier = Modifier.testTag("search_status"), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize))
+            Text(if (searching) t("Searching…") else tf("Nothing found for “%s”", text), modifier = Modifier.testTag("search_status"), style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize))
             // Nothing by name: the assistant can still understand it ("the football tonight", "something like Friends").
             if (!searching && askShown) app.tiviate.ui.components.ActionButton(
                 tf("Ask Tiviate about “%s”", text.trim()),
@@ -798,16 +805,16 @@ fun SearchScreen(sports: Boolean = false, radar: Boolean = false) {
                                         Column {
                                             // GitHub #124 (trmdi): the channel playing gets the guide's green bars, and what's on now its progress.
                                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                                Text(c.name, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false), style = TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold))
+                                                Text(c.name, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false), style = AppTextStyle(color = Tokens.Text, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold))
                                                 if (c.stableKey == current?.stableKey && c.playlistId == current?.playlistId) app.tiviate.ui.guide.PlayingBars("search_channel_playing")
                                             }
                                             c.epgRef?.let { channelsNow[it]?.now }?.let { p ->
-                                                Text(p.title, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.testTag("search_channel_now"), style = TextStyle(color = Tokens.Cyan, fontSize = Tokens.CaptionSize))
+                                                Text(p.title, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.testTag("search_channel_now"), style = AppTextStyle(color = Tokens.Cyan, fontSize = Tokens.CaptionSize))
                                                 app.tiviate.ui.components.ProgressLine(app.tiviate.ui.components.progressOf(p.startMs, p.stopMs, System.currentTimeMillis()), Modifier.padding(top = 3.dp), height = 2.dp)
                                             }
                                             // Another playlist's channel says whose it is.
                                             if (c.playlistId != activePid) playlistsById[c.playlistId]?.let {
-                                                Text(it.name, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.testTag("search_channel_playlist"), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
+                                                Text(it.name, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.testTag("search_channel_playlist"), style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
                                             }
                                         }
                                     }
@@ -821,7 +828,7 @@ fun SearchScreen(sports: Boolean = false, radar: Boolean = false) {
         // The channel query stops at 50 matches; say so instead of silently cutting the rest off.
         if (result.channels.size >= 50) Text(
             tf("Showing the first %d channel matches — type more of the name to narrow them", result.channels.size),
-            style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize),
+            style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize),
         )
         ProgrammeSection(t("On now & next"), result.programmes, "search_programme", withDay = false, reopen = reopen) { play(it.channel) }
         ProgrammeSection(t("Later this week"), result.later, "search_later", withDay = true, reminds = true, reopen = reopen, onClick = ::remind)
@@ -836,8 +843,8 @@ fun SearchScreen(sports: Boolean = false, radar: Boolean = false) {
                             nav.push(screen)
                         }, modifier = Modifier.width(220.dp).reopenAt("search_title_$i", reopen).testTag("search_title_$i"), shape = androidx.compose.foundation.shape.RoundedCornerShape(18.dp)) {
                             Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                Text(name, maxLines = 2, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize, fontWeight = FontWeight.Medium))
-                                Text(kind, style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
+                                Text(name, maxLines = 2, overflow = TextOverflow.Ellipsis, style = AppTextStyle(color = Tokens.Text, fontSize = Tokens.BodySize, fontWeight = FontWeight.Medium))
+                                Text(kind, style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
                             }
                         }
                     }
@@ -906,7 +913,7 @@ fun SearchScreen(sports: Boolean = false, radar: Boolean = false) {
         Text(
             it, modifier = Modifier.align(Alignment.BottomCenter).padding(24.dp).background(Tokens.Raised, Tokens.PillShape)
                 .padding(horizontal = 20.dp, vertical = 10.dp).testTag("search_toast"),
-            style = TextStyle(color = Tokens.Cyan, fontSize = Tokens.BodySize, fontWeight = FontWeight.Medium),
+            style = AppTextStyle(color = Tokens.Cyan, fontSize = Tokens.BodySize, fontWeight = FontWeight.Medium),
         )
     }
     choosing?.let { rows ->
@@ -1035,22 +1042,23 @@ private fun ProgrammeCard(
     channel: app.tiviate.data.db.ChannelEntity?, channelName: String, title: String, whenText: String, tag: String,
     modifier: Modifier = Modifier, played: Float? = null, bell: Boolean = false, onClick: () -> Unit,
 ) {
-    FocusSurface(onClick = onClick, modifier = modifier.width(290.dp).testTag(tag), shape = androidx.compose.foundation.shape.RoundedCornerShape(18.dp)) {
-        Column(Modifier.padding(horizontal = 15.dp, vertical = 13.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-                channel?.let { ChannelLogo(it, 30.dp) }
-                Text(channelName, maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
-            }
-            Text(title, maxLines = 2, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize, fontWeight = FontWeight.Bold))
+    // New look: the channel's logo as a tile on the left, the programme beside it; a thin edge round the card.
+    FocusSurface(onClick = onClick, modifier = modifier.width(330.dp).testTag(tag), shape = androidx.compose.foundation.shape.RoundedCornerShape(18.dp), edge = Tokens.TileEdge) {
+        Row(Modifier.padding(horizontal = 14.dp, vertical = 13.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        channel?.let { ChannelLogo(it, 56.dp) }
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+            Text(channelName, maxLines = 1, overflow = TextOverflow.Ellipsis, style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
+            Text(title, maxLines = 2, overflow = TextOverflow.Ellipsis, style = AppTextStyle(color = Tokens.Text, fontSize = Tokens.BodySize, fontWeight = FontWeight.Bold))
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 if (bell) androidx.tv.material3.Icon(androidx.compose.material.icons.Icons.Rounded.Notifications, contentDescription = t("Remind me"), tint = Tokens.Cyan, modifier = Modifier.size(15.dp))
-                Text(whenText, maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Cyan, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold))
+                Text(whenText, maxLines = 1, overflow = TextOverflow.Ellipsis, style = AppTextStyle(color = Tokens.Cyan, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold))
             }
             played?.let { f ->
                 Box(Modifier.padding(top = 4.dp).fillMaxWidth().height(4.dp).background(Tokens.Outline, Tokens.PillShape)) {
                     Box(Modifier.fillMaxWidth(f).fillMaxHeight().background(Tokens.Cyan, Tokens.PillShape))
                 }
             }
+        }
         }
     }
 }
@@ -1060,9 +1068,9 @@ private fun ProgrammeCard(
 internal fun Section(title: String, count: Int? = null, content: @Composable () -> Unit) {
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(title, style = TextStyle(color = Tokens.Text, fontSize = 17.sp, fontWeight = FontWeight.Bold))
+            Text(title, style = AppTextStyle(color = Tokens.Text, fontSize = 17.sp, fontWeight = FontWeight.Bold))
             count?.let {
-                Text("$it", modifier = Modifier.background(Tokens.Outline, Tokens.PillShape).padding(horizontal = 9.dp, vertical = 1.dp), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.Bold))
+                Text("$it", modifier = Modifier.background(Tokens.Outline, Tokens.PillShape).padding(horizontal = 9.dp, vertical = 1.dp), style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.Bold))
             }
         }
         content()

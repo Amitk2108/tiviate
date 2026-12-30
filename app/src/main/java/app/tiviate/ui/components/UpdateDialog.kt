@@ -1,5 +1,6 @@
 package app.tiviate.ui.components
 
+import app.tiviate.ui.theme.AppTextStyle
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -58,16 +59,16 @@ fun UpdateDialog(release: Release, onClose: () -> Unit) {
     val body = @Composable {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 Icon(Icons.Rounded.SystemUpdate, contentDescription = null, tint = Tokens.Cyan)
-                Text(tf("Version %s is available", release.version), style = TextStyle(color = Tokens.Text, fontSize = Tokens.HeadingSize, fontWeight = FontWeight.Bold))
+                Text(tf("Version %s is available", release.version), style = AppTextStyle(color = Tokens.Text, fontSize = Tokens.HeadingSize, fontWeight = FontWeight.Bold))
             }
             if (release.notes.isNotBlank()) {
-                Text(plainNotes(release.notes), maxLines = 8, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
+                Text(plainNotes(release.notes), maxLines = 8, overflow = TextOverflow.Ellipsis, style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
             }
             progress?.let { p ->
-                Text(tf("Downloading… %d%%", p), style = TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize))
+                Text(tf("Downloading… %d%%", p), style = AppTextStyle(color = Tokens.Text, fontSize = Tokens.BodySize))
                 ProgressLine(p / 100f, Modifier.fillMaxWidth())
             }
-            message?.let { Text(it, style = TextStyle(color = Tokens.Cyan, fontSize = Tokens.CaptionSize)) }
+            message?.let { Text(it, style = AppTextStyle(color = Tokens.Cyan, fontSize = Tokens.CaptionSize)) }
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 ActionButton(t("Install"), {
                     if (progress != null && progress!! < 100) return@ActionButton

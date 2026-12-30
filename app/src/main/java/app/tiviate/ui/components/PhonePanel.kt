@@ -1,5 +1,6 @@
 package app.tiviate.ui.components
 
+import app.tiviate.ui.theme.AppTextStyle
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -81,10 +82,10 @@ fun PhonePanel(
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             RowIcon(androidx.compose.material.icons.Icons.Rounded.Smartphone)
-            Text(t("Easier with your phone"), style = TextStyle(color = Tokens.Text, fontSize = 17.sp, fontWeight = FontWeight.Bold))
+            Text(t("Easier with your phone"), style = AppTextStyle(color = Tokens.Text, fontSize = 17.sp, fontWeight = FontWeight.Bold))
         }
         if (address == null) {
-            Text(t("Connect this TV to your Wi-Fi or network to send the details from a phone."), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
+            Text(t("Connect this TV to your Wi-Fi or network to send the details from a phone."), style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
             return@Column
         }
         Step(1, t("Connect your phone to the same Wi-Fi as this TV."))
@@ -92,12 +93,12 @@ fun PhonePanel(
         Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
             QrImage("$address/?code=$code", 108.dp, Modifier.clip(androidx.compose.foundation.shape.RoundedCornerShape(14.dp)).testTag("phone_qr"))
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(address, modifier = Modifier.testTag("phone_address"), style = TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold))
-                Text(t("Code"), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
+                Text(address, modifier = Modifier.testTag("phone_address"), style = AppTextStyle(color = Tokens.Text, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold))
+                Text(t("Code"), style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
                 Text(
                     code,
                     modifier = Modifier.background(Tokens.Selected, Tokens.PillShape).padding(horizontal = 14.dp, vertical = 2.dp).testTag("phone_code"),
-                    style = TextStyle(color = Tokens.Cyan, fontSize = 28.sp, fontWeight = FontWeight.Bold, letterSpacing = 4.sp),
+                    style = AppTextStyle(color = Tokens.Cyan, fontSize = 28.sp, fontWeight = FontWeight.Bold, letterSpacing = 4.sp),
                 )
             }
         }
@@ -109,7 +110,7 @@ fun PhonePanel(
             PhoneLink.Form.ORGANISE, PhoneLink.Form.SYNC -> t("Hide, rename and move groups and channels on the phone; changes show here at once.")
             PhoneLink.Form.ASK -> t("Type, or speak with your phone's microphone: the TV answers here and on screen.")
         })
-        status?.let { Text(it, modifier = Modifier.testTag("phone_status"), style = TextStyle(color = Tokens.Cyan, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold)) }
+        status?.let { Text(it, modifier = Modifier.testTag("phone_status"), style = AppTextStyle(color = Tokens.Cyan, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold)) }
     }
 }
 
@@ -117,9 +118,9 @@ fun PhonePanel(
 private fun Step(n: Int, text: String) {
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.Top) {
         Box(Modifier.size(22.dp).background(Tokens.Selected, CircleShape), contentAlignment = Alignment.Center) {
-            Text("$n", style = TextStyle(color = Tokens.Cyan, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.Bold))
+            Text("$n", style = AppTextStyle(color = Tokens.Cyan, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.Bold))
         }
-        Text(text, modifier = Modifier.fillMaxWidth(), style = TextStyle(color = Tokens.Text, fontSize = Tokens.CaptionSize))
+        Text(text, modifier = Modifier.fillMaxWidth(), style = AppTextStyle(color = Tokens.Text, fontSize = Tokens.CaptionSize))
     }
 }
 

@@ -1,5 +1,6 @@
 package app.tiviate.ui.search
 
+import app.tiviate.ui.theme.AppTextStyle
 import app.tiviate.ui.components.ListFocusRoom
 import app.tiviate.ui.components.roomForFocus
 import app.tiviate.ui.components.FocusRoom
@@ -74,7 +75,7 @@ internal fun SportsBoardRows(
     /** The game whose card has the focus (Preview on focus). */
     onGameFocused: (BoardGame) -> Unit = {},
 ) {
-    val secondary = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize)
+    val secondary = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize)
     if (board != null && board.mine.isNotEmpty()) {
         Section(t("My teams")) { GameRow(board.mine, "sports_mine", mine = true, first, onOk, onHold, onCardFocused, hidden, onGameFocused) }
     }
@@ -86,7 +87,7 @@ internal fun SportsBoardRows(
         board.leagues.isEmpty() -> Text(t("No games in your leagues on this day."), modifier = Modifier.testTag("sports_day_empty"), style = secondary)
     }
     if (board?.failed == true) {
-        Text(t("Scores couldn't be updated. Showing the last ones."), modifier = Modifier.testTag("sports_scores_error"), style = TextStyle(color = Tokens.Danger, fontSize = Tokens.CaptionSize))
+        Text(t("Scores couldn't be updated. Showing the last ones."), modifier = Modifier.testTag("sports_scores_error"), style = AppTextStyle(color = Tokens.Danger, fontSize = Tokens.CaptionSize))
     }
     board?.leagues?.forEachIndexed { i, (league, games) ->
         // A row keeps its cards, and the focus, when its league goes live and moves up.
@@ -172,7 +173,7 @@ internal fun DayTab(day: SportsDay, selected: Boolean, modifier: Modifier, compa
     ) {
         Text(
             day.label, modifier = Modifier.padding(horizontal = if (compact) 11.dp else 18.dp, vertical = 8.dp),
-            style = TextStyle(color = if (selected) Tokens.Cyan else Tokens.Text, fontSize = if (compact) 13.sp else Tokens.BodySize, fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium),
+            style = AppTextStyle(color = if (selected) Tokens.Cyan else Tokens.Text, fontSize = if (compact) 13.sp else Tokens.BodySize, fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium),
         )
     }
 }
@@ -205,7 +206,7 @@ internal fun StatusPill(state: GameState, text: String) {
     }
     Row(Modifier.background(bg, Tokens.PillShape).padding(horizontal = 10.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         if (state == GameState.LIVE) Box(Modifier.size(7.dp).background(Tokens.Live, CircleShape))
-        Text(text, maxLines = 1, style = TextStyle(color = fg, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.Bold))
+        Text(text, maxLines = 1, style = AppTextStyle(color = fg, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.Bold))
     }
 }
 
@@ -218,7 +219,7 @@ internal fun TeamLogo(logo: String?, short: String, size: androidx.compose.ui.un
     var failed by remember(logo) { androidx.compose.runtime.mutableStateOf(false) }
     Box(Modifier.size(size).background(Tokens.Raised, CircleShape), contentAlignment = Alignment.Center) {
         if (logo == null || failed) {
-            Text(short.filter { it.isLetterOrDigit() }.take(3).uppercase(), maxLines = 1, style = TextStyle(color = Tokens.Text, fontSize = (size.value * 0.3f).sp, fontWeight = FontWeight.ExtraBold))
+            Text(short.filter { it.isLetterOrDigit() }.take(3).uppercase(), maxLines = 1, style = AppTextStyle(color = Tokens.Text, fontSize = (size.value * 0.3f).sp, fontWeight = FontWeight.ExtraBold))
         } else {
             coil3.compose.AsyncImage(
                 model = logo, contentDescription = null, contentScale = androidx.compose.ui.layout.ContentScale.Fit,
@@ -235,15 +236,15 @@ private fun WhereLine(g: BoardGame) {
     if (game.state == GameState.POST || !game.timeValid) return
     val best = g.channels.firstOrNull()
     if (best == null) {
-        Text(noChannelText(g) ?: t("Not on your channels"), maxLines = 2, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
+        Text(noChannelText(g) ?: t("Not on your channels"), maxLines = 2, overflow = TextOverflow.Ellipsis, style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
         return
     }
     val sure = best.seen == Seen.SURE
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         ChannelLogo(best.channel, 24.dp)
-        Text(best.channel.name + if (g.channels.size > 1) " +${g.channels.size - 1}" else "", modifier = Modifier.weight(1f, fill = false), maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Text, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold))
+        Text(best.channel.name + if (g.channels.size > 1) " +${g.channels.size - 1}" else "", modifier = Modifier.weight(1f, fill = false), maxLines = 1, overflow = TextOverflow.Ellipsis, style = AppTextStyle(color = Tokens.Text, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold))
         if (sure) Icon(Icons.Rounded.Check, contentDescription = null, tint = Tokens.Live, modifier = Modifier.size(14.dp))
-        Text(if (sure) t("Showing it") else t("Maybe"), maxLines = 1, style = TextStyle(color = if (sure) Tokens.Live else Tokens.TextSecondary, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.Bold))
+        Text(if (sure) t("Showing it") else t("Maybe"), maxLines = 1, style = AppTextStyle(color = if (sure) Tokens.Live else Tokens.TextSecondary, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.Bold))
     }
 }
 
@@ -265,14 +266,14 @@ private fun GameCardBody(g: BoardGame, mine: Boolean, hideScore: Boolean) {
     Column(Modifier.padding(horizontal = 15.dp, vertical = 13.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             if (g.followed.isNotEmpty()) Icon(Icons.Rounded.Star, contentDescription = null, tint = Tokens.Selector, modifier = Modifier.size(15.dp))
-            Text(t(g.league.name), modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.Bold))
+            Text(t(g.league.name), modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis, style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.Bold))
             statusText(g, mine, hideScore)?.let { StatusPill(game.state, it) }
         }
         val sides = sides(g)
         if (sides.size == 2) {
             sides.forEach { SideLine(it, withScore = game.state != GameState.PRE && !hideScore) }
         } else {
-            Text(eventName(game), maxLines = 2, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize, fontWeight = FontWeight.Bold))
+            Text(eventName(game), maxLines = 2, overflow = TextOverflow.Ellipsis, style = AppTextStyle(color = Tokens.Text, fontSize = Tokens.BodySize, fontWeight = FontWeight.Bold))
         }
         WhereLine(g)
     }
@@ -284,9 +285,9 @@ private fun SideLine(side: Side, withScore: Boolean) {
         SideBadge(side, 26.dp)
         Text(
             side.name, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis,
-            style = TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize, fontWeight = if (side.winner && withScore) FontWeight.ExtraBold else FontWeight.Medium),
+            style = AppTextStyle(color = Tokens.Text, fontSize = Tokens.BodySize, fontWeight = if (side.winner && withScore) FontWeight.ExtraBold else FontWeight.Medium),
         )
-        if (withScore) side.score?.let { Text(it, maxLines = 1, style = TextStyle(color = if (side.winner) Tokens.Text else Tokens.TextSecondary, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)) }
+        if (withScore) side.score?.let { Text(it, maxLines = 1, style = AppTextStyle(color = if (side.winner) Tokens.Text else Tokens.TextSecondary, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)) }
     }
 }
 
@@ -315,14 +316,14 @@ internal fun SportsBoardByState(
     board: SportsBoard?, league: String?, first: FocusRequester?, onOk: (BoardGame) -> Unit, onHold: (BoardGame) -> Unit,
     onCardFocused: (FocusRequester) -> Unit, hidden: (BoardGame) -> Boolean, onGameFocused: (BoardGame) -> Unit,
 ) {
-    val secondary = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize)
+    val secondary = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize)
     when {
         // Loading: two rows of placeholder cards with a shimmer, where the games will be.
         board == null -> { app.tiviate.ui.components.SkeletonSection(); app.tiviate.ui.components.SkeletonSection() }
         board.leagues.isEmpty() && (league != MY_TEAMS || board.mine.isEmpty()) -> Text(t("No games in your leagues on this day."), modifier = Modifier.testTag("sports_day_empty"), style = secondary)
     }
     if (board?.failed == true) {
-        Text(t("Scores couldn't be updated. Showing the last ones."), modifier = Modifier.testTag("sports_scores_error"), style = TextStyle(color = Tokens.Danger, fontSize = Tokens.CaptionSize))
+        Text(t("Scores couldn't be updated. Showing the last ones."), modifier = Modifier.testTag("sports_scores_error"), style = AppTextStyle(color = Tokens.Danger, fontSize = Tokens.CaptionSize))
     }
     board ?: return
     val games = boardGames(board, league)
@@ -351,10 +352,10 @@ internal fun LeagueRow(
         Row(Modifier.padding(start = 6.dp, end = 14.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(11.dp)) {
             Box(Modifier.size(28.dp).background(if (selected) Tokens.Cyan else Tokens.Cyan.copy(alpha = 0.14f), CircleShape), contentAlignment = Alignment.Center) {
                 if (badge != null) Icon(badge, contentDescription = null, tint = if (selected) Tokens.Background else Tokens.Cyan, modifier = Modifier.size(16.dp))
-                else Text(name.take(2).uppercase(), maxLines = 1, style = TextStyle(color = if (selected) Tokens.Background else Tokens.Cyan, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold))
+                else Text(name.take(2).uppercase(), maxLines = 1, style = AppTextStyle(color = if (selected) Tokens.Background else Tokens.Cyan, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold))
             }
-            Text(name, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = if (selected) Tokens.Cyan else Tokens.Text, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold))
-            count?.let { Text("$it", style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.Bold)) }
+            Text(name, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis, style = AppTextStyle(color = if (selected) Tokens.Cyan else Tokens.Text, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold))
+            count?.let { Text("$it", style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.Bold)) }
         }
     }
 }
@@ -377,7 +378,7 @@ internal fun BigGame(g: BoardGame, hideScore: Boolean, modifier: Modifier) {
     Column(modifier.background(Tokens.Surface, RoundedCornerShape(22.dp)).padding(horizontal = 20.dp, vertical = 14.dp).testTag("sports_big_game"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             if (g.followed.isNotEmpty()) Icon(Icons.Rounded.Star, contentDescription = null, tint = Tokens.Selector, modifier = Modifier.size(16.dp))
-            Text(t(g.league.name), modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.Bold))
+            Text(t(g.league.name), modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis, style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.Bold))
             statusText(g, g.followed.isNotEmpty(), hideScore)?.let { StatusPill(game.state, it) }
         }
         val sides = sides(g)
@@ -386,11 +387,11 @@ internal fun BigGame(g: BoardGame, hideScore: Boolean, modifier: Modifier) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(20.dp)) {
                     BigSide(sides[0])
                     val score = if (game.state == GameState.PRE || hideScore || sides.any { it.score == null }) "vs" else "${sides[0].score} – ${sides[1].score}"
-                    Text(score, maxLines = 1, style = TextStyle(color = if (score == "vs") Tokens.Cyan else Tokens.Text, fontSize = if (score == "vs") 22.sp else 38.sp, fontWeight = FontWeight.Black))
+                    Text(score, maxLines = 1, style = AppTextStyle(color = if (score == "vs") Tokens.Cyan else Tokens.Text, fontSize = if (score == "vs") 22.sp else 38.sp, fontWeight = FontWeight.Black))
                     BigSide(sides[1])
                 }
             } else {
-                Text(eventName(game), maxLines = 2, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Text, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold))
+                Text(eventName(game), maxLines = 2, overflow = TextOverflow.Ellipsis, style = AppTextStyle(color = Tokens.Text, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold))
             }
         }
         Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { WhereLine(g) }
@@ -401,7 +402,7 @@ internal fun BigGame(g: BoardGame, hideScore: Boolean, modifier: Modifier) {
 private fun BigSide(side: Side) {
     Column(Modifier.width(130.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
         SideBadge(side, 46.dp)
-        Text(side.name, maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize, fontWeight = FontWeight.ExtraBold))
+        Text(side.name, maxLines = 1, overflow = TextOverflow.Ellipsis, style = AppTextStyle(color = Tokens.Text, fontSize = Tokens.BodySize, fontWeight = FontWeight.ExtraBold))
     }
 }
 
@@ -454,10 +455,10 @@ internal fun GameDetailsDialog(g: BoardGame, scoreHidden: Boolean, onClose: () -
     }
     app.tiviate.ui.organise.DialogFrame(gameName(g), "game_details", width = 760, onDismiss = onClose) {
         when {
-            lines == null -> Text(t("Loading…"), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize))
-            lines.isEmpty() -> Text(t("No details for this game yet."), modifier = Modifier.testTag("game_details_empty"), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize))
+            lines == null -> Text(t("Loading…"), style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize))
+            lines.isEmpty() -> Text(t("No details for this game yet."), modifier = Modifier.testTag("game_details_empty"), style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize))
             else -> {
-                if (scoreHidden) Text(t("Score hidden: the score by period, the moments, the stats and the table are left out."), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
+                if (scoreHidden) Text(t("Score hidden: the score by period, the moments, the stats and the table are left out."), style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
                 androidx.compose.foundation.lazy.LazyColumn(Modifier.heightIn(max = 460.dp), verticalArrangement = Arrangement.spacedBy(2.dp), contentPadding = ListFocusRoom) {
                     items(lines.size) { i ->
                         val (heading, text) = lines[i]
@@ -465,7 +466,7 @@ internal fun GameDetailsDialog(g: BoardGame, scoreHidden: Boolean, onClose: () -
                         FocusSurface(onClick = {}, modifier = Modifier.fillMaxWidth().testTag("game_details_$i"), shape = Tokens.SmallShape, scale = 1.0f) {
                             Text(
                                 text, modifier = Modifier.padding(horizontal = 12.dp, vertical = if (heading) 10.dp else 6.dp),
-                                style = TextStyle(color = if (heading) Tokens.Cyan else Tokens.Text, fontSize = if (heading) Tokens.BodySize else Tokens.CaptionSize, fontWeight = if (heading) FontWeight.SemiBold else FontWeight.Normal),
+                                style = AppTextStyle(color = if (heading) Tokens.Cyan else Tokens.Text, fontSize = if (heading) Tokens.BodySize else Tokens.CaptionSize, fontWeight = if (heading) FontWeight.SemiBold else FontWeight.Normal),
                             )
                         }
                     }

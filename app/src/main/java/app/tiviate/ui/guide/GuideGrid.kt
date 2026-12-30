@@ -1,5 +1,6 @@
 package app.tiviate.ui.guide
 
+import app.tiviate.ui.theme.AppTextStyle
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -104,15 +105,15 @@ fun GuideHeader(viewStartMs: Long, windowMs: Long, slotMs: Long, stripWidth: Dp,
     val first = viewStartMs + Math.floorMod(-(viewStartMs + java.util.TimeZone.getDefault().getOffset(viewStartMs)), slotMs)
     val slots = generateSequence(first) { it + slotMs }.takeWhile { it < viewStartMs + windowMs }.toList()
     Row(Modifier.fillMaxWidth().height(36.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(dayLabel, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.width(channelWidth).padding(start = if (channelWidth < 120.dp) 6.dp else 16.dp), style = TextStyle(color = Tokens.Cyan, fontSize = if (channelWidth < 120.dp) Tokens.CaptionSize else Tokens.BodySize, fontWeight = FontWeight.SemiBold))
+        Text(dayLabel, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.width(channelWidth).padding(start = if (channelWidth < 120.dp) 6.dp else 16.dp), style = AppTextStyle(color = Tokens.Cyan, fontSize = if (channelWidth < 120.dp) Tokens.CaptionSize else Tokens.BodySize, fontWeight = FontWeight.SemiBold))
         Layout(
             content = {
-                for (t in slots) Text(formatTime(t), maxLines = 1, style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.Medium))
+                for (t in slots) Text(formatTime(t), maxLines = 1, style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.Medium))
                 if (nowX != null && nowMs != null) {
                     Text(
                         formatTime(nowMs), maxLines = 1,
                         modifier = Modifier.background(Tokens.Cyan, Tokens.PillShape).padding(horizontal = 9.dp, vertical = 2.dp).testTag("guide_now_time"),
-                        style = TextStyle(color = Tokens.Background, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.Bold),
+                        style = AppTextStyle(color = Tokens.Background, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.Bold),
                     )
                 }
             },
@@ -282,7 +283,7 @@ private fun NoGuideRow(focused: Boolean, hint: Boolean) {
             .padding(horizontal = 14.dp),
         contentAlignment = Alignment.CenterStart,
     ) {
-        Text(if (hint) t("No guide") + " · " + t("OK plays the channel") else t("No guide"), maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = if (focused) Tokens.Text else Tokens.TextSecondary, fontSize = Tokens.CaptionSize, fontWeight = if (focused) FontWeight.SemiBold else FontWeight.Normal))
+        Text(if (hint) t("No guide") + " · " + t("OK plays the channel") else t("No guide"), maxLines = 1, overflow = TextOverflow.Ellipsis, style = AppTextStyle(color = if (focused) Tokens.Text else Tokens.TextSecondary, fontSize = Tokens.CaptionSize, fontWeight = if (focused) FontWeight.SemiBold else FontWeight.Normal))
     }
 }
 
@@ -396,12 +397,12 @@ private fun ChannelCell(channel: ChannelEntity?, isPlaying: Boolean, showNumber:
             }
             return@Row
         }
-        if (showNumber) Text("${number ?: channel.number}", modifier = Modifier.width(34.dp), style = TextStyle(color = if (isPlaying) Tokens.Live else Tokens.TextSecondary, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold))
+        if (showNumber) Text("${number ?: channel.number}", modifier = Modifier.width(34.dp), style = AppTextStyle(color = if (isPlaying) Tokens.Live else Tokens.TextSecondary, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold))
         ChannelLogo(channel, 40.dp)
         Text(
             // "Two-line channel names" in the guide too, where long names were cut (Reddit, Habsforthewin).
             channel.name, modifier = Modifier.weight(1f), maxLines = if (app.tiviate.ui.theme.ThemeState.twoLineNames) 2 else 1, overflow = TextOverflow.Ellipsis,
-            style = TextStyle(
+            style = AppTextStyle(
                 color = if (rowFocused) Tokens.Selector else Tokens.Text,
                 fontSize = Tokens.CaptionSize,
                 fontWeight = if (rowFocused) FontWeight.SemiBold else FontWeight.Medium,
@@ -532,14 +533,14 @@ private fun ProgrammeBlock(
             Text(
                 t("New"), maxLines = 1,
                 modifier = Modifier.padding(end = 6.dp).background(Tokens.Cyan.copy(alpha = 0.2f), Tokens.PillShape).padding(horizontal = 6.dp),
-                style = TextStyle(color = Tokens.Cyan, fontSize = Tokens.CaptionSize * 0.85f, fontWeight = FontWeight.Bold),
+                style = AppTextStyle(color = Tokens.Cyan, fontSize = Tokens.CaptionSize * 0.85f, fontWeight = FontWeight.Bold),
             )
         }
         Text(
             title,
             maxLines = if (app.tiviate.ui.theme.ThemeState.twoLineTitles) 2 else 1,
             overflow = TextOverflow.Ellipsis,
-            style = TextStyle(
+            style = AppTextStyle(
                 color = when {
                     empty -> Tokens.TextSecondary
                     past && !focused -> Tokens.TextSecondary
@@ -563,7 +564,7 @@ private fun ProgrammeBlock(
                 soon -> tf("Starts in %s", tf("%d min", minutesLeft(startMs, nowMs))) + " · " + tf("ends %s", formatTime(stopMs))
                 else -> formatTime(startMs) + " – " + formatTime(stopMs)
             }
-            val style = TextStyle(color = when { cluster != null -> Tokens.TextSecondary; live -> Tokens.Cyan; soon -> Tokens.Text; else -> Tokens.TextSecondary }, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.Medium)
+            val style = AppTextStyle(color = when { cluster != null -> Tokens.TextSecondary; live -> Tokens.Cyan; soon -> Tokens.Text; else -> Tokens.TextSecondary }, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.Medium)
             WholeOrNothingAfter(
                 { Text(times, maxLines = 1, overflow = TextOverflow.Ellipsis, style = style) },
                 { episode?.takeIf { it.isNotBlank() && !compact }?.let { Text(" · $it", maxLines = 1, softWrap = false, style = style) } },

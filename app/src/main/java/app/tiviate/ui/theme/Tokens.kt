@@ -42,8 +42,12 @@ object ThemeState {
     var loadingSpinner by mutableStateOf(true)
     var guideLogosFirst by mutableStateOf(false)
     var bigLogos by mutableStateOf(false)
+    /** Settings → Font (null: the device's own); TextStyle in AppFonts.kt reads it. */
+    var fontFamily by mutableStateOf<androidx.compose.ui.text.font.FontFamily?>(null)
+    private var appFont = app.tiviate.data.AppFont.SYSTEM
 
     fun apply(s: AppSettings) {
+        if (s.appFont != appFont) { appFont = s.appFont; fontFamily = fontFamilyOf(s.appFont) }
         loadingSpinner = s.loadingSpinner
         guideLogosFirst = s.guideLogosFirst
         bigLogos = s.bigLogos
@@ -64,37 +68,14 @@ object ThemeState {
 
 /** Tiviate's own visual language, derived from the app logo (deep navy, blue → cyan). */
 object Tokens {
-    val Background: Color get() = when (ThemeState.background) {
-        BackgroundTheme.DARK -> Color(0xFF050C1A)
-        BackgroundTheme.CLASSIC -> Color(0xFF05080F)
-        BackgroundTheme.BLACK -> Color(0xFF000000)
-        BackgroundTheme.GREY -> Color(0xFF16181B)
-        BackgroundTheme.BLUE_GREY -> Color(0xFF0F1720)
-    }
-    val Surface: Color get() = when (ThemeState.background) {
-        BackgroundTheme.DARK -> Color(0xFF0C1A30)
-        BackgroundTheme.CLASSIC -> Color(0xFF0B1220)
-        BackgroundTheme.BLACK -> Color(0xFF0B0B0B)
-        BackgroundTheme.GREY -> Color(0xFF202327)
-        BackgroundTheme.BLUE_GREY -> Color(0xFF18232E)
-    }
-    val Raised: Color get() = when (ThemeState.background) {
-        BackgroundTheme.DARK -> Color(0xFF13243F)
-        BackgroundTheme.CLASSIC -> Color(0xFF121C30)
-        BackgroundTheme.BLACK -> Color(0xFF171717)
-        BackgroundTheme.GREY -> Color(0xFF2B2F34)
-        BackgroundTheme.BLUE_GREY -> Color(0xFF223140)
-    }
-    val Outline: Color get() = when (ThemeState.background) {
-        BackgroundTheme.DARK -> Color(0xFF1F3858)
-        BackgroundTheme.CLASSIC -> Color(0xFF1E2A44)
-        BackgroundTheme.BLACK -> Color(0xFF282828)
-        BackgroundTheme.GREY -> Color(0xFF3A3F45)
-        BackgroundTheme.BLUE_GREY -> Color(0xFF2E3F50)
-    }
-    val Text = Color(0xFFEAF2FF)
+    // Each background choice's colours live in Palette.kt (checked for readable text by ThemeContrastTest).
+    val Background: Color get() = Color(palette(ThemeState.background).background)
+    val Surface: Color get() = Color(palette(ThemeState.background).surface)
+    val Raised: Color get() = Color(palette(ThemeState.background).raised)
+    val Outline: Color get() = Color(palette(ThemeState.background).outline)
+    val Text = Color(TEXT_ARGB)
     // Brighter than the first 0xFF8DA2C0: times, descriptions and past shows were hard to read from the sofa (Reddit, 17 Dec).
-    val TextSecondary = Color(0xFFA9BBD6)
+    val TextSecondary = Color(TEXT_SECONDARY_ARGB)
     val Blue = Color(0xFF2D6BFF)
 
     /** The accent colour (named Cyan for its default). */
@@ -141,13 +122,10 @@ object Tokens {
     val FocusBorder = 2.dp
     /** The soft ring around a focused item (new look): drawn as a wide translucent outline, not a shadow (cheap on TVs). */
     val FocusRing = 5.dp
-    val FocusRingColor: Color get() = Cyan.copy(alpha = 0.28f)
+    val FocusRingColor: Color get() = Cyan.copy(alpha = 0.34f)
     /** The thin edge round cards and guide tiles (new look). */
     val TileEdge: Color get() = Outline.copy(alpha = 0.6f)
 
-    /** The new look's backdrop: deep blue, lighter at the top, with a soft light top right. Plain colours for Black / Blue-grey. */
-    val ScreenTop = Color(0xFF0A1B3A)
-    val ScreenBottom = Color(0xFF040A16)
 
     /** All UI motion stays short and simple so TV GPUs never drop frames. */
     const val MotionMs = 140

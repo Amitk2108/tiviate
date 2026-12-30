@@ -1,5 +1,6 @@
 package app.tiviate.ui.guide
 
+import app.tiviate.ui.theme.AppTextStyle
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -89,7 +90,7 @@ internal object CableStyle {
     val EdgeMargin = 45.dp
 
     fun text(size: Int, weight: FontWeight = FontWeight.Normal, color: Color = Text) =
-        TextStyle(color = color, fontSize = size.sp, fontWeight = weight, fontFamily = Family)
+        AppTextStyle(color = color, fontSize = size.sp, fontWeight = weight, fontFamily = Family)
 }
 
 /** A cell's right and bottom divider lines. */

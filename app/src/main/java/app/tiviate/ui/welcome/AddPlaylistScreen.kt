@@ -1,5 +1,6 @@
 package app.tiviate.ui.welcome
 
+import app.tiviate.ui.theme.AppTextStyle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.ExpandLess
@@ -222,10 +223,10 @@ fun AddPlaylistScreen(type: PlaylistType, editId: Long? = null) {
                 }
                 Text(
                     if (editId != null) t("Edit playlist") else title(type),
-                    style = TextStyle(color = Tokens.Text, fontSize = if (compact) 26.sp else 30.sp, lineHeight = if (compact) 30.sp else 34.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = (-0.3).sp),
+                    style = AppTextStyle(color = Tokens.Text, fontSize = if (compact) 26.sp else 30.sp, lineHeight = if (compact) 30.sp else 34.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = (-0.3).sp),
                 )
             }
-            Text(help(type), style = TextStyle(color = Tokens.TextSecondary, fontSize = if (compact) Tokens.CaptionSize else Tokens.BodySize, lineHeight = if (compact) 18.sp else 21.sp))
+            Text(help(type), style = AppTextStyle(color = Tokens.TextSecondary, fontSize = if (compact) Tokens.CaptionSize else Tokens.BodySize, lineHeight = if (compact) 18.sp else 21.sp))
         }
     }
     // Two big tiles, as on the welcome screen: the system's file picker, or Tiviate's own folders.
@@ -352,7 +353,7 @@ fun AddPlaylistScreen(type: PlaylistType, editId: Long? = null) {
     }
     val buttons = @Composable {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            error?.let { Text(it, modifier = Modifier.padding(horizontal = 4.dp), style = TextStyle(color = Tokens.Danger, fontSize = Tokens.BodySize)) }
+            error?.let { Text(it, modifier = Modifier.padding(horizontal = 4.dp), style = AppTextStyle(color = Tokens.Danger, fontSize = Tokens.BodySize)) }
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 ActionButton(if (editId != null) t("Save changes") else t("Add playlist"), onClick = ::save, modifier = Modifier.focusRequester(saveButton), primary = true, tag = "save_playlist")
                 ActionButton(t("Cancel"), onClick = { nav.back() })
@@ -376,7 +377,7 @@ fun AddPlaylistScreen(type: PlaylistType, editId: Long? = null) {
                     verticalArrangement = Arrangement.spacedBy(14.dp),
                 ) { header(true); phoneForm() }
                 Column(Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    error?.let { Text(it, modifier = Modifier.padding(horizontal = 4.dp).testTag("add_playlist_error"), style = TextStyle(color = Tokens.Danger, fontSize = Tokens.BodySize)) }
+                    error?.let { Text(it, modifier = Modifier.padding(horizontal = 4.dp).testTag("add_playlist_error"), style = AppTextStyle(color = Tokens.Danger, fontSize = Tokens.BodySize)) }
                     FocusSurface(
                         onClick = ::save,
                         modifier = Modifier.fillMaxWidth().height(54.dp).focusRequester(saveButton).testTag("save_playlist"),
@@ -384,7 +385,7 @@ fun AddPlaylistScreen(type: PlaylistType, editId: Long? = null) {
                     ) {
                         Text(
                             if (editId != null) t("Save changes") else t("Add playlist"), modifier = Modifier.align(Alignment.Center),
-                            style = TextStyle(color = Tokens.Background, fontSize = 16.sp, fontWeight = FontWeight.Bold),
+                            style = AppTextStyle(color = Tokens.Background, fontSize = 16.sp, fontWeight = FontWeight.Bold),
                         )
                     }
                 }
@@ -416,7 +417,7 @@ fun AddPlaylistScreen(type: PlaylistType, editId: Long? = null) {
 @Composable
 private fun FormPanel(title: String? = null, content: @Composable () -> Unit) {
     Column(Modifier.fillMaxWidth().background(Tokens.Surface, RoundedCornerShape(24.dp)).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        title?.let { Text(it, modifier = Modifier.padding(start = 2.dp), style = TextStyle(color = Tokens.Text, fontSize = 17.sp, fontWeight = FontWeight.Bold)) }
+        title?.let { Text(it, modifier = Modifier.padding(start = 2.dp), style = AppTextStyle(color = Tokens.Text, fontSize = 17.sp, fontWeight = FontWeight.Bold)) }
         content()
     }
 }
@@ -434,8 +435,8 @@ private fun AdvancedPanel(fields: List<String>, open: Boolean, onToggle: () -> U
         ) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 2.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(t("Advanced"), style = TextStyle(color = Tokens.Text, fontSize = 17.sp, fontWeight = FontWeight.Bold))
-                    if (!open) Text(fields.joinToString(" · "), maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
+                    Text(t("Advanced"), style = AppTextStyle(color = Tokens.Text, fontSize = 17.sp, fontWeight = FontWeight.Bold))
+                    if (!open) Text(fields.joinToString(" · "), maxLines = 1, overflow = TextOverflow.Ellipsis, style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
                 }
                 Icon(if (open) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore, contentDescription = null, tint = Tokens.TextSecondary, modifier = Modifier.size(24.dp))
             }
@@ -452,7 +453,7 @@ private fun ChoiceTile(icon: ImageVector, text: String, modifier: Modifier = Mod
             Box(Modifier.size(44.dp).background(if (chosen) Tokens.Cyan else Tokens.Cyan.copy(alpha = 0.16f), RoundedCornerShape(14.dp)), contentAlignment = Alignment.Center) {
                 Icon(if (chosen) Icons.Rounded.Check else icon, contentDescription = null, tint = if (chosen) Tokens.Background else Tokens.Cyan, modifier = Modifier.size(24.dp))
             }
-            Text(text, maxLines = 3, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold))
+            Text(text, maxLines = 3, overflow = TextOverflow.Ellipsis, style = AppTextStyle(color = Tokens.Text, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold))
         }
     }
 }

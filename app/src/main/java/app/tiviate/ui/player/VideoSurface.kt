@@ -151,7 +151,7 @@ private fun androidx.compose.foundation.layout.BoxScope.TranslatedSubtitle(
         }
         val tvColor = tvStyle?.takeIf { background == SubtitleBackground.TV }?.let { androidx.compose.ui.graphics.Color(it.foregroundColor) }
         val color = translationColor.argb?.let { androidx.compose.ui.graphics.Color(it) } ?: tvColor ?: androidx.compose.ui.graphics.Color.White
-        val style = androidx.compose.ui.text.TextStyle(
+        val style = app.tiviate.ui.theme.AppTextStyle(
             color = color, fontSize = textSp, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
             shadow = androidx.compose.ui.graphics.Shadow(androidx.compose.ui.graphics.Color.Black, blurRadius = 4f),
         )

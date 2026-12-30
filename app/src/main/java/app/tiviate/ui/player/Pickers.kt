@@ -1,5 +1,6 @@
 package app.tiviate.ui.player
 
+import app.tiviate.ui.theme.AppTextStyle
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionOnScreen
 import android.content.res.Configuration
@@ -101,9 +102,9 @@ fun ChoiceDialog(
         focusSoon(first)
     }
     val body: @Composable (Modifier) -> Unit = { listModifier ->
-            Text(title, style = TextStyle(color = Tokens.Text, fontSize = Tokens.HeadingSize, fontWeight = FontWeight.SemiBold))
-            message?.let { Text(it, style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize)) }
-            if (choices.isEmpty() && empty != null) Text(empty, style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize))
+            Text(title, style = AppTextStyle(color = Tokens.Text, fontSize = Tokens.HeadingSize, fontWeight = FontWeight.SemiBold))
+            message?.let { Text(it, style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize)) }
+            if (choices.isEmpty() && empty != null) Text(empty, style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize))
             LazyColumn(listModifier, state = listState, verticalArrangement = Arrangement.spacedBy(6.dp), contentPadding = ListFocusRoom) {
                 itemsIndexed(choices, key = { i, c -> "$i-${c.label}" }) { i, c ->
                     ChoiceRow(c.label, c.selected, (if (i == start) Modifier.focusRequester(first) else Modifier).testTag("choice_${c.label}"), c.onClick, c.detail)
@@ -118,8 +119,8 @@ fun ChoiceDialog(
                     scale = 1.02f,
                 ) {
                     Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text(t.label, modifier = Modifier.weight(1f), style = TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize))
-                        Text(if (checked) t("On") else t("Off"), style = TextStyle(color = if (checked) Tokens.Cyan else Tokens.TextSecondary, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold))
+                        Text(t.label, modifier = Modifier.weight(1f), style = AppTextStyle(color = Tokens.Text, fontSize = Tokens.BodySize))
+                        Text(if (checked) t("On") else t("Off"), style = AppTextStyle(color = if (checked) Tokens.Cyan else Tokens.TextSecondary, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold))
                     }
                 }
             }
@@ -164,10 +165,10 @@ private fun ChoiceRow(label: String, selected: Boolean, modifier: Modifier, onCl
     FocusSurface(onClick = onClick, modifier = modifier.fillMaxWidth(), scale = 1.02f) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             androidx.compose.foundation.layout.Column(Modifier.weight(1f)) {
-                Text(label, style = TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize))
-                detail?.let { Text(it, style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize)) }
+                Text(label, style = AppTextStyle(color = Tokens.Text, fontSize = Tokens.BodySize))
+                detail?.let { Text(it, style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize)) }
             }
-            if (selected) Text("✓", style = TextStyle(color = Tokens.Cyan, fontSize = Tokens.HeadingSize, fontWeight = FontWeight.Bold))
+            if (selected) Text("✓", style = AppTextStyle(color = Tokens.Cyan, fontSize = Tokens.HeadingSize, fontWeight = FontWeight.Bold))
         }
     }
 }
@@ -226,7 +227,7 @@ fun SubtitleSyncDialog(
             Text(
                 t("Subtitle sync"),
                 modifier = Modifier.weight(1f),
-                style = TextStyle(color = Tokens.Text, fontSize = if (compactLandscape) Tokens.BodySize else Tokens.HeadingSize, fontWeight = FontWeight.SemiBold),
+                style = AppTextStyle(color = Tokens.Text, fontSize = if (compactLandscape) Tokens.BodySize else Tokens.HeadingSize, fontWeight = FontWeight.SemiBold),
             )
             if (localOffset != 0) {
                 FocusSurface(
@@ -239,7 +240,7 @@ fun SubtitleSyncDialog(
                     Text(
                         t("Reset"),
                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp),
-                        style = TextStyle(color = Tokens.Cyan, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold),
+                        style = AppTextStyle(color = Tokens.Cyan, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold),
                     )
                 }
             }
@@ -261,12 +262,12 @@ fun SubtitleSyncDialog(
                     subtitleSyncDeltaLabel(localOffset),
                     modifier = Modifier.testTag("${tag}_value"),
                     textAlign = TextAlign.Center,
-                    style = TextStyle(color = Tokens.Text, fontSize = if (compactLandscape) 20.sp else 22.sp, fontWeight = FontWeight.Bold),
+                    style = AppTextStyle(color = Tokens.Text, fontSize = if (compactLandscape) 20.sp else 22.sp, fontWeight = FontWeight.Bold),
                 )
                 Text(
                     if (localOffset == 0) t("In sync") else subtitleSyncLabel(localOffset),
                     textAlign = TextAlign.Center,
-                    style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize),
+                    style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize),
                 )
             }
             SyncStepButton(
@@ -290,10 +291,10 @@ fun SubtitleSyncDialog(
                     Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = if (compactLandscape) 8.dp else 12.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text(tg.label, modifier = Modifier.weight(1f), style = TextStyle(color = Tokens.Text, fontSize = if (compactLandscape) Tokens.CaptionSize else Tokens.BodySize))
+                    Text(tg.label, modifier = Modifier.weight(1f), style = AppTextStyle(color = Tokens.Text, fontSize = if (compactLandscape) Tokens.CaptionSize else Tokens.BodySize))
                     Text(
                         if (checked) t("On") else t("Off"),
-                        style = TextStyle(color = if (checked) Tokens.Cyan else Tokens.TextSecondary, fontSize = if (compactLandscape) Tokens.CaptionSize else Tokens.BodySize, fontWeight = FontWeight.SemiBold),
+                        style = AppTextStyle(color = if (checked) Tokens.Cyan else Tokens.TextSecondary, fontSize = if (compactLandscape) Tokens.CaptionSize else Tokens.BodySize, fontWeight = FontWeight.SemiBold),
                     )
                 }
             }
@@ -458,8 +459,8 @@ fun StatsOverlay(engine: PlaybackEngine) {
         Column(Modifier.background(Tokens.Scrim, Tokens.Shape).padding(16.dp).testTag("stats_overlay"), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             statsLines(stats).forEach { (k, v) ->
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text(k, modifier = Modifier.width(120.dp), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
-                    Text(v, style = TextStyle(color = Tokens.Text, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.Medium))
+                    Text(k, modifier = Modifier.width(120.dp), style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
+                    Text(v, style = AppTextStyle(color = Tokens.Text, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.Medium))
                 }
             }
         }
