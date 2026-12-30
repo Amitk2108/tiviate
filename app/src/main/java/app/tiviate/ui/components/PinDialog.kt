@@ -1,5 +1,6 @@
 package app.tiviate.ui.components
 
+import androidx.compose.foundation.border
 import app.tiviate.ui.theme.AppTextStyle
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
@@ -124,7 +125,7 @@ fun PinDialog(title: String, onPin: (String) -> Boolean, onCancel: () -> Unit) {
             },
         contentAlignment = Alignment.Center,
     ) {
-        Column(Modifier.background(Tokens.Surface, Tokens.Shape).padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) { pad() }
+        Column(Modifier.background(Tokens.Surface, Tokens.Shape).border(1.dp, Tokens.TileEdge, Tokens.Shape).padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) { pad() }
     }
 }
 

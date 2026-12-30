@@ -1,5 +1,6 @@
 package app.tiviate.ui.components
 
+import androidx.compose.foundation.border
 import app.tiviate.ui.theme.AppTextStyle
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -77,7 +78,7 @@ fun PhonePanel(
     val address = remember(running) { if (running) link.address() else null }
     // A rounded panel as in Settings: a phone badge and title, the steps, the code beside the QR in a pill.
     Column(
-        modifier.background(Tokens.Surface, androidx.compose.foundation.shape.RoundedCornerShape(24.dp)).padding(18.dp).testTag("phone_panel"),
+        modifier.background(Tokens.Surface, androidx.compose.foundation.shape.RoundedCornerShape(24.dp)).border(1.dp, Tokens.TileEdge, androidx.compose.foundation.shape.RoundedCornerShape(24.dp)).padding(18.dp).testTag("phone_panel"),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {

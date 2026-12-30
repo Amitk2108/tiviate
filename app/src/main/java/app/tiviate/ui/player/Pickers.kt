@@ -142,7 +142,7 @@ fun ChoiceDialog(
     }
     Box(Modifier.fillMaxSize().background(Tokens.ScrimSoft).testTag(tag), contentAlignment = Alignment.Center) {
         Column(
-            Modifier.width(560.dp).background(Tokens.Surface, Tokens.Shape).padding(24.dp)
+            Modifier.width(560.dp).background(Tokens.Surface, Tokens.Shape).border(1.dp, Tokens.TileEdge, Tokens.Shape).padding(24.dp)
                 .onFocusChanged { holdsFocus = it.hasFocus }
                 // The arrows stay in the list (Reddit: Left took the focus out, onto the screen behind); OK and Back close it.
                 .focusProperties {
@@ -162,7 +162,11 @@ fun ChoiceDialog(
 
 @Composable
 private fun ChoiceRow(label: String, selected: Boolean, modifier: Modifier, onClick: () -> Unit, detail: String? = null) {
-    FocusSurface(onClick = onClick, modifier = modifier.fillMaxWidth(), scale = 1.02f) {
+    // New look: each choice a card; the one in use tinted with an accent edge (its tick stays).
+    FocusSurface(
+        onClick = onClick, modifier = modifier.fillMaxWidth(), scale = 1.02f,
+        container = if (selected) Tokens.Selected else Tokens.Raised.copy(alpha = 0.6f), edge = if (selected) Tokens.Cyan.copy(alpha = 0.5f) else Tokens.TileEdge,
+    ) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             androidx.compose.foundation.layout.Column(Modifier.weight(1f)) {
                 Text(label, style = AppTextStyle(color = Tokens.Text, fontSize = Tokens.BodySize))

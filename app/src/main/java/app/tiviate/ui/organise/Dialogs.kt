@@ -1,5 +1,6 @@
 package app.tiviate.ui.organise
 
+import androidx.compose.foundation.border
 import app.tiviate.ui.theme.AppTextStyle
 import app.tiviate.ui.components.ListFocusRoom
 import androidx.compose.foundation.background
@@ -59,7 +60,7 @@ fun DialogFrame(title: String, tag: String, width: Int = 620, onDismiss: (() -> 
         return
     }
     Box(Modifier.fillMaxSize().background(Tokens.ScrimSoft).testTag(tag), contentAlignment = Alignment.Center) {
-        Column(Modifier.width(width.dp).background(Tokens.Surface, Tokens.Shape).padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.width(width.dp).background(Tokens.Surface, Tokens.Shape).border(1.dp, Tokens.TileEdge, Tokens.Shape).padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(title, style = AppTextStyle(color = Tokens.Text, fontSize = Tokens.HeadingSize, fontWeight = FontWeight.SemiBold))
             content()
         }
