@@ -738,7 +738,7 @@ private fun ResumeRow(pid: Long, resume: List<Resume>, cardWidth: Dp, newEpisode
                         if (next == null && !p.finished) ProgressLine((p.positionMs.toFloat() / p.durationMs.coerceAtLeast(1)).coerceIn(0f, 1f))
                         Column(Modifier.padding(horizontal = 10.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                             // Next episode not known: the series' name (the card opens it), not the episode already watched.
-                            Text(next?.title ?: if (p.finished) p.title.substringBefore(" · ") else p.title, maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Text, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.Medium))
+                            app.tiviate.ui.components.ScrollText(next?.title ?: if (p.finished) p.title.substringBefore(" · ") else p.title, style = TextStyle(color = Tokens.Text, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.Medium))
                             Text(
                                 if (next != null || p.finished) t("Next episode") else tf("%s left", clock(p.durationMs - p.positionMs)),
                                 style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize),

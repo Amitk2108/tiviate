@@ -649,11 +649,10 @@ internal fun ChannelRow(
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(
+                    app.tiviate.ui.components.ScrollText(
                         (if (isFavorite) "★ " else "") + channel.name,
                         modifier = Modifier.weight(1f, fill = false),
                         maxLines = if (app.tiviate.ui.theme.ThemeState.twoLineNames) 2 else 1,
-                        overflow = TextOverflow.Ellipsis,
                         style = TextStyle(color = if (isPlaying) Tokens.Cyan else Tokens.Text, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold),
                     )
                     ArchiveMark(channel)
@@ -661,7 +660,7 @@ internal fun ChannelRow(
                 }
                 val p = info?.now
                 if (p != null) {
-                    Text(p.title, maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
+                    app.tiviate.ui.components.ScrollText(p.title, style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
                     ProgressLine(progressOf(p.startMs, p.stopMs, now), height = 2.dp, color = if (touch && !isPlaying) Tokens.TextSecondary.copy(alpha = 0.55f) else Tokens.Cyan)
                 }
             }

@@ -375,8 +375,8 @@ internal fun GroupRowContent(icon: ImageVector, label: String, selected: Boolean
             Modifier.size(30.dp).background(badge, if (cable) androidx.compose.ui.graphics.RectangleShape else if (selected) CircleShape else RoundedCornerShape(10.dp)),
             contentAlignment = Alignment.Center,
         ) { Icon(icon, contentDescription = null, tint = iconTint, modifier = Modifier.size(16.dp)) }
-        Text(
-            label, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis,
+        app.tiviate.ui.components.ScrollText(
+            label, modifier = Modifier.weight(1f),
             style = TextStyle(color = nameColor, fontSize = Tokens.BodySize, fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium, fontFamily = if (cable) CableStyle.Family else null),
         )
         if (expand != null) Icon(if (expand) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore, contentDescription = null, tint = Tokens.TextSecondary, modifier = Modifier.size(20.dp))
@@ -503,8 +503,8 @@ private fun RailRow(icon: ImageVector, label: String, tag: String, onClick: () -
                     contentAlignment = Alignment.Center,
                 ) { Icon(icon, contentDescription = null, tint = if (selected) Tokens.Background else Tokens.Cyan, modifier = Modifier.size(17.dp)) }
             }
-            Text(
-                label, maxLines = 1, overflow = TextOverflow.Ellipsis,
+            app.tiviate.ui.components.ScrollText(
+                label,
                 style = TextStyle(color = if (selected) Tokens.Cyan else Tokens.Text, fontSize = Tokens.BodySize, fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium),
             )
         }

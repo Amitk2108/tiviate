@@ -396,9 +396,9 @@ private fun ChannelCell(channel: ChannelEntity?, isPlaying: Boolean, showNumber:
         }
         if (showNumber) Text("${number ?: channel.number}", modifier = Modifier.width(34.dp), style = TextStyle(color = if (isPlaying) Tokens.Live else Tokens.TextSecondary, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold))
         ChannelLogo(channel, 40.dp)
-        Text(
+        app.tiviate.ui.components.ScrollText(
             // "Two-line channel names" in the guide too, where long names were cut (Reddit, Habsforthewin).
-            channel.name, modifier = Modifier.weight(1f), maxLines = if (app.tiviate.ui.theme.ThemeState.twoLineNames) 2 else 1, overflow = TextOverflow.Ellipsis,
+            channel.name, modifier = Modifier.weight(1f), maxLines = if (app.tiviate.ui.theme.ThemeState.twoLineNames) 2 else 1, scroll = rowFocused,
             style = TextStyle(
                 color = if (rowFocused) Tokens.Selector else Tokens.Text,
                 fontSize = Tokens.CaptionSize,
@@ -532,10 +532,10 @@ private fun ProgrammeBlock(
                 style = TextStyle(color = Tokens.Cyan, fontSize = Tokens.CaptionSize * 0.85f, fontWeight = FontWeight.Bold),
             )
         }
-        Text(
+        app.tiviate.ui.components.ScrollText(
             title,
             maxLines = if (app.tiviate.ui.theme.ThemeState.twoLineTitles) 2 else 1,
-            overflow = TextOverflow.Ellipsis,
+            scroll = focused,
             style = TextStyle(
                 color = when {
                     empty -> Tokens.TextSecondary

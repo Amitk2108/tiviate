@@ -2,6 +2,17 @@
 
 All notable changes to Tiviate. Versions follow `versionName` in `app/build.gradle.kts`.
 
+## Unreleased
+
+### New
+- **Long names scroll** (reports 493, 494): a name cut off with "…" scrolls by while its row is focused, so all of it can
+  be read: channels and programmes in the channel list and the guide, groups, search results, episodes, the lists in
+  Settings, and the info bar. Three times, then it rests; not with animations off, nor for names given two lines.
+- **The last picture stays while the next channel loads** (Reddit, Beneficial_Pool7643): many TVs cleared the video on
+  every switch, so it went through black. A still of the last picture now bridges it until the new channel's first one
+  (5 seconds at most), also when zapping through several channels. Settings → Playback → "Black screen while switching
+  channels" still gives black.
+
 ## 1.6.1 — 2026-12-30
 
 ### Fixed

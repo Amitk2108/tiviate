@@ -544,7 +544,7 @@ fun SearchScreen(sports: Boolean = false, radar: Boolean = false) {
                     Modifier.weight(1f).fillMaxHeight().background(Tokens.Surface, androidx.compose.foundation.shape.RoundedCornerShape(22.dp)).padding(horizontal = 20.dp, vertical = 14.dp).testTag("sports_details"),
                     verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
-                    Text(hit.channel.name, maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Cyan, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold))
+                    app.tiviate.ui.components.ScrollText(hit.channel.name, style = TextStyle(color = Tokens.Cyan, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold))
                     Text(hit.programme.title, maxLines = 2, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Text, fontSize = Tokens.HeadingSize, fontWeight = FontWeight.Bold))
                     Text("${formatTime(hit.programme.startMs)} – ${formatTime(hit.programme.stopMs)}", style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
                     hit.programme.description?.let { Text(it, maxLines = 3, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Text, fontSize = Tokens.CaptionSize)) }
@@ -802,7 +802,7 @@ fun SearchScreen(sports: Boolean = false, radar: Boolean = false) {
                                                 if (c.stableKey == current?.stableKey && c.playlistId == current?.playlistId) app.tiviate.ui.guide.PlayingBars("search_channel_playing")
                                             }
                                             c.epgRef?.let { channelsNow[it]?.now }?.let { p ->
-                                                Text(p.title, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.testTag("search_channel_now"), style = TextStyle(color = Tokens.Cyan, fontSize = Tokens.CaptionSize))
+                                                app.tiviate.ui.components.ScrollText(p.title, modifier = Modifier.testTag("search_channel_now"), style = TextStyle(color = Tokens.Cyan, fontSize = Tokens.CaptionSize))
                                                 app.tiviate.ui.components.ProgressLine(app.tiviate.ui.components.progressOf(p.startMs, p.stopMs, System.currentTimeMillis()), Modifier.padding(top = 3.dp), height = 2.dp)
                                             }
                                             // Another playlist's channel says whose it is.
@@ -1039,7 +1039,7 @@ private fun ProgrammeCard(
         Column(Modifier.padding(horizontal = 15.dp, vertical = 13.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
                 channel?.let { ChannelLogo(it, 30.dp) }
-                Text(channelName, maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
+                app.tiviate.ui.components.ScrollText(channelName, style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
             }
             Text(title, maxLines = 2, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize, fontWeight = FontWeight.Bold))
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {

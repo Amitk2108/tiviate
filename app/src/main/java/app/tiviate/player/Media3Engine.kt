@@ -239,6 +239,7 @@ class Media3Engine(
     /** The error card for [issue]. */
     fun showIssue(issue: PlaybackIssue, detail: String?) {
         handingOver = false
+        dropHeldPicture()
         _state.update {
             it.copy(isBuffering = false, isPlaying = false, issue = issue, issueDetail = detail, error = issue.title, notice = null, retrying = 0)
         }
@@ -324,7 +325,58 @@ class Media3Engine(
     /** The text subtitle lines as they change (null: none), for AI subtitles; set only while those are on. */
     @Volatile var onCueText: ((String?) -> Unit)? = null
 
+    // ---- The last picture while the next channel loads ----
+    // Reddit (Beneficial_Pool7643): the video's layer is told to keep its last picture, but many TVs clear it when the decoder
+    // changes over or the picture gets another size, and every switch went through black. A still of it bridges that.
+    private val held = kotlinx.coroutines.flow.MutableStateFlow<HeldPicture?>(null)
+    override val heldPicture: kotlinx.coroutines.flow.StateFlow<HeldPicture?> get() = held
+    /** Goes up with every still taken or let go: a copy that comes back late belongs to an earlier one. */
+    private var holdNumber = 0
+    /** A still is asked for or shown. */
+    private var holding = false
+    private val letGo = Runnable { dropHeldPicture() }
+
+    /** Called before the player is touched: the copy is taken from what the layer shows now, and nothing waits for it. */
+    private fun holdPicture() {
+        // Zapping on before the channel in between showed anything: the still stays, there is no newer picture to take.
+        if (holding && request?.played != true) {
+            main.removeCallbacks(letGo)
+            main.postDelayed(letGo, HELD_MS)
+            return
+        }
+        dropHeldPicture()
+        // "Black screen while switching channels" asks for black; a TextureView keeps its picture by itself; a tunnelled
+        // or protected picture can't be copied; mpv draws on its own.
+        if (settings.blackOnSwitch || settings.videoTextureView || settings.useTunneling || mpvActive) return
+        val size = player.videoSize
+        if (request?.let { it.played && it.drm == null } != true || size.width <= 0 || size.height <= 0) return
+        val layer = (boundView?.videoSurfaceView as? android.view.SurfaceView)?.takeIf { it.holder.surface?.isValid == true } ?: return
+        val width = minOf(HELD_WIDTH, size.width)
+        val number = holdNumber
+        runCatching {
+            val still = android.graphics.Bitmap.createBitmap(width, (width.toLong() * size.height / size.width).toInt().coerceAtLeast(1), android.graphics.Bitmap.Config.ARGB_8888)
+            android.view.PixelCopy.request(layer, still, { result ->
+                if (result == android.view.PixelCopy.SUCCESS && number == holdNumber) held.value = HeldPicture(still, size.width, size.height)
+            }, main)
+            holding = true
+        }
+        main.postDelayed(letGo, HELD_MS)
+    }
+
+    private fun dropHeldPicture() {
+        main.removeCallbacks(letGo)
+        holdNumber++
+        holding = false
+        held.value = null
+    }
+
     private val listener = object : Player.Listener {
+        override fun onRenderedFirstFrame() {
+            // A moment later: the layer may still be taking the new picture's size, which clears it once more.
+            main.removeCallbacks(letGo)
+            main.postDelayed(letGo, HELD_TAIL_MS)
+        }
+
         override fun onCues(cueGroup: androidx.media3.common.text.CueGroup) {
             // GitHub #172: once a channel's subtitles come as pictures, the picture-subtitle position applies (until the next channel).
             if (!_state.value.pictureSubtitles && cueGroup.cues.any { it.bitmap != null }) _state.update { it.copy(pictureSubtitles = true) }
@@ -399,6 +451,8 @@ class Media3Engine(
         override fun onTracksChanged(tracks: Tracks) {
             // A track switch is asynchronous: the pickers redraw when the list they chose from finally changed.
             _state.update { it.copy(tracksVersion = it.tracksVersion + 1) }
+            // A radio channel has no first picture to wait for.
+            if (!tracks.isEmpty && tracks.groups.none { it.type == C.TRACK_TYPE_VIDEO }) dropHeldPicture()
             if (!audioChecked && restoreAudio()) Unit else if (settings.preferSurround && !surroundChecked) preferSurround(tracks)
             if (!subtitlesChecked && !restoreSubtitles()) englishChannelSubtitles(tracks)
             keepPicks()
@@ -647,6 +701,7 @@ class Media3Engine(
         val waited = SystemClock.elapsedRealtime() - requestedAtMs
         // A picture that jerks leaves no line of its own: what a channel that played was given and showed, for the report.
         if (request?.played == true && !mpvActive && waited >= 10_000) playedNote(player, waited)?.let { app.tiviate.data.EventLog.note("Player", it) }
+        holdPicture()
         leaveMpv()
         mpvTried = false
         mpvRestarts = 0
@@ -818,6 +873,7 @@ class Media3Engine(
             request = request?.copy(played = true)
             request?.channelKey?.let(mpvLearned::add)
             _state.update { it.copy(isPlaying = true, isBuffering = false, retrying = 0, tracksVersion = it.tracksVersion + 1) }
+            dropHeldPicture()
         }
         override fun onBuffering(buffering: Boolean) { if (mpvActive) _state.update { it.copy(isBuffering = buffering) } }
         override fun onTracks() {
@@ -1642,6 +1698,7 @@ class Media3Engine(
         handingOver = false
         player.stop()
         player.clearMediaItems()
+        dropHeldPicture()
         _state.value = PlaybackState()
         liveBuffer?.clear()
         bufferedLink = null
@@ -1936,6 +1993,12 @@ class Media3Engine(
             runCatching { androidx.media3.decoder.ffmpeg.FfmpegLibrary.supportsFormat(MimeTypes.AUDIO_MPEG_L2) }.getOrDefault(false)
         }
         private const val BUSY_NOTICE = "Your account is busy on another device — waiting for it to free up…"
+
+        /** The still of the last picture: wide enough for a moment on a TV, 2 MB. */
+        private const val HELD_WIDTH = 960
+        /** A channel that takes longer shows the spinner alone: the old picture would look like the new channel. */
+        private const val HELD_MS = 5_000L
+        private const val HELD_TAIL_MS = 120L
 
         /** How many times a tune the second player opens a live stream again after the server closed it. */
         private const val MPV_RESTARTS = 3

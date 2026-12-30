@@ -594,7 +594,7 @@ private fun EpisodeCard(e: XtreamEpisode, prog: WatchProgressEntity?, watched: B
                 if (at > 0 && prog != null) ProgressLine((at.toFloat() / prog.durationMs.coerceAtLeast(1)).coerceIn(0f, 1f), Modifier.align(Alignment.BottomStart))
             }
             Column(Modifier.padding(horizontal = 12.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                Text("${e.episode}. ${e.title}", maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold))
+                app.tiviate.ui.components.ScrollText("${e.episode}. ${e.title}", style = TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize, fontWeight = FontWeight.SemiBold))
                 val facts = listOfNotNull(
                     e.airDate,
                     when {

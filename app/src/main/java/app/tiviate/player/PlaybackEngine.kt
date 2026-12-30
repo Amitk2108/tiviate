@@ -67,8 +67,13 @@ data class SeekInfo(val positionMs: Long, val durationMs: Long, val live: Boolea
  * The small surface the UI needs from a player. Media3 is the implementation today; another
  * engine (e.g. libVLC) can be added later without touching screens.
  */
+/** The last picture of the channel being left, and that channel's own picture size. */
+class HeldPicture(val bitmap: android.graphics.Bitmap, val width: Int, val height: Int)
+
 interface PlaybackEngine {
     val state: StateFlow<PlaybackState>
+    /** Shown over the video until the next channel's first picture; null when there is nothing to bridge. */
+    val heldPicture: StateFlow<HeldPicture?> get() = NothingHeld
     /** [startAtMs]: where a film starts (resume); 0 = the start, or the live edge. */
     fun play(
         url: String, headers: Map<String, String>, userAgent: String, channelKey: String, startAtMs: Long = 0,
@@ -106,3 +111,5 @@ interface PlaybackEngine {
     fun setSubtitleOffsetMs(offsetMs: Int)
     val subtitleOffsetMs: Int
 }
+
+private val NothingHeld: StateFlow<HeldPicture?> = kotlinx.coroutines.flow.MutableStateFlow(null)

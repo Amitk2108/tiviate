@@ -1,8 +1,11 @@
 package app.tiviate.ui.components
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
@@ -47,6 +50,7 @@ fun FocusSurface(
     val longClick by rememberUpdatedState(onLongClick)
     val haptics = LocalHapticFeedback.current
     val ok = remember { OkPress() }
+    val interaction = remember { MutableInteractionSource() }
     Surface(
         onClick = { if (ok.swallowClick) ok.swallowClick = false else click() },
         // The remote's long press is handled by [OkPress], which never lets the TV Surface see a held OK; passing it
@@ -75,7 +79,12 @@ fun FocusSurface(
         ),
         // No glow: it is drawn as a shadow, which is expensive on low-end TV GPUs. Border + scale read clearly.
         glow = ClickableSurfaceDefaults.glow(glow = Glow.None, focusedGlow = Glow.None, pressedGlow = Glow.None),
-        content = content,
+        interactionSource = interaction,
+        // Read in here, so a focus that moves redraws only the names that scroll with it ([ScrollText]).
+        content = {
+            val focused by interaction.collectIsFocusedAsState()
+            CompositionLocalProvider(LocalRowFocused provides (focused && !touch)) { content() }
+        },
     )
 }
 
