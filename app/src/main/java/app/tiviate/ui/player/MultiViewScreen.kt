@@ -477,8 +477,10 @@ private fun Tile(choice: TileChoice?, index: Int, selected: Boolean, sound: Bool
     }
     LaunchedEffect(player, sound) { player?.volume = if (sound) 1f else 0f }
     Box(
-        modifier.padding(2.dp)
-            .then(if (selected) Modifier.border(3.dp, Tokens.Selector) else Modifier)
+        modifier.padding(4.dp)
+            // New look: an empty tile is a rounded panel with a thin edge (it was plain black); the picked tile's edge is rounded too.
+            .then(if (choice == null) Modifier.background(Tokens.Surface, Tokens.SmallShape).border(1.dp, Tokens.TileEdge, Tokens.SmallShape) else Modifier)
+            .then(if (selected) Modifier.border(3.dp, Tokens.Selector, Tokens.SmallShape) else Modifier)
             .testTag("multiview_tile_$index")
             .semantics { stateDescription = if (playing) "playing" else "" },
     ) {

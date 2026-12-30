@@ -1,5 +1,11 @@
 package app.tiviate.ui.library
 
+import androidx.compose.material.icons.rounded.FiberManualRecord
+import androidx.compose.foundation.border
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.Box
 import app.tiviate.ui.theme.AppTextStyle
 import app.tiviate.ui.components.ListFocusRoom
 import androidx.compose.foundation.layout.Arrangement
@@ -78,11 +84,22 @@ fun RecordingsScreen() {
         Text(t("Recordings"), style = AppTextStyle(color = Tokens.Text, fontSize = Tokens.TitleSize, fontWeight = FontWeight.SemiBold))
         notice?.let { Text(it, modifier = Modifier.testTag("recordings_notice"), style = AppTextStyle(color = Tokens.Cyan, fontSize = Tokens.BodySize)) }
         if (recordings.isEmpty()) {
-            Text(
-                t("Nothing recorded yet. In the TV guide, long-press OK on a programme and pick Record; while watching, open the options and pick Record."),
-                style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize),
-            )
-            ActionButton(t("Back"), { nav.back() }, Modifier.focusRequester(first))
+            // New look: the empty state centred on a panel, with a recording mark, instead of a line at the top.
+            Column(
+                Modifier.fillMaxWidth().padding(top = 24.dp).background(Tokens.Surface, androidx.compose.foundation.shape.RoundedCornerShape(24.dp))
+                    .border(1.dp, Tokens.TileEdge, androidx.compose.foundation.shape.RoundedCornerShape(24.dp)).padding(32.dp).testTag("recordings_empty"),
+                horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                Box(Modifier.size(72.dp).background(Tokens.Cyan.copy(alpha = 0.14f), androidx.compose.foundation.shape.CircleShape), contentAlignment = Alignment.Center) {
+                    androidx.tv.material3.Icon(androidx.compose.material.icons.Icons.Rounded.FiberManualRecord, contentDescription = null, tint = Tokens.Cyan, modifier = Modifier.size(34.dp))
+                }
+                Text(
+                    t("Nothing recorded yet. In the TV guide, long-press OK on a programme and pick Record; while watching, open the options and pick Record."),
+                    modifier = Modifier.widthIn(max = 720.dp),
+                    style = AppTextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize, textAlign = androidx.compose.ui.text.style.TextAlign.Center),
+                )
+                ActionButton(t("Back"), { nav.back() }, Modifier.focusRequester(first))
+            }
         }
         LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp), contentPadding = ListFocusRoom) {
             itemsIndexed(recordings, key = { _, r -> r.id }) { i, r ->

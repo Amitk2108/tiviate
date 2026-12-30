@@ -110,13 +110,13 @@ private fun ChannelVisibility(playlistId: Long, category: Category) {
             }, tag = "visibility_invert")
         },
     ) {
-        LazyColumn(verticalArrangement = Arrangement.spacedBy(4.dp), contentPadding = ListFocusRoom) {
+        LazyColumn(verticalArrangement = Arrangement.spacedBy(6.dp), contentPadding = ListFocusRoom) {
             items(count = items.itemCount, key = items.itemKey { it.id }) { i ->
                 val ch = items[i]
                 FocusSurface(
                     onClick = { ch?.let { c -> scope.launch { graph.channels.setHidden(c.playlistId, listOf(c.stableKey), !c.hidden) } } },
                     modifier = (if (i == 0) Modifier.focusRequester(first) else Modifier).fillMaxWidth().testTag("visibility_$i"),
-                    container = Color.Transparent,
+                    container = Tokens.Surface.copy(alpha = 0.7f), edge = Tokens.TileEdge, // new look: rows are cards
                     scale = 1.01f,
                 ) {
                     Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -182,13 +182,13 @@ private fun FavoriteRemoval(playlistId: Long, rows: List<Pair<String, String>>) 
     val removed = remember { mutableStateListOf<String>() }
     val first = remember { FocusRequester() }
     LaunchedEffect(rows.isNotEmpty()) { if (rows.isNotEmpty()) focusSoon(first) }
-    LazyColumn(verticalArrangement = Arrangement.spacedBy(4.dp), contentPadding = ListFocusRoom) {
+    LazyColumn(verticalArrangement = Arrangement.spacedBy(6.dp), contentPadding = ListFocusRoom) {
         itemsIndexed(rows, key = { _, r -> r.first }) { i, (key, label) ->
             val gone = key in removed
             FocusSurface(
                 onClick = { scope.launch { graph.channels.toggleFavorite(playlistId, key); if (gone) removed.remove(key) else removed.add(key) } },
                 modifier = (if (i == 0) Modifier.focusRequester(first) else Modifier).fillMaxWidth().testTag("favorite_remove_$i"),
-                container = Color.Transparent,
+                container = Tokens.Surface.copy(alpha = 0.7f), edge = Tokens.TileEdge, // new look: rows are cards
                 scale = 1.01f,
             ) {
                 Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -265,7 +265,7 @@ fun ManageGroupsScreen(playlistId: Long) {
             ReorderList(list, onDrop = { ordered -> scope.launch { graph.channels.reorderGroups(playlistId, ordered.map { it.first }) } })
         } else {
             GroupFilter(filter, { filter = it }, "groups_filter")
-            LazyColumn(verticalArrangement = Arrangement.spacedBy(4.dp), contentPadding = ListFocusRoom) {
+            LazyColumn(verticalArrangement = Arrangement.spacedBy(6.dp), contentPadding = ListFocusRoom) {
                 itemsIndexed(shown, key = { _, g -> g.name }) { i, g ->
                     FocusSurface(
                         onClick = {
@@ -276,7 +276,7 @@ fun ManageGroupsScreen(playlistId: Long) {
                             }
                         },
                         modifier = (if (i == 0) Modifier.focusRequester(first) else Modifier).fillMaxWidth().testTag("group_row_$i"),
-                        container = Color.Transparent,
+                        container = Tokens.Surface.copy(alpha = 0.7f), edge = Tokens.TileEdge, // new look: rows are cards
                         scale = 1.01f,
                     ) {
                         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -350,13 +350,13 @@ fun ManageLibraryGroupsScreen(playlistId: Long, series: Boolean) {
             return@ManagerFrame
         }
         GroupFilter(filter, { filter = it }, "library_groups_filter")
-        LazyColumn(verticalArrangement = Arrangement.spacedBy(4.dp), contentPadding = ListFocusRoom) {
+        LazyColumn(verticalArrangement = Arrangement.spacedBy(6.dp), contentPadding = ListFocusRoom) {
             itemsIndexed(shown, key = { _, g -> g.name?.let { "g:$it" } ?: "other" }) { i, g ->
                 val locked = app.tiviate.data.Parental.libraryGroupKey(playlistId, series, g.name) in settings.lockedGroups
                 FocusSurface(
                     onClick = { if (locking) toggleLock(g.name) else setHidden(listOf(g.name), !g.hidden) },
                     modifier = (if (i == 0) Modifier.focusRequester(first) else Modifier).fillMaxWidth().testTag("library_group_row_$i"),
-                    container = Color.Transparent,
+                    container = Tokens.Surface.copy(alpha = 0.7f), edge = Tokens.TileEdge, // new look: rows are cards
                     scale = 1.01f,
                 ) {
                     Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -389,7 +389,7 @@ fun ReorderList(items: SnapshotStateList<Pair<String, String>>, onDrop: (List<Pa
         items.add(to.coerceIn(0, items.size), item)
         scope.launch { listState.scrollToItem((to - 3).coerceAtLeast(0)) }
     }
-    LazyColumn(state = listState, modifier = Modifier.testTag(tag), verticalArrangement = Arrangement.spacedBy(4.dp), contentPadding = ListFocusRoom) {
+    LazyColumn(state = listState, modifier = Modifier.testTag(tag), verticalArrangement = Arrangement.spacedBy(6.dp), contentPadding = ListFocusRoom) {
         itemsIndexed(items, key = { _, it -> it.first }) { i, (key, label) ->
             val isPicked = picked == key
             FocusSurface(
@@ -532,14 +532,14 @@ private fun ShowHideOrder(
         if (reorder) {
             ReorderList(list, onDrop = { ordered -> scope.launch { saveOrder(ordered.map { p -> p.first }) } })
         } else {
-            LazyColumn(verticalArrangement = Arrangement.spacedBy(4.dp), contentPadding = ListFocusRoom) {
+            LazyColumn(verticalArrangement = Arrangement.spacedBy(6.dp), contentPadding = ListFocusRoom) {
                 itemsIndexed(order, key = { _, t -> t }) { i, item ->
                     val always = item in fixed
                     val off = !always && item in hidden
                     FocusSurface(
                         onClick = { if (!always) scope.launch { toggle(item) } },
                         modifier = (if (i == 0) Modifier.focusRequester(first) else Modifier).fillMaxWidth().testTag("$rowTag$item"),
-                        container = Color.Transparent,
+                        container = Tokens.Surface.copy(alpha = 0.7f), edge = Tokens.TileEdge, // new look: rows are cards
                         scale = 1.01f,
                     ) {
                         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -609,7 +609,7 @@ fun RemoteButtonsScreen() {
                 }, tag = "buttons_reset")
             },
         ) {
-            LazyColumn(verticalArrangement = Arrangement.spacedBy(4.dp), contentPadding = ListFocusRoom) {
+            LazyColumn(verticalArrangement = Arrangement.spacedBy(6.dp), contentPadding = ListFocusRoom) {
                 item(key = "advanced") {
                     app.tiviate.ui.components.ToggleRow(
                         t("Advanced: OK, the arrows and CH± too"), settings.remoteAdvanced,
@@ -625,7 +625,7 @@ fun RemoteButtonsScreen() {
                     FocusSurface(
                         onClick = { picking = code },
                         modifier = Modifier.focusRequester(rows.getValue(code)).fillMaxWidth().testTag("button_row_$code"),
-                        container = Color.Transparent,
+                        container = Tokens.Surface.copy(alpha = 0.7f), edge = Tokens.TileEdge, // new look: rows are cards
                         scale = 1.01f,
                     ) {
                         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {

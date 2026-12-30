@@ -1,5 +1,6 @@
 package app.tiviate.ui.assistant
 
+import androidx.compose.foundation.border
 import app.tiviate.ui.theme.backdrop
 import app.tiviate.ui.theme.AppTextStyle
 import androidx.compose.foundation.background
@@ -248,7 +249,7 @@ object AssistantDraft {
 @Composable
 private fun SetUp(onSetUp: () -> Unit) {
     Column(
-        Modifier.fillMaxWidth().background(Tokens.Surface, RoundedCornerShape(24.dp)).padding(20.dp),
+        Modifier.fillMaxWidth().background(Tokens.Surface, RoundedCornerShape(24.dp)).border(1.dp, Tokens.TileEdge, RoundedCornerShape(24.dp)).padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Text(t("Talk to Tiviate in your own words"), style = AppTextStyle(color = Tokens.Text, fontSize = 20.sp, fontWeight = FontWeight.Bold))
