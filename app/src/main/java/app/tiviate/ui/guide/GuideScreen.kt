@@ -597,7 +597,11 @@ private fun GuideScreenBody() {
         // "Smaller video preview in the TV guide" leaves more rows of the guide in view (Reddit, 5 Dec 2026).
         val top = if (settings.guideSmallPreview) 0.25f else 0.4f
         if (cable) {
-            CableGuideTop(focusedShow, focusedChannel, if (settings.guideSmallPreview) 150.dp else 210.dp, preview.takeIf { !settings.guideOverlay })
+            val fromOne = app.tiviate.data.numbersFromOne(category, settings.numberEachGroup, settings.numberFavorites)
+            CableGuideTop(
+                focusedShow, focusedChannel, number = if (fromOne && !listView) withTick(tick) { state.row } + 1 else null,
+                playing = current, showNumber = settings.showChannelNumbers, nowMs = now, small = settings.guideSmallPreview, preview = preview.takeIf { !settings.guideOverlay },
+            )
         } else {
             Row(Modifier.fillMaxWidth().weight(top).padding(start = Tokens.SafeMargin, end = Tokens.SafeMargin, top = 24.dp, bottom = 12.dp), horizontalArrangement = Arrangement.spacedBy(28.dp)) {
                 if (!settings.guideOverlay) preview(Modifier.fillMaxHeight().aspectRatio(16f / 9f))
@@ -607,7 +611,10 @@ private fun GuideScreenBody() {
         }
 
         BoxWithConstraints(
-            Modifier.fillMaxWidth().weight(if (cable) 1f else 1f - top).padding(start = if (cable) CableStyle.EdgeMargin else 12.dp, end = if (cable) 0.dp else 12.dp)
+            Modifier.fillMaxWidth().weight(if (cable) 1f else 1f - top)
+                .then(if (!cable) Modifier.padding(horizontal = 12.dp) else if (settings.guideOverlay) Modifier else Modifier.background(CableStyle.Column))
+                // The cable style's grid reaches the screen's edges; the list of one channel keeps a margin.
+                .padding(horizontal = if (cable && listView) CableStyle.EdgeMargin else 0.dp)
                 // One holder takes the keys for the grid and "This channel" alike (the guide's own key handling).
                 .focusRequester(gridFocus).focusable().onKeyEvent { handleKey(it.nativeKeyEvent) },
         ) {
@@ -617,10 +624,12 @@ private fun GuideScreenBody() {
                 // Clicks (an air mouse, a tablet): a tab does what Left and Right do on the tabs; a programme is picked, a second click is OK.
                 // The cable style keeps the tabs out of sight until Up reaches them.
                 if (!cable || tabsFocused || listView) {
-                    GuideTabs(listView, tabsFocused) { list ->
-                        if (!list) listView = false else if (!listView) openList(current ?: channelAt(state.row))
-                        tabsFocused = false
-                        tick++
+                    Box(Modifier.padding(start = if (cable && !listView) CableStyle.EdgeMargin else 0.dp, top = if (cable) 6.dp else 0.dp)) {
+                        GuideTabs(listView, tabsFocused) { list ->
+                            if (!list) listView = false else if (!listView) openList(current ?: channelAt(state.row))
+                            tabsFocused = false
+                            tick++
+                        }
                     }
                 }
                 if (listView) {
@@ -633,7 +642,7 @@ private fun GuideScreenBody() {
                     return@Column
                 }
                 val heading = dayLabel(viewStart, now) + "  ·  " + categoryLabel(category)
-                if (cable) CableGuideHeader(viewStart, state.windowMs, state.slotMs, stripWidth, heading, channelWidth, now, slide = null)
+                if (cable) CableGuideHeader(viewStart, state.windowMs, state.slotMs, stripWidth, channelWidth)
                 else GuideHeader(viewStart, state.windowMs, state.slotMs, stripWidth, heading, nowMs = now)
                 // Touch screens (a tablet held sideways) and pointers (an air mouse on a TV box, TOX3 report #70; TVs once
                 // ignored them): drag sideways through time, up and down through channels; a click picks, a second plays.
@@ -663,7 +672,7 @@ private fun GuideScreenBody() {
                     if (!cable) NowLine(viewStart, state.windowMs, now, stripWidth) // under the rows: shows between tiles, behind no words
                     BoxWithConstraints(Modifier.fillMaxSize()) {
                     val usualRow = if (cable) CableStyle.RowHeight * guideScale(settings).coerceAtLeast(1f) else guideRowHeight(guideScale(settings))
-                    val rowHeight = wholeRowHeight(maxHeight, usual = usualRow, smallest = 48.dp * guideScale(settings).coerceAtLeast(1f))
+                    val rowHeight = wholeRowHeight(maxHeight, usual = usualRow, smallest = (if (cable) CableStyle.SmallestRow else 48.dp) * guideScale(settings).coerceAtLeast(1f))
                     LazyColumn(
                         state = listState,
                         modifier = Modifier.fillMaxSize(),
@@ -714,6 +723,7 @@ private fun GuideScreenBody() {
                 }
             }
         }
+        if (cable) CableGuideFooter(categoryLabel(category), hints = side == SideNav.GRID && !listView && !tabsFocused, overlay = settings.guideOverlay)
     }
     }
     details?.let { ProgrammeDetailsDialog(it) { details = null } }

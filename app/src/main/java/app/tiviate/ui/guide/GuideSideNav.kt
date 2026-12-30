@@ -235,7 +235,7 @@ fun GroupsColumn(
             .width(268.dp)
             .fillMaxHeight()
             // Full height, with the right-hand corners rounded; a shade lighter than the side menu beside it.
-            .background(if (cable) CableStyle.Column else Tokens.Raised, if (cable) androidx.compose.ui.graphics.RectangleShape else RoundedCornerShape(topEnd = 28.dp, bottomEnd = 28.dp))
+            .background(if (cable) CableStyle.Background else Tokens.Raised, if (cable) androidx.compose.ui.graphics.RectangleShape else RoundedCornerShape(topEnd = 28.dp, bottomEnd = 28.dp))
             .padding(top = 20.dp, start = 12.dp, end = 12.dp)
             .onPreviewKeyEvent { e ->
                 if (e.key != Key.DirectionLeft || playlistsAt < 0) return@onPreviewKeyEvent false
