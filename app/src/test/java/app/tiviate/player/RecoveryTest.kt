@@ -345,6 +345,20 @@ class FormatFallbackTest {
     }
 }
 
+/** Which decoder a stall with the stream downloaded is in, with the counts of the reports. */
+class StuckDecoderTest {
+    @Test
+    fun onlyADecoderThatGaveNothingIsStuck() {
+        assertNull("526: both gave out what they took in", stuckDecoder(1499, 1498, 1405, 1403, deviceSound = false))
+        assertNull("557: Dolby sound that had played for 12 s", stuckDecoder(1756, 991, 383, 378, deviceSound = true))
+        assertNull("553: the pictures came too late", stuckDecoder(2396, 9, 349, 317, deviceSound = false))
+        assertNull("nothing reached the picture's decoder", stuckDecoder(0, 0, 40, 28, deviceSound = false))
+        assertEquals("500: the picture waits for the sound", StuckDecoder.SOUND, stuckDecoder(29, 1, 10, 0, deviceSound = false))
+        assertEquals("500, MP2: own sound decoder, and it played", StuckDecoder.SOUND, stuckDecoder(67, 0, 53, 20, deviceSound = true))
+        assertEquals("544", StuckDecoder.PICTURE, stuckDecoder(220, 0, 35, 23, deviceSound = false))
+    }
+}
+
 /** A picture that jerks (Reddit, ex58). */
 class JerkWatchTest {
     /** Pictures a second shown and left out, sampled each second; the second at which the watch says so, or null. */

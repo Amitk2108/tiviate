@@ -153,6 +153,22 @@ class FrozenPictureWatch(private val limitMs: Long = 6_000) {
     }
 }
 
+enum class StuckDecoder { PICTURE, SOUND }
+
+/**
+ * The decoder that holds a stream up which is downloaded but doesn't play, from what each was given and gave out; null when
+ * neither does. In reports 526, 542, 545 and 561 both had given out nearly all they took in, so another decoder couldn't help.
+ * [deviceSound]: the device's own Dolby, DTS or MP2 decoder plays the sound. The picture waits for the sound's clock, so one
+ * stuck there stops both (kaczi99: "Prefer software video decoder" didn't help), and it goes first.
+ */
+fun stuckDecoder(pictureIn: Int, pictureOut: Int, soundIn: Int, soundOut: Int, deviceSound: Boolean): StuckDecoder? = when {
+    soundIn > 0 && soundOut == 0 -> StuckDecoder.SOUND // report 500: the first picture was out and waited for the sound
+    pictureOut > 1 -> null
+    deviceSound -> StuckDecoder.SOUND
+    pictureIn > 0 -> StuckDecoder.PICTURE
+    else -> null
+}
+
 /**
  * A picture that jerks: the decoder's pictures come too late and are left out while the sound plays on (Reddit, ex58). Viewers
  * saw it and the log didn't. Two spans of [spanMs] in a row, playing without a stop, with a quarter of the pictures left out.
