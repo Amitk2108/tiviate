@@ -1537,5 +1537,10 @@
 "If the device damages the database, the playlists, favourites and groups come back by themselves at the next start.": "Jeśli urządzenie uszkodzi bazę danych, playlisty, ulubione i grupy wrócą same przy następnym uruchomieniu.",
 "The second player's first start, groups that loop from the last to the first, HLS channels without a picture, and joining a sync with a code.": "Pierwsze uruchomienie drugiego odtwarzacza, grupy, które przechodzą z ostatniej na pierwszą, kanały HLS bez obrazu i dołączanie do synchronizacji kodem.",
 "TVphile sends problem reports by itself": "TVphile sam wysyła raporty o problemach",
-"When a picture jerks or freezes, or the app closes, its log goes to the developer to find the cause. It names the device, the channels played and the provider's server. Logins are taken out. You can turn this off in Settings → About.": "Gdy obraz szarpie lub się zatrzyma albo aplikacja się zamknie, jej dziennik trafia do twórcy, aby znaleźć przyczynę. Zawiera urządzenie, odtwarzane kanały i serwer dostawcy. Dane logowania są usuwane. Możesz to wyłączyć w Ustawienia → O aplikacji."
+"When a picture jerks or freezes, or the app closes, its log goes to the developer to find the cause. It names the device, the channels played and the provider's server. Logins are taken out. You can turn this off in Settings → About.": "Gdy obraz szarpie lub się zatrzyma albo aplikacja się zamknie, jej dziennik trafia do twórcy, aby znaleźć przyczynę. Zawiera urządzenie, odtwarzane kanały i serwer dostawcy. Dane logowania są usuwane. Możesz to wyłączyć w Ustawienia → O aplikacji.",
+"Long names scroll": "Długie nazwy się przewijają",
+"A name too long for its place now scrolls by while it is selected.": "Nazwa, która nie mieści się na swoim miejscu, przewija się teraz, gdy jest zaznaczona.",
+"The last picture stays": "Ostatni obraz zostaje",
+"When you change channel, the last picture stays until the next channel's picture is there, instead of a black screen.": "Przy zmianie kanału ostatni obraz zostaje, aż pojawi się obraz następnego kanału, zamiast czarnego ekranu.",
+"If the second player stops answering, the usual player takes over and channels play again.": "Gdy drugi odtwarzacz przestanie odpowiadać, przejmuje zwykły odtwarzacz i kanały znów działają."
 }

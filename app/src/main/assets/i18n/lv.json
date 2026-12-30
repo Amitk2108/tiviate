@@ -1535,5 +1535,10 @@
 "If the device damages the database, the playlists, favourites and groups come back by themselves at the next start.": "Ja ierīce sabojā datubāzi, atskaņošanas saraksti, izlase un grupas nākamajā palaišanas reizē atgriežas paši.",
 "The second player's first start, groups that loop from the last to the first, HLS channels without a picture, and joining a sync with a code.": "Otrā atskaņotāja pirmā palaišana, grupas, kas riņķo no pēdējās uz pirmo, HLS kanāli bez attēla un pievienošanās sinhronizācijai ar kodu.",
 "TVphile sends problem reports by itself": "TVphile pats sūta ziņojumus par problēmām",
-"When a picture jerks or freezes, or the app closes, its log goes to the developer to find the cause. It names the device, the channels played and the provider's server. Logins are taken out. You can turn this off in Settings → About.": "Kad attēls raustās vai sastingst vai lietotne aizveras, tās žurnāls tiek nosūtīts izstrādātājam, lai atrastu cēloni. Tajā ir ierīce, atskaņotie kanāli un pakalpojuma sniedzēja serveris. Pieteikšanās dati tiek izņemti. To var izslēgt sadaļā Iestatījumi → Par."
+"When a picture jerks or freezes, or the app closes, its log goes to the developer to find the cause. It names the device, the channels played and the provider's server. Logins are taken out. You can turn this off in Settings → About.": "Kad attēls raustās vai sastingst vai lietotne aizveras, tās žurnāls tiek nosūtīts izstrādātājam, lai atrastu cēloni. Tajā ir ierīce, atskaņotie kanāli un pakalpojuma sniedzēja serveris. Pieteikšanās dati tiek izņemti. To var izslēgt sadaļā Iestatījumi → Par.",
+"Long names scroll": "Garie nosaukumi ritinās",
+"A name too long for its place now scrolls by while it is selected.": "Nosaukums, kas neietilpst savā vietā, tagad ritinās, kamēr ir atlasīts.",
+"The last picture stays": "Pēdējais attēls paliek",
+"When you change channel, the last picture stays until the next channel's picture is there, instead of a black screen.": "Pārslēdzot kanālu, melna ekrāna vietā paliek pēdējais attēls, līdz parādās nākamā kanāla attēls.",
+"If the second player stops answering, the usual player takes over and channels play again.": "Ja otrais atskaņotājs vairs neatbild, darbu pārņem parastais atskaņotājs un kanāli atkal darbojas."
 }

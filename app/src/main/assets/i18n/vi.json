@@ -1537,5 +1537,10 @@
 "If the device damages the database, the playlists, favourites and groups come back by themselves at the next start.": "Nếu thiết bị làm hỏng cơ sở dữ liệu, danh sách phát, mục yêu thích và nhóm tự quay lại ở lần mở sau.",
 "The second player's first start, groups that loop from the last to the first, HLS channels without a picture, and joining a sync with a code.": "Lần khởi động đầu của trình phát thứ hai, các nhóm vòng từ cuối về đầu, kênh HLS không có hình và tham gia đồng bộ bằng mã.",
 "TVphile sends problem reports by itself": "TVphile tự gửi báo cáo sự cố",
-"When a picture jerks or freezes, or the app closes, its log goes to the developer to find the cause. It names the device, the channels played and the provider's server. Logins are taken out. You can turn this off in Settings → About.": "Khi hình bị giật hoặc đứng, hoặc ứng dụng tự đóng, nhật ký của nó được gửi cho nhà phát triển để tìm nguyên nhân. Nhật ký ghi thiết bị, các kênh đã phát và máy chủ của nhà cung cấp. Thông tin đăng nhập được gỡ bỏ. Bạn có thể tắt trong Cài đặt → Giới thiệu."
+"When a picture jerks or freezes, or the app closes, its log goes to the developer to find the cause. It names the device, the channels played and the provider's server. Logins are taken out. You can turn this off in Settings → About.": "Khi hình bị giật hoặc đứng, hoặc ứng dụng tự đóng, nhật ký của nó được gửi cho nhà phát triển để tìm nguyên nhân. Nhật ký ghi thiết bị, các kênh đã phát và máy chủ của nhà cung cấp. Thông tin đăng nhập được gỡ bỏ. Bạn có thể tắt trong Cài đặt → Giới thiệu.",
+"Long names scroll": "Tên dài tự cuộn",
+"A name too long for its place now scrolls by while it is selected.": "Tên dài hơn chỗ hiển thị giờ sẽ cuộn khi được chọn.",
+"The last picture stays": "Hình cuối được giữ lại",
+"When you change channel, the last picture stays until the next channel's picture is there, instead of a black screen.": "Khi chuyển kênh, hình cuối được giữ lại cho đến khi có hình của kênh tiếp theo, thay vì màn hình đen.",
+"If the second player stops answering, the usual player takes over and channels play again.": "Nếu trình phát thứ hai ngừng phản hồi, trình phát thông thường sẽ thay thế và các kênh phát lại."
 }

@@ -1536,5 +1536,10 @@
 "If the device damages the database, the playlists, favourites and groups come back by themselves at the next start.": "Ako uređaj ošteti bazu podataka, popisi, favoriti i grupe sami se vrate pri sljedećem pokretanju.",
 "The second player's first start, groups that loop from the last to the first, HLS channels without a picture, and joining a sync with a code.": "Prvo pokretanje drugog playera, grupe koje se vrte s posljednje na prvu, HLS kanali bez slike i pridruživanje sinkronizaciji kodom.",
 "TVphile sends problem reports by itself": "TVphile sam šalje izvješća o problemima",
-"When a picture jerks or freezes, or the app closes, its log goes to the developer to find the cause. It names the device, the channels played and the provider's server. Logins are taken out. You can turn this off in Settings → About.": "Kad slika trza ili se zamrzne, ili se aplikacija zatvori, njezin zapisnik odlazi programeru da pronađe uzrok. Navodi uređaj, reproducirane kanale i poslužitelj davatelja. Podaci za prijavu uklanjaju se. Možete to isključiti u Postavke → O aplikaciji."
+"When a picture jerks or freezes, or the app closes, its log goes to the developer to find the cause. It names the device, the channels played and the provider's server. Logins are taken out. You can turn this off in Settings → About.": "Kad slika trza ili se zamrzne, ili se aplikacija zatvori, njezin zapisnik odlazi programeru da pronađe uzrok. Navodi uređaj, reproducirane kanale i poslužitelj davatelja. Podaci za prijavu uklanjaju se. Možete to isključiti u Postavke → O aplikaciji.",
+"Long names scroll": "Dugi nazivi se pomiču",
+"A name too long for its place now scrolls by while it is selected.": "Naziv koji ne stane na svoje mjesto sada se pomiče dok je odabran.",
+"The last picture stays": "Posljednja slika ostaje",
+"When you change channel, the last picture stays until the next channel's picture is there, instead of a black screen.": "Pri promjeni kanala posljednja slika ostaje dok ne stigne slika sljedećeg kanala, umjesto crnog zaslona.",
+"If the second player stops answering, the usual player takes over and channels play again.": "Ako drugi player prestane odgovarati, uobičajeni player preuzima i kanali ponovno rade."
 }

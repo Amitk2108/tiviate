@@ -2,7 +2,7 @@
 
 All notable changes to Tiviate. Versions follow `versionName` in `app/build.gradle.kts`.
 
-## Unreleased
+## 1.6.2 — 2026-12-30
 
 ### New
 - **Long names scroll** (reports 493, 494): a name cut off with "…" scrolls by while its row is focused, so all of it can

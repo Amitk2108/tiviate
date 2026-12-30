@@ -1537,5 +1537,10 @@
 "If the device damages the database, the playlists, favourites and groups come back by themselves at the next start.": "Keď zariadenie poškodí databázu, playlisty, obľúbené a skupiny sa pri ďalšom spustení samy vrátia.",
 "The second player's first start, groups that loop from the last to the first, HLS channels without a picture, and joining a sync with a code.": "Prvé spustenie druhého prehrávača, skupiny, ktoré idú dokola z poslednej na prvú, kanály HLS bez obrazu a pripojenie k synchronizácii kódom.",
 "TVphile sends problem reports by itself": "TVphile posiela hlásenia o problémoch sám",
-"When a picture jerks or freezes, or the app closes, its log goes to the developer to find the cause. It names the device, the channels played and the provider's server. Logins are taken out. You can turn this off in Settings → About.": "Keď sa obraz trhá alebo zamrzne, alebo sa aplikácia zavrie, jej záznam odíde vývojárovi, aby našiel príčinu. Obsahuje zariadenie, prehrávané kanály a server poskytovateľa. Prihlasovacie údaje sa odstránia. Vypnúť to môžete v Nastavenia → O aplikácii."
+"When a picture jerks or freezes, or the app closes, its log goes to the developer to find the cause. It names the device, the channels played and the provider's server. Logins are taken out. You can turn this off in Settings → About.": "Keď sa obraz trhá alebo zamrzne, alebo sa aplikácia zavrie, jej záznam odíde vývojárovi, aby našiel príčinu. Obsahuje zariadenie, prehrávané kanály a server poskytovateľa. Prihlasovacie údaje sa odstránia. Vypnúť to môžete v Nastavenia → O aplikácii.",
+"Long names scroll": "Dlhé názvy sa posúvajú",
+"A name too long for its place now scrolls by while it is selected.": "Názov, ktorý sa nezmestí, sa teraz pri výbere posúva.",
+"The last picture stays": "Posledný obraz zostáva",
+"When you change channel, the last picture stays until the next channel's picture is there, instead of a black screen.": "Pri prepnutí kanála zostane posledný obraz, kým nepríde obraz ďalšieho kanála, namiesto čiernej obrazovky.",
+"If the second player stops answering, the usual player takes over and channels play again.": "Keď druhý prehrávač prestane odpovedať, prevezme to bežný prehrávač a kanály znova hrajú."
 }

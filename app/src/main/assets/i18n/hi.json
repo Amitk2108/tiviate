@@ -1537,5 +1537,10 @@
 "If the device damages the database, the playlists, favourites and groups come back by themselves at the next start.": "अगर डिवाइस डेटाबेस ख़राब कर दे, तो प्लेलिस्ट, पसंदीदा और समूह अगली बार शुरू होने पर अपने आप लौट आते हैं।",
 "The second player's first start, groups that loop from the last to the first, HLS channels without a picture, and joining a sync with a code.": "दूसरे प्लेयर की पहली शुरुआत, आख़िरी से पहले पर घूमने वाले समूह, बिना तस्वीर वाले HLS चैनल, और कोड से सिंक में जुड़ना।",
 "TVphile sends problem reports by itself": "TVphile समस्या की रिपोर्ट अपने आप भेजता है",
-"When a picture jerks or freezes, or the app closes, its log goes to the developer to find the cause. It names the device, the channels played and the provider's server. Logins are taken out. You can turn this off in Settings → About.": "जब तस्वीर झटके खाए या रुक जाए, या ऐप बंद हो जाए, तो वजह ढूँढने के लिए उसका लॉग डेवलपर को जाता है। इसमें डिवाइस, चलाए गए चैनल और प्रोवाइडर के सर्वर का नाम होता है। लॉगिन जानकारी हटा दी जाती है। इसे सेटिंग्स → परिचय में बंद कर सकते हैं।"
+"When a picture jerks or freezes, or the app closes, its log goes to the developer to find the cause. It names the device, the channels played and the provider's server. Logins are taken out. You can turn this off in Settings → About.": "जब तस्वीर झटके खाए या रुक जाए, या ऐप बंद हो जाए, तो वजह ढूँढने के लिए उसका लॉग डेवलपर को जाता है। इसमें डिवाइस, चलाए गए चैनल और प्रोवाइडर के सर्वर का नाम होता है। लॉगिन जानकारी हटा दी जाती है। इसे सेटिंग्स → परिचय में बंद कर सकते हैं।",
+"Long names scroll": "लंबे नाम स्क्रॉल होते हैं",
+"A name too long for its place now scrolls by while it is selected.": "जगह से लंबा नाम अब चुने जाने पर स्क्रॉल होता है।",
+"The last picture stays": "आख़िरी तस्वीर बनी रहती है",
+"When you change channel, the last picture stays until the next channel's picture is there, instead of a black screen.": "चैनल बदलने पर अगले चैनल की तस्वीर आने तक काली स्क्रीन की जगह आख़िरी तस्वीर बनी रहती है।",
+"If the second player stops answering, the usual player takes over and channels play again.": "अगर दूसरा प्लेयर जवाब देना बंद कर दे, तो सामान्य प्लेयर संभाल लेता है और चैनल फिर चलते हैं।"
 }

@@ -1537,5 +1537,10 @@
 "If the device damages the database, the playlists, favourites and groups come back by themselves at the next start.": "சாதனம் தரவுத்தளத்தைச் சேதப்படுத்தினால், பிளேலிஸ்ட்கள், பிடித்தவை, குழுக்கள் அடுத்த தொடக்கத்தில் தாமாகத் திரும்பும்.",
 "The second player's first start, groups that loop from the last to the first, HLS channels without a picture, and joining a sync with a code.": "இரண்டாவது பிளேயரின் முதல் தொடக்கம், கடைசியிலிருந்து முதலுக்குச் சுற்றும் குழுக்கள், படம் இல்லாத HLS சேனல்கள், குறியீட்டுடன் ஒத்திசைவில் சேர்தல்.",
 "TVphile sends problem reports by itself": "TVphile சிக்கல் அறிக்கைகளைத் தானே அனுப்பும்",
-"When a picture jerks or freezes, or the app closes, its log goes to the developer to find the cause. It names the device, the channels played and the provider's server. Logins are taken out. You can turn this off in Settings → About.": "படம் தடுமாறினாலோ உறைந்தாலோ, ஆப் மூடினாலோ, காரணம் அறிய அதன் பதிவு டெவலப்பருக்குச் செல்லும். அதில் சாதனம், இயக்கிய சேனல்கள், வழங்குநரின் சர்வர் பெயர் இருக்கும். உள்நுழைவு விவரங்கள் நீக்கப்படும். அமைப்புகள் → பற்றி என்பதில் இதை அணைக்கலாம்."
+"When a picture jerks or freezes, or the app closes, its log goes to the developer to find the cause. It names the device, the channels played and the provider's server. Logins are taken out. You can turn this off in Settings → About.": "படம் தடுமாறினாலோ உறைந்தாலோ, ஆப் மூடினாலோ, காரணம் அறிய அதன் பதிவு டெவலப்பருக்குச் செல்லும். அதில் சாதனம், இயக்கிய சேனல்கள், வழங்குநரின் சர்வர் பெயர் இருக்கும். உள்நுழைவு விவரங்கள் நீக்கப்படும். அமைப்புகள் → பற்றி என்பதில் இதை அணைக்கலாம்.",
+"Long names scroll": "நீண்ட பெயர்கள் நகரும்",
+"A name too long for its place now scrolls by while it is selected.": "இடத்தை விட நீளமான பெயர் இப்போது தேர்ந்தெடுக்கப்பட்டிருக்கும்போது நகரும்.",
+"The last picture stays": "கடைசிப் படம் இருக்கும்",
+"When you change channel, the last picture stays until the next channel's picture is there, instead of a black screen.": "சேனல் மாற்றும்போது அடுத்த சேனலின் படம் வரும் வரை கருப்புத் திரைக்குப் பதிலாக கடைசிப் படம் இருக்கும்.",
+"If the second player stops answering, the usual player takes over and channels play again.": "இரண்டாம் பிளேயர் பதிலளிப்பதை நிறுத்தினால், வழக்கமான பிளேயர் பொறுப்பேற்று சேனல்கள் மீண்டும் இயங்கும்."
 }

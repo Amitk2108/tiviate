@@ -1535,5 +1535,10 @@
 "If the device damages the database, the playlists, favourites and groups come back by themselves at the next start.": "Se o dispositivo danificar o banco de dados, as playlists, os favoritos e os grupos voltam sozinhos na próxima abertura.",
 "The second player's first start, groups that loop from the last to the first, HLS channels without a picture, and joining a sync with a code.": "A primeira partida do segundo player, grupos que dão a volta do último para o primeiro, canais HLS sem imagem e entrar em uma sincronização com um código.",
 "TVphile sends problem reports by itself": "O TVphile envia relatórios de problemas sozinho",
-"When a picture jerks or freezes, or the app closes, its log goes to the developer to find the cause. It names the device, the channels played and the provider's server. Logins are taken out. You can turn this off in Settings → About.": "Quando uma imagem dá trancos ou congela, ou o app fecha, o registro dele vai para o desenvolvedor encontrar a causa. Ele informa o dispositivo, os canais reproduzidos e o servidor do provedor. Os logins são removidos. Você pode desativar isso em Configurações → Sobre."
+"When a picture jerks or freezes, or the app closes, its log goes to the developer to find the cause. It names the device, the channels played and the provider's server. Logins are taken out. You can turn this off in Settings → About.": "Quando uma imagem dá trancos ou congela, ou o app fecha, o registro dele vai para o desenvolvedor encontrar a causa. Ele informa o dispositivo, os canais reproduzidos e o servidor do provedor. Os logins são removidos. Você pode desativar isso em Configurações → Sobre.",
+"Long names scroll": "Nomes longos rolam",
+"A name too long for its place now scrolls by while it is selected.": "Um nome que não cabe no espaço agora rola enquanto está selecionado.",
+"The last picture stays": "A última imagem fica",
+"When you change channel, the last picture stays until the next channel's picture is there, instead of a black screen.": "Ao trocar de canal, a última imagem fica até chegar a do próximo canal, em vez de uma tela preta.",
+"If the second player stops answering, the usual player takes over and channels play again.": "Se o segundo player parar de responder, o player normal assume e os canais voltam a tocar."
 }

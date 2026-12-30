@@ -1,0 +1,1 @@
+Long names scroll while they are selected. The last picture stays until the next channel's picture is there, instead of a black screen. If the second player stops answering, the usual player takes over and channels play again.

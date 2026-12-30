@@ -1537,5 +1537,10 @@
 "If the device damages the database, the playlists, favourites and groups come back by themselves at the next start.": "ডিভাইস ডেটাবেস নষ্ট করলে প্লেলিস্ট, ফেভারিট ও গ্রুপ পরের বার চালু হলে নিজে থেকেই ফিরে আসে।",
 "The second player's first start, groups that loop from the last to the first, HLS channels without a picture, and joining a sync with a code.": "দ্বিতীয় প্লেয়ারের প্রথম শুরু, শেষ থেকে প্রথমে ঘুরে আসা গ্রুপ, ছবি ছাড়া HLS চ্যানেল, এবং কোড দিয়ে সিঙ্কে যোগ দেওয়া।",
 "TVphile sends problem reports by itself": "TVphile নিজে থেকেই সমস্যার রিপোর্ট পাঠায়",
-"When a picture jerks or freezes, or the app closes, its log goes to the developer to find the cause. It names the device, the channels played and the provider's server. Logins are taken out. You can turn this off in Settings → About.": "ছবি ঝাঁকুনি দিলে বা আটকে গেলে, কিংবা অ্যাপ বন্ধ হয়ে গেলে, কারণ খুঁজতে এর লগ ডেভেলপারের কাছে যায়। এতে ডিভাইস, চালানো চ্যানেল ও প্রোভাইডারের সার্ভারের নাম থাকে। লগইন তথ্য সরিয়ে ফেলা হয়। সেটিংস → সম্পর্কে থেকে এটি বন্ধ করতে পারেন।"
+"When a picture jerks or freezes, or the app closes, its log goes to the developer to find the cause. It names the device, the channels played and the provider's server. Logins are taken out. You can turn this off in Settings → About.": "ছবি ঝাঁকুনি দিলে বা আটকে গেলে, কিংবা অ্যাপ বন্ধ হয়ে গেলে, কারণ খুঁজতে এর লগ ডেভেলপারের কাছে যায়। এতে ডিভাইস, চালানো চ্যানেল ও প্রোভাইডারের সার্ভারের নাম থাকে। লগইন তথ্য সরিয়ে ফেলা হয়। সেটিংস → সম্পর্কে থেকে এটি বন্ধ করতে পারেন।",
+"Long names scroll": "লম্বা নাম স্ক্রল হয়",
+"A name too long for its place now scrolls by while it is selected.": "জায়গার চেয়ে লম্বা নাম এখন নির্বাচিত থাকলে স্ক্রল হয়।",
+"The last picture stays": "শেষ ছবিটি থেকে যায়",
+"When you change channel, the last picture stays until the next channel's picture is there, instead of a black screen.": "চ্যানেল বদলালে পরের চ্যানেলের ছবি না আসা পর্যন্ত কালো স্ক্রিনের বদলে শেষ ছবিটি থাকে।",
+"If the second player stops answering, the usual player takes over and channels play again.": "দ্বিতীয় প্লেয়ার সাড়া দেওয়া বন্ধ করলে সাধারণ প্লেয়ার দায়িত্ব নেয় এবং চ্যানেল আবার চলে।"
 }

@@ -1537,5 +1537,10 @@
 "If the device damages the database, the playlists, favourites and groups come back by themselves at the next start.": "Если устройство повредит базу данных, плейлисты, избранное и группы сами вернутся при следующем запуске.",
 "The second player's first start, groups that loop from the last to the first, HLS channels without a picture, and joining a sync with a code.": "Первый запуск второго плеера, группы, которые идут по кругу с последней на первую, HLS-каналы без картинки и подключение к синхронизации по коду.",
 "TVphile sends problem reports by itself": "TVphile сам отправляет отчёты о проблемах",
-"When a picture jerks or freezes, or the app closes, its log goes to the developer to find the cause. It names the device, the channels played and the provider's server. Logins are taken out. You can turn this off in Settings → About.": "Когда картинка дёргается или замирает либо приложение закрывается, его журнал отправляется разработчику, чтобы найти причину. В нём указаны устройство, открытые каналы и сервер провайдера. Данные входа удаляются. Отключить можно в Настройки → О приложении."
+"When a picture jerks or freezes, or the app closes, its log goes to the developer to find the cause. It names the device, the channels played and the provider's server. Logins are taken out. You can turn this off in Settings → About.": "Когда картинка дёргается или замирает либо приложение закрывается, его журнал отправляется разработчику, чтобы найти причину. В нём указаны устройство, открытые каналы и сервер провайдера. Данные входа удаляются. Отключить можно в Настройки → О приложении.",
+"Long names scroll": "Длинные названия прокручиваются",
+"A name too long for its place now scrolls by while it is selected.": "Название, которое не помещается, теперь прокручивается, пока выбрано.",
+"The last picture stays": "Последний кадр остаётся",
+"When you change channel, the last picture stays until the next channel's picture is there, instead of a black screen.": "При переключении канала вместо чёрного экрана остаётся последний кадр, пока не появится изображение следующего канала.",
+"If the second player stops answering, the usual player takes over and channels play again.": "Если второй плеер перестаёт отвечать, его заменяет обычный, и каналы снова работают."
 }

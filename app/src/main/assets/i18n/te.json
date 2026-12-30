@@ -1537,5 +1537,10 @@
 "If the device damages the database, the playlists, favourites and groups come back by themselves at the next start.": "పరికరం డేటాబేస్‌ను దెబ్బతీస్తే, ప్లేలిస్ట్‌లు, ఇష్టమైనవి, సమూహాలు తదుపరి ప్రారంభంలో వాటంతట అవే తిరిగి వస్తాయి.",
 "The second player's first start, groups that loop from the last to the first, HLS channels without a picture, and joining a sync with a code.": "రెండవ ప్లేయర్ మొదటి ప్రారంభం, చివరి నుండి మొదటికి తిరిగే సమూహాలు, చిత్రం లేని HLS ఛానెళ్లు, కోడ్‌తో సింక్‌లో చేరడం.",
 "TVphile sends problem reports by itself": "TVphile సమస్య నివేదికలను తానే పంపుతుంది",
-"When a picture jerks or freezes, or the app closes, its log goes to the developer to find the cause. It names the device, the channels played and the provider's server. Logins are taken out. You can turn this off in Settings → About.": "చిత్రం తడబడినా, ఆగిపోయినా, లేదా యాప్ మూసుకుపోయినా, కారణం కనుగొనడానికి దాని లాగ్ డెవలపర్‌కు వెళ్తుంది. అందులో పరికరం, ప్లే చేసిన ఛానెళ్లు, ప్రొవైడర్ సర్వర్ పేరు ఉంటాయి. లాగిన్ వివరాలు తీసివేయబడతాయి. సెట్టింగ్‌లు → గురించి లో దీన్ని ఆఫ్ చేయవచ్చు."
+"When a picture jerks or freezes, or the app closes, its log goes to the developer to find the cause. It names the device, the channels played and the provider's server. Logins are taken out. You can turn this off in Settings → About.": "చిత్రం తడబడినా, ఆగిపోయినా, లేదా యాప్ మూసుకుపోయినా, కారణం కనుగొనడానికి దాని లాగ్ డెవలపర్‌కు వెళ్తుంది. అందులో పరికరం, ప్లే చేసిన ఛానెళ్లు, ప్రొవైడర్ సర్వర్ పేరు ఉంటాయి. లాగిన్ వివరాలు తీసివేయబడతాయి. సెట్టింగ్‌లు → గురించి లో దీన్ని ఆఫ్ చేయవచ్చు.",
+"Long names scroll": "పొడవైన పేర్లు స్క్రోల్ అవుతాయి",
+"A name too long for its place now scrolls by while it is selected.": "చోటు కంటే పొడవైన పేరు ఇప్పుడు ఎంచుకున్నప్పుడు స్క్రోల్ అవుతుంది.",
+"The last picture stays": "చివరి చిత్రం ఉంటుంది",
+"When you change channel, the last picture stays until the next channel's picture is there, instead of a black screen.": "ఛానెల్ మార్చినప్పుడు తర్వాతి ఛానెల్ చిత్రం వచ్చే వరకు నల్లని స్క్రీన్ బదులు చివరి చిత్రం ఉంటుంది.",
+"If the second player stops answering, the usual player takes over and channels play again.": "రెండో ప్లేయర్ స్పందించడం ఆపేస్తే, మామూలు ప్లేయర్ బాధ్యత తీసుకుంటుంది, ఛానెల్‌లు మళ్లీ ప్లే అవుతాయి."
 }

@@ -1537,5 +1537,10 @@
 "If the device damages the database, the playlists, favourites and groups come back by themselves at the next start.": "إذا أتلف الجهاز قاعدة البيانات، تعود القوائم والمفضلة والمجموعات من تلقاء نفسها عند التشغيل التالي.",
 "The second player's first start, groups that loop from the last to the first, HLS channels without a picture, and joining a sync with a code.": "أول تشغيل للمشغل الثاني، والمجموعات التي تدور من الأخيرة إلى الأولى، وقنوات HLS بلا صورة، والانضمام إلى المزامنة برمز.",
 "TVphile sends problem reports by itself": "يرسل TVphile تقارير المشكلات تلقائيًا",
-"When a picture jerks or freezes, or the app closes, its log goes to the developer to find the cause. It names the device, the channels played and the provider's server. Logins are taken out. You can turn this off in Settings → About.": "عندما تتقطع الصورة أو تتجمد، أو يُغلق التطبيق، يُرسل سجله إلى المطوّر لمعرفة السبب. يذكر السجل الجهاز والقنوات التي شُغّلت وخادم المزوّد. تُحذف بيانات الدخول. يمكنك إيقاف ذلك من الإعدادات ← حول."
+"When a picture jerks or freezes, or the app closes, its log goes to the developer to find the cause. It names the device, the channels played and the provider's server. Logins are taken out. You can turn this off in Settings → About.": "عندما تتقطع الصورة أو تتجمد، أو يُغلق التطبيق، يُرسل سجله إلى المطوّر لمعرفة السبب. يذكر السجل الجهاز والقنوات التي شُغّلت وخادم المزوّد. تُحذف بيانات الدخول. يمكنك إيقاف ذلك من الإعدادات ← حول.",
+"Long names scroll": "الأسماء الطويلة تتحرك",
+"A name too long for its place now scrolls by while it is selected.": "الاسم الأطول من مكانه يتحرك الآن أثناء تحديده.",
+"The last picture stays": "تبقى آخر صورة",
+"When you change channel, the last picture stays until the next channel's picture is there, instead of a black screen.": "عند تغيير القناة تبقى آخر صورة حتى تصل صورة القناة التالية، بدلًا من شاشة سوداء.",
+"If the second player stops answering, the usual player takes over and channels play again.": "إذا توقف المشغل الثاني عن الاستجابة، يتولى المشغل المعتاد وتعمل القنوات من جديد."
 }

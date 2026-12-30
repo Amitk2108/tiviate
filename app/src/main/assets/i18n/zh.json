@@ -1535,5 +1535,10 @@
 "If the device damages the database, the playlists, favourites and groups come back by themselves at the next start.": "如果设备损坏了数据库，播放列表、收藏和分组会在下次启动时自行恢复。",
 "The second player's first start, groups that loop from the last to the first, HLS channels without a picture, and joining a sync with a code.": "第二播放器的首次启动、从最后一个循环到第一个的分组、没有画面的 HLS 频道，以及用代码加入同步。",
 "TVphile sends problem reports by itself": "TVphile 会自动发送问题报告",
-"When a picture jerks or freezes, or the app closes, its log goes to the developer to find the cause. It names the device, the channels played and the provider's server. Logins are taken out. You can turn this off in Settings → About.": "当画面卡顿、定格或应用意外关闭时，其日志会发送给开发者以查找原因。日志包含设备、播放过的频道和提供商的服务器名称。登录信息会被去除。可在 设置 → 关于 中关闭。"
+"When a picture jerks or freezes, or the app closes, its log goes to the developer to find the cause. It names the device, the channels played and the provider's server. Logins are taken out. You can turn this off in Settings → About.": "当画面卡顿、定格或应用意外关闭时，其日志会发送给开发者以查找原因。日志包含设备、播放过的频道和提供商的服务器名称。登录信息会被去除。可在 设置 → 关于 中关闭。",
+"Long names scroll": "长名称会滚动",
+"A name too long for its place now scrolls by while it is selected.": "显示不下的名称现在会在选中时滚动。",
+"The last picture stays": "保留最后的画面",
+"When you change channel, the last picture stays until the next channel's picture is there, instead of a black screen.": "切换频道时会保留最后的画面，直到下一个频道的画面出现，而不再是黑屏。",
+"If the second player stops answering, the usual player takes over and channels play again.": "如果第二播放器停止响应，常用播放器会接管，频道恢复播放。"
 }

@@ -1537,5 +1537,10 @@
 "If the device damages the database, the playlists, favourites and groups come back by themselves at the next start.": "Ако устройството повреди базата данни, плейлистите, любимите и групите се връщат сами при следващото стартиране.",
 "The second player's first start, groups that loop from the last to the first, HLS channels without a picture, and joining a sync with a code.": "Първото стартиране на втория плейър, групи, които се въртят от последната към първата, HLS канали без картина и присъединяване към синхронизация с код.",
 "TVphile sends problem reports by itself": "TVphile сам изпраща отчети за проблеми",
-"When a picture jerks or freezes, or the app closes, its log goes to the developer to find the cause. It names the device, the channels played and the provider's server. Logins are taken out. You can turn this off in Settings → About.": "Когато картината накъсва или замръзва, или приложението се затвори, дневникът му отива при разработчика, за да се открие причината. В него са устройството, гледаните канали и сървърът на доставчика. Данните за вход се премахват. Можете да го изключите в Настройки → Относно."
+"When a picture jerks or freezes, or the app closes, its log goes to the developer to find the cause. It names the device, the channels played and the provider's server. Logins are taken out. You can turn this off in Settings → About.": "Когато картината накъсва или замръзва, или приложението се затвори, дневникът му отива при разработчика, за да се открие причината. В него са устройството, гледаните канали и сървърът на доставчика. Данните за вход се премахват. Можете да го изключите в Настройки → Относно.",
+"Long names scroll": "Дългите имена се превъртат",
+"A name too long for its place now scrolls by while it is selected.": "Име, което не се побира, вече се превърта, докато е избрано.",
+"The last picture stays": "Последната картина остава",
+"When you change channel, the last picture stays until the next channel's picture is there, instead of a black screen.": "При смяна на канала последната картина остава, докато дойде тази на следващия канал, вместо черен екран.",
+"If the second player stops answering, the usual player takes over and channels play again.": "Ако вторият плейър спре да отговаря, обичайният плейър поема и каналите отново вървят."
 }

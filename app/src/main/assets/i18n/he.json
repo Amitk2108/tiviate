@@ -1537,5 +1537,10 @@
 "If the device damages the database, the playlists, favourites and groups come back by themselves at the next start.": "אם המכשיר פוגע במסד הנתונים, הרשימות, המועדפים והקבוצות חוזרים מעצמם בהפעלה הבאה.",
 "The second player's first start, groups that loop from the last to the first, HLS channels without a picture, and joining a sync with a code.": "ההפעלה הראשונה של הנגן השני, קבוצות שמסתובבות מהאחרונה לראשונה, ערוצי HLS בלי תמונה והצטרפות לסנכרון עם קוד.",
 "TVphile sends problem reports by itself": "TVphile שולח דוחות תקלה בעצמו",
-"When a picture jerks or freezes, or the app closes, its log goes to the developer to find the cause. It names the device, the channels played and the provider's server. Logins are taken out. You can turn this off in Settings → About.": "כשתמונה קופצת או קופאת, או כשהאפליקציה נסגרת, היומן שלה נשלח למפתח כדי למצוא את הסיבה. הוא מציין את המכשיר, הערוצים שנוגנו ושרת הספק. פרטי ההתחברות מוסרים. אפשר לכבות זאת בהגדרות ← אודות."
+"When a picture jerks or freezes, or the app closes, its log goes to the developer to find the cause. It names the device, the channels played and the provider's server. Logins are taken out. You can turn this off in Settings → About.": "כשתמונה קופצת או קופאת, או כשהאפליקציה נסגרת, היומן שלה נשלח למפתח כדי למצוא את הסיבה. הוא מציין את המכשיר, הערוצים שנוגנו ושרת הספק. פרטי ההתחברות מוסרים. אפשר לכבות זאת בהגדרות ← אודות.",
+"Long names scroll": "שמות ארוכים נגללים",
+"A name too long for its place now scrolls by while it is selected.": "שם שארוך מהמקום שלו נגלל עכשיו כשהוא נבחר.",
+"The last picture stays": "התמונה האחרונה נשארת",
+"When you change channel, the last picture stays until the next channel's picture is there, instead of a black screen.": "כשמחליפים ערוץ, התמונה האחרונה נשארת עד שמגיעה התמונה של הערוץ הבא, במקום מסך שחור.",
+"If the second player stops answering, the usual player takes over and channels play again.": "אם הנגן השני מפסיק להגיב, הנגן הרגיל נכנס לפעולה והערוצים מתנגנים שוב."
 }

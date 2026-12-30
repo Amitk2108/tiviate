@@ -1,4 +1,9 @@
 {
+  "1.6.2": [
+    {"title": "Long names scroll", "text": "A name too long for its place now scrolls by while it is selected."},
+    {"title": "The last picture stays", "text": "When you change channel, the last picture stays until the next channel's picture is there, instead of a black screen."},
+    {"title": "Second player fixes", "text": "If the second player stops answering, the usual player takes over and channels play again."}
+  ],
   "1.6.1": [
     {"title": "Whole pictures for the video decoder", "text": "Each picture now reaches the video decoder in one piece."},
     {"title": "Search on big playlists", "text": "A search no longer keeps the whole app waiting, and the film and series lists stay in place while it runs."},

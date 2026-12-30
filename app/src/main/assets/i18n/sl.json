@@ -1536,5 +1536,10 @@
 "If the device damages the database, the playlists, favourites and groups come back by themselves at the next start.": "Če naprava poškoduje zbirko podatkov, se seznami, priljubljeni in skupine ob naslednjem zagonu vrnejo sami.",
 "The second player's first start, groups that loop from the last to the first, HLS channels without a picture, and joining a sync with a code.": "Prvi zagon drugega predvajalnika, skupine, ki krožijo od zadnje k prvi, kanali HLS brez slike in pridružitev sinhronizaciji s kodo.",
 "TVphile sends problem reports by itself": "TVphile sam pošilja poročila o težavah",
-"When a picture jerks or freezes, or the app closes, its log goes to the developer to find the cause. It names the device, the channels played and the provider's server. Logins are taken out. You can turn this off in Settings → About.": "Ko slika zatika ali zamrzne ali se aplikacija zapre, gre njen dnevnik razvijalcu, da najde vzrok. V njem so naprava, predvajani kanali in strežnik ponudnika. Podatki za prijavo se odstranijo. Izklopite lahko v Nastavitve → O aplikaciji."
+"When a picture jerks or freezes, or the app closes, its log goes to the developer to find the cause. It names the device, the channels played and the provider's server. Logins are taken out. You can turn this off in Settings → About.": "Ko slika zatika ali zamrzne ali se aplikacija zapre, gre njen dnevnik razvijalcu, da najde vzrok. V njem so naprava, predvajani kanali in strežnik ponudnika. Podatki za prijavo se odstranijo. Izklopite lahko v Nastavitve → O aplikaciji.",
+"Long names scroll": "Dolga imena se pomikajo",
+"A name too long for its place now scrolls by while it is selected.": "Ime, ki je predolgo za svoje mesto, se zdaj pomika, dokler je izbrano.",
+"The last picture stays": "Zadnja slika ostane",
+"When you change channel, the last picture stays until the next channel's picture is there, instead of a black screen.": "Ob menjavi kanala zadnja slika ostane, dokler ne pride slika naslednjega kanala, namesto črnega zaslona.",
+"If the second player stops answering, the usual player takes over and channels play again.": "Če se drugi predvajalnik neha odzivati, prevzame običajni predvajalnik in kanali spet delujejo."
 }

@@ -1537,5 +1537,10 @@
 "If the device damages the database, the playlists, favourites and groups come back by themselves at the next start.": "Ha az eszköz megrongálja az adatbázist, a lejátszási listák, a kedvencek és a csoportok a következő indításkor maguktól visszatérnek.",
 "The second player's first start, groups that loop from the last to the first, HLS channels without a picture, and joining a sync with a code.": "A második lejátszó első indítása, az utolsóról az elsőre körbeforduló csoportok, a kép nélküli HLS csatornák és a kóddal való csatlakozás a szinkronizáláshoz.",
 "TVphile sends problem reports by itself": "A TVphile magától küld hibajelentést",
-"When a picture jerks or freezes, or the app closes, its log goes to the developer to find the cause. It names the device, the channels played and the provider's server. Logins are taken out. You can turn this off in Settings → About.": "Ha a kép akadozik vagy lefagy, vagy az alkalmazás bezárul, a naplója a fejlesztőhöz kerül, hogy megtalálja az okot. Szerepel benne az eszköz, a lejátszott csatornák és a szolgáltató szervere. A belépési adatokat kivesszük. Kikapcsolható itt: Beállítások → Névjegy."
+"When a picture jerks or freezes, or the app closes, its log goes to the developer to find the cause. It names the device, the channels played and the provider's server. Logins are taken out. You can turn this off in Settings → About.": "Ha a kép akadozik vagy lefagy, vagy az alkalmazás bezárul, a naplója a fejlesztőhöz kerül, hogy megtalálja az okot. Szerepel benne az eszköz, a lejátszott csatornák és a szolgáltató szervere. A belépési adatokat kivesszük. Kikapcsolható itt: Beállítások → Névjegy.",
+"Long names scroll": "A hosszú nevek görögnek",
+"A name too long for its place now scrolls by while it is selected.": "A helyénél hosszabb név mostantól görög, amíg ki van jelölve.",
+"The last picture stays": "Az utolsó kép megmarad",
+"When you change channel, the last picture stays until the next channel's picture is there, instead of a black screen.": "Csatornaváltáskor az utolsó kép megmarad, amíg meg nem jön a következő csatorna képe, a fekete kép helyett.",
+"If the second player stops answering, the usual player takes over and channels play again.": "Ha a második lejátszó nem válaszol, a megszokott lejátszó veszi át, és a csatornák újra mennek."
 }

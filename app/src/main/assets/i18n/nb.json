@@ -1533,5 +1533,10 @@
 "If the device damages the database, the playlists, favourites and groups come back by themselves at the next start.": "Hvis enheten skader databasen, kommer spillelister, favoritter og grupper tilbake av seg selv ved neste start.",
 "The second player's first start, groups that loop from the last to the first, HLS channels without a picture, and joining a sync with a code.": "Den andre spillerens første start, grupper som går rundt fra den siste til den første, HLS-kanaler uten bilde og tilkobling til synkronisering med en kode.",
 "TVphile sends problem reports by itself": "TVphile sender problemrapporter selv",
-"When a picture jerks or freezes, or the app closes, its log goes to the developer to find the cause. It names the device, the channels played and the provider's server. Logins are taken out. You can turn this off in Settings → About.": "Når et bilde hakker eller fryser, eller appen lukkes, sendes loggen til utvikleren for å finne årsaken. Den nevner enheten, kanalene som ble spilt og leverandørens server. Pålogginger tas ut. Du kan slå det av i Innstillinger → Om."
+"When a picture jerks or freezes, or the app closes, its log goes to the developer to find the cause. It names the device, the channels played and the provider's server. Logins are taken out. You can turn this off in Settings → About.": "Når et bilde hakker eller fryser, eller appen lukkes, sendes loggen til utvikleren for å finne årsaken. Den nevner enheten, kanalene som ble spilt og leverandørens server. Pålogginger tas ut. Du kan slå det av i Innstillinger → Om.",
+"Long names scroll": "Lange navn ruller",
+"A name too long for its place now scrolls by while it is selected.": "Et navn som er for langt for plassen sin, ruller nå mens det er valgt.",
+"The last picture stays": "Det siste bildet blir stående",
+"When you change channel, the last picture stays until the next channel's picture is there, instead of a black screen.": "Når du bytter kanal, blir det siste bildet stående til bildet fra neste kanal er der, i stedet for en svart skjerm.",
+"If the second player stops answering, the usual player takes over and channels play again.": "Hvis den andre spilleren slutter å svare, tar den vanlige spilleren over og kanalene spiller igjen."
 }

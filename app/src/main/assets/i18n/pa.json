@@ -1537,5 +1537,10 @@
 "If the device damages the database, the playlists, favourites and groups come back by themselves at the next start.": "ਜੇ ਡਿਵਾਈਸ ਡੇਟਾਬੇਸ ਖ਼ਰਾਬ ਕਰ ਦੇਵੇ, ਤਾਂ ਪਲੇਲਿਸਟਾਂ, ਮਨਪਸੰਦ ਅਤੇ ਗਰੁੱਪ ਅਗਲੀ ਵਾਰ ਸ਼ੁਰੂ ਹੋਣ 'ਤੇ ਆਪਣੇ ਆਪ ਵਾਪਸ ਆ ਜਾਂਦੇ ਹਨ।",
 "The second player's first start, groups that loop from the last to the first, HLS channels without a picture, and joining a sync with a code.": "ਦੂਜੇ ਪਲੇਅਰ ਦੀ ਪਹਿਲੀ ਸ਼ੁਰੂਆਤ, ਆਖ਼ਰੀ ਤੋਂ ਪਹਿਲੇ 'ਤੇ ਘੁੰਮਣ ਵਾਲੇ ਗਰੁੱਪ, ਬਿਨਾਂ ਤਸਵੀਰ ਵਾਲੇ HLS ਚੈਨਲ, ਅਤੇ ਕੋਡ ਨਾਲ ਸਿੰਕ ਵਿੱਚ ਜੁੜਨਾ।",
 "TVphile sends problem reports by itself": "TVphile ਸਮੱਸਿਆ ਰਿਪੋਰਟਾਂ ਆਪਣੇ ਆਪ ਭੇਜਦਾ ਹੈ",
-"When a picture jerks or freezes, or the app closes, its log goes to the developer to find the cause. It names the device, the channels played and the provider's server. Logins are taken out. You can turn this off in Settings → About.": "ਜਦੋਂ ਤਸਵੀਰ ਝਟਕੇ ਖਾਵੇ ਜਾਂ ਰੁਕ ਜਾਵੇ, ਜਾਂ ਐਪ ਬੰਦ ਹੋ ਜਾਵੇ, ਤਾਂ ਕਾਰਨ ਲੱਭਣ ਲਈ ਇਸਦਾ ਲੌਗ ਡਿਵੈਲਪਰ ਨੂੰ ਜਾਂਦਾ ਹੈ। ਇਸ ਵਿੱਚ ਡਿਵਾਈਸ, ਚਲਾਏ ਚੈਨਲ ਅਤੇ ਪ੍ਰੋਵਾਈਡਰ ਦੇ ਸਰਵਰ ਦਾ ਨਾਂ ਹੁੰਦਾ ਹੈ। ਲੌਗਇਨ ਜਾਣਕਾਰੀ ਹਟਾ ਦਿੱਤੀ ਜਾਂਦੀ ਹੈ। ਇਸਨੂੰ ਸੈਟਿੰਗਾਂ → ਬਾਰੇ ਵਿੱਚ ਬੰਦ ਕਰ ਸਕਦੇ ਹੋ।"
+"When a picture jerks or freezes, or the app closes, its log goes to the developer to find the cause. It names the device, the channels played and the provider's server. Logins are taken out. You can turn this off in Settings → About.": "ਜਦੋਂ ਤਸਵੀਰ ਝਟਕੇ ਖਾਵੇ ਜਾਂ ਰੁਕ ਜਾਵੇ, ਜਾਂ ਐਪ ਬੰਦ ਹੋ ਜਾਵੇ, ਤਾਂ ਕਾਰਨ ਲੱਭਣ ਲਈ ਇਸਦਾ ਲੌਗ ਡਿਵੈਲਪਰ ਨੂੰ ਜਾਂਦਾ ਹੈ। ਇਸ ਵਿੱਚ ਡਿਵਾਈਸ, ਚਲਾਏ ਚੈਨਲ ਅਤੇ ਪ੍ਰੋਵਾਈਡਰ ਦੇ ਸਰਵਰ ਦਾ ਨਾਂ ਹੁੰਦਾ ਹੈ। ਲੌਗਇਨ ਜਾਣਕਾਰੀ ਹਟਾ ਦਿੱਤੀ ਜਾਂਦੀ ਹੈ। ਇਸਨੂੰ ਸੈਟਿੰਗਾਂ → ਬਾਰੇ ਵਿੱਚ ਬੰਦ ਕਰ ਸਕਦੇ ਹੋ।",
+"Long names scroll": "ਲੰਬੇ ਨਾਂ ਸਕ੍ਰੋਲ ਹੁੰਦੇ ਹਨ",
+"A name too long for its place now scrolls by while it is selected.": "ਥਾਂ ਤੋਂ ਲੰਬਾ ਨਾਂ ਹੁਣ ਚੁਣੇ ਹੋਣ ਵੇਲੇ ਸਕ੍ਰੋਲ ਹੁੰਦਾ ਹੈ।",
+"The last picture stays": "ਆਖਰੀ ਤਸਵੀਰ ਰਹਿੰਦੀ ਹੈ",
+"When you change channel, the last picture stays until the next channel's picture is there, instead of a black screen.": "ਚੈਨਲ ਬਦਲਣ ਵੇਲੇ ਅਗਲੇ ਚੈਨਲ ਦੀ ਤਸਵੀਰ ਆਉਣ ਤੱਕ ਕਾਲੀ ਸਕ੍ਰੀਨ ਦੀ ਥਾਂ ਆਖਰੀ ਤਸਵੀਰ ਰਹਿੰਦੀ ਹੈ।",
+"If the second player stops answering, the usual player takes over and channels play again.": "ਜੇ ਦੂਜਾ ਪਲੇਅਰ ਜਵਾਬ ਦੇਣਾ ਬੰਦ ਕਰ ਦੇਵੇ, ਤਾਂ ਆਮ ਪਲੇਅਰ ਕੰਮ ਸੰਭਾਲ ਲੈਂਦਾ ਹੈ ਅਤੇ ਚੈਨਲ ਫਿਰ ਚੱਲਦੇ ਹਨ।"
 }

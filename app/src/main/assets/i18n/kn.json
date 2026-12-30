@@ -1537,5 +1537,10 @@
 "If the device damages the database, the playlists, favourites and groups come back by themselves at the next start.": "ಸಾಧನವು ಡೇಟಾಬೇಸ್ ಹಾಳುಮಾಡಿದರೆ, ಪ್ಲೇಲಿಸ್ಟ್‌ಗಳು, ಮೆಚ್ಚಿನವು ಮತ್ತು ಗುಂಪುಗಳು ಮುಂದಿನ ಬಾರಿ ಪ್ರಾರಂಭವಾದಾಗ ತಾವಾಗಿಯೇ ಮರಳುತ್ತವೆ.",
 "The second player's first start, groups that loop from the last to the first, HLS channels without a picture, and joining a sync with a code.": "ಎರಡನೇ ಪ್ಲೇಯರ್‌ನ ಮೊದಲ ಪ್ರಾರಂಭ, ಕೊನೆಯದರಿಂದ ಮೊದಲಿಗೆ ಸುತ್ತುವ ಗುಂಪುಗಳು, ಚಿತ್ರವಿಲ್ಲದ HLS ಚಾನೆಲ್‌ಗಳು ಮತ್ತು ಕೋಡ್‌ನೊಂದಿಗೆ ಸಿಂಕ್‌ಗೆ ಸೇರುವುದು.",
 "TVphile sends problem reports by itself": "TVphile ಸಮಸ್ಯೆ ವರದಿಗಳನ್ನು ತಾನೇ ಕಳುಹಿಸುತ್ತದೆ",
-"When a picture jerks or freezes, or the app closes, its log goes to the developer to find the cause. It names the device, the channels played and the provider's server. Logins are taken out. You can turn this off in Settings → About.": "ಚಿತ್ರ ತಡವರಿಸಿದಾಗ ಅಥವಾ ನಿಂತಾಗ, ಅಥವಾ ಆ್ಯಪ್ ಮುಚ್ಚಿದಾಗ, ಕಾರಣ ಹುಡುಕಲು ಅದರ ಲಾಗ್ ಡೆವಲಪರ್‌ಗೆ ಹೋಗುತ್ತದೆ. ಅದರಲ್ಲಿ ಸಾಧನ, ಪ್ಲೇ ಮಾಡಿದ ಚಾನೆಲ್‌ಗಳು ಮತ್ತು ಪೂರೈಕೆದಾರರ ಸರ್ವರ್ ಹೆಸರು ಇರುತ್ತದೆ. ಲಾಗಿನ್ ಮಾಹಿತಿಯನ್ನು ತೆಗೆಯಲಾಗುತ್ತದೆ. ಸೆಟ್ಟಿಂಗ್‌ಗಳು → ಕುರಿತು ಇಲ್ಲಿ ಆಫ್ ಮಾಡಬಹುದು."
+"When a picture jerks or freezes, or the app closes, its log goes to the developer to find the cause. It names the device, the channels played and the provider's server. Logins are taken out. You can turn this off in Settings → About.": "ಚಿತ್ರ ತಡವರಿಸಿದಾಗ ಅಥವಾ ನಿಂತಾಗ, ಅಥವಾ ಆ್ಯಪ್ ಮುಚ್ಚಿದಾಗ, ಕಾರಣ ಹುಡುಕಲು ಅದರ ಲಾಗ್ ಡೆವಲಪರ್‌ಗೆ ಹೋಗುತ್ತದೆ. ಅದರಲ್ಲಿ ಸಾಧನ, ಪ್ಲೇ ಮಾಡಿದ ಚಾನೆಲ್‌ಗಳು ಮತ್ತು ಪೂರೈಕೆದಾರರ ಸರ್ವರ್ ಹೆಸರು ಇರುತ್ತದೆ. ಲಾಗಿನ್ ಮಾಹಿತಿಯನ್ನು ತೆಗೆಯಲಾಗುತ್ತದೆ. ಸೆಟ್ಟಿಂಗ್‌ಗಳು → ಕುರಿತು ಇಲ್ಲಿ ಆಫ್ ಮಾಡಬಹುದು.",
+"Long names scroll": "ಉದ್ದ ಹೆಸರುಗಳು ಸ್ಕ್ರಾಲ್ ಆಗುತ್ತವೆ",
+"A name too long for its place now scrolls by while it is selected.": "ಜಾಗಕ್ಕಿಂತ ಉದ್ದವಾದ ಹೆಸರು ಈಗ ಆಯ್ಕೆಯಾಗಿರುವಾಗ ಸ್ಕ್ರಾಲ್ ಆಗುತ್ತದೆ.",
+"The last picture stays": "ಕೊನೆಯ ಚಿತ್ರ ಉಳಿಯುತ್ತದೆ",
+"When you change channel, the last picture stays until the next channel's picture is there, instead of a black screen.": "ಚಾನಲ್ ಬದಲಿಸಿದಾಗ ಮುಂದಿನ ಚಾನಲ್‌ನ ಚಿತ್ರ ಬರುವವರೆಗೆ ಕಪ್ಪು ಸ್ಕ್ರೀನ್ ಬದಲು ಕೊನೆಯ ಚಿತ್ರ ಉಳಿಯುತ್ತದೆ.",
+"If the second player stops answering, the usual player takes over and channels play again.": "ಎರಡನೇ ಪ್ಲೇಯರ್ ಪ್ರತಿಕ್ರಿಯಿಸುವುದನ್ನು ನಿಲ್ಲಿಸಿದರೆ, ಸಾಮಾನ್ಯ ಪ್ಲೇಯರ್ ವಹಿಸಿಕೊಳ್ಳುತ್ತದೆ ಮತ್ತು ಚಾನಲ್‌ಗಳು ಮತ್ತೆ ಪ್ಲೇ ಆಗುತ್ತವೆ."
 }

@@ -1537,5 +1537,10 @@
 "If the device damages the database, the playlists, favourites and groups come back by themselves at the next start.": "डिव्हाइसने डेटाबेस खराब केल्यास, प्लेलिस्ट, आवडते आणि गट पुढच्या वेळी सुरू होताना आपोआप परत येतात.",
 "The second player's first start, groups that loop from the last to the first, HLS channels without a picture, and joining a sync with a code.": "दुसऱ्या प्लेअरची पहिली सुरुवात, शेवटच्यावरून पहिल्यावर फिरणारे गट, चित्र नसलेले HLS चॅनेल, आणि कोडने सिंकमध्ये सामील होणे.",
 "TVphile sends problem reports by itself": "TVphile समस्येचे अहवाल स्वतःच पाठवतो",
-"When a picture jerks or freezes, or the app closes, its log goes to the developer to find the cause. It names the device, the channels played and the provider's server. Logins are taken out. You can turn this off in Settings → About.": "चित्र अडखळले किंवा थांबले, किंवा अ‍ॅप बंद झाले, की कारण शोधण्यासाठी त्याचा लॉग डेव्हलपरकडे जातो. त्यात डिव्हाइस, चालवलेली चॅनेल आणि प्रदात्याच्या सर्व्हरचे नाव असते. लॉगिन माहिती काढली जाते. हे सेटिंग्ज → विषयी मध्ये बंद करता येते."
+"When a picture jerks or freezes, or the app closes, its log goes to the developer to find the cause. It names the device, the channels played and the provider's server. Logins are taken out. You can turn this off in Settings → About.": "चित्र अडखळले किंवा थांबले, किंवा अ‍ॅप बंद झाले, की कारण शोधण्यासाठी त्याचा लॉग डेव्हलपरकडे जातो. त्यात डिव्हाइस, चालवलेली चॅनेल आणि प्रदात्याच्या सर्व्हरचे नाव असते. लॉगिन माहिती काढली जाते. हे सेटिंग्ज → विषयी मध्ये बंद करता येते.",
+"Long names scroll": "लांब नावे स्क्रोल होतात",
+"A name too long for its place now scrolls by while it is selected.": "जागेपेक्षा लांब नाव आता निवडलेले असताना स्क्रोल होते.",
+"The last picture stays": "शेवटचे चित्र राहते",
+"When you change channel, the last picture stays until the next channel's picture is there, instead of a black screen.": "चॅनेल बदलल्यावर पुढच्या चॅनेलचे चित्र येईपर्यंत काळ्या स्क्रीनऐवजी शेवटचे चित्र राहते.",
+"If the second player stops answering, the usual player takes over and channels play again.": "दुसऱ्या प्लेयरने प्रतिसाद देणे थांबवले तर नेहमीचा प्लेयर काम हाती घेतो आणि चॅनेल पुन्हा चालतात."
 }

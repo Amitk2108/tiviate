@@ -1537,5 +1537,10 @@
 "If the device damages the database, the playlists, favourites and groups come back by themselves at the next start.": "Cihaz veritabanını bozarsa oynatma listeleri, favoriler ve gruplar bir sonraki açılışta kendiliğinden geri gelir.",
 "The second player's first start, groups that loop from the last to the first, HLS channels without a picture, and joining a sync with a code.": "İkinci oynatıcının ilk başlatılması, sondan başa dönen gruplar, görüntüsüz HLS kanalları ve bir kodla eşitlemeye katılma.",
 "TVphile sends problem reports by itself": "TVphile sorun raporlarını kendisi gönderir",
-"When a picture jerks or freezes, or the app closes, its log goes to the developer to find the cause. It names the device, the channels played and the provider's server. Logins are taken out. You can turn this off in Settings → About.": "Görüntü takıldığında veya donduğunda ya da uygulama kapandığında, nedeni bulmak için günlüğü geliştiriciye gider. Günlükte cihaz, oynatılan kanallar ve sağlayıcının sunucusu yer alır. Giriş bilgileri çıkarılır. Bunu Ayarlar → Hakkında bölümünden kapatabilirsiniz."
+"When a picture jerks or freezes, or the app closes, its log goes to the developer to find the cause. It names the device, the channels played and the provider's server. Logins are taken out. You can turn this off in Settings → About.": "Görüntü takıldığında veya donduğunda ya da uygulama kapandığında, nedeni bulmak için günlüğü geliştiriciye gider. Günlükte cihaz, oynatılan kanallar ve sağlayıcının sunucusu yer alır. Giriş bilgileri çıkarılır. Bunu Ayarlar → Hakkında bölümünden kapatabilirsiniz.",
+"Long names scroll": "Uzun adlar kayıyor",
+"A name too long for its place now scrolls by while it is selected.": "Yerine sığmayan bir ad artık seçiliyken kayar.",
+"The last picture stays": "Son görüntü kalıyor",
+"When you change channel, the last picture stays until the next channel's picture is there, instead of a black screen.": "Kanal değiştirdiğinizde siyah ekran yerine, sonraki kanalın görüntüsü gelene kadar son görüntü kalır.",
+"If the second player stops answering, the usual player takes over and channels play again.": "İkinci oynatıcı yanıt vermeyi keserse normal oynatıcı devralır ve kanallar yeniden oynar."
 }
