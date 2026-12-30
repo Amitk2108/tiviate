@@ -238,11 +238,13 @@ fun ChannelPanel(
     val firstStep = remember { java.util.concurrent.atomic.AtomicBoolean(false) }
     fun wrapTo(index: Int) = holdScope.launch {
         listState.scrollToItem(index)
-        repeat(30) {
+        // Reddit (Djjubee), Up on the first channel: the last rows load late, and requestFocus() doesn't say when its row
+        // isn't there yet (Compose 1.11). Asked again until a row takes the focus.
+        focusedIndex = -1
+        repeat(180) {
             // The list can reload meanwhile (report 452: 40 rows left of 9 671); peek past its end throws.
-            if (index >= channels.itemCount) return@launch
-            val id = channels.peek(index)?.id
-            if (id != null && runCatching { rowHandles.getOrPut(id) { FocusRequester() }.requestFocus() }.isSuccess) return@launch
+            if (focusedIndex >= 0 || index >= channels.itemCount) return@launch
+            channels.peek(index)?.id?.let { id -> runCatching { rowHandles.getOrPut(id) { FocusRequester() }.requestFocus() } }
             delay(16)
         }
     }

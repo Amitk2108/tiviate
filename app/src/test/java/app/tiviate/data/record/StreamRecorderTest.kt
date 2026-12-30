@@ -102,6 +102,22 @@ class StreamRecorderTest {
      * Report 435 (nobef): the server sends each viewer on to a session address, and the lists' links are relative to that
      * one. Resolved against the address asked for, every list and segment was missed and the recording ended at once.
      */
+    /** Report 533: the server closed the first connection without an answer (an account's connection not free yet). */
+    @Test
+    fun aFirstConnectionThatIsDroppedIsTriedAgain() {
+        var asked = 0
+        routes["/live"] = { if (asked++ < 2) MockResponse().setSocketPolicy(SocketPolicy.DISCONNECT_AFTER_REQUEST) else body("LIVE") }
+        assertTrue(record("/live", untilMs = now + 10_000).second.startsWith("LIVE"))
+    }
+
+    @Test
+    fun theLogsReasonNamesNoLinkServerOrFile() {
+        assertEquals("unexpected end of stream on •", Recordings.reasonForLog("unexpected end of stream on http://tv.example.com:8080/..."))
+        assertEquals("•: open failed: EROFS (Read-only file system)", Recordings.reasonForLog("/storage/1A2B/Movies/Star Sport 1.ts: open failed: EROFS (Read-only file system)"))
+        assertEquals("Failed to connect to •", Recordings.reasonForLog("Failed to connect to 10.0.0.1:80"))
+        assertEquals("HTTP 403", Recordings.reasonForLog("HTTP 403"))
+    }
+
     @Test
     fun hlsBehindARedirectResolvesItsLinksWhereTheListCameFrom() {
         routes["/tve/index.m3u8"] = { MockResponse().setResponseCode(302).setHeader("Location", "/s1/tve/index.m3u8") }

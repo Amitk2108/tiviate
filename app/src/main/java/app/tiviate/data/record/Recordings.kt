@@ -48,6 +48,15 @@ object Recordings {
     fun freeBytes(dir: File): Long = runCatching { dir.mkdirs(); StatFs(dir.path).availableBytes }.getOrDefault(0)
 
     /**
+     * An error's own words for the log, without the links, servers and files they name (report 533 lost its whole reason to a
+     * link in it).
+     */
+    internal fun reasonForLog(message: String): String = message
+        .replace(Regex("""\w+://\S+"""), "•")
+        .replace(Regex("""/(storage|data|mnt)/.*?(?=: |$)"""), "•")
+        .replace(Regex("""\d+\.\d+\.\d+\.\d+(:\d+)?|[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}(/\S*)?""", RegexOption.IGNORE_CASE), "•")
+
+    /**
      * Discussion #180: [dir] is on a FAT32 drive (most USB sticks), whose files stop at 4 GB: recordings there are kept as
      * folders. Read from the system's mount list; a drive it can't place counts as not FAT32 (recordings stay one file).
      */
@@ -420,8 +429,7 @@ class RecordingWorker(context: Context, params: WorkerParameters) : CoroutineWor
             }
             throw e
         } catch (e: Exception) {
-            // Reports are public: an error's own words only when they name no server (HTTP codes, the recorder's own reasons).
-            val why = e.message?.takeIf { it.startsWith("HTTP ") || "://" !in it && !Regex("""\d+\.\d+\.\d+\.\d+|[a-z0-9-]+\.[a-z]{2,}""", RegexOption.IGNORE_CASE).containsMatchIn(it) }
+            val why = e.message?.let(Recordings::reasonForLog)
             val line = "stopped after ${bytes / 1_048_576} MB: ${e.javaClass.simpleName}${why?.let { " ($it)" }.orEmpty()}"
             // Only what is Tiviate's own to fix goes to the developer by itself: not a protected channel or a server's refusal (report 495).
             if (why != null && (why.startsWith("HTTP ") || "is encrypted" in why)) app.tiviate.data.EventLog.note("Recording", line)

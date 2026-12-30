@@ -135,6 +135,23 @@ object StalkerJson {
         token
     }
 
+    /**
+     * When the subscription ends, from the portal's account page (Reddit, kaczi99); null when it doesn't say. Many portals
+     * put the date into "phone".
+     */
+    fun expires(src: BufferedSource): Long? = js(src) { r ->
+        val dates = HashMap<String, Long>()
+        obj(r) { n -> if (n in EXPIRY_FIELDS) { string(r)?.let(::day)?.let { dates[n] = it }; true } else false }
+        EXPIRY_FIELDS.firstNotNullOfOrNull(dates::get)
+    }
+
+    private val EXPIRY_FIELDS = listOf("end_date", "expire_billing_date", "tariff_expired_date", "phone")
+    private val DAY_FORMATS = listOf("MMMM d, yyyy, h:mm a", "MMMM d, yyyy", "yyyy-MM-dd HH:mm:ss", "yyyy-MM-dd", "dd.MM.yyyy")
+
+    private fun day(s: String): Long? = DAY_FORMATS.firstNotNullOfOrNull { f ->
+        runCatching { java.text.SimpleDateFormat(f, java.util.Locale.ENGLISH).apply { isLenient = false }.parse(s.trim())?.time }.getOrNull()
+    }?.takeIf { it > 946_684_800_000L } // a real one, not 0000-00-00 or a phone number read as a year
+
     /** Genre id → name; the portal's "All" (id "*") is not a group. */
     fun genres(src: BufferedSource): Map<String, String> = js(src) { r ->
         val out = LinkedHashMap<String, String>()

@@ -52,6 +52,7 @@ class PlaylistRepository(
     private val plainNames: suspend () -> Boolean = { false },
     /** How long Delete waits for a playlist update to finish before it deletes anyway (GitHub #90). */
     private val deleteWaitMs: Long = 10_000,
+    private val stalker: app.tiviate.data.stalker.StalkerPortal = app.tiviate.data.stalker.StalkerPortal(http),
 ) {
     /**
      * Playlists being deleted leave the list at once: a 174,000-channel playlist took long enough to delete that Delete
@@ -451,6 +452,10 @@ class PlaylistRepository(
 
     suspend fun xtreamAccount(playlistId: Long): XtreamAccount? = withContext(Dispatchers.IO) {
         val p = db.playlists().get(playlistId) ?: return@withContext null
+        if (p.type == PlaylistType.STALKER) {
+            return@withContext stalker.expires(p.url ?: return@withContext null, p.xtreamUser ?: return@withContext null, p.userAgent, p.xtreamPass)
+                ?.let { XtreamAccount(status = null, expiresAtMs = it, maxConnections = null, activeConnections = null, authorized = true, allowedFormats = emptyList()) }
+        }
         // Report 292: an M3U link with the panel's login in it (get.php?username=…) is the same account: its expiry too.
         val creds = when (p.type) {
             PlaylistType.XTREAM -> XtreamCredentials(p.xtreamServer.orEmpty(), p.xtreamUser.orEmpty(), p.xtreamPass.orEmpty())

@@ -188,6 +188,16 @@ class StallWatchdogTest {
         assertTrue(w.onSample(5_000, isPlaying = false, isBuffering = true, positionMs = 0))
     }
 
+    /** GitHub #230: a restart after 5 s threw away what was still loading. */
+    @Test
+    fun aStreamStillArrivingGetsTheUsualTime() {
+        val w = StallWatchdog().apply { bufferingLimitMs = 5_000 }
+        for (t in 0..19_000L step 1_000) assertFalse(w.onSample(t, isPlaying = false, isBuffering = true, positionMs = 0, arriving = true))
+        assertTrue(w.onSample(20_000, isPlaying = false, isBuffering = true, positionMs = 0, arriving = true))
+        assertFalse(w.onSample(21_000, isPlaying = false, isBuffering = true, positionMs = 0, arriving = true))
+        assertTrue("nothing arrives any more", w.onSample(27_000, isPlaying = false, isBuffering = true, positionMs = 0))
+    }
+
     @Test
     fun frozenPositionOver10sWhilePlayingTriggers() {
         val w = StallWatchdog()

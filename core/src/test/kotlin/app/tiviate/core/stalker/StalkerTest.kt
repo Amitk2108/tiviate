@@ -81,6 +81,18 @@ class StalkerTest {
         assertNull("a web page, not the portal", StalkerJson.token(src("<html>Not found</html>")))
     }
 
+    /** Reddit (kaczi99): the portal's own account page says when the subscription ends, often in "phone". */
+    @Test
+    fun theAccountPageGivesTheLastDay() {
+        fun ms(date: String) = java.text.SimpleDateFormat("yyyy-MM-dd HH:mm").parse(date)!!.time
+        assertEquals(ms("2027-03-05 18:30"), StalkerJson.expires(src("""{"js":{"mac":"00:1A","phone":"March 5, 2027, 6:30 pm"}}""")))
+        assertEquals(ms("2027-01-02 00:00"), StalkerJson.expires(src("""{"js":{"phone":"555-01-02","end_date":"2027-01-02 00:00:00"}}""")))
+        for (none in listOf("Unlimited", "", "0000-00-00 00:00:00", "+48 555 010 203")) {
+            assertNull(none, StalkerJson.expires(src("""{"js":{"phone":"$none"}}""")))
+        }
+        assertNull(StalkerJson.expires(src("""{"js":false}""")))
+    }
+
     @Test
     fun genresNameTheGroupsButAll() {
         assertEquals(

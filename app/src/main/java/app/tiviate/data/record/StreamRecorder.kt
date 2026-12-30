@@ -175,7 +175,19 @@ class StreamRecorder(
         folder: Boolean = false,
         fromMs: Long = clock(),
     ): Long = withContext(Dispatchers.IO) {
-        val first = get(url, userAgent, headers)
+        // Report 533: the server closed the first connection without an answer and the recording ended at 0 MB.
+        var tries = 0
+        var opened: Response? = null
+        while (opened == null) {
+            opened = try {
+                get(url, userAgent, headers)
+            } catch (e: IOException) {
+                if (e.message?.startsWith("HTTP ") == true || ++tries > START_RETRIES || clock() >= untilMs) throw e
+                pause(RETRY_MS)
+                null
+            }
+        }
+        val first: Response = opened
         val source = first.body.source()
         source.request(16)
         val head = source.buffer.snapshot(minOf(16L, source.buffer.size).toInt()).utf8()
@@ -593,6 +605,7 @@ class StreamRecorder(
         /** A segment's own type, kept for its file in a recording kept as a folder (the player tells the format by it). */
         private val SEGMENT_TYPES = setOf("ts", "aac", "ac3", "ec3", "mp3", "m4s", "mp4", "m4a", "m4v", "cmfv", "cmfa", "vtt", "webvtt", "cmft")
         private const val MAX_FAILURES = 8
+        private const val START_RETRIES = 3
         /** Parts of a plain stream kept as a folder: well under FAT32's 4 GB, and small enough to seek in quickly. */
         const val PART_BYTES = 256L * 1024 * 1024
         private const val TS_PACKET = 188L

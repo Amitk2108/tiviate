@@ -68,6 +68,12 @@ class StalkerPortal(private val http: OkHttpClient, private val zone: () -> Stri
         call(portal, mac, userAgent, box, "type=watchdog&action=get_events&event_active_id=0&init=0&cur_play_type=1") { true }
     }.getOrNull() == true
 
+    /** When the subscription ends, if the portal says so. Never with a new handshake when one is open: that could end the stream now playing. */
+    fun expires(portal: String, mac: String, userAgent: String?, box: String? = null): Long? = runCatching {
+        val s = session(portal, mac, userAgent, box, fresh = false)
+        get(s.endpoint, "type=account_info&action=get_main_info", portal, mac, userAgent, s.token) { StalkerJson.expires(it) }
+    }.getOrNull()
+
     /** Film or series groups (id → name) of [type] "vod" or "series"; empty when the portal has none. */
     /**
      * The portal's own TV guide for all its channels, [hours] ahead (GitHub #142), read whole before it is used (a second

@@ -96,11 +96,12 @@ class StallWatchdog(var bufferingLimitMs: Long = 20_000, private val frozenLimit
     private var lastPosition: Long = Long.MIN_VALUE
     private var lastAdvanceAt: Long? = null
 
-    /** Returns true when the stream should be re-prepared. */
-    fun onSample(nowMs: Long, isPlaying: Boolean, isBuffering: Boolean, positionMs: Long): Boolean {
+    /** Returns true when the stream should be re-prepared. [arriving]: data came in since the last sample, too little to play yet. */
+    fun onSample(nowMs: Long, isPlaying: Boolean, isBuffering: Boolean, positionMs: Long, arriving: Boolean = false): Boolean {
         if (isBuffering) {
             val since = bufferingSince ?: nowMs.also { bufferingSince = it }
-            if (nowMs - since >= bufferingLimitMs) return trigger()
+            // GitHub #230 (restart after 5 s): each restart threw away the half-loaded piece, so the channel never filled up.
+            if (nowMs - since >= bufferingLimitMs && !(arriving && nowMs - since < ARRIVING_LIMIT_MS)) return trigger()
         } else {
             bufferingSince = null
         }
@@ -127,6 +128,11 @@ class StallWatchdog(var bufferingLimitMs: Long = 20_000, private val frozenLimit
     private fun trigger(): Boolean {
         reset()
         return true
+    }
+
+    private companion object {
+        /** A stream that is still arriving gets at least the usual 20 s, however short the viewer's restart time is. */
+        const val ARRIVING_LIMIT_MS = 20_000L
     }
 }
 
@@ -310,8 +316,8 @@ class Reconnector(
     }
 
     /** True when the stream was found stuck (it reconnects, or gives up when the retries are spent). */
-    fun onSample(nowMs: Long, isPlaying: Boolean, isBuffering: Boolean, positionMs: Long): Boolean {
-        if (waiting || !watchdog.onSample(nowMs, isPlaying, isBuffering, positionMs)) return false
+    fun onSample(nowMs: Long, isPlaying: Boolean, isBuffering: Boolean, positionMs: Long, arriving: Boolean = false): Boolean {
+        if (waiting || !watchdog.onSample(nowMs, isPlaying, isBuffering, positionMs, arriving)) return false
         onIssue(PlaybackIssue.NO_CONNECTION, STALL_DETAIL)
         return true
     }

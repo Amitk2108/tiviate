@@ -2,6 +2,33 @@
 
 All notable changes to Tiviate. Versions follow `versionName` in `app/build.gradle.kts`.
 
+## Unreleased
+
+### New
+- **Stalker portals show when the subscription ends** (Reddit, kaczi99), in Settings → Playlists, when the portal says so.
+- **Growing jumps in films** (discussion #225): Left/Right on the picture jumps further the longer it is held or the
+  quicker it is pressed, with the seek bar's own steps. One press jumps as before.
+
+### Changed
+- **The clock over the video** (discussion #229) sits closer to the corner, without a box: white with a dark shadow.
+- **Hidden scores** (discussion #184): finished games are left out of Today, Tomorrow and My teams.
+- **Fewer problem reports**: what the app cured by itself (a new decoder, its own sound decoder, fields sent together) is
+  written in the log only. A report goes when the cure didn't help.
+
+### Fixed
+- **Assign guide** (Reddit, Djjubee; report 501): the focus fell to the channel list behind, so no guide could be picked.
+- **Up on the first channel goes to the last one** also in long lists (Reddit, Djjubee).
+- **A programme opened in the phone's guide** only dims the guide (GitHub #210), it no longer hides it.
+- **Slow channels with a short restart time** (GitHub #230, reports 555, 556): "Restart a channel stuck loading after 5 s"
+  threw away what was still arriving. While data comes in, a channel now gets 20 s.
+- **The last picture stays longer** (Reddit, Beneficial_Pool7643): up to 10 seconds instead of 5 on slow channels.
+- **Pictures out of order** (15 reports): fields are joined only where the channel has fields, and a stream whose own times
+  are wrong no longer gets another decoder.
+- **Frozen picture** (report 499): pictures left out as late, or a screen that is not there, don't count as a frozen decoder.
+- **Stuck channels** (reports 500, 526, 542, 545, 561): the decoder that is really stuck is changed, not the other one; a
+  software decoder that turns out too slow gives way to the device's again.
+- **A recording whose first connection the server drops** (report 533) is tried three more times.
+
 ## 1.6.2 — 2026-12-30
 
 ### New

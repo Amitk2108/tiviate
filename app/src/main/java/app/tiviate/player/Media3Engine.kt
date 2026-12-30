@@ -246,13 +246,25 @@ class Media3Engine(
         }
     }
 
+    /** Bytes the channel's own connections brought since the last tick; counted on the loading threads. */
+    private val arrivedBytes = java.util.concurrent.atomic.AtomicLong()
+    private val arrivals = object : androidx.media3.datasource.TransferListener {
+        override fun onTransferInitializing(source: androidx.media3.datasource.DataSource, dataSpec: androidx.media3.datasource.DataSpec, isNetwork: Boolean) = Unit
+        override fun onTransferStart(source: androidx.media3.datasource.DataSource, dataSpec: androidx.media3.datasource.DataSpec, isNetwork: Boolean) = Unit
+        override fun onBytesTransferred(source: androidx.media3.datasource.DataSource, dataSpec: androidx.media3.datasource.DataSpec, isNetwork: Boolean, bytesTransferred: Int) {
+            arrivedBytes.addAndGet(bytesTransferred.toLong())
+        }
+        override fun onTransferEnd(source: androidx.media3.datasource.DataSource, dataSpec: androidx.media3.datasource.DataSpec, isNetwork: Boolean) = Unit
+    }
+
     private val tick = object : Runnable {
         override fun run() {
             val p = player
             if (request != null && pausedAtMs == null && !mpvActive) {
                 val buffering = p.playbackState == Player.STATE_BUFFERING
                 // Logged: these restarts were silent, and a loop of them (report #234) left nothing to go on.
-                if (reconnector.onSample(SystemClock.elapsedRealtime(), p.isPlaying, buffering, p.currentPosition)) {
+                val arriving = arrivedBytes.getAndSet(0) > 0 && p.totalBufferedDuration < 5_000
+                if (reconnector.onSample(SystemClock.elapsedRealtime(), p.isPlaying, buffering, p.currentPosition, arriving)) {
                     val r = request
                     if (r != null && leaveAllAudioPath(r, "stuck loading for ${settings.stuckRestartSec} s")) Unit
                     else if (r != null && archiveSpan != null && !r.played && r.alternatives.isNotEmpty()) {
@@ -1014,6 +1026,7 @@ class Media3Engine(
         val network = OkHttpDataSource.Factory(http.newBuilder().addInterceptor(SealCatchupInterceptor()).addInterceptor(ManifestTokenInterceptor()).build())
             .setUserAgent(r.userAgent)
             .setDefaultRequestProperties(r.headers)
+            .setTransferListener(arrivals)
         // Links go over the network; recordings (file://) and picked files (content://) are read locally, recordings on the
         // network folder (smb://) from there.
         // Stalker portal channels are stored as stalker:// links: each connect (and reconnect) asks the portal for a fresh one.
@@ -1429,7 +1442,9 @@ class Media3Engine(
         }.orEmpty()
         val what = "${app.tiviate.data.Logs.archiveForm(r.url)}: ${status?.let { "HTTP $it" } ?: error.errorCodeName} (${issue.name}), played=${r.played}$cause"
         // A stream Tiviate can't decode is Tiviate's to fix; dead channels and busy accounts are the provider's.
-        if (issue == PlaybackIssue.UNSUPPORTED_FORMAT) app.tiviate.data.EventLog.problem("Player", what) else app.tiviate.data.EventLog.note("Player", what)
+        // Nor a picture larger than any of the device's decoders takes (report 558: 4K H.264 on a small box).
+        val beyondDevice = player.currentTracks.groups.any { g -> g.type == C.TRACK_TYPE_VIDEO && (0 until g.length).any { g.getTrackSupport(it) == C.FORMAT_EXCEEDS_CAPABILITIES } }
+        if (issue == PlaybackIssue.UNSUPPORTED_FORMAT && !beyondDevice) app.tiviate.data.EventLog.problem("Player", what) else app.tiviate.data.EventLog.note("Player", what)
         reconnector.onIssue(issue, status?.let { "HTTP $it" } ?: error.errorCodeName, played = r.played)
     }
 
@@ -2064,7 +2079,7 @@ class Media3Engine(
         /** The still of the last picture: wide enough for a moment on a TV, 2 MB. */
         private const val HELD_WIDTH = 960
         /** A channel that takes longer shows the spinner alone: the old picture would look like the new channel. */
-        private const val HELD_MS = 5_000L
+        private const val HELD_MS = 10_000L
         private const val HELD_TAIL_MS = 120L
 
         /** How many times a tune the second player opens a live stream again after the server closed it. */
