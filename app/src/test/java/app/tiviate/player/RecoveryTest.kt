@@ -136,6 +136,18 @@ class OutOfOrderWatchTest {
     }
 
     @Test
+    fun howManyPlacesTooLateIsMeasured() {
+        // Report 506: every fourth picture comes two places too late.
+        val w = OutOfOrderWatch()
+        var fired = 0
+        for (g in 0 until 100) for (o in longArrayOf(40, 80, 0, 120)) if (w.onFrame((g * 160 + o) * 1_000L)) fired++
+        assertEquals(1, fired)
+        assertEquals(2, w.places)
+        w.reset()
+        assertEquals(0, w.places)
+    }
+
+    @Test
     fun aNewChannelStartsAfresh() {
         val w = OutOfOrderWatch(limit = 3)
         for (us in longArrayOf(0, 80_000, 40_000, 120_000, 100_000, 200_000)) w.onFrame(us)

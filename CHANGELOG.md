@@ -8,6 +8,8 @@ All notable changes to Tiviate. Versions follow `versionName` in `app/build.grad
 - **Stalker portals show when the subscription ends** (Reddit, kaczi99), in Settings → Playlists, when the portal says so.
 - **Growing jumps in films** (discussion #225): Left/Right on the picture jumps further the longer it is held or the
   quicker it is pressed, with the seek bar's own steps. One press jumps as before.
+- **The bitrate in the info bar** (Reddit, Beneficial_Pool7643): measured from what comes in, next to the resolution and
+  frame rate. "OK shows the info bar" in Settings opens it with OK.
 
 ### Changed
 - **The clock over the video** (discussion #229) sits closer to the corner, without a box: white with a dark shadow.
@@ -28,6 +30,15 @@ All notable changes to Tiviate. Versions follow `versionName` in `app/build.grad
 - **Stuck channels** (reports 500, 526, 542, 545, 561): the decoder that is really stuck is changed, not the other one; a
   software decoder that turns out too slow gives way to the device's again.
 - **A recording whose first connection the server drops** (report 533) is tried three more times.
+- **Jerky picture on some boxes** (reports 506, 513): the box's decoder gave single pictures too late, and the player left
+  them out without a word. They are put back in their place now.
+- **Boxes that are always a little late** (reports 514, 548) show up to 25 pictures a second instead of 10.
+- **The remote hangs on some channels** (report 507): a decoder that never answers no longer holds the next channels. The
+  player is made anew after 6 seconds, or at once when you leave the channel.
+- **Black between channels of different picture sizes** (Reddit, Beneficial_Pool7643): the last picture stays until the new
+  one has its size.
+- **Check for updates** (Reddit, SignificanceWhole512): when GitHub's list doesn't answer, the release page is asked. A
+  download that breaks goes on where it stopped.
 
 ## 1.6.2 — 2026-12-30
 

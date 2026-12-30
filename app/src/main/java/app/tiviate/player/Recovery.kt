@@ -221,6 +221,12 @@ class OutOfOrderWatch(private val limit: Int = 20, private val windowUs: Long = 
     private var windowStartUs = UNSET
     private var back = 0
     private var reported = false
+    /** The times given last, to see how many places too late a picture comes. */
+    private val given = LongArray(MAX_PLACES) { UNSET }
+    private var next = 0
+    /** The most places a picture came too late: so many must be kept back to put them in order ([OrderedCodec]). */
+    @Volatile var places = 0
+        private set
 
     @Synchronized
     fun reset() {
@@ -228,9 +234,11 @@ class OutOfOrderWatch(private val limit: Int = 20, private val windowUs: Long = 
         windowStartUs = UNSET
         back = 0
         reported = false
+        given.fill(UNSET)
+        places = 0
     }
 
-    /** The picture shown at [presentationTimeUs]. True once, when [limit] pictures came out of order within the window. */
+    /** The picture given out at [presentationTimeUs], shown or not. True once, when [limit] pictures came out of order within the window. */
     @Synchronized
     fun onFrame(presentationTimeUs: Long): Boolean {
         val last = lastUs
@@ -240,13 +248,22 @@ class OutOfOrderWatch(private val limit: Int = 20, private val windowUs: Long = 
             windowStartUs = presentationTimeUs
             back = 0
         }
-        if (last != UNSET && presentationTimeUs < last && last - presentationTimeUs < 1_000_000) back++
+        if (last != UNSET && presentationTimeUs < last && last - presentationTimeUs < 1_000_000) {
+            back++
+            places = maxOf(places, given.count { it != UNSET && it > presentationTimeUs && it - presentationTimeUs < 1_000_000 })
+        }
+        given[next] = presentationTimeUs
+        next = (next + 1) % MAX_PLACES
         if (back < limit) return false
         reported = true
         return true
     }
 
-    private companion object { const val UNSET = Long.MIN_VALUE }
+    private companion object {
+        const val UNSET = Long.MIN_VALUE
+        /** No more than a decoder can spare of its buffers. */
+        const val MAX_PLACES = 6
+    }
 }
 
 object StreamType {

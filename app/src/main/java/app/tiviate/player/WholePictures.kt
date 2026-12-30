@@ -81,19 +81,22 @@ internal class WholePictureReader(private val reader: TsPayloadReader, private v
 }
 
 /**
- * What the plain TS channel playing now sent its H.264 decoder, for when pictures come out of order: whose fault it is.
- * shortcut: one for the app, as one player at a time reads through [WholePictures]; a second one needs its own.
+ * What the channel playing now sent its video decoder, for when pictures come out of order: whose fault it is.
+ * shortcut: one for the app, as one player at a time plays through [SteadyVideoRenderer]; a second one needs its own.
  */
 internal object SentPictures {
-    /** Pictures went through here (HLS, DASH, HEVC and the like don't: nothing is known of those). */
+    /** Pictures went to the decoder. */
     @Volatile var seen = false
-    /** Some came as two fields. */
+    /** Some came as two fields (told by [WholePictures], so on plain TS links only). */
     @Volatile var fields = false
     /** Some had an earlier time than the one sent before: the stream says that its pictures are to be put in order. */
     @Volatile var reordered = false
     private var lastUs = C.TIME_UNSET
 
-    fun reset() { seen = false; fields = false; reordered = false; lastUs = C.TIME_UNSET }
+    fun reset() { fields = false; newStream() }
+
+    /** The decoder gets another stream, on the playback thread; [fields] may be known by then. */
+    fun newStream() { seen = false; reordered = false; lastUs = C.TIME_UNSET }
 
     fun onPicture(timeUs: Long) {
         if (lastUs != C.TIME_UNSET && lastUs - timeUs in 1L until 1_000_000L) reordered = true
@@ -254,7 +257,6 @@ internal class WholePictures(private val track: TrackOutput, private val joinFie
 
     /** The input from [start] to [to] goes to the track. */
     private fun handOver(to: Long) {
-        SentPictures.onPicture(timeUs)
         track.sampleMetadata(timeUs, flags, (to - start).toInt(), (written - to).toInt(), crypto)
         start = -1
         first = null

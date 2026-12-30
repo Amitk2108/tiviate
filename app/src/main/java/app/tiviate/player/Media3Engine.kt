@@ -120,6 +120,17 @@ class Media3Engine(
     /** A Pluto TV session of this playback's own (see [withOwnPlutoSession]). */
     @Volatile private var plutoSid = java.util.UUID.randomUUID().toString()
     private val outOfOrder = OutOfOrderWatch()
+    /** Channels whose pictures are put in order after the decoder ([OrderedCodec]), and how many are kept back for it, for this run. */
+    private val putInOrder = HashMap<String, Int>()
+    /** For the channel playing now; read on the playback thread. */
+    @Volatile private var keptForOrder = 0
+    private val answers = AnswerWatch()
+    /** Channels on which the playback thread hung once. */
+    private val hungChannels = mutableSetOf<String>()
+    private val bitrate = BitrateMeter()
+    private var playedMs = 0L
+    private var lastTickMs = 0L
+    private var noStillNoted = false
     private var stallNoted = false
     private var droppedFrames = 0
     private var playingSinceMs = 0L
@@ -259,11 +270,16 @@ class Media3Engine(
 
     private val tick = object : Runnable {
         override fun run() {
+            // Not elapsedRealtime: a device that slept has kept nobody waiting.
+            if (request == null || mpvActive) answers.reset()
+            else if (answers.onSample(SystemClock.uptimeMillis()) { answer -> android.os.Handler(player.playbackLooper).post { answer() } }) playerHung()
             val p = player
+            val came = arrivedBytes.getAndSet(0)
+            measureBitrate(p, came)
             if (request != null && pausedAtMs == null && !mpvActive) {
                 val buffering = p.playbackState == Player.STATE_BUFFERING
                 // Logged: these restarts were silent, and a loop of them (report #234) left nothing to go on.
-                val arriving = arrivedBytes.getAndSet(0) > 0 && p.totalBufferedDuration < 5_000
+                val arriving = came > 0 && p.totalBufferedDuration < 5_000
                 if (reconnector.onSample(SystemClock.elapsedRealtime(), p.isPlaying, buffering, p.currentPosition, arriving)) {
                     val r = request
                     if (r != null && leaveAllAudioPath(r, "stuck loading for ${settings.stuckRestartSec} s")) Unit
@@ -358,6 +374,35 @@ class Media3Engine(
         }
     }
 
+    private fun measureBitrate(p: ExoPlayer, came: Long) {
+        val now = SystemClock.elapsedRealtime()
+        if (p.isPlaying) playedMs += ((now - lastTickMs) * p.playbackParameters.speed).toLong()
+        lastTickMs = now
+        if (request?.played != true || mpvActive) return
+        val kbps = bitrate.onSample(came, playedMs + p.totalBufferedDuration) ?: return
+        if (kbps != _state.value.bitrateKbps) _state.update { it.copy(bitrateKbps = kbps) }
+    }
+
+    /** The playback thread doesn't answer (a decoder that never returned, report 507): the channel goes on with a new player. */
+    private fun playerHung() {
+        val key = request?.channelKey
+        // The second time on this channel the device's decoder is left alone.
+        val again = key != null && !hungChannels.add(key)
+        if (again && !settings.useTunneling && key !in softwareTooSlow) {
+            softwareVideo = true
+            softwareVideoChannels += key
+        }
+        app.tiviate.data.EventLog.problem("Player", "The player stopped answering ($videoDecoderName, $audioDecoderName): a new one" + if (softwareVideo) " with the software video decoder" else "")
+        main.removeCallbacks(retryRunnable)
+        reconnector.reset()
+        rebuildAndResume()
+        // The old decoder may hold on to the surface for as long as it hangs: the new one gets a fresh one.
+        (boundView?.videoSurfaceView as? android.view.SurfaceView)?.let { layer ->
+            layer.visibility = android.view.View.GONE
+            main.postDelayed({ layer.visibility = android.view.View.VISIBLE }, 50)
+        }
+    }
+
     /** The text subtitle lines as they change (null: none), for AI subtitles; set only while those are on. */
     @Volatile var onCueText: ((String?) -> Unit)? = null
 
@@ -393,6 +438,10 @@ class Media3Engine(
             val still = android.graphics.Bitmap.createBitmap(width, (width.toLong() * size.height / size.width).toInt().coerceAtLeast(1), android.graphics.Bitmap.Config.ARGB_8888)
             android.view.PixelCopy.request(layer, still, { result ->
                 if (result == android.view.PixelCopy.SUCCESS && number == holdNumber) held.value = HeldPicture(still, size.width, size.height)
+                else if (result != android.view.PixelCopy.SUCCESS && !noStillNoted) {
+                    noStillNoted = true
+                    app.tiviate.data.EventLog.note("Player", "No still of the last picture (code $result): switching channels goes through black here")
+                }
             }, main)
             holding = true
         }
@@ -409,8 +458,16 @@ class Media3Engine(
     private val listener = object : Player.Listener {
         override fun onRenderedFirstFrame() {
             // A moment later: the layer may still be taking the new picture's size, which clears it once more.
+            // With another size the layer is made anew, and is black until it is: longer then (Reddit, Beneficial_Pool7643:
+            // black only when the next channel is in another group).
             main.removeCallbacks(letGo)
-            main.postDelayed(letGo, HELD_TAIL_MS)
+            val size = player.videoSize
+            val sameSize = held.value?.let { it.width == size.width && it.height == size.height } != false
+            main.postDelayed(letGo, if (sameSize) HELD_TAIL_MS else HELD_RESIZE_MS)
+        }
+
+        override fun onPositionDiscontinuity(oldPosition: Player.PositionInfo, newPosition: Player.PositionInfo, reason: Int) {
+            if (reason == Player.DISCONTINUITY_REASON_SEEK) bitrate.reset() // what waited is thrown away
         }
 
         override fun onCues(cueGroup: androidx.media3.common.text.CueGroup) {
@@ -618,6 +675,25 @@ class Media3Engine(
                 }
             }
 
+            // Media3's own renderer makes way for ours (SteadyVideo.kt), built as it builds its own.
+            override fun buildVideoRenderers(
+                context: Context, extensionRendererMode: Int, mediaCodecSelector: androidx.media3.exoplayer.mediacodec.MediaCodecSelector, enableDecoderFallback: Boolean,
+                eventHandler: android.os.Handler, eventListener: androidx.media3.exoplayer.video.VideoRendererEventListener, allowedVideoJoiningTimeMs: Long,
+                out: java.util.ArrayList<androidx.media3.exoplayer.Renderer>,
+            ) {
+                super.buildVideoRenderers(context, extensionRendererMode, mediaCodecSelector, enableDecoderFallback, eventHandler, eventListener, allowedVideoJoiningTimeMs, out)
+                val at = out.indexOfFirst { it.javaClass == androidx.media3.exoplayer.video.MediaCodecVideoRenderer::class.java }
+                if (at < 0) return
+                val decoders = codecAdapterFactory
+                out[at] = SteadyVideoRenderer(
+                    androidx.media3.exoplayer.video.MediaCodecVideoRenderer.Builder(context)
+                        .setCodecAdapterFactory { OrderedCodec(decoders.createAdapter(it), depth = { keptForOrder }) }
+                        .setMediaCodecSelector(mediaCodecSelector).setAllowedJoiningTimeMs(allowedVideoJoiningTimeMs)
+                        .setEnableDecoderFallback(enableDecoderFallback).setEventHandler(eventHandler).setEventListener(eventListener)
+                        .setMaxDroppedFramesToNotify(MAX_DROPPED_VIDEO_FRAME_COUNT_TO_NOTIFY),
+                ) { timeUs -> if (outOfOrder.onFrame(timeUs)) main.post { decoderOutOfOrder() } }
+            }
+
             // GitHub #172: DVB subtitles (pictures, in MPEG-TS) reach the text renderer undecoded, and nothing was drawn.
             // Legacy decoding hands them to Media3's own DVB decoder; other subtitles take the same path as before.
             // Found by rodvieirasilva (PR #136).
@@ -663,13 +739,13 @@ class Media3Engine(
             .setWakeMode(C.WAKE_MODE_NETWORK)
             // Report #237 (Vontar X3): the video's decoder let go of the screen slower than Media3's 2 s, which ended
             // playback ("Detaching surface timed out") as the picture moved between the guide's preview and fullscreen.
-            .setDetachSurfaceTimeoutMs(8_000)
+            // The remote waits meanwhile, and Android calls an app hung after 5 s: it was 8 s (report 507).
+            .setDetachSurfaceTimeoutMs(4_000)
             .build()
             .apply {
                 videoChangeFrameRateStrategy = frameRateStrategy(s)
                 // shortcut: tunnelled playback reports no frames here, so a TS stream's rate stays unknown with tunnelling on.
                 setVideoFrameMetadataListener { presentationTimeUs, _, format, _ ->
-                    if (outOfOrder.onFrame(presentationTimeUs)) main.post { decoderOutOfOrder() }
                     if (format.frameRate <= 0) frameRateMeter.onFrame(presentationTimeUs)?.let { fps ->
                         if (_state.value.frameRate != fps) _state.update { s -> s.copy(frameRate = fps) }
                     }
@@ -741,6 +817,12 @@ class Media3Engine(
         // A picture that jerks leaves no line of its own: what a channel that played was given and showed, for the report.
         if (request?.played == true && !mpvActive && waited >= 10_000) playedNote(player, waited)?.let { app.tiviate.data.EventLog.note("Player", it) }
         holdPicture()
+        // Leaving a channel that hung the player: the next one doesn't wait for the 6 s to pass.
+        if (!mpvActive && answers.silentMs(SystemClock.uptimeMillis()) >= 2_500) {
+            answers.reset()
+            app.tiviate.data.EventLog.note("Player", "The player didn't answer as the channel was left ($videoDecoderName): a new one")
+            rebuildBeforeStart = true
+        }
         leaveMpv()
         mpvTried = false
         mpvRestarts = 0
@@ -1020,6 +1102,8 @@ class Media3Engine(
         reconnector.onStarted()
         frozenPicture.reset()
         jerking.reset()
+        keptForOrder = putInOrder[r.channelKey] ?: 0
+        bitrate.reset()
         outOfOrder.reset()
         SentPictures.reset()
         // A player-side client: same pool as the app's, plus the catch-up end tag (see SealCatchupInterceptor).
@@ -1233,6 +1317,15 @@ class Media3Engine(
             rebuildAndResume()
             return
         }
+        // Reports 506, 513: the pictures are put in order after the decoder, which stays. Another one only when that doesn't do.
+        val kept = outOfOrder.places
+        if (kept > keptForOrder) {
+            putInOrder[key] = kept
+            keptForOrder = kept
+            outOfOrder.reset()
+            app.tiviate.data.EventLog.note("Player", "The video decoder $name gave its pictures up to $kept places too late (the picture stuttered): put in order from now on for this channel")
+            return
+        }
         avoidedDecoders[key] = avoided + name
         avoidedNow = avoided + name
         val message = "The video decoder $name gave its pictures out of order (the picture stuttered): the next decoder for this channel"
@@ -1254,7 +1347,9 @@ class Media3Engine(
         }.getOrNull()
         val rates = listOfNotNull(_state.value.frameRate?.let { "${rate(it)} fps" }, screen?.let { "screen ${rate(it)} Hz" }).joinToString(", ")
         return "Watched ${playedMs / 1000} s: pictures ${c.queuedInputBufferCount} in, ${c.renderedOutputBufferCount} shown, " +
-            "${c.droppedBufferCount} late (${c.maxConsecutiveDroppedBufferCount} in a row), ${c.skippedOutputBufferCount} skipped" +
+            "${c.droppedBufferCount} late (${c.maxConsecutiveDroppedBufferCount} in a row, ${c.droppedToKeyframeCount} jumps to a keyframe, " +
+            "${c.droppedInputBufferCount} never decoded), ${c.skippedOutputBufferCount} skipped" +
+            (if (keptForOrder > 0) ", put in order ($keptForOrder)" else "") +
             (if (rates.isEmpty()) "" else "; $rates") + (videoDecoderName?.let { "; $it" } ?: "")
     }
 
@@ -1831,7 +1926,7 @@ class Media3Engine(
             width = v?.width?.takeIf { it > 0 } ?: 0,
             height = v?.height?.takeIf { it > 0 } ?: 0,
             frameRate = v?.frameRate?.takeIf { it > 0 } ?: _state.value.frameRate,
-            videoBitrate = v?.bitrate?.takeIf { it > 0 },
+            videoBitrate = v?.bitrate?.takeIf { it > 0 } ?: _state.value.bitrateKbps?.times(1000),
             audioCodec = a?.let { codecName(it) },
             audioChannels = a?.channelCount?.takeIf { it > 0 } ?: 0,
             sampleRate = a?.sampleRate?.takeIf { it > 0 } ?: 0,
@@ -2081,6 +2176,7 @@ class Media3Engine(
         /** A channel that takes longer shows the spinner alone: the old picture would look like the new channel. */
         private const val HELD_MS = 10_000L
         private const val HELD_TAIL_MS = 120L
+        private const val HELD_RESIZE_MS = 450L
 
         /** How many times a tune the second player opens a live stream again after the server closed it. */
         private const val MPV_RESTARTS = 3

@@ -46,6 +46,8 @@ data class PlaybackState(
     val videoWidth: Int = 0,
     val videoHeight: Int = 0,
     val frameRate: Float? = null,
+    /** Measured from what comes in ([BitrateMeter]), sound and all; null until known. */
+    val bitrateKbps: Int? = null,
     val audioLabel: String? = null,
     /** The languages of the sound tracks and of the subtitles the channel really sends (discussion #173); null: not said. */
     val audioLanguages: List<String?> = emptyList(),

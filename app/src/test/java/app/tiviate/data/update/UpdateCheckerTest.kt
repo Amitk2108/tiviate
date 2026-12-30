@@ -1,12 +1,20 @@
 package app.tiviate.data.update
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import kotlinx.coroutines.runBlocking
+import okhttp3.OkHttpClient
+import okhttp3.mockwebserver.MockResponse
+import okhttp3.mockwebserver.MockWebServer
+import okhttp3.mockwebserver.SocketPolicy
+import okio.Buffer
+import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.io.File
 
 @RunWith(AndroidJUnit4::class)
 class UpdateCheckerTest {
@@ -69,6 +77,43 @@ class UpdateCheckerTest {
         ]"""
         assertEquals("0.9.0-test.1", UpdateChecker.parseNewest(list, testBuilds = true)!!.version)
         assertEquals("0.8.9", UpdateChecker.parseNewest(list, testBuilds = false)!!.version)
+    }
+
+    @Test
+    fun theReleasePageNamesTheVersion() {
+        val r = UpdateChecker.fromPage("https://github.com/Amitk2108/tiviate/releases/tag/v1.6.2")!!
+        assertEquals("1.6.2", r.version)
+        assertEquals("https://github.com/Amitk2108/tiviate/releases/download/v1.6.2/Tiviate.apk", r.apkUrl)
+        assertNull("no release yet", UpdateChecker.fromPage("https://github.com/Amitk2108/tiviate/releases"))
+        assertNull("a Wi-Fi sign-in page", UpdateChecker.fromPage("https://hotel.example/login?to=/releases/latest"))
+    }
+
+    @Test
+    fun aBrokenDownloadGoesOnWhereItStopped() {
+        val apk = ByteArray(300_000) { (it % 251).toByte() }
+        val file = File.createTempFile("update", ".apk")
+        val server = MockWebServer()
+        try {
+            server.dispatcher = object : okhttp3.mockwebserver.Dispatcher() {
+                var calls = 0
+                override fun dispatch(request: okhttp3.mockwebserver.RecordedRequest): MockResponse {
+                    if (calls++ == 0) return MockResponse().setBody(Buffer().write(apk)).setSocketPolicy(SocketPolicy.DISCONNECT_DURING_RESPONSE_BODY)
+                    val from = request.getHeader("Range")?.removePrefix("bytes=")?.removeSuffix("-")?.toInt() ?: 0
+                    val rest = apk.copyOfRange(from, apk.size)
+                    return MockResponse().setResponseCode(if (from > 0) 206 else 200).setBody(Buffer().write(rest))
+                }
+            }
+            server.start()
+            val progress = mutableListOf<Int>()
+            runBlocking { UpdateChecker.fetch(OkHttpClient(), Release("9.9.9", server.url("/a.apk").toString(), apk.size.toLong(), ""), file) { progress += it } }
+            assertArrayEquals(apk, file.readBytes())
+            assertEquals(100, progress.last())
+            assertEquals("never back to 0", progress.sorted(), progress)
+            assertEquals(2, server.requestCount)
+        } finally {
+            server.shutdown()
+            file.delete()
+        }
     }
 
     @Test

@@ -121,6 +121,7 @@ fun ChannelInfo(channel: ChannelEntity, info: NowNext?, playback: PlaybackState,
 internal fun streamBadges(p: PlaybackState): List<String> = buildList {
     if (p.videoHeight > 0) add(resolutionLabel(p.videoHeight, p.videoWidth))
     p.frameRate?.let { add("${"%.0f".format(it)} fps") }
+    p.bitrateKbps?.let { add("%.1f Mbps".format(it / 1000f)) }
     p.audioLabel?.let { add(it) }
     // Discussion #173: which sound tracks and subtitles the channel has.
     if (p.audioLanguages.size >= 2) add("${t("Audio")}: ${languagesBadge(p.audioLanguages)}")

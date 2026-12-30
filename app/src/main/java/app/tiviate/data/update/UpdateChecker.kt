@@ -82,40 +82,73 @@ object UpdateChecker {
         return null
     }
 
-    suspend fun latest(http: OkHttpClient, testBuilds: Boolean = false): Release? = withContext(Dispatchers.IO) {
+    /** Reddit (SignificanceWhole512): the check "resets". GitHub answers each address 60 times an hour, shared by all behind one VPN or provider: its release page then, which has no such limit. */
+    private const val PAGE_URL = "https://github.com/Amitk2108/tiviate/releases/latest"
+
+    /** The release a link to its page names ("…/releases/tag/v1.6.2", where [PAGE_URL] leads); its size and notes aren't known. */
+    internal fun fromPage(url: String): Release? {
+        val tag = url.substringBefore('?').substringAfter("/releases/tag/", "").takeIf { parts(it) != null } ?: return null
+        return Release(tag.removePrefix("v"), "https://github.com/Amitk2108/tiviate/releases/download/$tag/Tiviate.apk", 0, "")
+    }
+
+    suspend fun latest(http: OkHttpClient, testBuilds: Boolean = false): Release? = askApi(http, testBuilds) ?: withContext(Dispatchers.IO) {
+        runCatching { http.newCall(Request.Builder().url(PAGE_URL).head().build()).execute().use { fromPage(it.request.url.toString()) } }
+            .onFailure { app.tiviate.data.EventLog.note("Update", "the release page didn't answer either: ${it.javaClass.simpleName}") }.getOrNull()
+    }
+
+    private suspend fun askApi(http: OkHttpClient, testBuilds: Boolean): Release? = withContext(Dispatchers.IO) {
         runCatching {
             val req = Request.Builder().url(if (testBuilds) RELEASES_URL else LATEST_URL).header("Accept", "application/vnd.github+json").build()
             http.newCall(req).execute().use {
-                if (!it.isSuccessful) null else if (testBuilds) parseNewest(it.body.string(), testBuilds = true) else parseLatest(it.body.string())
+                if (!it.isSuccessful) error("HTTP ${it.code}") else if (testBuilds) parseNewest(it.body.string(), testBuilds = true) else parseLatest(it.body.string())
             }
-        }.getOrNull()
+        }.onFailure { app.tiviate.data.EventLog.note("Update", "GitHub's list of releases didn't answer: ${it.javaClass.simpleName} ${it.message.orEmpty().take(60)}") }.getOrNull()
     }
 
     /** Downloads the APK into the app's cache; [onProgress] gets 0–100. */
     suspend fun download(context: Context, http: OkHttpClient, release: Release, onProgress: (Int) -> Unit): File = withContext(Dispatchers.IO) {
         val dir = File(context.cacheDir, "updates").apply { mkdirs(); listFiles()?.forEach { it.delete() } }
         val file = File(dir, "Tiviate-${release.version}.apk")
-        http.newCall(Request.Builder().url(release.apkUrl).build()).execute().use { resp ->
-            check(resp.isSuccessful) { "HTTP ${resp.code}" }
-            val total = resp.body.contentLength().takeIf { it > 0 } ?: release.apkSize
-            resp.body.byteStream().use { input ->
-                file.outputStream().use { out ->
-                    val buf = ByteArray(64 * 1024)
-                    var done = 0L
-                    var last = -1
-                    while (true) {
-                        val n = input.read(buf)
-                        if (n < 0) break
-                        out.write(buf, 0, n)
-                        done += n
-                        val pct = if (total > 0) (done * 100 / total).toInt().coerceIn(0, 100) else 0
-                        if (pct != last) { last = pct; onProgress(pct) }
-                    }
-                }
-            }
-            if (release.apkSize > 0) check(file.length() == release.apkSize) { "Incomplete download" }
-        }
+        fetch(http, release, file, onProgress)
         file
+    }
+
+    /** A connection that breaks goes on where it stopped; five times without a byte more is the end of it. */
+    internal suspend fun fetch(http: OkHttpClient, release: Release, file: File, onProgress: (Int) -> Unit) {
+        var last = -1
+        var tries = 0
+        while (true) {
+            val have = file.length()
+            try {
+                val request = Request.Builder().url(release.apkUrl).apply { if (have > 0) header("Range", "bytes=$have-") }.build()
+                http.newCall(request).execute().use { resp ->
+                    check(resp.isSuccessful) { "HTTP ${resp.code}" }
+                    // 206: the rest of it. Anything else is the whole file again.
+                    var done = if (resp.code == 206) have else 0L
+                    val total = release.apkSize.takeIf { it > 0 } ?: resp.body.contentLength().takeIf { it > 0 }?.plus(done) ?: 0
+                    resp.body.byteStream().use { input ->
+                        java.io.FileOutputStream(file, done > 0).use { out ->
+                            val buf = ByteArray(64 * 1024)
+                            while (true) {
+                                val n = input.read(buf)
+                                if (n < 0) break
+                                out.write(buf, 0, n)
+                                done += n
+                                val pct = if (total > 0) (done * 100 / total).toInt().coerceIn(0, 100) else 0
+                                if (pct != last) { last = pct; onProgress(pct) }
+                            }
+                        }
+                    }
+                    check(total <= 0 || done <= total) { "Another file than the release's" }
+                    if (total > 0 && done < total) throw java.io.IOException("Incomplete download")
+                }
+                return
+            } catch (e: java.io.IOException) {
+                tries = if (file.length() > have) 1 else tries + 1
+                if (tries >= 5) throw e
+                kotlinx.coroutines.delay(1_000L * tries)
+            }
+        }
     }
 
     /**
