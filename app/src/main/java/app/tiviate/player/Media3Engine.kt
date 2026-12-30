@@ -115,6 +115,7 @@ class Media3Engine(
     /** Plain TS channels whose interlaced pictures go to the decoder with both fields in one input (WholePictures.kt), for this run. */
     private val fieldsTogether = mutableSetOf<String>()
     @Volatile private var videoDecoderName: String? = null
+    @Volatile private var audioDecoderName: String? = null
     private var stillHereAtMs = 0L
     /** A Pluto TV session of this playback's own (see [withOwnPlutoSession]). */
     @Volatile private var plutoSid = java.util.UUID.randomUUID().toString()
@@ -300,7 +301,8 @@ class Media3Engine(
                     ) {
                         val key = request?.channelKey
                         val what = "The picture stopped while the sound played (${video.sampleMimeType} ${video.width}×${video.height})"
-                        if (key != null && newDecoderChannels.add(key)) {
+                        // The software decoder was too slow here already: a new one of the device's again.
+                        if (key != null && (newDecoderChannels.add(key) || key in softwareTooSlow)) {
                             // No report yet: the new decoder usually brings the picture back (505). A second freeze is one.
                             app.tiviate.data.EventLog.note("Player", "$what: a new decoder for this channel; ${decoderCounts(p)}")
                         } else {
@@ -316,7 +318,22 @@ class Media3Engine(
                     c.ensureUpdated()
                     if (jerking.onSample(SystemClock.elapsedRealtime(), p.isPlaying && p.playbackParameters.speed == 1f, c.renderedOutputBufferCount.toLong(), c.droppedBufferCount.toLong())) {
                         val at = SystemClock.elapsedRealtime() - requestedAtMs
-                        app.tiviate.data.EventLog.problem("Player", "The picture jerks (${video.sampleMimeType} ${video.width}×${video.height}). ${playedNote(p, at).orEmpty()}")
+                        val what = "The picture jerks (${video.sampleMimeType} ${video.width}×${video.height}). ${playedNote(p, at).orEmpty()}"
+                        val key = request?.channelKey
+                        when {
+                            // Our own step to the software decoder made it worse: back to the device's.
+                            softwareVideo && key != null -> {
+                                softwareTooSlow += key
+                                softwareVideoChannels -= key
+                                newDecoderChannels += key
+                                softwareVideo = false
+                                app.tiviate.data.EventLog.note("Player", "$what: the software video decoder is too slow, the device's own again for this channel")
+                                rebuildAndResume()
+                            }
+                            settings.preferSoftwareDecoder && isSoftwareDecoder(videoDecoderName) ->
+                                app.tiviate.data.EventLog.note("Player", "$what: \"Prefer software video decoder\" is on, and too slow for this channel")
+                            else -> app.tiviate.data.EventLog.problem("Player", what)
+                        }
                     }
                 }
                 // Tunnelled frames never reach frameRateMeter: count them instead, for "Match refresh rate".
@@ -427,7 +444,7 @@ class Media3Engine(
                             if (settings.stereoUpmix) "stereo upmix enabled" else null,
                             if (settings.volumeBoostDb > 0) "volume boost +${settings.volumeBoostDb} dB" else null,
                             if (settings.nightMode) "night mode" else null,
-                            if (settings.audioPassthrough) null else "passthrough off", if (settings.preferSoftwareAudio) "software audio" else null,
+                            if (settings.audioPassthrough) null else "passthrough off", if (settings.preferSoftwareAudio) "software audio" else null, if (settings.preferSoftwareDecoder) "software video" else null,
                             if (settings.matchRefreshRate) "refresh rate match" else null,
                             if (allAudioPath) "every sound track" else null,
                             if (subtitleOffsetMs != 0) "subtitle sync ${if (subtitleOffsetMs > 0) "+" else ""}${subtitleOffsetMs} ms" else null,
@@ -502,7 +519,10 @@ class Media3Engine(
 
         override fun onAudioDecoderInitialized(
             eventTime: androidx.media3.exoplayer.analytics.AnalyticsListener.EventTime, decoderName: String, initializedTimestampMs: Long, initializationDurationMs: Long,
-        ) = noteDecoder("audio $decoderName")
+        ) {
+            audioDecoderName = decoderName
+            noteDecoder("audio $decoderName")
+        }
 
         override fun onAudioTrackInitialized(eventTime: androidx.media3.exoplayer.analytics.AnalyticsListener.EventTime, audioTrackConfig: AudioSink.AudioTrackConfig) {
             if (!androidx.media3.common.util.Util.isEncodingLinearPcm(audioTrackConfig.encoding)) {
@@ -1126,6 +1146,10 @@ class Media3Engine(
      * Full HD on many boxes. A second freeze gives them the software one, for this run of the app.
      */
     private val newDecoderChannels = mutableSetOf<String>()
+    /** Channels the software video decoder was too slow for: they don't go to it again in this run of the app. */
+    private val softwareTooSlow = mutableSetOf<String>()
+
+    private fun isSoftwareDecoder(name: String?) = name != null && (name.startsWith("OMX.google.") || name.startsWith("c2.android."))
     /**
      * GitHub #221 (tv.team on an Amlogic box): HLS channels whose H.264 has no IDR frames at all. Media3's HLS reader then
      * marks no sample as a keyframe and gives the decoder nothing ("picture 0 in"); after such a stall the channel's I-frames
@@ -1228,41 +1252,46 @@ class Media3Engine(
     /** For the log: how much each decoder took in and gave out, which shows which one a stall is in (report 318). */
     private fun decoderCounts(p: ExoPlayer): String {
         fun of(name: String, c: androidx.media3.exoplayer.DecoderCounters?) =
-            c?.let { it.ensureUpdated(); "$name ${it.queuedInputBufferCount} in, ${it.renderedOutputBufferCount} out" } ?: "$name no decoder"
+            c?.let { it.ensureUpdated(); "$name ${it.queuedInputBufferCount} in, ${it.renderedOutputBufferCount} out, ${it.droppedBufferCount} late, ${it.skippedOutputBufferCount} skipped" } ?: "$name no decoder"
         return of("picture", p.videoDecoderCounters) + ", " + of("sound", p.audioDecoderCounters)
     }
 
     /**
      * Report 318 (Galaxy S25 Ultra, FHD channels with Dolby sound): "Stuck loading" with 13 s of the stream downloaded, so
      * it isn't the network: a decoder isn't taking the data. The one stuck gives way to the software one, for this run of
-     * the app, as after a frozen picture or a failed sound decoder. False when nothing is left to try.
+     * the app, as after a frozen picture or a failed sound decoder. False when no decoder is stuck (the stream then only
+     * starts again) or nothing is left to try.
      */
     private fun stuckWithData(p: ExoPlayer): Boolean {
         val video = p.videoDecoderCounters?.also { it.ensureUpdated() }
-        val pictureStuck = p.videoFormat != null && (video == null || video.renderedOutputBufferCount <= 1)
+        val sound = p.audioDecoderCounters?.also { it.ensureUpdated() }
         // A decoder that was given nothing ("picture 0 in") isn't the one stuck: another decoder can't help (GitHub #221).
         val pictureNoInput = p.videoFormat != null && video != null && video.queuedInputBufferCount == 0
         val hlsKey = hlsChannelKey
-        // The picture waits for the sound's clock: one stuck in the device's Dolby decoder stops both, and kaczi99 found
-        // "Prefer software video decoder" didn't help. Sound the device decodes itself, other than AAC, goes first.
-        val ownSound = !softwareAudio && !settings.preferSoftwareAudio && p.audioFormat?.sampleMimeType in DEVICE_DECODED_SOUND
+        val stuck = stuckDecoder(
+            // Pictures left out as late came out of the decoder too: it is slow, not stuck.
+            pictureIn = video?.queuedInputBufferCount ?: 0, pictureOut = video?.let { it.renderedOutputBufferCount + it.droppedBufferCount } ?: 0,
+            soundIn = sound?.queuedInputBufferCount ?: 0, soundOut = sound?.renderedOutputBufferCount ?: 0,
+            deviceSound = p.audioFormat?.sampleMimeType in DEVICE_DECODED_SOUND && !softwareAudio && !settings.preferSoftwareAudio && audioDecoderName?.startsWith("ffmpeg") != true,
+        )
         when {
             pictureNoInput && hlsKey != null && noteNonIdr(hlsKey) ->
                 app.tiviate.data.EventLog.note("Player", "Stuck with the stream downloaded and no picture reaching the decoder: the stream's I-frames count as keyframes for this channel")
-            ownSound -> {
+            stuck == StuckDecoder.SOUND && !softwareAudio && !settings.preferSoftwareAudio && audioDecoderName?.startsWith("ffmpeg") != true -> {
                 softwareAudio = true
-                app.tiviate.data.EventLog.problem("Player", "Stuck with the stream downloaded: Tiviate's own sound decoder (${p.audioFormat?.sampleMimeType}) from now on")
+                app.tiviate.data.EventLog.note("Player", "Stuck with the stream downloaded: TVphile's own sound decoder (${p.audioFormat?.sampleMimeType}) from now on")
             }
-            pictureStuck && !pictureNoInput && !softwareVideo && !settings.preferSoftwareDecoder && !settings.useTunneling -> {
+            stuck == StuckDecoder.PICTURE && !softwareVideo && !settings.preferSoftwareDecoder && !settings.useTunneling &&
+                !isSoftwareDecoder(videoDecoderName) && request?.channelKey !in softwareTooSlow -> {
                 softwareVideo = true
                 request?.channelKey?.let(softwareVideoChannels::add)
-                app.tiviate.data.EventLog.problem("Player", "Stuck with the stream downloaded and no pictures out: software video decoder for this channel")
+                app.tiviate.data.EventLog.note("Player", "Stuck with the stream downloaded and no pictures out: software video decoder for this channel")
             }
-            !softwareAudio && !settings.preferSoftwareAudio && p.audioFormat != null -> {
-                softwareAudio = true
-                app.tiviate.data.EventLog.problem("Player", "Stuck with the stream downloaded: Tiviate's own sound decoder (${p.audioFormat?.sampleMimeType}) from now on")
+            else -> {
+                // Once for a stall, not at every retry of it.
+                if (stuck != null && reconnector.attempt == 1) app.tiviate.data.EventLog.problem("Player", "Stuck with the stream downloaded in the ${stuck.name.lowercase()} decoder, and no other decoder left to try; ${decoderCounts(p)}")
+                return false
             }
-            else -> return false
         }
         rebuildAndResume()
         return true
