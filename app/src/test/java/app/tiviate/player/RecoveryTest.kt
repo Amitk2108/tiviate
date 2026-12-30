@@ -82,6 +82,15 @@ class FrozenPictureWatchTest {
         assertTrue(w.onSample(6_000, playing = true, framesShown = 10, positionMs = 6_000))
     }
 
+    /** Report 499: the pictures were behind the sound and left out; the decoder worked. */
+    @Test
+    fun picturesLeftOutAreNotAFrozenDecoder() {
+        val w = FrozenPictureWatch(limitMs = 6_000)
+        for (s in 0..20L) assertFalse(w.onSample(s * 1_000, playing = true, framesShown = 6, positionMs = s * 1_000, leftOut = s * 25))
+        assertFalse(w.onSample(25_000, playing = true, framesShown = 6, positionMs = 25_000, leftOut = 500))
+        assertTrue("then nothing at all", w.onSample(26_000, playing = true, framesShown = 6, positionMs = 26_000, leftOut = 500))
+    }
+
     @Test
     fun newFramesPauseOrAStoppedClockAreNot() {
         val w = FrozenPictureWatch(limitMs = 6_000)
