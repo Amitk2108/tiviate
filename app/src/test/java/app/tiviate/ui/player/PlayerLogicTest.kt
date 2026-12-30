@@ -90,6 +90,35 @@ class ArchiveSkipTest {
     }
 }
 
+/** Discussion #225 (universam1): Left/Right on a film's picture grow while held or pressed quickly in a row. */
+class SeekStreakTest {
+    @Test
+    fun aSinglePressKeepsTheTenSecondStep() {
+        val s = SeekStreak()
+        assertEquals(10_000L, s.step(back = false, repeat = false, atMs = 50_000))
+        assertEquals("pressed again later: a new start", -10_000L, s.step(back = true, repeat = false, atMs = 60_000))
+        assertEquals(-10_000L, s.step(back = true, repeat = false, atMs = 70_000))
+    }
+
+    @Test
+    fun aHeldKeyGrowsInTheSeekBarsSteps() {
+        val s = SeekStreak()
+        s.step(back = false, repeat = false, atMs = 0)
+        assertEquals("a repeat right after a step waits", null, s.step(back = false, repeat = true, atMs = 100))
+        val held = (1L..17L).associate { it * 1_000 to s.step(back = false, repeat = true, atMs = it * 1_000) }
+        assertEquals(listOf(10_000L, 30_000L, 60_000L, 180_000L, 600_000L), listOf(1_000L, 2_000L, 5_000L, 10_000L, 17_000L).map { held[it] })
+        assertEquals("a hold that began elsewhere, much later: small again", 10_000L, s.step(back = false, repeat = true, atMs = 90_000))
+    }
+
+    @Test
+    fun quickPressesGrowAndTheOtherWayStartsAgain() {
+        val s = SeekStreak()
+        val steps = (0..5).map { s.step(back = false, repeat = false, atMs = it * 400L) }
+        assertEquals(listOf(10_000L, 10_000L, 10_000L, 10_000L, 30_000L, 30_000L), steps)
+        assertEquals(-10_000L, s.step(back = true, repeat = false, atMs = 2_200))
+    }
+}
+
 /** Reddit (alex-young5808): switching channels on a wide phone, the kept picture isn't stretched to the screen and back. */
 class KeptVideoSizeTest {
     @Test

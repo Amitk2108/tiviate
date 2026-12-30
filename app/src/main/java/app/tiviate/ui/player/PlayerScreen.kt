@@ -838,10 +838,13 @@ fun PlayerScreen() {
                 app.tiviate.data.ClockCorner.BOTTOM_LEFT -> Alignment.BottomStart
                 else -> Alignment.BottomEnd
             }
-            Box(Modifier.fillMaxSize().padding(28.dp), contentAlignment = align) {
+            // Discussion #229 (Fareeworld): nearer the corner, and no box: white with a dark edge, as the subtitles.
+            Box(Modifier.fillMaxSize().padding(Tokens.SafeMargin), contentAlignment = align) {
                 app.tiviate.ui.components.Clock(
-                    androidx.compose.ui.text.TextStyle(color = Tokens.Text, fontSize = Tokens.HeadingSize, fontWeight = androidx.compose.ui.text.font.FontWeight.Medium),
-                    Modifier.background(Tokens.Scrim, Tokens.SmallShape).padding(horizontal = 12.dp, vertical = 6.dp),
+                    androidx.compose.ui.text.TextStyle(
+                        color = Color.White, fontSize = Tokens.HeadingSize, fontWeight = androidx.compose.ui.text.font.FontWeight.Medium,
+                        shadow = androidx.compose.ui.graphics.Shadow(Color.Black, blurRadius = 6f),
+                    ),
                 )
             }
         }
