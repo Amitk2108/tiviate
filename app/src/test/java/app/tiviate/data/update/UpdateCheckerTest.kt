@@ -116,6 +116,37 @@ class UpdateCheckerTest {
         }
     }
 
+    /** Reports 576, 577: back from allowing installs, or a download left halfway: what is there already isn't fetched again. */
+    @Test
+    fun whatIsThereIsNotDownloadedAgain() {
+        val apk = ByteArray(50_000) { (it % 251).toByte() }
+        val file = File.createTempFile("update", ".apk")
+        val server = MockWebServer()
+        try {
+            server.dispatcher = object : okhttp3.mockwebserver.Dispatcher() {
+                override fun dispatch(request: okhttp3.mockwebserver.RecordedRequest): MockResponse {
+                    val from = request.getHeader("Range")?.removePrefix("bytes=")?.removeSuffix("-")?.toInt() ?: 0
+                    if (from >= apk.size) return MockResponse().setResponseCode(416)
+                    return MockResponse().setResponseCode(if (from > 0) 206 else 200).setBody(Buffer().write(apk.copyOfRange(from, apk.size)))
+                }
+            }
+            server.start()
+            fun get(size: Long) = runBlocking { UpdateChecker.fetch(OkHttpClient(), Release("9.9.9", server.url("/a.apk").toString(), size, ""), file) { } }
+            file.writeBytes(apk.copyOf(20_000))
+            get(50_000)
+            assertArrayEquals("the rest of it", apk, file.readBytes())
+            assertEquals("bytes=20000-", server.takeRequest().getHeader("Range"))
+            get(50_000)
+            assertEquals("all there: not asked", 1, server.requestCount)
+            file.writeBytes(ByteArray(60_000))
+            get(0) // another file, its size not known: from the start
+            assertArrayEquals(apk, file.readBytes())
+        } finally {
+            server.shutdown()
+            file.delete()
+        }
+    }
+
     @Test
     fun releaseNotesShowAsPlainText() {
         val md = "Made by **Amit** ([@Amitk2108](https://github.com/Amitk2108)).\n\n> **Player only.** No channels.\n\n## Install\n- `adb install`"

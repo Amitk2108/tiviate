@@ -401,7 +401,7 @@ class RecordingWorker(context: Context, params: WorkerParameters) : CoroutineWor
                 StreamRecorder(graph.http).record(
                     url = channel!!.streamUrl,
                     userAgent = channel.userAgent ?: playlist?.userAgent ?: app.tiviate.data.stalker.StalkerLinks.userAgent(channel.streamUrl) ?: settings.defaultUserAgent ?: HttpClients.defaultUserAgent,
-                    headers = channel.requestHeaders(),
+                    headers = channel.requestHeaders() + app.tiviate.data.stalker.StalkerLinks.headers(channel.streamUrl),
                     untilMs = r.stopMs,
                     open = open,
                     openMaster = openMaster,

@@ -79,8 +79,14 @@ fun SyncingScreen(playlistId: Long, isEdit: Boolean = false) {
                 ActionButton(t("Try again"), onClick = { attempt++ }, primary = true)
                 ActionButton(t("Change details"), onClick = {
                     // Only a playlist just being added is removed; an edited one keeps its channels and set-up.
-                    if (!isEdit) graph.appScope.launch { graph.playlists.delete(playlistId) }
-                    nav.back()
+                    if (isEdit) { nav.back(); return@ActionButton }
+                    graph.appScope.launch(kotlinx.coroutines.Dispatchers.Main) {
+                        // Discussion #233: the form comes back with what was typed, not empty.
+                        val typed = graph.playlists.get(playlistId)
+                        nav.back()
+                        if (typed != null && nav.current is Screen.AddPlaylist) { nav.back(); nav.push(Screen.AddPlaylist(typed.type, draft = typed)) }
+                        graph.playlists.delete(playlistId)
+                    }
                 })
             }
         }

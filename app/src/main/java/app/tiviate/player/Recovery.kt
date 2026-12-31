@@ -66,7 +66,9 @@ enum class PlaybackIssue(val title: String, val body: String, val retry: RetryPo
          * playing that format a moment ago. Those reconnect (GitHub #217, reports 447, 449, 456).
          */
         fun classify(httpStatus: Int?, errorCode: Int, played: Boolean = false): PlaybackIssue = when {
-            played && httpStatus == null && (errorCode == PlaybackException.ERROR_CODE_PARSING_CONTAINER_UNSUPPORTED ||
+            // Reports 589, 625: hours in, a damaged piece of Dolby sound read as a format with no name ("Sample MIME type is null").
+            played && httpStatus == null && (errorCode == PlaybackException.ERROR_CODE_DECODING_FORMAT_UNSUPPORTED ||
+                errorCode == PlaybackException.ERROR_CODE_PARSING_CONTAINER_UNSUPPORTED ||
                 errorCode == PlaybackException.ERROR_CODE_PARSING_CONTAINER_MALFORMED) -> UNKNOWN
             errorCode in PlaybackException.ERROR_CODE_DRM_UNSPECIFIED..PlaybackException.ERROR_CODE_DRM_LICENSE_EXPIRED -> DRM_REFUSED
             httpStatus == 458 || httpStatus == 407 || httpStatus == 429 || httpStatus == 509 -> ACCOUNT_BUSY

@@ -101,6 +101,7 @@ fun VodPlayerScreen(item: VodPlay) {
     val touch = LocalFormFactor.current != FormFactor.TV
     val settings by graph.settings.screenSettings.collectAsStateWithLifecycle(graph.settings.latest)
     val playback by engine.state.collectAsStateWithLifecycle()
+    app.tiviate.ui.player.MatchRefreshRate(settings.matchRefreshRate, playback.frameRate) // GitHub #231: it was for live TV only
     val ended by graph.player.vodEnded.collectAsState()
     var controls by remember { mutableStateOf(true) }
     var touchedAt by remember { mutableLongStateOf(0L) }

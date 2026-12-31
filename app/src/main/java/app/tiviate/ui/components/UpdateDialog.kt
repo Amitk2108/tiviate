@@ -81,6 +81,7 @@ fun UpdateDialog(release: Release, onClose: () -> Unit) {
                                     "\n" + t("Fire TV: Settings → My Fire TV → Developer options → Install unknown apps → Tiviate.")
                             }
                         }.onFailure { e ->
+                            if (e is kotlinx.coroutines.CancellationException) throw e // left with Back (reports 576, 577): no fault
                             // Report 477: the update "won't install", and the log said nothing; and this said "check", not download.
                             app.tiviate.data.EventLog.problem("Update", "download or install failed: ${e.javaClass.simpleName} ${e.message.orEmpty().take(120)}")
                             progress = null

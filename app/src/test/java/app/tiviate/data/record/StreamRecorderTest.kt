@@ -1,5 +1,6 @@
 package app.tiviate.data.record
 
+import app.tiviate.data.stalker.StalkerLinks
 import java.io.ByteArrayOutputStream
 import java.io.File
 import kotlinx.coroutines.runBlocking
@@ -41,6 +42,23 @@ class StreamRecorderTest {
         var ext = ""
         runBlocking { recorder.record(server.url(path).toString(), "Tiviate-test", emptyMap(), untilMs, open = { e -> ext = e; out }, openMaster = ::newMaster, fromMs = fromMs) }
         return ext to out.toString(Charsets.UTF_8)
+    }
+
+    /** Report 594: a Stalker channel's link is only its name; every connection asks the portal for a real one. */
+    @Test
+    fun aStalkerChannelIsRecordedFromThePortalsLinks() {
+        var asked = 0
+        StalkerLinks.resolve = { link -> assertEquals("stalker://3/live?cmd=x", link); server.url("/real/${++asked}.ts").toString() }
+        try {
+            routes["/real/1.ts"] = { body("ONE") }
+            routes["/real/2.ts"] = { now = 10_000; body("TWO") }
+            val out = ByteArrayOutputStream()
+            runBlocking { recorder.record("stalker://3/live?cmd=x", "MAG", emptyMap(), 9_000, open = { out }, openMaster = ::newMaster) }
+            assertEquals("ONE", out.toString(Charsets.UTF_8).take(3))
+            assertEquals(2, asked)
+        } finally {
+            StalkerLinks.resolve = { null }
+        }
     }
 
     private fun newMaster() = File(temp.newFolder(), StreamRecorder.LIST)

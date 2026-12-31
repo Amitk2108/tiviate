@@ -373,7 +373,7 @@ fun AppRoot() {
             when (val screen = nav.current) {
                 Screen.Loading -> Unit
                 Screen.Welcome -> WelcomeScreen()
-                is Screen.AddPlaylist -> AddPlaylistScreen(screen.type, screen.editId)
+                is Screen.AddPlaylist -> AddPlaylistScreen(screen.type, screen.editId, screen.draft)
                 is Screen.Syncing -> SyncingScreen(screen.playlistId, screen.isEdit)
                 Screen.Player -> if (phoneLayout && portrait && !app.tiviate.ui.phone.Rotation.uprightFullscreen.value) app.tiviate.ui.phone.PhoneHome() else PlayerScreen()
                 Screen.Guide -> if (phoneLayout) app.tiviate.ui.phone.PhoneGuide() else GuideScreen()

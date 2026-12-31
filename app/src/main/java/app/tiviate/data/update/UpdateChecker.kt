@@ -107,8 +107,10 @@ object UpdateChecker {
 
     /** Downloads the APK into the app's cache; [onProgress] gets 0–100. */
     suspend fun download(context: Context, http: OkHttpClient, release: Release, onProgress: (Int) -> Unit): File = withContext(Dispatchers.IO) {
-        val dir = File(context.cacheDir, "updates").apply { mkdirs(); listFiles()?.forEach { it.delete() } }
+        val dir = File(context.cacheDir, "updates").apply { mkdirs() }
+        // This version's own file stays: after "Install unknown apps" was allowed, or a download left halfway, it isn't begun again.
         val file = File(dir, "Tiviate-${release.version}.apk")
+        dir.listFiles()?.forEach { if (it != file) it.delete() }
         fetch(http, release, file, onProgress)
         file
     }
@@ -119,9 +121,14 @@ object UpdateChecker {
         var tries = 0
         while (true) {
             val have = file.length()
+            if (release.apkSize > 0 && have == release.apkSize) return onProgress(100)
             try {
                 val request = Request.Builder().url(release.apkUrl).apply { if (have > 0) header("Range", "bytes=$have-") }.build()
                 http.newCall(request).execute().use { resp ->
+                    if (resp.code == 416) { // nothing after what is there: not this file, or its size isn't known
+                        file.delete()
+                        throw java.io.IOException("HTTP 416")
+                    }
                     check(resp.isSuccessful) { "HTTP ${resp.code}" }
                     // 206: the rest of it. Anything else is the whole file again.
                     var done = if (resp.code == 206) have else 0L

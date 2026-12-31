@@ -26,6 +26,8 @@ class PlaybackIssueTest {
         val unsupported = PlaybackException.ERROR_CODE_PARSING_CONTAINER_UNSUPPORTED
         assertEquals(PlaybackIssue.UNKNOWN, PlaybackIssue.classify(null, unsupported, played = true))
         assertEquals(PlaybackIssue.UNKNOWN, PlaybackIssue.classify(null, PlaybackException.ERROR_CODE_PARSING_CONTAINER_MALFORMED, played = true))
+        // Reports 589, 625: damaged Dolby sound mid-stream, "Sample MIME type is null".
+        assertEquals(PlaybackIssue.UNKNOWN, PlaybackIssue.classify(null, PlaybackException.ERROR_CODE_DECODING_FORMAT_UNSUPPORTED, played = true))
         assertTrue(PlaybackIssue.UNKNOWN.retry.nextDelay(0) != null)
         // Never started: still a format this device can't read. A decoder that can't take it is the device's either way.
         assertEquals(PlaybackIssue.UNSUPPORTED_FORMAT, PlaybackIssue.classify(null, unsupported, played = false))

@@ -890,7 +890,7 @@ internal fun SideLevelIndicator(zone: Int, level: Float, modifier: Modifier) {
 
 /** Optional: switch the TV's refresh rate to match the video (e.g. 50 Hz for 25 fps) to remove judder. */
 @Composable
-private fun MatchRefreshRate(enabled: Boolean, frameRate: Float?) {
+internal fun MatchRefreshRate(enabled: Boolean, frameRate: Float?) {
     val activity = LocalContext.current as? Activity ?: return
     LaunchedEffect(enabled, frameRate) {
         if (!enabled || frameRate == null || Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return@LaunchedEffect

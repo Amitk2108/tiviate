@@ -16,9 +16,16 @@ import androidx.media3.exoplayer.video.MediaCodecVideoRenderer
  *   [OutOfOrderWatch] saw only the ones in order, and the channel looked like one the box is too slow for.
  * - A box that is always a little late shows a late picture every 40 ms, not every 100 (report 548: 10 pictures a second
  *   of the 54 its decoder gave).
+ * - With [newDecoder] each channel gets a decoder of its own. Media3 hands the last channel's on, which on some boxes then
+ *   takes pictures in and gives none out (reports 500, 532, 553, 564, 580, 584, 615, 621).
  */
 @UnstableApi
-internal class SteadyVideoRenderer(builder: Builder, private val onPicture: (timeUs: Long) -> Unit) : MediaCodecVideoRenderer(builder) {
+internal class SteadyVideoRenderer(builder: Builder, private val newDecoder: () -> Boolean, private val onPicture: (timeUs: Long) -> Unit) : MediaCodecVideoRenderer(builder) {
+    override fun onDisabled() {
+        super.onDisabled()
+        if (newDecoder()) releaseCodec()
+    }
+
     override fun onEnabled(joining: Boolean, mayRenderStartOfStream: Boolean) {
         SentPictures.newStream()
         super.onEnabled(joining, mayRenderStartOfStream)

@@ -71,12 +71,13 @@ class PlaylistSyncer(
             writer.cleanName = { NameEditor.clean(it, prefixes, suffixes, plain) }
             writer.hideSeparators = plain
             if (skipHiddenGroups()) writer.skipGroups = db.organise().hiddenGroupNames(playlist.id).toHashSet()
-            val result = when (playlist.type) {
+            // An update runs behind the lists being scrolled (report 501); a first load is what the viewer waits for.
+            val result = behindTheScreen(playlist.lastSyncAt != null) { when (playlist.type) {
                 PlaylistType.M3U_URL -> syncM3uUrl(playlist, writer, keepOneNumber)
                 PlaylistType.M3U_FILE -> openLocal(requireNotNull(playlist.url)).use { syncM3u(it, writer, keepOneNumber) }
                 PlaylistType.XTREAM -> syncXtream(playlist, writer)
                 PlaylistType.STALKER -> syncStalker(playlist, writer)
-            }
+            } }
             writer.flush()
             // Deleted while it loaded (GitHub #90: Delete no longer waits for a load that hangs): leave nothing behind.
             if (db.playlists().get(playlist.id) == null) {
@@ -371,4 +372,13 @@ class PlaylistSyncer(
         /** The "#k" StableKeyAssigner gives the k-th row of the same channel (compiled once: lists run to 100,000 rows). */
         val REPEAT_SUFFIX = Regex("""#\d+$""")
     }
+}
+
+/** [work] with less of the processor than the screen gets, as the guide's. Not a suspend block: it must end on its thread. */
+internal fun <T> behindTheScreen(on: Boolean = true, work: () -> T): T {
+    if (!on) return work()
+    val tid = android.os.Process.myTid()
+    val priority = android.os.Process.getThreadPriority(tid)
+    android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND)
+    try { return work() } finally { android.os.Process.setThreadPriority(tid, priority) }
 }

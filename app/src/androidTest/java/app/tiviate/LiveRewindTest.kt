@@ -68,6 +68,21 @@ class LiveRewindTest {
         assertTrue("kept on the device", java.io.File(ApplicationProvider.getApplicationContext<TiviateApp>().cacheDir, "live/live.m3u8").exists())
     }
 
+    /** PR #236 (universam1): the channel starting again while it is rewound went back to the live picture. */
+    @Test
+    fun aRewoundChannelStaysThereWhenItStartsAgain() {
+        launch(rewind = true)
+        rule.waitUntil(30_000) { onMain { graph.player.engine.seekInfo() }?.let { it.live && it.durationMs >= 9_000 } == true }
+        onMain { graph.player.engine.seekTo(0) }
+        rule.waitUntil(5_000) { onMain { graph.player.engine.seekInfo() }?.rewound == true && graph.player.engine.state.value.isPlaying }
+        val began = android.os.SystemClock.elapsedRealtime()
+        val at = onMain { graph.player.engine.seekInfo()!!.positionMs }
+        onMain { graph.player.engine.retryNow() }
+        rule.waitUntil(15_000) { graph.player.engine.state.value.isPlaying && onMain { graph.player.engine.seekInfo() } != null }
+        val info = onMain { graph.player.engine.seekInfo()!! }
+        assertTrue("still behind: $at then $info", info.rewound && info.positionMs <= at + (android.os.SystemClock.elapsedRealtime() - began) + 1_000)
+    }
+
     private fun rewindReady() =
         rule.waitUntil(20_000) { onMain { graph.player.engine.seekInfo() }?.let { it.live && it.durationMs >= 4_000 } == true }
 

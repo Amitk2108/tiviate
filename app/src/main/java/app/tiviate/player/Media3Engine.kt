@@ -124,6 +124,12 @@ class Media3Engine(
     private val putInOrder = HashMap<String, Int>()
     /** For the channel playing now; read on the playback thread. */
     @Volatile private var keptForOrder = 0
+    /**
+     * A decoder handed on from the channel before gave no picture on this device: each channel gets its own from now on.
+     * shortcut: for this run of the app; keep it on the device if reports show the first wait at every start.
+     */
+    @androidx.annotation.VisibleForTesting
+    @Volatile internal var decoderEachChannel = false
     private val answers = AnswerWatch()
     /** Channels on which the playback thread hung once. */
     private val hungChannels = mutableSetOf<String>()
@@ -315,7 +321,7 @@ class Media3Engine(
                     stillHereAtMs = SystemClock.elapsedRealtime()
                     Thread { runCatching { app.tiviate.data.stalker.StalkerLinks.stillHere(playing) } }.start()
                 }
-                if (buffering && request?.played == false && SystemClock.elapsedRealtime() - requestedAtMs >= 3_000 && p.totalBufferedDuration >= 5_000) noPictureInput(p)
+                if (buffering && request?.played == false && SystemClock.elapsedRealtime() - requestedAtMs >= 3_000 && p.totalBufferedDuration >= 5_000) { noPictureInput(p); noPictureOutput() }
                 // Tunnelled video shows frames the app can't check for a frozen picture; a software decoder in use has nothing to fall back to.
                 val video = p.videoFormat
                 if (video != null && !softwareVideo && !settings.preferSoftwareDecoder && !settings.useTunneling) {
@@ -395,12 +401,8 @@ class Media3Engine(
         app.tiviate.data.EventLog.problem("Player", "The player stopped answering ($videoDecoderName, $audioDecoderName): a new one" + if (softwareVideo) " with the software video decoder" else "")
         main.removeCallbacks(retryRunnable)
         reconnector.reset()
+        surfaceHeld = true
         rebuildAndResume()
-        // The old decoder may hold on to the surface for as long as it hangs: the new one gets a fresh one.
-        (boundView?.videoSurfaceView as? android.view.SurfaceView)?.let { layer ->
-            layer.visibility = android.view.View.GONE
-            main.postDelayed({ layer.visibility = android.view.View.VISIBLE }, 50)
-        }
     }
 
     /** The text subtitle lines as they change (null: none), for AI subtitles; set only while those are on. */
@@ -691,6 +693,7 @@ class Media3Engine(
                         .setMediaCodecSelector(mediaCodecSelector).setAllowedJoiningTimeMs(allowedVideoJoiningTimeMs)
                         .setEnableDecoderFallback(enableDecoderFallback).setEventHandler(eventHandler).setEventListener(eventListener)
                         .setMaxDroppedFramesToNotify(MAX_DROPPED_VIDEO_FRAME_COUNT_TO_NOTIFY),
+                    newDecoder = { decoderEachChannel },
                 ) { timeUs -> if (outOfOrder.onFrame(timeUs)) main.post { decoderOutOfOrder() } }
             }
 
@@ -795,17 +798,24 @@ class Media3Engine(
             if (prefsChanged) applyPreferences(newSettings, keepOverrides = true, textDefaultChanged = subtitlesForAllChanged)
             return
         }
+        replacePlayer()
+        if (request != null) startCurrent(keepPlace = true)
+    }
+
+    /** A new player in the old one's place, there too in a film: it started the film over (a new decoder, another speed). */
+    private fun replacePlayer() {
+        val at = if (player.playbackState == Player.STATE_ENDED) 0 else player.currentPosition
         player.removeListener(listener)
         player.release()
-        player = buildPlayer(newSettings)
-        applyPreferences(newSettings)
-        boundView?.player = player
+        player = buildPlayer(settings)
+        player.seekTo(at)
+        applyPreferences(settings)
+        showPlayer()
         // A new player starts with no tracks listed: put the channel's own audio/subtitle picks back as they arrive.
         audioChecked = false
         surroundChecked = false
         subtitlesChecked = false
         tracksNoted = null
-        if (request != null) startCurrent(keepPlace = true)
     }
 
     override fun play(
@@ -822,6 +832,7 @@ class Media3Engine(
             answers.reset()
             app.tiviate.data.EventLog.note("Player", "The player didn't answer as the channel was left ($videoDecoderName): a new one")
             rebuildBeforeStart = true
+            surfaceHeld = true
         }
         leaveMpv()
         mpvTried = false
@@ -962,13 +973,27 @@ class Media3Engine(
         val view = boundView ?: return
         (view.videoSurfaceView as? android.view.SurfaceView)?.holder?.removeCallback(mpvSurface)
         view.setShutterBackgroundColor(android.graphics.Color.BLACK)
-        // Reports 489 and 496: an mpv that stopped answering keeps the picture's surface, and every channel after it failed as
-        // "unsupported format" (a decoder can't be set up on a surface another one holds) until the screen was built again.
-        // Taken out of the screen and put back, the video's layer gets a new one (hiding it doesn't: Media3 keeps the surface
-        // as long as the layer is attached). The usual player waits for it, as the old one still looks usable meanwhile.
+        if (mpvPlayer?.holdsTheScreen == true) surfaceHeld = true
+        showPlayer()
+    }
+
+    /** The picture's surface is still held by a decoder or an mpv that hangs. */
+    private var surfaceHeld = false
+
+    /**
+     * The player on the screen. Reports 489, 496, 507: an mpv or a decoder that stopped answering keeps the picture's surface,
+     * and every channel after it failed as "unsupported format" (a decoder can't be set up on a surface another one holds)
+     * until the screen was built again. Taken out of the screen and put back, the video's layer gets a new one (hiding it
+     * doesn't: Media3 keeps the surface as long as the layer is attached). The player waits for it, as the old one still
+     * looks usable meanwhile.
+     */
+    private fun showPlayer() {
+        val view = boundView ?: return
         val layer = view.videoSurfaceView as? android.view.SurfaceView
         val frame = layer?.parent as? android.view.ViewGroup
-        if (mpvPlayer?.holdsTheScreen == true && frame != null) {
+        if (surfaceHeld && frame != null) {
+            surfaceHeld = false
+            view.player = null
             layer.holder.addCallback(object : android.view.SurfaceHolder.Callback {
                 override fun surfaceCreated(holder: android.view.SurfaceHolder) {
                     main.post { holder.removeCallback(this) }
@@ -984,6 +1009,10 @@ class Media3Engine(
         }
         view.player = player
     }
+
+    /** For tests: the playback thread hangs for [ms], as in a decoder that doesn't return (report 507). */
+    @androidx.annotation.VisibleForTesting
+    fun hangPlayer(ms: Long) { android.os.Handler(player.playbackLooper).post { Thread.sleep(ms) } }
 
     /** For tests: the second player stops answering while it plays. */
     @androidx.annotation.VisibleForTesting
@@ -1083,7 +1112,7 @@ class Media3Engine(
             player.release()
             player = buildPlayer(settings)
             applyPreferences(settings)
-            boundView?.player = player
+            showPlayer()
         }
         // An archive that can't seek would start over (Media3 plays such a stream from its start): it reopens at its place.
         if (keepPlace && archiveUnseekable && player.playbackState != Player.STATE_ENDED) {
@@ -1274,13 +1303,27 @@ class Media3Engine(
         if (hlsKey in nonIdrHlsChannels || p.videoFormat == null) return
         val video = p.videoDecoderCounters?.also { it.ensureUpdated() } ?: return
         val sound = p.audioDecoderCounters?.also { it.ensureUpdated() } ?: return
-        if (video.queuedInputBufferCount != 0 || sound.queuedInputBufferCount == 0) return
+        // Sound sent undecoded (Dolby Digital) counts nothing in, only out (GitHub #221, jimmy4o4).
+        if (video.queuedInputBufferCount != 0 || sound.queuedInputBufferCount + sound.renderedOutputBufferCount == 0) return
         noteNonIdr(hlsKey)
         app.tiviate.data.EventLog.note("Player", "No picture reaches the decoder with ${p.totalBufferedDuration} ms of the stream loaded: the stream's I-frames count as keyframes for this channel")
         main.removeCallbacks(retryRunnable)
         reconnector.reset()
         rebuildAndResume()
     }
+
+    /** The decoder took a second or more of pictures and gave none: not waited for until the "stuck loading" time, 10-20 s. */
+    private fun noPictureOutput() {
+        val video = player.videoDecoderCounters?.also { it.ensureUpdated() } ?: return
+        if (decoderEachChannel || softwareVideo || settings.useTunneling || SystemClock.elapsedRealtime() - requestedAtMs < 5_000) return
+        if (video.queuedInputBufferCount < 30 || video.renderedOutputBufferCount + video.droppedBufferCount + video.skippedOutputBufferCount > 0) return
+        decoderEachChannel = true
+        app.tiviate.data.EventLog.note("Player", "The video decoder ${videoDecoderName.orEmpty()} took ${video.queuedInputBufferCount} pictures and gave none: a new one, and one for each channel from now on")
+        main.removeCallbacks(retryRunnable)
+        reconnector.reset()
+        rebuildAndResume()
+    }
+
     /** The channel playing now when its stream is HLS (read by [stuckWithData]). */
     private var hlsChannelKey: String? = null
 
@@ -1358,6 +1401,10 @@ class Media3Engine(
     @androidx.annotation.VisibleForTesting
     fun pictureCounts(): Pair<Int, Int>? = player.videoDecoderCounters?.let { it.ensureUpdated(); it.queuedInputBufferCount to it.renderedOutputBufferCount }
 
+    /** For tests: the video decoders made for the stream playing now; 0 when the last channel's was handed on. */
+    @androidx.annotation.VisibleForTesting
+    fun videoDecodersMade(): Int = player.videoDecoderCounters?.also { it.ensureUpdated() }?.decoderInitCount ?: 0
+
     /** For the log: how much each decoder took in and gave out, which shows which one a stall is in (report 318). */
     private fun decoderCounts(p: ExoPlayer): String {
         fun of(name: String, c: androidx.media3.exoplayer.DecoderCounters?) =
@@ -1408,15 +1455,7 @@ class Media3Engine(
 
     /** A new player with the decoders chosen now, carrying on where the stream was. */
     private fun rebuildAndResume() {
-        player.removeListener(listener)
-        player.release()
-        player = buildPlayer(settings)
-        applyPreferences(settings)
-        boundView?.player = player
-        audioChecked = false
-        surroundChecked = false
-        subtitlesChecked = false
-        tracksNoted = null
+        replacePlayer()
         startCurrent(keepPlace = true)
     }
 

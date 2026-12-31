@@ -10,6 +10,7 @@ All notable changes to Tiviate. Versions follow `versionName` in `app/build.grad
   quicker it is pressed, with the seek bar's own steps. One press jumps as before.
 - **The bitrate in the info bar** (Reddit, Beneficial_Pool7643): measured from what comes in, next to the resolution and
   frame rate. "OK shows the info bar" in Settings opens it with OK.
+- **The time of day when live TV is rewound** (universam1), next to how far behind live it is.
 
 ### Changed
 - **The clock over the video** (discussion #229) sits closer to the corner, without a box: white with a dark shadow.
@@ -34,11 +35,26 @@ All notable changes to Tiviate. Versions follow `versionName` in `app/build.grad
   them out without a word. They are put back in their place now.
 - **Boxes that are always a little late** (reports 514, 548) show up to 25 pictures a second instead of 10.
 - **The remote hangs on some channels** (report 507): a decoder that never answers no longer holds the next channels. The
-  player is made anew after 6 seconds, or at once when you leave the channel.
+  player is made anew after 6 seconds, or at once when you leave the channel, with a fresh screen to draw on.
+- **Channels that load and never show a picture** (reports 500, 532, 553, 564, 580, 584, 615, 621): on some boxes the
+  decoder handed on from the last channel gave no picture. The channel gets a new one after 5 seconds, and every channel
+  after it one of its own.
 - **Black between channels of different picture sizes** (Reddit, Beneficial_Pool7643): the last picture stays until the new
   one has its size.
 - **Check for updates** (Reddit, SignificanceWhole512): when GitHub's list doesn't answer, the release page is asked. A
-  download that breaks goes on where it stopped.
+  download that breaks goes on where it stopped, and one that is complete is not fetched again (reports 576, 577).
+- **Recording a Stalker channel** (report 594) ended at 0 MB: the portal is now asked for the channel's link, also when
+  the recording starts by itself.
+- **Dolby channels without a keyframe** (GitHub #221) start after 3 seconds instead of 20, also with the sound passed through.
+- **Films match the refresh rate too** (GitHub #231), not only live channels.
+- **A film no longer starts over** when the player has to be made anew (another speed, another decoder).
+- **"Change details" keeps what was typed** (discussion #233) when a playlist couldn't be loaded.
+- **The second player gets more time on slow boxes** (reports 579, 614): one slow answer no longer rules it out until the
+  app starts again.
+- **A sound track the app can't read for a moment** (reports 589, 625) reconnects instead of ending the channel.
+- **Smoother lists while a playlist updates** (Reddit, Djjubee; report 501): the update leaves the processor to the screen,
+  as the guide's already did.
+- **A long rewind of live TV** (discussion #225, universam1) no longer reconnects and jumps back to live.
 
 ## 1.6.2 — 2026-12-30
 

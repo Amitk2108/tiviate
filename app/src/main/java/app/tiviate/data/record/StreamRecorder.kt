@@ -1,5 +1,6 @@
 package app.tiviate.data.record
 
+import app.tiviate.data.stalker.StalkerLinks
 import java.io.File
 import java.io.IOException
 import java.io.OutputStream
@@ -588,7 +589,9 @@ class StreamRecorder(
         get(url, userAgent, headers).use { Fetched(it.request.url.toString(), it.body.string()) }
 
     private fun get(url: String, userAgent: String, headers: Map<String, String>): Response {
-        val request = Request.Builder().url(url).header("User-Agent", userAgent).apply { headers.forEach { (k, v) -> header(k, v) } }.build()
+        // Report 594: a Stalker channel's link is only its name; the portal gives the real one, a new one for each connection.
+        val link = if (!url.startsWith(StalkerLinks.SCHEME + "://")) url else StalkerLinks.resolve(url) ?: throw IOException("The portal gave no link")
+        val request = Request.Builder().url(link).header("User-Agent", userAgent).apply { headers.forEach { (k, v) -> header(k, v) } }.build()
         val response = http.newCall(request).execute()
         if (!response.isSuccessful) {
             response.close()

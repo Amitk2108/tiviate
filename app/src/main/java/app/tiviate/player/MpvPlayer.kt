@@ -46,11 +46,17 @@ internal class MpvPlayer(private val context: Context) {
      */
     @Volatile private var starting: java.util.concurrent.Future<*>? = null
 
+    /**
+     * A call that took longer than [WAIT_MS]. Reports 579, 614: a slow box asked for its tracks while mpv still opened its
+     * decoder, and mpv was given up on for the whole run. It gets [BUSY_MS] now, and nothing waits for it meanwhile.
+     */
+    @Volatile private var busy: java.util.concurrent.Future<*>? = null
+
     /** [block] on mpv's thread, waited for at most [waitMs]; [orElse] without mpv, when it doesn't answer in time, or during a start. */
     private fun <T> onMpv(orElse: T, waitMs: Long = WAIT_MS, block: (MPVLib) -> T): T {
         val m = mpv ?: return orElse
         if (stuck) return orElse
-        if (starting?.isDone == false) {
+        if (starting?.isDone == false || busy?.isDone == false) {
             worker.execute { runCatching { block(m) } }
             return orElse
         }
@@ -58,15 +64,22 @@ internal class MpvPlayer(private val context: Context) {
         return try {
             job.get(waitMs, java.util.concurrent.TimeUnit.MILLISECONDS)
         } catch (e: java.util.concurrent.TimeoutException) {
-            giveUp()
+            busy = job
+            worker.execute { main.post { if (active && !stuck) listener?.onTracks() } } // what wasn't known now
+            main.postDelayed({
+                if (!job.isDone && !stuck) {
+                    giveUp()
+                    if (active) listener?.onStopped(true, "mpv stopped answering")
+                }
+            }, BUSY_MS)
             orElse
         } catch (e: Exception) {
             orElse
         }
     }
 
-    /** Given up on for this run, and maybe still holding the picture's surface: the usual player needs a new one. */
-    val holdsTheScreen: Boolean get() = stuck
+    /** Given up on for this run, or not done yet, and maybe still holding the picture's surface: the usual player needs a new one. */
+    val holdsTheScreen: Boolean get() = stuck || starting?.isDone == false || busy?.isDone == false
 
     /**
      * mpv gave no answer in time. Should it come back later, it stops and lets go of the picture then: what was asked of it
@@ -105,6 +118,9 @@ internal class MpvPlayer(private val context: Context) {
     companion object {
         /** How long the screen's thread waits for one mpv call; a healthy one answers in milliseconds. */
         private const val WAIT_MS = 1_500L
+
+        /** How long a slow call may take in all before mpv counts as stuck. */
+        private const val BUSY_MS = 8_000L
 
         /** How long a start may take on mpv's own thread before mpv counts as stuck (nothing waits for it meanwhile). */
         private const val START_WAIT_MS = 20_000L
