@@ -213,7 +213,7 @@ fun PlayerScreen() {
 
     // Report 478: Android 7 boxes (and builds without libmpv for the device) get no Player card that would do nothing.
     val secondPlayerSupported = remember { app.tiviate.player.MpvPlayer.supported(context) }
-    fun optionItems(subtitle: String): List<OptionItem> {
+    fun optionItems(subtitle: String, watched: Watched): List<OptionItem> {
         fun pick(tag: String, kind: PickerKind) { vm.lastOptionTag = tag; vm.open(Overlay.Picker(kind)) }
         val ch = current
         val chKey = ch?.let { "${it.playlistId}:${it.stableKey}" }
@@ -242,7 +242,17 @@ fun PlayerScreen() {
                 }
             },
             // Discussion #184 (drnks1-rgb), #105 (RWKomov): the programme on air from its start, through the channel's archive.
-            ch?.takeIf { catchup == null }?.let { c ->
+            // The rewind window holds the start of the programme being watched: jump there.
+            watched.info?.now?.takeIf { catchup == null && startInWindow(engine.seekInfo(), it.startMs, System.currentTimeMillis()) != null }?.let { p ->
+                OptionItem("option_start_over", t("From the start"), null) {
+                    vm.lastOptionTag = "option_start_over"
+                    startInWindow(engine.seekInfo(), p.startMs, System.currentTimeMillis())?.let {
+                        vm.close()
+                        engine.seekTo(it)
+                        if (playback.isPaused) vm.togglePause()
+                    }
+                }
+            } ?: ch?.takeIf { catchup == null && watched.atMs == null }?.let { c ->
                 c.epgRef?.let(vm.nowNext::get)?.now?.takeIf {
                     app.tiviate.core.catchup.Catchup.fromStart(
                         app.tiviate.core.catchup.Catchup.effectiveType(c.catchupType, c.catchupSource, settings.catchupGuess), c.catchupSource, c.catchupDays,
@@ -393,7 +403,19 @@ fun PlayerScreen() {
                         if (channel != null) vm.tune(channel) else vm.showToast(tf("Favorites has no channel %d", place))
                     }
                 }
-            } ?: optionItems(subtitle = "").firstOrNull { it.tag == action }?.onClick?.invoke()
+            } ?: run {
+                val ref = current?.epgRef
+                val at = playedAtMs(engine.seekInfo(), System.currentTimeMillis())
+                val onAir = ref?.let(vm.nowNext::get)
+                fun invoke(watched: Watched) { optionItems(subtitle = "", watched).firstOrNull { it.tag == action }?.onClick?.invoke() }
+                // Rewound live TV: "From the start" means the programme being watched, looked up first.
+                if (action == "option_start_over" && at != null && ref != null && catchup == null) {
+                    keyScope.launch {
+                        val found = vm.programmesAt(ref, at)
+                        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) { invoke(Watched(found, at)) }
+                    }
+                } else invoke(Watched(onAir, null))
+            }
         }
     }
 
@@ -675,18 +697,21 @@ fun PlayerScreen() {
             Overlay.None -> Unit
             Overlay.Banner -> bannerChannel?.let {
                 Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Bottom, horizontalAlignment = Alignment.CenterHorizontally) {
+                    val onAir = it.epgRef?.let(vm.nowNext::get)
+                    val watched = if (pending == null && catchup == null) rememberWatched(engine, it.epgRef, onAir, vm::programmesAt) else Watched(onAir, null)
                     ZapBanner(
-                        it, it.epgRef?.let(vm.nowNext::get), playback, settings.showChannelNumbers, requestInfo = { ref -> vm.loadNowNext(listOf(ref)) },
+                        it, watched.info, playback, settings.showChannelNumbers, requestInfo = { ref -> vm.loadNowNext(listOf(ref)) },
                         source = playingFrom?.takeIf { pending == null }?.let { from ->
                             // A link of the same channel (multi-source) shows as a line; another playlist keeps its name.
                             if (from.playlist.id == current?.playlistId && sourceCount > 1) tf("Link %d", vm.currentLine())
                             else tf("Playing from %s", from.playlist.name)
                         }
                             ?: if (settings.showPlaylistAndGroup) listOfNotNull(playlist?.name, it.groupName).joinToString("  ·  ") else null,
-                        above = { SeekBar(engine, interactive = false, span = catchup?.let { it.startMs to it.stopMs }) },
+                        above = { SeekBar(engine, interactive = false, span = catchup?.let { it.startMs to it.stopMs }, programmes = it.epgRef?.takeIf { pending == null }?.let { ref -> { from, to -> vm.programmesBetween(ref, from, to) } }) },
                         catchup = catchup,
                         number = bannerPlace,
                         seekable = seekShown,
+                        playedAtMs = watched.atMs,
                     )
                 }
             }
@@ -798,9 +823,12 @@ fun PlayerScreen() {
             Overlay.Options -> {
                 val ch = current
                 val subtitle = remember(playback.channelKey, overlay, playback.tracksVersion) { engine.textTracks().firstOrNull { it.selected }?.label ?: t("Off") }
+                val onAir = ch?.epgRef?.let(vm.nowNext::get)
+                val watched = if (catchup == null) rememberWatched(engine, ch?.epgRef, onAir, vm::programmesAt) else Watched(onAir, null)
                 OptionsPanel(
                     channel = ch,
-                    info = ch?.epgRef?.let(vm.nowNext::get),
+                    info = watched.info,
+                    playedAtMs = watched.atMs,
                     playback = playback,
                     showNumber = settings.showChannelNumbers,
                     requestInfo = { ref -> vm.loadNowNext(listOf(ref)) },
@@ -812,11 +840,12 @@ fun PlayerScreen() {
                         SeekBar(
                             engine, onUse = { lastInputAt = SystemClock.uptimeMillis() }, span = catchup?.let { it.startMs to it.stopMs },
                             onLive = { vm.close(); ch?.let { graph.player.tune(it, playlist?.userAgent) } },
+                            programmes = ch?.epgRef?.let { ref -> { from, to -> vm.programmesBetween(ref, from, to) } },
                         )
                     },
                     catchup = catchup,
                     number = bannerPlace.takeIf { ch?.id == bannerChannel?.id },
-                    options = optionItems(subtitle).filter { (if (it.tag.startsWith("option_recent_")) "option_previous" else it.tag) !in settings.hiddenOptionCards }
+                    options = optionItems(subtitle, watched).filter { (if (it.tag.startsWith("option_recent_")) "option_previous" else it.tag) !in settings.hiddenOptionCards }
                         .sortedBy { optionOrder(settings.optionCards, it.tag) },
                     wrap = settings.wrapLists,
                     source = if (settings.showPlaylistAndGroup) listOfNotNull(playlist?.name, ch?.groupName).joinToString("  ·  ").ifEmpty { null } else null,

@@ -27,6 +27,7 @@ import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -42,15 +43,18 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Icon
 import androidx.tv.material3.Text
+import app.tiviate.data.db.ProgrammeEntity
 import app.tiviate.player.PlaybackEngine
 import app.tiviate.player.SeekInfo
 import app.tiviate.ui.FormFactor
 import app.tiviate.ui.LocalFormFactor
 import app.tiviate.ui.components.FocusSurface
 import app.tiviate.ui.components.ProgressLine
+import app.tiviate.ui.components.formatTime
 import app.tiviate.ui.t
 import app.tiviate.ui.theme.Tokens
 import kotlinx.coroutines.delay
@@ -87,6 +91,8 @@ fun SeekBar(
     onUse: () -> Unit = {},
     span: Pair<Long, Long>? = null,
     onLive: (() -> Unit)? = null,
+    /** The channel's programmes between two times: live TV's rewind window then shows where each begins. */
+    programmes: (suspend (Long, Long) -> List<ProgrammeEntity>)? = null,
 ) {
     var info by remember { mutableStateOf(engine.seekInfo()) }
     var dragged by remember { mutableStateOf<Float?>(null) }
@@ -139,6 +145,26 @@ fun SeekBar(
         seekLabels(i, draggedMs, nowMs = System.currentTimeMillis())
     }
     val label = TextStyle(color = Tokens.Text, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.Medium)
+
+    val load by rememberUpdatedState(programmes.takeIf { span == null && i.live })
+    val windowMs by rememberUpdatedState(i.durationMs)
+    var aired by remember { mutableStateOf(emptyList<ProgrammeEntity>()) }
+    LaunchedEffect(load != null) {
+        while (true) {
+            val now = System.currentTimeMillis()
+            aired = load?.invoke(now - windowMs, now).orEmpty()
+            delay(30_000)
+        }
+    }
+    val segments = if (load == null) emptyList() else seekSegments(aired, i.durationMs, System.currentTimeMillis())
+    // A finger drag only seeks on release: the programme under the thumb is named meanwhile.
+    val look = (fraction + SLACK_MS.toFloat() / i.durationMs.coerceAtLeast(1)).coerceAtMost(1f)
+    segments.lastOrNull { dragged != null && look >= it.from }?.takeIf { look <= it.to }?.let {
+        Text(
+            "${formatTime(it.programme.startMs)} – ${formatTime(it.programme.stopMs)}  ${it.programme.title}",
+            style = label, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.testTag("seek_programme"),
+        )
+    }
 
     Row(modifier.fillMaxWidth().testTag("seek_bar"), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         if (interactive && !tv) SeekButton(Icons.Rounded.Replay10, t("Back 10 seconds"), "seek_back") { jump(-STEP_MS) }
@@ -193,6 +219,10 @@ fun SeekBar(
             contentAlignment = Alignment.CenterStart,
         ) {
             ProgressLine(fraction.coerceIn(0f, 1f), height = 4.dp)
+            // Where one programme ends and the next begins.
+            segments.flatMap { listOf(it.from, it.to) }.distinct().filter { it > 0f && it < 1f }.forEach {
+                Box(Modifier.offset(x = maxWidth * it - 1.dp).size(width = 2.dp, height = 14.dp).background(Tokens.Text))
+            }
             val thumb = if (dragged != null || focused) 18.dp else 14.dp
             Box(Modifier.offset(x = (maxWidth - thumb) * fraction.coerceIn(0f, 1f)).size(thumb).background(Tokens.Cyan, CircleShape))
         }
@@ -208,6 +238,17 @@ fun SeekBar(
         if (interactive && !tv) SeekButton(Icons.Rounded.Forward10, t("Forward 10 seconds"), "seek_forward") { jump(STEP_MS) }
         if (interactive && !tv && span != null && onLive != null) LiveButton(label) { onUse(); onLive() }
     }
+}
+
+/** A programme's place on the rewind window's line, 0..1. */
+internal data class SeekSegment(val programme: ProgrammeEntity, val from: Float, val to: Float)
+
+internal fun seekSegments(programmes: List<ProgrammeEntity>, windowMs: Long, nowMs: Long): List<SeekSegment> {
+    if (windowMs <= 0) return emptyList()
+    val start = nowMs - windowMs
+    fun place(ms: Long) = ((ms - start).toFloat() / windowMs).coerceIn(0f, 1f)
+    return programmes.filter { it.stopMs > start && it.startMs < nowMs }.sortedBy { it.startMs }
+        .map { SeekSegment(it, place(it.startMs), place(it.stopMs)) }
 }
 
 /** Behind the live picture: live TV the viewer paused or rewound, or a programme from the archive ([archive]). */

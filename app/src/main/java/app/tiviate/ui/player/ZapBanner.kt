@@ -53,6 +53,7 @@ fun ZapBanner(
     above: @Composable () -> Unit = {},
     /** The seek bar shows (a channel that can be rewound): the programme's own progress line is left out (#150). */
     seekable: Boolean = false,
+    playedAtMs: Long? = null,
 ) {
     LaunchedEffect(channel.epgRef) { channel.epgRef?.let(requestInfo) }
     val now = rememberNow()
@@ -66,7 +67,7 @@ fun ZapBanner(
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             above()
-            ChannelInfo(channel, info, playback, showNumber, now, source, catchup, number, seekable)
+            ChannelInfo(channel, info, playback, showNumber, playedAtMs ?: now, source, catchup, number, seekable)
         }
     }
 }
