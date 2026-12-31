@@ -97,6 +97,21 @@ class HlsAsTsDataSourceTest {
         assertEquals(listOf(2_000L, 2_000L, 1_000L), waits)
     }
 
+    /** Report 662: two servers behind one address numbered the same parts differently, and parts came twice or never. */
+    @Test
+    fun partsNumberedDifferentlyByAnotherServerComeOnce() {
+        (7..12).forEach { segment(it) }
+        lists["/live.m3u8"] = ArrayDeque(
+            listOf(
+                list(7, 7..9),
+                list(4, 8..10), // the other server: part 8 is its number 4
+                list(9, 9..11),
+                list(6, 10..12, ended = true),
+            ),
+        )
+        assertArrayEquals((7..12).map { segmentBytes(it) }.reduce(ByteArray::plus), readAll("/live.m3u8"))
+    }
+
     @Test
     fun aLiveListStartsWherePlayersJoin() {
         (0..5).forEach { segment(it) }

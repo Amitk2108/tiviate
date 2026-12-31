@@ -83,14 +83,15 @@ internal class MpvPlayer(private val context: Context) {
 
     /**
      * mpv gave no answer in time. Should it come back later, it stops and lets go of the picture then: what was asked of it
-     * before (a channel to open) would otherwise still run, and play over the channel on screen.
+     * before (a channel to open) would otherwise still run, and play over the channel on screen. Then it is as after any other
+     * stop, and can be used again: report 654's box was only slow, and lost its second player for the rest of the run.
      */
     private fun giveUp() {
         stuck = true
         surface = null
         app.tiviate.data.EventLog.problem("Player", "The second player stopped answering; the usual player takes the channels")
         val m = mpv ?: return
-        worker.execute { runCatching { m.command(arrayOf("stop")); m.setPropertyString("vo", "null"); m.setOptionString("force-window", "no"); m.detachSurface() } }
+        worker.execute { runCatching { m.command(arrayOf("stop")); m.setPropertyString("vo", "null"); m.setOptionString("force-window", "no"); m.detachSurface() }.onSuccess { stuck = false } }
     }
 
     /** For tests: mpv's thread hangs for [ms], as on the TVs of reports 489 and 496. */

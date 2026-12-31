@@ -1550,5 +1550,12 @@
 "A channel that loads but shows no picture gets a new video decoder, and a player that hangs no longer blocks the next channels.": "Kanava, joka latautuu mutta ei näytä kuvaa, saa uuden videodekooderin, eikä jumittunut soitin enää estä seuraavia kanavia.",
 "Info bar and volume": "Tietopalkki ja äänenvoimakkuus",
 "The info bar shows the bitrate, and it appears when you pick a channel from the list. Volume up and down can be put on the remote's buttons.": "Tietopalkki näyttää bittinopeuden ja tulee esiin, kun valitset kanavan luettelosta. Äänenvoimakkuuden lisäys ja vähennys voidaan asettaa kaukosäätimen painikkeisiin.",
-"Recording Stalker channels, the update check, Assign guide, long channel lists, and refresh rate matching for films.": "Stalker-kanavien tallennus, päivitysten haku, ohjelmaoppaan liittäminen, pitkät kanavaluettelot ja elokuvien virkistystaajuus."
+"Recording Stalker channels, the update check, Assign guide, long channel lists, and refresh rate matching for films.": "Stalker-kanavien tallennus, päivitysten haku, ohjelmaoppaan liittäminen, pitkät kanavaluettelot ja elokuvien virkistystaajuus.",
+"Films in M3U playlists": "Elokuvat M3U-listoissa",
+"Films and series in an M3U playlist now show in Movies & Series.": "M3U-listan elokuvat ja sarjat näkyvät nyt kohdassa Elokuvat ja sarjat.",
+"The Sports page works again": "Urheilusivu toimii taas",
+"For some competitions the Sports page closed the app. That is fixed.": "Joidenkin kilpailujen kohdalla urheilusivu sulki sovelluksen. Se on korjattu.",
+"A steadier picture": "Vakaampi kuva",
+"On some boxes a channel played in slow motion, or its picture stopped after changing channels. The picture now catches up, or gets a new video decoder.": "Joillakin laitteilla kanava toistui hidastettuna tai kuva pysähtyi kanavanvaihdon jälkeen. Kuva saa nyt viiveen kiinni tai saa uuden videodekooderin.",
+"Stalker portals that stopped, recordings, guide matching, damaged sound and the second player.": "Pysähtyneet Stalker-portaalit, tallennukset, ohjelmaoppaan yhdistäminen, vioittunut ääni ja toinen soitin."
 }

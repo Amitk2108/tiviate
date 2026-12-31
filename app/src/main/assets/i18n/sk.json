@@ -1551,5 +1551,12 @@
 "A channel that loads but shows no picture gets a new video decoder, and a player that hangs no longer blocks the next channels.": "Kanál, ktorý sa načíta, ale neukáže obraz, dostane nový dekodér videa a zaseknutý prehrávač už neblokuje ďalšie kanály.",
 "Info bar and volume": "Informačná lišta a hlasitosť",
 "The info bar shows the bitrate, and it appears when you pick a channel from the list. Volume up and down can be put on the remote's buttons.": "Informačná lišta ukazuje dátový tok a objaví sa, keď vyberiete kanál zo zoznamu. Zvýšenie a zníženie hlasitosti možno dať na tlačidlá ovládača.",
-"Recording Stalker channels, the update check, Assign guide, long channel lists, and refresh rate matching for films.": "Nahrávanie kanálov Stalker, kontrola aktualizácií, priradenie programu, dlhé zoznamy kanálov a obnovovacia frekvencia pri filmoch."
+"Recording Stalker channels, the update check, Assign guide, long channel lists, and refresh rate matching for films.": "Nahrávanie kanálov Stalker, kontrola aktualizácií, priradenie programu, dlhé zoznamy kanálov a obnovovacia frekvencia pri filmoch.",
+"Films in M3U playlists": "Filmy v zoznamoch M3U",
+"Films and series in an M3U playlist now show in Movies & Series.": "Filmy a seriály v zozname M3U sa teraz zobrazujú v časti Filmy a seriály.",
+"The Sports page works again": "Stránka Šport opäť funguje",
+"For some competitions the Sports page closed the app. That is fixed.": "Pri niektorých súťažiach stránka Šport zavrela aplikáciu. Je to opravené.",
+"A steadier picture": "Stabilnejší obraz",
+"On some boxes a channel played in slow motion, or its picture stopped after changing channels. The picture now catches up, or gets a new video decoder.": "Na niektorých zariadeniach išiel kanál spomalene alebo sa obraz po prepnutí zastavil. Obraz teraz oneskorenie dobehne, alebo dostane nový dekodér videa.",
+"Stalker portals that stopped, recordings, guide matching, damaged sound and the second player.": "Portály Stalker, ktoré prestávali fungovať, nahrávky, priradenie programu, poškodený zvuk a druhý prehrávač."
 }

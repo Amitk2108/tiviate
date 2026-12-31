@@ -56,7 +56,7 @@ data class VodPlay(
 /** A Continue watching card: where the viewer stopped, or ([next]) the episode after the one they finished. */
 data class Resume(val progress: WatchProgressEntity, val next: VodPlay? = null)
 
-/** Movies & Series of Xtream accounts: details and episodes on demand, and where the viewer stopped. */
+/** Movies & Series of Xtream accounts, portals and M3U lists: details and episodes on demand, and where the viewer stopped. */
 class LibraryRepository(
     private val db: TiviateDatabase,
     private val http: OkHttpClient,
@@ -84,8 +84,8 @@ class LibraryRepository(
 
     /** With [offline], only what was kept before (nothing: empty details), the provider isn't asked. */
     suspend fun movieDetails(p: PlaylistEntity, streamId: Long, offline: Boolean = false): XtreamDetails = withContext(Dispatchers.IO) {
-        // shortcut: a portal's film list has no separate details call here; the page shows what the list gave.
-        if (p.type == PlaylistType.STALKER) return@withContext XtreamDetails()
+        // shortcut: a portal's film list has no separate details call here; the page shows what the list gave. An M3U list has none.
+        if (libraryCreds(p) == null) return@withContext XtreamDetails()
         // Kept a week (a film on My list: for good): the home's large picture and the film's page show at once.
         val key = "${p.id}|$streamId"
         val now = System.currentTimeMillis()
@@ -110,6 +110,10 @@ class LibraryRepository(
      * episodes in the database until the provider adds new ones, so it is asked once per change.
      */
     suspend fun seriesInfo(p: PlaylistEntity, seriesId: Long, client: OkHttpClient = http): XtreamSeriesInfo = withContext(Dispatchers.IO) {
+        val listed = db.vod().listEpisodes(p.id, seriesId)
+        if (listed.isNotEmpty()) return@withContext XtreamSeriesInfo(XtreamDetails(), listed.map {
+            XtreamEpisode(it.episodeId, it.season, it.episode, it.title.ifEmpty { app.tiviate.ui.tf("Episode %d", it.episode) }, it.link, null, null, null)
+        })
         val saved = p.type != PlaylistType.STALKER && db.vod().isMarked(p.id, seriesKey(seriesId), MY_LIST).first()
         val prefix = "${p.id}|$seriesId|"
         val lastModified = db.vod().seriesItem(p.id, seriesId)?.lastModified
@@ -143,13 +147,17 @@ class LibraryRepository(
             // A portal film keeps the portal's command where an Xtream film keeps its file type (GitHub #108).
             VodPlay(p.id, movieKey(m.streamId), m.name, m.poster, app.tiviate.data.stalker.StalkerLinks.vod(p.id, m.extension), null, startAtMs, portalAgent(p))
         } else {
-            VodPlay(p.id, movieKey(m.streamId), m.name, m.poster, XtreamUrls.movie(creds(p), m.streamId, m.extension), null, startAtMs, p.userAgent)
+            VodPlay(p.id, movieKey(m.streamId), m.name, m.poster, ownLink(m.extension) ?: XtreamUrls.movie(creds(p), m.streamId, m.extension), null, startAtMs, ownAgent(m.extension) ?: p.userAgent)
         }
+
+    /** A title of an M3U list keeps its whole link, and its own User-Agent after a "|", where an Xtream one keeps its file type. */
+    private fun ownLink(extension: String) = extension.takeIf { "://" in it }?.substringBefore('|')
+    private fun ownAgent(extension: String) = extension.takeIf { "://" in it }?.substringAfter('|', "")?.ifEmpty { null }
 
     fun episodePlay(p: PlaylistEntity, seriesId: Long, seriesName: String, e: XtreamEpisode, poster: String?, startAtMs: Long) = VodPlay(
         p.id, episodeKey(e.id), "$seriesName · S${e.season} E${e.episode} · ${e.title}", e.image ?: poster,
-        if (p.type == PlaylistType.STALKER) app.tiviate.data.stalker.StalkerLinks.vod(p.id, e.extension, e.episode) else XtreamUrls.episode(creds(p), e.id, e.extension),
-        seriesId, startAtMs, if (p.type == PlaylistType.STALKER) portalAgent(p) else p.userAgent,
+        if (p.type == PlaylistType.STALKER) app.tiviate.data.stalker.StalkerLinks.vod(p.id, e.extension, e.episode) else ownLink(e.extension) ?: XtreamUrls.episode(creds(p), e.id, e.extension),
+        seriesId, startAtMs, if (p.type == PlaylistType.STALKER) portalAgent(p) else ownAgent(e.extension) ?: p.userAgent,
         seriesName = seriesName, season = e.season, episode = e.episode,
     )
 
@@ -274,7 +282,9 @@ class LibraryRepository(
         val playlist = db.playlists().get(p.playlistId) ?: return null
         val series = db.vod().seriesItem(p.playlistId, p.seriesId ?: return null) ?: return null
         // A new login or user agent changes the links: asked again.
-        val key = "${p.playlistId}:${series.seriesId}:${p.itemKey}:${series.lastModified}:${libraryCreds(playlist).hashCode()}:${playlist.userAgent}"
+        val key = "${p.playlistId}:${series.seriesId}:${p.itemKey}:${series.lastModified}:${libraryCreds(playlist).hashCode()}:${playlist.userAgent}" +
+            // An M3U list's own episode: its link may be another one after each update.
+            (if (playlist.type != PlaylistType.STALKER && libraryCreds(playlist) == null) ":${series.syncStamp}" else "")
         return NextUpAsk(playlist, series, p.itemKey, key, p.updatedAt)
     }
 

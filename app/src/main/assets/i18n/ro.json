@@ -1546,5 +1546,12 @@
 "A channel that loads but shows no picture gets a new video decoder, and a player that hangs no longer blocks the next channels.": "Un canal care se încarcă, dar nu arată imagine primește un nou decodor video, iar un player blocat nu mai oprește canalele următoare.",
 "Info bar and volume": "Bara de informații și volumul",
 "The info bar shows the bitrate, and it appears when you pick a channel from the list. Volume up and down can be put on the remote's buttons.": "Bara de informații arată rata de biți și apare când alegi un canal din listă. Volumul mai tare și mai încet poate fi pus pe butoanele telecomenzii.",
-"Recording Stalker channels, the update check, Assign guide, long channel lists, and refresh rate matching for films.": "Înregistrarea canalelor Stalker, căutarea de actualizări, atribuirea ghidului, liste lungi de canale și rata de reîmprospătare la filme."
+"Recording Stalker channels, the update check, Assign guide, long channel lists, and refresh rate matching for films.": "Înregistrarea canalelor Stalker, căutarea de actualizări, atribuirea ghidului, liste lungi de canale și rata de reîmprospătare la filme.",
+"Films in M3U playlists": "Filme din listele M3U",
+"Films and series in an M3U playlist now show in Movies & Series.": "Filmele și serialele dintr-o listă M3U apar acum în Filme și seriale.",
+"The Sports page works again": "Pagina Sport funcționează din nou",
+"For some competitions the Sports page closed the app. That is fixed.": "La unele competiții, pagina Sport închidea aplicația. S-a remediat.",
+"A steadier picture": "O imagine mai stabilă",
+"On some boxes a channel played in slow motion, or its picture stopped after changing channels. The picture now catches up, or gets a new video decoder.": "Pe unele dispozitive un canal rula cu încetinitorul sau imaginea se oprea după schimbarea canalului. Acum imaginea recuperează întârzierea sau primește un decodor video nou.",
+"Stalker portals that stopped, recordings, guide matching, damaged sound and the second player.": "Portaluri Stalker care se opreau, înregistrări, asocierea ghidului, sunet deteriorat și al doilea player."
 }

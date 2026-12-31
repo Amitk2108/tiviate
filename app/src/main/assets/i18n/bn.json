@@ -1551,5 +1551,12 @@
 "A channel that loads but shows no picture gets a new video decoder, and a player that hangs no longer blocks the next channels.": "যে চ্যানেল লোড হয় কিন্তু ছবি দেখায় না, সেটি নতুন ভিডিও ডিকোডার পায়, আর আটকে যাওয়া প্লেয়ার পরের চ্যানেলগুলো আর থামায় না।",
 "Info bar and volume": "তথ্য বার ও ভলিউম",
 "The info bar shows the bitrate, and it appears when you pick a channel from the list. Volume up and down can be put on the remote's buttons.": "তথ্য বারে বিটরেট দেখা যায়, আর তালিকা থেকে চ্যানেল বাছলে বারটি আসে। রিমোটের বোতামে ভলিউম বাড়ানো ও কমানো রাখা যায়।",
-"Recording Stalker channels, the update check, Assign guide, long channel lists, and refresh rate matching for films.": "Stalker চ্যানেল রেকর্ড, আপডেট খোঁজা, গাইড নির্ধারণ, লম্বা চ্যানেল তালিকা এবং সিনেমার রিফ্রেশ রেট মেলানো।"
+"Recording Stalker channels, the update check, Assign guide, long channel lists, and refresh rate matching for films.": "Stalker চ্যানেল রেকর্ড, আপডেট খোঁজা, গাইড নির্ধারণ, লম্বা চ্যানেল তালিকা এবং সিনেমার রিফ্রেশ রেট মেলানো।",
+"Films in M3U playlists": "M3U প্লেলিস্টের সিনেমা",
+"Films and series in an M3U playlist now show in Movies & Series.": "M3U প্লেলিস্টের সিনেমা ও সিরিজ এখন মুভি ও সিরিজ-এ দেখা যায়।",
+"The Sports page works again": "স্পোর্টস পেজ আবার চলছে",
+"For some competitions the Sports page closed the app. That is fixed.": "কিছু প্রতিযোগিতায় স্পোর্টস পেজ অ্যাপ বন্ধ করে দিত। তা ঠিক করা হয়েছে।",
+"A steadier picture": "আরও স্থির ছবি",
+"On some boxes a channel played in slow motion, or its picture stopped after changing channels. The picture now catches up, or gets a new video decoder.": "কিছু বক্সে চ্যানেল ধীর গতিতে চলত বা চ্যানেল বদলের পরে ছবি থেমে যেত। এখন ছবি সময় ধরে ফেলে বা নতুন ভিডিও ডিকোডার পায়।",
+"Stalker portals that stopped, recordings, guide matching, damaged sound and the second player.": "থেমে যাওয়া Stalker পোর্টাল, রেকর্ডিং, গাইড মেলানো, নষ্ট শব্দ এবং দ্বিতীয় প্লেয়ার।"
 }

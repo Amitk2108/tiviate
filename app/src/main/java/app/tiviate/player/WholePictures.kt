@@ -36,7 +36,7 @@ import androidx.media3.extractor.ts.TsPayloadReader
  */
 @UnstableApi
 internal class WholePictureReaders(private val inner: TsPayloadReader.Factory, private val joinFields: Boolean = false) : TsPayloadReader.Factory {
-    constructor(flags: Int, subtitleFormats: List<Format>, joinFields: Boolean = false) : this(DefaultTsPayloadReaderFactory(flags, subtitleFormats), joinFields)
+    constructor(flags: Int, subtitleFormats: List<Format>, joinFields: Boolean = false) : this(DolbyGuardReaders(DefaultTsPayloadReaderFactory(flags, subtitleFormats)), joinFields)
 
     override fun createInitialPayloadReaders() = inner.createInitialPayloadReaders()
 

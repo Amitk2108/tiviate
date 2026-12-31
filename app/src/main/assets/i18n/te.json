@@ -1551,5 +1551,12 @@
 "A channel that loads but shows no picture gets a new video decoder, and a player that hangs no longer blocks the next channels.": "లోడ్ అయినా చిత్రం చూపని ఛానెల్‌కు కొత్త వీడియో డీకోడర్ వస్తుంది, ఆగిపోయిన ప్లేయర్ తర్వాతి ఛానెళ్లను ఇక అడ్డుకోదు.",
 "Info bar and volume": "సమాచార పట్టీ, ధ్వని",
 "The info bar shows the bitrate, and it appears when you pick a channel from the list. Volume up and down can be put on the remote's buttons.": "సమాచార పట్టీ బిట్‌రేట్ చూపుతుంది, జాబితా నుండి ఛానెల్ ఎంచుకున్నప్పుడు కనిపిస్తుంది. ధ్వని పెంచడం, తగ్గించడం రిమోట్ బటన్లపై పెట్టవచ్చు.",
-"Recording Stalker channels, the update check, Assign guide, long channel lists, and refresh rate matching for films.": "Stalker ఛానెళ్ల రికార్డింగ్, అప్‌డేట్ తనిఖీ, గైడ్ కేటాయింపు, పొడవైన ఛానెల్ జాబితాలు, సినిమాలకు రిఫ్రెష్ రేటు."
+"Recording Stalker channels, the update check, Assign guide, long channel lists, and refresh rate matching for films.": "Stalker ఛానెళ్ల రికార్డింగ్, అప్‌డేట్ తనిఖీ, గైడ్ కేటాయింపు, పొడవైన ఛానెల్ జాబితాలు, సినిమాలకు రిఫ్రెష్ రేటు.",
+"Films in M3U playlists": "M3U ప్లేజాబితాల్లోని సినిమాలు",
+"Films and series in an M3U playlist now show in Movies & Series.": "M3U ప్లేజాబితాలోని సినిమాలు, సిరీస్ ఇప్పుడు సినిమాలు & సిరీస్ లో కనిపిస్తాయి.",
+"The Sports page works again": "స్పోర్ట్స్ పేజీ మళ్లీ పనిచేస్తుంది",
+"For some competitions the Sports page closed the app. That is fixed.": "కొన్ని పోటీలతో స్పోర్ట్స్ పేజీ యాప్‌ను మూసేసేది. అది సరిచేయబడింది.",
+"A steadier picture": "మరింత స్థిరమైన చిత్రం",
+"On some boxes a channel played in slow motion, or its picture stopped after changing channels. The picture now catches up, or gets a new video decoder.": "కొన్ని బాక్సుల్లో ఛానెల్ నెమ్మదిగా నడిచేది లేదా ఛానెల్ మార్చాక చిత్రం ఆగిపోయేది. ఇప్పుడు చిత్రం సమయాన్ని అందుకుంటుంది లేదా కొత్త వీడియో డీకోడర్ పొందుతుంది.",
+"Stalker portals that stopped, recordings, guide matching, damaged sound and the second player.": "ఆగిపోయే Stalker పోర్టల్‌లు, రికార్డింగ్‌లు, గైడ్ సరిపోల్చడం, పాడైన ధ్వని, రెండో ప్లేయర్."
 }

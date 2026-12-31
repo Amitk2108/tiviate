@@ -96,6 +96,36 @@ class StalkerSyncTest {
         assertTrue(List(h.server.requestCount) { h.server.takeRequest().path.orEmpty() }.none { "do_auth" in it })
     }
 
+    /** Report 656: a portal that gives nothing after the short profile gets all that a box's own page sends, in its order. */
+    @Test
+    fun aPortalThatGivesNothingGetsTheWholeProfileOnce() = runBlocking {
+        portalAnswers()
+        val channels = h.routes.getValue("/portal.php?type=itv&action=get_all_channels")
+        var handshakes = 0
+        h.routes["/portal.php?type=stb&action=handshake"] = { handshakes++; answer("""{"token":"T$handshakes","random":"r1"}""") }
+        h.routes["/portal.php?type=itv&action=get_all_channels"] = { if (handshakes < 3) MockResponse().setBody("Authorization failed.") else channels() }
+        syncer.sync(playlist())
+        val profiles = List(h.server.requestCount) { h.server.takeRequest().path.orEmpty() }.filter { "action=get_profile" in it }
+        assertEquals("the short one twice, then the whole one", listOf(false, false, true), profiles.map { "&ver=ImageDescription" in it && "metrics=" in it })
+        assertTrue(profiles.last(), "auth_second_step=0" in profiles.last() && "r1" in profiles.last())
+        h.routes["/portal.php?type=itv&action=create_link"] = { answer("""{"cmd":"ffmpeg http://s.tv/10.ts"}""") }
+        portal.link(h.url("/c/"), "00:1A:79:00:00:01", "ffmpeg http://localhost/ch/10_", null)
+        assertEquals("the session stays", 3, handshakes)
+    }
+
+    @Test
+    fun aPortalThatWantsALoginOrRefusesTheBoxSaysSoInItsWords() = runBlocking {
+        portalAnswers()
+        h.routes["/portal.php?type=itv&action=get_all_channels"] = { MockResponse().setBody("Authorization failed.") }
+        suspend fun reason(): String? = try { syncer.sync(playlist()); null } catch (e: SyncException) { e.message }
+        h.routes["/portal.php?type=stb&action=get_profile"] = { answer("""{"status":2,"msg":"Login"}""") }
+        assertTrue(reason().orEmpty().contains("username and password"))
+        h.routes["/portal.php?type=stb&action=get_profile"] = { answer("""{"status":1,"msg":"Device conflict<br>00:1A:79:00:00:01"}""") }
+        assertEquals("The portal refused this box: Device conflict •", reason())
+        h.routes["/portal.php?type=stb&action=get_profile"] = { answer("""{"id":"1"}""") }
+        assertTrue(reason().orEmpty().contains("MAC"))
+    }
+
     @Test
     fun withoutASerialNumberTheProfileIsAsBefore() = runBlocking {
         portalAnswers()
@@ -137,6 +167,34 @@ class StalkerSyncTest {
         }
         assertEquals("http://edge.tv/live/10.ts?play_token=new", portal.link(h.url("/c/"), "00:1A:79:00:00:01", "ffmpeg http://localhost/ch/10_", null))
         assertEquals(2, tokens)
+    }
+
+    /** GitHub #142: "one day no problem, next day the portal stops": yesterday's token refused with an HTTP error. */
+    @Test
+    fun aTokenRefusedWithAnErrorGetsOneNewHandshake() {
+        portalAnswers()
+        var refuse = false
+        h.routes["/portal.php?type=itv&action=create_link"] = {
+            if (refuse) { refuse = false; MockResponse().setResponseCode(403) } else answer("""{"cmd":"ffmpeg http://edge.tv/live/10.ts?play_token=t$tokens"}""")
+        }
+        fun link() = portal.link(h.url("/c/"), "00:1A:79:00:00:01", "ffmpeg http://localhost/ch/10_", null)
+        assertEquals("http://edge.tv/live/10.ts?play_token=t1", link())
+        refuse = true
+        assertEquals("http://edge.tv/live/10.ts?play_token=t2", link())
+        assertEquals(2, tokens)
+    }
+
+    /** The same, when the portal still answers but its links are refused: only an old session is given up. */
+    @Test
+    fun refusedLinksGiveUpAnOldSession() {
+        portalAnswers()
+        h.routes["/portal.php?type=itv&action=create_link"] = { answer("""{"cmd":"ffmpeg http://edge.tv/live/10.ts?play_token=t$tokens"}""") }
+        fun link() = portal.link(h.url("/c/"), "00:1A:79:00:00:01", "ffmpeg http://localhost/ch/10_", null)
+        link()
+        portal.renew(h.url("/c/"), "00:1A:79:00:00:01", null)
+        assertEquals("a young session stays", "http://edge.tv/live/10.ts?play_token=t1", link())
+        portal.renew(h.url("/c/"), "00:1A:79:00:00:01", null, olderThanMs = 0)
+        assertEquals("http://edge.tv/live/10.ts?play_token=t2", link())
     }
 
     @Test

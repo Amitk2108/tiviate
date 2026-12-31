@@ -352,7 +352,13 @@ private fun GuideScreenBody() {
         if (native.action != AndroidKeyEvent.ACTION_DOWN) return false
         when (code) {
             AndroidKeyEvent.KEYCODE_DPAD_UP -> when {
-                tabsFocused -> Unit
+                // "Loop lists" (Reddit, Djjubee): Up on the first row is the tabs' key, so Up once more goes round to the last row.
+                tabsFocused -> if (settings.wrapLists && !listView && native.repeatCount == 0 && items.itemCount > 1) {
+                    val last = items.itemCount - 1
+                    tabsFocused = false
+                    state.focusRow(last, rowProgrammes(last))
+                    scope.launch { listState.scrollToItem(last) }
+                }
                 listIndex <= 0 -> tabsFocused = true
                 else -> listIndex--
             }

@@ -22,8 +22,11 @@ class EpgMatcher(private val loose: Boolean = false, private val idOnly: Boolean
     /** GitHub #114: ids without a feed ("arte.de" for iptv-org's "arte.de@SD"), when the exact id isn't there. */
     private val byBase = HashMap<String, Candidate>()
     private val byName = HashMap<String, Candidate>()
-    /** Loose: each long name with one letter left out, to the names it came from. */
-    private val byDeletion = HashMap<String, MutableSet<String>>()
+    /**
+     * Loose: each long name under its first and its second half, as a name one letter away has one of the two unchanged.
+     * (It was under every way to leave one letter out: some 4 KB a name, and a big guide filled the app's memory, report 648.)
+     */
+    private val byHalf = HashMap<String, MutableList<String>>()
 
     fun add(sourceId: Long, priority: Int, channel: XmltvChannel) {
         val candidate = Candidate(priority, EpgRef(sourceId, channel.id))
@@ -32,8 +35,8 @@ class EpgMatcher(private val loose: Boolean = false, private val idOnly: Boolean
         feedless(id)?.let { offer(byBase, it, candidate) }
         for (name in channel.displayNames) {
             for (key in keys(name)) {
+                if (loose && key.length >= MIN_CLOSE && key !in byName) halves(key, key.length).forEach { byHalf.getOrPut(it) { ArrayList(1) } += key }
                 offer(byName, key, candidate)
-                if (loose && key.length >= MIN_CLOSE) deletions(key).forEach { byDeletion.getOrPut(it) { HashSet() } += key }
             }
         }
     }
@@ -57,14 +60,14 @@ class EpgMatcher(private val loose: Boolean = false, private val idOnly: Boolean
     /** The one guide channel whose name is one letter away from [key] (same numbers), or null. */
     private fun close(key: String): EpgRef? {
         if (key.length < MIN_CLOSE) return null
-        val near = HashSet<String>()
-        (deletions(key) + key).forEach { v -> byDeletion[v]?.let(near::addAll) }
+        val near = (key.length - 1..key.length + 1).flatMap { halves(key, it) }.flatMapTo(HashSet()) { byHalf[it].orEmpty() }
         val digits = key.filter(Char::isDigit)
         return near.filter { it != key && it.filter(Char::isDigit) == digits && oneApart(it, key) }
             .mapNotNull { byName[it]?.ref }.distinct().singleOrNull()
     }
 
-    private fun deletions(key: String): List<String> = key.indices.map { key.removeRange(it, it + 1) }
+    /** The two halves [key] shares one of with a name of [length] letters that is one letter away. */
+    private fun halves(key: String, length: Int): List<String> = (length / 2).let { listOf("$length<${key.take(it)}", "$length>${key.takeLast(length - it)}") }
 
     /** One letter changed, added or left out. */
     private fun oneApart(a: String, b: String): Boolean {

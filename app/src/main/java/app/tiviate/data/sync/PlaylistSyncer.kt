@@ -1,17 +1,27 @@
 package app.tiviate.data.sync
 
+import app.tiviate.core.m3u.M3uEntry
 import app.tiviate.core.m3u.M3uParser
+import app.tiviate.core.m3u.M3uTitles
 import app.tiviate.core.match.NameEditor
 import app.tiviate.core.match.QualityFamily
 import app.tiviate.core.match.StableKeyAssigner
 import app.tiviate.core.xtream.XtreamCredentials
 import app.tiviate.core.xtream.XtreamJson
 import app.tiviate.core.xtream.XtreamUrls
+import app.tiviate.data.LibraryRepository
+import app.tiviate.data.Parental
+import app.tiviate.data.PlaylistRepository
+import app.tiviate.data.Profiles
 import app.tiviate.data.db.ChannelEntity
+import app.tiviate.data.db.ListEpisodeEntity
+import app.tiviate.data.db.MovieEntity
 import app.tiviate.data.db.PlaylistEntity
 import app.tiviate.data.db.PlaylistType
+import app.tiviate.data.db.SeriesEntity
 import app.tiviate.data.db.TiviateDatabase
 import app.tiviate.data.db.deleteInBatches
+import app.tiviate.data.db.deleteStaleInBatches
 import java.io.InputStream
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -42,6 +52,8 @@ class PlaylistSyncer(
     private val looseGuideMatch: suspend () -> Boolean = { false },
     private val guideIdOnly: suspend () -> Boolean = { false },
     private val stalker: app.tiviate.data.stalker.StalkerPortal = app.tiviate.data.stalker.StalkerPortal(http),
+    /** Groups locked with the PIN ([Parental.groupKey]): films in them stay there. */
+    private val lockedGroups: suspend () -> Set<String> = { emptySet() },
 ) {
 
     /**
@@ -56,11 +68,15 @@ class PlaylistSyncer(
     suspend fun sync(playlistId: Long, onProgress: (Int) -> Unit = {}): PlaylistSyncResult = withContext(Dispatchers.IO) {
         val playlist = db.playlists().get(playlistId) ?: throw SyncException("Playlist not found")
         val stamp = clock()
-        // What to load: Live TV off (a films-only account) keeps no channels and asks for none.
+        val m3u = playlist.type == PlaylistType.M3U_URL || playlist.type == PlaylistType.M3U_FILE
+        // What to load: Live TV off (a films-only account) keeps no channels and asks for none, unless the films are in the list.
+        val filmsInList = m3u && LibraryRepository.libraryCreds(playlist) == null && (playlist.loadMovies || playlist.loadSeries)
         if (!playlist.loadLive) {
             db.channels().deleteAll(playlist.id)
-            db.playlists().markSynced(playlist.id, stamp, null)
-            return@withContext PlaylistSyncResult(0, 0, null)
+            if (!filmsInList) {
+                db.playlists().markSynced(playlist.id, stamp, null)
+                return@withContext PlaylistSyncResult(0, 0, null)
+            }
         }
         try {
             val writer = ChannelWriter(playlist.id, stamp, onProgress)
@@ -70,28 +86,34 @@ class PlaylistSyncer(
             val plain = plainNames()
             writer.cleanName = { NameEditor.clean(it, prefixes, suffixes, plain) }
             writer.hideSeparators = plain
-            if (skipHiddenGroups()) writer.skipGroups = db.organise().hiddenGroupNames(playlist.id).toHashSet()
+            writer.keep = playlist.loadLive
+            val hidden = db.organise().hiddenGroupNames(playlist.id)
+            if (skipHiddenGroups()) writer.skipGroups = hidden.toHashSet()
+            val titles = TitleWriter(playlist, stamp, stayGroups(playlist.id) + hidden, db.organise().pickedKeys(playlist.id).toHashSet())
             // An update runs behind the lists being scrolled (report 501); a first load is what the viewer waits for.
             val result = behindTheScreen(playlist.lastSyncAt != null) { when (playlist.type) {
-                PlaylistType.M3U_URL -> syncM3uUrl(playlist, writer, keepOneNumber)
-                PlaylistType.M3U_FILE -> openLocal(requireNotNull(playlist.url)).use { syncM3u(it, writer, keepOneNumber) }
+                PlaylistType.M3U_URL -> syncM3uUrl(playlist, writer, titles, keepOneNumber)
+                PlaylistType.M3U_FILE -> openLocal(requireNotNull(playlist.url)).use { syncM3u(it, writer, titles, keepOneNumber) }
                 PlaylistType.XTREAM -> syncXtream(playlist, writer)
                 PlaylistType.STALKER -> syncStalker(playlist, writer)
             } }
             writer.flush()
+            titles.flush()
             // Deleted while it loaded (GitHub #90: Delete no longer waits for a load that hangs): leave nothing behind.
             if (db.playlists().get(playlist.id) == null) {
-                db.deleteInBatches("channel", "playlistId", playlist.id)
+                for (table in listOf("channel", "movie", "series", "list_episode")) db.deleteInBatches(table, "playlistId", playlist.id)
                 throw SyncException("Playlist not found")
             }
             // An empty answer (expired account page, provider hiccup) must not wipe the viewer's channels
             // and everything set up on them: keep what is stored and report it.
-            if (writer.count == 0) throw SyncException("The provider sent no channels. Your channels were kept; try again later.")
-            db.channels().deleteStale(playlist.id, keepStamp = stamp)
+            // With Live TV off, a list of channels only is a good answer too: it has no films.
+            if (writer.count + titles.count == 0 && (playlist.loadLive || result.channels == 0)) throw SyncException("The provider sent no channels. Your channels were kept; try again later.")
+            db.deleteStaleInBatches("channel", playlist.id, keepStamp = stamp)
+            if (titles.listRead) titles.deleteStale()
             db.playlists().markSynced(playlist.id, stamp, result.detectedEpgUrl)
             result.serverTimezone?.let { db.playlists().setServerTimezone(playlist.id, it) }
             EpgLinker(db, clock, looseGuideMatch(), guideIdOnly()).relink(playlist.id)
-            result
+            if (playlist.loadLive) result else result.copy(channels = 0)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -106,13 +128,13 @@ class PlaylistSyncer(
      * such as HTTP 884, or take longer than any read timeout to build a big list) loads the same channels through the
      * panel's JSON API (player_api.php) with the login in the link: TiviMate and other players do the same.
      */
-    private fun syncM3uUrl(p: PlaylistEntity, writer: ChannelWriter, keepOneNumber: Boolean): PlaylistSyncResult {
+    private fun syncM3uUrl(p: PlaylistEntity, writer: ChannelWriter, titles: TitleWriter, keepOneNumber: Boolean): PlaylistSyncResult {
         val url = app.tiviate.core.m3u.ShareLinks.direct(requireNotNull(p.url))
         val panel = app.tiviate.core.xtream.xtreamCredentialsFromM3uUrl(url)
         return try {
-            slowHttp.getOrThrow(url, p.userAgent, "Playlist").use { syncM3u(it.body.byteStream(), writer, keepOneNumber, single = p.name to url) }
+            slowHttp.getOrThrow(url, p.userAgent, "Playlist").use { syncM3u(it.body.byteStream(), writer, titles, keepOneNumber, single = p.name to url) }
                 // An error page instead of a list (blocked get.php): the API may still answer.
-                .also { if (writer.count == 0 && panel != null) throw SyncException("Playlist download failed: no channels in the answer") }
+                .also { if (writer.count + titles.count == 0 && panel != null) throw SyncException("Playlist download failed: no channels in the answer") }
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -131,7 +153,7 @@ class PlaylistSyncer(
     }
 
     /** [single]: the playlist's name and link, for a link that turns out to be one stream (it becomes that one channel). */
-    private fun syncM3u(input: InputStream, writer: ChannelWriter, keepOneNumber: Boolean, single: Pair<String, String>? = null): PlaylistSyncResult {
+    private fun syncM3u(input: InputStream, writer: ChannelWriter, titles: TitleWriter, keepOneNumber: Boolean, single: Pair<String, String>? = null): PlaylistSyncResult {
         val keys = StableKeyAssigner()
         var epgUrl: String? = null
         // With the setting on, a channel listed several times (multi-source) keeps one number — its
@@ -142,8 +164,9 @@ class PlaylistSyncer(
             input.source().buffer(),
             onHeader = { header -> if (epgUrl == null) epgUrl = header.epgUrls.joinToString(",").ifEmpty { null } },
         ) { e ->
-            val position = writer.count + 1
+            val position = writer.count + titles.moved + 1 // films keep their number, so no channel's moves
             val key = keys.keyFor(null, e.tvgId, e.name, e.groupTitle)
+            if (titles.take(e, key)) return@parse
             writer.add(
                 ChannelEntity(
                     playlistId = writer.playlistId,
@@ -171,6 +194,7 @@ class PlaylistSyncer(
                 ),
             )
         }
+        titles.listRead = true
         // A viewer's email: a channel's own link (an HLS stream, "works in any web browser") added as an M3U link.
         if (stats.hlsStream && single != null) {
             val (name, link) = single
@@ -185,7 +209,7 @@ class PlaylistSyncer(
             )
             return PlaylistSyncResult(1, 0, null)
         }
-        return PlaylistSyncResult(stats.entries, stats.skipped, epgUrl)
+        return PlaylistSyncResult(stats.entries - titles.moved, stats.skipped, epgUrl)
     }
 
     private fun syncXtream(
@@ -338,12 +362,14 @@ class PlaylistSyncer(
         var cleanName: (String) -> String = { it }
         var skipGroups: Set<String> = emptySet()
         var hideSeparators = false
+        /** False: Live TV isn't loaded, only the films in the list are. */
+        var keep = true
         var count = 0
             private set
 
         /** Keeps the playlist's own name, shows the cleaned one, and dates new channels; its quality copies are told by the playlist's name (GitHub #202). */
         fun add(row: ChannelEntity) {
-            if (row.groupName != null && row.groupName in skipGroups) return
+            if (!keep || (row.groupName != null && row.groupName in skipGroups)) return
             buffer += row.copy(
                 originalName = row.name, name = cleanName(row.name), addedAt = stamp, hidden = row.hidden || (hideSeparators && NameEditor.isSeparator(row.name)),
                 qualityFamily = QualityFamily.of(row.name), qualityRank = QualityFamily.rank(row.name),
@@ -364,6 +390,73 @@ class PlaylistSyncer(
             db.channels().upsertBlocking(playlistId, ArrayList(buffer))
             buffer.clear()
             onProgress(count)
+        }
+    }
+
+    /** The groups the viewer locked or gave to a kids profile: their films stay on Live TV, where that holds. */
+    private suspend fun stayGroups(playlistId: Long): Set<String> {
+        val locked = lockedGroups().mapNotNull { key -> key.removePrefix(Parental.groupKey(playlistId, "")).takeIf { it != key } }
+        val kids = db.profiles().all().filter { it.kids }.flatMap { Profiles.decode(it.allowed) }
+            .mapNotNull { key -> key.removePrefix(Profiles.groupKey(playlistId, "")).takeIf { it != key } }
+        return HashSet(locked + kids)
+    }
+
+    /**
+     * The films and series an M3U playlist lists ([M3uTitles]) go to Movies & Series, each with its whole link (Reddit,
+     * pruebasa and Expensive-Elk3791: they were on Live TV only). A panel's own film links leave Live TV; film files of other
+     * lists show in both, as some lists have them as channels. What the viewer set up on Live TV stays there too: favourites,
+     * own groups ([picked]) and hidden, locked or kids groups ([stay], whose films don't show in Movies & Series).
+     */
+    private inner class TitleWriter(private val p: PlaylistEntity, private val stamp: Long, private val stay: Set<String>, private val picked: Set<String>) {
+        private val ownPanel = LibraryRepository.libraryCreds(p) != null
+        // The panel's own lists know more (LibrarySyncer): once they loaded, the playlist's are only left out of Live TV.
+        private val writeMovies by lazy(LazyThreadSafetyMode.NONE) { !ownPanel || !db.vod().hasPanelMoviesBlocking(p.id) }
+        private val writeSeries by lazy(LazyThreadSafetyMode.NONE) { !ownPanel || !db.vod().hasPanelSeriesBlocking(p.id) }
+        private val movies = ArrayList<MovieEntity>()
+        private val series = ArrayList<SeriesEntity>()
+        private val episodes = ArrayList<ListEpisodeEntity>()
+        private val shows = HashSet<Long>()
+        /** The list came in full: what it no longer has can go. */
+        var listRead = false
+        /** Films and episodes found, and how many of them are off Live TV. */
+        var count = 0
+            private set
+        var moved = 0
+            private set
+
+        /** True when [e] is a film or an episode and not a channel as well. */
+        fun take(e: M3uEntry, key: String): Boolean {
+            // shortcut: Movies & Series pass on a User-Agent only; a film that needs other headers or a DRM licence stays a channel.
+            if (e.drmScheme != null || e.referrer != null || e.headers.isNotEmpty() || p.url == PlaylistRepository.DEMO_URI || e.groupTitle in stay) return false
+            val t = M3uTitles.of(e.name, e.url, ownPanel) ?: return false
+            val show = t.series
+            if (!(if (show == null) p.loadMovies else p.loadSeries)) return false
+            count++
+            val link = e.url + e.userAgent?.let { "|$it" }.orEmpty()
+            if (show == null) {
+                if (writeMovies) movies += MovieEntity(p.id, t.id, e.name, e.groupTitle, e.tvgLogo, null, link, null, count, stamp)
+            } else if (writeSeries) {
+                val id = t.seriesId!!
+                if (shows.add(id)) series += SeriesEntity(p.id, id, show, e.groupTitle, e.tvgLogo, null, null, null, null, count, stamp)
+                episodes += ListEpisodeEntity(p.id, t.id, id, t.season, t.episode, t.title, link, stamp)
+            }
+            if (movies.size + episodes.size >= BATCH) flush()
+            val leaves = t.inPanel && key !in picked
+            if (leaves) moved++
+            return leaves
+        }
+
+        fun flush() {
+            if (movies.isNotEmpty()) db.vod().upsertMoviesBlocking(ArrayList(movies))
+            // The episodes first: a series without any counts as the panel's.
+            if (episodes.isNotEmpty()) db.vod().upsertListEpisodesBlocking(ArrayList(episodes))
+            if (series.isNotEmpty()) db.vod().upsertSeriesBlocking(ArrayList(series))
+            movies.clear(); episodes.clear(); series.clear()
+        }
+
+        fun deleteStale() {
+            if (writeMovies) db.deleteStaleInBatches("movie", p.id, stamp)
+            if (writeSeries) { db.deleteStaleInBatches("series", p.id, stamp); db.deleteStaleInBatches("list_episode", p.id, stamp) }
         }
     }
 

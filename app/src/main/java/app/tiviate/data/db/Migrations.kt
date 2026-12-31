@@ -176,5 +176,17 @@ object Migrations {
         }
     }
 
-    val ALL = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13)
+    /** v14: the episodes an M3U playlist lists itself. */
+    val MIGRATION_13_14 = object : Migration(13, 14) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL(
+                "CREATE TABLE IF NOT EXISTS `list_episode` (`playlistId` INTEGER NOT NULL, `episodeId` INTEGER NOT NULL, `seriesId` INTEGER NOT NULL, " +
+                    "`season` INTEGER NOT NULL, `episode` INTEGER NOT NULL, `title` TEXT NOT NULL, `link` TEXT NOT NULL, `syncStamp` INTEGER NOT NULL, " +
+                    "PRIMARY KEY(`playlistId`, `episodeId`))",
+            )
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_list_episode_playlistId_seriesId` ON `list_episode` (`playlistId`, `seriesId`)")
+        }
+    }
+
+    val ALL = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14)
 }

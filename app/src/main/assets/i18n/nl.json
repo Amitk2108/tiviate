@@ -1544,5 +1544,12 @@
 "A channel that loads but shows no picture gets a new video decoder, and a player that hangs no longer blocks the next channels.": "Een zender die laadt maar geen beeld toont, krijgt een nieuwe videodecoder, en een vastgelopen speler houdt de volgende zenders niet meer tegen.",
 "Info bar and volume": "Infobalk en volume",
 "The info bar shows the bitrate, and it appears when you pick a channel from the list. Volume up and down can be put on the remote's buttons.": "De infobalk toont de bitrate en verschijnt als je een zender uit de lijst kiest. Volume omhoog en omlaag kun je op de knoppen van de afstandsbediening zetten.",
-"Recording Stalker channels, the update check, Assign guide, long channel lists, and refresh rate matching for films.": "Opnemen van Stalker-zenders, zoeken naar updates, gids toewijzen, lange zenderlijsten en verversingssnelheid bij films."
+"Recording Stalker channels, the update check, Assign guide, long channel lists, and refresh rate matching for films.": "Opnemen van Stalker-zenders, zoeken naar updates, gids toewijzen, lange zenderlijsten en verversingssnelheid bij films.",
+"Films in M3U playlists": "Films in M3U-lijsten",
+"Films and series in an M3U playlist now show in Movies & Series.": "Films en series uit een M3U-lijst staan nu in Films en series.",
+"The Sports page works again": "De Sportpagina werkt weer",
+"For some competitions the Sports page closed the app. That is fixed.": "Bij sommige competities sloot de Sportpagina de app. Dat is opgelost.",
+"A steadier picture": "Een rustiger beeld",
+"On some boxes a channel played in slow motion, or its picture stopped after changing channels. The picture now catches up, or gets a new video decoder.": "Op sommige kastjes speelde een zender in slow motion, of bleef het beeld staan na het wisselen van zender. Het beeld haalt de achterstand nu in of krijgt een nieuwe videodecoder.",
+"Stalker portals that stopped, recordings, guide matching, damaged sound and the second player.": "Stalker-portals die stopten, opnamen, gidskoppeling, beschadigd geluid en de tweede speler."
 }

@@ -32,6 +32,16 @@ class SpoilerTest {
         assertEquals(listOf("1"), hidden(ScoreSpoilers.ALL, revealed = setOf("2")))
     }
 
+    /** Reports 646 to 709: Brisbane is in the men's and the women's tennis with one id; twice in the list closed the app. */
+    @Test
+    fun aTournamentInTwoLeaguesIsInTheListOnce() {
+        val brisbane = card("970-2027", GameState.LIVE)
+        val other = card("1", GameState.PRE)
+        val board = SportsBoard(emptyList(), listOf(Leagues.byId("tennis/atp")!! to listOf(brisbane, other), Leagues.byId("tennis/wta")!! to listOf(brisbane)), failed = false, seenProgrammes = emptySet())
+        assertEquals(listOf("970-2027", "1"), boardGames(board, null).map { it.game.id })
+        assertEquals("each tour still has it", listOf("970-2027"), boardGames(board, "tennis/wta").map { it.game.id })
+    }
+
     /** Discussion #184 (drnks1-rgb): with every score hidden the results go, and a league with nothing else goes with them. */
     @Test
     fun theBoardWithoutResultsKeepsGamesOnNowAndToCome() {

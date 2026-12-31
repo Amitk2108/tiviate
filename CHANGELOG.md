@@ -2,6 +2,44 @@
 
 All notable changes to Tiviate. Versions follow `versionName` in `app/build.gradle.kts`.
 
+## 1.6.4 — 2027-01-01
+
+### New
+- **Films and series of an M3U playlist** (Reddit, pruebasa and Expensive-Elk3791) show in Movies & Series, also without a
+  panel's login. An Xtream panel's own film links leave Live TV; other film files (mkv, mp4, avi…) show in both places.
+  Favourites, films in own groups and hidden, locked or kids groups stay on Live TV as they were. Settings → Playlists →
+  What to load turns this off: with Movies or Series off, they are channels as before.
+- **Zoom in steps of 5 %** (report 668).
+
+### Changed
+- **A new video decoder for each picture size** on Amlogic and Nvidia boxes and with Android's software decoders (reports
+  642, 643, 647, 649, 680, 694, 695, 709, 717): the one kept from the channel before broke there. Other boxes learn it when it happens.
+
+### Fixed
+- **The Sports page closed the app** when a competition was listed in two seasons (reports 646 to 731).
+- **Slow motion that never ended** (GitHub #224, Reddit, Christian3x): on a box a little too slow for a channel, 1.6.3 showed every late
+  picture and never caught up. Pictures more than half a second late are left out again.
+- **A jerking picture** (reports 651, 657, 660, 667) is started again once with a new decoder, and with both fields of an
+  interlaced picture sent together, also in HLS. What helped is kept for the other channels.
+- **A picture that stops while the sound goes on** (report 704): the new decoder gets both fields together. When the stream's own
+  pictures are behind its sound (report 675), the decoder stays.
+- **Channels without IDR pictures** (GitHub #241) get their own decoder, so they no longer break the next channel's picture.
+- **The software decoder where it is too slow** (reports 672, 706): the device's own comes back.
+- **Pictures far out of order** on MediaTek (reports 681, 682, 698): a fresh decoder first, another one only when that doesn't last.
+- **The TV stayed in Dolby Vision or HDR** under the menus after a film (GitHub #231).
+- **Damaged Dolby Digital sound** ended the channel (reports 644, 649, 663, 678): the damaged parts are now left out.
+- **A second player that was only slow** (report 654) can be used again.
+- **A player still starting** was taken for one that hangs (reports 703, 714).
+- **Live lists of two servers behind one address** (reports 662, 710), while watching and recording, and recordings of
+  channels whose list address stops after some minutes (GitHub #238).
+- **Rewind with quick channel changes** (reports 540, 655): the buffer of the channel before went on writing.
+- **Stalker portals** that stop after a day (GitHub #142) or give no channels at …/stalker_portal/c/ (report 656), and links refused once.
+- **A guide update that never ended on slow boxes** (report 734): Android stops background work after 10 minutes, and each time it
+  began with the first guide again, all day long, which held up channel changes. It now goes on with the guides it didn't get to.
+- **Guide matching** needs far less memory with big guides (report 648), which closed the app.
+- **Very long playlists** (report 699: 169,886 channels) closed the app while the guide was linked.
+- **"Loop lists" in the guide** (Reddit, Djjubee): Up on the first channel reaches the last one, past the tabs.
+
 ## 1.6.3 — 2026-12-31
 
 ### New

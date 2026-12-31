@@ -1546,5 +1546,12 @@
 "A channel that loads but shows no picture gets a new video decoder, and a player that hangs no longer blocks the next channels.": "En kanal, der indlæses uden at vise billede, får en ny videodekoder, og en afspiller, der hænger, blokerer ikke længere de næste kanaler.",
 "Info bar and volume": "Infolinje og lydstyrke",
 "The info bar shows the bitrate, and it appears when you pick a channel from the list. Volume up and down can be put on the remote's buttons.": "Infolinjen viser bithastigheden og kommer frem, når du vælger en kanal på listen. Lydstyrke op og ned kan lægges på fjernbetjeningens knapper.",
-"Recording Stalker channels, the update check, Assign guide, long channel lists, and refresh rate matching for films.": "Optagelse af Stalker-kanaler, søgning efter opdateringer, tildeling af guide, lange kanallister og opdateringsfrekvens for film."
+"Recording Stalker channels, the update check, Assign guide, long channel lists, and refresh rate matching for films.": "Optagelse af Stalker-kanaler, søgning efter opdateringer, tildeling af guide, lange kanallister og opdateringsfrekvens for film.",
+"Films in M3U playlists": "Film i M3U-lister",
+"Films and series in an M3U playlist now show in Movies & Series.": "Film og serier i en M3U-liste vises nu i Film og serier.",
+"The Sports page works again": "Sportssiden virker igen",
+"For some competitions the Sports page closed the app. That is fixed.": "Ved nogle turneringer lukkede sportssiden appen. Det er rettet.",
+"A steadier picture": "Et roligere billede",
+"On some boxes a channel played in slow motion, or its picture stopped after changing channels. The picture now catches up, or gets a new video decoder.": "På nogle bokse kørte en kanal i slowmotion, eller billedet stoppede efter et kanalskift. Billedet indhenter nu forsinkelsen eller får en ny videodekoder.",
+"Stalker portals that stopped, recordings, guide matching, damaged sound and the second player.": "Stalker-portaler, der stoppede, optagelser, guidematch, beskadiget lyd og den anden afspiller."
 }

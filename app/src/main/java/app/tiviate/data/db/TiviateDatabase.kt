@@ -12,8 +12,9 @@ import androidx.room.RoomDatabase
         GroupPrefEntity::class, CustomGroupEntity::class, CustomGroupMemberEntity::class,
         MovieEntity::class, SeriesEntity::class, WatchProgressEntity::class, RecordingEntity::class,
         VodMarkEntity::class, TitlePrefEntity::class, MetaCacheEntity::class, ProfileEntity::class, KidsGroupEntity::class,
+        ListEpisodeEntity::class,
     ],
-    version = 13,
+    version = 14,
     exportSchema = true,
 )
 abstract class TiviateDatabase : RoomDatabase() {

@@ -33,8 +33,8 @@ internal class HlsAsTsDataSource(
     private var targetMs = 0L
     private var ended = false
     private val queue = ArrayDeque<Hls.Segment>()
-    /** The sequence of the last segment queued: a list asked for again adds only the ones after it. */
-    private var last = -1L
+    /** A list asked for again adds only the segments that are new in it. */
+    private var live = Hls.Follower()
     private var refreshedAt = 0L
     private var grew = true
     private var failures = 0
@@ -63,7 +63,8 @@ internal class HlsAsTsDataSource(
         }
         listUrl = url
         // A live list starts where players join (HOLD-BACK, else three target durations from its end), an ended one at its start.
-        last = (if (media.ended) media.segments.first().sequence else Hls.startOf(media, media.holdBackMs ?: (3 * media.targetDurationMs))) - 1
+        live = Hls.Follower()
+        live.last = (if (media.ended) media.segments.first().sequence else Hls.startOf(media, media.holdBackMs ?: (3 * media.targetDurationMs))) - 1
         add(media)
         val first = queue.removeFirst()
         upstream.open(DataSpec(Uri.parse(first.uri)))
@@ -135,10 +136,9 @@ internal class HlsAsTsDataSource(
         refreshedAt = now()
         targetMs = media.targetDurationMs
         ended = media.ended
-        val fresh = media.segments.filter { it.sequence > last }
+        val fresh = live.fresh(media)
         grew = fresh.isNotEmpty()
         queue += fresh
-        fresh.lastOrNull()?.let { last = it.sequence }
     }
 
     /** The list at [url], and where it came from after redirects (its segments' links are relative to that). */

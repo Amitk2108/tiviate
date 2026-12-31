@@ -2,6 +2,9 @@ package app.tiviate.player
 
 import java.io.File
 import java.nio.file.Files
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import okhttp3.OkHttpClient
 import okhttp3.mockwebserver.Dispatcher
@@ -98,6 +101,66 @@ class LiveBufferTest {
         val buffer = LiveBuffer(dir, OkHttpClient(), windowMs = 60_000)
         assertTrue(buffer.start(server.url("/live/index.m3u8").toString(), "Tiviate-test", emptyMap())!!.endsWith("live.m3u8"))
         waitFor("segments cut from the stream") { playlist().split("#EXTINF").size - 1 >= 3 }
+        buffer.stop()
+    }
+
+    private fun lengths() = Regex("""#EXTINF:([\d.]+),""").findAll(playlist()).map { it.groupValues[1] }.toList()
+
+    /** As report 435 when recording: the list's own links are relative to where the server sent the player. */
+    @Test
+    fun aListTheLinkOnlyLeadsToHasItsPartsTakenFromThere() = runBlocking {
+        routes["/channel.m3u8"] = { MockResponse().setResponseCode(302).setHeader("Location", "/srv/7/index.m3u8") }
+        routes["/srv/7/index.m3u8"] = { MockResponse().setBody("#EXTM3U\n#EXT-X-TARGETDURATION:4\n#EXTINF:4.000,\ns0.ts\n#EXTINF:4.000,\ns1.ts\n") }
+        (0..1).forEach { n -> routes["/srv/7/s$n.ts"] = { MockResponse().setBody(Buffer().write(video[n])) } }
+        val buffer = LiveBuffer(dir, OkHttpClient(), windowMs = 60_000)
+        assertTrue(buffer.start(server.url("/channel.m3u8").toString(), "Tiviate-test", emptyMap()) != null)
+        buffer.stop()
+    }
+
+    /** Reports 540, 655: started again while a part was still coming, both downloads added their parts (2, 1, 3, 2…). */
+    @Test
+    fun aSecondStartLeavesNothingOfTheFirst() = runBlocking {
+        routes["/hls/index.m3u8"] = {
+            MockResponse().setBody("#EXTM3U\n#EXT-X-TARGETDURATION:4\n#EXTINF:4.000,\ns0.ts\n#EXTINF:3.000,\ns1.ts\n#EXTINF:3.500,\ns2.ts\n")
+        }
+        (0..2).forEach { n -> routes["/hls/s$n.ts"] = { MockResponse().setBody(Buffer().write(video[n])).setBodyDelay(300, java.util.concurrent.TimeUnit.MILLISECONDS) } }
+        val buffer = LiveBuffer(dir, OkHttpClient(), windowMs = 60_000)
+        val url = server.url("/hls/index.m3u8").toString()
+        val first = launch(Dispatchers.Default) { buffer.start(url, "Tiviate-test", emptyMap()) }
+        delay(400) // inside its first or second part
+        assertTrue(buffer.start(url, "Tiviate-test", emptyMap()) != null)
+        first.join()
+        waitFor("three segments") { lengths().size >= 3 }
+        Thread.sleep(700)
+        assertEquals("each part once, in order", listOf("4.000", "3.000", "3.500"), lengths())
+        assertTrue("the second one goes on", buffer.alive)
+        buffer.stop()
+    }
+
+    /** Issue #185: some lists hold hours to go back in; the buffer starts near the live end. */
+    @Test
+    fun aLongListIsTakenInFromNearItsLiveEnd() = runBlocking {
+        val asked = java.util.Collections.synchronizedList(ArrayList<Int>())
+        routes["/hls/index.m3u8"] = { MockResponse().setBody("#EXTM3U\n#EXT-X-TARGETDURATION:4\n" + (0..99).joinToString("") { "#EXTINF:4.000,\np$it.ts\n" }) }
+        (0..99).forEach { n -> routes["/hls/p$n.ts"] = { asked += n; MockResponse().setBody(Buffer().write(video[0])) } }
+        val buffer = LiveBuffer(dir, OkHttpClient(), windowMs = 600_000)
+        assertTrue(buffer.start(server.url("/hls/index.m3u8").toString(), "Tiviate-test", emptyMap()) != null)
+        buffer.stop()
+        assertEquals("a minute from the end", 85, asked.first())
+    }
+
+    @Test
+    fun aPartThatCannotBeHadLeavesAMarkedGap() = runBlocking {
+        var asked = 0
+        routes["/hls/index.m3u8"] = {
+            MockResponse().setBody("#EXTM3U\n#EXT-X-TARGETDURATION:4\n#EXTINF:4.000,\ns0.ts\n#EXTINF:3.000,\ns1.ts\n#EXTINF:3.500,\ns2.ts\n")
+        }
+        routes["/hls/s1.ts"] = { asked++; MockResponse().setResponseCode(404) }
+        listOf(0, 2).forEach { n -> routes["/hls/s$n.ts"] = { MockResponse().setBody(Buffer().write(video[n])) } }
+        val buffer = LiveBuffer(dir, OkHttpClient(), windowMs = 60_000)
+        assertTrue(buffer.start(server.url("/hls/index.m3u8").toString(), "Tiviate-test", emptyMap()) != null)
+        assertEquals("asked for twice", 2, asked)
+        assertTrue(playlist(), playlist().contains("seg_0.ts\n#EXT-X-DISCONTINUITY\n#EXTINF:3.500,"))
         buffer.stop()
     }
 

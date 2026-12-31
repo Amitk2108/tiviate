@@ -930,7 +930,8 @@ internal fun MatchRefreshRate(enabled: Boolean, frameRate: Float?) {
     }
 }
 
-private val ZOOM_STEPS = listOf(100, 110, 120, 130, 140, 150)
+/** Steps of 5 (report 668: 130 % too little, 140 % too much). */
+internal val ZOOM_STEPS = (100..150 step 5).toList()
 private val SLEEP_STEPS = listOf(15, 30, 60, 90, 120)
 private val AUDIO_SYNC_STEPS = listOf(-500, -400, -300, -200, -150, -100, -50, 0, 50, 100, 150, 200, 300, 400, 500)
 

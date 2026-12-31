@@ -44,7 +44,7 @@ internal class SubtitleClockPayloadReaderFactory(
     joinFields: Boolean = false,
 ) : TsPayloadReader.Factory {
 
-    private val delegate: TsPayloadReader.Factory = DefaultTsPayloadReaderFactory(flags, subtitleFormats).let { if (wholePictures) WholePictureReaders(it, joinFields) else it }
+    private val delegate: TsPayloadReader.Factory = DolbyGuardReaders(DefaultTsPayloadReaderFactory(flags, subtitleFormats)).let { if (wholePictures) WholePictureReaders(it, joinFields) else it }
 
     /** One clock for every track of this extractor. */
     private val clock = SubtitleStreamClock()
@@ -226,6 +226,8 @@ internal class SubtitleClockHlsExtractorFactory(
     private val ignorePlaylistCodecs: Boolean = false,
     /** GitHub #221: streams without IDR frames; their I-frames count as keyframes (see Media3Engine's nonIdrHlsChannels). */
     private val allowNonIdrKeyframes: Boolean = false,
+    /** Both fields of an interlaced picture as one input (WholePictures.kt), for decoders that need it. */
+    private val joinFields: Boolean = false,
 ) : HlsExtractorFactory {
 
     private val fallback = if (allowNonIdrKeyframes) {
@@ -309,7 +311,7 @@ internal class SubtitleClockHlsExtractorFactory(
         }
         return TsExtractor(
             TsExtractor.MODE_HLS, extractorFlags, parserFactory, timestampAdjuster,
-            SubtitleClockPayloadReaderFactory(flags, captionFormats),
+            SubtitleClockPayloadReaderFactory(flags, captionFormats, wholePictures = joinFields, joinFields = joinFields),
             TsExtractor.DEFAULT_TIMESTAMP_SEARCH_BYTES,
         )
     }

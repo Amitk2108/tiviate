@@ -165,6 +165,12 @@ class FrozenPictureWatch(private val limitMs: Long = 6_000) {
     }
 }
 
+/**
+ * The decoder gave its pictures, and nearly all lay before the place playback started at (report 675: 248 of 249): the
+ * stream's own times are wrong, and another decoder changes nothing.
+ */
+fun picturesBeforeStart(taken: Int, shown: Int, leftOut: Int): Boolean = taken >= 50 && shown <= 1 && leftOut * 10 >= taken * 9
+
 enum class StuckDecoder { PICTURE, SOUND }
 
 /**
@@ -261,9 +267,9 @@ class OutOfOrderWatch(private val limit: Int = 20, private val windowUs: Long = 
         return true
     }
 
-    private companion object {
-        const val UNSET = Long.MIN_VALUE
-        /** No more than a decoder can spare of its buffers. */
+    companion object {
+        private const val UNSET = Long.MIN_VALUE
+        /** No more than a decoder can spare of its buffers. That many too late is too many to put in order. */
         const val MAX_PLACES = 6
     }
 }

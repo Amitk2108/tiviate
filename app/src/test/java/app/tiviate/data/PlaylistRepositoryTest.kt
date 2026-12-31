@@ -133,6 +133,31 @@ class PlaylistRepositoryTest {
         assertEquals("with it on, a guide over an hour old still updates", before + 1, goodGuide.get())
     }
 
+    /** Report 734: Android stopped the update after 10 minutes, and it began with the first guide again, all day long. */
+    @Test
+    fun anUpdateThatWasStoppedGoesOnWithTheGuidesItDidNotGetTo() = runBlocking {
+        val asked = java.util.Collections.synchronizedList(ArrayList<String>())
+        val guide = "<tv><channel id=\"a\"><display-name>A</display-name></channel></tv>"
+        h.routes["/list.m3u"] = { text("#EXTM3U\n#EXTINF:-1 tvg-id=\"a\",A\nhttp://h/a.m3u8\n") }
+        h.routes["/first.xml"] = { asked += "first"; text(guide) }
+        h.routes["/second.xml"] = { asked += "second"; text(guide) }
+        val repo = repo()
+        val id = h.db.playlists().insert(PlaylistEntity(name = "P", type = PlaylistType.M3U_URL, url = h.url("/list.m3u"), epgUrl = h.url("/first.xml")))
+        repo.sync(id).collect {}
+        assertEquals(listOf("first"), asked)
+        h.db.epg().insertSource(app.tiviate.data.db.EpgSourceEntity(url = h.url("/second.xml"), name = "Second", origin = app.tiviate.data.db.EpgOrigin.MANUAL))
+        asked.clear()
+
+        h.now += 10 * 60_000L
+        repo.scheduledUpdate(PlaylistUpdate.WEEKLY, atStart = false, guideOnStart = true, again = true)
+        assertEquals("only the one it didn't get to", listOf("second"), asked)
+        asked.clear()
+
+        h.now += 60_000L
+        repo.scheduledUpdate(PlaylistUpdate.WEEKLY, atStart = false, guideOnStart = true)
+        assertEquals("a new update loads them all", listOf("first", "second"), asked)
+    }
+
     @Test
     fun guideThatIsAboutToRunOutIsFetchedAgain() = runBlocking {
         val guideHits = AtomicInteger()

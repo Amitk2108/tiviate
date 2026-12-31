@@ -142,6 +142,54 @@ internal object Hls {
         return media.segments.firstOrNull()?.sequence ?: 0
     }
 
+    /**
+     * One numbering for a live list. Two servers behind one address can number the same segments differently (reports 662,
+     * 710: some were played twice and others never), and some lists don't count on at all. A segment listed before keeps
+     * the number it had then, and the rest are counted from it.
+     */
+    class Numbering {
+        private val known = LinkedHashMap<String, Long>()
+        private var shift = 0L
+        /** The last list was a new one (its encoder restarted): its numbers fell far back and nothing in it was listed before. */
+        var startedOver = false
+            private set
+
+        /** What to add to the numbers of a list of the segments [uris], the first one numbered [first]. [onward]: where a list that started over goes on (null: at its own numbers). */
+        fun shift(first: Long, uris: List<String>, onward: Long? = null): Long {
+            val names = uris.map { it.substringBefore('?').substringAfterLast('/') }
+            // Names that are all alike (told apart by what follows the "?") say nothing: the list's own numbers then.
+            val apart = names.size > 1 && names.toSet().size == names.size
+            val moved = if (apart) names.mapIndexedNotNull { i, name -> known[name]?.let { it - first - i } } else emptyList()
+            startedOver = moved.isEmpty() && onward != null && first + shift + 2 * names.size < onward
+            // Names used in turn (seg0 to seg9, then seg0 again) come back with other numbers too, next to some that agree.
+            if (moved.isNotEmpty() && shift !in moved) shift = moved.last() else if (startedOver) shift = onward!! - first
+            if (apart) names.forEachIndexed { i, name -> known.remove(name); known[name] = first + i + shift }
+            while (known.size > MAX_KNOWN) known.remove(known.keys.first())
+            return shift
+        }
+
+        private companion object {
+            const val MAX_KNOWN = 500
+        }
+    }
+
+    /** Follows a live list as it is read again and again: [fresh] gives the segments that are new in it, each once. */
+    class Follower {
+        private val numbering = Numbering()
+        /** The number of the last segment given; set before the first list, it says where to start. */
+        var last = -1L
+
+        fun fresh(media: Media): List<Segment> {
+            val first = media.segments.firstOrNull()?.sequence ?: return emptyList()
+            val shift = numbering.shift(first, media.segments.map { it.uri }, onward = if (last >= 0) last + 1 else null)
+            val fresh = media.segments.map { it.copy(sequence = it.sequence + shift) }.filter { it.sequence > last }.toMutableList()
+            if (fresh.isEmpty()) return fresh
+            if (numbering.startedOver) fresh[0] = fresh[0].copy(discontinuity = true)
+            last = fresh.last().sequence
+            return fresh
+        }
+    }
+
     fun resolve(base: String, ref: String): String = runCatching { URI(base).resolve(ref.replace(" ", "%20")).toString() }.getOrDefault(ref)
 }
 
@@ -420,20 +468,18 @@ class StreamRecorder(
         }
         var out: OutputStream? = null
         var total = 0L
-        var lastSequence = -1L
+        val live = Hls.Follower()
         var failures = 0
         try {
             while (true) {
                 coroutineContext.ensureActive()
                 val media = Hls.media(text, base)
                 if (media.encrypted) throw IOException("This stream is encrypted and can't be recorded")
-                if (fromMs != null && lastSequence < 0 && !media.ended) lastSequence = Hls.startOf(media, behind(media, fromMs)) - 1
+                if (fromMs != null && live.last < 0 && !media.ended) live.last = Hls.startOf(media, behind(media, fromMs)) - 1
                 val o = out ?: open(media.extension).also { o -> out = o; media.init?.let { total += copy(it, userAgent, headers, o) } }
-                for (segment in media.segments) {
-                    if (segment.sequence <= lastSequence) continue
+                for (segment in live.fresh(media)) {
                     if (clock() >= untilMs) return total
                     total += runCatching { copy(segment.uri, userAgent, headers, o) }.getOrElse { 0L }
-                    lastSequence = segment.sequence
                     onProgress(total)
                 }
                 if (media.ended || clock() >= untilMs) return total
@@ -458,7 +504,7 @@ class StreamRecorder(
         var text = ""
         /** Where [text] came from after redirects: its links are relative to it (report 435). */
         var base = url
-        var last = -1L
+        val live = Hls.Follower()
         var count = 0
         var failures = 0
         var ended = false
@@ -492,7 +538,7 @@ class StreamRecorder(
         val medias = tracks.map { Hls.media(it.text, it.base) }
         val shortest = tracks.zip(medias).filterNot { (t, m) -> t.subtitles || m.ended }.minOfOrNull { (_, m) -> m.segments.sumOf { it.durationMs } }
         val reach = if (shortest == null || fromMs == null || medias[0].ended) shortest else minOf(shortest, pictureReach(medias[0], fromMs))
-        if (reach != null) tracks.zip(medias).forEach { (t, m) -> if (!m.ended) t.last = Hls.startOf(m, reach) - 1 }
+        if (reach != null) tracks.zip(medias).forEach { (t, m) -> if (!m.ended) t.live.last = Hls.startOf(m, reach) - 1 }
 
         tracks.forEach { it.dir.mkdirs() }
         masterFile.writeText(
@@ -518,13 +564,11 @@ class StreamRecorder(
                             t.list = w
                         }
                     }
-                    for (segment in media.segments) {
-                        if (segment.sequence <= t.last) continue
+                    for (segment in t.live.fresh(media)) {
                         if (clock() >= untilMs) return total
                         val name = "${t.count}.${segmentType(segment.uri, media.init != null, t.subtitles)}"
                         val file = File(t.dir, name)
                         val bytes = runCatching { save(segment.uri, file, userAgent, headers) }.getOrElse { file.delete(); 0L }
-                        t.last = segment.sequence
                         if (bytes == 0L) continue
                         // Marked as the provider marks it, so the lists keep counting their breaks alike.
                         if (segment.discontinuity && t.count > 0) list.append("#EXT-X-DISCONTINUITY\n")

@@ -63,7 +63,7 @@ class DaoTest {
 
         // Resync: rows replaced with a new stamp and rotated URL tokens, same stable keys.
         db.channels().insertAll(listOf(channel(1, "A", stamp = 2), channel(2, "A", stamp = 2)))
-        db.channels().deleteStale(playlistId, keepStamp = 2)
+        db.deleteStaleInBatches("channel", playlistId, keepStamp = 2)
         assertEquals(listOf("Channel 2"), db.favorites().favoriteChannels(playlistId).first().map { it.name })
 
         db.favorites().toggle(playlistId, "k2", nowMs = 11)

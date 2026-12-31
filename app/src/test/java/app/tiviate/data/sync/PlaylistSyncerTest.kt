@@ -387,6 +387,84 @@ class PlaylistSyncerTest {
     }
 
     /** imd-tv idea (0.7.4): What to load. Live TV off (a films-only account): no channels, and no error. */
+    private fun withFilms(token: String = "a") = buildString {
+        appendLine("#EXTM3U")
+        appendLine("#EXTINF:-1 group-title=\"News\",News One\nhttp://h/live/u/$token/1.ts")
+        appendLine("#EXTINF:-1 tvg-logo=\"http://logo/s.png\" group-title=\"Films\",Sintel (2010)\nhttp://h/movie/u/$token/501.mkv")
+        appendLine("#EXTINF:-1 group-title=\"Crime\",Dark S01 E01\nhttp://h/series/u/$token/22.mp4")
+        appendLine("#EXTINF:-1 group-title=\"Crime\",Dark S01 E02 - Lies\nhttp://h/series/u/$token/23.mp4")
+        appendLine("#EXTINF:-1 group-title=\"Mine\",Holiday\n#EXTVLCOPT:http-user-agent=Special/1\nhttp://files/holiday.mp4")
+        appendLine("#EXTINF:-1 group-title=\"News\",News Two\nhttp://h/live/u/$token/2.ts")
+    }
+
+    /** Reddit (pruebasa, Expensive-Elk3791): the films of an M3U playlist were on Live TV only, never in Movies & Series. */
+    @Test
+    fun anM3uPlaylistsFilmsAndSeriesGoToMoviesAndSeries() = runBlocking {
+        h.routes["/list.m3u"] = { text(withFilms()) }
+        val id = addM3u()
+        assertEquals(3, h.playlistSyncer().sync(id).channels)
+        val channels = h.db.channels().allInPlaylist(id)
+        assertEquals("a film file may be a channel too", listOf("News One" to 1, "Holiday" to 5, "News Two" to 6), channels.map { it.name to it.number })
+        assertEquals(listOf("Films", "Mine"), h.db.vod().movieCategories(id).first().map { it.name })
+
+        val library = app.tiviate.data.LibraryRepository(h.db, h.http)
+        val p = h.db.playlists().get(id)!!
+        val sintel = h.db.vod().findMovies(id, "Sintel").single()
+        assertEquals("http://logo/s.png", sintel.poster)
+        assertEquals("http://h/movie/u/a/501.mkv", library.moviePlay(p, sintel, 0).url)
+        library.moviePlay(p, h.db.vod().findMovies(id, "Holiday").single(), 0).let { assertEquals("http://files/holiday.mp4" to "Special/1", it.url to it.userAgent) }
+        val dark = h.db.vod().findSeries(id, "Dark").single()
+        val episodes = library.seriesInfo(p, dark.seriesId).episodes
+        assertEquals(listOf(1 to 1, 1 to 2), episodes.map { it.season to it.episode }.sortedBy { it.second })
+        assertEquals("http://h/series/u/a/23.mp4", library.episodePlay(p, dark.seriesId, dark.name, episodes.first { it.title == "Lies" }, null, 0).url)
+
+        // The library update that follows leaves them; a new password keeps the titles, a dropped one goes.
+        LibrarySyncer(h.db, h.http).sync(id)
+        h.now += 1_000
+        h.routes["/list.m3u"] = { text(withFilms("b").replace(Regex("#EXTINF[^\n]*Holiday\n.*\n.*\n"), "")) }
+        h.playlistSyncer().sync(id)
+        assertEquals("http://h/movie/u/b/501.mkv", h.db.vod().movie(id, sintel.streamId)?.extension)
+        assertEquals(2, h.db.vod().libraryCount(id).first())
+        assertEquals(2, h.db.vod().listEpisodes(id, dark.seriesId).size)
+    }
+
+    /** What the viewer set up on Live TV stays there: a favourite film, a hidden group (whose films don't show in Movies), Movies off. */
+    @Test
+    fun filmsTheViewerSetUpOnLiveTvStayThere() = runBlocking {
+        h.routes["/list.m3u"] = { text(withFilms()) }
+        val id = addM3u()
+        h.db.playlists().update(h.db.playlists().get(id)!!.copy(loadMovies = false))
+        h.playlistSyncer().sync(id)
+        assertEquals("Movies off: as channels", listOf("News One", "Sintel (2010)", "Holiday", "News Two"), h.db.channels().allInPlaylist(id).map { it.name })
+        h.db.favorites().toggle(id, h.db.channels().allInPlaylist(id)[1].stableKey, nowMs = 1)
+        h.db.organise().putGroupPref(app.tiviate.data.db.GroupPrefEntity(id, "Crime", hidden = true))
+        h.db.playlists().update(h.db.playlists().get(id)!!.copy(loadMovies = true))
+        h.now += 1_000
+        h.playlistSyncer().sync(id)
+        assertEquals(
+            listOf("News One", "Sintel (2010)", "Dark S01 E01", "Dark S01 E02 - Lies", "Holiday", "News Two"),
+            h.db.channels().allInPlaylist(id).map { it.name },
+        )
+        assertEquals(listOf("Sintel (2010)"), h.db.favorites().favoriteChannels(id).first().map { it.name })
+        assertEquals("the favourite is in Movies too", 1, h.db.vod().findMovies(id, "Sintel").size)
+        assertTrue("a hidden group's series aren't", h.db.vod().findSeries(id, "Dark").isEmpty())
+    }
+
+    /** A list of films only isn't "no channels"; with Live TV off the films still load. */
+    @Test
+    fun aListOfFilmsOnlyLoads() = runBlocking {
+        h.routes["/list.m3u"] = { text("#EXTM3U\n#EXTINF:-1,Sintel\nhttp://h/movie/u/p/501.mkv\n") }
+        val id = addM3u()
+        assertEquals(0, h.playlistSyncer().sync(id).channels)
+        assertEquals(1, h.db.vod().libraryCount(id).first())
+        h.db.playlists().update(h.db.playlists().get(id)!!.copy(loadLive = false))
+        h.routes["/list.m3u"] = { text(withFilms()) }
+        h.now += 1_000
+        h.playlistSyncer().sync(id)
+        assertEquals(0, h.db.channels().allInPlaylist(id).size)
+        assertEquals("two films and a series", 3, h.db.vod().libraryCount(id).first())
+    }
+
     @Test
     fun liveTvTurnedOffKeepsNoChannels() = runBlocking {
         h.routes["/list.m3u"] = { text(repeatedM3u("a")) }

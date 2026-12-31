@@ -1551,5 +1551,12 @@
 "A channel that loads but shows no picture gets a new video decoder, and a player that hangs no longer blocks the next channels.": "არხი, რომელიც იტვირთება, მაგრამ გამოსახულებას არ აჩვენებს, ახალ ვიდეო დეკოდერს იღებს, ხოლო გაჭედილი პლეერი შემდეგ არხებს აღარ აჩერებს.",
 "Info bar and volume": "საინფორმაციო ზოლი და ხმა",
 "The info bar shows the bitrate, and it appears when you pick a channel from the list. Volume up and down can be put on the remote's buttons.": "საინფორმაციო ზოლი ბიტრეიტს აჩვენებს და ჩნდება, როცა სიიდან არხს ირჩევთ. ხმის აწევა და დაწევა პულტის ღილაკებზე შეიძლება დააყენოთ.",
-"Recording Stalker channels, the update check, Assign guide, long channel lists, and refresh rate matching for films.": "Stalker არხების ჩაწერა, განახლებების შემოწმება, გზამკვლევის მინიჭება, არხების გრძელი სიები და ფილმების განახლების სიხშირე."
+"Recording Stalker channels, the update check, Assign guide, long channel lists, and refresh rate matching for films.": "Stalker არხების ჩაწერა, განახლებების შემოწმება, გზამკვლევის მინიჭება, არხების გრძელი სიები და ფილმების განახლების სიხშირე.",
+"Films in M3U playlists": "ფილმები M3U სიებში",
+"Films and series in an M3U playlist now show in Movies & Series.": "M3U სიის ფილმები და სერიალები ახლა ჩანს აქ: ფილმები და სერიალები.",
+"The Sports page works again": "სპორტის გვერდი ისევ მუშაობს",
+"For some competitions the Sports page closed the app. That is fixed.": "ზოგიერთ შეჯიბრზე სპორტის გვერდი აპს ხურავდა. ეს გასწორდა.",
+"A steadier picture": "უფრო მდგრადი გამოსახულება",
+"On some boxes a channel played in slow motion, or its picture stopped after changing channels. The picture now catches up, or gets a new video decoder.": "ზოგ მოწყობილობაზე არხი შენელებულად მიდიოდა ან გამოსახულება ჩერდებოდა არხის გადართვის შემდეგ. ახლა გამოსახულება ეწევა ეთერს ან იღებს ახალ ვიდეოდეკოდერს.",
+"Stalker portals that stopped, recordings, guide matching, damaged sound and the second player.": "Stalker პორტალები, რომლებიც ჩერდებოდა, ჩანაწერები, გიდის შეთავსება, დაზიანებული ხმა და მეორე პლეერი."
 }

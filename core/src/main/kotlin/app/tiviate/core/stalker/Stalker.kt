@@ -55,6 +55,12 @@ data class StalkerProgramme(val id: String, val startSec: Long, val stopSec: Lon
 /** A programme of the portal's guide for its channels (get_epg_info, GitHub #142). */
 data class StalkerGuideEntry(val title: String, val description: String?, val startSec: Long, val stopSec: Long)
 
+/**
+ * What the portal says about the box (get_profile). [status] as the portal's own page reads it: 0 let in, 1 refused, 2 a
+ * login and password wanted. [message]: its reason, in its own words.
+ */
+data class StalkerProfile(val status: Int?, val message: String?)
+
 /** One page of a portal list and how many items the whole list has. */
 data class StalkerPage<T>(val items: List<T>, val total: Int?, val perPage: Int?)
 
@@ -129,11 +135,39 @@ object StalkerUrls {
 /** The portal's answers, all wrapped in {"js": …}. Anything else (a web page, an error text) reads as nothing. */
 object StalkerJson {
 
-    fun token(src: BufferedSource): String? = js(src) { r ->
+    fun token(src: BufferedSource): String? = handshake(src)?.first
+
+    /** The handshake's token and its random number, which goes back with a box's full profile. */
+    fun handshake(src: BufferedSource): Pair<String, String?>? = js(src) { r ->
         var token: String? = null
-        obj(r) { n -> if (n == "token") { token = string(r); true } else false }
-        token
+        var random: String? = null
+        obj(r) { n ->
+            when (n) {
+                "token" -> { token = string(r); true }
+                "random" -> { random = string(r); true }
+                else -> false
+            }
+        }
+        token?.let { it to random }
     }
+
+    fun profile(src: BufferedSource): StalkerProfile? = js(src) { r ->
+        var status: Int? = null
+        var message: String? = null
+        var blocked: String? = null
+        obj(r) { n ->
+            when (n) {
+                "status" -> { status = long(r)?.toInt(); true }
+                "msg" -> { message = string(r); true }
+                "block_msg" -> { blocked = string(r); true }
+                else -> false
+            }
+        }
+        StalkerProfile(status, (blocked ?: message)?.replace(TAGS, " ")?.replace(SPACES, " ")?.trim()?.take(200)?.ifEmpty { null })
+    }
+
+    private val TAGS = Regex("<[^>]*>")
+    private val SPACES = Regex("\\s+")
 
     /**
      * When the subscription ends, from the portal's account page (Reddit, kaczi99); null when it doesn't say. Many portals
@@ -368,11 +402,13 @@ object StalkerJson {
 
     private val SEASON_NUMBER = Regex("[0-9]+")
 
-    /** Reads the answer's "js" with [read]; null when the answer isn't the portal's. */
-    private fun <T> js(src: BufferedSource, read: (JsonReader) -> T): T? = runCatching {
-        val r = reader(src)
+    /** Reads the answer's "js" with [read]; null when the answer isn't the portal's. What a portal writes after it doesn't matter. */
+    private fun <T> js(src: BufferedSource, read: (JsonReader) -> T): T? {
         var out: T? = null
-        obj(r) { n -> if (n == "js") { out = read(r); true } else false }
-        out
-    }.getOrNull()
+        runCatching {
+            val r = reader(src)
+            obj(r) { n -> if (n == "js") { out = read(r); true } else false }
+        }
+        return out
+    }
 }

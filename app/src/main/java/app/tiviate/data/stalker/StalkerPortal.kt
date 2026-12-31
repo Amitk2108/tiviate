@@ -2,6 +2,7 @@ package app.tiviate.data.stalker
 
 import app.tiviate.core.stalker.StalkerChannel
 import app.tiviate.core.stalker.StalkerJson
+import app.tiviate.core.stalker.StalkerProfile
 import app.tiviate.core.stalker.StalkerSeason
 import app.tiviate.core.stalker.StalkerVod
 import app.tiviate.core.stalker.StalkerUrls
@@ -22,16 +23,42 @@ class StalkerPortal(private val http: OkHttpClient, private val zone: () -> Stri
 
     data class Lineup(val groups: Map<String, String>, val channels: List<StalkerChannel>)
 
-    private class Session(val endpoint: String, val token: String)
+    /** [said]: what the portal answered to the box's profile. */
+    private class Session(val endpoint: String, val token: String, val said: StalkerProfile?, val madeAt: Long = System.currentTimeMillis())
 
     private val sessions = ConcurrentHashMap<String, Session>()
 
+    /**
+     * Portals that gave nothing after the short profile: they get all that a box's own portal page sends, in its order
+     * (report 656: portals at …/stalker_portal/c/ gave no channels, others did). shortcut: learnt again in each run of the app.
+     */
+    private val wantsWhole: MutableSet<String> = ConcurrentHashMap.newKeySet()
+
     /** The portal's groups and channels; throws [SyncException] with a reason the viewer can act on. [box]: see [StalkerBox]. */
     fun lineup(portal: String, mac: String, userAgent: String?, box: String? = null): Lineup {
-        val channels = call(portal, mac, userAgent, box, "type=itv&action=get_all_channels") { StalkerJson.channels(it).ifEmpty { null } }
-            ?: throw SyncException("The portal sent no channels for this MAC address. Check the MAC your provider registered.")
+        var answer = ""
+        val channels = call(portal, mac, userAgent, box, "type=itv&action=get_all_channels", must = true) { src ->
+            src.request(80)
+            answer = src.buffer.clone().let { it.readUtf8(minOf(80L, it.size)) }
+            StalkerJson.channels(src).ifEmpty { null }
+        } ?: throw SyncException(noChannels(sessions[key(portal, mac, box)]?.said, answer, mac, box))
         val groups = runCatching { call(portal, mac, userAgent, box, "type=itv&action=get_genres") { StalkerJson.genres(it).ifEmpty { null } } }.getOrNull()
         return Lineup(groups.orEmpty(), channels)
+    }
+
+    /** Why there are no channels, in the portal's own words where it has any; the log gets what it answered. */
+    private fun noChannels(said: StalkerProfile?, answer: String, mac: String, box: String?): String {
+        val reason = said?.message?.replace(mac, "•", ignoreCase = true)
+        app.tiviate.data.EventLog.note(
+            "Stalker",
+            "no channels: the profile's status is ${said?.status ?: "unknown"}${reason?.let { " (\"$it\")" }.orEmpty()}, the channel list " +
+                if (answer.trimStart().startsWith("{")) "is empty" else "says \"${answer.lineSequence().first().replace(mac, "•", ignoreCase = true)}\"",
+        )
+        return when {
+            said?.status == 2 && StalkerBox.credentials(box) == null -> "This portal asks for a username and password. Add the ones your provider gave you to this playlist."
+            reason != null && said.status != 0 -> "The portal refused this box: $reason"
+            else -> "The portal sent no channels for this MAC address. Check the MAC your provider registered."
+        }
     }
 
     /** A playable link for the portal command [cmd]: create_link's, else the command's own (when it isn't a placeholder). */
@@ -44,7 +71,7 @@ class StalkerPortal(private val http: OkHttpClient, private val zone: () -> Stri
             return own
         }
         val made = runCatching {
-            call(portal, mac, userAgent, box, "type=itv&action=create_link&cmd=${enc(cmd)}&series=&forced_storage=undefined&disable_ad=0&download=0") {
+            call(portal, mac, userAgent, box, "type=itv&action=create_link&cmd=${enc(cmd)}&series=&forced_storage=undefined&disable_ad=0&download=0", must = own == null) {
                 StalkerJson.link(it)
             }
         }.getOrNull()
@@ -191,24 +218,53 @@ class StalkerPortal(private val http: OkHttpClient, private val zone: () -> Stri
 
     private fun server(link: String): String = runCatching { java.net.URI(link).let { "${it.host}:${if (it.port > 0) it.port else 80}" } }.getOrDefault("?")
 
-    /** [query] with the session's token; when the answer reads as nothing (an expired token), once more after a new handshake. */
-    private fun <T> call(portal: String, mac: String, userAgent: String?, box: String?, query: String, read: (BufferedSource) -> T?): T? {
+    /**
+     * [query] with the session's token; when the answer reads as nothing (an expired token), once more after a new handshake.
+     * [must]: a portal that works has an answer to this, so one that still gives nothing gets the box's whole profile, once.
+     */
+    private fun <T> call(portal: String, mac: String, userAgent: String?, box: String?, query: String, must: Boolean = false, read: (BufferedSource) -> T?): T? {
+        val key = key(portal, mac, box)
+        val kept = sessions[key] != null
         val first = session(portal, mac, userAgent, box, fresh = false)
-        get(first.endpoint, query, portal, mac, userAgent, first.token, read)?.let { return it }
+        try {
+            get(first.endpoint, query, portal, mac, userAgent, first.token, read)?.let { return it }
+        } catch (e: IOException) {
+            if (!kept) throw e // GitHub #142: some portals refuse yesterday's token with an HTTP error, not with an answer
+        }
         val again = session(portal, mac, userAgent, box, fresh = true)
-        return get(again.endpoint, query, portal, mac, userAgent, again.token, read)
+        get(again.endpoint, query, portal, mac, userAgent, again.token, read)?.let { return it }
+        if (!must || !wantsWhole.add(key)) return null
+        val whole = session(portal, mac, userAgent, box, fresh = true)
+        return get(whole.endpoint, query, portal, mac, userAgent, whole.token, read)
+            ?.also { app.tiviate.data.EventLog.note("Stalker", "the portal answered after a box's whole profile") }
+    }
+
+    private fun key(portal: String, mac: String, box: String?) = "$portal|$mac|${box.orEmpty()}"
+
+    /**
+     * A channel's link was refused: a session older than [olderThanMs] is given up, so the next link comes with a new
+     * handshake (GitHub #142: "one day no problem, next day the portal stops"). A younger one stays: a recording may use it.
+     */
+    fun renew(portal: String, mac: String, box: String?, olderThanMs: Long = 3_600_000) {
+        val key = key(portal, mac, box)
+        val s = sessions[key] ?: return
+        if (System.currentTimeMillis() - s.madeAt >= olderThanMs && sessions.remove(key, s)) app.tiviate.data.EventLog.note("Stalker", "the link was refused: a new handshake with the portal")
     }
 
     private fun session(portal: String, mac: String, userAgent: String?, box: String?, fresh: Boolean): Session {
-        val key = "$portal|$mac|${box.orEmpty()}"
+        val key = key(portal, mac, box)
         if (!fresh) sessions[key]?.let { return it }
         var reached = false
         for (endpoint in StalkerUrls.endpoints(portal)) {
-            val token = try {
-                get(endpoint, "type=stb&action=handshake&token=", portal, mac, userAgent, null) { StalkerJson.token(it) }.also { reached = true }
+            val (token, random) = try {
+                get(endpoint, "type=stb&action=handshake&token=", portal, mac, userAgent, null) { StalkerJson.handshake(it) }.also { reached = true }
             } catch (e: IOException) {
                 null
             } ?: continue
+            // Most portals only accept the token once the box has sent its profile.
+            fun profile(query: String) = runCatching { get(endpoint, query + StalkerBox.query(box), portal, mac, userAgent, token) { StalkerJson.profile(it) } }.getOrNull()
+            // A box sends it before it logs in too, and says then that it is the first time (auth_second_step).
+            var said = if (key in wantsWhole) profile(wholeProfile(mac, box, random, first = true)) else null
             // GitHub #109: portals with a login and password take them right after the handshake, with the token.
             StalkerBox.credentials(box)?.let { (login, password) ->
                 // Only a plain "no" stops here: a portal without do_auth answers something else and is used as before.
@@ -219,14 +275,22 @@ class StalkerPortal(private val http: OkHttpClient, private val zone: () -> Stri
                 }.getOrNull() == true
                 if (refused) throw SyncException("The portal didn't accept this username and password. Check the ones your provider gave you.")
             }
-            // Most portals only accept the token once the box has sent its profile; the answer itself isn't needed.
-            runCatching { get(endpoint, PROFILE + StalkerBox.query(box), portal, mac, userAgent, token) { } }
-            return Session(endpoint, token).also { sessions[key] = it }
+            if (key !in wantsWhole) said = profile(PROFILE)
+            else if (StalkerBox.credentials(box) != null) said = profile(wholeProfile(mac, box, random, first = false))
+            return Session(endpoint, token, said).also { sessions[key] = it }
         }
         throw SyncException(
             if (reached) "The portal didn't accept this MAC address. Check the MAC your provider registered."
             else "Couldn't reach the portal. Check its address (for example http://provider.example:8080/c/).",
         )
+    }
+
+    /** The profile as a box's own portal page sends it: with its versions, the time and who it is. */
+    private fun wholeProfile(mac: String, box: String?, random: String?, first: Boolean): String {
+        val (serial, device) = StalkerBox.decode(box)
+        val about = org.json.JSONObject().put("mac", mac).put("sn", serial).put("model", "MAG250").put("type", "STB").put("uid", device).put("random", random.orEmpty())
+        return (if (first) PROFILE.replace("auth_second_step=1", "auth_second_step=0") else PROFILE) +
+            "&ver=${enc(VERSION)}&timestamp=${System.currentTimeMillis() / 1000}&metrics=${enc(enc(about.toString()))}&hw_version_2="
     }
 
     private fun <T> get(endpoint: String, query: String, portal: String, mac: String, userAgent: String?, token: String?, read: (BufferedSource) -> T?): T? {
@@ -250,6 +314,8 @@ class StalkerPortal(private val http: OkHttpClient, private val zone: () -> Stri
         const val MAG_AGENT = "Mozilla/5.0 (QtEmbedded; U; Linux; C) AppleWebKit/533.3 (KHTML, like Gecko) MAG200 stbapp ver: 2 rev: 250 Safari/533.3"
         private const val PROFILE = "type=stb&action=get_profile&hd=1&num_banks=2&stb_type=MAG250&image_version=218&video_out=hdmi" +
             "&auth_second_step=1&hw_version=1.7-BD-00&not_valid_token=0&client_type=STB&api_signature=262&prehash=0"
+        private const val VERSION = "ImageDescription: 0.2.18-r14-250; ImageDate: Fri Jan 15 15:20:44 EET 2016; PORTAL version: 5.6.1; " +
+            "API Version: JS API version: 328; STB API version: 134; Player Engine version: 0x566"
         private val REFUSED = Regex("\"js\"\\s*:\\s*false")
     }
 }
@@ -325,6 +391,9 @@ object StalkerLinks {
     fun parse(link: String): Pair<Long, String>? = link(link)?.let { it.playlistId to it.cmd }
 
     @Volatile var resolve: (String) -> String? = { null }
+
+    /** Playlists whose last link the portal's server refused: their session may have run out ([StalkerPortal.renew], at the next link). */
+    val refused: MutableSet<Long> = java.util.concurrent.ConcurrentHashMap.newKeySet()
 
     /** Tells the portal the box is still playing [link] (set by AppGraph); called off the main thread every 2 minutes. */
     @Volatile var stillHere: (String) -> Unit = { }

@@ -1550,5 +1550,12 @@
 "A channel that loads but shows no picture gets a new video decoder, and a player that hangs no longer blocks the next channels.": "Kanalas, kuris įkeliamas, bet nerodo vaizdo, gauna naują vaizdo dekoderį, o užstrigęs grotuvas nebestabdo kitų kanalų.",
 "Info bar and volume": "Informacijos juosta ir garsas",
 "The info bar shows the bitrate, and it appears when you pick a channel from the list. Volume up and down can be put on the remote's buttons.": "Informacijos juosta rodo bitų spartą ir pasirodo, kai pasirenkate kanalą iš sąrašo. Garso didinimą ir mažinimą galima priskirti pultelio mygtukams.",
-"Recording Stalker channels, the update check, Assign guide, long channel lists, and refresh rate matching for films.": "Stalker kanalų įrašymas, naujinimų tikrinimas, programos priskyrimas, ilgi kanalų sąrašai ir filmų atnaujinimo dažnis."
+"Recording Stalker channels, the update check, Assign guide, long channel lists, and refresh rate matching for films.": "Stalker kanalų įrašymas, naujinimų tikrinimas, programos priskyrimas, ilgi kanalų sąrašai ir filmų atnaujinimo dažnis.",
+"Films in M3U playlists": "Filmai M3U sąrašuose",
+"Films and series in an M3U playlist now show in Movies & Series.": "M3U sąrašo filmai ir serialai dabar rodomi skiltyje Filmai ir serialai.",
+"The Sports page works again": "Sporto puslapis vėl veikia",
+"For some competitions the Sports page closed the app. That is fixed.": "Esant kai kurioms varžyboms sporto puslapis uždarydavo programėlę. Tai pataisyta.",
+"A steadier picture": "Stabilesnis vaizdas",
+"On some boxes a channel played in slow motion, or its picture stopped after changing channels. The picture now catches up, or gets a new video decoder.": "Kai kuriuose įrenginiuose kanalas rodė sulėtintai arba vaizdas sustodavo perjungus kanalą. Dabar vaizdas pasiveja arba gauna naują vaizdo dekoderį.",
+"Stalker portals that stopped, recordings, guide matching, damaged sound and the second player.": "Sustojantys „Stalker“ portalai, įrašai, programos gido susiejimas, sugadintas garsas ir antrasis grotuvas."
 }

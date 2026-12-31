@@ -76,6 +76,31 @@ class LibrarySyncerTest {
         assertEquals("films play from the panel", h.url("/movie/u/p/1.mp4"), LibraryRepository(h.db, h.http).moviePlay(p, film, 0).url)
     }
 
+    /** A panel's link whose list has the films: shown from the list until the panel's API gives them, then the API's, under the same ids. */
+    @Test
+    fun aPanelsApiTakesOverFromTheFilmsInItsList() = runBlocking {
+        h.routes["/get.php"] = {
+            text("#EXTM3U\n#EXTINF:-1,News\nhttp://h/live/u/p/7.ts\n#EXTINF:-1,Fast\nhttp://h/movie/u/p/1.mp4\n#EXTINF:-1,Dark S01E01\nhttp://h/series/u/p/5.mp4\n")
+        }
+        val id = h.db.playlists().insert(PlaylistEntity(name = "M", type = PlaylistType.M3U_URL, url = h.url("/get.php?username=u&password=p")))
+        h.playlistSyncer().sync(id)
+        assertEquals("the API refuses: the list's stay", true, runCatching { LibrarySyncer(h.db, h.http, clock = { 100 }).sync(id) }.isFailure)
+        assertEquals("http://h/movie/u/p/1.mp4", h.db.vod().movie(id, 1)?.extension)
+        serve("[]")
+        LibrarySyncer(h.db, h.http, clock = { 150 }).sync(id)
+        assertEquals("an API without films keeps them too", "Fast", h.db.vod().movie(id, 1)?.name)
+        assertEquals("series are the API's now", listOf("Crime"), h.db.vod().seriesCategories(id).first().map { it.name })
+
+        serve("""[{"stream_id":1,"name":"Fast (2024)","category_id":"1","container_extension":"mkv"}]""")
+        LibrarySyncer(h.db, h.http, clock = { 200 }).sync(id)
+        assertEquals("mkv", h.db.vod().movie(id, 1)?.extension)
+        h.now += 1_000
+        h.playlistSyncer().sync(id)
+        assertEquals("the list no longer writes over them", "Fast (2024)", h.db.vod().movie(id, 1)?.name)
+        assertEquals("nor puts them on Live TV", listOf("News"), h.db.channels().allInPlaylist(id).map { it.name })
+        assertEquals("Dark", h.db.vod().seriesItem(id, 9)?.name)
+    }
+
     /** The link was changed to one that isn't a panel's: its films and series can't be played any more, so they go. */
     @Test
     fun aLinkThatIsNoLongerAPanelsDropsItsTitles() = runBlocking {

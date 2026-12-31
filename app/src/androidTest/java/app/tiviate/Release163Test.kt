@@ -99,6 +99,27 @@ class Release163Test {
         assertEquals(log(), null, engine.state.value.issue)
     }
 
+    /** Reports 642, 654, 680, 694, 709: on some Android 14 boxes a kept decoder broke when the next picture had another size. */
+    @Test
+    fun anotherPictureSizeGetsANewDecoderWhereItIsNeeded() {
+        live("/twosizes.m3u")
+        val all = runBlocking { graph.db.channels().allInPlaylist(graph.settings.settings.first().activePlaylistId!!) }
+        fun decodersMadeForTheSmallOne(): Int {
+            for (name in listOf("Large", "Small")) {
+                onMain { graph.player.tune(all.first { it.name == name }, null) }
+                Thread.sleep(500)
+                rule.waitUntil(15_000) { engine.state.value.isPlaying && onMain { engine.pictureCounts()?.second ?: 0 } >= 10 }
+            }
+            return onMain { engine.videoDecodersMade() }
+        }
+        onMain { engine.newDecoderForSize = false }
+        val kept = decodersMadeForTheSmallOne()
+        onMain { engine.newDecoderForSize = true }
+        val own = decodersMadeForTheSmallOne()
+        assertTrue("made $kept without, $own with\n" + log(), kept == 0 && own == 1)
+        assertEquals(log(), null, engine.state.value.issue)
+    }
+
     /** Reports 579, 614: a slow box's mpv took longer than 1.5 s for one answer and was given up on for the whole run. */
     @Test
     fun aSlowSecondPlayerIsWaitedFor() {

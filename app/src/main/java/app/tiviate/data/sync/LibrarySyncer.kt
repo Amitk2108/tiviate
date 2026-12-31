@@ -37,16 +37,18 @@ class LibrarySyncer(
     private val slow = http.newBuilder().readTimeout(90, TimeUnit.SECONDS).build()
 
     /**
-     * Returns how many films and series were loaded (0 for playlists without an Xtream login). Films and series load on their own:
+     * Returns how many films and series were loaded (0 for playlists without an Xtream login, whose M3U list may have its own). Films and series load on their own:
      * one failing keeps that list as it was and still loads the other; it then throws the first failure.
      */
     suspend fun sync(playlistId: Long): Int = withContext(Dispatchers.IO) {
         val p = db.playlists().get(playlistId) ?: return@withContext 0
         if (p.type == app.tiviate.data.db.PlaylistType.STALKER) return@withContext behindTheScreen { syncPortal(p) }.also { LibraryRepository.markAdult(db, p.id, emptySet(), emptySet(), clock()) }
         val creds = LibraryRepository.libraryCreds(p) ?: run {
-            // An M3U link edited away from a panel's: what the old one loaded can't be played any more.
-            db.vod().deleteMovies(p.id)
-            db.vod().deleteSeries(p.id)
+            // Its films and series are the ones in the list (PlaylistSyncer). An M3U link edited away from a panel's: what the
+            // old one loaded can't be played any more.
+            db.vod().deletePanelMoviesBlocking(p.id)
+            db.vod().deletePanelSeriesBlocking(p.id)
+            LibraryRepository.markAdult(db, p.id, emptySet(), emptySet(), clock())
             return@withContext 0
         }
         val stamp = clock()
@@ -83,8 +85,9 @@ class LibrarySyncer(
             }
         }
         if (movies.isNotEmpty()) db.vod().upsertMoviesBlocking(movies)
-        // Only after the list arrived in full: what the provider dropped goes.
-        db.vod().deleteStaleMoviesBlocking(p.id, stamp)
+        // Only after the list arrived in full: what the provider dropped goes. A panel that has none for its API may still
+        // have them in the M3U list (PlaylistSyncer), which stay.
+        if (movieCount == 0) db.vod().deletePanelMoviesBlocking(p.id) else db.vod().deleteStaleMoviesBlocking(p.id, stamp)
         return movieCount
     }
 
@@ -105,7 +108,10 @@ class LibrarySyncer(
             }
         }
         if (series.isNotEmpty()) db.vod().upsertSeriesBlocking(series)
-        db.vod().deleteStaleSeriesBlocking(p.id, stamp)
+        if (seriesCount == 0) db.vod().deletePanelSeriesBlocking(p.id) else {
+            db.vod().deleteStaleSeriesBlocking(p.id, stamp)
+            db.vod().deleteListEpisodesBlocking(p.id)
+        }
         return seriesCount
     }
 

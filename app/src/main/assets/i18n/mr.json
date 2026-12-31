@@ -1551,5 +1551,12 @@
 "A channel that loads but shows no picture gets a new video decoder, and a player that hangs no longer blocks the next channels.": "लोड होते पण चित्र दाखवत नाही अशा चॅनेलला नवा व्हिडिओ डिकोडर मिळतो, आणि अडकलेला प्लेयर आता पुढील चॅनेल थांबवत नाही.",
 "Info bar and volume": "माहिती पट्टी आणि आवाज",
 "The info bar shows the bitrate, and it appears when you pick a channel from the list. Volume up and down can be put on the remote's buttons.": "माहिती पट्टी बिटरेट दाखवते आणि यादीतून चॅनेल निवडल्यावर दिसते. आवाज वाढवणे आणि कमी करणे रिमोटच्या बटणांवर ठेवता येते.",
-"Recording Stalker channels, the update check, Assign guide, long channel lists, and refresh rate matching for films.": "Stalker चॅनेलचे रेकॉर्डिंग, अपडेट तपासणी, गाइड नेमणे, लांब चॅनेल याद्या आणि चित्रपटांसाठी रिफ्रेश रेट."
+"Recording Stalker channels, the update check, Assign guide, long channel lists, and refresh rate matching for films.": "Stalker चॅनेलचे रेकॉर्डिंग, अपडेट तपासणी, गाइड नेमणे, लांब चॅनेल याद्या आणि चित्रपटांसाठी रिफ्रेश रेट.",
+"Films in M3U playlists": "M3U प्लेलिस्टमधील चित्रपट",
+"Films and series in an M3U playlist now show in Movies & Series.": "M3U प्लेलिस्टमधील चित्रपट आणि मालिका आता चित्रपट आणि मालिका मध्ये दिसतात.",
+"The Sports page works again": "क्रीडा पान पुन्हा चालते",
+"For some competitions the Sports page closed the app. That is fixed.": "काही स्पर्धांमध्ये क्रीडा पान अ‍ॅप बंद करत होते. ते दुरुस्त केले आहे.",
+"A steadier picture": "अधिक स्थिर चित्र",
+"On some boxes a channel played in slow motion, or its picture stopped after changing channels. The picture now catches up, or gets a new video decoder.": "काही बॉक्सवर चॅनेल संथ गतीने चालत होते किंवा चॅनेल बदलल्यावर चित्र थांबत होते. आता चित्र वेळ गाठते किंवा नवा व्हिडिओ डीकोडर मिळतो.",
+"Stalker portals that stopped, recordings, guide matching, damaged sound and the second player.": "थांबणारे Stalker पोर्टल, रेकॉर्डिंग, गाइड जुळवणी, खराब आवाज आणि दुसरा प्लेयर."
 }

@@ -112,6 +112,6 @@ class Release161Test {
         onMain { graph.player.tune(other, null) }
         rule.waitUntil(5_000) { "Watched " in EventLog.text() }
         val line = EventLog.text().lines().last { "Watched " in it }
-        assertNotNull(line, Regex("""Watched \d+ s: pictures \d+ in, \d+ shown, \d+ late \(\d+ in a row\), \d+ skipped; .*screen [\d.]+ Hz""").find(line))
+        assertNotNull(line, Regex("""Watched \d+ s: pictures \d+ in, \d+ shown, \d+ late \(\d+ in a row, \d+ jumps to a keyframe, \d+ never decoded\), \d+ skipped; .*screen [\d.]+ Hz""").find(line))
     }
 }

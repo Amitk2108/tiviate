@@ -1551,5 +1551,12 @@
 "A channel that loads but shows no picture gets a new video decoder, and a player that hangs no longer blocks the next channels.": "القناة التي تُحمَّل دون أن تظهر صورة تحصل على مفكك ترميز فيديو جديد، والمشغّل الذي يتوقف لم يعد يعطّل القنوات التالية.",
 "Info bar and volume": "شريط المعلومات والصوت",
 "The info bar shows the bitrate, and it appears when you pick a channel from the list. Volume up and down can be put on the remote's buttons.": "يعرض شريط المعلومات معدل البت، ويظهر عند اختيار قناة من القائمة. ويمكن وضع رفع الصوت وخفضه على أزرار جهاز التحكم.",
-"Recording Stalker channels, the update check, Assign guide, long channel lists, and refresh rate matching for films.": "تسجيل قنوات Stalker، والبحث عن التحديثات، وتعيين الدليل، وقوائم القنوات الطويلة، ومطابقة معدل التحديث للأفلام."
+"Recording Stalker channels, the update check, Assign guide, long channel lists, and refresh rate matching for films.": "تسجيل قنوات Stalker، والبحث عن التحديثات، وتعيين الدليل، وقوائم القنوات الطويلة، ومطابقة معدل التحديث للأفلام.",
+"Films in M3U playlists": "الأفلام في قوائم M3U",
+"Films and series in an M3U playlist now show in Movies & Series.": "الأفلام والمسلسلات الموجودة في قائمة M3U تظهر الآن في الأفلام والمسلسلات.",
+"The Sports page works again": "صفحة الرياضة تعمل من جديد",
+"For some competitions the Sports page closed the app. That is fixed.": "كانت صفحة الرياضة تغلق التطبيق مع بعض البطولات. تم إصلاح ذلك.",
+"A steadier picture": "صورة أكثر ثباتًا",
+"On some boxes a channel played in slow motion, or its picture stopped after changing channels. The picture now catches up, or gets a new video decoder.": "على بعض الأجهزة كانت القناة تعمل بحركة بطيئة أو تتوقف صورتها بعد تغيير القناة. الصورة الآن تلحق بالبث أو تحصل على مفكك فيديو جديد.",
+"Stalker portals that stopped, recordings, guide matching, damaged sound and the second player.": "بوابات Stalker التي كانت تتوقف، والتسجيلات، ومطابقة الدليل، والصوت التالف، والمشغل الثاني."
 }

@@ -25,7 +25,12 @@ class SyncWorker(context: Context, params: WorkerParameters) : CoroutineWorker(c
     override suspend fun doWork(): Result {
         val graph = (applicationContext as TiviateApp).graph
         val settings = graph.settings.settings.first()
-        graph.playlists.scheduledUpdate(settings.playlistUpdate, inputData.getBoolean(KEY_AT_START, false), settings.updateOnStart)
+        // shortcut: a single guide that takes over 10 minutes never loads here, only from Settings; these tries end so it can't go on all day.
+        if (runAttemptCount >= MAX_TRIES) {
+            app.tiviate.data.EventLog.note("Guide", "the background update was stopped $runAttemptCount times: no more tries until the next one")
+            return Result.success()
+        }
+        graph.playlists.scheduledUpdate(settings.playlistUpdate, inputData.getBoolean(KEY_AT_START, false), settings.updateOnStart, again = runAttemptCount > 0)
         // Record series: the fresh guide's airings are booked here too. They were booked only while Tiviate was open,
         // two days ahead, so on a TV left alone for longer a series stopped recording.
         try {
@@ -39,13 +44,18 @@ class SyncWorker(context: Context, params: WorkerParameters) : CoroutineWorker(c
         return Result.success()
     }
 
-    companion object { const val KEY_AT_START = "at_start" }
+    companion object {
+        const val KEY_AT_START = "at_start"
+        private const val MAX_TRIES = 10
+    }
 }
 
 object SyncScheduler {
     private const val PERIODIC = "tiviate-sync-periodic"
     private const val NOW = "tiviate-sync-now"
     const val STALE_MS = 12 * 3_600_000L
+    /** An update that goes on after it was stopped leaves the guides loaded within this time. */
+    const val AGAIN_MS = 3 * 3_600_000L
 
     /**
      * "Update when Tiviate starts": refresh unless it was updated within the last hour. A playlist

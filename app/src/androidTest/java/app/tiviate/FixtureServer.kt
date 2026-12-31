@@ -185,6 +185,17 @@ class FixtureServer {
                     path == "/livets2.m3u" -> MockResponse().setBody(
                         "#EXTM3U\n#EXTINF:-1 group-title=\"News\",Live One\n${url("/live/plain/1.ts")}\n#EXTINF:-1 group-title=\"News\",Live Two\n${url("/live/plain/2.ts")}\n",
                     )
+                    // Reddit (pruebasa): one list with a channel, a film and a series of two episodes.
+                    path == "/m3ufilms.m3u" -> MockResponse().setBody(
+                        "#EXTM3U\n#EXTINF:-1 group-title=\"News\",News\n${url("/live/plain/1.ts")}\n" +
+                            "#EXTINF:-1 group-title=\"Films\",Harbour (2019)\n${url("/movie/u/p/501.m3u8")}\n" +
+                            "#EXTINF:-1 group-title=\"Shows\",Test Show S01E01 Pilot\n${url("/series/u/p/701.m3u8")}\n" +
+                            "#EXTINF:-1 group-title=\"Shows\",Test Show S01E02 Second\n${url("/series/u/p/702.m3u8")}\n",
+                    )
+                    // Reports 642, 680, 709: from a Full HD channel to one with a smaller picture.
+                    path == "/twosizes.m3u" -> MockResponse().setBody(
+                        "#EXTM3U\n#EXTINF:-1 group-title=\"News\",Large\n${url("/live/fhd/1.ts")}\n#EXTINF:-1 group-title=\"News\",Small\n${url("/live/plain/1.ts")}\n",
+                    )
                     // Report 634, discussion #208: a decoder that gives an interlaced picture as two, both with the same time.
                     path == "/pairs.m3u" -> MockResponse().setBody("#EXTM3U\n#EXTINF:-1 group-title=\"News\",Pairs\n${url("/live/pairs/1.ts")}\n")
                     path == "/live/pairs/1.ts" -> MockResponse().setHeader("Content-Type", "video/mp2t").setChunkedBody(

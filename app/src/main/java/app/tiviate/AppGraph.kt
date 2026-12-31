@@ -101,6 +101,7 @@ class AppGraph(context: Context) {
         app.tiviate.data.stalker.StalkerLinks.resolve = { link ->
             app.tiviate.data.stalker.StalkerLinks.link(link)?.let { l ->
                 val p = kotlinx.coroutines.runBlocking { db.playlists().get(l.playlistId) }
+                if (p?.url != null && p.xtreamUser != null && app.tiviate.data.stalker.StalkerLinks.refused.remove(l.playlistId)) stalker.renew(p.url, p.xtreamUser, p.xtreamPass)
                 if (p?.url == null || p.xtreamUser == null) null
                 else when (l.kind) {
                     // GitHub #108 (films and episodes) and #111 (the archive).
@@ -130,7 +131,7 @@ class AppGraph(context: Context) {
         PlaylistRepository(
             db = db,
             http = http,
-            playlistSyncer = PlaylistSyncer(db, http, openLocal = ::openLocal, skipHiddenGroups = { settings.settings.first().skipHiddenGroups }, oneNumberForRepeats = { settings.settings.first().oneNumberForRepeats }, plainNames = { settings.settings.first().plainChannelNames }, looseGuideMatch = { settings.settings.first().looseGuideMatch }, guideIdOnly = { settings.settings.first().guideIdOnly }, stalker = stalker),
+            playlistSyncer = PlaylistSyncer(db, http, openLocal = ::openLocal, skipHiddenGroups = { settings.settings.first().skipHiddenGroups }, oneNumberForRepeats = { settings.settings.first().oneNumberForRepeats }, plainNames = { settings.settings.first().plainChannelNames }, looseGuideMatch = { settings.settings.first().looseGuideMatch }, guideIdOnly = { settings.settings.first().guideIdOnly }, stalker = stalker, lockedGroups = { settings.settings.first().lockedGroups }),
             epgSyncer = EpgSyncer(db, http, newPullParser = { Xml.newPullParser() }, pastDays = { settings.settings.first().epgPastDays }, descriptions = { settings.settings.first().guideDescriptions }, looseMatch = { settings.settings.first().looseGuideMatch }, idOnlyMatch = { settings.settings.first().guideIdOnly }, channelOffsets = { app.tiviate.data.GuideOffsets.decode(settings.settings.first().guideOffsets) }, stalker = stalker),
             librarySyncer = app.tiviate.data.sync.LibrarySyncer(db, http, stalker = stalker),
             scope = appScope,

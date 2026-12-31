@@ -1551,5 +1551,12 @@
 "A channel that loads but shows no picture gets a new video decoder, and a player that hangs no longer blocks the next channels.": "Канал, який завантажується, але не показує зображення, отримує новий відеодекодер, а завислий плеєр більше не заважає наступним каналам.",
 "Info bar and volume": "Інфопанель і гучність",
 "The info bar shows the bitrate, and it appears when you pick a channel from the list. Volume up and down can be put on the remote's buttons.": "Інфопанель показує бітрейт і з'являється, коли ви вибираєте канал зі списку. Збільшення та зменшення гучності можна призначити на кнопки пульта.",
-"Recording Stalker channels, the update check, Assign guide, long channel lists, and refresh rate matching for films.": "Запис каналів Stalker, перевірка оновлень, призначення телепрограми, довгі списки каналів і частота оновлення для фільмів."
+"Recording Stalker channels, the update check, Assign guide, long channel lists, and refresh rate matching for films.": "Запис каналів Stalker, перевірка оновлень, призначення телепрограми, довгі списки каналів і частота оновлення для фільмів.",
+"Films in M3U playlists": "Фільми у списках M3U",
+"Films and series in an M3U playlist now show in Movies & Series.": "Фільми та серіали зі списку M3U тепер показано в розділі «Фільми та серіали».",
+"The Sports page works again": "Сторінка «Спорт» знову працює",
+"For some competitions the Sports page closed the app. That is fixed.": "З деякими турнірами сторінка «Спорт» закривала застосунок. Це виправлено.",
+"A steadier picture": "Рівніша картинка",
+"On some boxes a channel played in slow motion, or its picture stopped after changing channels. The picture now catches up, or gets a new video decoder.": "На деяких приставках канал ішов як в уповільненій зйомці або картинка зупинялася після перемикання. Тепер картинка наздоганяє ефір або отримує новий відеодекодер.",
+"Stalker portals that stopped, recordings, guide matching, damaged sound and the second player.": "Портали Stalker, які переставали працювати, записи, зіставлення програми, пошкоджений звук і другий плеєр."
 }

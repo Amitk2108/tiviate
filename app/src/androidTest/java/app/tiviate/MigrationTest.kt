@@ -20,6 +20,20 @@ class MigrationTest {
     @get:Rule
     val helper = MigrationTestHelper(InstrumentationRegistry.getInstrumentation(), TiviateDatabase::class.java)
 
+    /** v14: a table for the episodes an M3U playlist lists; films stay as they were. */
+    @Test
+    fun migration13To14AddsTheListsEpisodes() {
+        val v13 = "migration-v13-test.db"
+        helper.createDatabase(v13, 13).apply {
+            execSQL("INSERT INTO movie (playlistId, streamId, name, extension, sortIndex, syncStamp) VALUES (3, 1, 'Sintel', 'mkv', 1, 1)")
+            close()
+        }
+        val db = helper.runMigrationsAndValidate(v13, 14, true, Migrations.MIGRATION_13_14)
+        db.execSQL("INSERT INTO list_episode (playlistId, episodeId, seriesId, season, episode, title, link, syncStamp) VALUES (3, 5, 9, 1, 2, '', 'http://h/5.mp4', 1)")
+        db.query("SELECT extension FROM movie").use { c -> assertTrue(c.moveToFirst()); assertEquals("mkv", c.getString(0)) }
+        db.close()
+    }
+
     /**
      * v13: own groups keep their channels, each now naming its playlist (the group's own until then); members of a group
      * that is gone stay behind. Channels gain an empty quality family and rank 0 (GitHub #202).

@@ -1551,5 +1551,12 @@
 "A channel that loads but shows no picture gets a new video decoder, and a player that hangs no longer blocks the next channels.": "ஏற்றப்பட்டும் படம் காட்டாத சேனலுக்குப் புதிய வீடியோ டிகோடர் கிடைக்கும், நின்றுபோன பிளேயர் அடுத்த சேனல்களை இனித் தடுக்காது.",
 "Info bar and volume": "தகவல் பட்டையும் ஒலியும்",
 "The info bar shows the bitrate, and it appears when you pick a channel from the list. Volume up and down can be put on the remote's buttons.": "தகவல் பட்டை பிட்ரேட்டைக் காட்டுகிறது, பட்டியலில் சேனலைத் தேர்ந்தெடுக்கும்போது தோன்றுகிறது. ஒலியைக் கூட்டுவதையும் குறைப்பதையும் ரிமோட் பொத்தான்களில் வைக்கலாம்.",
-"Recording Stalker channels, the update check, Assign guide, long channel lists, and refresh rate matching for films.": "Stalker சேனல்களின் பதிவு, புதுப்பிப்புச் சோதனை, வழிகாட்டி ஒதுக்கீடு, நீண்ட சேனல் பட்டியல்கள், திரைப்படங்களுக்கான புதுப்பிப்பு வீதம்."
+"Recording Stalker channels, the update check, Assign guide, long channel lists, and refresh rate matching for films.": "Stalker சேனல்களின் பதிவு, புதுப்பிப்புச் சோதனை, வழிகாட்டி ஒதுக்கீடு, நீண்ட சேனல் பட்டியல்கள், திரைப்படங்களுக்கான புதுப்பிப்பு வீதம்.",
+"Films in M3U playlists": "M3U பட்டியல்களில் உள்ள திரைப்படங்கள்",
+"Films and series in an M3U playlist now show in Movies & Series.": "M3U பட்டியலில் உள்ள திரைப்படங்களும் தொடர்களும் இப்போது திரைப்படங்கள் & தொடர்கள் பகுதியில் தெரியும்.",
+"The Sports page works again": "விளையாட்டுப் பக்கம் மீண்டும் இயங்குகிறது",
+"For some competitions the Sports page closed the app. That is fixed.": "சில போட்டிகளில் விளையாட்டுப் பக்கம் செயலியை மூடியது. அது சரிசெய்யப்பட்டது.",
+"A steadier picture": "நிலையான படம்",
+"On some boxes a channel played in slow motion, or its picture stopped after changing channels. The picture now catches up, or gets a new video decoder.": "சில பெட்டிகளில் சேனல் மெதுவாக ஓடியது அல்லது சேனல் மாற்றிய பின் படம் நின்றது. இப்போது படம் நேரத்தைப் பிடிக்கிறது அல்லது புதிய வீடியோ டிகோடரைப் பெறுகிறது.",
+"Stalker portals that stopped, recordings, guide matching, damaged sound and the second player.": "நின்றுபோன Stalker போர்ட்டல்கள், பதிவுகள், வழிகாட்டி பொருத்தம், சேதமான ஒலி மற்றும் இரண்டாவது பிளேயர்."
 }

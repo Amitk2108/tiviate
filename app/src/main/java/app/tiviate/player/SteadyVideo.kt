@@ -2,11 +2,17 @@ package app.tiviate.player
 
 import android.media.MediaCodec
 import android.os.SystemClock
+import androidx.media3.common.Format
+import androidx.media3.common.MimeTypes
 import androidx.media3.common.util.ThrowingRunnable
 import androidx.media3.common.util.UnstableApi
+import androidx.media3.container.NalUnitUtil
 import androidx.media3.decoder.DecoderInputBuffer
+import androidx.media3.exoplayer.DecoderReuseEvaluation
+import androidx.media3.exoplayer.FormatHolder
 import androidx.media3.exoplayer.Renderer
 import androidx.media3.exoplayer.mediacodec.MediaCodecAdapter
+import androidx.media3.exoplayer.mediacodec.MediaCodecInfo
 import androidx.media3.exoplayer.video.MediaCodecVideoRenderer
 
 /**
@@ -19,16 +25,20 @@ import androidx.media3.exoplayer.video.MediaCodecVideoRenderer
  *   of the 54 its decoder gave).
  * - With [newDecoder] each channel gets a decoder of its own. Media3 hands the last channel's on, which on some boxes then
  *   takes pictures in and gives none out (reports 500, 532, 553, 564, 580, 584, 615, 621).
+ * - [keepOverSize] is asked before the last channel's decoder is kept for a channel with a picture of another size.
  * - Every picture gets a refresh of the screen of its own ([OwnRefresh]); [refreshNs] is how long one takes.
  */
 @UnstableApi
 internal class SteadyVideoRenderer(
     builder: Builder,
     private val newDecoder: () -> Boolean,
+    private val keepOverSize: (decoder: String) -> Boolean,
     private val refreshNs: () -> Long,
     private val onPicture: (timeUs: Long) -> Unit,
 ) : MediaCodecVideoRenderer(builder) {
     private val ownRefresh = OwnRefresh()
+    /** Until the channel's first format: another size after that is another quality of the same stream. */
+    private var channelStarts = false
 
     /** Media3 would leave out a picture that falls on the refresh of the one before. */
     override fun shouldSkipBuffersWithIdenticalReleaseTime(): Boolean = false
@@ -61,7 +71,20 @@ internal class SteadyVideoRenderer(
 
     override fun onEnabled(joining: Boolean, mayRenderStartOfStream: Boolean) {
         SentPictures.newStream()
+        channelStarts = true
         super.onEnabled(joining, mayRenderStartOfStream)
+    }
+
+    override fun onInputFormatChanged(formatHolder: FormatHolder): DecoderReuseEvaluation? =
+        super.onInputFormatChanged(formatHolder).also { channelStarts = false }
+
+    override fun canReuseCodec(codecInfo: MediaCodecInfo, oldFormat: Format, newFormat: Format, streamInfo: Boolean): DecoderReuseEvaluation {
+        val reuse = super.canReuseCodec(codecInfo, oldFormat, newFormat, streamInfo)
+        val sameSize = oldFormat.width == newFormat.width && oldFormat.height == newFormat.height
+        if (!channelStarts || sameSize || reuse.result == DecoderReuseEvaluation.REUSE_RESULT_NO || keepOverSize(codecInfo.name)) return reuse
+        return DecoderReuseEvaluation(
+            codecInfo.name, oldFormat, newFormat, DecoderReuseEvaluation.REUSE_RESULT_NO, DecoderReuseEvaluation.DISCARD_REASON_VIDEO_RESOLUTION_CHANGED,
+        )
     }
 
     override fun onQueueInputBuffer(buffer: DecoderInputBuffer) {
@@ -75,13 +98,39 @@ internal class SteadyVideoRenderer(
     }
 
     override fun shouldForceRenderOutputBuffer(earlyUs: Long, elapsedSinceLastRenderUs: Long): Boolean =
-        super.shouldForceRenderOutputBuffer(earlyUs, elapsedSinceLastRenderUs) || (earlyUs < LATE_US && elapsedSinceLastRenderUs > SHOW_EVERY_US)
+        super.shouldForceRenderOutputBuffer(earlyUs, elapsedSinceLastRenderUs) || showThoughLate(earlyUs, elapsedSinceLastRenderUs)
+}
 
-    private companion object {
-        /** From here on Media3 leaves a picture out. */
-        const val LATE_US = -30_000L
-        const val SHOW_EVERY_US = 40_000L
-    }
+/**
+ * A picture a little too late is still shown when the last one was [SHOW_EVERY_US] ago. Only up to where Media3 jumps to the
+ * next key frame to catch up: it asks this first, so in 1.6.3 a decoder slower than 25 pictures a second never caught up, and
+ * the picture went on in slow motion with the sound right (GitHub #224).
+ */
+internal fun showThoughLate(earlyUs: Long, sinceLastUs: Long): Boolean = earlyUs in CATCH_UP_US until LATE_US && sinceLastUs > SHOW_EVERY_US
+
+/** From here on Media3 leaves a picture out. */
+private const val LATE_US = -30_000L
+/** From here on it goes on at the next key frame. */
+private const val CATCH_UP_US = -500_000L
+private const val SHOW_EVERY_US = 40_000L
+
+/**
+ * Decoders that don't survive a picture of another size, without always saying so. Amlogic: they fail, or bring the box down
+ * (androidx/media#3570, Android 14), or go on in bursts with stops for as long as they live (#3457, Android 11), which no
+ * count of pictures shows. Nvidia: green and old pictures. Android's software ones: one took 1123 pictures and gave one (report
+ * 717). A new one costs about 0.1 s. MediaTek's stay: there it is the new
+ * decoder on the same surface that fails.
+ */
+internal fun needsNewDecoderForSize(decoder: String): Boolean = decoder.contains("amlogic", ignoreCase = true) ||
+    listOf("OMX.Nvidia", "c2.android.", "OMX.google.").any { decoder.startsWith(it, ignoreCase = true) }
+
+/** An H.264 picture its stream calls interlaced: its two fields may come as two inputs. */
+@UnstableApi
+internal fun interlacedH264(format: Format): Boolean {
+    val sps = format.initializationData.firstOrNull()?.takeIf { format.sampleMimeType == MimeTypes.VIDEO_H264 } ?: return false
+    // Behind the start code, of three or four bytes.
+    val unit = sps.indexOf(1) + 1
+    return runCatching { !NalUnitUtil.parseSpsNalUnit(sps, unit, sps.size).frameMbsOnlyFlag }.getOrDefault(false)
 }
 
 /**
@@ -222,6 +271,7 @@ class AnswerWatch(private val limitMs: Long = 6_000) {
     private var askedAtMs = 0L
     @Volatile private var answered = true
 
+    /** Also for anything else heard from the thread: at its first start one was 6 s slow, not hung (report 703). */
     fun reset() { answered = true }
 
     /** How long the thread owes an answer. */

@@ -266,6 +266,16 @@ class WholePicturesTest {
     }
 
     @Test
+    fun anInterlacedPictureIsToldByItsFormat() {
+        fun format(interlaced: Boolean, zero: Boolean = false) = Format.Builder().setSampleMimeType(androidx.media3.common.MimeTypes.VIDEO_H264)
+            .setInitializationData(listOf((if (zero) byteArrayOf(0) else ByteArray(0)) + sps(interlaced))).build()
+        assertTrue(interlacedH264(format(true)))
+        assertTrue("a start code of four bytes", interlacedH264(format(true, zero = true)))
+        assertTrue(!interlacedH264(format(false)))
+        assertTrue("nothing known yet", !interlacedH264(Format.Builder().setSampleMimeType(androidx.media3.common.MimeTypes.VIDEO_H264).build()))
+    }
+
+    @Test
     fun aFieldWhoseOtherHalfIsMissingGoesOnAlone() {
         val stream = fields(6).toMutableList().apply { removeAt(3) } // the second field of the second picture
         val got = read(stream, joinFields = true)

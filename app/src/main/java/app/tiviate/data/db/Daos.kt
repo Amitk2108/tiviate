@@ -85,14 +85,12 @@ interface ChannelDao {
     )
     fun archiveDays(playlistId: Long): Flow<Int>
 
-    @Query("SELECT id, tvgId, tvgName, COALESCE(originalName, name) AS name, epgRef, logoFallback, epgOverride FROM channel WHERE playlistId = :playlistId")
-    suspend fun matchRows(playlistId: Long): List<ChannelMatchRow>
+    // A few thousand at a time: 169,886 channels in one list, while the guide's links were written, crashed here (report 699).
+    @Query("SELECT id, tvgId, tvgName, COALESCE(originalName, name) AS name, epgRef, logoFallback, epgOverride FROM channel WHERE playlistId = :playlistId AND id > :after ORDER BY id LIMIT :count")
+    suspend fun matchRows(playlistId: Long, after: Long, count: Int): List<ChannelMatchRow>
 
     @Query("UPDATE channel SET epgRef = :epgRef, logoFallback = :logoFallback WHERE id = :id")
     fun setEpgBlocking(id: Long, epgRef: String?, logoFallback: String?)
-
-    @Query("DELETE FROM channel WHERE playlistId = :playlistId AND syncStamp != :keepStamp")
-    suspend fun deleteStale(playlistId: Long, keepStamp: Long): Int
 
     /** Guide channels the viewer assigned by hand ("<sourceId>:<xmltvId>") for one guide source. */
     @Query("SELECT DISTINCT epgOverride FROM channel WHERE epgOverride LIKE :sourceId || ':%'")
@@ -184,6 +182,7 @@ interface ChannelDao {
     @Query("UPDATE channel SET epgOverride = 'none', epgRef = NULL, logoFallback = NULL WHERE id = :id")
     suspend fun setNoGuide(id: Long)
 
+    @Transaction
     @Query("SELECT id, originalName, name, renamed FROM channel WHERE playlistId = :playlistId")
     suspend fun nameRows(playlistId: Long): List<NameRow>
 
@@ -254,6 +253,7 @@ interface ChannelDao {
     suspend fun searchCompact(playlistId: Long, compact: String, limit: Int = 50): List<ChannelEntity>
 
     /** The names of a playlist's visible channels: search checks its index against them (GitHub #52). */
+    @Transaction
     @Query("SELECT c.name FROM channel c WHERE c.playlistId = :playlistId AND ${ChannelQuery.VISIBLE}")
     suspend fun visibleNames(playlistId: Long): List<String>
 
@@ -286,6 +286,7 @@ interface ChannelDao {
     )
     suspend fun eventCandidates(playlistId: Long): List<ChannelEntity>
 
+    @Transaction
     @Query("SELECT DISTINCT epgRef FROM channel WHERE playlistId = :playlistId AND epgRef IS NOT NULL")
     suspend fun epgRefs(playlistId: Long): List<String>
 
@@ -354,6 +355,10 @@ interface OrganiseDao {
 
     @Query("SELECT name FROM group_pref WHERE playlistId = :playlistId AND hidden = 1")
     suspend fun hiddenGroupNames(playlistId: Long): List<String>
+
+    /** The playlist's channels the viewer picked out: favourites and those in own groups. */
+    @Query("SELECT stableKey FROM favorite WHERE playlistId = :playlistId UNION SELECT stableKey FROM custom_group_member WHERE playlistId = :playlistId")
+    suspend fun pickedKeys(playlistId: Long): List<String>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun putGroupPref(p: GroupPrefEntity)
 
@@ -495,6 +500,7 @@ interface EpgDao {
     suspend fun sourcesFor(playlistId: Long): List<EpgSourceEntity>
 
     /** Guide channels ("sourceId:xmltvId") with programmes that end after [afterMs]. */
+    @Transaction
     @Query("SELECT DISTINCT epgRef FROM programme WHERE stopMs > :afterMs")
     suspend fun refsWithProgrammesAfter(afterMs: Long): List<String>
 
@@ -504,7 +510,7 @@ interface EpgDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun insertChannels(rows: List<EpgChannelEntity>)
     @Query("DELETE FROM epg_channel WHERE sourceId = :sourceId") suspend fun deleteChannels(sourceId: Long)
     @Query("DELETE FROM programme WHERE sourceId = :sourceId") suspend fun deleteProgrammes(sourceId: Long)
-    @Query("SELECT * FROM epg_channel WHERE sourceId = :sourceId") suspend fun channels(sourceId: Long): List<EpgChannelEntity>
+    @Transaction @Query("SELECT * FROM epg_channel WHERE sourceId = :sourceId") suspend fun channels(sourceId: Long): List<EpgChannelEntity>
 
     @Insert suspend fun insertProgrammes(rows: List<ProgrammeEntity>)
 

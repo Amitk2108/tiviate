@@ -304,7 +304,8 @@ private fun SportsBoard.only(shown: (BoardGame) -> Boolean): SportsBoard =
     copy(mine = mine.filter(shown), leagues = leagues.map { (l, games) -> l to games.filter(shown) }.filter { it.second.isNotEmpty() })
 
 internal fun boardGames(board: SportsBoard, league: String?): List<BoardGame> = when (league) {
-    null -> board.leagues.flatMap { it.second }.sortedByDescending { it.followed.isNotEmpty() }
+    // A tournament both tennis tours play is in both leagues with one id (Brisbane, 31 Dec 2026): twice in a row crashed the list.
+    null -> board.leagues.flatMap { it.second }.distinctBy { it.game.id }.sortedByDescending { it.followed.isNotEmpty() }
     MY_TEAMS -> board.mine
     else -> board.leagues.firstOrNull { it.first.id == league }?.second.orEmpty()
 }

@@ -163,6 +163,33 @@ class AnswerWatchTest {
         assertFalse(w.onSample(6_000) { it() })
         assertTrue(w.silentMs(7_000) == 0L)
     }
+
+    /** Report 703: slow at its first start, but its tracks and decoder had just been told. */
+    @Test
+    fun aThreadHeardFromInAnotherWayIsNotHung() {
+        val w = AnswerWatch()
+        assertFalse(w.onSample(0) {})
+        w.reset()
+        assertFalse(w.onSample(6_000) {})
+        assertEquals(0, w.silentMs(6_000))
+    }
+}
+
+class LatePictureTest {
+    /** GitHub #224, 1.6.3: a decoder slower than 25 pictures a second was never let catch up, and played in slow motion. */
+    @Test
+    fun aPictureHalfASecondLateIsLeftToMedia3() {
+        assertTrue("a little late, 40 ms after the last one", showThoughLate(-100_000, 50_000))
+        assertFalse("the last one was just shown", showThoughLate(-100_000, 20_000))
+        assertFalse("in time", showThoughLate(-10_000, 50_000))
+        assertFalse("so late that Media3 goes on at the next key frame", showThoughLate(-600_000, 50_000))
+    }
+
+    @Test
+    fun aNewSizeGetsANewDecoderOnTheChipsThatNeedIt() {
+        assertTrue(listOf("c2.amlogic.avc.decoder", "OMX.amlogic.avc.decoder.awesome2", "OMX.Nvidia.h264.decode", "c2.android.avc.decoder").all(::needsNewDecoderForSize))
+        assertTrue(listOf("OMX.MTK.VIDEO.DECODER.AVC", "c2.mtk.avc.decoder", "OMX.rk.video_decoder.avc").none(::needsNewDecoderForSize))
+    }
 }
 
 class OwnRefreshTest {

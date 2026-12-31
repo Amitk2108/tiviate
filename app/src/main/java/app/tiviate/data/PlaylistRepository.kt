@@ -120,7 +120,7 @@ class PlaylistRepository(
         edit(id) { it.copy(name = name.trim().ifEmpty { it.name }, url = url.trim(), epgUrl = epgUrl.blankToNull(), userAgent = userAgent.blankToNull()) }
         // A panel link's (get.php) films and series play with its login only. A link without one takes them away now:
         // the next library update may fail and would leave titles that cannot play.
-        if (xtreamCredentialsFromM3uUrl(url.trim()) == null) { db.vod().deleteMovies(id); db.vod().deleteSeries(id) }
+        if (xtreamCredentialsFromM3uUrl(url.trim()) == null) { db.vod().deletePanelMoviesBlocking(id); db.vod().deletePanelSeriesBlocking(id) }
     }
 
     /** Names editor: saves the lists and renames the playlist's channels right away. */
@@ -321,17 +321,21 @@ class PlaylistRepository(
     /**
      * The scheduled update (background job, and once when Tiviate starts): playlists that are due
      * under [mode], then the guide. At start the guide only updates when [guideOnStart] is on and it
-     * is over an hour old, or when a playlist was just reloaded.
+     * is over an hour old, or when a playlist was just reloaded. [again]: Android stopped this update after its 10 minutes, and
+     * it goes on with the guides it didn't get to (report 734: a slow box began with the first one each time, all day long).
      */
-    suspend fun scheduledUpdate(mode: PlaylistUpdate, atStart: Boolean, guideOnStart: Boolean) {
+    suspend fun scheduledUpdate(mode: PlaylistUpdate, atStart: Boolean, guideOnStart: Boolean, again: Boolean = false) {
         val enabled = db.playlists().all().filter { it.enabled }
         val now = clock()
         val due = enabled.filter { SyncScheduler.playlistDue(mode, it.lastSyncAt, now, atStart, appUpdatedAt()) }
         // Only playlists that did reload bring the guide along: one whose server is gone stays due, and its failed reload
         // made every start and every return from the home screen download all the guides again (Fire TV reports 280–295).
         val reloaded = syncLock.withLock { due.filter { p -> runCatching { playlistSyncer.sync(p.id) }.isSuccess } }
-        if (!atStart || reloaded.isNotEmpty() || SyncScheduler.shouldSyncOnStart(guideOnStart, oldestGuideUpdate(enabled), now)) {
-            guideLock.withLock { runCatching { epgSyncer.syncPlaylists(enabled.map { it.id }) } } // shared guide links download once
+        if (!atStart || again || reloaded.isNotEmpty() || SyncScheduler.shouldSyncOnStart(guideOnStart, oldestGuideUpdate(enabled), now)) {
+            // Shared guide links download once; what another update loaded while this one waited for it isn't loaded again.
+            // A playlist that just came in may have new channels, which want every guide.
+            val since = if (again && reloaded.isEmpty()) now - SyncScheduler.AGAIN_MS else now
+            guideLock.withLock { runCatching { epgSyncer.syncPlaylists(enabled.map { it.id }, loadedSince = since) } }
         }
         libraryLock.withLock { for (p in reloaded) runCatching { librarySyncer?.sync(p.id) } }
     }
@@ -395,7 +399,7 @@ class PlaylistRepository(
         val sql = db.openHelper.readableDatabase
         val live = db.playlists().all().mapTo(HashSet()) { it.id }
         val gone = HashSet<Long>()
-        for (table in listOf("channel", "movie", "series")) distinctIds(sql, table, "playlistId").filterTo(gone) { it > 0 && it !in live }
+        for (table in listOf("channel", "movie", "series", "list_episode")) distinctIds(sql, table, "playlistId").filterTo(gone) { it > 0 && it !in live }
         val cleared = gone.count { id -> db.playlists().get(id) == null && run { deleteRows(id, db.epg().autoSource(id)?.id); true } }
         // A playlist's own guide whose playlist is gone (its delete stopped before the guide went).
         val autoGuides = ArrayList<Pair<Long, Long>>()
@@ -414,6 +418,7 @@ class PlaylistRepository(
         db.deleteInBatches("channel", "playlistId", playlistId)
         db.deleteInBatches("movie", "playlistId", playlistId)
         db.deleteInBatches("series", "playlistId", playlistId)
+        db.deleteInBatches("list_episode", "playlistId", playlistId)
         db.withTransaction {
             db.vod().clearProgress(playlistId)
             db.vod().clearMarks(playlistId)

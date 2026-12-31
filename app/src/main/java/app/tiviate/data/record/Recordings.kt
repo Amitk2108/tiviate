@@ -398,7 +398,8 @@ class RecordingWorker(context: Context, params: WorkerParameters) : CoroutineWor
             } else if (download != null) {
                 StreamRecorder(graph.http).download(download, playlist?.userAgent ?: settings.defaultUserAgent ?: HttpClients.defaultUserAgent, emptyMap(), open, openMaster, onProgress)
             } else {
-                StreamRecorder(graph.http).record(
+                // GitHub #238: a list whose address stops after some minutes is asked for at the channel's link again, as while watching.
+                StreamRecorder(graph.http.newBuilder().addInterceptor(app.tiviate.player.LiveListInterceptor()).build()).record(
                     url = channel!!.streamUrl,
                     userAgent = channel.userAgent ?: playlist?.userAgent ?: app.tiviate.data.stalker.StalkerLinks.userAgent(channel.streamUrl) ?: settings.defaultUserAgent ?: HttpClients.defaultUserAgent,
                     headers = channel.requestHeaders() + app.tiviate.data.stalker.StalkerLinks.headers(channel.streamUrl),
@@ -431,8 +432,8 @@ class RecordingWorker(context: Context, params: WorkerParameters) : CoroutineWor
         } catch (e: Exception) {
             val why = e.message?.let(Recordings::reasonForLog)
             val line = "stopped after ${bytes / 1_048_576} MB: ${e.javaClass.simpleName}${why?.let { " ($it)" }.orEmpty()}"
-            // Only what is Tiviate's own to fix goes to the developer by itself: not a protected channel or a server's refusal (report 495).
-            if (why != null && (why.startsWith("HTTP ") || "is encrypted" in why)) app.tiviate.data.EventLog.note("Recording", line)
+            // Only what is Tiviate's own to fix goes to the developer by itself: not a protected channel, a server's refusal (report 495) or a full disk (726).
+            if (why != null && (why.startsWith("HTTP ") || "is encrypted" in why || "ENOSPC" in why)) app.tiviate.data.EventLog.note("Recording", line)
             else app.tiviate.data.EventLog.problem("Recording", line)
             dao.setFile(id, file?.path, bytes)
             dao.setStatus(id, if (bytes > 0 && download == null) RecordingStatus.DONE else RecordingStatus.FAILED, e.message ?: t("Recording failed"))

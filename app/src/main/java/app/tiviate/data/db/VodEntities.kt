@@ -11,7 +11,10 @@ import androidx.room.Query
 import androidx.room.Upsert
 import kotlinx.coroutines.flow.Flow
 
-/** A film from an Xtream account's "Movies" (VOD). */
+/**
+ * A film from an Xtream account's "Movies" (VOD), or from an M3U playlist, whose whole link is then in [extension] (with
+ * the link's own User-Agent after a "|").
+ */
 @Entity(tableName = "movie", primaryKeys = ["playlistId", "streamId"], indices = [Index(value = ["playlistId", "category"])])
 data class MovieEntity(
     val playlistId: Long,
@@ -47,6 +50,22 @@ data class SeriesEntity(
     val lastModified: Long? = null,
     val castNames: String? = null,
     val director: String? = null,
+)
+
+/**
+ * An episode an M3U playlist lists itself (its series is a [SeriesEntity]; a panel's episodes are asked for when a series is
+ * opened). [link]: as [MovieEntity.extension] of a film in such a list.
+ */
+@Entity(tableName = "list_episode", primaryKeys = ["playlistId", "episodeId"], indices = [Index(value = ["playlistId", "seriesId"])])
+data class ListEpisodeEntity(
+    val playlistId: Long,
+    val episodeId: Long,
+    val seriesId: Long,
+    val season: Int,
+    val episode: Int,
+    val title: String,
+    val link: String,
+    val syncStamp: Long,
 )
 
 /**
@@ -131,6 +150,18 @@ object VodSort {
 interface VodDao {
     @Upsert fun upsertMoviesBlocking(rows: List<MovieEntity>)
     @Upsert fun upsertSeriesBlocking(rows: List<SeriesEntity>)
+    @Upsert fun upsertListEpisodesBlocking(rows: List<ListEpisodeEntity>)
+    @Query("SELECT * FROM list_episode WHERE playlistId = :playlistId AND seriesId = :seriesId") suspend fun listEpisodes(playlistId: Long, seriesId: Long): List<ListEpisodeEntity>
+    @Query("DELETE FROM list_episode WHERE playlistId = :playlistId AND syncStamp != :keep") fun deleteStaleListEpisodesBlocking(playlistId: Long, keep: Long): Int
+    @Query("DELETE FROM list_episode WHERE playlistId = :playlistId") fun deleteListEpisodesBlocking(playlistId: Long)
+
+    /** Films and series a panel's (or portal's) own lists gave, not the M3U playlist: they have no link of their own. */
+    @Query("SELECT EXISTS (SELECT 1 FROM movie WHERE playlistId = :playlistId AND extension NOT LIKE '%://%')") fun hasPanelMoviesBlocking(playlistId: Long): Boolean
+    @Query("SELECT EXISTS (SELECT 1 FROM series WHERE playlistId = :playlistId AND seriesId NOT IN (SELECT seriesId FROM list_episode WHERE playlistId = :playlistId))")
+    fun hasPanelSeriesBlocking(playlistId: Long): Boolean
+    @Query("DELETE FROM movie WHERE playlistId = :playlistId AND extension NOT LIKE '%://%'") fun deletePanelMoviesBlocking(playlistId: Long)
+    @Query("DELETE FROM series WHERE playlistId = :playlistId AND seriesId NOT IN (SELECT seriesId FROM list_episode WHERE playlistId = :playlistId)")
+    fun deletePanelSeriesBlocking(playlistId: Long)
 
     @Query("DELETE FROM movie WHERE playlistId = :playlistId AND syncStamp != :keep") fun deleteStaleMoviesBlocking(playlistId: Long, keep: Long): Int
     @Query("DELETE FROM series WHERE playlistId = :playlistId AND syncStamp != :keep") fun deleteStaleSeriesBlocking(playlistId: Long, keep: Long): Int

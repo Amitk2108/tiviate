@@ -500,4 +500,32 @@ class StreamRecorderTest {
         routes["/movie/u/p/b.ts"] = { body("[b]") }
         assertEquals("ts" to "[a][b]", download("/movie/u/p/8.m3u8"))
     }
+
+    private fun follow(live: Hls.Follower, first: Long, vararg names: String): List<String> =
+        live.fresh(Hls.media("#EXTM3U\n#EXT-X-MEDIA-SEQUENCE:$first\n" + names.joinToString("") { "#EXTINF:4,\n$it\n" }, "http://h/x/l.m3u8"))
+            .map { (if (it.discontinuity) "|" else "") + it.uri.substringAfterLast('/') }
+
+    /** Reports 662, 710: servers behind one address that number the same list differently. */
+    @Test
+    fun aLiveListIsFollowedWhateverItsServersCallItsParts() {
+        val live = Hls.Follower()
+        assertEquals(listOf("a.ts", "b.ts", "c.ts"), follow(live, 100, "a.ts", "b.ts", "c.ts"))
+        assertEquals("ahead by 7", listOf("d.ts"), follow(live, 108, "b.ts", "c.ts", "d.ts"))
+        assertEquals("the first server again, behind", emptyList<String>(), follow(live, 100, "a.ts", "b.ts", "c.ts"))
+        assertEquals(listOf("e.ts?t=2"), follow(live, 102, "c.ts?t=2", "d.ts?t=2", "e.ts?t=2"))
+        assertEquals("a list that never counts on", listOf("f.ts"), follow(live, 102, "d.ts", "e.ts", "f.ts"))
+    }
+
+    @Test
+    fun namesUsedInTurnAndListsStartedOverAreFollowedToo() {
+        val live = Hls.Follower()
+        follow(live, 10, "0.ts", "1.ts", "2.ts", "3.ts")
+        assertEquals(listOf("4.ts", "0.ts"), follow(live, 12, "2.ts", "3.ts", "4.ts", "0.ts"))
+        assertEquals(listOf("1.ts", "2.ts"), follow(live, 14, "4.ts", "0.ts", "1.ts", "2.ts"))
+        assertEquals("a restarted encoder: on after a break", listOf("|n0.ts", "n1.ts"), follow(live, 0, "n0.ts", "n1.ts"))
+        assertEquals(listOf("n2.ts"), follow(live, 1, "n1.ts", "n2.ts"))
+        val one = Hls.Follower()
+        assertEquals(listOf("p?n=5"), follow(one, 5, "p?n=5"))
+        assertEquals("told apart by what follows the ? only: by number", listOf("p?n=6"), follow(one, 6, "p?n=6"))
+    }
 }

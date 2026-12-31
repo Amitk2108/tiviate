@@ -1545,5 +1545,12 @@
 "A channel that loads but shows no picture gets a new video decoder, and a player that hangs no longer blocks the next channels.": "Un canale che si carica ma non mostra immagini riceve un nuovo decoder video, e un lettore bloccato non ferma più i canali successivi.",
 "Info bar and volume": "Barra informazioni e volume",
 "The info bar shows the bitrate, and it appears when you pick a channel from the list. Volume up and down can be put on the remote's buttons.": "La barra informazioni mostra il bitrate e compare quando scegli un canale dall'elenco. Alza e abbassa il volume si possono mettere sui tasti del telecomando.",
-"Recording Stalker channels, the update check, Assign guide, long channel lists, and refresh rate matching for films.": "Registrazione dei canali Stalker, ricerca di aggiornamenti, assegnazione della guida, elenchi di canali lunghi e frequenza di aggiornamento per i film."
+"Recording Stalker channels, the update check, Assign guide, long channel lists, and refresh rate matching for films.": "Registrazione dei canali Stalker, ricerca di aggiornamenti, assegnazione della guida, elenchi di canali lunghi e frequenza di aggiornamento per i film.",
+"Films in M3U playlists": "Film nelle liste M3U",
+"Films and series in an M3U playlist now show in Movies & Series.": "I film e le serie di una lista M3U ora compaiono in Film e serie.",
+"The Sports page works again": "La pagina Sport funziona di nuovo",
+"For some competitions the Sports page closed the app. That is fixed.": "Con alcune competizioni la pagina Sport chiudeva l’app. È stato corretto.",
+"A steadier picture": "Immagine più stabile",
+"On some boxes a channel played in slow motion, or its picture stopped after changing channels. The picture now catches up, or gets a new video decoder.": "Su alcuni dispositivi un canale andava al rallentatore o l’immagine si fermava dopo il cambio canale. Ora l’immagine recupera il ritardo o riceve un nuovo decoder video.",
+"Stalker portals that stopped, recordings, guide matching, damaged sound and the second player.": "Portali Stalker che si fermavano, registrazioni, abbinamento della guida, audio danneggiato e secondo lettore."
 }

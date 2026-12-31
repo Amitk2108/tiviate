@@ -149,6 +149,16 @@ class OutOfOrderWatchTest {
         assertEquals(0, w.places)
     }
 
+    /** Reports 681, 682, 698: pictures handed back in blocks the wrong way round are too far off to be put in order. */
+    @Test
+    fun picturesTooFarOutOfOrderReachTheMost() {
+        val w = OutOfOrderWatch()
+        var fired = false
+        for (g in 0 until 100) for (o in 9 downTo 0) if (w.onFrame((g * 10 + o) * 20_000L)) fired = true
+        assertTrue(fired)
+        assertEquals(OutOfOrderWatch.MAX_PLACES, w.places)
+    }
+
     @Test
     fun aNewChannelStartsAfresh() {
         val w = OutOfOrderWatch(limit = 3)
@@ -417,6 +427,16 @@ class StuckDecoderTest {
 }
 
 /** A picture that jerks (Reddit, ex58). */
+class PicturesBeforeStartTest {
+    @Test
+    fun aDecoderThatOnlyGivesPicturesFromBeforeTheStartIsNotToBlame() {
+        assertTrue("report 675", picturesBeforeStart(taken = 249, shown = 1, leftOut = 248))
+        assertFalse("a decoder that froze after a second", picturesBeforeStart(taken = 249, shown = 25, leftOut = 200))
+        assertFalse("one that gives nothing", picturesBeforeStart(taken = 249, shown = 0, leftOut = 0))
+        assertFalse("too few to tell", picturesBeforeStart(taken = 8, shown = 0, leftOut = 8))
+    }
+}
+
 class JerkWatchTest {
     /** Pictures a second shown and left out, sampled each second; the second at which the watch says so, or null. */
     private fun jerksAfter(shown: Int, late: Int, seconds: Int = 60, playing: (Int) -> Boolean = { true }): Int? {

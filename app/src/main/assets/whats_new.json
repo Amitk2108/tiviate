@@ -1,4 +1,10 @@
 {
+  "1.6.4": [
+    {"title": "Films in M3U playlists", "text": "Films and series in an M3U playlist now show in Movies & Series."},
+    {"title": "The Sports page works again", "text": "For some competitions the Sports page closed the app. That is fixed."},
+    {"title": "A steadier picture", "text": "On some boxes a channel played in slow motion, or its picture stopped after changing channels. The picture now catches up, or gets a new video decoder."},
+    {"title": "Fixes from your reports", "text": "Stalker portals that stopped, recordings, guide matching, damaged sound and the second player."}
+  ],
   "1.6.3": [
     {"title": "Smoother interlaced channels", "text": "On some boxes, pictures of interlaced channels were left out and the channel jerked. Each picture now gets its own moment on the screen."},
     {"title": "Channels without a picture", "text": "A channel that loads but shows no picture gets a new video decoder, and a player that hangs no longer blocks the next channels."},

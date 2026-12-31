@@ -1849,7 +1849,10 @@ private fun PlaylistCard(index: Int, p: PlaylistEntity, active: Boolean, movable
     }
     // What to load (an imd-tv idea, 0.7.4): only accounts with films and series offer it.
     var loadChoices by remember { mutableStateOf(false) }
-    val hasLibrary = remember(p) { p.type == app.tiviate.data.db.PlaylistType.STALKER || runCatching { app.tiviate.data.LibraryRepository.libraryCreds(p) }.getOrNull() != null }
+    val titles by remember(p.id) { graph.library.count(p.id) }.collectAsStateWithLifecycle(0)
+    // An M3U list with films in it, or with one of the choices turned off (its films are then gone from the count).
+    val hasLibrary = titles > 0 || !p.loadLive || !p.loadMovies || !p.loadSeries ||
+        remember(p) { p.type == app.tiviate.data.db.PlaylistType.STALKER || runCatching { app.tiviate.data.LibraryRepository.libraryCreds(p) }.getOrNull() != null }
     fun setLoad(live: Boolean = p.loadLive, movies: Boolean = p.loadMovies, series: Boolean = p.loadSeries) = graph.appScope.launch {
         graph.playlists.setLoad(p.id, live, movies, series)
         graph.playlists.sync(p.id).collect { }
@@ -2415,7 +2418,7 @@ private fun PlayerSection() {
         ToggleRow(t("Subtitles on"), settings.subtitlesForAll, { update { it.copy(subtitlesForAll = !it.subtitlesForAll) } }, tag = "setting_subs_all")
         ToggleRow(t("Subtitles on for English channels"), settings.englishSubtitles, { update { it.copy(englishSubtitles = !it.englishSubtitles) } }, tag = "setting_subs_english")
         ValueRow(t("Display mode"), settings.displayMode.label, "setting_display_mode") { update { it.copy(displayMode = DisplayMode.entries.after(it.displayMode)) } }
-        ValueRow(t("Zoom"), "${settings.zoomPercent}%", "setting_zoom") { update { it.copy(zoomPercent = listOf(100, 110, 120, 130, 140, 150).after(it.zoomPercent)) } }
+        ValueRow(t("Zoom"), "${settings.zoomPercent}%", "setting_zoom") { update { it.copy(zoomPercent = app.tiviate.ui.player.ZOOM_STEPS.after(it.zoomPercent)) } }
         val mpvContext = androidx.compose.ui.platform.LocalContext.current
         if (remember { app.tiviate.player.MpvPlayer.supported(mpvContext) }) ToggleRow(t("Second player when a channel won't play"), settings.secondPlayer, { update { it.copy(secondPlayer = !it.secondPlayer) } }, tag = "setting_second_player", caption = t("When the usual player can't play a channel (its picture or format), mpv tries it. Options → Player switches a channel by hand."))
         // For a channel that plays without sound or a picture that turns green: most never need these.

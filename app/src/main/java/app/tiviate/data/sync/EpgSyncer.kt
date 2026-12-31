@@ -7,6 +7,7 @@ import app.tiviate.core.xmltv.XmltvChannel
 import app.tiviate.core.xmltv.XmltvHandler
 import app.tiviate.core.xmltv.XmltvParser
 import app.tiviate.core.xmltv.XmltvProgramme
+import app.tiviate.data.db.ChannelMatchRow
 import app.tiviate.data.db.EpgChannelEntity
 import app.tiviate.data.db.EpgOrigin
 import app.tiviate.data.db.EpgSourceEntity
@@ -62,14 +63,15 @@ class EpgSyncer(
     /**
      * Refreshes every source the playlists use, each source once. A playlist's own (AUTO) source keeps
      * the channels that playlist uses; a shared (MANUAL) source keeps the channels of every enabled
-     * playlist, so refreshing one playlist never drops another playlist's guide.
+     * playlist, so refreshing one playlist never drops another playlist's guide. Sources that loaded at [loadedSince] or
+     * later are left as they are.
      */
-    suspend fun syncPlaylists(playlistIds: List<Long>, onProgress: (Int) -> Unit = {}): EpgSyncResult = withContext(Dispatchers.IO) {
+    suspend fun syncPlaylists(playlistIds: List<Long>, onProgress: (Int) -> Unit = {}, loadedSince: Long = Long.MAX_VALUE): EpgSyncResult = withContext(Dispatchers.IO) {
         progress.value = GuideProgress(null, 0)
-        try { syncAll(playlistIds, onProgress) } finally { progress.value = null }
+        try { syncAll(playlistIds, onProgress, loadedSince) } finally { progress.value = null }
     }
 
-    private suspend fun syncAll(playlistIds: List<Long>, onProgress: (Int) -> Unit): EpgSyncResult {
+    private suspend fun syncAll(playlistIds: List<Long>, onProgress: (Int) -> Unit, loadedSince: Long): EpgSyncResult {
         val playlists = playlistIds.distinct().mapNotNull { db.playlists().get(it) }
         if (playlists.isEmpty()) return EpgSyncResult(0, 0, 0)
         val pastMs = pastDays().coerceIn(1, 14) * DAY
@@ -90,6 +92,7 @@ class EpgSyncer(
         var ok = 0
         var failed = 0
         for (source in sources) {
+            if ((source.lastSyncAt ?: 0) >= loadedSince && source.lastError == null) { ok++; continue }
             val owner = playlists.firstOrNull { source.origin == EpgOrigin.AUTO && it.id == source.playlistId }
             val wanted = if (owner != null) wantedFor(listOf(owner.id)) else shared ?: wantedFor(everyPlaylist).also { shared = it }
             try {
@@ -110,7 +113,8 @@ class EpgSyncer(
                 db.epg().source(source.id)?.let { db.epg().updateSource(it.copy(lastError = e.message ?: e.javaClass.simpleName)) }
             }
         }
-        val relinked = if (shared != null) everyPlaylist else playlists.map { it.id }
+        val relinked = if (shared != null || loadedSince != Long.MAX_VALUE) everyPlaylist else playlists.map { it.id }
+        shared = null // linking needs the memory (report 648)
         val loose = looseMatch()
         val idOnly = idOnlyMatch()
         relinked.forEach { EpgLinker(db, clock, loose, idOnly).relink(it) }
@@ -122,7 +126,7 @@ class EpgSyncer(
     }
 
     private suspend fun wantedFor(playlistIds: List<Long>) =
-        WantedChannels.from(playlistIds.flatMap { db.channels().matchRows(it) }.map { Triple(it.tvgId, it.tvgName, it.name) })
+        WantedChannels().also { wanted -> playlistIds.forEach { id -> db.eachChannel(id) { wanted.add(it.tvgId, it.tvgName, it.name) } } }
 
     /** Drops a half-written refresh; re-reads the source so a generation swapped meanwhile is never touched. */
     private suspend fun discardNextGeneration(sourceId: Long) {
@@ -305,22 +309,18 @@ class EpgSyncer(
     }
 
     /** O(1) "does any playlist channel correspond to this guide channel?" checks. */
-    private class WantedChannels(private val tvgIds: Set<String>, private val names: Set<String>) {
+    private class WantedChannels {
+        private val tvgIds = HashSet<String>()
+        private val names = HashSet<String>()
+
         fun hasTvgId(id: String) = id.lowercase().let { it in tvgIds || (EpgMatcher.feedless(it) ?: it) in tvgIds }
         fun matches(c: XmltvChannel) = hasTvgId(c.id) || c.displayNames.any { NameNormalizer.guideKey(it) in names }
 
-        companion object {
-            fun from(rows: List<Triple<String?, String?, String>>): WantedChannels {
-                val ids = HashSet<String>()
-                val names = HashSet<String>()
-                for ((tvgId, tvgName, name) in rows) {
-                    // GitHub #114: "arte.de@SD" also wants the guide's "ARTE.de".
-                    tvgId?.takeIf { it.isNotBlank() }?.trim()?.lowercase()?.let { ids += it; EpgMatcher.feedless(it)?.let(ids::add) }
-                    tvgName?.let { NameNormalizer.guideKey(it).takeIf(String::isNotEmpty)?.let(names::add) }
-                    NameNormalizer.guideKey(name).takeIf(String::isNotEmpty)?.let(names::add)
-                }
-                return WantedChannels(ids, names)
-            }
+        fun add(tvgId: String?, tvgName: String?, name: String) {
+            // GitHub #114: "arte.de@SD" also wants the guide's "ARTE.de".
+            tvgId?.takeIf { it.isNotBlank() }?.trim()?.lowercase()?.let { tvgIds += it; EpgMatcher.feedless(it)?.let(tvgIds::add) }
+            tvgName?.let { NameNormalizer.guideKey(it).takeIf(String::isNotEmpty)?.let(names::add) }
+            NameNormalizer.guideKey(name).takeIf(String::isNotEmpty)?.let(names::add)
         }
     }
 
@@ -336,6 +336,16 @@ class EpgSyncer(
         const val CLOCK_WRONG = "This device's date is wrong, so the guide wasn't updated. Set the date and time in the device's settings."
         // shortcut: a fixed date before this release; a clock earlier than it is unset. Move it on in a later release if needed.
         private const val CLOCK_SET = 1_767_225_600_000L // 2026-01-01
+    }
+}
+
+/** Every channel of a playlist, a few thousand in memory at a time. */
+private suspend inline fun TiviateDatabase.eachChannel(playlistId: Long, block: (ChannelMatchRow) -> Unit) {
+    var after = 0L
+    while (true) {
+        val rows = channels().matchRows(playlistId, after, 5_000)
+        rows.forEach(block)
+        after = rows.lastOrNull()?.id ?: return
     }
 }
 
@@ -366,21 +376,24 @@ class EpgLinker(
                 icons["${source.id}:${row.xmltvId}"] = row.iconUrl
             }
         }
-        val rows = db.channels().matchRows(playlistId)
-        val refs = rows.associate { row ->
-            row.id to when (val o = row.epgOverride) {
+        val updates = ArrayList<Triple<Long, String?, String?>>()
+        fun link(row: ChannelMatchRow, ref: String?) {
+            val icon = ref?.let(icons::get)
+            if (ref != row.epgRef || icon != row.logoFallback) updates += Triple(row.id, ref, icon)
+        }
+        // Loose: a channel left without a guide takes the one its other copy found (same name without country and quality).
+        val copies = HashMap<String, String>()
+        val left = ArrayList<ChannelMatchRow>()
+        db.eachChannel(playlistId) { row ->
+            val ref = when (val o = row.epgOverride) {
                 null -> matcher.match(row.tvgId, listOfNotNull(row.tvgName, row.name))?.encode()
                 NO_GUIDE -> null
                 else -> o
             }
+            if (loose && !idOnly && ref != null) copies.getOrPut(NameNormalizer.normalize(row.name)) { ref }
+            if (loose && !idOnly && ref == null && row.epgOverride == null) left += row else link(row, ref)
         }
-        // Loose: a channel left without a guide takes the one its other copy found (same name without country and quality).
-        val copies = if (!loose || idOnly) emptyMap() else rows.filter { refs[it.id] != null }.groupBy { NameNormalizer.normalize(it.name) }.mapValues { refs[it.value.first().id] }
-        val updates = rows.mapNotNull { row ->
-            val ref = refs[row.id] ?: copies[NameNormalizer.normalize(row.name)].takeIf { row.epgOverride == null }
-            val icon = ref?.let(icons::get)
-            if (ref == row.epgRef && icon == row.logoFallback) null else Triple(row.id, ref, icon)
-        }
+        left.forEach { link(it, copies[NameNormalizer.normalize(it.name)]) }
         if (updates.isEmpty()) return
         // Off the main thread: Settings relinks from it, and this transaction blocks (a crash, GitHub discussion #50).
         withContext(Dispatchers.IO) { db.runInTransaction { for ((id, ref, icon) in updates) db.channels().setEpgBlocking(id, ref, icon) } }
