@@ -1,4 +1,10 @@
 {
+  "1.6.3": [
+    {"title": "Smoother interlaced channels", "text": "On some boxes, pictures of interlaced channels were left out and the channel jerked. Each picture now gets its own moment on the screen."},
+    {"title": "Channels without a picture", "text": "A channel that loads but shows no picture gets a new video decoder, and a player that hangs no longer blocks the next channels."},
+    {"title": "Info bar and volume", "text": "The info bar shows the bitrate, and it appears when you pick a channel from the list. Volume up and down can be put on the remote's buttons."},
+    {"title": "Fixes from your reports", "text": "Recording Stalker channels, the update check, Assign guide, long channel lists, and refresh rate matching for films."}
+  ],
   "1.6.2": [
     {"title": "Long names scroll", "text": "A name too long for its place now scrolls by while it is selected."},
     {"title": "The last picture stays", "text": "When you change channel, the last picture stays until the next channel's picture is there, instead of a black screen."},

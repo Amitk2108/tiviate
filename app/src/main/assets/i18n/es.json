@@ -1544,5 +1544,12 @@
 "A name too long for its place now scrolls by while it is selected.": "Un nombre que no cabe en su sitio ahora se desplaza mientras está seleccionado.",
 "The last picture stays": "La última imagen se queda",
 "When you change channel, the last picture stays until the next channel's picture is there, instead of a black screen.": "Al cambiar de canal, la última imagen se queda hasta que llega la del canal siguiente, en lugar de una pantalla negra.",
-"If the second player stops answering, the usual player takes over and channels play again.": "Si el segundo reproductor deja de responder, el habitual toma el relevo y los canales vuelven a verse."
+"If the second player stops answering, the usual player takes over and channels play again.": "Si el segundo reproductor deja de responder, el habitual toma el relevo y los canales vuelven a verse.",
+"Smoother interlaced channels": "Canales entrelazados más fluidos",
+"On some boxes, pictures of interlaced channels were left out and the channel jerked. Each picture now gets its own moment on the screen.": "En algunos equipos se omitían imágenes de los canales entrelazados y el canal iba a tirones. Ahora cada imagen tiene su propio momento en la pantalla.",
+"Channels without a picture": "Canales sin imagen",
+"A channel that loads but shows no picture gets a new video decoder, and a player that hangs no longer blocks the next channels.": "Un canal que carga pero no muestra imagen recibe un nuevo decodificador de vídeo, y un reproductor bloqueado ya no detiene los canales siguientes.",
+"Info bar and volume": "Barra de información y volumen",
+"The info bar shows the bitrate, and it appears when you pick a channel from the list. Volume up and down can be put on the remote's buttons.": "La barra de información muestra la tasa de bits y aparece al elegir un canal de la lista. Subir y bajar el volumen se puede poner en los botones del mando.",
+"Recording Stalker channels, the update check, Assign guide, long channel lists, and refresh rate matching for films.": "Grabación de canales Stalker, búsqueda de actualizaciones, asignación de guía, listas de canales largas y frecuencia de actualización en películas."
 }

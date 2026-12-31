@@ -2,7 +2,7 @@
 
 All notable changes to Tiviate. Versions follow `versionName` in `app/build.gradle.kts`.
 
-## Unreleased
+## 1.6.3 — 2026-12-31
 
 ### New
 - **Stalker portals show when the subscription ends** (Reddit, kaczi99), in Settings → Playlists, when the portal says so.

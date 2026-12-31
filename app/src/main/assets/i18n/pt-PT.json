@@ -1542,5 +1542,12 @@
 "A name too long for its place now scrolls by while it is selected.": "Um nome que não cabe no espaço agora desliza enquanto está selecionado.",
 "The last picture stays": "A última imagem fica",
 "When you change channel, the last picture stays until the next channel's picture is there, instead of a black screen.": "Ao trocar de canal, a última imagem fica até chegar a do canal seguinte, em vez de um ecrã preto.",
-"If the second player stops answering, the usual player takes over and channels play again.": "Se o segundo leitor deixar de responder, o leitor habitual assume e os canais voltam a funcionar."
+"If the second player stops answering, the usual player takes over and channels play again.": "Se o segundo leitor deixar de responder, o leitor habitual assume e os canais voltam a funcionar.",
+"Smoother interlaced channels": "Canais entrelaçados mais fluidos",
+"On some boxes, pictures of interlaced channels were left out and the channel jerked. Each picture now gets its own moment on the screen.": "Em algumas boxes, imagens dos canais entrelaçados eram deixadas de fora e o canal aos solavancos. Agora cada imagem tem o seu próprio momento no ecrã.",
+"Channels without a picture": "Canais sem imagem",
+"A channel that loads but shows no picture gets a new video decoder, and a player that hangs no longer blocks the next channels.": "Um canal que carrega mas não mostra imagem recebe um novo descodificador de vídeo, e um leitor bloqueado já não impede os canais seguintes.",
+"Info bar and volume": "Barra de informações e volume",
+"The info bar shows the bitrate, and it appears when you pick a channel from the list. Volume up and down can be put on the remote's buttons.": "A barra de informações mostra a taxa de bits e aparece quando escolhe um canal da lista. Aumentar e diminuir o volume pode ficar nos botões do comando.",
+"Recording Stalker channels, the update check, Assign guide, long channel lists, and refresh rate matching for films.": "Gravação de canais Stalker, procura de atualizações, atribuição do guia, listas longas de canais e taxa de atualização para filmes."
 }

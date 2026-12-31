@@ -1544,5 +1544,12 @@
 "A name too long for its place now scrolls by while it is selected.": "സ്ഥലത്തേക്കാൾ നീളമുള്ള പേര് തിരഞ്ഞെടുത്തിരിക്കുമ്പോൾ ഇനി സ്ക്രോൾ ചെയ്യും.",
 "The last picture stays": "അവസാന ചിത്രം നിലനിൽക്കും",
 "When you change channel, the last picture stays until the next channel's picture is there, instead of a black screen.": "ചാനൽ മാറ്റുമ്പോൾ അടുത്ത ചാനലിന്റെ ചിത്രം വരുന്നതുവരെ കറുത്ത സ്ക്രീനിനു പകരം അവസാന ചിത്രം നിലനിൽക്കും.",
-"If the second player stops answering, the usual player takes over and channels play again.": "രണ്ടാം പ്ലെയർ പ്രതികരിക്കാതായാൽ സാധാരണ പ്ലെയർ ഏറ്റെടുക്കുകയും ചാനലുകൾ വീണ്ടും പ്ലേ ആകുകയും ചെയ്യും."
+"If the second player stops answering, the usual player takes over and channels play again.": "രണ്ടാം പ്ലെയർ പ്രതികരിക്കാതായാൽ സാധാരണ പ്ലെയർ ഏറ്റെടുക്കുകയും ചാനലുകൾ വീണ്ടും പ്ലേ ആകുകയും ചെയ്യും.",
+"Smoother interlaced channels": "ഇന്റർലേസ്ഡ് ചാനലുകൾ കൂടുതൽ സുഗമം",
+"On some boxes, pictures of interlaced channels were left out and the channel jerked. Each picture now gets its own moment on the screen.": "ചില ബോക്സുകളിൽ ഇന്റർലേസ്ഡ് ചാനലുകളിലെ ചിത്രങ്ങൾ ഒഴിവായി ചാനൽ തടസ്സപ്പെട്ടിരുന്നു. ഇപ്പോൾ ഓരോ ചിത്രത്തിനും സ്ക്രീനിൽ സ്വന്തം നിമിഷം ലഭിക്കുന്നു.",
+"Channels without a picture": "ചിത്രമില്ലാത്ത ചാനലുകൾ",
+"A channel that loads but shows no picture gets a new video decoder, and a player that hangs no longer blocks the next channels.": "ലോഡ് ആയിട്ടും ചിത്രം കാണിക്കാത്ത ചാനലിന് പുതിയ വീഡിയോ ഡീകോഡർ ലഭിക്കും, നിലച്ച പ്ലെയർ ഇനി അടുത്ത ചാനലുകളെ തടയില്ല.",
+"Info bar and volume": "വിവര ബാറും ശബ്ദവും",
+"The info bar shows the bitrate, and it appears when you pick a channel from the list. Volume up and down can be put on the remote's buttons.": "വിവര ബാർ ബിറ്റ്റേറ്റ് കാണിക്കുന്നു, പട്ടികയിൽ നിന്ന് ചാനൽ തിരഞ്ഞെടുക്കുമ്പോൾ പ്രത്യക്ഷപ്പെടുന്നു. ശബ്ദം കൂട്ടലും കുറയ്ക്കലും റിമോട്ടിലെ ബട്ടണുകളിൽ വയ്ക്കാം.",
+"Recording Stalker channels, the update check, Assign guide, long channel lists, and refresh rate matching for films.": "Stalker ചാനലുകളുടെ റെക്കോർഡിംഗ്, അപ്ഡേറ്റ് പരിശോധന, ഗൈഡ് നൽകൽ, നീണ്ട ചാനൽ പട്ടികകൾ, സിനിമകളുടെ റിഫ്രഷ് നിരക്ക്."
 }

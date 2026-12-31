@@ -1544,5 +1544,12 @@
 "A name too long for its place now scrolls by while it is selected.": "Име, което не се побира, вече се превърта, докато е избрано.",
 "The last picture stays": "Последната картина остава",
 "When you change channel, the last picture stays until the next channel's picture is there, instead of a black screen.": "При смяна на канала последната картина остава, докато дойде тази на следващия канал, вместо черен екран.",
-"If the second player stops answering, the usual player takes over and channels play again.": "Ако вторият плейър спре да отговаря, обичайният плейър поема и каналите отново вървят."
+"If the second player stops answering, the usual player takes over and channels play again.": "Ако вторият плейър спре да отговаря, обичайният плейър поема и каналите отново вървят.",
+"Smoother interlaced channels": "По-плавни презредови канали",
+"On some boxes, pictures of interlaced channels were left out and the channel jerked. Each picture now gets its own moment on the screen.": "На някои устройства се пропускаха кадри от презредови канали и каналът насичаше. Сега всеки кадър получава свой момент на екрана.",
+"Channels without a picture": "Канали без картина",
+"A channel that loads but shows no picture gets a new video decoder, and a player that hangs no longer blocks the next channels.": "Канал, който се зарежда, но не показва картина, получава нов видео декодер, а блокирал плейър вече не спира следващите канали.",
+"Info bar and volume": "Инфо лента и звук",
+"The info bar shows the bitrate, and it appears when you pick a channel from the list. Volume up and down can be put on the remote's buttons.": "Инфо лентата показва битрейта и се появява, когато изберете канал от списъка. Увеличаването и намаляването на звука може да се сложи на бутоните на дистанционното.",
+"Recording Stalker channels, the update check, Assign guide, long channel lists, and refresh rate matching for films.": "Запис на Stalker канали, проверката за актуализации, задаването на програма, дългите списъци с канали и честотата на опресняване при филми."
 }

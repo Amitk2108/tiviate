@@ -1544,5 +1544,12 @@
 "A name too long for its place now scrolls by while it is selected.": "Назва, що не вміщується, тепер прокручується, поки вибрана.",
 "The last picture stays": "Останній кадр залишається",
 "When you change channel, the last picture stays until the next channel's picture is there, instead of a black screen.": "Під час перемикання каналу замість чорного екрана залишається останній кадр, доки не з'явиться зображення наступного каналу.",
-"If the second player stops answering, the usual player takes over and channels play again.": "Якщо другий плеєр перестає відповідати, його замінює звичайний, і канали знову працюють."
+"If the second player stops answering, the usual player takes over and channels play again.": "Якщо другий плеєр перестає відповідати, його замінює звичайний, і канали знову працюють.",
+"Smoother interlaced channels": "Плавніші черезрядкові канали",
+"On some boxes, pictures of interlaced channels were left out and the channel jerked. Each picture now gets its own moment on the screen.": "На деяких приставках кадри черезрядкових каналів пропускалися, і канал смикався. Тепер кожен кадр отримує свій час на екрані.",
+"Channels without a picture": "Канали без зображення",
+"A channel that loads but shows no picture gets a new video decoder, and a player that hangs no longer blocks the next channels.": "Канал, який завантажується, але не показує зображення, отримує новий відеодекодер, а завислий плеєр більше не заважає наступним каналам.",
+"Info bar and volume": "Інфопанель і гучність",
+"The info bar shows the bitrate, and it appears when you pick a channel from the list. Volume up and down can be put on the remote's buttons.": "Інфопанель показує бітрейт і з'являється, коли ви вибираєте канал зі списку. Збільшення та зменшення гучності можна призначити на кнопки пульта.",
+"Recording Stalker channels, the update check, Assign guide, long channel lists, and refresh rate matching for films.": "Запис каналів Stalker, перевірка оновлень, призначення телепрограми, довгі списки каналів і частота оновлення для фільмів."
 }

@@ -1541,5 +1541,12 @@
 "A name too long for its place now scrolls by while it is selected.": "Ett namn som är för långt för sin plats rullar nu medan det är valt.",
 "The last picture stays": "Den sista bilden ligger kvar",
 "When you change channel, the last picture stays until the next channel's picture is there, instead of a black screen.": "När du byter kanal ligger den sista bilden kvar tills nästa kanals bild kommer, i stället för en svart skärm.",
-"If the second player stops answering, the usual player takes over and channels play again.": "Om den andra spelaren slutar svara tar den vanliga spelaren över och kanalerna spelar igen."
+"If the second player stops answering, the usual player takes over and channels play again.": "Om den andra spelaren slutar svara tar den vanliga spelaren över och kanalerna spelar igen.",
+"Smoother interlaced channels": "Jämnare sammanflätade kanaler",
+"On some boxes, pictures of interlaced channels were left out and the channel jerked. Each picture now gets its own moment on the screen.": "På vissa boxar utelämnades bilder på sammanflätade kanaler så att kanalen hackade. Varje bild får nu sin egen stund på skärmen.",
+"Channels without a picture": "Kanaler utan bild",
+"A channel that loads but shows no picture gets a new video decoder, and a player that hangs no longer blocks the next channels.": "En kanal som laddas utan att visa bild får en ny videoavkodare, och en spelare som hänger sig stoppar inte längre nästa kanaler.",
+"Info bar and volume": "Inforad och volym",
+"The info bar shows the bitrate, and it appears when you pick a channel from the list. Volume up and down can be put on the remote's buttons.": "Inforaden visar bithastigheten och kommer fram när du väljer en kanal i listan. Höj och sänk volymen kan läggas på fjärrkontrollens knappar.",
+"Recording Stalker channels, the update check, Assign guide, long channel lists, and refresh rate matching for films.": "Inspelning av Stalker-kanaler, sökning efter uppdateringar, tilldelning av guide, långa kanallistor och uppdateringsfrekvens för filmer."
 }

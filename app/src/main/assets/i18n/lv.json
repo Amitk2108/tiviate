@@ -1542,5 +1542,12 @@
 "A name too long for its place now scrolls by while it is selected.": "Nosaukums, kas neietilpst savā vietā, tagad ritinās, kamēr ir atlasīts.",
 "The last picture stays": "Pēdējais attēls paliek",
 "When you change channel, the last picture stays until the next channel's picture is there, instead of a black screen.": "Pārslēdzot kanālu, melna ekrāna vietā paliek pēdējais attēls, līdz parādās nākamā kanāla attēls.",
-"If the second player stops answering, the usual player takes over and channels play again.": "Ja otrais atskaņotājs vairs neatbild, darbu pārņem parastais atskaņotājs un kanāli atkal darbojas."
+"If the second player stops answering, the usual player takes over and channels play again.": "Ja otrais atskaņotājs vairs neatbild, darbu pārņem parastais atskaņotājs un kanāli atkal darbojas.",
+"Smoother interlaced channels": "Vienmērīgāki rindpārlēces kanāli",
+"On some boxes, pictures of interlaced channels were left out and the channel jerked. Each picture now gets its own moment on the screen.": "Dažās ierīcēs rindpārlēces kanālos attēli tika izlaisti un kanāls raustījās. Tagad katrs attēls ekrānā saņem savu mirkli.",
+"Channels without a picture": "Kanāli bez attēla",
+"A channel that loads but shows no picture gets a new video decoder, and a player that hangs no longer blocks the next channels.": "Kanāls, kas ielādējas, bet nerāda attēlu, saņem jaunu video dekoderi, un iestrēdzis atskaņotājs vairs nebloķē nākamos kanālus.",
+"Info bar and volume": "Informācijas josla un skaļums",
+"The info bar shows the bitrate, and it appears when you pick a channel from the list. Volume up and down can be put on the remote's buttons.": "Informācijas josla rāda bitu ātrumu un parādās, kad izvēlaties kanālu sarakstā. Skaļuma palielināšanu un samazināšanu var piešķirt pults pogām.",
+"Recording Stalker channels, the update check, Assign guide, long channel lists, and refresh rate matching for films.": "Stalker kanālu ierakstīšana, atjauninājumu pārbaude, programmas piešķiršana, gari kanālu saraksti un filmu atsvaidzes intensitāte."
 }

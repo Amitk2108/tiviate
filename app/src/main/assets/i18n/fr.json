@@ -1540,5 +1540,12 @@
 "A name too long for its place now scrolls by while it is selected.": "Un nom trop long pour sa place défile maintenant quand il est sélectionné.",
 "The last picture stays": "La dernière image reste",
 "When you change channel, the last picture stays until the next channel's picture is there, instead of a black screen.": "Quand vous changez de chaîne, la dernière image reste jusqu'à l'arrivée de celle de la chaîne suivante, au lieu d'un écran noir.",
-"If the second player stops answering, the usual player takes over and channels play again.": "Si le second lecteur ne répond plus, le lecteur habituel prend le relais et les chaînes fonctionnent à nouveau."
+"If the second player stops answering, the usual player takes over and channels play again.": "Si le second lecteur ne répond plus, le lecteur habituel prend le relais et les chaînes fonctionnent à nouveau.",
+"Smoother interlaced channels": "Chaînes entrelacées plus fluides",
+"On some boxes, pictures of interlaced channels were left out and the channel jerked. Each picture now gets its own moment on the screen.": "Sur certains boîtiers, des images des chaînes entrelacées étaient omises et la chaîne saccadait. Chaque image a maintenant son propre moment à l'écran.",
+"Channels without a picture": "Chaînes sans image",
+"A channel that loads but shows no picture gets a new video decoder, and a player that hangs no longer blocks the next channels.": "Une chaîne qui charge sans afficher d'image reçoit un nouveau décodeur vidéo, et un lecteur bloqué n'empêche plus les chaînes suivantes.",
+"Info bar and volume": "Barre d'infos et volume",
+"The info bar shows the bitrate, and it appears when you pick a channel from the list. Volume up and down can be put on the remote's buttons.": "La barre d'infos affiche le débit et apparaît quand vous choisissez une chaîne dans la liste. Augmenter et baisser le volume peut se mettre sur les boutons de la télécommande.",
+"Recording Stalker channels, the update check, Assign guide, long channel lists, and refresh rate matching for films.": "Enregistrement des chaînes Stalker, recherche de mises à jour, attribution du guide, longues listes de chaînes et fréquence de rafraîchissement des films."
 }

@@ -1542,5 +1542,12 @@
 "A name too long for its place now scrolls by while it is selected.": "显示不下的名称现在会在选中时滚动。",
 "The last picture stays": "保留最后的画面",
 "When you change channel, the last picture stays until the next channel's picture is there, instead of a black screen.": "切换频道时会保留最后的画面，直到下一个频道的画面出现，而不再是黑屏。",
-"If the second player stops answering, the usual player takes over and channels play again.": "如果第二播放器停止响应，常用播放器会接管，频道恢复播放。"
+"If the second player stops answering, the usual player takes over and channels play again.": "如果第二播放器停止响应，常用播放器会接管，频道恢复播放。",
+"Smoother interlaced channels": "隔行频道更流畅",
+"On some boxes, pictures of interlaced channels were left out and the channel jerked. Each picture now gets its own moment on the screen.": "在部分盒子上，隔行频道的一些画面被丢掉，频道会卡顿。现在每个画面在屏幕上都有自己的时刻。",
+"Channels without a picture": "没有画面的频道",
+"A channel that loads but shows no picture gets a new video decoder, and a player that hangs no longer blocks the next channels.": "能加载但没有画面的频道会换用新的视频解码器，卡住的播放器也不再影响后面的频道。",
+"Info bar and volume": "信息栏和音量",
+"The info bar shows the bitrate, and it appears when you pick a channel from the list. Volume up and down can be put on the remote's buttons.": "信息栏显示码率，从列表中选择频道时也会出现。可以把增大和减小音量设置到遥控器按键上。",
+"Recording Stalker channels, the update check, Assign guide, long channel lists, and refresh rate matching for films.": "Stalker 频道录制、检查更新、指定节目单、长频道列表，以及电影的刷新率匹配。"
 }

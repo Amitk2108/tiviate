@@ -1537,5 +1537,12 @@
 "A name too long for its place now scrolls by while it is selected.": "Een naam die niet op zijn plek past, schuift nu door zolang hij geselecteerd is.",
 "The last picture stays": "Het laatste beeld blijft staan",
 "When you change channel, the last picture stays until the next channel's picture is there, instead of a black screen.": "Als je van zender wisselt, blijft het laatste beeld staan tot het beeld van de volgende zender er is, in plaats van een zwart beeld.",
-"If the second player stops answering, the usual player takes over and channels play again.": "Als de tweede speler niet meer reageert, neemt de gewone speler het over en spelen de zenders weer."
+"If the second player stops answering, the usual player takes over and channels play again.": "Als de tweede speler niet meer reageert, neemt de gewone speler het over en spelen de zenders weer.",
+"Smoother interlaced channels": "Vloeiendere interlaced zenders",
+"On some boxes, pictures of interlaced channels were left out and the channel jerked. Each picture now gets its own moment on the screen.": "Op sommige boxen werden beelden van interlaced zenders weggelaten en haperde de zender. Elk beeld krijgt nu zijn eigen moment op het scherm.",
+"Channels without a picture": "Zenders zonder beeld",
+"A channel that loads but shows no picture gets a new video decoder, and a player that hangs no longer blocks the next channels.": "Een zender die laadt maar geen beeld toont, krijgt een nieuwe videodecoder, en een vastgelopen speler houdt de volgende zenders niet meer tegen.",
+"Info bar and volume": "Infobalk en volume",
+"The info bar shows the bitrate, and it appears when you pick a channel from the list. Volume up and down can be put on the remote's buttons.": "De infobalk toont de bitrate en verschijnt als je een zender uit de lijst kiest. Volume omhoog en omlaag kun je op de knoppen van de afstandsbediening zetten.",
+"Recording Stalker channels, the update check, Assign guide, long channel lists, and refresh rate matching for films.": "Opnemen van Stalker-zenders, zoeken naar updates, gids toewijzen, lange zenderlijsten en verversingssnelheid bij films."
 }

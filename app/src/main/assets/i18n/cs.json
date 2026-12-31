@@ -1543,5 +1543,12 @@
 "A name too long for its place now scrolls by while it is selected.": "Název, který se nevejde, se teď při výběru posouvá.",
 "The last picture stays": "Poslední obraz zůstává",
 "When you change channel, the last picture stays until the next channel's picture is there, instead of a black screen.": "Při přepnutí kanálu zůstane poslední obraz, dokud nepřijde obraz dalšího kanálu, místo černé obrazovky.",
-"If the second player stops answering, the usual player takes over and channels play again.": "Když druhý přehrávač přestane odpovídat, převezme to běžný přehrávač a kanály zase hrají."
+"If the second player stops answering, the usual player takes over and channels play again.": "Když druhý přehrávač přestane odpovídat, převezme to běžný přehrávač a kanály zase hrají.",
+"Smoother interlaced channels": "Plynulejší prokládané kanály",
+"On some boxes, pictures of interlaced channels were left out and the channel jerked. Each picture now gets its own moment on the screen.": "Na některých zařízeních se vynechávaly snímky prokládaných kanálů a obraz trhal. Každý snímek teď dostane na obrazovce svůj okamžik.",
+"Channels without a picture": "Kanály bez obrazu",
+"A channel that loads but shows no picture gets a new video decoder, and a player that hangs no longer blocks the next channels.": "Kanál, který se načte, ale neukáže obraz, dostane nový dekodér videa a zaseknutý přehrávač už neblokuje další kanály.",
+"Info bar and volume": "Informační lišta a hlasitost",
+"The info bar shows the bitrate, and it appears when you pick a channel from the list. Volume up and down can be put on the remote's buttons.": "Informační lišta ukazuje datový tok a objeví se, když vyberete kanál ze seznamu. Zvýšení a snížení hlasitosti lze dát na tlačítka ovladače.",
+"Recording Stalker channels, the update check, Assign guide, long channel lists, and refresh rate matching for films.": "Nahrávání kanálů Stalker, kontrola aktualizací, přiřazení programu, dlouhé seznamy kanálů a obnovovací frekvence u filmů."
 }

@@ -1544,5 +1544,12 @@
 "A name too long for its place now scrolls by while it is selected.": "Ένα όνομα που δεν χωράει κυλά τώρα όσο είναι επιλεγμένο.",
 "The last picture stays": "Η τελευταία εικόνα μένει",
 "When you change channel, the last picture stays until the next channel's picture is there, instead of a black screen.": "Όταν αλλάζετε κανάλι, η τελευταία εικόνα μένει μέχρι να έρθει η εικόνα του επόμενου, αντί για μαύρη οθόνη.",
-"If the second player stops answering, the usual player takes over and channels play again.": "Αν το δεύτερο πρόγραμμα αναπαραγωγής σταματήσει να αποκρίνεται, αναλαμβάνει το συνηθισμένο και τα κανάλια παίζουν ξανά."
+"If the second player stops answering, the usual player takes over and channels play again.": "Αν το δεύτερο πρόγραμμα αναπαραγωγής σταματήσει να αποκρίνεται, αναλαμβάνει το συνηθισμένο και τα κανάλια παίζουν ξανά.",
+"Smoother interlaced channels": "Πιο ομαλά κανάλια με πλεγμένη σάρωση",
+"On some boxes, pictures of interlaced channels were left out and the channel jerked. Each picture now gets its own moment on the screen.": "Σε ορισμένες συσκευές παραλείπονταν εικόνες σε κανάλια με πλεγμένη σάρωση και το κανάλι κολλούσε. Κάθε εικόνα έχει τώρα τη δική της στιγμή στην οθόνη.",
+"Channels without a picture": "Κανάλια χωρίς εικόνα",
+"A channel that loads but shows no picture gets a new video decoder, and a player that hangs no longer blocks the next channels.": "Ένα κανάλι που φορτώνει αλλά δεν δείχνει εικόνα παίρνει νέο αποκωδικοποιητή βίντεο, και μια συσκευή αναπαραγωγής που κολλά δεν μπλοκάρει πια τα επόμενα κανάλια.",
+"Info bar and volume": "Γραμμή πληροφοριών και ένταση",
+"The info bar shows the bitrate, and it appears when you pick a channel from the list. Volume up and down can be put on the remote's buttons.": "Η γραμμή πληροφοριών δείχνει τον ρυθμό bit και εμφανίζεται όταν επιλέγετε κανάλι από τη λίστα. Η αύξηση και η μείωση της έντασης μπορούν να μπουν στα κουμπιά του τηλεχειριστηρίου.",
+"Recording Stalker channels, the update check, Assign guide, long channel lists, and refresh rate matching for films.": "Εγγραφή καναλιών Stalker, έλεγχος για ενημερώσεις, αντιστοίχιση οδηγού, μεγάλες λίστες καναλιών και ρυθμός ανανέωσης για ταινίες."
 }

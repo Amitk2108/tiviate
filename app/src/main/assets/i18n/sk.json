@@ -1544,5 +1544,12 @@
 "A name too long for its place now scrolls by while it is selected.": "Názov, ktorý sa nezmestí, sa teraz pri výbere posúva.",
 "The last picture stays": "Posledný obraz zostáva",
 "When you change channel, the last picture stays until the next channel's picture is there, instead of a black screen.": "Pri prepnutí kanála zostane posledný obraz, kým nepríde obraz ďalšieho kanála, namiesto čiernej obrazovky.",
-"If the second player stops answering, the usual player takes over and channels play again.": "Keď druhý prehrávač prestane odpovedať, prevezme to bežný prehrávač a kanály znova hrajú."
+"If the second player stops answering, the usual player takes over and channels play again.": "Keď druhý prehrávač prestane odpovedať, prevezme to bežný prehrávač a kanály znova hrajú.",
+"Smoother interlaced channels": "Plynulejšie prekladané kanály",
+"On some boxes, pictures of interlaced channels were left out and the channel jerked. Each picture now gets its own moment on the screen.": "Na niektorých zariadeniach sa vynechávali snímky prekladaných kanálov a obraz trhal. Každý snímok teraz dostane na obrazovke svoj okamih.",
+"Channels without a picture": "Kanály bez obrazu",
+"A channel that loads but shows no picture gets a new video decoder, and a player that hangs no longer blocks the next channels.": "Kanál, ktorý sa načíta, ale neukáže obraz, dostane nový dekodér videa a zaseknutý prehrávač už neblokuje ďalšie kanály.",
+"Info bar and volume": "Informačná lišta a hlasitosť",
+"The info bar shows the bitrate, and it appears when you pick a channel from the list. Volume up and down can be put on the remote's buttons.": "Informačná lišta ukazuje dátový tok a objaví sa, keď vyberiete kanál zo zoznamu. Zvýšenie a zníženie hlasitosti možno dať na tlačidlá ovládača.",
+"Recording Stalker channels, the update check, Assign guide, long channel lists, and refresh rate matching for films.": "Nahrávanie kanálov Stalker, kontrola aktualizácií, priradenie programu, dlhé zoznamy kanálov a obnovovacia frekvencia pri filmoch."
 }

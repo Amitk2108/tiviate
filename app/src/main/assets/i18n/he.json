@@ -1544,5 +1544,12 @@
 "A name too long for its place now scrolls by while it is selected.": "שם שארוך מהמקום שלו נגלל עכשיו כשהוא נבחר.",
 "The last picture stays": "התמונה האחרונה נשארת",
 "When you change channel, the last picture stays until the next channel's picture is there, instead of a black screen.": "כשמחליפים ערוץ, התמונה האחרונה נשארת עד שמגיעה התמונה של הערוץ הבא, במקום מסך שחור.",
-"If the second player stops answering, the usual player takes over and channels play again.": "אם הנגן השני מפסיק להגיב, הנגן הרגיל נכנס לפעולה והערוצים מתנגנים שוב."
+"If the second player stops answering, the usual player takes over and channels play again.": "אם הנגן השני מפסיק להגיב, הנגן הרגיל נכנס לפעולה והערוצים מתנגנים שוב.",
+"Smoother interlaced channels": "ערוצים שזורים חלקים יותר",
+"On some boxes, pictures of interlaced channels were left out and the channel jerked. Each picture now gets its own moment on the screen.": "בחלק מהמכשירים הושמטו תמונות בערוצים שזורים והערוץ קפץ. כל תמונה מקבלת עכשיו רגע משלה על המסך.",
+"Channels without a picture": "ערוצים בלי תמונה",
+"A channel that loads but shows no picture gets a new video decoder, and a player that hangs no longer blocks the next channels.": "ערוץ שנטען אבל לא מציג תמונה מקבל מפענח וידאו חדש, ונגן שנתקע כבר לא חוסם את הערוצים הבאים.",
+"Info bar and volume": "סרגל המידע ועוצמת הקול",
+"The info bar shows the bitrate, and it appears when you pick a channel from the list. Volume up and down can be put on the remote's buttons.": "סרגל המידע מציג את קצב הסיביות ומופיע כשבוחרים ערוץ מהרשימה. אפשר לשים הגברה והנמכה של הקול על כפתורי השלט.",
+"Recording Stalker channels, the update check, Assign guide, long channel lists, and refresh rate matching for films.": "הקלטת ערוצי Stalker, בדיקת עדכונים, שיוך מדריך, רשימות ערוצים ארוכות וקצב רענון לסרטים."
 }

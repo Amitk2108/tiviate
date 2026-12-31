@@ -1544,5 +1544,12 @@
 "A name too long for its place now scrolls by while it is selected.": "Назив који не стаје на своје место сада се помера док је изабран.",
 "The last picture stays": "Последња слика остаје",
 "When you change channel, the last picture stays until the next channel's picture is there, instead of a black screen.": "При промени канала последња слика остаје док не стигне слика следећег канала, уместо црног екрана.",
-"If the second player stops answering, the usual player takes over and channels play again.": "Ако други плејер престане да одговара, преузима уобичајени плејер и канали поново раде."
+"If the second player stops answering, the usual player takes over and channels play again.": "Ако други плејер престане да одговара, преузима уобичајени плејер и канали поново раде.",
+"Smoother interlaced channels": "Глаткији преплетени канали",
+"On some boxes, pictures of interlaced channels were left out and the channel jerked. Each picture now gets its own moment on the screen.": "На неким уређајима су се изостављале слике преплетених канала и канал је сецкао. Свака слика сада добија свој тренутак на екрану.",
+"Channels without a picture": "Канали без слике",
+"A channel that loads but shows no picture gets a new video decoder, and a player that hangs no longer blocks the next channels.": "Канал који се учита, али не прикаже слику, добија нови видео декодер, а плејер који се заглави више не блокира следеће канале.",
+"Info bar and volume": "Инфо трака и јачина звука",
+"The info bar shows the bitrate, and it appears when you pick a channel from the list. Volume up and down can be put on the remote's buttons.": "Инфо трака приказује проток и појављује се када изаберете канал са листе. Појачавање и утишавање могу се ставити на дугмад даљинског.",
+"Recording Stalker channels, the update check, Assign guide, long channel lists, and refresh rate matching for films.": "Снимање Stalker канала, провера ажурирања, додела водича, дуге листе канала и брзина освежавања за филмове."
 }

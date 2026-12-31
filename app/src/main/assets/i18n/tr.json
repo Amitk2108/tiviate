@@ -1544,5 +1544,12 @@
 "A name too long for its place now scrolls by while it is selected.": "Yerine sığmayan bir ad artık seçiliyken kayar.",
 "The last picture stays": "Son görüntü kalıyor",
 "When you change channel, the last picture stays until the next channel's picture is there, instead of a black screen.": "Kanal değiştirdiğinizde siyah ekran yerine, sonraki kanalın görüntüsü gelene kadar son görüntü kalır.",
-"If the second player stops answering, the usual player takes over and channels play again.": "İkinci oynatıcı yanıt vermeyi keserse normal oynatıcı devralır ve kanallar yeniden oynar."
+"If the second player stops answering, the usual player takes over and channels play again.": "İkinci oynatıcı yanıt vermeyi keserse normal oynatıcı devralır ve kanallar yeniden oynar.",
+"Smoother interlaced channels": "Daha akıcı geçmeli kanallar",
+"On some boxes, pictures of interlaced channels were left out and the channel jerked. Each picture now gets its own moment on the screen.": "Bazı kutularda geçmeli kanalların görüntüleri atlanıyor ve kanal takılıyordu. Artık her görüntü ekranda kendi anını alıyor.",
+"Channels without a picture": "Görüntüsüz kanallar",
+"A channel that loads but shows no picture gets a new video decoder, and a player that hangs no longer blocks the next channels.": "Yüklenen ama görüntü vermeyen kanal yeni bir video kod çözücü alıyor, takılan oynatıcı da sonraki kanalları artık engellemiyor.",
+"Info bar and volume": "Bilgi çubuğu ve ses",
+"The info bar shows the bitrate, and it appears when you pick a channel from the list. Volume up and down can be put on the remote's buttons.": "Bilgi çubuğu bit hızını gösteriyor ve listeden kanal seçtiğinizde çıkıyor. Sesi açma ve kısma kumandanın tuşlarına atanabiliyor.",
+"Recording Stalker channels, the update check, Assign guide, long channel lists, and refresh rate matching for films.": "Stalker kanallarının kaydı, güncelleme denetimi, rehber atama, uzun kanal listeleri ve filmlerde yenileme hızı."
 }

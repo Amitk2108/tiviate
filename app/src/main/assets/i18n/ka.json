@@ -1544,5 +1544,12 @@
 "A name too long for its place now scrolls by while it is selected.": "სახელი, რომელიც ადგილში ვერ ეტევა, ახლა მოძრაობს, სანამ არჩეულია.",
 "The last picture stays": "ბოლო კადრი რჩება",
 "When you change channel, the last picture stays until the next channel's picture is there, instead of a black screen.": "არხის გადართვისას შავი ეკრანის ნაცვლად ბოლო კადრი რჩება, სანამ შემდეგი არხის გამოსახულება მოვა.",
-"If the second player stops answering, the usual player takes over and channels play again.": "თუ მეორე ფლეიერი პასუხს შეწყვეტს, ჩვეულებრივი ფლეიერი ჩაანაცვლებს და არხები ისევ იმუშავებს."
+"If the second player stops answering, the usual player takes over and channels play again.": "თუ მეორე ფლეიერი პასუხს შეწყვეტს, ჩვეულებრივი ფლეიერი ჩაანაცვლებს და არხები ისევ იმუშავებს.",
+"Smoother interlaced channels": "უფრო გლუვი ინტერლეისური არხები",
+"On some boxes, pictures of interlaced channels were left out and the channel jerked. Each picture now gets its own moment on the screen.": "ზოგ მოწყობილობაზე ინტერლეისური არხების კადრები იკარგებოდა და არხი წყვეტით მიდიოდა. ახლა ყოველ კადრს ეკრანზე თავისი წამი აქვს.",
+"Channels without a picture": "არხები გამოსახულების გარეშე",
+"A channel that loads but shows no picture gets a new video decoder, and a player that hangs no longer blocks the next channels.": "არხი, რომელიც იტვირთება, მაგრამ გამოსახულებას არ აჩვენებს, ახალ ვიდეო დეკოდერს იღებს, ხოლო გაჭედილი პლეერი შემდეგ არხებს აღარ აჩერებს.",
+"Info bar and volume": "საინფორმაციო ზოლი და ხმა",
+"The info bar shows the bitrate, and it appears when you pick a channel from the list. Volume up and down can be put on the remote's buttons.": "საინფორმაციო ზოლი ბიტრეიტს აჩვენებს და ჩნდება, როცა სიიდან არხს ირჩევთ. ხმის აწევა და დაწევა პულტის ღილაკებზე შეიძლება დააყენოთ.",
+"Recording Stalker channels, the update check, Assign guide, long channel lists, and refresh rate matching for films.": "Stalker არხების ჩაწერა, განახლებების შემოწმება, გზამკვლევის მინიჭება, არხების გრძელი სიები და ფილმების განახლების სიხშირე."
 }

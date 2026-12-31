@@ -1544,5 +1544,12 @@
 "A name too long for its place now scrolls by while it is selected.": "Tên dài hơn chỗ hiển thị giờ sẽ cuộn khi được chọn.",
 "The last picture stays": "Hình cuối được giữ lại",
 "When you change channel, the last picture stays until the next channel's picture is there, instead of a black screen.": "Khi chuyển kênh, hình cuối được giữ lại cho đến khi có hình của kênh tiếp theo, thay vì màn hình đen.",
-"If the second player stops answering, the usual player takes over and channels play again.": "Nếu trình phát thứ hai ngừng phản hồi, trình phát thông thường sẽ thay thế và các kênh phát lại."
+"If the second player stops answering, the usual player takes over and channels play again.": "Nếu trình phát thứ hai ngừng phản hồi, trình phát thông thường sẽ thay thế và các kênh phát lại.",
+"Smoother interlaced channels": "Kênh quét xen kẽ mượt hơn",
+"On some boxes, pictures of interlaced channels were left out and the channel jerked. Each picture now gets its own moment on the screen.": "Trên một số hộp TV, một số hình của kênh quét xen kẽ bị bỏ qua nên kênh bị giật. Giờ mỗi hình có thời điểm riêng trên màn hình.",
+"Channels without a picture": "Kênh không có hình",
+"A channel that loads but shows no picture gets a new video decoder, and a player that hangs no longer blocks the next channels.": "Kênh tải được nhưng không hiện hình sẽ có bộ giải mã video mới, và trình phát bị treo không còn chặn các kênh tiếp theo.",
+"Info bar and volume": "Thanh thông tin và âm lượng",
+"The info bar shows the bitrate, and it appears when you pick a channel from the list. Volume up and down can be put on the remote's buttons.": "Thanh thông tin hiện tốc độ bit và xuất hiện khi bạn chọn kênh từ danh sách. Có thể gán tăng và giảm âm lượng cho các nút trên điều khiển.",
+"Recording Stalker channels, the update check, Assign guide, long channel lists, and refresh rate matching for films.": "Ghi kênh Stalker, kiểm tra cập nhật, gán lịch phát sóng, danh sách kênh dài và tần số làm mới cho phim."
 }

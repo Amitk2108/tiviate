@@ -1544,5 +1544,12 @@
 "A name too long for its place now scrolls by while it is selected.": "இடத்தை விட நீளமான பெயர் இப்போது தேர்ந்தெடுக்கப்பட்டிருக்கும்போது நகரும்.",
 "The last picture stays": "கடைசிப் படம் இருக்கும்",
 "When you change channel, the last picture stays until the next channel's picture is there, instead of a black screen.": "சேனல் மாற்றும்போது அடுத்த சேனலின் படம் வரும் வரை கருப்புத் திரைக்குப் பதிலாக கடைசிப் படம் இருக்கும்.",
-"If the second player stops answering, the usual player takes over and channels play again.": "இரண்டாம் பிளேயர் பதிலளிப்பதை நிறுத்தினால், வழக்கமான பிளேயர் பொறுப்பேற்று சேனல்கள் மீண்டும் இயங்கும்."
+"If the second player stops answering, the usual player takes over and channels play again.": "இரண்டாம் பிளேயர் பதிலளிப்பதை நிறுத்தினால், வழக்கமான பிளேயர் பொறுப்பேற்று சேனல்கள் மீண்டும் இயங்கும்.",
+"Smoother interlaced channels": "இன்டர்லேஸ்டு சேனல்கள் இன்னும் சீராக",
+"On some boxes, pictures of interlaced channels were left out and the channel jerked. Each picture now gets its own moment on the screen.": "சில பெட்டிகளில் இன்டர்லேஸ்டு சேனல்களின் படங்கள் விடுபட்டு சேனல் தடங்கியது. இப்போது ஒவ்வொரு படமும் திரையில் தன் நேரத்தைப் பெறுகிறது.",
+"Channels without a picture": "படம் இல்லாத சேனல்கள்",
+"A channel that loads but shows no picture gets a new video decoder, and a player that hangs no longer blocks the next channels.": "ஏற்றப்பட்டும் படம் காட்டாத சேனலுக்குப் புதிய வீடியோ டிகோடர் கிடைக்கும், நின்றுபோன பிளேயர் அடுத்த சேனல்களை இனித் தடுக்காது.",
+"Info bar and volume": "தகவல் பட்டையும் ஒலியும்",
+"The info bar shows the bitrate, and it appears when you pick a channel from the list. Volume up and down can be put on the remote's buttons.": "தகவல் பட்டை பிட்ரேட்டைக் காட்டுகிறது, பட்டியலில் சேனலைத் தேர்ந்தெடுக்கும்போது தோன்றுகிறது. ஒலியைக் கூட்டுவதையும் குறைப்பதையும் ரிமோட் பொத்தான்களில் வைக்கலாம்.",
+"Recording Stalker channels, the update check, Assign guide, long channel lists, and refresh rate matching for films.": "Stalker சேனல்களின் பதிவு, புதுப்பிப்புச் சோதனை, வழிகாட்டி ஒதுக்கீடு, நீண்ட சேனல் பட்டியல்கள், திரைப்படங்களுக்கான புதுப்பிப்பு வீதம்."
 }

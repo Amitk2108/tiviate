@@ -1543,5 +1543,12 @@
 "A name too long for its place now scrolls by while it is selected.": "Nimi, joka ei mahdu paikalleen, vierii nyt valittuna ollessaan.",
 "The last picture stays": "Viimeinen kuva jää näkyviin",
 "When you change channel, the last picture stays until the next channel's picture is there, instead of a black screen.": "Kanavaa vaihdettaessa viimeinen kuva pysyy, kunnes seuraavan kanavan kuva tulee, mustan näytön sijaan.",
-"If the second player stops answering, the usual player takes over and channels play again.": "Jos toinen soitin lakkaa vastaamasta, tavallinen soitin jatkaa ja kanavat toimivat taas."
+"If the second player stops answering, the usual player takes over and channels play again.": "Jos toinen soitin lakkaa vastaamasta, tavallinen soitin jatkaa ja kanavat toimivat taas.",
+"Smoother interlaced channels": "Tasaisemmat lomitellut kanavat",
+"On some boxes, pictures of interlaced channels were left out and the channel jerked. Each picture now gets its own moment on the screen.": "Joillakin laitteilla lomitelluista kanavista jäi kuvia pois ja kanava nyki. Jokainen kuva saa nyt oman hetkensä näytöllä.",
+"Channels without a picture": "Kanavat ilman kuvaa",
+"A channel that loads but shows no picture gets a new video decoder, and a player that hangs no longer blocks the next channels.": "Kanava, joka latautuu mutta ei näytä kuvaa, saa uuden videodekooderin, eikä jumittunut soitin enää estä seuraavia kanavia.",
+"Info bar and volume": "Tietopalkki ja äänenvoimakkuus",
+"The info bar shows the bitrate, and it appears when you pick a channel from the list. Volume up and down can be put on the remote's buttons.": "Tietopalkki näyttää bittinopeuden ja tulee esiin, kun valitset kanavan luettelosta. Äänenvoimakkuuden lisäys ja vähennys voidaan asettaa kaukosäätimen painikkeisiin.",
+"Recording Stalker channels, the update check, Assign guide, long channel lists, and refresh rate matching for films.": "Stalker-kanavien tallennus, päivitysten haku, ohjelmaoppaan liittäminen, pitkät kanavaluettelot ja elokuvien virkistystaajuus."
 }

@@ -1542,5 +1542,12 @@
 "A name too long for its place now scrolls by while it is selected.": "Ein Name, der nicht an seinen Platz passt, läuft jetzt durch, solange er ausgewählt ist.",
 "The last picture stays": "Das letzte Bild bleibt stehen",
 "When you change channel, the last picture stays until the next channel's picture is there, instead of a black screen.": "Beim Senderwechsel bleibt das letzte Bild stehen, bis das Bild des nächsten Senders da ist, statt eines schwarzen Bildes.",
-"If the second player stops answering, the usual player takes over and channels play again.": "Wenn der zweite Player nicht mehr antwortet, übernimmt der übliche Player und die Sender laufen wieder."
+"If the second player stops answering, the usual player takes over and channels play again.": "Wenn der zweite Player nicht mehr antwortet, übernimmt der übliche Player und die Sender laufen wieder.",
+"Smoother interlaced channels": "Ruhigere Interlaced-Sender",
+"On some boxes, pictures of interlaced channels were left out and the channel jerked. Each picture now gets its own moment on the screen.": "Auf manchen Boxen wurden bei Interlaced-Sendern Bilder ausgelassen, und der Sender ruckelte. Jedes Bild bekommt jetzt seinen eigenen Moment auf dem Bildschirm.",
+"Channels without a picture": "Sender ohne Bild",
+"A channel that loads but shows no picture gets a new video decoder, and a player that hangs no longer blocks the next channels.": "Ein Sender, der lädt, aber kein Bild zeigt, bekommt einen neuen Videodecoder, und ein hängender Player blockiert die nächsten Sender nicht mehr.",
+"Info bar and volume": "Infoleiste und Lautstärke",
+"The info bar shows the bitrate, and it appears when you pick a channel from the list. Volume up and down can be put on the remote's buttons.": "Die Infoleiste zeigt die Bitrate und erscheint, wenn du einen Sender aus der Liste wählst. Lauter und leiser lassen sich auf die Tasten der Fernbedienung legen.",
+"Recording Stalker channels, the update check, Assign guide, long channel lists, and refresh rate matching for films.": "Aufnahme von Stalker-Sendern, die Suche nach Updates, die Zuordnung des Guides, lange Senderlisten und die Bildwiederholrate bei Filmen."
 }

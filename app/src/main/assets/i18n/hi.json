@@ -1544,5 +1544,12 @@
 "A name too long for its place now scrolls by while it is selected.": "जगह से लंबा नाम अब चुने जाने पर स्क्रॉल होता है।",
 "The last picture stays": "आख़िरी तस्वीर बनी रहती है",
 "When you change channel, the last picture stays until the next channel's picture is there, instead of a black screen.": "चैनल बदलने पर अगले चैनल की तस्वीर आने तक काली स्क्रीन की जगह आख़िरी तस्वीर बनी रहती है।",
-"If the second player stops answering, the usual player takes over and channels play again.": "अगर दूसरा प्लेयर जवाब देना बंद कर दे, तो सामान्य प्लेयर संभाल लेता है और चैनल फिर चलते हैं।"
+"If the second player stops answering, the usual player takes over and channels play again.": "अगर दूसरा प्लेयर जवाब देना बंद कर दे, तो सामान्य प्लेयर संभाल लेता है और चैनल फिर चलते हैं।",
+"Smoother interlaced channels": "इंटरलेस्ड चैनल ज़्यादा सहज",
+"On some boxes, pictures of interlaced channels were left out and the channel jerked. Each picture now gets its own moment on the screen.": "कुछ बॉक्स पर इंटरलेस्ड चैनलों की तस्वीरें छूट जाती थीं और चैनल अटकता था। अब हर तस्वीर को स्क्रीन पर अपना समय मिलता है।",
+"Channels without a picture": "बिना तस्वीर वाले चैनल",
+"A channel that loads but shows no picture gets a new video decoder, and a player that hangs no longer blocks the next channels.": "जो चैनल लोड होता है पर तस्वीर नहीं दिखाता, उसे नया वीडियो डिकोडर मिलता है, और अटका हुआ प्लेयर अब अगले चैनलों को नहीं रोकता।",
+"Info bar and volume": "जानकारी पट्टी और आवाज़",
+"The info bar shows the bitrate, and it appears when you pick a channel from the list. Volume up and down can be put on the remote's buttons.": "जानकारी पट्टी बिटरेट दिखाती है और सूची से चैनल चुनने पर आती है। रिमोट के बटनों पर आवाज़ बढ़ाना और घटाना रखा जा सकता है।",
+"Recording Stalker channels, the update check, Assign guide, long channel lists, and refresh rate matching for films.": "Stalker चैनलों की रिकॉर्डिंग, अपडेट की जाँच, गाइड जोड़ना, लंबी चैनल सूचियाँ और फ़िल्मों के लिए रिफ़्रेश रेट।"
 }

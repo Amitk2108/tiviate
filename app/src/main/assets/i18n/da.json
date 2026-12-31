@@ -1539,5 +1539,12 @@
 "A name too long for its place now scrolls by while it is selected.": "Et navn, der er for langt til sin plads, ruller nu, mens det er valgt.",
 "The last picture stays": "Det sidste billede bliver",
 "When you change channel, the last picture stays until the next channel's picture is there, instead of a black screen.": "Når du skifter kanal, bliver det sidste billede, til den næste kanals billede er der, i stedet for en sort skærm.",
-"If the second player stops answering, the usual player takes over and channels play again.": "Hvis den anden afspiller holder op med at svare, tager den sædvanlige afspiller over, og kanalerne spiller igen."
+"If the second player stops answering, the usual player takes over and channels play again.": "Hvis den anden afspiller holder op med at svare, tager den sædvanlige afspiller over, og kanalerne spiller igen.",
+"Smoother interlaced channels": "Jævnere interlacede kanaler",
+"On some boxes, pictures of interlaced channels were left out and the channel jerked. Each picture now gets its own moment on the screen.": "På nogle bokse blev billeder udeladt på interlacede kanaler, så kanalen hakkede. Hvert billede får nu sit eget øjeblik på skærmen.",
+"Channels without a picture": "Kanaler uden billede",
+"A channel that loads but shows no picture gets a new video decoder, and a player that hangs no longer blocks the next channels.": "En kanal, der indlæses uden at vise billede, får en ny videodekoder, og en afspiller, der hænger, blokerer ikke længere de næste kanaler.",
+"Info bar and volume": "Infolinje og lydstyrke",
+"The info bar shows the bitrate, and it appears when you pick a channel from the list. Volume up and down can be put on the remote's buttons.": "Infolinjen viser bithastigheden og kommer frem, når du vælger en kanal på listen. Lydstyrke op og ned kan lægges på fjernbetjeningens knapper.",
+"Recording Stalker channels, the update check, Assign guide, long channel lists, and refresh rate matching for films.": "Optagelse af Stalker-kanaler, søgning efter opdateringer, tildeling af guide, lange kanallister og opdateringsfrekvens for film."
 }

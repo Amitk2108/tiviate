@@ -1540,5 +1540,13 @@
 "A name too long for its place now scrolls by while it is selected.": "Et navn som er for langt for plassen sin, ruller nå mens det er valgt.",
 "The last picture stays": "Det siste bildet blir stående",
 "When you change channel, the last picture stays until the next channel's picture is there, instead of a black screen.": "Når du bytter kanal, blir det siste bildet stående til bildet fra neste kanal er der, i stedet for en svart skjerm.",
-"If the second player stops answering, the usual player takes over and channels play again.": "Hvis den andre spilleren slutter å svare, tar den vanlige spilleren over og kanalene spiller igjen."
+"If the second player stops answering, the usual player takes over and channels play again.": "Hvis den andre spilleren slutter å svare, tar den vanlige spilleren over og kanalene spiller igjen.",
+"Smoother interlaced channels": "Jevnere linjeflettede kanaler",
+"On some boxes, pictures of interlaced channels were left out and the channel jerked. Each picture now gets its own moment on the screen.": "På noen bokser ble bilder utelatt på linjeflettede kanaler, så kanalen hakket. Hvert bilde får nå sitt eget øyeblikk på skjermen.",
+"Channels without a picture": "Kanaler uten bilde",
+"A channel that loads but shows no picture gets a new video decoder, and a player that hangs no longer blocks the next channels.": "En kanal som lastes inn uten å vise bilde, får en ny videodekoder, og en avspiller som henger, stopper ikke lenger de neste kanalene.",
+"Info bar and volume": "Infolinje og volum",
+"The info bar shows the bitrate, and it appears when you pick a channel from the list. Volume up and down can be put on the remote's buttons.": "Infolinjen viser bithastigheten og kommer frem når du velger en kanal fra listen. Volum opp og ned kan legges på knappene på fjernkontrollen.",
+"Recording Stalker channels, the update check, Assign guide, long channel lists, and refresh rate matching for films.": "Opptak av Stalker-kanaler, søk etter oppdateringer, tilordning av guide, lange kanallister og oppdateringsfrekvens for filmer.",
+"Guide for %s": "Guide for %s"
 }

@@ -1544,5 +1544,12 @@
 "A name too long for its place now scrolls by while it is selected.": "Nazwa, która nie mieści się na swoim miejscu, przewija się teraz, gdy jest zaznaczona.",
 "The last picture stays": "Ostatni obraz zostaje",
 "When you change channel, the last picture stays until the next channel's picture is there, instead of a black screen.": "Przy zmianie kanału ostatni obraz zostaje, aż pojawi się obraz następnego kanału, zamiast czarnego ekranu.",
-"If the second player stops answering, the usual player takes over and channels play again.": "Gdy drugi odtwarzacz przestanie odpowiadać, przejmuje zwykły odtwarzacz i kanały znów działają."
+"If the second player stops answering, the usual player takes over and channels play again.": "Gdy drugi odtwarzacz przestanie odpowiadać, przejmuje zwykły odtwarzacz i kanały znów działają.",
+"Smoother interlaced channels": "Płynniejsze kanały z przeplotem",
+"On some boxes, pictures of interlaced channels were left out and the channel jerked. Each picture now gets its own moment on the screen.": "Na niektórych urządzeniach pomijane były obrazy kanałów z przeplotem i kanał się zacinał. Każdy obraz ma teraz własną chwilę na ekranie.",
+"Channels without a picture": "Kanały bez obrazu",
+"A channel that loads but shows no picture gets a new video decoder, and a player that hangs no longer blocks the next channels.": "Kanał, który się wczytuje, ale nie pokazuje obrazu, dostaje nowy dekoder wideo, a zawieszony odtwarzacz nie blokuje już kolejnych kanałów.",
+"Info bar and volume": "Pasek informacji i głośność",
+"The info bar shows the bitrate, and it appears when you pick a channel from the list. Volume up and down can be put on the remote's buttons.": "Pasek informacji pokazuje przepływność i pojawia się po wybraniu kanału z listy. Głośniej i ciszej można przypisać do przycisków pilota.",
+"Recording Stalker channels, the update check, Assign guide, long channel lists, and refresh rate matching for films.": "Nagrywanie kanałów Stalker, sprawdzanie aktualizacji, przypisywanie przewodnika, długie listy kanałów i częstotliwość odświeżania przy filmach."
 }

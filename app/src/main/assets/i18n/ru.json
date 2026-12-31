@@ -1544,5 +1544,12 @@
 "A name too long for its place now scrolls by while it is selected.": "Название, которое не помещается, теперь прокручивается, пока выбрано.",
 "The last picture stays": "Последний кадр остаётся",
 "When you change channel, the last picture stays until the next channel's picture is there, instead of a black screen.": "При переключении канала вместо чёрного экрана остаётся последний кадр, пока не появится изображение следующего канала.",
-"If the second player stops answering, the usual player takes over and channels play again.": "Если второй плеер перестаёт отвечать, его заменяет обычный, и каналы снова работают."
+"If the second player stops answering, the usual player takes over and channels play again.": "Если второй плеер перестаёт отвечать, его заменяет обычный, и каналы снова работают.",
+"Smoother interlaced channels": "Более плавные чересстрочные каналы",
+"On some boxes, pictures of interlaced channels were left out and the channel jerked. Each picture now gets its own moment on the screen.": "На некоторых приставках кадры чересстрочных каналов пропускались, и канал дёргался. Теперь каждый кадр получает своё время на экране.",
+"Channels without a picture": "Каналы без изображения",
+"A channel that loads but shows no picture gets a new video decoder, and a player that hangs no longer blocks the next channels.": "Канал, который загружается, но не показывает изображение, получает новый видеодекодер, а зависший плеер больше не мешает следующим каналам.",
+"Info bar and volume": "Инфопанель и громкость",
+"The info bar shows the bitrate, and it appears when you pick a channel from the list. Volume up and down can be put on the remote's buttons.": "Инфопанель показывает битрейт и появляется, когда вы выбираете канал из списка. Увеличение и уменьшение громкости можно назначить на кнопки пульта.",
+"Recording Stalker channels, the update check, Assign guide, long channel lists, and refresh rate matching for films.": "Запись каналов Stalker, проверка обновлений, назначение телепрограммы, длинные списки каналов и частота обновления для фильмов."
 }

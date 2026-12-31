@@ -1539,5 +1539,12 @@
 "A name too long for its place now scrolls by while it is selected.": "Un nume prea lung pentru locul lui se derulează acum cât timp este selectat.",
 "The last picture stays": "Ultima imagine rămâne",
 "When you change channel, the last picture stays until the next channel's picture is there, instead of a black screen.": "Când schimbi canalul, ultima imagine rămâne până apare cea a canalului următor, în locul unui ecran negru.",
-"If the second player stops answering, the usual player takes over and channels play again.": "Dacă al doilea player nu mai răspunde, preia playerul obișnuit și canalele merg din nou."
+"If the second player stops answering, the usual player takes over and channels play again.": "Dacă al doilea player nu mai răspunde, preia playerul obișnuit și canalele merg din nou.",
+"Smoother interlaced channels": "Canale întrețesute mai fluide",
+"On some boxes, pictures of interlaced channels were left out and the channel jerked. Each picture now gets its own moment on the screen.": "Pe unele dispozitive, imagini ale canalelor întrețesute erau omise și canalul sacada. Fiecare imagine are acum momentul ei pe ecran.",
+"Channels without a picture": "Canale fără imagine",
+"A channel that loads but shows no picture gets a new video decoder, and a player that hangs no longer blocks the next channels.": "Un canal care se încarcă, dar nu arată imagine primește un nou decodor video, iar un player blocat nu mai oprește canalele următoare.",
+"Info bar and volume": "Bara de informații și volumul",
+"The info bar shows the bitrate, and it appears when you pick a channel from the list. Volume up and down can be put on the remote's buttons.": "Bara de informații arată rata de biți și apare când alegi un canal din listă. Volumul mai tare și mai încet poate fi pus pe butoanele telecomenzii.",
+"Recording Stalker channels, the update check, Assign guide, long channel lists, and refresh rate matching for films.": "Înregistrarea canalelor Stalker, căutarea de actualizări, atribuirea ghidului, liste lungi de canale și rata de reîmprospătare la filme."
 }

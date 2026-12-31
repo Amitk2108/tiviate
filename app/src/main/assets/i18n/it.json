@@ -1538,5 +1538,12 @@
 "A name too long for its place now scrolls by while it is selected.": "Un nome troppo lungo per il suo spazio ora scorre mentre è selezionato.",
 "The last picture stays": "L'ultima immagine resta",
 "When you change channel, the last picture stays until the next channel's picture is there, instead of a black screen.": "Quando cambi canale, l'ultima immagine resta finché non arriva quella del canale successivo, al posto di uno schermo nero.",
-"If the second player stops answering, the usual player takes over and channels play again.": "Se il secondo lettore smette di rispondere, subentra quello abituale e i canali tornano a funzionare."
+"If the second player stops answering, the usual player takes over and channels play again.": "Se il secondo lettore smette di rispondere, subentra quello abituale e i canali tornano a funzionare.",
+"Smoother interlaced channels": "Canali interlacciati più fluidi",
+"On some boxes, pictures of interlaced channels were left out and the channel jerked. Each picture now gets its own moment on the screen.": "Su alcuni dispositivi venivano saltate immagini dei canali interlacciati e il canale andava a scatti. Ora ogni immagine ha il suo momento sullo schermo.",
+"Channels without a picture": "Canali senza immagine",
+"A channel that loads but shows no picture gets a new video decoder, and a player that hangs no longer blocks the next channels.": "Un canale che si carica ma non mostra immagini riceve un nuovo decoder video, e un lettore bloccato non ferma più i canali successivi.",
+"Info bar and volume": "Barra informazioni e volume",
+"The info bar shows the bitrate, and it appears when you pick a channel from the list. Volume up and down can be put on the remote's buttons.": "La barra informazioni mostra il bitrate e compare quando scegli un canale dall'elenco. Alza e abbassa il volume si possono mettere sui tasti del telecomando.",
+"Recording Stalker channels, the update check, Assign guide, long channel lists, and refresh rate matching for films.": "Registrazione dei canali Stalker, ricerca di aggiornamenti, assegnazione della guida, elenchi di canali lunghi e frequenza di aggiornamento per i film."
 }

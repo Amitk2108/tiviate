@@ -1544,5 +1544,12 @@
 "A name too long for its place now scrolls by while it is selected.": "જગ્યા કરતાં લાંબું નામ હવે પસંદ થયેલું હોય ત્યારે સ્ક્રોલ થાય છે.",
 "The last picture stays": "છેલ્લું ચિત્ર રહે છે",
 "When you change channel, the last picture stays until the next channel's picture is there, instead of a black screen.": "ચૅનલ બદલો ત્યારે આગલી ચૅનલનું ચિત્ર આવે ત્યાં સુધી કાળી સ્ક્રીનને બદલે છેલ્લું ચિત્ર રહે છે.",
-"If the second player stops answering, the usual player takes over and channels play again.": "બીજો પ્લેયર જવાબ આપવાનું બંધ કરે તો સામાન્ય પ્લેયર સંભાળી લે છે અને ચૅનલો ફરી ચાલે છે."
+"If the second player stops answering, the usual player takes over and channels play again.": "બીજો પ્લેયર જવાબ આપવાનું બંધ કરે તો સામાન્ય પ્લેયર સંભાળી લે છે અને ચૅનલો ફરી ચાલે છે.",
+"Smoother interlaced channels": "ઇન્ટરલેસ્ડ ચેનલ વધુ સરળ",
+"On some boxes, pictures of interlaced channels were left out and the channel jerked. Each picture now gets its own moment on the screen.": "કેટલાક બૉક્સ પર ઇન્ટરલેસ્ડ ચેનલનાં ચિત્રો છૂટી જતાં અને ચેનલ અટકતી. હવે દરેક ચિત્રને સ્ક્રીન પર પોતાની ક્ષણ મળે છે.",
+"Channels without a picture": "ચિત્ર વગરની ચેનલ",
+"A channel that loads but shows no picture gets a new video decoder, and a player that hangs no longer blocks the next channels.": "જે ચેનલ લોડ થાય પણ ચિત્ર ન બતાવે તેને નવું વિડિયો ડિકોડર મળે છે, અને અટકેલું પ્લેયર હવે પછીની ચેનલોને રોકતું નથી.",
+"Info bar and volume": "માહિતી પટ્ટી અને વૉલ્યૂમ",
+"The info bar shows the bitrate, and it appears when you pick a channel from the list. Volume up and down can be put on the remote's buttons.": "માહિતી પટ્ટી બિટરેટ બતાવે છે અને યાદીમાંથી ચેનલ પસંદ કરો ત્યારે દેખાય છે. રિમોટનાં બટનો પર વૉલ્યૂમ વધારવું અને ઘટાડવું મૂકી શકાય છે.",
+"Recording Stalker channels, the update check, Assign guide, long channel lists, and refresh rate matching for films.": "Stalker ચેનલનું રેકોર્ડિંગ, અપડેટની તપાસ, ગાઇડ સોંપવી, લાંબી ચેનલ યાદીઓ અને ફિલ્મો માટે રિફ્રેશ રેટ."
 }

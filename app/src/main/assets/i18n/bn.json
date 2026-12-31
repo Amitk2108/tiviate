@@ -1544,5 +1544,12 @@
 "A name too long for its place now scrolls by while it is selected.": "জায়গার চেয়ে লম্বা নাম এখন নির্বাচিত থাকলে স্ক্রল হয়।",
 "The last picture stays": "শেষ ছবিটি থেকে যায়",
 "When you change channel, the last picture stays until the next channel's picture is there, instead of a black screen.": "চ্যানেল বদলালে পরের চ্যানেলের ছবি না আসা পর্যন্ত কালো স্ক্রিনের বদলে শেষ ছবিটি থাকে।",
-"If the second player stops answering, the usual player takes over and channels play again.": "দ্বিতীয় প্লেয়ার সাড়া দেওয়া বন্ধ করলে সাধারণ প্লেয়ার দায়িত্ব নেয় এবং চ্যানেল আবার চলে।"
+"If the second player stops answering, the usual player takes over and channels play again.": "দ্বিতীয় প্লেয়ার সাড়া দেওয়া বন্ধ করলে সাধারণ প্লেয়ার দায়িত্ব নেয় এবং চ্যানেল আবার চলে।",
+"Smoother interlaced channels": "ইন্টারলেসড চ্যানেল আরও মসৃণ",
+"On some boxes, pictures of interlaced channels were left out and the channel jerked. Each picture now gets its own moment on the screen.": "কিছু বক্সে ইন্টারলেসড চ্যানেলের কিছু ছবি বাদ পড়ত, তাই চ্যানেল আটকে আটকে চলত। এখন প্রতিটি ছবি পর্দায় নিজের সময় পায়।",
+"Channels without a picture": "ছবি ছাড়া চ্যানেল",
+"A channel that loads but shows no picture gets a new video decoder, and a player that hangs no longer blocks the next channels.": "যে চ্যানেল লোড হয় কিন্তু ছবি দেখায় না, সেটি নতুন ভিডিও ডিকোডার পায়, আর আটকে যাওয়া প্লেয়ার পরের চ্যানেলগুলো আর থামায় না।",
+"Info bar and volume": "তথ্য বার ও ভলিউম",
+"The info bar shows the bitrate, and it appears when you pick a channel from the list. Volume up and down can be put on the remote's buttons.": "তথ্য বারে বিটরেট দেখা যায়, আর তালিকা থেকে চ্যানেল বাছলে বারটি আসে। রিমোটের বোতামে ভলিউম বাড়ানো ও কমানো রাখা যায়।",
+"Recording Stalker channels, the update check, Assign guide, long channel lists, and refresh rate matching for films.": "Stalker চ্যানেল রেকর্ড, আপডেট খোঁজা, গাইড নির্ধারণ, লম্বা চ্যানেল তালিকা এবং সিনেমার রিফ্রেশ রেট মেলানো।"
 }

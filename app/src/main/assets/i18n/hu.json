@@ -1544,5 +1544,12 @@
 "A name too long for its place now scrolls by while it is selected.": "A helyénél hosszabb név mostantól görög, amíg ki van jelölve.",
 "The last picture stays": "Az utolsó kép megmarad",
 "When you change channel, the last picture stays until the next channel's picture is there, instead of a black screen.": "Csatornaváltáskor az utolsó kép megmarad, amíg meg nem jön a következő csatorna képe, a fekete kép helyett.",
-"If the second player stops answering, the usual player takes over and channels play again.": "Ha a második lejátszó nem válaszol, a megszokott lejátszó veszi át, és a csatornák újra mennek."
+"If the second player stops answering, the usual player takes over and channels play again.": "Ha a második lejátszó nem válaszol, a megszokott lejátszó veszi át, és a csatornák újra mennek.",
+"Smoother interlaced channels": "Simább váltottsoros csatornák",
+"On some boxes, pictures of interlaced channels were left out and the channel jerked. Each picture now gets its own moment on the screen.": "Egyes eszközökön a váltottsoros csatornák képei közül több kimaradt, és a csatorna szaggatott. Most minden kép saját pillanatot kap a képernyőn.",
+"Channels without a picture": "Csatornák kép nélkül",
+"A channel that loads but shows no picture gets a new video decoder, and a player that hangs no longer blocks the next channels.": "Az a csatorna, amely betölt, de nem ad képet, új videodekódert kap, és a lefagyott lejátszó többé nem akasztja meg a következő csatornákat.",
+"Info bar and volume": "Infósáv és hangerő",
+"The info bar shows the bitrate, and it appears when you pick a channel from the list. Volume up and down can be put on the remote's buttons.": "Az infósáv mutatja a bitrátát, és megjelenik, amikor csatornát választasz a listából. A hangosítás és a halkítás a távirányító gombjaira tehető.",
+"Recording Stalker channels, the update check, Assign guide, long channel lists, and refresh rate matching for films.": "Stalker-csatornák felvétele, frissítések keresése, műsorújság hozzárendelése, hosszú csatornalisták és a filmek képfrissítése."
 }

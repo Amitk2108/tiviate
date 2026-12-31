@@ -1544,5 +1544,12 @@
 "A name too long for its place now scrolls by while it is selected.": "చోటు కంటే పొడవైన పేరు ఇప్పుడు ఎంచుకున్నప్పుడు స్క్రోల్ అవుతుంది.",
 "The last picture stays": "చివరి చిత్రం ఉంటుంది",
 "When you change channel, the last picture stays until the next channel's picture is there, instead of a black screen.": "ఛానెల్ మార్చినప్పుడు తర్వాతి ఛానెల్ చిత్రం వచ్చే వరకు నల్లని స్క్రీన్ బదులు చివరి చిత్రం ఉంటుంది.",
-"If the second player stops answering, the usual player takes over and channels play again.": "రెండో ప్లేయర్ స్పందించడం ఆపేస్తే, మామూలు ప్లేయర్ బాధ్యత తీసుకుంటుంది, ఛానెల్‌లు మళ్లీ ప్లే అవుతాయి."
+"If the second player stops answering, the usual player takes over and channels play again.": "రెండో ప్లేయర్ స్పందించడం ఆపేస్తే, మామూలు ప్లేయర్ బాధ్యత తీసుకుంటుంది, ఛానెల్‌లు మళ్లీ ప్లే అవుతాయి.",
+"Smoother interlaced channels": "ఇంటర్‌లేస్డ్ ఛానెళ్లు మరింత సాఫీగా",
+"On some boxes, pictures of interlaced channels were left out and the channel jerked. Each picture now gets its own moment on the screen.": "కొన్ని బాక్సులలో ఇంటర్‌లేస్డ్ ఛానెళ్ల చిత్రాలు వదిలివేయబడి ఛానెల్ ఆగి ఆగి వచ్చేది. ఇప్పుడు ప్రతి చిత్రానికి తెరపై తన సమయం దొరుకుతుంది.",
+"Channels without a picture": "చిత్రం లేని ఛానెళ్లు",
+"A channel that loads but shows no picture gets a new video decoder, and a player that hangs no longer blocks the next channels.": "లోడ్ అయినా చిత్రం చూపని ఛానెల్‌కు కొత్త వీడియో డీకోడర్ వస్తుంది, ఆగిపోయిన ప్లేయర్ తర్వాతి ఛానెళ్లను ఇక అడ్డుకోదు.",
+"Info bar and volume": "సమాచార పట్టీ, ధ్వని",
+"The info bar shows the bitrate, and it appears when you pick a channel from the list. Volume up and down can be put on the remote's buttons.": "సమాచార పట్టీ బిట్‌రేట్ చూపుతుంది, జాబితా నుండి ఛానెల్ ఎంచుకున్నప్పుడు కనిపిస్తుంది. ధ్వని పెంచడం, తగ్గించడం రిమోట్ బటన్లపై పెట్టవచ్చు.",
+"Recording Stalker channels, the update check, Assign guide, long channel lists, and refresh rate matching for films.": "Stalker ఛానెళ్ల రికార్డింగ్, అప్‌డేట్ తనిఖీ, గైడ్ కేటాయింపు, పొడవైన ఛానెల్ జాబితాలు, సినిమాలకు రిఫ్రెష్ రేటు."
 }

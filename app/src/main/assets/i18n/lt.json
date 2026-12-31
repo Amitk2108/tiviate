@@ -1543,5 +1543,12 @@
 "A name too long for its place now scrolls by while it is selected.": "Į savo vietą netelpantis pavadinimas dabar slenka, kol yra pasirinktas.",
 "The last picture stays": "Paskutinis vaizdas lieka",
 "When you change channel, the last picture stays until the next channel's picture is there, instead of a black screen.": "Perjungus kanalą, vietoj juodo ekrano lieka paskutinis vaizdas, kol pasirodo kito kanalo vaizdas.",
-"If the second player stops answering, the usual player takes over and channels play again.": "Jei antrasis grotuvas nustoja atsakyti, jį pakeičia įprastas grotuvas ir kanalai vėl rodomi."
+"If the second player stops answering, the usual player takes over and channels play again.": "Jei antrasis grotuvas nustoja atsakyti, jį pakeičia įprastas grotuvas ir kanalai vėl rodomi.",
+"Smoother interlaced channels": "Sklandesni persipynę kanalai",
+"On some boxes, pictures of interlaced channels were left out and the channel jerked. Each picture now gets its own moment on the screen.": "Kai kuriuose įrenginiuose persipynusių kanalų vaizdai būdavo praleidžiami ir kanalas trūkčiodavo. Dabar kiekvienas vaizdas gauna savo akimirką ekrane.",
+"Channels without a picture": "Kanalai be vaizdo",
+"A channel that loads but shows no picture gets a new video decoder, and a player that hangs no longer blocks the next channels.": "Kanalas, kuris įkeliamas, bet nerodo vaizdo, gauna naują vaizdo dekoderį, o užstrigęs grotuvas nebestabdo kitų kanalų.",
+"Info bar and volume": "Informacijos juosta ir garsas",
+"The info bar shows the bitrate, and it appears when you pick a channel from the list. Volume up and down can be put on the remote's buttons.": "Informacijos juosta rodo bitų spartą ir pasirodo, kai pasirenkate kanalą iš sąrašo. Garso didinimą ir mažinimą galima priskirti pultelio mygtukams.",
+"Recording Stalker channels, the update check, Assign guide, long channel lists, and refresh rate matching for films.": "Stalker kanalų įrašymas, naujinimų tikrinimas, programos priskyrimas, ilgi kanalų sąrašai ir filmų atnaujinimo dažnis."
 }

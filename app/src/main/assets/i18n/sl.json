@@ -1543,5 +1543,12 @@
 "A name too long for its place now scrolls by while it is selected.": "Ime, ki je predolgo za svoje mesto, se zdaj pomika, dokler je izbrano.",
 "The last picture stays": "Zadnja slika ostane",
 "When you change channel, the last picture stays until the next channel's picture is there, instead of a black screen.": "Ob menjavi kanala zadnja slika ostane, dokler ne pride slika naslednjega kanala, namesto črnega zaslona.",
-"If the second player stops answering, the usual player takes over and channels play again.": "Če se drugi predvajalnik neha odzivati, prevzame običajni predvajalnik in kanali spet delujejo."
+"If the second player stops answering, the usual player takes over and channels play again.": "Če se drugi predvajalnik neha odzivati, prevzame običajni predvajalnik in kanali spet delujejo.",
+"Smoother interlaced channels": "Bolj tekoči prepleteni kanali",
+"On some boxes, pictures of interlaced channels were left out and the channel jerked. Each picture now gets its own moment on the screen.": "Na nekaterih napravah so se slike prepletenih kanalov izpuščale in kanal je zatikal. Vsaka slika ima zdaj svoj trenutek na zaslonu.",
+"Channels without a picture": "Kanali brez slike",
+"A channel that loads but shows no picture gets a new video decoder, and a player that hangs no longer blocks the next channels.": "Kanal, ki se naloži, a ne pokaže slike, dobi nov videodekoder, zataknjen predvajalnik pa ne ustavi več naslednjih kanalov.",
+"Info bar and volume": "Informacijska vrstica in glasnost",
+"The info bar shows the bitrate, and it appears when you pick a channel from the list. Volume up and down can be put on the remote's buttons.": "Informacijska vrstica kaže bitno hitrost in se prikaže, ko izberete kanal s seznama. Povečanje in zmanjšanje glasnosti lahko daste na gumbe daljinca.",
+"Recording Stalker channels, the update check, Assign guide, long channel lists, and refresh rate matching for films.": "Snemanje kanalov Stalker, preverjanje posodobitev, dodelitev vodnika, dolgi seznami kanalov in hitrost osveževanja pri filmih."
 }
