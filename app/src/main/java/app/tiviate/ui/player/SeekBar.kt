@@ -136,7 +136,7 @@ fun SeekBar(
         // An archived programme: wall-clock times at both ends, so 20:00–21:00 is what the bar says.
         clockOfDay(span.first + (draggedMs ?: i.positionMs)) to clockOfDay(span.second)
     } else {
-        seekLabels(i, draggedMs)
+        seekLabels(i, draggedMs, nowMs = System.currentTimeMillis())
     }
     val label = TextStyle(color = Tokens.Text, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.Medium)
 
@@ -230,12 +230,14 @@ private fun SeekButton(icon: ImageVector, label: String, tag: String, onClick: (
 /**
  * The times beside the bar. Films: played and total. Live with a rewind window: how far behind live
  * (empty at the live edge) and "Live". [draggedMs] shows the drag target instead of the playing place.
+ * With [nowMs], the time of day of that place follows how far behind it is.
  */
-internal fun seekLabels(info: SeekInfo, draggedMs: Long? = null): Pair<String, String> {
+internal fun seekLabels(info: SeekInfo, draggedMs: Long? = null, nowMs: Long? = null): Pair<String, String> {
     val at = draggedMs ?: info.positionMs
     if (!info.live) return clock(at) to clock(info.durationMs)
     val behind = info.durationMs - at
-    return (if (behind < 10_000) "" else "−" + clock(behind)) to t("Live")
+    val time = nowMs?.let { " · " + clockOfDay(it - behind) }.orEmpty()
+    return (if (behind < 10_000) "" else "−" + clock(behind) + time) to t("Live")
 }
 
 internal fun clock(ms: Long): String {

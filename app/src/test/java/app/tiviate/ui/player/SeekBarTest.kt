@@ -32,4 +32,11 @@ class SeekBarTest {
         assertEquals("an archived programme", true, behindLive(SeekInfo(5_000, 3_600_000, false), archive = true))
         assertEquals("nothing to seek", false, behindLive(null, archive = false))
     }
+
+    @Test
+    fun liveRewoundShowsTheTimeOfDay() {
+        val now = java.util.Calendar.getInstance().apply { set(2026, 11, 30, 22, 15, 30) }.timeInMillis
+        assertEquals("−5:00 · 22:10:30" to "Live", seekLabels(SeekInfo(1_500_000, 1_800_000, true), nowMs = now))
+        assertEquals("" to "Live", seekLabels(SeekInfo(1_795_000, 1_800_000, true), nowMs = now))
+    }
 }
