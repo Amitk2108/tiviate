@@ -367,6 +367,14 @@ fun PlayerScreen() {
             RemoteButtons.SPORTS -> if (!kidsProfile) { vm.close(); nav.push(Screen.Sports) }
             RemoteButtons.CHANNEL_UP -> vm.zap(forward = true)
             RemoteButtons.HIDE_CHANNEL -> if (!kidsProfile) vm.hideCurrent()
+            // Refused while "Do not disturb" is on (SecurityException): the volume just stays.
+            RemoteButtons.VOLUME_UP, RemoteButtons.VOLUME_DOWN -> runCatching {
+                context.getSystemService(android.media.AudioManager::class.java)?.adjustStreamVolume(
+                    android.media.AudioManager.STREAM_MUSIC,
+                    if (action == RemoteButtons.VOLUME_UP) android.media.AudioManager.ADJUST_RAISE else android.media.AudioManager.ADJUST_LOWER,
+                    android.media.AudioManager.FLAG_SHOW_UI,
+                )
+            }
             RemoteButtons.CHANNEL_DOWN -> vm.zap(forward = false)
             RemoteButtons.NEXT_PLAYLIST, RemoteButtons.PREVIOUS_PLAYLIST -> {
                 val enabled = vm.playlists.value.filter { it.enabled }
@@ -546,7 +554,8 @@ fun PlayerScreen() {
                 return true
             }
             if (single != null) {
-                if (down && native.repeatCount == 0) runAction(single)
+                val volume = single == RemoteButtons.VOLUME_UP || single == RemoteButtons.VOLUME_DOWN
+                if (down && (native.repeatCount == 0 || volume)) runAction(single)
                 return true
             }
         }
@@ -711,7 +720,7 @@ fun PlayerScreen() {
                         when {
                             ch.stableKey == current?.stableKey -> vm.close()
                             settings.alwaysExternalPlayer -> { if (!ExternalPlayer.open(context, ch.streamUrl, ch.name, useRemembered = true)) vm.showToast(t("No other video player is installed")) }
-                            else -> { vm.tune(ch); if (!settings.stayOnList) vm.close() }
+                            else -> { vm.tune(ch); if (!settings.stayOnList) { vm.close(); vm.showBanner() } }
                         }
                     },
                     autoplayDelaySec = settings.autoplayDelaySec,

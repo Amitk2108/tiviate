@@ -10,10 +10,13 @@ All notable changes to Tiviate. Versions follow `versionName` in `app/build.grad
   quicker it is pressed, with the seek bar's own steps. One press jumps as before.
 - **The bitrate in the info bar** (Reddit, Beneficial_Pool7643): measured from what comes in, next to the resolution and
   frame rate. "OK shows the info bar" in Settings opens it with OK.
+- **Volume up and Volume down for the remote's buttons** (asked on the website), also for Left and Right in the advanced mode. Held, the
+  volume keeps going.
 - **The time of day when live TV is rewound** (universam1), next to how far behind live it is.
 
 ### Changed
 - **The clock over the video** (discussion #229) sits closer to the corner, without a box: white with a dark shadow.
+- **The info bar shows after a channel is picked from the list** (asked on the website), as it does with CH+ and CH−.
 - **Hidden scores** (discussion #184): finished games are left out of Today, Tomorrow and My teams.
 - **Fewer problem reports**: what the app cured by itself (a new decoder, its own sound decoder, fields sent together) is
   written in the log only. A report goes when the cure didn't help.
@@ -46,6 +49,9 @@ All notable changes to Tiviate. Versions follow `versionName` in `app/build.grad
 - **Recording a Stalker channel** (report 594) ended at 0 MB: the portal is now asked for the channel's link, also when
   the recording starts by itself.
 - **Dolby channels without a keyframe** (GitHub #221) start after 3 seconds instead of 20, also with the sound passed through.
+- **Interlaced channels lost pictures without a word** (reports 538, 580, 615, 622, 625, 634; SileC, discussion #208), on
+  Amlogic boxes above all: two pictures meant for the same moment of the screen, and one of them was left out. On some
+  channels that was every second one, on others a small jerk every few seconds. Each now gets a moment of its own.
 - **Films match the refresh rate too** (GitHub #231), not only live channels.
 - **A film no longer starts over** when the player has to be made anew (another speed, another decoder).
 - **"Change details" keeps what was typed** (discussion #233) when a playlist couldn't be loaded.

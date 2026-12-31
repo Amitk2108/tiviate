@@ -5,6 +5,7 @@ import android.os.SystemClock
 import androidx.media3.common.util.ThrowingRunnable
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.decoder.DecoderInputBuffer
+import androidx.media3.exoplayer.Renderer
 import androidx.media3.exoplayer.mediacodec.MediaCodecAdapter
 import androidx.media3.exoplayer.video.MediaCodecVideoRenderer
 
@@ -18,9 +19,41 @@ import androidx.media3.exoplayer.video.MediaCodecVideoRenderer
  *   of the 54 its decoder gave).
  * - With [newDecoder] each channel gets a decoder of its own. Media3 hands the last channel's on, which on some boxes then
  *   takes pictures in and gives none out (reports 500, 532, 553, 564, 580, 584, 615, 621).
+ * - Every picture gets a refresh of the screen of its own ([OwnRefresh]); [refreshNs] is how long one takes.
  */
 @UnstableApi
-internal class SteadyVideoRenderer(builder: Builder, private val newDecoder: () -> Boolean, private val onPicture: (timeUs: Long) -> Unit) : MediaCodecVideoRenderer(builder) {
+internal class SteadyVideoRenderer(
+    builder: Builder,
+    private val newDecoder: () -> Boolean,
+    private val refreshNs: () -> Long,
+    private val onPicture: (timeUs: Long) -> Unit,
+) : MediaCodecVideoRenderer(builder) {
+    private val ownRefresh = OwnRefresh()
+
+    /** Media3 would leave out a picture that falls on the refresh of the one before. */
+    override fun shouldSkipBuffersWithIdenticalReleaseTime(): Boolean = false
+
+    override fun renderOutputBufferV21(codec: MediaCodecAdapter, index: Int, presentationTimeUs: Long, releaseTimeNs: Long) {
+        val at = ownRefresh.place(releaseTimeNs, refreshNs())
+        if (at == null) skipOutputBuffer(codec, index, presentationTimeUs) else super.renderOutputBufferV21(codec, index, presentationTimeUs, at)
+    }
+
+    // After a seek, a pause or on another surface the first picture is shown at once: what was before doesn't count.
+    override fun onPositionReset(positionUs: Long, joining: Boolean, sampleStreamIsResetToKeyFrame: Boolean) {
+        ownRefresh.reset()
+        super.onPositionReset(positionUs, joining, sampleStreamIsResetToKeyFrame)
+    }
+
+    override fun onStarted() {
+        ownRefresh.reset()
+        super.onStarted()
+    }
+
+    override fun handleMessage(messageType: Int, message: Any?) {
+        if (messageType == Renderer.MSG_SET_VIDEO_OUTPUT) ownRefresh.reset()
+        super.handleMessage(messageType, message)
+    }
+
     override fun onDisabled() {
         super.onDisabled()
         if (newDecoder()) releaseCodec()
@@ -48,6 +81,42 @@ internal class SteadyVideoRenderer(builder: Builder, private val newDecoder: () 
         /** From here on Media3 leaves a picture out. */
         const val LATE_US = -30_000L
         const val SHOW_EVERY_US = 40_000L
+    }
+}
+
+/**
+ * Two pictures on one refresh of the screen: only one is ever seen. Media3 puts each on the refresh nearest its time and
+ * leaves out the second, which is right when there are more pictures than refreshes. But an interlaced channel comes as two
+ * pictures with (nearly) the same time, on Amlogic boxes above all, and there it left out what the screen had room for:
+ * every second picture (report 634: 1,121 of 2,244), or one in a hundred, a small jerk every few seconds (622, 625; also
+ * 538, 580, 615 and SileC in discussion #208). None of them counted as late.
+ *
+ * Such a picture goes on the next refresh, when that one is free. Never later, so the picture stays with the sound.
+ */
+internal class OwnRefresh {
+    /** The refresh the last picture went to. */
+    private var takenNs: Long? = null
+    private var leftOut = false
+
+    fun reset() {
+        takenNs = null
+        leftOut = false
+    }
+
+    /** When to show the picture meant for [wantedNs], or null when the screen has no refresh for it. [refreshNs] 0: not known. */
+    fun place(wantedNs: Long, refreshNs: Long): Long? {
+        // How long after its own time the first free refresh comes. Compared in halves: the times are the screen's only roughly.
+        val waitNs = takenNs?.let { it + refreshNs - wantedNs } ?: 0
+        val at = when {
+            refreshNs <= 0 -> wantedNs.takeIf { it != takenNs }
+            waitNs <= refreshNs / 2 -> wantedNs
+            waitNs <= refreshNs * 3 / 2 -> wantedNs + refreshNs
+            // Never two in a row: a time far back is another place in the stream.
+            else -> wantedNs.takeIf { leftOut }
+        }
+        leftOut = at == null
+        if (at != null) takenNs = at
+        return at
     }
 }
 

@@ -694,6 +694,7 @@ class Media3Engine(
                         .setEnableDecoderFallback(enableDecoderFallback).setEventHandler(eventHandler).setEventListener(eventListener)
                         .setMaxDroppedFramesToNotify(MAX_DROPPED_VIDEO_FRAME_COUNT_TO_NOTIFY),
                     newDecoder = { decoderEachChannel },
+                    refreshNs = ::screenRefreshNs,
                 ) { timeUs -> if (outOfOrder.onFrame(timeUs)) main.post { decoderOutOfOrder() } }
             }
 
@@ -1378,6 +1379,23 @@ class Media3Engine(
         rebuildAndResume()
     }
 
+    private fun screenRate(): Float? = runCatching {
+        (context.getSystemService(Context.DISPLAY_SERVICE) as android.hardware.display.DisplayManager).getDisplay(android.view.Display.DEFAULT_DISPLAY)?.refreshRate
+    }.getOrNull()
+
+    private var refreshNs = 0L
+    private var refreshAskedMs = 0L
+
+    /** How long the screen shows one refresh, asked once a second ("Match refresh rate" changes it); 0 when it doesn't say. Playback thread. */
+    private fun screenRefreshNs(): Long {
+        val now = SystemClock.elapsedRealtime()
+        if (refreshAskedMs == 0L || now - refreshAskedMs >= 1_000) {
+            refreshAskedMs = now
+            refreshNs = screenRate()?.takeIf { it >= 20f }?.let { (1_000_000_000 / it).toLong() } ?: 0
+        }
+        return refreshNs
+    }
+
     /**
      * For the log, when a channel that played is left: the pictures its decoder was given, how many were shown and how
      * many came too late, and the video's rate against the screen's. A picture that jerks shows here and nowhere else.
@@ -1386,9 +1404,7 @@ class Media3Engine(
         val c = p.videoDecoderCounters ?: return null
         c.ensureUpdated()
         fun rate(f: Float) = String.format(java.util.Locale.ROOT, "%.2f", f)
-        val screen = runCatching {
-            (context.getSystemService(Context.DISPLAY_SERVICE) as android.hardware.display.DisplayManager).getDisplay(android.view.Display.DEFAULT_DISPLAY)?.refreshRate
-        }.getOrNull()
+        val screen = screenRate()
         val rates = listOfNotNull(_state.value.frameRate?.let { "${rate(it)} fps" }, screen?.let { "screen ${rate(it)} Hz" }).joinToString(", ")
         return "Watched ${playedMs / 1000} s: pictures ${c.queuedInputBufferCount} in, ${c.renderedOutputBufferCount} shown, " +
             "${c.droppedBufferCount} late (${c.maxConsecutiveDroppedBufferCount} in a row, ${c.droppedToKeyframeCount} jumps to a keyframe, " +

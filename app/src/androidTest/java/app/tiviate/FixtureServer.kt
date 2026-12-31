@@ -185,6 +185,11 @@ class FixtureServer {
                     path == "/livets2.m3u" -> MockResponse().setBody(
                         "#EXTM3U\n#EXTINF:-1 group-title=\"News\",Live One\n${url("/live/plain/1.ts")}\n#EXTINF:-1 group-title=\"News\",Live Two\n${url("/live/plain/2.ts")}\n",
                     )
+                    // Report 634, discussion #208: a decoder that gives an interlaced picture as two, both with the same time.
+                    path == "/pairs.m3u" -> MockResponse().setBody("#EXTM3U\n#EXTINF:-1 group-title=\"News\",Pairs\n${url("/live/pairs/1.ts")}\n")
+                    path == "/live/pairs/1.ts" -> MockResponse().setHeader("Content-Type", "video/mp2t").setChunkedBody(
+                        okio.Buffer().apply { (0..2).forEach { write(inPairs(assets.open("fixture/hls/video/seg0$it.ts").use { s -> s.readBytes() })) } }, 64 * 1024,
+                    )
                     path == "/livets.m3u" -> MockResponse().setBody("#EXTM3U\n#EXTINF:-1 group-title=\"News\",Live TS\n${url("/live/plain/1.ts")}\n")
                     // GitHub #150: the same live channel with a guide, for the info bar's programme line next to the seek bar.
                     path == "/livetsguide.m3u" -> MockResponse().setBody("#EXTM3U url-tvg=\"${url("/epg.xml")}\"\n#EXTINF:-1 tvg-id=\"ch0\" group-title=\"News\",Live TS\n${url("/live/plain/1.ts")}\n")
@@ -769,6 +774,25 @@ class FixtureServer {
             "stopping" in q -> call("playback_check", org.json.JSONObject())
             else -> answer("Hello from the test AI.")
         }
+    }
+
+    /** The MPEG-TS [ts] with its pictures' times (25 a second) rounded down to every second one's: two pictures each time. */
+    private fun inPairs(ts: ByteArray): ByteArray {
+        for (packet in 0 until ts.size - 187 step 188) {
+            val starts = ts[packet + 1].toInt() and 0x40 != 0
+            val payload = packet + 4 + if (ts[packet + 3].toInt() and 0x20 != 0) 1 + (ts[packet + 4].toInt() and 0xFF) else 0
+            fun at(i: Int) = ts[payload + i].toLong() and 0xFF
+            // A video packet's header (00 00 01 E0) that says a time.
+            if (!starts || payload + 14 > packet + 188 || at(0) + at(1) != 0L || at(2) != 1L || at(3) != 0xE0L || at(7) and 0x80 == 0L) continue
+            var time = (at(9) shr 1 and 7 shl 30) or (at(10) shl 22) or (at(11) shr 1 shl 15) or (at(12) shl 7) or (at(13) shr 1)
+            time -= time % (2 * 90_000 / 25)
+            ts[payload + 9] = ((at(9) and 0xF1) or (time shr 30 and 7 shl 1)).toByte()
+            ts[payload + 10] = (time shr 22).toByte()
+            ts[payload + 11] = ((time shr 15 shl 1) or 1).toByte()
+            ts[payload + 12] = (time shr 7).toByte()
+            ts[payload + 13] = ((time shl 1) or 1).toByte()
+        }
+        return ts
     }
 
     private fun asset(path: String): MockResponse = try {

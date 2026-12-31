@@ -1,7 +1,9 @@
 package app.tiviate
 
 import android.view.KeyEvent
+import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performTextInput
 import androidx.test.core.app.ActivityScenario
@@ -178,5 +180,128 @@ class Release163Test {
         assertEquals("${row()}\n${log()}", RecordingStatus.DONE, row().status)
         assertTrue(row().toString(), row().bytes > 10_000)
         runBlocking { Recordings.delete(context, rec) }
+    }
+
+    private fun focused(text: String) = rule.onAllNodes(androidx.compose.ui.test.isFocused() and androidx.compose.ui.test.hasText(text, substring = true)).fetchSemanticsNodes().isNotEmpty()
+
+    private fun openList() {
+        Remote.ok()
+        rule.waitUntil(3_000) { rule.onAllNodesWithTagExists("options_panel") }
+        rule.waitForIdle()
+        repeat(20) { if (runCatching { rule.onNodeWithTag("option_channels").assertIsFocused() }.isFailure) { Remote.left(); rule.waitForIdle() } }
+        Remote.ok()
+        rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("channel_panel") }
+    }
+
+    private fun shot(name: String) {
+        rule.waitForIdle()
+        androidx.test.uiautomator.UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).executeShellCommand("screencap -p /sdcard/r163-$name.png")
+    }
+
+    /** Reddit (Djjubee): Up on the first channel did nothing in a long list, whose last rows load late. */
+    @Test
+    fun upOnTheFirstChannelReachesTheLastOfALongList() {
+        val id = runBlocking { graph.playlists.addM3uUrl("Big", fixtures.url("/big.m3u"), null, null) }
+        sync(id)
+        val all = runBlocking { graph.db.channels().allInPlaylist(id) }.sortedBy { it.sortIndex }
+        runBlocking { graph.settings.update { it.copy(lastChannelKey = all.first().stableKey) } }
+        scenario = ActivityScenario.launch(MainActivity::class.java)
+        rule.waitUntil(20_000) { engine.state.value.isPlaying }
+        openList()
+        rule.waitUntil(5_000) { focused(all.first().name) }
+        Remote.up()
+        rule.waitUntil(5_000) { focused(all.last().name) }
+        Thread.sleep(1_000) // it kept the focus for a moment only
+        assertTrue("it stays there", focused(all.last().name))
+        shot("wrap")
+        Remote.down()
+        rule.waitUntil(5_000) { focused(all.first().name) }
+    }
+
+    /** Reddit (Djjubee), report 501: the focus fell to the list behind "Assign guide", so no guide could be picked. */
+    @Test
+    fun assignGuideHasTheFocusAndKeepsIt() {
+        sync(runBlocking { graph.playlists.addM3uUrl("Fixture", fixtures.url("/list.m3u"), null, null) })
+        scenario = ActivityScenario.launch(MainActivity::class.java)
+        rule.waitUntil(20_000) { engine.state.value.isPlaying }
+        openList()
+        rule.waitForIdle()
+        Remote.longOk()
+        rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("channel_sheet") }
+        rule.onNodeWithTag("sheet_assign_guide", useUnmergedTree = true).activate()
+        rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("assign_guide_dialog") }
+        val inside = androidx.compose.ui.test.isFocused() and androidx.compose.ui.test.hasAnyAncestor(androidx.compose.ui.test.hasTestTag("assign_guide_dialog"))
+        fun held() = rule.onAllNodes(inside, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
+        rule.waitUntil(3_000) { held() }
+        shot("assign")
+        listOf(Remote::left, Remote::right, Remote::up).forEach { it(3); rule.waitForIdle(); assertTrue("the dialog keeps the focus", held()) }
+        repeat(12) { if (!focused("No guide")) { Remote.down(); rule.waitForIdle(); assertTrue("the dialog keeps the focus", held()) } }
+        Remote.ok()
+        rule.waitUntil(5_000) { runBlocking { graph.db.channels().allInPlaylist(graph.settings.settings.first().activePlaylistId!!) }.any { it.epgOverride == app.tiviate.data.sync.EpgLinker.NO_GUIDE } }
+        rule.waitUntil(5_000) { !rule.onAllNodesWithTagExists("assign_guide_dialog") }
+    }
+
+    /** Discussion #229: pictures of the clock in each corner. */
+    @Test
+    fun theClockInEachCorner() {
+        live("/livets.m3u")
+        for (c in app.tiviate.data.ClockCorner.entries.drop(1)) {
+            runBlocking { graph.settings.update { it.copy(clockCorner = c) } }
+            Thread.sleep(700)
+            shot("clock-${c.name.lowercase()}")
+        }
+    }
+
+    /** Website form: the channel's info after it is picked from the list, as after CH+. */
+    @Test
+    fun aChannelPickedFromTheListShowsItsInfo() {
+        live("/list.m3u")
+        val before = graph.player.current.value?.stableKey
+        openList()
+        Remote.press(KeyEvent.KEYCODE_DPAD_DOWN)
+        Remote.press(KeyEvent.KEYCODE_DPAD_CENTER)
+        rule.waitUntil(10_000) { graph.player.current.value?.stableKey != before }
+        rule.waitUntil(3_000) { rule.onAllNodesWithTag("zap_banner").fetchSemanticsNodes().isNotEmpty() }
+        shot("picked")
+        rule.waitUntil(10_000) { rule.onAllNodesWithTag("zap_banner").fetchSemanticsNodes().isEmpty() }
+        // The keys work on the picture again.
+        val picked = graph.player.current.value?.stableKey
+        Remote.press(KeyEvent.KEYCODE_CHANNEL_UP)
+        rule.waitUntil(10_000) { graph.player.current.value?.stableKey != picked }
+    }
+
+    /** Website form: Left and Right as the volume. */
+    @Test
+    fun leftAndRightCanBeTheVolume() {
+        runBlocking {
+            graph.settings.update {
+                it.copy(remoteAdvanced = true, buttonActions = it.buttonActions + mapOf(KeyEvent.KEYCODE_DPAD_LEFT to "volume_down", KeyEvent.KEYCODE_DPAD_RIGHT to "volume_up"))
+            }
+        }
+        val audio = context.getSystemService(android.media.AudioManager::class.java)
+        val music = android.media.AudioManager.STREAM_MUSIC
+        val start = audio.getStreamVolume(music)
+        try {
+            audio.setStreamVolume(music, 5, 0)
+            live("/list.m3u")
+            Remote.press(KeyEvent.KEYCODE_DPAD_RIGHT)
+            rule.waitUntil(5_000) { audio.getStreamVolume(music) == 6 }
+            shot("volume")
+            Remote.press(KeyEvent.KEYCODE_DPAD_LEFT)
+            Remote.press(KeyEvent.KEYCODE_DPAD_LEFT)
+            rule.waitUntil(5_000) { audio.getStreamVolume(music) == 4 }
+        } finally {
+            audio.setStreamVolume(music, start, 0)
+        }
+    }
+
+    /** Report 634, SileC (discussion #208): two pictures with the same time, and only one of them was ever shown. */
+    @Test
+    fun picturesWithTheSameTimeAreAllShown() {
+        live("/pairs.m3u")
+        rule.waitUntil(20_000) { onMain { engine.pictureCounts()?.first ?: 0 } >= 200 }
+        val (given, shown) = onMain { engine.pictureCounts()!! }
+        // Up to two dozen are still on their way.
+        assertTrue("$shown shown of $given", shown >= given - 40)
     }
 }

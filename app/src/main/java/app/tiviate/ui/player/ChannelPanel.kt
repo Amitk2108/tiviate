@@ -236,16 +236,28 @@ fun ChannelPanel(
     // Loop lists (Reddit, a viewer's email): only the press itself wraps; a hold stops at the end as before.
     var focusedIndex by remember { mutableStateOf(-1) }
     val firstStep = remember { java.util.concurrent.atomic.AtomicBoolean(false) }
-    fun wrapTo(index: Int) = holdScope.launch {
-        listState.scrollToItem(index)
-        // Reddit (Djjubee), Up on the first channel: the last rows load late, and requestFocus() doesn't say when its row
-        // isn't there yet (Compose 1.11). Asked again until a row takes the focus.
-        focusedIndex = -1
-        repeat(180) {
-            // The list can reload meanwhile (report 452: 40 rows left of 9 671); peek past its end throws.
-            if (focusedIndex >= 0 || index >= channels.itemCount) return@launch
-            channels.peek(index)?.id?.let { id -> runCatching { rowHandles.getOrPut(id) { FocusRequester() }.requestFocus() } }
-            delay(16)
+    /** The row that has the focus this moment; -1 while none has. */
+    var rowInFocus by remember { mutableStateOf(-1) }
+    val wrapping = remember { arrayOfNulls<kotlinx.coroutines.Job>(1) }
+    // Reddit (Djjubee), Up on the first channel: the last rows load late, and once they are in, the list builds the row again
+    // and its focus falls to the video behind (requestFocus() says neither, Compose 1.11). Asked until the row keeps it, or
+    // the viewer presses the next key.
+    fun wrapTo(index: Int) {
+        wrapping[0]?.cancel()
+        wrapping[0] = holdScope.launch {
+            listState.scrollToItem(index)
+            var kept = 0
+            repeat(180) {
+                // The list can reload meanwhile (report 452: 40 rows left of 9 671); peek past its end throws.
+                if (index >= channels.itemCount) return@launch
+                if (rowInFocus == index) {
+                    if (++kept >= 40) return@launch
+                } else {
+                    kept = 0
+                    channels.peek(index)?.id?.let { id -> runCatching { rowHandles.getOrPut(id) { FocusRequester() }.requestFocus() } }
+                }
+                delay(16)
+            }
         }
     }
     LaunchedEffect(refocus) {
@@ -369,6 +381,7 @@ fun ChannelPanel(
                 modifier = Modifier
                     .fillMaxSize()
                     .onPreviewKeyEvent { e ->
+                        if (e.type == KeyEventType.KeyDown && e.nativeKeyEvent.repeatCount == 0) wrapping[0]?.cancel()
                         val archived = focused?.takeIf { e.key == Key.DirectionLeft && hasArchive(it) }
                         if (archived != null) {
                             when (leftPress.onKey(e.nativeKeyEvent)) {
@@ -419,7 +432,10 @@ fun ChannelPanel(
                         number = if (numberFromOne) index + 1 else null,
                         modifier = (if (isTarget) Modifier.focusRequester(rowFocus) else Modifier)
                             .then(if (channel != null) Modifier.focusRequester(rowHandles.getOrPut(channel.id) { FocusRequester() }) else Modifier)
-                            .onFocusChanged { if (it.isFocused && channel != null) { focused = channel; focusedIndex = index } },
+                            .onFocusChanged {
+                                if (it.isFocused) rowInFocus = index else if (rowInFocus == index) rowInFocus = -1
+                                if (it.isFocused && channel != null) { focused = channel; focusedIndex = index }
+                            },
                         onClick = { channel?.let(onTune) },
                         onLongClick = { channel?.let(onRowMenu) },
                     )
