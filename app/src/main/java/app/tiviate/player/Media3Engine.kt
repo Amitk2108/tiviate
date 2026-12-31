@@ -1090,8 +1090,9 @@ class Media3Engine(
             archiveLinkAt(r, archiveOffsetMs + player.currentPosition)?.let { request = it; return startCurrent() }
         }
         handingOver = false
-        // A film reconnecting mid-way carries on where it was (at its end it starts again, as before).
-        val place = if (keepPlace && isFilm() && player.playbackState != Player.STATE_ENDED) player.currentPosition
+        // A film reconnecting mid-way carries on where it was (at its end it starts again, as before). So does live TV
+        // the viewer rewound: reconnecting must not throw them back to the live picture.
+        val place = if (keepPlace && (isFilm() || rewound) && player.playbackState != Player.STATE_ENDED) player.currentPosition
             else r.startAtMs.takeIf { it > 0 && !r.played }
                 // An archive starts at the programme's start: some servers hand it as a list the player reads as live, whose
                 // default place is its live end, "now" (GitHub #16, EDEM). 1 ms, not 0: Media3 reads a start of 0 as "no start given".
@@ -1809,6 +1810,9 @@ class Media3Engine(
         // Discussion #184: in the programme on air, no nearer "now" than the archive may hold.
         val limit = archiveSpan?.takeIf { archiveToNow }?.let { onAirSeekLimit(it.first, System.currentTimeMillis()) } ?: info.durationMs
         val target = positionMs.coerceIn(0, minOf(info.durationMs, limit))
+        // A held arrow seeks several times a second and keeps the player loading: each jump starts the "stuck loading"
+        // time again, or a long rewind counts as a hung stream and reconnects.
+        watchdog.reset()
         // GitHub #105 (RWKomov): something sends an archive back to its start seconds after a jump; the report names the caller.
         val caller = if (target < 1_000 && info.positionMs > 10_000) " from " + Throwable().stackTrace.drop(1).take(4).joinToString(" < ") { "${it.className}.${it.methodName}:${it.lineNumber}" } else ""
         if (archiveSpan != null) app.tiviate.data.EventLog.note("Player", "Archive seek ${info.positionMs / 1000}s → ${target / 1000}s of ${info.durationMs / 1000}s$caller")
