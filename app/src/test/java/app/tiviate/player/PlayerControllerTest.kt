@@ -39,7 +39,8 @@ class PlayerControllerTest {
     private val db = Room.inMemoryDatabaseBuilder(context, TiviateDatabase::class.java).allowMainThreadQueries().build()
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val store = SettingsStore.forFile(File(context.filesDir, "controller-${System.nanoTime()}.preferences_pb"))
-    private val controller = PlayerController(context, OkHttpClient(), store, ChannelRepository(db), scope)
+    private var onReload: suspend (Long) -> Boolean = { false }
+    private val controller = PlayerController(context, OkHttpClient(), store, ChannelRepository(db), scope, reloadList = { onReload(it) })
 
     @After
     fun tearDown() {
@@ -122,6 +123,36 @@ class PlayerControllerTest {
         scope.launch { store.update(transform); saved = true }
         waitFor { saved }
         repeat(5) { shadowOf(Looper.getMainLooper()).idle(); Thread.sleep(20) }
+    }
+
+    /** GitHub #240: links that expire. The list is loaded again behind the error card; only a changed link starts the channel. */
+    @Test
+    fun aDeadLinkPlaysOnceTheListHasANewOne() {
+        val mine = playlist("Mine")
+        val own = row(mine, "k", "News One", null, "/own")
+        val other = row(mine, "k2", "Other", null, "/other")
+        var reloads = 0
+        onReload = { reloads++; true }
+        controller.tune(own, null)
+        val starts = controller.engine.startCount
+        giveUp()
+        waitFor { reloads == 1 && controller.engine.state.value.issue != null }
+        repeat(5) { shadowOf(Looper.getMainLooper()).idle(); Thread.sleep(20) }
+        assertEquals(PlaybackIssue.CHANNEL_UNAVAILABLE, controller.engine.state.value.issue)
+        assertEquals("the same link isn't tried again", starts, controller.engine.startCount)
+
+        onReload = { db.channels().upsertBlocking(mine, listOf(own.copy(id = 0, streamUrl = "$base/own?token=new", syncStamp = 2))); true }
+        giveUp()
+        waitFor { controller.engine.startCount > starts }
+        assertEquals("$base/own?token=new", controller.engine.currentUrl)
+        assertNull(controller.engine.state.value.issue)
+
+        // The viewer went on to another channel while the list loaded: that one stays.
+        onReload = { controller.tune(other, null); db.channels().upsertBlocking(mine, listOf(own.copy(id = 0, streamUrl = "$base/own?token=newer", syncStamp = 3))); true }
+        giveUp()
+        waitFor { controller.current.value?.id == other.id }
+        repeat(5) { shadowOf(Looper.getMainLooper()).idle(); Thread.sleep(20) }
+        assertEquals("$base/other", controller.engine.currentUrl)
     }
 
     /** GitHub #86: leaving the app while a channel loaded, then coming back, left "Tap a channel" and no channel. */

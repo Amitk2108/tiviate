@@ -21,6 +21,8 @@ class FixtureServer {
     /** What the made-up AI service was sent (the assistant's requests), newest last. */
     val aiRequests = java.util.concurrent.CopyOnWriteArrayList<org.json.JSONObject>()
     @Volatile var failStreams = false
+    /** How often /rotating.m3u was loaded. */
+    @Volatile private var rotated = 0
 
     /** When true the Xtream live links answer 404 too. */
     @Volatile var failLive = false
@@ -208,6 +210,15 @@ class FixtureServer {
                     path == "/short/index.m3u8" -> MockResponse().setBody(
                         "#EXTM3U\n#EXT-X-VERSION:3\n#EXT-X-TARGETDURATION:4\n#EXT-X-MEDIA-SEQUENCE:0\n" + (0 until 30).joinToString("") { "#EXTINF:4.0,\n$it.ts\n" } + "#EXT-X-ENDLIST\n",
                     )
+                    // GitHub #240: a list whose links expire: the first one it gave is dead, every later list has one that plays.
+                    path == "/rotating.m3u" -> MockResponse().setBody(
+                        "#EXTM3U\n#EXTINF:-1 group-title=\"News\",Rotating\n" + url(if (rotated++ == 0) "/expired/index.m3u8" else "/hls/video/index.m3u8") + "\n",
+                    )
+                    // PR #239: two live channels whose lists go back 30 minutes, without an archive, and programmes of 10 minutes.
+                    path == "/window.m3u" -> MockResponse().setBody("#EXTM3U url-tvg=\"${url("/window.xml")}\"\n" +
+                        (1..2).joinToString("") { "#EXTINF:-1 tvg-id=\"w$it\" group-title=\"News\",Window $it\n${url("/longwin/$it/stream.m3u8")}\n" })
+                    path == "/window.xml" -> MockResponse().setBody(windowGuide())
+                    path.startsWith("/longwin/") -> if (path.endsWith(".m3u8")) MockResponse().setBody(liveWindow(parts = 450)) else asset("fixture/hls/video/" + path.substringAfterLast('/'))
                     // Report 874: the sound's times lie a minute behind the picture's; sent at the speed of a live channel.
                     path == "/behind.m3u" -> MockResponse().setBody("#EXTM3U\n#EXTINF:-1 group-title=\"News\",Behind\n${url("/live/behind/1.ts")}\n")
                     path == "/live/behind/1.ts" -> MockResponse().setHeader("Content-Type", "video/mp2t")
@@ -687,10 +698,20 @@ class FixtureServer {
         ((System.currentTimeMillis() / 1000 - (utc?.toLongOrNull() ?: 0)) / 4 + 1).coerceIn(60, 3_000).toInt()
 
     /** A live list of the last three 4 s segments, moving with the clock (each segment its own clock, so marked). */
-    private fun liveWindow(dir: String = ""): String {
-        val first = System.currentTimeMillis() / 4_000
+    /** Ten-minute programmes from 45 minutes ago, the one on air 5 minutes old: "W1 show 1"… "W1 show 5" is on now. */
+    private fun windowGuide() = buildString {
+        val time = java.text.SimpleDateFormat("yyyyMMddHHmmss Z", java.util.Locale.ROOT)
+        val from = System.currentTimeMillis() - 45 * 60_000L
+        append("<tv>")
+        for (c in 1..2) append("<channel id=\"w$c\"><display-name>Window $c</display-name></channel>")
+        for (c in 1..2) for (i in 0..11) append("<programme channel=\"w$c\" start=\"${time.format(from + i * 600_000L)}\" stop=\"${time.format(from + (i + 1) * 600_000L)}\"><title>W$c show ${i + 1}</title></programme>")
+        append("</tv>")
+    }
+
+    private fun liveWindow(dir: String = "", parts: Int = 3): String {
+        val first = System.currentTimeMillis() / 4_000 - parts + 3
         return "#EXTM3U\n#EXT-X-VERSION:3\n#EXT-X-TARGETDURATION:4\n#EXT-X-MEDIA-SEQUENCE:$first\n#EXT-X-DISCONTINUITY-SEQUENCE:$first\n" +
-            (0 until 3).joinToString("") { i -> "#EXT-X-DISCONTINUITY\n#EXTINF:4.000000,\n${dir}seg0${(first + i) % 3}.ts\n" }
+            (0 until parts).joinToString("") { i -> "#EXT-X-DISCONTINUITY\n#EXTINF:4.000000,\n${dir}seg0${(first + i) % 3}.ts\n" }
     }
 
     private fun playlist(copy: String = "") = buildString {

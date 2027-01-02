@@ -94,7 +94,7 @@ class AppGraph(context: Context) {
     /** GitHub #142: the earlier days of a portal channel's archive, read when its programme list opens. */
     val stalkerPastDays: app.tiviate.data.stalker.StalkerPastDays by lazy { app.tiviate.data.stalker.StalkerPastDays(db) { stalker } }
 
-    val player: PlayerController by lazy { PlayerController(appContext, http, settings, channels, appScope) }
+    val player: PlayerController by lazy { PlayerController(appContext, http, settings, channels, appScope, reloadList = { playlists.reloadForDeadLink(it) }) }
 
     /** At the app's start, not the player's: a recording that starts by itself has no player (report 594). */
     private fun hookStalkerLinks() {

@@ -429,4 +429,26 @@ class PlaylistRepositoryTest {
         assertEquals(0, h.db.channels().count(gone))
         assertEquals(2, h.db.channels().count(kept))
     }
+
+    /** GitHub #240: a dead channel loads its list again, once in 30 minutes; a provider's own account or a file never. */
+    @Test
+    fun aDeadLinkLoadsTheListAgainOnlyNowAndThen() = runBlocking {
+        val repo = PlaylistRepository(h.db, h.http, h.playlistSyncer(), h.epgSyncer(), clock = { h.now })
+        var token = "old"
+        h.routes["/list.m3u"] = { text("#EXTM3U\n#EXTINF:-1 tvg-id=\"a\",A\nhttp://h/a.m3u8?token=$token\n") }
+        val id = h.db.playlists().insert(PlaylistEntity(name = "P", type = PlaylistType.M3U_URL, url = h.url("/list.m3u")))
+        repo.syncChannels(id)
+        token = "new"
+        assertEquals("just loaded", false, repo.reloadForDeadLink(id))
+        h.now += 31 * 60_000L
+        assertEquals(true, repo.reloadForDeadLink(id))
+        assertEquals("http://h/a.m3u8?token=new", h.db.channels().withoutGuide(id).single().streamUrl)
+        assertEquals("not for every dead channel", false, repo.reloadForDeadLink(id))
+        h.now += 31 * 60_000L
+        h.routes["/list.m3u"] = { MockResponse().setResponseCode(500) }
+        assertEquals("the provider is down", false, repo.reloadForDeadLink(id))
+        assertEquals("and its channels stay", 1, h.db.channels().count(id))
+        val file = h.db.playlists().insert(PlaylistEntity(name = "F", type = PlaylistType.M3U_FILE, url = "content://x"))
+        assertEquals(false, repo.reloadForDeadLink(file))
+    }
 }

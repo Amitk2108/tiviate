@@ -241,8 +241,8 @@ fun PlayerScreen() {
                     else { app.tiviate.ui.guide.GuideLaunch.archiveOf = c.stableKey; app.tiviate.ui.guide.GuideLaunch.fromVideo = true; nav.push(Screen.Guide) }
                 }
             },
-            // Discussion #184 (drnks1-rgb), #105 (RWKomov): the programme on air from its start, through the channel's archive.
-            // The rewind window holds the start of the programme being watched: jump there.
+            // The rewind window holds the start of the programme being watched: jump there (PR #239). Otherwise, discussion #184
+            // (drnks1-rgb), #105 (RWKomov): the programme on air from its start, through the channel's archive.
             watched.info?.now?.takeIf { catchup == null && startInWindow(engine.seekInfo(), it.startMs, System.currentTimeMillis()) != null }?.let { p ->
                 OptionItem("option_start_over", t("From the start"), null) {
                     vm.lastOptionTag = "option_start_over"
@@ -707,7 +707,7 @@ fun PlayerScreen() {
                             else tf("Playing from %s", from.playlist.name)
                         }
                             ?: if (settings.showPlaylistAndGroup) listOfNotNull(playlist?.name, it.groupName).joinToString("  ·  ") else null,
-                        above = { SeekBar(engine, interactive = false, span = catchup?.let { it.startMs to it.stopMs }, programmes = it.epgRef?.takeIf { pending == null }?.let { ref -> { from, to -> vm.programmesBetween(ref, from, to) } }) },
+                        above = { SeekBar(engine, interactive = false, span = catchup?.let { it.startMs to it.stopMs }, epgRef = it.epgRef?.takeIf { pending == null }) },
                         catchup = catchup,
                         number = bannerPlace,
                         seekable = seekShown,
@@ -840,7 +840,7 @@ fun PlayerScreen() {
                         SeekBar(
                             engine, onUse = { lastInputAt = SystemClock.uptimeMillis() }, span = catchup?.let { it.startMs to it.stopMs },
                             onLive = { vm.close(); ch?.let { graph.player.tune(it, playlist?.userAgent) } },
-                            programmes = ch?.epgRef?.let { ref -> { from, to -> vm.programmesBetween(ref, from, to) } },
+                            epgRef = ch?.epgRef,
                         )
                     },
                     catchup = catchup,

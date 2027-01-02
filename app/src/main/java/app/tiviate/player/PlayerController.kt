@@ -36,6 +36,8 @@ class PlayerController(
     private val settingsStore: SettingsStore,
     private val channels: ChannelRepository,
     private val scope: CoroutineScope,
+    /** Loads a playlist again because one of its links is dead; false when that wasn't done. */
+    private val reloadList: suspend (Long) -> Boolean = { false },
 ) {
     private var engineOrNull: Media3Engine? = null
     private var settings = AppSettings()
@@ -335,7 +337,7 @@ class PlayerController(
         val backup = if (from != null) null else servers[own.playlistId]?.let { (server, backups) ->
             app.tiviate.core.xtream.XtreamServers.onBackups(own.streamUrl, server.ifEmpty { null }, app.tiviate.core.xtream.XtreamServers.parse(backups))
         }?.firstOrNull { it !in tried }
-        if (backup == null && !settings.failoverToOtherPlaylists) return false
+        if (backup == null && !settings.failoverToOtherPlaylists) { freshLink(own, issue); return false }
         if (from == null) ownIssue = issue
         attempts += listOfNotNull(from?.playlist?.name, detail).joinToString(": ")
         val started = engine.startCount
@@ -356,10 +358,28 @@ class PlayerController(
                     movedTo.remove(own.id)
                     _playingFrom.value = null
                     e.showIssue(ownIssue ?: issue, attempts.filter { it.isNotEmpty() }.joinToString(" · ").ifEmpty { null })
+                    freshLink(own, ownIssue ?: issue)
                 }
             }
         }
         return true
+    }
+
+    /**
+     * GitHub #240 (trmdi): in lists whose links expire, a channel that won't start only has an old link. Behind the error
+     * card the list loads again, and the channel starts by itself when its link is another one now.
+     */
+    private fun freshLink(own: ChannelEntity, issue: PlaybackIssue) {
+        if (issue != PlaybackIssue.CHANNEL_UNAVAILABLE && issue != PlaybackIssue.ACCESS_DENIED) return
+        scope.launch {
+            if (!reloadList(own.playlistId)) return@launch
+            val fresh = channels.byKey(own.playlistId, own.stableKey)?.takeIf { it.streamUrl != own.streamUrl } ?: return@launch
+            val now = _current.value
+            if (now?.stableKey != own.stableKey || now.playlistId != own.playlistId || vodActive || _catchup.value != null) return@launch
+            if (engineOrNull?.state?.value?.issue == null) return@launch // it plays, or is being tried, already
+            app.tiviate.data.EventLog.note("Player", "The playlist has a new link for this channel: starting it")
+            tune(fresh, lastUserAgent)
+        }
     }
 
     /** "Try again" on the error card: starts over from the channel's own link; other playlists follow if it fails again. */

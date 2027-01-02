@@ -234,11 +234,14 @@ fun PlaylistSwitcher(name: String, onClick: () -> Unit) {
 /** The phone's playlist chooser (GitHub #70): every enabled playlist, the active one ticked. */
 @Composable
 fun PlaylistPicker(playlists: List<PlaylistEntity>, activeId: Long?, onPick: (PlaylistEntity) -> Unit, onDismiss: () -> Unit) {
-    app.tiviate.ui.player.ChoiceDialog(
-        t("Playlists"),
-        playlists.filter { it.enabled }.map { p -> app.tiviate.ui.player.Choice(p.name, p.id == activeId) { onDismiss(); if (p.id != activeId) onPick(p) } },
-        tag = "playlist_picker", onDismiss = onDismiss,
-    )
+    // GitHub #210 (trmdi): in a window of its own, as the Audio and Groups sheets; drawn in the screen, it slid up jerkily.
+    androidx.compose.ui.window.Dialog(onDismiss, androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+        app.tiviate.ui.player.ChoiceDialog(
+            t("Playlists"),
+            playlists.filter { it.enabled }.map { p -> app.tiviate.ui.player.Choice(p.name, p.id == activeId) { onDismiss(); if (p.id != activeId) onPick(p) } },
+            tag = "playlist_picker", onDismiss = onDismiss,
+        )
+    }
 }
 
 /** A chip; the selected one is filled. */

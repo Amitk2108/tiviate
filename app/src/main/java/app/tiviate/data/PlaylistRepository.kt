@@ -221,6 +221,21 @@ class PlaylistRepository(
     /** The playlist's channels only (a restore applies its channel choices to them; the guide can come later). */
     suspend fun syncChannels(playlistId: Long) = syncLock.withLock { playlistSyncer.sync(playlistId) {} }
 
+    private val reloadedAt = java.util.concurrent.ConcurrentHashMap<Long, Long>()
+
+    /**
+     * GitHub #240: a channel of this playlist wouldn't start. An M3U link's list is loaded again, at most every 30 minutes, and
+     * not a very long one (a slow box needs minutes for it). True when it was.
+     */
+    suspend fun reloadForDeadLink(playlistId: Long): Boolean {
+        val playlist = db.playlists().get(playlistId)?.takeIf { it.type == PlaylistType.M3U_URL } ?: return false
+        val now = clock()
+        if (now - maxOf(playlist.lastSyncAt ?: 0L, reloadedAt[playlistId] ?: 0L) < 30 * 60_000L) return false
+        if (db.channels().count(playlistId) > 20_000) return false
+        reloadedAt[playlistId] = now
+        return runCatching { syncChannels(playlistId) }.isSuccess
+    }
+
     /** After a restore: each playlist's guide and Movies & Series, in the background. */
     fun loadGuidesAndLibraries() {
         scope?.launch { for (p in db.playlists().all()) { runCatching { refreshGuide(p.id) }; syncLibraryLater(p.id) } }

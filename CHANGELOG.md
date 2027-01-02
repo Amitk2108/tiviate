@@ -8,8 +8,15 @@ All notable changes to Tiviate. Versions follow `versionName` in `app/build.grad
 - **More room in the channel list** (by mail): a channel without guide programmes no longer shows an empty programme column.
 - **Boxes that restart while channels change** (discussion #224): TVphile notices it at the next start. The second time within an
   hour it turns the software video decoder on and says so. Settings → Playback has the switch.
+- **Live TV that is moved back shows the programme on screen** (PR #239 by universam1): its name and times in the info bar, marks
+  in the seek bar where programmes begin, and **From the start** without an archive where the channel can be rewound that far. OK
+  on a programme that aired starts it there too.
+- **Lists whose links expire** (GitHub #240): when a channel won't start, its M3U list is loaded again in the background, at most
+  every 30 minutes, and the channel starts by itself if it has a new link. Not for lists of more than 20,000 channels.
 
 ### Changed
+- **The "Classic cable box" guide** (PR #232 by mfyameen) is darker and reaches every edge of the screen: seven rows, the channel's
+  name beside its number, the playing channel under the preview, and a bar with the group and what the buttons do.
 - **Fewer problem reports**: one bad moment in a channel that otherwise plays well, a hung player that a new one cured, a full
   disk or a lost connection during an update are written in the log, not sent.
 
@@ -31,6 +38,7 @@ All notable changes to Tiviate. Versions follow `versionName` in `app/build.grad
 - **TVphile stood still for seconds after the guide loaded** on big playlists (Google Play): channels are matched to their guide
   in the background now.
 - **A film's page closed the app** when the cast names an actor twice.
+- **The playlist sheet on phones** (GitHub #210) opens as the Audio and Groups sheets do. It slid up jerkily.
 - **Stalker portals that refuse another device** (GitHub #142) say so, and where the Device ID is set.
 
 ## 1.6.4 — 2027-01-01

@@ -291,7 +291,7 @@ private fun GuideScreenBody() {
         val aired = block?.programme?.takeIf { it.stopMs <= nowMs && !settings.alwaysExternalPlayer }
         if (aired != null) {
             val engine = graph.player.engine
-            val tooOld = t("Too far back to rewind to")
+            val tooOld = t("This channel can't be rewound that far")
             val appContext = activity?.applicationContext
             if (channel.stableKey == current?.stableKey) {
                 if (app.tiviate.ui.player.seekToStart(engine, aired.startMs)) {
@@ -302,13 +302,9 @@ private fun GuideScreenBody() {
                     toast = tooOld
                     return true
                 }
-            } else {
-                vm.tune(channel)
-                nav.back()
-                graph.appScope.launch(kotlinx.coroutines.Dispatchers.Main) {
-                    if (app.tiviate.ui.player.seekToStartWhenPlaying(engine, channel.stableKey, aired.startMs) == false) android.widget.Toast.makeText(appContext, tooOld, android.widget.Toast.LENGTH_LONG).show()
-                }
-                return true
+            } else graph.appScope.launch(kotlinx.coroutines.Dispatchers.Main) {
+                // Tuned below, as every channel: most have nothing to rewind, and their preview stays in the guide.
+                if (app.tiviate.ui.player.seekToStartWhenPlaying(engine, channel.stableKey, aired.startMs) == false) android.widget.Toast.makeText(appContext, tooOld, android.widget.Toast.LENGTH_LONG).show()
             }
         }
         // Other programmes play the channel live; a programme's description is in the long-OK menu.

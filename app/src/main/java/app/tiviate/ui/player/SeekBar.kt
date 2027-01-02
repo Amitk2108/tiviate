@@ -52,6 +52,7 @@ import app.tiviate.player.PlaybackEngine
 import app.tiviate.player.SeekInfo
 import app.tiviate.ui.FormFactor
 import app.tiviate.ui.LocalFormFactor
+import app.tiviate.ui.LocalGraph
 import app.tiviate.ui.components.FocusSurface
 import app.tiviate.ui.components.ProgressLine
 import app.tiviate.ui.components.formatTime
@@ -91,8 +92,8 @@ fun SeekBar(
     onUse: () -> Unit = {},
     span: Pair<Long, Long>? = null,
     onLive: (() -> Unit)? = null,
-    /** The channel's programmes between two times: live TV's rewind window then shows where each begins. */
-    programmes: (suspend (Long, Long) -> List<ProgrammeEntity>)? = null,
+    /** The channel's place in the guide: live TV's rewind window then shows where each programme begins. */
+    epgRef: String? = null,
 ) {
     var info by remember { mutableStateOf(engine.seekInfo()) }
     var dragged by remember { mutableStateOf<Float?>(null) }
@@ -146,17 +147,19 @@ fun SeekBar(
     }
     val label = TextStyle(color = Tokens.Text, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.Medium)
 
-    val load by rememberUpdatedState(programmes.takeIf { span == null && i.live })
+    val channels = LocalGraph.current.channels
+    val ref = epgRef.takeIf { span == null && i.live }
     val windowMs by rememberUpdatedState(i.durationMs)
-    var aired by remember { mutableStateOf(emptyList<ProgrammeEntity>()) }
-    LaunchedEffect(load != null) {
+    // Of this channel only: after a zap the marks of the one before don't stay.
+    var aired by remember(ref) { mutableStateOf(emptyList<ProgrammeEntity>()) }
+    if (ref != null) LaunchedEffect(ref) {
         while (true) {
             val now = System.currentTimeMillis()
-            aired = load?.invoke(now - windowMs, now).orEmpty()
+            aired = channels.programmesBetween(ref, now - windowMs, now)
             delay(30_000)
         }
     }
-    val segments = if (load == null) emptyList() else seekSegments(aired, i.durationMs, System.currentTimeMillis())
+    val segments = seekSegments(aired, i.durationMs, System.currentTimeMillis())
     // A finger drag only seeks on release: the programme under the thumb is named meanwhile.
     val look = (fraction + SLACK_MS.toFloat() / i.durationMs.coerceAtLeast(1)).coerceAtMost(1f)
     segments.lastOrNull { dragged != null && look >= it.from }?.takeIf { look <= it.to }?.let {
