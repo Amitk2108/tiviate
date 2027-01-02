@@ -10,6 +10,7 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -210,6 +211,11 @@ class PhoneRelease0928Test {
         val whole = cards.count { it.boundsInRoot.left >= -1f && it.boundsInRoot.right <= width + 1f }
         assertTrue("fewer cards than the TV's ten: $whole", whole in 3..9)
         val density = instrumentation.targetContext.resources.displayMetrics.density
+        // The stream's chips and the times left the channel's and the programme's names no room (2 Jan 2027).
+        for (name in listOf("Aurora News", "Aurora News Show 3")) {
+            val dp = rule.onNode(hasText(name) and hasAnyAncestor(hasTestTag("options_panel")), useUnmergedTree = true).fetchSemanticsNode().size.width / density
+            assertTrue("$name is $dp dp wide", dp >= 60f)
+        }
         // 72 dp a card, less its share of the row's 12 dp edge: 69 dp at least on a 360 dp phone.
         cards.forEach { c ->
             val dp = c.size.width / density

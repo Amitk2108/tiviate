@@ -38,6 +38,8 @@ All notable changes to Tiviate. Versions follow `versionName` in `app/build.grad
 - **TVphile stood still for seconds after the guide loaded** on big playlists (Google Play): channels are matched to their guide
   in the background now.
 - **A film's page closed the app** when the cast names an actor twice.
+- **The "Last channel" card** in the options cut the channel's name in half.
+- **Upright fullscreen on phones** showed the stream's details but not the channel's and the programme's names.
 - **The playlist sheet on phones** (GitHub #210) opens as the Audio and Groups sheets do. It slid up jerkily.
 - **Stalker portals that refuse another device** (GitHub #142) say so, and where the Device ID is set.
 

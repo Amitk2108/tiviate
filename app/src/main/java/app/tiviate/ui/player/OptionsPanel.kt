@@ -206,6 +206,7 @@ fun OptionsPanel(
                             Icon(optionIcon(o.tag), contentDescription = null, tint = Tokens.Text, modifier = Modifier.size(22.dp))
                             androidx.compose.foundation.text.BasicText(
                                 o.title, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f, fill = false), // the value below gets its line first: it was cut under a title of two lines
                                 style = TextStyle(color = Tokens.Text, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center, lineHeight = Tokens.CaptionSize * 1.1f),
                                 autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = 9.sp, maxFontSize = Tokens.CaptionSize, stepSize = 0.5.sp),
                             )

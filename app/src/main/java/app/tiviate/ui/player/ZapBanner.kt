@@ -75,27 +75,35 @@ fun ZapBanner(
 /** Logo, number and name, stream badges, programme on now with progress, next programme and the clock. */
 @Composable
 fun ChannelInfo(channel: ChannelEntity, info: NowNext?, playback: PlaybackState, showNumber: Boolean, now: Long, source: String? = null, catchup: app.tiviate.player.PlayerController.CatchupPlay? = null, number: Int? = null, seekable: Boolean = false) {
+    // An upright phone ("Fullscreen stays upright"): the chips, the times and the clock left the names no room at all.
+    val narrow = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp < 480
+    @Composable
+    fun Title(text: String, modifier: Modifier = Modifier) =
+        app.tiviate.ui.components.ScrollText(text, style = TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize, fontWeight = FontWeight.Medium), modifier = modifier, scroll = true)
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(20.dp)) {
-        ChannelLogo(channel, 88.dp)
+        ChannelLogo(channel, if (narrow) 64.dp else 88.dp)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             // "Show playlist and group name"
             source?.let { Text(it, maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize)) }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 if (showNumber) Text("${number ?: channel.number}", style = TextStyle(color = Tokens.Cyan, fontSize = Tokens.HeadingSize, fontWeight = FontWeight.Bold))
                 app.tiviate.ui.components.ScrollText(channel.name, modifier = Modifier.weight(1f, fill = false), style = TextStyle(color = Tokens.Text, fontSize = Tokens.TitleSize, fontWeight = FontWeight.SemiBold), scroll = true)
-                if (app.tiviate.ui.theme.ThemeState.showStreamBadges) Badges(playback)
+                if (!narrow && app.tiviate.ui.theme.ThemeState.showStreamBadges) Badges(playback)
             }
+            if (narrow && app.tiviate.ui.theme.ThemeState.showStreamBadges) Badges(playback)
             val current = info?.now
             if (catchup != null) {
                 // GitHub #229: from the archive, the programme being watched, not the one on air now (nor what's next).
+                if (narrow) Title(catchup.title ?: t("Catch-up"))
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text("${formatTime(catchup.startMs)} – ${formatTime(catchup.stopMs)}", style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize))
-                    Text(catchup.title ?: t("Catch-up"), style = TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize, fontWeight = FontWeight.Medium), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    if (!narrow) Text(catchup.title ?: t("Catch-up"), style = TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize, fontWeight = FontWeight.Medium), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             } else if (current != null) {
+                if (narrow) Title(current.title)
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text("${formatTime(current.startMs)} – ${formatTime(current.stopMs)}", style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize))
-                    app.tiviate.ui.components.ScrollText(current.title, style = TextStyle(color = Tokens.Text, fontSize = Tokens.BodySize, fontWeight = FontWeight.Medium), modifier = Modifier.weight(1f, fill = false), scroll = true)
+                    if (!narrow) Title(current.title, Modifier.weight(1f, fill = false))
                     // GitHub #150: with the seek bar shown, one bar is enough: the time left goes beside the title.
                     if (seekable) Text(tf("%d min left", minutesLeft(current.stopMs, now)), maxLines = 1, softWrap = false, style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize), modifier = Modifier.testTag("info_min_left"))
                 }
@@ -113,7 +121,7 @@ fun ChannelInfo(channel: ChannelEntity, info: NowNext?, playback: PlaybackState,
                 Text(t("No programme information"), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize))
             }
         }
-        Clock(TextStyle(color = Tokens.Text, fontSize = Tokens.HeadingSize, fontWeight = FontWeight.Medium))
+        if (!narrow) Clock(TextStyle(color = Tokens.Text, fontSize = Tokens.HeadingSize, fontWeight = FontWeight.Medium)) // the phone's status bar has it
     }
 }
 
