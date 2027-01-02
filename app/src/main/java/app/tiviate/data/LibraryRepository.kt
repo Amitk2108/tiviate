@@ -1,6 +1,7 @@
 package app.tiviate.data
 
 import androidx.room.withTransaction
+import app.tiviate.core.m3u.VodPlayback
 import app.tiviate.core.xtream.XtreamCredentials
 import app.tiviate.core.xtream.XtreamDetails
 import app.tiviate.core.xtream.XtreamEpisode
@@ -51,6 +52,7 @@ data class VodPlay(
     val episode: Int? = null,
     /** Episodes in a row that came on by themselves before this one ("Still watching?"). */
     val autoPlays: Int = 0,
+    val playback: VodPlayback? = null,
 )
 
 /** A Continue watching card: where the viewer stopped, or ([next]) the episode after the one they finished. */
@@ -112,7 +114,7 @@ class LibraryRepository(
     suspend fun seriesInfo(p: PlaylistEntity, seriesId: Long, client: OkHttpClient = http): XtreamSeriesInfo = withContext(Dispatchers.IO) {
         val listed = db.vod().listEpisodes(p.id, seriesId)
         if (listed.isNotEmpty()) return@withContext XtreamSeriesInfo(XtreamDetails(), listed.map {
-            XtreamEpisode(it.episodeId, it.season, it.episode, it.title.ifEmpty { app.tiviate.ui.tf("Episode %d", it.episode) }, it.link, null, null, null)
+            XtreamEpisode(it.episodeId, it.season, it.episode, it.title.ifEmpty { app.tiviate.ui.tf("Episode %d", it.episode) }, it.link, null, null, null, playback = it.playback)
         })
         val saved = p.type != PlaylistType.STALKER && db.vod().isMarked(p.id, seriesKey(seriesId), MY_LIST).first()
         val prefix = "${p.id}|$seriesId|"
@@ -147,7 +149,7 @@ class LibraryRepository(
             // A portal film keeps the portal's command where an Xtream film keeps its file type (GitHub #108).
             VodPlay(p.id, movieKey(m.streamId), m.name, m.poster, app.tiviate.data.stalker.StalkerLinks.vod(p.id, m.extension), null, startAtMs, portalAgent(p))
         } else {
-            VodPlay(p.id, movieKey(m.streamId), m.name, m.poster, ownLink(m.extension) ?: XtreamUrls.movie(creds(p), m.streamId, m.extension), null, startAtMs, ownAgent(m.extension) ?: p.userAgent)
+            VodPlay(p.id, movieKey(m.streamId), m.name, m.poster, ownLink(m.extension) ?: XtreamUrls.movie(creds(p), m.streamId, m.extension), null, startAtMs, ownAgent(m.extension) ?: p.userAgent, playback = m.playback)
         }
 
     /** A title of an M3U list keeps its whole link, and its own User-Agent after a "|", where an Xtream one keeps its file type. */
@@ -158,7 +160,7 @@ class LibraryRepository(
         p.id, episodeKey(e.id), "$seriesName · S${e.season} E${e.episode} · ${e.title}", e.image ?: poster,
         if (p.type == PlaylistType.STALKER) app.tiviate.data.stalker.StalkerLinks.vod(p.id, e.extension, e.episode) else ownLink(e.extension) ?: XtreamUrls.episode(creds(p), e.id, e.extension),
         seriesId, startAtMs, if (p.type == PlaylistType.STALKER) portalAgent(p) else ownAgent(e.extension) ?: p.userAgent,
-        seriesName = seriesName, season = e.season, episode = e.episode,
+        seriesName = seriesName, season = e.season, episode = e.episode, playback = e.playback,
     )
 
     /** A portal's streams want the MAG box's User-Agent when the playlist sets none (as its channels). */
@@ -293,6 +295,8 @@ class LibraryRepository(
         savedNextUp(a)?.let { return it }
         // A series on My list answers from its kept episodes, without the provider.
         val e = runCatching { episodeAfter(a.playlist, a.series.seriesId, a.itemKey, quick) }.getOrElse { return null }
+        // The episode is already local. Reload its playback data from Room, never the URL-only Next Up cache.
+        if (e?.playback != null) return NextUp(e)
         val json = e?.let {
             org.json.JSONObject().put("id", it.id).put("season", it.season).put("episode", it.episode).put("title", it.title)
                 .put("ext", it.extension).put("image", it.image).toString()

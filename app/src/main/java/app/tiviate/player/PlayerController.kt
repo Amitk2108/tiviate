@@ -7,6 +7,8 @@ import app.tiviate.data.AppSettings
 import app.tiviate.data.ChannelRepository
 import app.tiviate.data.PlaylistChannel
 import app.tiviate.data.SettingsStore
+import app.tiviate.core.m3u.StoredHeaders
+import app.tiviate.core.m3u.VodPlayback
 import app.tiviate.core.catchup.Catchup
 import app.tiviate.data.db.ChannelEntity
 import app.tiviate.data.db.PlaylistEntity
@@ -130,6 +132,7 @@ class PlayerController(
         subtitle: ExternalSubtitle? = null,
         subtitleOffsetMs: Int? = null,
         titleRef: Pair<Long, String>? = null,
+        playback: VodPlayback? = null,
     ) {
         if (!foreground) return
         rowJob?.cancel()
@@ -143,7 +146,10 @@ class PlayerController(
         vodSubtitleOffsetMs = subtitleOffsetMs
         syncSubtitleOffset()
         vodEnded.value = false
-        engine.play(url, emptyMap(), userAgent ?: settings.defaultUserAgent ?: HttpClients.defaultUserAgent, "$VOD_KEY$key", startAtMs, subtitle = subtitle)
+        engine.play(
+            url, StoredHeaders.decode(playback?.headers), userAgent ?: settings.defaultUserAgent ?: HttpClients.defaultUserAgent, "$VOD_KEY$key", startAtMs,
+            drm = DrmSupport.of(playback), manifestMime = DrmSupport.mime(playback?.manifestType), subtitle = subtitle,
+        )
     }
 
     /** Leaves a film or episode: the player stops, so the live screens start the channel again. */

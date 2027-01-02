@@ -397,6 +397,64 @@ class PlaylistSyncerTest {
         appendLine("#EXTINF:-1 group-title=\"News\",News Two\nhttp://h/live/u/$token/2.ts")
     }
 
+    @Test
+    fun clearKeyStaysWithTheCorrectMovieAndEpisodeAcrossRefresh() = runBlocking {
+        val kid = "01".repeat(16)
+        val key = "02".repeat(16)
+        val otherKey = "03".repeat(16)
+        fun list(licence: String) = """
+            #EXTM3U
+            #EXTINF:-1 type="movie" group-title="Cinema",Film
+            #KODIPROP:inputstream.adaptive.license_type=org.w3.clearkey
+            #KODIPROP:inputstream.adaptive.license_key=$kid:$licence
+            #KODIPROP:inputstream.adaptive.manifest_type=mpd
+            #KODIPROP:inputstream.adaptive.stream_headers=User-Agent=VodAgent&Referer=https%3A%2F%2Ftv.example%2F
+            https://cdn.example/film?token=short
+            #EXTINF:-1 type="series" group-title="Drama",Test S01E01
+            #KODIPROP:inputstream.adaptive.drm_legacy=org.w3.clearkey|$kid:$otherKey
+            episodes/episode1.mpd
+            #EXTINF:-1 type="series" group-title="Drama",Test S01E02
+            #KODIPROP:inputstream.adaptive.license_type=clearkey
+            #KODIPROP:inputstream.adaptive.license_key=$kid:$key
+            https://cdn.example/episode2.mpd
+            #EXTINF:-1 type="live" group-title="Movies",Cinema TV
+            #KODIPROP:inputstream.adaptive.license_type=clearkey
+            #KODIPROP:inputstream.adaptive.license_key=$kid:$key
+            https://cdn.example/live.mpd
+            #EXTINF:-1 group-title="Cinema",Plain
+            https://tv.example/movie/demo/demo/2.mp4
+        """.trimIndent()
+        h.routes["/list.m3u"] = { text(list(key)) }
+        val id = addM3u()
+        assertEquals(1, h.playlistSyncer().sync(id).channels)
+        val live = h.db.channels().allInPlaylist(id).single()
+        assertEquals("Cinema TV", live.name)
+        assertEquals("clearkey", live.drmScheme)
+        val library = app.tiviate.data.LibraryRepository(h.db, h.http)
+        val p = h.db.playlists().get(id)!!
+        val movie = h.db.vod().findMovies(id, "Film").single()
+        val play = library.moviePlay(p, movie, 45_000)
+        assertEquals("Cinema", movie.category)
+        assertEquals(45_000L, play.startAtMs)
+        assertEquals("https://cdn.example/film?token=short", play.url)
+        assertEquals("VodAgent", play.userAgent)
+        assertEquals("mpd", play.playback?.manifestType)
+        assertEquals("Referer: https://tv.example/", play.playback?.headers)
+        assertEquals("$kid:$key", play.playback?.drmLicense)
+        assertTrue(!play.toString().contains(key))
+        assertEquals(null, h.db.vod().findMovies(id, "Plain").single().playback)
+        val s = h.db.vod().findSeries(id, "Test").single()
+        val first = library.seriesInfo(p, s.seriesId).episodes.first { it.episode == 1 }
+        val episode = library.episodePlay(p, s.seriesId, s.name, first, null, 2_000)
+        assertEquals(h.url("/episodes/episode1.mpd"), episode.url)
+        assertEquals("$kid:$otherKey", episode.playback?.drmLicense)
+        assertEquals("$kid:$key", library.nextEpisode(episode)?.playback?.drmLicense)
+        h.routes["/list.m3u"] = { text(list(otherKey)) }
+        h.now += 1_000
+        h.playlistSyncer().sync(id)
+        assertEquals("$kid:$otherKey", h.db.vod().movie(id, movie.streamId)?.playback?.drmLicense)
+    }
+
     /** Reddit (pruebasa, Expensive-Elk3791): the films of an M3U playlist were on Live TV only, never in Movies & Series. */
     @Test
     fun anM3uPlaylistsFilmsAndSeriesGoToMoviesAndSeries() = runBlocking {

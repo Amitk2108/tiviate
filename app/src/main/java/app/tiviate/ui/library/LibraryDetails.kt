@@ -164,7 +164,7 @@ fun MovieDetailsScreen(playlistId: Long, streamId: Long) {
             }
             // A portal's link is made at play time (and expires): no download for its films.
             ExtraButtons(
-                playlistId, key, d.trailer, m.name, if (downloads && p.type != app.tiviate.data.db.PlaylistType.STALKER) ({ startDownload(context, graph, graph.library.moviePlay(p, m, 0)) }) else null,
+                playlistId, key, d.trailer, m.name, if (downloads && m.playback == null && p.type != app.tiviate.data.db.PlaylistType.STALKER) ({ startDownload(context, graph, graph.library.moviePlay(p, m, 0)) }) else null,
                 markWatched = if (trackers.isEmpty() || watched) null else ({
                     val length = ((d.durationSec ?: 0) * 1000L).coerceAtLeast(1)
                     val film = app.tiviate.data.Media(app.tiviate.core.meta.TitleCleaner.clean(m.name), year, tmdb?.id, tmdb?.imdbId)
@@ -485,7 +485,7 @@ private fun Episodes(
     var downloadAsk by remember { mutableStateOf(false) }
     fun play(e: XtreamEpisode, at: Long) = nav.push(Screen.VodPlayer(graph.library.episodePlay(p, s.seriesId, s.name, e, s.cover, at)))
     // Hold OK (a long press on phones) downloads one, when Settings → Recording allows downloads.
-    fun downloadOf(e: XtreamEpisode): (() -> Unit)? = if (downloads && p.type != app.tiviate.data.db.PlaylistType.STALKER) { { startDownload(context, graph, graph.library.episodePlay(p, s.seriesId, s.name, e, s.cover, 0)) } } else null
+    fun downloadOf(e: XtreamEpisode): (() -> Unit)? = if (downloads && e.playback == null && p.type != app.tiviate.data.db.PlaylistType.STALKER) { { startDownload(context, graph, graph.library.episodePlay(p, s.seriesId, s.name, e, s.cover, 0)) } } else null
     // The whole season watched at once, or downloaded (now, or tonight at 2:00), one episode after another.
     val allWatched = inSeason.isNotEmpty() && inSeason.all(::done)
     val seasonActions = @Composable {
@@ -493,7 +493,7 @@ private fun Episodes(
             scope.launch { graph.library.markWatched(p, s, inSeason) }
             show?.let { sh -> graph.appScope.launch { graph.trackers.markWatched(inSeason.map { sh.copy(season = it.season, episode = it.episode) }) } }
         }, tag = "series_season_watched", icon = Icons.Rounded.CheckCircle)
-        if (downloads && p.type != app.tiviate.data.db.PlaylistType.STALKER && inSeason.isNotEmpty()) ActionButton(t("Download season"), { downloadAsk = true }, tag = "series_season_download", icon = Icons.Rounded.Download)
+        if (downloads && p.type != app.tiviate.data.db.PlaylistType.STALKER && inSeason.any { it.playback == null }) ActionButton(t("Download season"), { downloadAsk = true }, tag = "series_season_download", icon = Icons.Rounded.Download)
         if (inSeason.size > 30) ActionButton(t("Go to episode"), { asking = true }, tag = "series_goto", icon = Icons.Rounded.Search)
     }
     if (tv) {
@@ -536,7 +536,7 @@ private fun Episodes(
     if (downloadAsk) {
         fun queue(at: Long?) {
             downloadAsk = false
-            val plays = inSeason.map { graph.library.episodePlay(p, s.seriesId, s.name, it, s.cover, 0) }
+            val plays = inSeason.filter { it.playback == null }.map { graph.library.episodePlay(p, s.seriesId, s.name, it, s.cover, 0) }
             graph.appScope.launch { app.tiviate.data.record.Recordings.downloadAll(context, plays, at) }
             android.widget.Toast.makeText(context, tf("Downloading %d episodes. They're in Recordings.", plays.size), android.widget.Toast.LENGTH_LONG).show()
         }

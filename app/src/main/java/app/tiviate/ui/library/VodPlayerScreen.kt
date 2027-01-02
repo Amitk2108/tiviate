@@ -173,6 +173,7 @@ fun VodPlayerScreen(item: VodPlay) {
             saved?.let { ExternalSubtitle(it.path, null, ONLINE_LABEL) },
             subtitleOffsetMs = offset,
             titleRef = if (remembers) item.playlistId to titleKey else null,
+            playback = item.playback,
         )
         while (true) { delay(10_000); save() }
     } }
@@ -354,6 +355,7 @@ fun VodPlayerScreen(item: VodPlay) {
                     ExternalSubtitle(file.path, hit.language, ONLINE_LABEL),
                     subtitleOffsetMs = titleSubtitleOffset,
                     titleRef = if (remembers) item.playlistId to titleKey else null,
+                    playback = item.playback,
                 )
                 // Shown as soon as the player knows it.
                 graph.appScope.launch {

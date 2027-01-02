@@ -16,9 +16,10 @@ import androidx.media3.exoplayer.drm.LocalMediaDrmCallback
 import androidx.media3.exoplayer.drm.MediaDrmCallback
 import app.tiviate.core.drm.Drm
 import app.tiviate.core.drm.DrmLicense
+import app.tiviate.core.m3u.VodPlayback
 import app.tiviate.data.db.ChannelEntity
 
-/** A protected channel: its scheme ([Drm.WIDEVINE], [Drm.CLEARKEY], [Drm.PLAYREADY]) and how to unlock it. */
+/** A protected stream: its scheme ([Drm.WIDEVINE], [Drm.CLEARKEY], [Drm.PLAYREADY]) and how to unlock it. */
 data class DrmSpec(val scheme: String, val license: DrmLicense)
 
 /**
@@ -28,10 +29,13 @@ data class DrmSpec(val scheme: String, val license: DrmLicense)
 @OptIn(UnstableApi::class)
 object DrmSupport {
 
-    /** The channel's DRM, when its playlist names one. */
-    fun of(channel: ChannelEntity): DrmSpec? {
-        val scheme = channel.drmScheme ?: return null
-        val license = Drm.license(channel.drmLicense) ?: return null
+    fun of(channel: ChannelEntity): DrmSpec? = of(channel.drmScheme, channel.drmLicense)
+
+    fun of(playback: VodPlayback?): DrmSpec? = of(playback?.drmScheme, playback?.drmLicense)
+
+    private fun of(scheme: String?, rawLicense: String?): DrmSpec? {
+        if (scheme == null) return null
+        val license = Drm.license(rawLicense) ?: return null
         return DrmSpec(scheme, license)
     }
 
