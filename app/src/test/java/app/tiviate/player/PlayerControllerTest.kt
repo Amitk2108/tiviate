@@ -1,13 +1,16 @@
 package app.tiviate.player
 
 import android.os.Looper
+import androidx.media3.common.MimeTypes
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import app.tiviate.core.drm.Drm
 import app.tiviate.data.AppSettings
 import app.tiviate.data.ChannelRepository
 import app.tiviate.data.Parental
 import app.tiviate.data.SettingsStore
+import app.tiviate.core.m3u.VodPlayback
 import app.tiviate.data.db.ChannelEntity
 import app.tiviate.data.db.PlaylistEntity
 import app.tiviate.data.db.PlaylistType
@@ -84,6 +87,27 @@ class PlayerControllerTest {
     }
 
     private val base = "http://127.0.0.1:9"
+
+    @Test
+    fun vodUsesItsOwnKodiPropertiesAcrossResumeAndRetry() {
+        val kid = "01".repeat(16)
+        val key = "02".repeat(16)
+        val playback = VodPlayback(drmScheme = Drm.CLEARKEY, drmLicense = "$kid:$key", manifestType = "dash")
+        val spec = requireNotNull(DrmSupport.of(playback))
+        assertEquals(Drm.CLEARKEY, spec.scheme)
+        assertEquals(mapOf(kid to key), spec.license.clearKeys)
+        val engine = controller.engine
+        fun mime() = engine.player.currentMediaItem?.localConfiguration?.mimeType
+        controller.playVod("$base/film", "movie:1", 45_000, null, playback = playback)
+        assertEquals("vod:movie:1", controller.playingKey)
+        assertEquals(MimeTypes.APPLICATION_MPD, mime())
+        assertEquals(45_000L, engine.player.currentPosition)
+        engine.retryNow()
+        assertEquals(MimeTypes.APPLICATION_MPD, mime())
+        controller.playVod("$base/episode.m3u8", "episode:2", 0, null)
+        assertEquals(MimeTypes.APPLICATION_M3U8, mime())
+        assertNull(DrmSupport.of(null))
+    }
 
     private fun playlist(name: String) = runBlocking { db.playlists().insert(PlaylistEntity(name = name, type = PlaylistType.M3U_URL, url = "u")) }
 

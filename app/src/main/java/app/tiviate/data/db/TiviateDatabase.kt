@@ -14,7 +14,7 @@ import androidx.room.RoomDatabase
         VodMarkEntity::class, TitlePrefEntity::class, MetaCacheEntity::class, ProfileEntity::class, KidsGroupEntity::class,
         ListEpisodeEntity::class,
     ],
-    version = 14,
+    version = 15,
     exportSchema = true,
 )
 abstract class TiviateDatabase : RoomDatabase() {

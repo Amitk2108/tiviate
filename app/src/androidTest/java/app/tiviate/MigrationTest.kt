@@ -20,6 +20,22 @@ class MigrationTest {
     @get:Rule
     val helper = MigrationTestHelper(InstrumentationRegistry.getInstrumentation(), TiviateDatabase::class.java)
 
+    @Test
+    fun migration14To15KeepsBothKindsOfTitlesAndTheirProgress() {
+        val v14 = "migration-v14-test.db"
+        helper.createDatabase(v14, 14).apply {
+            execSQL("INSERT INTO movie (playlistId, streamId, name, extension, sortIndex, syncStamp) VALUES (3, 1, 'Film', 'mkv', 1, 1)")
+            execSQL("INSERT INTO list_episode (playlistId, episodeId, seriesId, season, episode, title, link, syncStamp) VALUES (3, 5, 9, 1, 2, '', 'https://tv.example/5.mp4', 1)")
+            execSQL("INSERT INTO watch_progress (playlistId, itemKey, title, positionMs, durationMs, updatedAt) VALUES (3, 'episode:5', 'Test', 40000, 90000, 1)")
+            close()
+        }
+        val db = helper.runMigrationsAndValidate(v14, 15, true, Migrations.MIGRATION_14_15)
+        db.query("SELECT extension FROM movie WHERE drmScheme IS NULL AND drmLicense IS NULL").use { c -> assertTrue(c.moveToFirst()); assertEquals("mkv", c.getString(0)) }
+        db.query("SELECT link FROM list_episode WHERE manifestType IS NULL AND headers IS NULL").use { c -> assertTrue(c.moveToFirst()); assertEquals("https://tv.example/5.mp4", c.getString(0)) }
+        db.query("SELECT positionMs FROM watch_progress WHERE itemKey='episode:5'").use { c -> assertTrue(c.moveToFirst()); assertEquals(40000, c.getInt(0)) }
+        db.close()
+    }
+
     /** v14: a table for the episodes an M3U playlist lists; films stay as they were. */
     @Test
     fun migration13To14AddsTheListsEpisodes() {

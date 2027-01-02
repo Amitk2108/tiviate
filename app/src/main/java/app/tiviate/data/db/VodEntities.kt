@@ -3,12 +3,14 @@ package app.tiviate.data.db
 import androidx.paging.PagingSource
 import androidx.room.ColumnInfo
 import androidx.room.Dao
+import androidx.room.Embedded
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Upsert
+import app.tiviate.core.m3u.VodPlayback
 import kotlinx.coroutines.flow.Flow
 
 /**
@@ -27,6 +29,7 @@ data class MovieEntity(
     val addedAt: Long?,
     val sortIndex: Int,
     val syncStamp: Long,
+    @Embedded val playback: VodPlayback? = null,
 )
 
 /** A series from an Xtream account; its episodes are fetched when it is opened. */
@@ -66,6 +69,7 @@ data class ListEpisodeEntity(
     val title: String,
     val link: String,
     val syncStamp: Long,
+    @Embedded val playback: VodPlayback? = null,
 )
 
 /**
@@ -262,7 +266,8 @@ interface VodDao {
     @Query("SELECT * FROM series WHERE playlistId = :playlistId AND backdrop IS NOT NULL AND NOT $SERIES_GROUP_HIDDEN AND NOT $SERIES_ADULT ORDER BY IFNULL(lastModified, 0) DESC, sortIndex LIMIT :limit")
     fun heroSeries(playlistId: Long, limit: Int): Flow<List<SeriesEntity>>
 
-    @Query("SELECT * FROM movie WHERE playlistId = :playlistId AND name LIKE '%' || :name || '%' AND NOT $MOVIE_GROUP_HIDDEN AND NOT $MOVIE_ADULT LIMIT 20")
+    // Keep provider order even when SQLite chooses the category index after the playback columns were added.
+    @Query("SELECT * FROM movie WHERE playlistId = :playlistId AND name LIKE '%' || :name || '%' AND NOT $MOVIE_GROUP_HIDDEN AND NOT $MOVIE_ADULT ORDER BY sortIndex LIMIT 20")
     suspend fun moviesNamedLike(playlistId: Long, name: String): List<MovieEntity>
     @Query("SELECT * FROM series WHERE playlistId = :playlistId AND name LIKE '%' || :name || '%' AND NOT $SERIES_GROUP_HIDDEN AND NOT $SERIES_ADULT LIMIT 20")
     suspend fun seriesNamedLike(playlistId: Long, name: String): List<SeriesEntity>

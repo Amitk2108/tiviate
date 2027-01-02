@@ -3,6 +3,7 @@ package app.tiviate.data.sync
 import app.tiviate.core.m3u.M3uEntry
 import app.tiviate.core.m3u.M3uParser
 import app.tiviate.core.m3u.M3uTitles
+import app.tiviate.core.m3u.VodPlayback
 import app.tiviate.core.match.NameEditor
 import app.tiviate.core.match.QualityFamily
 import app.tiviate.core.match.StableKeyAssigner
@@ -132,7 +133,9 @@ class PlaylistSyncer(
         val url = app.tiviate.core.m3u.ShareLinks.direct(requireNotNull(p.url))
         val panel = app.tiviate.core.xtream.xtreamCredentialsFromM3uUrl(url)
         return try {
-            slowHttp.getOrThrow(url, p.userAgent, "Playlist").use { syncM3u(it.body.byteStream(), writer, titles, keepOneNumber, single = p.name to url) }
+            slowHttp.getOrThrow(url, p.userAgent, "Playlist").use {
+                syncM3u(it.body.byteStream(), writer, titles, keepOneNumber, single = p.name to url, base = it.request.url)
+            }
                 // An error page instead of a list (blocked get.php): the API may still answer.
                 .also { if (writer.count + titles.count == 0 && panel != null) throw SyncException("Playlist download failed: no channels in the answer") }
         } catch (e: CancellationException) {
@@ -153,7 +156,7 @@ class PlaylistSyncer(
     }
 
     /** [single]: the playlist's name and link, for a link that turns out to be one stream (it becomes that one channel). */
-    private fun syncM3u(input: InputStream, writer: ChannelWriter, titles: TitleWriter, keepOneNumber: Boolean, single: Pair<String, String>? = null): PlaylistSyncResult {
+    private fun syncM3u(input: InputStream, writer: ChannelWriter, titles: TitleWriter, keepOneNumber: Boolean, single: Pair<String, String>? = null, base: okhttp3.HttpUrl? = null): PlaylistSyncResult {
         val keys = StableKeyAssigner()
         var epgUrl: String? = null
         // With the setting on, a channel listed several times (multi-source) keeps one number — its
@@ -166,7 +169,7 @@ class PlaylistSyncer(
         ) { e ->
             val position = writer.count + titles.moved + 1 // films keep their number, so no channel's moves
             val key = keys.keyFor(null, e.tvgId, e.name, e.groupTitle)
-            if (titles.take(e, key)) return@parse
+            if (titles.take(e, key, base)) return@parse
             writer.add(
                 ChannelEntity(
                     playlistId = writer.playlistId,
@@ -425,23 +428,34 @@ class PlaylistSyncer(
             private set
 
         /** True when [e] is a film or an episode and not a channel as well. */
-        fun take(e: M3uEntry, key: String): Boolean {
-            // shortcut: Movies & Series pass on a User-Agent only; a film that needs other headers or a DRM licence stays a channel.
-            if (e.drmScheme != null || e.referrer != null || e.headers.isNotEmpty() || p.url == PlaylistRepository.DEMO_URI || e.groupTitle in stay) return false
-            val t = M3uTitles.of(e.name, e.url, ownPanel) ?: return false
+        fun take(e: M3uEntry, key: String, base: okhttp3.HttpUrl?): Boolean {
+            if (p.url == PlaylistRepository.DEMO_URI || e.groupTitle in stay) return false
+            val t = if (e.drmScheme != null) {
+                M3uTitles.ofClearKeyVod(e, ownPanel)
+            } else {
+                if (e.referrer != null || e.headers.isNotEmpty()) return false
+                M3uTitles.of(e.name, e.url, ownPanel)
+            } ?: return false
             val show = t.series
             if (!(if (show == null) p.loadMovies else p.loadSeries)) return false
+            // An API catalogue may already own the library. Don't remove a DRM channel if its link cannot be stored.
+            if (e.drmScheme != null && !(if (show == null) writeMovies else writeSeries)) return false
+            val playback = if (e.drmScheme != null) VodPlayback.from(e) else null
+            // A local list has no HTTP base. A bare relative path must never be treated as an Xtream file type.
+            val url = if (playback != null && "://" !in e.url) {
+                base?.resolve(e.url)?.toString() ?: return false
+            } else e.url
             count++
-            val link = e.url + e.userAgent?.let { "|$it" }.orEmpty()
+            val link = url + e.userAgent?.let { "|$it" }.orEmpty()
             if (show == null) {
-                if (writeMovies) movies += MovieEntity(p.id, t.id, e.name, e.groupTitle, e.tvgLogo, null, link, null, count, stamp)
+                if (writeMovies) movies += MovieEntity(p.id, t.id, e.name, e.groupTitle, e.tvgLogo, null, link, null, count, stamp, playback)
             } else if (writeSeries) {
                 val id = t.seriesId!!
                 if (shows.add(id)) series += SeriesEntity(p.id, id, show, e.groupTitle, e.tvgLogo, null, null, null, null, count, stamp)
-                episodes += ListEpisodeEntity(p.id, t.id, id, t.season, t.episode, t.title, link, stamp)
+                episodes += ListEpisodeEntity(p.id, t.id, id, t.season, t.episode, t.title, link, stamp, playback)
             }
             if (movies.size + episodes.size >= BATCH) flush()
-            val leaves = t.inPanel && key !in picked
+            val leaves = (t.inPanel || t.explicitVod) && key !in picked
             if (leaves) moved++
             return leaves
         }

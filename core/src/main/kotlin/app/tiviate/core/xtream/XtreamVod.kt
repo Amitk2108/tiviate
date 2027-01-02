@@ -47,6 +47,8 @@ data class XtreamEpisode(
     val durationSec: Int?,
     /** yyyy-MM-dd. */
     val airDate: String? = null,
+    /** Only for an episode listed directly in M3U. */
+    val playback: app.tiviate.core.m3u.VodPlayback? = null,
 )
 
 /** Details shown on a film's or a series' page. */

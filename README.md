@@ -264,6 +264,10 @@ Every feature is free. There is no premium version, no account, no activation an
 - **TV guide time offset** for guides in the wrong time zone
 - **DRM channels**: Widevine, ClearKey and PlayReady from `#KODIPROP` lines (the provider's licence server or keys
   from your playlist), and **DASH (.mpd)** streams
+- **ClearKey films and episodes in M3U** use the keys and request headers supplied with each title.
+  Add `type="movie"` or `type="series"` to its `#EXTINF` line and put the title’s `#KODIPROP` lines before
+  the DASH link. Include the season and episode in the name, for example `Show S01E02`. Use `type="live"`
+  for a channel. These protected titles are available for streaming only.
 
 - **Sports Mode** (a sports-first home with Live TV inside) and **sports alerts while TVphile is closed** (kick-offs, goals
   and results of your teams; off until you turn them on)

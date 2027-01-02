@@ -27,6 +27,23 @@ data class M3uEntry(
     val headers: Map<String, String> = emptyMap(),
 )
 
+/** Per-title playback metadata. Never append a licence or headers to a URL, a progress key or a log. */
+data class VodPlayback(
+    val drmScheme: String?,
+    val drmLicense: String?,
+    val manifestType: String?,
+    val headers: String? = null,
+) {
+    override fun toString() = "VodPlayback(drmScheme=$drmScheme, manifestType=$manifestType)"
+
+    companion object {
+        fun from(entry: M3uEntry) = VodPlayback(
+            entry.drmScheme, entry.drmLicense, entry.manifestType,
+            StoredHeaders.encode(entry.headers + listOfNotNull(entry.referrer?.let { "Referer" to it })),
+        )
+    }
+}
+
 /** A channel's extra request headers as stored: one "Name: value" per line. */
 object StoredHeaders {
     fun encode(headers: Map<String, String>): String? =
