@@ -1561,5 +1561,10 @@
 "For some competitions the Sports page closed the app. That is fixed.": "Với một số giải đấu, trang Thể thao làm đóng ứng dụng. Lỗi này đã được sửa.",
 "A steadier picture": "Hình ảnh ổn định hơn",
 "On some boxes a channel played in slow motion, or its picture stopped after changing channels. The picture now catches up, or gets a new video decoder.": "Trên một số thiết bị, kênh chạy chậm như quay chậm hoặc hình dừng lại sau khi đổi kênh. Giờ hình sẽ bắt kịp hoặc được cấp bộ giải mã video mới.",
-"Stalker portals that stopped, recordings, guide matching, damaged sound and the second player.": "Cổng Stalker bị dừng, bản ghi, ghép lịch phát sóng, âm thanh bị hỏng và trình phát thứ hai."
+"Stalker portals that stopped, recordings, guide matching, damaged sound and the second player.": "Cổng Stalker bị dừng, bản ghi, ghép lịch phát sóng, âm thanh bị hỏng và trình phát thứ hai.",
+"Join the two halves of a picture": "Ghép hai nửa của hình",
+"Interlaced channels send each picture as two halves. Turn it on if such a channel flickers or shows two pictures on top of each other.": "Kênh xen kẽ (interlaced) gửi mỗi hình thành hai nửa. Bật nếu kênh như vậy nhấp nháy hoặc hiện hai hình chồng lên nhau.",
+"Look into another playlist": "Xem danh sách phát khác",
+"Open another playlist in the channel list or the guide: your channel plays on until you pick another one.": "Mở danh sách phát khác trong danh sách kênh hoặc lịch phát sóng: kênh của bạn vẫn phát cho đến khi bạn chọn kênh khác.",
+"Channels that flicker, leaving films in HDR, and more room for the text in the guide.": "Kênh bị nhấp nháy, thoát khỏi phim HDR và thêm chỗ cho chữ trong lịch phát sóng."
 }

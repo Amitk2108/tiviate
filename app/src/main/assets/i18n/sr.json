@@ -1561,5 +1561,10 @@
 "For some competitions the Sports page closed the app. That is fixed.": "Код неких такмичења страница Спорт је затварала апликацију. То је исправљено.",
 "A steadier picture": "Мирнија слика",
 "On some boxes a channel played in slow motion, or its picture stopped after changing channels. The picture now catches up, or gets a new video decoder.": "На неким уређајима канал је ишао успорено или је слика стала после промене канала. Слика сада сустиже пренос или добија нови видео декодер.",
-"Stalker portals that stopped, recordings, guide matching, damaged sound and the second player.": "Stalker портали који су стајали, снимци, повезивање водича, оштећен звук и други плејер."
+"Stalker portals that stopped, recordings, guide matching, damaged sound and the second player.": "Stalker портали који су стајали, снимци, повезивање водича, оштећен звук и други плејер.",
+"Join the two halves of a picture": "Споји две половине слике",
+"Interlaced channels send each picture as two halves. Turn it on if such a channel flickers or shows two pictures on top of each other.": "Канали са преплитањем шаљу сваку слику у две половине. Укључите ако такав канал трепери или приказује две слике једну преко друге.",
+"Look into another playlist": "Погледај другу плејлисту",
+"Open another playlist in the channel list or the guide: your channel plays on until you pick another one.": "Отворите другу плејлисту на листи канала или у водичу: ваш канал иде даље док не изаберете други.",
+"Channels that flicker, leaving films in HDR, and more room for the text in the guide.": "Канали који трепере, излазак из HDR филмова и више места за текст у водичу."
 }

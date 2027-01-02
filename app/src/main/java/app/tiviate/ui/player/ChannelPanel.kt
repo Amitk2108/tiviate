@@ -320,6 +320,19 @@ fun ChannelPanel(
             if (focusedIndex >= 0) return@LaunchedEffect
         }
     }
+    // Another playlist's list (GitHub #242) loads after a row of the old one took the focus, and that row goes: asked again.
+    val listedPlaylist by remember(channels) { derivedStateOf { channels.itemSnapshotList.items.firstOrNull()?.playlistId } }
+    LaunchedEffect(listedPlaylist, categoriesFocused) {
+        if (categoriesFocused) return@LaunchedEffect
+        repeat(120) {
+            if (rowInFocus >= 0 && rowInFocus == focusedIndex) return@LaunchedEffect // a loaded row, not a placeholder
+            when {
+                channels.itemCount > 0 -> runCatching { rowFocus.requestFocus() }
+                channels.loadState.refresh !is androidx.paging.LoadState.Loading -> { runCatching { emptyFocus.requestFocus() }; return@LaunchedEffect }
+            }
+            delay(16)
+        }
+    }
 
     val screenWidth = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp.dp
     Row(Modifier.fillMaxSize()) {
@@ -426,7 +439,7 @@ fun ChannelPanel(
                     val isTarget = index == initialIndex
                     ChannelRow(
                         channel = channel,
-                        isPlaying = channel != null && channel.stableKey == current?.stableKey,
+                        isPlaying = channel != null && channel.isSame(current),
                         isFavorite = channel != null && channel.stableKey in favorites,
                         info = if (showProgramme) channel?.epgRef?.let(nowNext::get) else null,
                         now = now,

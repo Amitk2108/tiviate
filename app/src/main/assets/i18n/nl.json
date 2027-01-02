@@ -1554,5 +1554,10 @@
 "For some competitions the Sports page closed the app. That is fixed.": "Bij sommige competities sloot de Sportpagina de app. Dat is opgelost.",
 "A steadier picture": "Een rustiger beeld",
 "On some boxes a channel played in slow motion, or its picture stopped after changing channels. The picture now catches up, or gets a new video decoder.": "Op sommige kastjes speelde een zender in slow motion, of bleef het beeld staan na het wisselen van zender. Het beeld haalt de achterstand nu in of krijgt een nieuwe videodecoder.",
-"Stalker portals that stopped, recordings, guide matching, damaged sound and the second player.": "Stalker-portals die stopten, opnamen, gidskoppeling, beschadigd geluid en de tweede speler."
+"Stalker portals that stopped, recordings, guide matching, damaged sound and the second player.": "Stalker-portals die stopten, opnamen, gidskoppeling, beschadigd geluid en de tweede speler.",
+"Join the two halves of a picture": "De twee helften van een beeld samenvoegen",
+"Interlaced channels send each picture as two halves. Turn it on if such a channel flickers or shows two pictures on top of each other.": "Interlaced zenders sturen elk beeld in twee helften. Zet aan als zo'n zender flikkert of twee beelden over elkaar toont.",
+"Look into another playlist": "In een andere playlist kijken",
+"Open another playlist in the channel list or the guide: your channel plays on until you pick another one.": "Open een andere playlist in de zenderlijst of de gids: je zender speelt door tot je een andere kiest.",
+"Channels that flicker, leaving films in HDR, and more room for the text in the guide.": "Zenders die flikkeren, HDR-films verlaten en meer ruimte voor de tekst in de gids."
 }

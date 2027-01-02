@@ -1556,5 +1556,10 @@
 "For some competitions the Sports page closed the app. That is fixed.": "La unele competiții, pagina Sport închidea aplicația. S-a remediat.",
 "A steadier picture": "O imagine mai stabilă",
 "On some boxes a channel played in slow motion, or its picture stopped after changing channels. The picture now catches up, or gets a new video decoder.": "Pe unele dispozitive un canal rula cu încetinitorul sau imaginea se oprea după schimbarea canalului. Acum imaginea recuperează întârzierea sau primește un decodor video nou.",
-"Stalker portals that stopped, recordings, guide matching, damaged sound and the second player.": "Portaluri Stalker care se opreau, înregistrări, asocierea ghidului, sunet deteriorat și al doilea player."
+"Stalker portals that stopped, recordings, guide matching, damaged sound and the second player.": "Portaluri Stalker care se opreau, înregistrări, asocierea ghidului, sunet deteriorat și al doilea player.",
+"Join the two halves of a picture": "Unește cele două jumătăți ale imaginii",
+"Interlaced channels send each picture as two halves. Turn it on if such a channel flickers or shows two pictures on top of each other.": "Canalele întrețesute trimit fiecare imagine în două jumătăți. Activați dacă un astfel de canal pâlpâie sau arată două imagini una peste alta.",
+"Look into another playlist": "Uită-te în altă listă",
+"Open another playlist in the channel list or the guide: your channel plays on until you pick another one.": "Deschideți altă listă în lista de canale sau în ghid: canalul dvs. continuă până alegeți altul.",
+"Channels that flicker, leaving films in HDR, and more room for the text in the guide.": "Canale care pâlpâie, ieșirea din filmele HDR și mai mult loc pentru text în ghid."
 }

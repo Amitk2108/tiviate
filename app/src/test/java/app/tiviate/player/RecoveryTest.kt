@@ -137,6 +137,24 @@ class OutOfOrderWatchTest {
         }
     }
 
+    /** Discussion #208, report 759: the times its log shows, a switch between whole pictures and fields every 7 s. */
+    @Test
+    fun aChannelOfWholePicturesAndFieldsIsCaughtByTheWatchForIt() {
+        val twenty = OutOfOrderWatch()
+        val three = OutOfOrderWatch(limit = 3, windowUs = 30_000_000)
+        var fired = 0
+        for (g in 0 until 4) {
+            val steady = (0L until 72).flatMap { listOf(1_520 + it * 40, 1_520 + it * 40) }
+            val change = listOf(4_760L, 4_760, 4_680, 4_680, 4_720, 4_720, 4_880, 4_440, 4_440)
+            val fields = (0L until 150).map { 4_900 + it * 20 }
+            for (ms in steady + change + fields) {
+                assertFalse(twenty.onFrame((g * 7_000 + ms) * 1_000))
+                if (three.onFrame((g * 7_000 + ms) * 1_000)) fired++
+            }
+        }
+        assertEquals(1, fired)
+    }
+
     @Test
     fun howManyPlacesTooLateIsMeasured() {
         // Report 506: every fourth picture comes two places too late.

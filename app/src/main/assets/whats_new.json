@@ -1,4 +1,8 @@
 {
+  "1.6.6": [
+    {"title": "Look into another playlist", "text": "Open another playlist in the channel list or the guide: your channel plays on until you pick another one."},
+    {"title": "Fixes from your reports", "text": "Channels that flicker, leaving films in HDR, and more room for the text in the guide."}
+  ],
   "1.6.4": [
     {"title": "Films in M3U playlists", "text": "Films and series in an M3U playlist now show in Movies & Series."},
     {"title": "The Sports page works again", "text": "For some competitions the Sports page closed the app. That is fixed."},

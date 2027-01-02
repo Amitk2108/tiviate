@@ -115,14 +115,14 @@ private fun PhoneGuideBody(modifier: Modifier, embedded: Boolean) {
 
     Column(modifier.background(Tokens.Background).testTag("phone_guide")) {
         var pickingPlaylist by remember { mutableStateOf(false) }
-        if (pickingPlaylist) PlaylistPicker(playlists, playlist?.id, { vm.switchPlaylist(it.id) }) { pickingPlaylist = false }
+        if (pickingPlaylist) PlaylistPicker(playlists, playlist?.id, { vm.switchPlaylist(it.id, andBack = false) }) { pickingPlaylist = false }
         GroupChips(
             all = remember(groups, playlists, playlist?.id, customGroups, settings.showAllChannels, settings.showFavoritesGroup, settings.showRecentGroup, settings.favoritesOnly, showCatchup, settings.allPlaylistsChannels) {
                 groupEntries(groups, playlists, playlist?.id, customGroups, settings.showAllChannels, settings.showFavoritesGroup, settings.showRecentGroup, settings.favoritesOnly, showCatchup, allPlaylistsChannels = settings.allPlaylistsChannels)
             },
             selected = category,
             onPick = { vm.selectCategory(it) },
-            onSwitch = { vm.switchPlaylist(it.id) },
+            onSwitch = { vm.switchPlaylist(it.id, andBack = false) },
             playlistName = playlist?.name,
             // Below the video the Live screen switches playlists above the views; here (the TV guide tab) the chip stays.
             onPlaylists = if (!embedded && playlists.count { it.enabled } > 1) ({ pickingPlaylist = true }) else null,
@@ -375,16 +375,17 @@ private fun ProgrammeSheet(
                 if (p?.isNew == true) app.tiviate.ui.components.NewBadge()
             }
             p?.description?.let { Text(it, maxLines = 6, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Text, fontSize = Tokens.CaptionSize)) }
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            // Wraps: four buttons are wider than a phone, and Close was squeezed to "Cl".
+            androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 ActionButton(t("Watch"), onWatch, primary = true, tag = "phone_watch")
                 // Still to come: a reminder shortly before it starts.
                 if (p != null && p.startMs > System.currentTimeMillis() && reminded != null) {
                     ActionButton(if (reminded) t("Cancel reminder") else t("Remind me"), { onRemind(p) }, tag = "phone_remind")
                 }
                 if (p != null && onRecord != null && p.stopMs > System.currentTimeMillis()) ActionButton(if (recording) t("Cancel recording") else t("Record"), { onRecord(p) }, tag = "phone_record")
+                if (p != null && series != null) ActionButton(if (series) t("Stop recording the series") else t("Record series"), onSeries, tag = "phone_record_series")
                 ActionButton(t("Close"), onClose)
             }
-            if (p != null && series != null) ActionButton(if (series) t("Stop recording the series") else t("Record series"), onSeries, tag = "phone_record_series")
         }
     }
 }

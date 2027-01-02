@@ -293,7 +293,7 @@ private fun GuideScreenBody() {
             val engine = graph.player.engine
             val tooOld = t("This channel can't be rewound that far")
             val appContext = activity?.applicationContext
-            if (channel.stableKey == current?.stableKey) {
+            if (channel.isSame(current)) {
                 if (app.tiviate.ui.player.seekToStart(engine, aired.startMs)) {
                     nav.back()
                     return true
@@ -309,7 +309,7 @@ private fun GuideScreenBody() {
         }
         // Other programmes play the channel live; a programme's description is in the long-OK menu.
         when {
-            channel.stableKey == current?.stableKey -> nav.back() // already playing: go fullscreen, no reconnect
+            channel.isSame(current) -> nav.back() // already playing: go fullscreen, no reconnect
             settings.alwaysExternalPlayer -> app.tiviate.player.ExternalPlayer.open(activity ?: return false, channel.streamUrl, channel.name, useRemembered = true)
             else -> vm.tune(channel) // preview it here; a second OK goes fullscreen
         }
@@ -574,7 +574,7 @@ private fun GuideScreenBody() {
                         tick++
                     }
                 },
-                onSwitch = { p -> browsing = null; side = SideNav.GRID; vm.switchPlaylist(p.id) },
+                onSwitch = { p -> browsing = null; side = SideNav.GRID; vm.switchPlaylist(p.id, andBack = true) },
                 onLeft = { side = SideNav.RAIL },
                 onRight = { commitBrowse(); side = SideNav.GRID },
                 onBrowse = { browsing = it },
@@ -728,7 +728,7 @@ private fun GuideScreenBody() {
                                 windowMs = state.windowMs,
                                 nowMs = now,
                                 stripWidth = stripWidth,
-                                isPlaying = channel != null && channel.stableKey == current?.stableKey,
+                                isPlaying = channel != null && channel.isSame(current),
                                 showNumber = settings.showChannelNumbers,
                                 focused = if (isFocusedRow) focusedBlock else null,
                                 highlight = settings.guideHighlight,
@@ -767,7 +767,7 @@ private fun GuideScreenBody() {
                 app.tiviate.ui.player.Choice(p.name, p.id == playlist?.id) {
                     pickingPlaylist = false
                     side = SideNav.GRID
-                    if (p.id != playlist?.id) { browsing = null; vm.switchPlaylist(p.id) }
+                    if (p.id != playlist?.id) { browsing = null; vm.switchPlaylist(p.id, andBack = true) }
                 }
             },
             tag = "playlist_picker", onDismiss = { pickingPlaylist = false },
@@ -843,9 +843,10 @@ private fun FocusDetails(block: FocusBlock?, channel: app.tiviate.data.db.Channe
     val p = block?.programme
     val live = block != null && block.startMs <= now && now < block.stopMs
     // The card only where the details keep room beside it: with the side menu and groups open the guide is narrow,
-    // and a card at full size squeezed the title and times into one letter a line.
+    // and a card at full size squeezed the title and times into one letter a line. And only with a picture to show:
+    // without one the title and description take the whole width (discussion #227).
     androidx.compose.foundation.layout.BoxWithConstraints(modifier.fillMaxHeight()) {
-    val card = (block != null || channel != null) && maxWidth - maxHeight * 0.87f - 20.dp >= 240.dp
+    val picture = p?.iconUrl?.takeIf { maxWidth - maxHeight * 0.87f - 20.dp >= 240.dp }
     Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
         Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             channel?.name?.let { Text(it, maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Cyan, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold)) }
@@ -855,21 +856,19 @@ private fun FocusDetails(block: FocusBlock?, channel: app.tiviate.data.db.Channe
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text("${formatTime(block.startMs)} – ${formatTime(block.stopMs)}" + (p?.episode?.let { "  ·  $it" } ?: ""), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.BodySize))
                     if (p?.isNew == true) app.tiviate.ui.components.NewBadge()
-                }
-                // No room for the card: the time left as a line under the times, as before.
-                if (live && !card) {
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    // No card: the time left beside the times, so the description keeps its lines next to a small preview too.
+                    if (live && picture == null) {
                         ProgressLine(progressOf(block.startMs, block.stopMs, now), Modifier.weight(1f))
-                        Text(tf("%d min left", minutesLeft(block.stopMs, now)), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
+                        Text(tf("%d min left", minutesLeft(block.stopMs, now)), maxLines = 1, modifier = Modifier.testTag("guide_time_left"), style = TextStyle(color = Tokens.TextSecondary, fontSize = Tokens.CaptionSize))
                     }
                 }
             }
             // Discussion #132 (dav-hofmann): as much of it as the space below holds, not four lines with room left under them.
             p?.description?.let { Text(it, modifier = Modifier.weight(1f, fill = false).testTag("guide_description"), overflow = TextOverflow.Ellipsis, style = TextStyle(color = Tokens.Text, fontSize = Tokens.CaptionSize)) }
         }
-        // Design 4: the time left as a ring on a card, over the programme's picture or the channel's logo.
-        if (card) {
-            TimeCard(p?.iconUrl, channel, block?.takeIf { live }?.let { progressOf(it.startMs, it.stopMs, now) to minutesLeft(it.stopMs, now) })
+        // Design 4: the time left as a ring on the programme's picture.
+        if (picture != null) {
+            TimeCard(picture, block?.takeIf { live }?.let { progressOf(it.startMs, it.stopMs, now) to minutesLeft(it.stopMs, now) })
         }
     }
     }
@@ -890,41 +889,24 @@ private fun TimeRing(played: Float, modifier: Modifier, stroke: androidx.compose
 
 /**
  * The card beside the details: the programme's picture (GitHub #97: whole, not cropped; GitHub #102: no taller than
- * the video beside it), else the channel's logo; on the programme airing now, a ring of how much has played and the
- * minutes left. One shape for both, so moving between channels with and without pictures doesn't shift the details.
+ * the video beside it); on the programme airing now, a ring of how much has played and the minutes left.
  */
 @Composable
-private fun TimeCard(pictureUrl: String?, channel: app.tiviate.data.db.ChannelEntity?, left: Pair<Float, Int>?) {
-    androidx.compose.foundation.layout.BoxWithConstraints(
+private fun TimeCard(pictureUrl: String, left: Pair<Float, Int>?) {
+    Box(
         Modifier.fillMaxHeight().aspectRatio(0.87f, matchHeightConstraintsFirst = true).clip(RoundedCornerShape(16.dp)).background(Tokens.Surface),
     ) {
-        if (pictureUrl != null) {
-            RemoteImage(pictureUrl, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize().testTag("guide_programme_icon"))
-        } else if (channel != null) {
-            app.tiviate.ui.components.ChannelLogo(
-                channel, if (left != null) 28.dp else 56.dp,
-                Modifier.align(if (left != null) Alignment.TopStart else Alignment.Center).padding(10.dp),
-            )
-        }
+        RemoteImage(pictureUrl, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize().testTag("guide_programme_icon"))
         left?.let { (played, minutes) ->
-            if (pictureUrl != null) {
-                // On a picture: a small badge in its corner (the owner: the big ring in the middle covered the poster).
-                Row(
-                    Modifier.align(Alignment.BottomEnd).padding(8.dp).background(Color.Black.copy(alpha = 0.72f), Tokens.PillShape)
-                        .padding(start = 5.dp, end = 10.dp, top = 5.dp, bottom = 5.dp).testTag("guide_time_ring"),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    TimeRing(played, Modifier.size(20.dp), stroke = 3.dp)
-                    Text(tf("%d min", minutes), maxLines = 1, style = TextStyle(color = Tokens.Text, fontSize = 13.sp, fontWeight = FontWeight.Bold))
-                }
-            } else {
-                // A plain card (the channel's logo): the ring big in the middle.
-                val ring = (maxHeight * 0.55f).coerceIn(44.dp, 84.dp)
-                Box(Modifier.align(Alignment.Center).size(ring).testTag("guide_time_ring"), contentAlignment = Alignment.Center) {
-                    TimeRing(played, Modifier.fillMaxSize(), stroke = 6.dp)
-                    Text(tf("%d min", minutes), maxLines = 1, style = TextStyle(color = Tokens.Text, fontSize = (ring.value * 0.19f).sp, fontWeight = FontWeight.ExtraBold))
-                }
+            // A small badge in its corner (the owner: the big ring in the middle covered the poster).
+            Row(
+                Modifier.align(Alignment.BottomEnd).padding(8.dp).background(Color.Black.copy(alpha = 0.72f), Tokens.PillShape)
+                    .padding(start = 5.dp, end = 10.dp, top = 5.dp, bottom = 5.dp).testTag("guide_time_ring"),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                TimeRing(played, Modifier.size(20.dp), stroke = 3.dp)
+                Text(tf("%d min", minutes), maxLines = 1, style = TextStyle(color = Tokens.Text, fontSize = 13.sp, fontWeight = FontWeight.Bold))
             }
         }
     }

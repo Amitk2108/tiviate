@@ -101,7 +101,9 @@ fun VodPlayerScreen(item: VodPlay) {
     val touch = LocalFormFactor.current != FormFactor.TV
     val settings by graph.settings.screenSettings.collectAsStateWithLifecycle(graph.settings.latest)
     val playback by engine.state.collectAsStateWithLifecycle()
-    app.tiviate.ui.player.MatchRefreshRate(settings.matchRefreshRate, playback.frameRate) // GitHub #231: it was for live TV only
+    // GitHub #231: it was for live TV only. And the TV's own rate comes back a moment after the film's HDR layer is gone:
+    // both at once may leave the TV in HDR.
+    app.tiviate.ui.player.MatchRefreshRate(settings.matchRefreshRate, playback.frameRate, resetDelayMs = 800)
     val ended by graph.player.vodEnded.collectAsState()
     var controls by remember { mutableStateOf(true) }
     var touchedAt by remember { mutableLongStateOf(0L) }

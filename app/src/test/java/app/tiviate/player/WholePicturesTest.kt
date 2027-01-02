@@ -298,6 +298,17 @@ class WholePicturesTest {
         assertEquals("40000 AUD+SEI+slice", got[1])
     }
 
+    /** Discussion #208: a channel that changes between the two is told apart from one that always sends the same. */
+    @Test
+    fun whatAChannelSendsIsNoted() {
+        fun sent(packets: List<Packet>): Pair<Boolean, Boolean> { SentPictures.reset(); read(packets); return SentPictures.fields to SentPictures.wholes }
+        val whole = (0 until 20).map { i -> Packet(i * 40_000L, aud() + (if (i == 0) sps(true) + pps() else ByteArray(0)) + sei() + frameOfInterlaced(i == 0, i)) }
+        assertEquals("not interlaced", false to false, sent(progressive(10)))
+        assertEquals("fields only", true to false, sent(fields(10)))
+        assertEquals("whole only", false to true, sent(whole))
+        assertEquals("both", true to true, sent(fields(10) + whole.map { Packet(it.timeUs + 400_000, it.bytes) }))
+    }
+
     private fun frameOfInterlaced(key: Boolean, frameNum: Int) = nal(
         (if (key) 0x60 else 0x40) or 1,
         Bits().apply { ue(0); ue(if (key) 7 else 5); ue(0); u(4, frameNum and 15); bit(0); u(4, (2 * frameNum) and 15); repeat(300) { u(8, 0xA5) } }.bytes(),

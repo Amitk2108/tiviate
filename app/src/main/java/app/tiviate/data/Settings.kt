@@ -215,6 +215,8 @@ data class NasPrefs(
 data class TsReading(
     /** Each picture goes to the decoder in one piece (WholePictures.kt). Off reads these links as before 1.6.1. */
     val wholePictures: Boolean = true,
+    /** The two fields of an interlaced picture always go to the decoder together; off, only where the app sees the need (discussion #208). */
+    val joinFields: Boolean = false,
     /** Beta: put DVB subtitle pages on the stream's own clock (see SubtitleClock.kt). Off keeps main's extractors. */
     val syncDvbSubtitles: Boolean = false,
 )
@@ -733,6 +735,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
             p.setOrRemove(TEXT_LANG, next.preferredTextLanguage)
             p[SYNC_DVB_SUBS] = next.ts.syncDvbSubtitles
             p[WHOLE_PICTURES] = next.ts.wholePictures
+            p[JOIN_FIELDS] = next.ts.joinFields
             p[HLS_ALL_AUDIO] = next.hlsAllAudio
             p[DISPLAY_MODE] = next.displayMode.name
             p[ZOOM] = next.zoomPercent
@@ -986,7 +989,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         preferredAudioLanguage = p[AUDIO_LANG],
         subtitlesForAll = p[SUBS_FOR_ALL] ?: false,
         preferredTextLanguage = p[TEXT_LANG],
-        ts = TsReading(wholePictures = p[WHOLE_PICTURES] ?: true, syncDvbSubtitles = p[SYNC_DVB_SUBS] ?: false),
+        ts = TsReading(wholePictures = p[WHOLE_PICTURES] ?: true, joinFields = p[JOIN_FIELDS] ?: false, syncDvbSubtitles = p[SYNC_DVB_SUBS] ?: false),
         hlsAllAudio = p[HLS_ALL_AUDIO] ?: false,
         displayMode = p[DISPLAY_MODE]?.let { runCatching { DisplayMode.valueOf(it) }.getOrNull() } ?: DisplayMode.FIT,
         zoomPercent = p[ZOOM] ?: 100,
@@ -1264,6 +1267,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         private val TEXT_LANG = stringPreferencesKey("preferred_text_language")
         private val SYNC_DVB_SUBS = booleanPreferencesKey("sync_dvb_subtitles")
         private val WHOLE_PICTURES = booleanPreferencesKey("whole_pictures")
+        private val JOIN_FIELDS = booleanPreferencesKey("join_fields")
         private val HLS_ALL_AUDIO = booleanPreferencesKey("hls_all_audio")
         private val DISPLAY_MODE = stringPreferencesKey("display_mode")
         private val ZOOM = intPreferencesKey("zoom_percent")

@@ -163,15 +163,20 @@ class GuideViewModel(private val graph: AppGraph) : ViewModel() {
     fun playCatchup(channel: ChannelEntity, block: FocusBlock): Boolean =
         graph.player.playCatchup(channel, playlistOf(channel), block.programme?.title, block.startMs, block.stopMs)
 
-    /** Shows another playlist: its first (or last watched) channel starts in the preview. */
-    fun switchPlaylist(id: Long) {
-        if (graph.player.needsPlaylistPin(id) { switchPlaylist(id) }) return
+    /**
+     * Shows another playlist; what plays goes on until a channel is picked there (GitHub #242). With [andBack], going back to
+     * the video without picking one brings the playlist before back.
+     */
+    fun switchPlaylist(id: Long, andBack: Boolean) {
+        if (graph.player.needsPlaylistPin(id) { switchPlaylist(id, andBack) }) return
         // At once, before anything can save the old playlist's group for the new one.
         _category.value = Category.All
         savedGroup = Category.remember(Category.All)
         viewModelScope.launch {
-            graph.player.stop()
-            graph.settings.update { it.copy(activePlaylistId = id, lastChannelKey = null, lastGroup = null) }
+            if (!graph.player.lookInto(id, andBack)) {
+                graph.player.stop()
+                graph.settings.update { it.copy(activePlaylistId = id, lastChannelKey = null, lastGroup = null) }
+            }
             open()
             if (graph.settings.settings.first().let { it.openPlaylistOn == app.tiviate.data.OpenOn.FAVORITES || it.favoritesOnly }) selectCategory(Category.Favorites)
         }

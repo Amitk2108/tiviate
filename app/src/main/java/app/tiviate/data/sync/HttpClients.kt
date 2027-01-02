@@ -28,6 +28,10 @@ object HttpClients {
         .retryOnConnectionFailure(true)
         .dns(Ipv4FirstDns())
         .cookieJar(SessionCookies())
+        // Report 886: a broken host ("i.postiã&") passes as a link, then OkHttp throws an IllegalArgumentException that closes the app.
+        .addInterceptor { chain ->
+            try { chain.proceed(chain.request()) } catch (e: IllegalArgumentException) { throw IOException("Bad address: ${e.message}", e) }
+        }
         .addInterceptor { chain ->
             val original = chain.request()
             val req = withUrlLogin(original).let { if (it.header("User-Agent") == null) it.newBuilder().header("User-Agent", userAgent).build() else it }

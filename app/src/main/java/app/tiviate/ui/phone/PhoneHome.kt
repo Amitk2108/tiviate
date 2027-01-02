@@ -242,10 +242,10 @@ fun PhoneHome() {
                     items(found.size, key = { found[it].id }) { i ->
                         val ch = found[i]
                         ChannelRow(
-                            channel = ch, isPlaying = ch.stableKey == current?.stableKey, isFavorite = ch.stableKey in favorites,
+                            channel = ch, isPlaying = ch.isSame(current), isFavorite = ch.stableKey in favorites,
                             info = ch.epgRef?.let { vm.nowNext[it] }, now = now, showNumber = settings.showChannelNumbers,
                             modifier = Modifier.testTag("phone_channel_found_$i"),
-                            onClick = { if (ch.stableKey == current?.stableKey && playback.channelKey != null) fullscreen() else watchOrHandOver(context, graph.settings.latest, ch) { vm.tune(ch) } },
+                            onClick = { if (ch.isSame(current) && playback.channelKey != null) fullscreen() else watchOrHandOver(context, graph.settings.latest, ch) { vm.tune(ch) } },
                             onLongClick = { sheet = SheetTarget(ch.playlistId, ch, category) },
                             onLogoClick = { closeSearch(); PhoneHomeView.showProgrammes(ch) },
                         )
@@ -263,7 +263,7 @@ fun PhoneHome() {
             },
             selected = category,
             onPick = { vm.selectCategory(it) },
-            onSwitch = { vm.switchPlaylist(it.id) },
+            onSwitch = { vm.switchPlaylist(it.id, keepPlaying = true) },
             sections = settings.playlistSections, playlists = playlists, activeId = playlist?.id,
             playlistsElsewhere = true,
         )
@@ -307,7 +307,7 @@ fun PhoneHome() {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         ChannelRow(
                             channel = ch,
-                            isPlaying = ch != null && ch.stableKey == current?.stableKey,
+                            isPlaying = ch != null && ch.isSame(current),
                             isFavorite = ch != null && ch.stableKey in favorites,
                             info = info,
                             now = now,
@@ -316,7 +316,7 @@ fun PhoneHome() {
                             onClick = {
                                 ch ?: return@ChannelRow
                                 // Tapping the channel already playing goes fullscreen.
-                                if (ch.stableKey == current?.stableKey && playback.channelKey != null) fullscreen() else watchOrHandOver(context, graph.settings.latest, ch) { vm.tune(ch) }
+                                if (ch.isSame(current) && playback.channelKey != null) fullscreen() else watchOrHandOver(context, graph.settings.latest, ch) { vm.tune(ch) }
                             },
                             onLongClick = { ch?.let { sheet = SheetTarget(it.playlistId, it, category) } },
                             onLogoClick = { ch?.let { PhoneHomeView.showProgrammes(it) } },
@@ -339,7 +339,7 @@ fun PhoneHome() {
         if (!typing) PhoneBottomBar(if (view == PhoneView.GUIDE) PhoneTab.GUIDE else PhoneTab.LIVE, onHome = true)
     }
     sheet?.let { s -> ChannelSheet(s, onClose = { sheet = null }, onMessage = vm::showToast, onProgrammes = s.channel?.let { c -> { PhoneHomeView.showProgrammes(c) } }) }
-    if (pickingPlaylist) PlaylistPicker(playlists, playlist?.id, { vm.switchPlaylist(it.id) }) { pickingPlaylist = false }
+    if (pickingPlaylist) PlaylistPicker(playlists, playlist?.id, { vm.switchPlaylist(it.id, keepPlaying = true) }) { pickingPlaylist = false }
     }
     toast?.let { Toast(it) }
 }

@@ -117,6 +117,11 @@ class PhoneFeaturesTest {
         rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("choice_Second") }
         rule.onNodeWithTag("choice_Second").performClick()
         rule.waitUntil(5_000) { runBlocking { graph.settings.settings.first().activePlaylistId } == other }
+        // A channel already playing plays on (GitHub #242); a tap in the new list plays from there.
+        rule.waitUntil(10_000) { rule.onAllNodesWithTagExists("phone_channel_0") }
+        rule.waitForIdle()
+        Thread.sleep(1_000)
+        rule.onNodeWithTag("phone_channel_0").performClick()
         rule.waitUntil(15_000) { graph.player.current.value?.playlistId == other }
     }
 
@@ -698,6 +703,10 @@ class PhoneFeaturesTest {
         rule.onNodeWithTag("phone_guide_row_0").performTouchInput { click(Offset(width * 0.95f, height / 2f)) }
         rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("phone_programme_sheet") }
         rule.waitUntil(3_000) { rule.onAllNodesWithTagExists("phone_record") && rule.onAllNodesWithTagExists("phone_remind") }
+        // All the buttons fit: Close was squeezed to "Cl" beside the other three.
+        val close = rule.onNode(hasText("Close")).fetchSemanticsNode()
+        val closeDp = close.size.width / close.layoutInfo.density.density
+        assertTrue("Close is $closeDp dp wide", closeDp >= 70f)
         rule.onNodeWithTag("phone_remind").performClick()
         rule.waitUntil(5_000) { runBlocking { graph.settings.settings.first().reminders.size } == 1 }
     }

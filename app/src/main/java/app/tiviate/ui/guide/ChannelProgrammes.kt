@@ -25,11 +25,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.tv.material3.Icon
 import androidx.tv.material3.Text
 import app.tiviate.core.catchup.Catchup
@@ -117,7 +119,8 @@ private fun ProgrammeLine(channel: ChannelEntity, p: ProgrammeEntity, now: Long,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Text(
-            formatTime(p.startMs), modifier = Modifier.width(56.dp),
+            // As wide as the text size makes it: "11:00 PM" broke over two lines with large text.
+            formatTime(p.startMs), modifier = Modifier.width(with(LocalDensity.current) { 60.sp.toDp() }), maxLines = 1, softWrap = false,
             style = TextStyle(color = if (live) Tokens.Cyan else Tokens.TextSecondary, fontSize = Tokens.CaptionSize, fontWeight = FontWeight.SemiBold),
         )
         if (replay) Icon(Icons.Rounded.History, contentDescription = t("Catch-up"), tint = Tokens.Cyan, modifier = Modifier.size(14.dp))

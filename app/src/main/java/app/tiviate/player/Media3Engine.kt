@@ -118,6 +118,11 @@ class Media3Engine(
     /** A Pluto TV session of this playback's own (see [withOwnPlutoSession]). */
     @Volatile private var plutoSid = java.util.UUID.randomUUID().toString()
     private val outOfOrder = OutOfOrderWatch()
+    /**
+     * Discussion #208 (report 759, Amlogic): a channel that went from whole pictures to two fields and back every few
+     * seconds, and two or three pictures came far too late at each change: too few for [outOfOrder], yet it flickered.
+     */
+    private val mixedOrder = OutOfOrderWatch(limit = 3, windowUs = 30_000_000)
     /** Channels whose pictures are put in order after the decoder ([OrderedCodec]), and how many are kept back for it, for this run. */
     private val putInOrder = HashMap<String, Int>()
     /** For the channel playing now; read on the playback thread. */
@@ -803,7 +808,10 @@ class Media3Engine(
                     newDecoder = { decoderEachChannel },
                     keepOverSize = { decoder -> (!newDecoderForSize && !needsNewDecoderForSize(decoder)).also { keptOverSize = it } },
                     refreshNs = ::screenRefreshNs,
-                ) { timeUs -> if (outOfOrder.onFrame(timeUs)) main.post { decoderOutOfOrder() } }
+                ) { timeUs ->
+                    val mixed = SentPictures.fields && SentPictures.wholes && !fieldsJoined
+                    if (outOfOrder.onFrame(timeUs) || mixed && mixedOrder.onFrame(timeUs)) main.post { decoderOutOfOrder() }
+                }
             }
 
             // GitHub #172: DVB subtitles (pictures, in MPEG-TS) reach the text renderer undecoded, and nothing was drawn.
@@ -1250,6 +1258,7 @@ class Media3Engine(
         keptForOrder = putInOrder[r.channelKey] ?: 0
         bitrate.reset()
         outOfOrder.reset()
+        mixedOrder.reset()
         SentPictures.reset()
         soundHoles = 0
         loadControl?.untrueMs = 0
@@ -1299,6 +1308,7 @@ class Media3Engine(
         // Plain TS links hand the decoder whole pictures (WholePictures.kt) unless Settings → Playback turns it off; a
         // channel whose decoder gave its pictures out of order or too slowly gets the two fields of a picture as one input.
         val together = joinsFields(r.channelKey)
+        fieldsJoined = together
         val extractors = FlvFixingExtractors(
             if (!settings.ts.wholePictures) (if (syncSubtitleClock) GUARDED_EXTRACTORS else EXTRACTORS)
             else SubtitleClockExtractorsFactory(EXTRACTORS, TS_PAYLOAD_READER_FLAGS, TS_SUBTITLE_FORMATS) {
@@ -1522,7 +1532,9 @@ class Media3Engine(
         it.queuedInputBufferCount > 0 && it.renderedOutputBufferCount + it.droppedBufferCount + it.skippedOutputBufferCount == 0
     } == true
 
-    private fun joinsFields(key: String) = settings.ts.wholePictures && (joinAllFields || key in fieldsTogether)
+    private fun joinsFields(key: String) = settings.ts.wholePictures && (settings.ts.joinFields || joinAllFields || key in fieldsTogether)
+    /** [joinsFields] of what plays now, for the playback thread. */
+    @Volatile private var fieldsJoined = false
 
     /** The picture may go to the decoder in two halves that could go together: interlaced H.264 in MPEG-TS, HLS or not. */
     private fun fieldsApart(key: String, video: Format) = settings.ts.wholePictures && !joinsFields(key) && request?.drm == null &&
@@ -2229,7 +2241,10 @@ class Media3Engine(
         main.removeCallbacks(retryRunnable)
         main.removeCallbacks(reopenRunnable)
         restartGuard.steady()
-        val hdr = !mpvActive && player.videoFormat?.let(::hdrKind) != null
+        val film = request?.channelKey?.startsWith(VOD_KEY) == true
+        val kind = if (mpvActive) null else player.videoFormat?.let(::hdrKind)
+        // A film that doesn't say its colours (many don't) may still be HDR for the decoder.
+        val hdr = kind != null || film && !mpvActive && (player.videoFormat?.colorInfo?.colorTransfer ?: Format.NO_VALUE) == Format.NO_VALUE
         leaveMpv() // also ends a wait for mpv's surface
         reopenAt = null
         request = null
@@ -2243,6 +2258,7 @@ class Media3Engine(
         // GitHub #231: the layer kept the film's last HDR picture under the menus, and the TV stayed in Dolby Vision until the
         // app was closed. A new, empty layer lets it go back.
         if (hdr) { surfaceHeld = true; showPlayer() }
+        if (film) app.tiviate.data.EventLog.note("Player", "Left the film (${kind ?: if (hdr) "colours not said" else "SDR"}): ${if (hdr) "new video layer" else "video layer kept"}")
     }
 
     override fun release() {

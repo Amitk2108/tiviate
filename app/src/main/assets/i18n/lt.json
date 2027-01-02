@@ -1560,5 +1560,10 @@
 "For some competitions the Sports page closed the app. That is fixed.": "Esant kai kurioms varžyboms sporto puslapis uždarydavo programėlę. Tai pataisyta.",
 "A steadier picture": "Stabilesnis vaizdas",
 "On some boxes a channel played in slow motion, or its picture stopped after changing channels. The picture now catches up, or gets a new video decoder.": "Kai kuriuose įrenginiuose kanalas rodė sulėtintai arba vaizdas sustodavo perjungus kanalą. Dabar vaizdas pasiveja arba gauna naują vaizdo dekoderį.",
-"Stalker portals that stopped, recordings, guide matching, damaged sound and the second player.": "Sustojantys „Stalker“ portalai, įrašai, programos gido susiejimas, sugadintas garsas ir antrasis grotuvas."
+"Stalker portals that stopped, recordings, guide matching, damaged sound and the second player.": "Sustojantys „Stalker“ portalai, įrašai, programos gido susiejimas, sugadintas garsas ir antrasis grotuvas.",
+"Join the two halves of a picture": "Sujungti abi kadro puses",
+"Interlaced channels send each picture as two halves. Turn it on if such a channel flickers or shows two pictures on top of each other.": "Persipynusieji kanalai kiekvieną kadrą siunčia dviem pusėmis. Įjunkite, jei toks kanalas mirga arba rodo du vaizdus vieną ant kito.",
+"Look into another playlist": "Pažvelgti į kitą grojaraštį",
+"Open another playlist in the channel list or the guide: your channel plays on until you pick another one.": "Atidarykite kitą grojaraštį kanalų sąraše arba programoje: jūsų kanalas rodomas toliau, kol pasirinksite kitą.",
+"Channels that flicker, leaving films in HDR, and more room for the text in the guide.": "Mirgantys kanalai, išėjimas iš HDR filmų ir daugiau vietos tekstui programoje."
 }

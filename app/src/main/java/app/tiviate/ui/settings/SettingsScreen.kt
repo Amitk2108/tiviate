@@ -2433,6 +2433,12 @@ private fun PlayerSection() {
                 tag = "setting_whole_pictures",
                 caption = t("On: a .ts channel's picture reaches the decoder in one piece. Turn it off if a channel that played well doesn't any more."),
             )
+            if (settings.ts.wholePictures) ToggleRow(
+                t("Join the two halves of a picture"), settings.ts.joinFields,
+                { update { it.copy(ts = it.ts.copy(joinFields = !it.ts.joinFields)) } },
+                tag = "setting_join_fields",
+                caption = t("Interlaced channels send each picture as two halves. Turn it on if such a channel flickers or shows two pictures on top of each other."),
+            )
             ToggleRow(
                 t("Sync DVB subtitles to the picture (beta)"), settings.ts.syncDvbSubtitles,
                 { update { it.copy(ts = it.ts.copy(syncDvbSubtitles = !it.ts.syncDvbSubtitles)) } },

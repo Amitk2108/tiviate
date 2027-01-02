@@ -1561,5 +1561,10 @@
 "For some competitions the Sports page closed the app. That is fixed.": "कुछ प्रतियोगिताओं में स्पोर्ट्स पेज ऐप बंद कर देता था। यह ठीक कर दिया गया है।",
 "A steadier picture": "ज़्यादा स्थिर तस्वीर",
 "On some boxes a channel played in slow motion, or its picture stopped after changing channels. The picture now catches up, or gets a new video decoder.": "कुछ बॉक्स पर चैनल स्लो मोशन में चलता था या चैनल बदलने के बाद तस्वीर रुक जाती थी। अब तस्वीर समय पकड़ लेती है या उसे नया वीडियो डिकोडर मिलता है।",
-"Stalker portals that stopped, recordings, guide matching, damaged sound and the second player.": "रुक जाने वाले Stalker पोर्टल, रिकॉर्डिंग, गाइड मिलान, खराब आवाज़ और दूसरा प्लेयर।"
+"Stalker portals that stopped, recordings, guide matching, damaged sound and the second player.": "रुक जाने वाले Stalker पोर्टल, रिकॉर्डिंग, गाइड मिलान, खराब आवाज़ और दूसरा प्लेयर।",
+"Join the two halves of a picture": "तस्वीर के दोनों हिस्से जोड़ें",
+"Interlaced channels send each picture as two halves. Turn it on if such a channel flickers or shows two pictures on top of each other.": "इंटरलेस्ड चैनल हर तस्वीर दो हिस्सों में भेजते हैं। ऐसा चैनल झिलमिलाए या दो तस्वीरें एक-दूसरे पर दिखाए तो इसे चालू करें।",
+"Look into another playlist": "दूसरी प्लेलिस्ट देखें",
+"Open another playlist in the channel list or the guide: your channel plays on until you pick another one.": "चैनल सूची या गाइड में दूसरी प्लेलिस्ट खोलें: जब तक आप दूसरा चैनल नहीं चुनते, आपका चैनल चलता रहता है।",
+"Channels that flicker, leaving films in HDR, and more room for the text in the guide.": "झिलमिलाते चैनल, HDR फ़िल्मों से बाहर आना और गाइड में टेक्स्ट के लिए ज़्यादा जगह।"
 }

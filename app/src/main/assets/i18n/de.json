@@ -1559,5 +1559,10 @@
 "For some competitions the Sports page closed the app. That is fixed.": "Bei manchen Wettbewerben hat die Sportseite die App geschlossen. Das ist behoben.",
 "A steadier picture": "Ein ruhigeres Bild",
 "On some boxes a channel played in slow motion, or its picture stopped after changing channels. The picture now catches up, or gets a new video decoder.": "Auf manchen Boxen lief ein Sender in Zeitlupe, oder das Bild blieb nach dem Umschalten stehen. Das Bild holt jetzt auf oder bekommt einen neuen Videodecoder.",
-"Stalker portals that stopped, recordings, guide matching, damaged sound and the second player.": "Stalker-Portale, die ausfielen, Aufnahmen, Guide-Zuordnung, beschädigter Ton und der zweite Player."
+"Stalker portals that stopped, recordings, guide matching, damaged sound and the second player.": "Stalker-Portale, die ausfielen, Aufnahmen, Guide-Zuordnung, beschädigter Ton und der zweite Player.",
+"Join the two halves of a picture": "Beide Hälften eines Bildes zusammenfügen",
+"Interlaced channels send each picture as two halves. Turn it on if such a channel flickers or shows two pictures on top of each other.": "Interlaced-Sender schicken jedes Bild in zwei Hälften. Einschalten, wenn so ein Sender flackert oder zwei Bilder übereinander zeigt.",
+"Look into another playlist": "In eine andere Playlist schauen",
+"Open another playlist in the channel list or the guide: your channel plays on until you pick another one.": "Öffne in der Senderliste oder im Guide eine andere Playlist: Dein Sender läuft weiter, bis du einen anderen wählst.",
+"Channels that flicker, leaving films in HDR, and more room for the text in the guide.": "Flackernde Sender, das Verlassen von HDR-Filmen und mehr Platz für den Text im Guide."
 }

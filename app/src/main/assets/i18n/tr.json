@@ -1561,5 +1561,10 @@
 "For some competitions the Sports page closed the app. That is fixed.": "Bazı turnuvalarda Spor sayfası uygulamayı kapatıyordu. Bu düzeltildi.",
 "A steadier picture": "Daha kararlı görüntü",
 "On some boxes a channel played in slow motion, or its picture stopped after changing channels. The picture now catches up, or gets a new video decoder.": "Bazı cihazlarda kanal ağır çekimde oynuyor ya da kanal değiştirince görüntü duruyordu. Görüntü artık yayını yakalıyor veya yeni bir video kod çözücü alıyor.",
-"Stalker portals that stopped, recordings, guide matching, damaged sound and the second player.": "Duran Stalker portalları, kayıtlar, rehber eşleştirme, bozuk ses ve ikinci oynatıcı."
+"Stalker portals that stopped, recordings, guide matching, damaged sound and the second player.": "Duran Stalker portalları, kayıtlar, rehber eşleştirme, bozuk ses ve ikinci oynatıcı.",
+"Join the two halves of a picture": "Görüntünün iki yarısını birleştir",
+"Interlaced channels send each picture as two halves. Turn it on if such a channel flickers or shows two pictures on top of each other.": "Geçmeli (interlaced) kanallar her görüntüyü iki yarım olarak gönderir. Böyle bir kanal titriyor veya iki görüntüyü üst üste gösteriyorsa açın.",
+"Look into another playlist": "Başka bir listeye göz at",
+"Open another playlist in the channel list or the guide: your channel plays on until you pick another one.": "Kanal listesinde veya rehberde başka bir oynatma listesi açın: siz başka kanal seçene kadar kanalınız devam eder.",
+"Channels that flicker, leaving films in HDR, and more room for the text in the guide.": "Titreyen kanallar, HDR filmlerden çıkış ve rehberde metin için daha çok yer."
 }

@@ -743,19 +743,23 @@ fun PlayerScreen() {
                     requestNowNext = vm::loadNowNext,
                     onTune = { ch ->
                         when {
-                            ch.stableKey == current?.stableKey -> vm.close()
+                            ch.isSame(current) -> vm.close()
                             settings.alwaysExternalPlayer -> { if (!ExternalPlayer.open(context, ch.streamUrl, ch.name, useRemembered = true)) vm.showToast(t("No other video player is installed")) }
                             else -> { vm.tune(ch); if (!settings.stayOnList) { vm.close(); vm.showBanner() } }
                         }
                     },
                     autoplayDelaySec = settings.autoplayDelaySec,
-                    onAutoplay = { ch -> if (ch.stableKey != current?.stableKey) vm.tune(ch) },
+                    onAutoplay = { ch -> if (!ch.isSame(current)) vm.tune(ch) },
                     onRail = { entry ->
                         when (entry) {
                             RailEntry.Search -> { vm.close(); nav.push(Screen.Search) }
                             RailEntry.Sports -> { vm.close(); nav.push(Screen.Sports) }
                             RailEntry.Settings -> { vm.close(); nav.push(Screen.Settings) }
-                            is RailEntry.SwitchPlaylist -> { vm.close(); vm.switchPlaylist(entry.playlist.id) }
+                            is RailEntry.SwitchPlaylist -> vm.switchPlaylist(entry.playlist.id, keepPlaying = true) {
+                                browsing = null
+                                panelIndex = 0
+                                vm.open(Overlay.Panel(categoriesFocused = false))
+                            }
                             is RailEntry.Header -> Unit // the list opens and closes its section itself
                             is RailEntry.Pick -> {
                                 browsing = null
@@ -928,10 +932,11 @@ internal fun SideLevelIndicator(zone: Int, level: Float, modifier: Modifier) {
 
 /** Optional: switch the TV's refresh rate to match the video (e.g. 50 Hz for 25 fps) to remove judder. */
 @Composable
-internal fun MatchRefreshRate(enabled: Boolean, frameRate: Float?) {
+internal fun MatchRefreshRate(enabled: Boolean, frameRate: Float?, resetDelayMs: Long = 0) {
     val activity = LocalContext.current as? Activity ?: return
     LaunchedEffect(enabled, frameRate) {
         if (!enabled || frameRate == null || Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return@LaunchedEffect
+        refreshReset.removeCallbacksAndMessages(null) // the last film's, still waiting: it would undo the rate picked here
         @Suppress("DEPRECATION")
         val display = activity.windowManager.defaultDisplay
         val modes = display.supportedModes.map { DisplayModeInfo(it.modeId, it.physicalWidth, it.physicalHeight, it.refreshRate) }
@@ -950,14 +955,18 @@ internal fun MatchRefreshRate(enabled: Boolean, frameRate: Float?) {
     }
     DisposableEffect(activity) {
         onDispose {
-            val attrs = activity.window.attributes
-            if (attrs.preferredDisplayModeId != 0) {
+            if (activity.window.attributes.preferredDisplayModeId == 0) return@onDispose
+            val reset = {
+                val attrs = activity.window.attributes
                 attrs.preferredDisplayModeId = 0
                 activity.window.attributes = attrs
             }
+            if (resetDelayMs > 0) refreshReset.postDelayed(reset, resetDelayMs) else reset()
         }
     }
 }
+
+private val refreshReset by lazy { android.os.Handler(android.os.Looper.getMainLooper()) } // lazy: unit tests load this file without a looper
 
 /** Steps of 5 (report 668: 130 % too little, 140 % too much). */
 internal val ZOOM_STEPS = (100..150 step 5).toList()

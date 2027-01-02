@@ -1561,5 +1561,10 @@
 "For some competitions the Sports page closed the app. That is fixed.": "З деякими турнірами сторінка «Спорт» закривала застосунок. Це виправлено.",
 "A steadier picture": "Рівніша картинка",
 "On some boxes a channel played in slow motion, or its picture stopped after changing channels. The picture now catches up, or gets a new video decoder.": "На деяких приставках канал ішов як в уповільненій зйомці або картинка зупинялася після перемикання. Тепер картинка наздоганяє ефір або отримує новий відеодекодер.",
-"Stalker portals that stopped, recordings, guide matching, damaged sound and the second player.": "Портали Stalker, які переставали працювати, записи, зіставлення програми, пошкоджений звук і другий плеєр."
+"Stalker portals that stopped, recordings, guide matching, damaged sound and the second player.": "Портали Stalker, які переставали працювати, записи, зіставлення програми, пошкоджений звук і другий плеєр.",
+"Join the two halves of a picture": "З'єднувати дві половини кадру",
+"Interlaced channels send each picture as two halves. Turn it on if such a channel flickers or shows two pictures on top of each other.": "Черезрядкові канали передають кожен кадр двома половинами. Увімкніть, якщо такий канал мерехтить або показує дві картинки одну поверх одної.",
+"Look into another playlist": "Зазирнути в інший плейлист",
+"Open another playlist in the channel list or the guide: your channel plays on until you pick another one.": "Відкрийте інший плейлист у списку каналів або в програмі: ваш канал грає далі, доки ви не виберете інший.",
+"Channels that flicker, leaving films in HDR, and more room for the text in the guide.": "Канали, що мерехтять, вихід із фільмів у HDR і більше місця для тексту в програмі."
 }

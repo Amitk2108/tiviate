@@ -1561,5 +1561,10 @@
 "For some competitions the Sports page closed the app. That is fixed.": "ზოგიერთ შეჯიბრზე სპორტის გვერდი აპს ხურავდა. ეს გასწორდა.",
 "A steadier picture": "უფრო მდგრადი გამოსახულება",
 "On some boxes a channel played in slow motion, or its picture stopped after changing channels. The picture now catches up, or gets a new video decoder.": "ზოგ მოწყობილობაზე არხი შენელებულად მიდიოდა ან გამოსახულება ჩერდებოდა არხის გადართვის შემდეგ. ახლა გამოსახულება ეწევა ეთერს ან იღებს ახალ ვიდეოდეკოდერს.",
-"Stalker portals that stopped, recordings, guide matching, damaged sound and the second player.": "Stalker პორტალები, რომლებიც ჩერდებოდა, ჩანაწერები, გიდის შეთავსება, დაზიანებული ხმა და მეორე პლეერი."
+"Stalker portals that stopped, recordings, guide matching, damaged sound and the second player.": "Stalker პორტალები, რომლებიც ჩერდებოდა, ჩანაწერები, გიდის შეთავსება, დაზიანებული ხმა და მეორე პლეერი.",
+"Join the two halves of a picture": "კადრის ორი ნახევრის შეერთება",
+"Interlaced channels send each picture as two halves. Turn it on if such a channel flickers or shows two pictures on top of each other.": "გადაჯაჭვული (interlaced) არხები თითო კადრს ორ ნახევრად აგზავნიან. ჩართეთ, თუ ასეთი არხი ციმციმებს ან ორ კადრს ერთმანეთზე აჩვენებს.",
+"Look into another playlist": "სხვა ფლეილისტის ნახვა",
+"Open another playlist in the channel list or the guide: your channel plays on until you pick another one.": "გახსენით სხვა ფლეილისტი არხების სიაში ან გიდში: თქვენი არხი გრძელდება, სანამ სხვას არ აირჩევთ.",
+"Channels that flicker, leaving films in HDR, and more room for the text in the guide.": "მოციმციმე არხები, HDR ფილმებიდან გამოსვლა და მეტი ადგილი ტექსტისთვის გიდში."
 }

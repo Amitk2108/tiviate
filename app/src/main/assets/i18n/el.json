@@ -1561,5 +1561,10 @@
 "For some competitions the Sports page closed the app. That is fixed.": "Σε ορισμένες διοργανώσεις η σελίδα Αθλητικά έκλεινε την εφαρμογή. Διορθώθηκε.",
 "A steadier picture": "Πιο σταθερή εικόνα",
 "On some boxes a channel played in slow motion, or its picture stopped after changing channels. The picture now catches up, or gets a new video decoder.": "Σε ορισμένες συσκευές ένα κανάλι έπαιζε σε αργή κίνηση ή η εικόνα σταματούσε μετά την αλλαγή καναλιού. Η εικόνα πλέον προλαβαίνει ή παίρνει νέο αποκωδικοποιητή βίντεο.",
-"Stalker portals that stopped, recordings, guide matching, damaged sound and the second player.": "Πύλες Stalker που σταματούσαν, εγγραφές, αντιστοίχιση οδηγού, κατεστραμμένος ήχος και ο δεύτερος player."
+"Stalker portals that stopped, recordings, guide matching, damaged sound and the second player.": "Πύλες Stalker που σταματούσαν, εγγραφές, αντιστοίχιση οδηγού, κατεστραμμένος ήχος και ο δεύτερος player.",
+"Join the two halves of a picture": "Ένωση των δύο μισών της εικόνας",
+"Interlaced channels send each picture as two halves. Turn it on if such a channel flickers or shows two pictures on top of each other.": "Τα πεπλεγμένα κανάλια στέλνουν κάθε εικόνα σε δύο μισά. Ενεργοποιήστε το αν ένα τέτοιο κανάλι τρεμοπαίζει ή δείχνει δύο εικόνες τη μία πάνω στην άλλη.",
+"Look into another playlist": "Ματιά σε άλλη λίστα",
+"Open another playlist in the channel list or the guide: your channel plays on until you pick another one.": "Ανοίξτε άλλη λίστα στη λίστα καναλιών ή στον οδηγό: το κανάλι σας συνεχίζει μέχρι να επιλέξετε άλλο.",
+"Channels that flicker, leaving films in HDR, and more room for the text in the guide.": "Κανάλια που τρεμοπαίζουν, έξοδος από ταινίες HDR και περισσότερος χώρος για το κείμενο στον οδηγό."
 }

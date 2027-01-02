@@ -190,6 +190,7 @@ class SettingsTest {
         assertNull(d.preferredTextLanguage)
         assertFalse(d.ts.syncDvbSubtitles)
         assertTrue("plain TS links hand the decoder whole pictures", d.ts.wholePictures)
+        assertFalse("two fields go together only where the app sees the need", d.ts.joinFields)
         assertFalse("every HLS sound track is off by default", d.hlsAllAudio)
         assertEquals(DisplayMode.FIT, d.displayMode)
         assertEquals(100, d.zoomPercent)
@@ -201,7 +202,7 @@ class SettingsTest {
         store.update {
             it.copy(
                 confirmExit = false, upDownMode = UpDownMode.ZAP, preferredAudioLanguage = "hi", subtitlesForAll = true,
-                preferredTextLanguage = "en", ts = TsReading(wholePictures = false, syncDvbSubtitles = true), hlsAllAudio = true, displayMode = DisplayMode.RATIO_16_9, zoomPercent = 120, autoStartOnBoot = true,
+                preferredTextLanguage = "en", ts = TsReading(wholePictures = false, joinFields = true, syncDvbSubtitles = true), hlsAllAudio = true, displayMode = DisplayMode.RATIO_16_9, zoomPercent = 120, autoStartOnBoot = true,
                 epgPastDays = 3, updateOnStart = false, updateIntervalHours = 24,
             )
         }
@@ -213,6 +214,7 @@ class SettingsTest {
         assertEquals("en", s.preferredTextLanguage)
         assertTrue(s.ts.syncDvbSubtitles)
         assertFalse(s.ts.wholePictures)
+        assertTrue(s.ts.joinFields)
         assertTrue(s.hlsAllAudio)
         assertEquals(DisplayMode.RATIO_16_9, s.displayMode)
         assertEquals(120, s.zoomPercent)

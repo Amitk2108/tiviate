@@ -1559,5 +1559,10 @@
 "For some competitions the Sports page closed the app. That is fixed.": "某些赛事会让体育页面关闭应用，现已修复。",
 "A steadier picture": "画面更稳定",
 "On some boxes a channel played in slow motion, or its picture stopped after changing channels. The picture now catches up, or gets a new video decoder.": "在某些盒子上，频道会以慢动作播放，或换台后画面停住。现在画面会赶上进度，或换用新的视频解码器。",
-"Stalker portals that stopped, recordings, guide matching, damaged sound and the second player.": "会中断的 Stalker 门户、录像、节目指南匹配、损坏的声音以及第二播放器。"
+"Stalker portals that stopped, recordings, guide matching, damaged sound and the second player.": "会中断的 Stalker 门户、录像、节目指南匹配、损坏的声音以及第二播放器。",
+"Join the two halves of a picture": "合并画面的两半",
+"Interlaced channels send each picture as two halves. Turn it on if such a channel flickers or shows two pictures on top of each other.": "隔行扫描频道把每幅画面分成两半发送。如果这类频道闪烁或两幅画面重叠，请开启。",
+"Look into another playlist": "浏览其他播放列表",
+"Open another playlist in the channel list or the guide: your channel plays on until you pick another one.": "在频道列表或节目指南中打开其他播放列表：在您选择其他频道之前，当前频道会继续播放。",
+"Channels that flicker, leaving films in HDR, and more room for the text in the guide.": "频道闪烁、退出 HDR 影片，以及节目指南中更大的文字空间。"
 }

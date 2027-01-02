@@ -1561,5 +1561,10 @@
 "For some competitions the Sports page closed the app. That is fixed.": "சில போட்டிகளில் விளையாட்டுப் பக்கம் செயலியை மூடியது. அது சரிசெய்யப்பட்டது.",
 "A steadier picture": "நிலையான படம்",
 "On some boxes a channel played in slow motion, or its picture stopped after changing channels. The picture now catches up, or gets a new video decoder.": "சில பெட்டிகளில் சேனல் மெதுவாக ஓடியது அல்லது சேனல் மாற்றிய பின் படம் நின்றது. இப்போது படம் நேரத்தைப் பிடிக்கிறது அல்லது புதிய வீடியோ டிகோடரைப் பெறுகிறது.",
-"Stalker portals that stopped, recordings, guide matching, damaged sound and the second player.": "நின்றுபோன Stalker போர்ட்டல்கள், பதிவுகள், வழிகாட்டி பொருத்தம், சேதமான ஒலி மற்றும் இரண்டாவது பிளேயர்."
+"Stalker portals that stopped, recordings, guide matching, damaged sound and the second player.": "நின்றுபோன Stalker போர்ட்டல்கள், பதிவுகள், வழிகாட்டி பொருத்தம், சேதமான ஒலி மற்றும் இரண்டாவது பிளேயர்.",
+"Join the two halves of a picture": "படத்தின் இரு பாதிகளை இணைக்கவும்",
+"Interlaced channels send each picture as two halves. Turn it on if such a channel flickers or shows two pictures on top of each other.": "இன்டர்லேஸ்டு சேனல்கள் ஒவ்வொரு படத்தையும் இரு பாதிகளாக அனுப்புகின்றன. அத்தகைய சேனல் மினுமினுத்தால் அல்லது இரண்டு படங்களை ஒன்றின் மேல் ஒன்றாகக் காட்டினால் இதை இயக்கவும்.",
+"Look into another playlist": "வேறு பிளேலிஸ்ட்டைப் பார்க்கவும்",
+"Open another playlist in the channel list or the guide: your channel plays on until you pick another one.": "சேனல் பட்டியலில் அல்லது வழிகாட்டியில் வேறு பிளேலிஸ்ட்டைத் திறக்கவும்: வேறொன்றைத் தேர்ந்தெடுக்கும் வரை உங்கள் சேனல் தொடரும்.",
+"Channels that flicker, leaving films in HDR, and more room for the text in the guide.": "மினுமினுக்கும் சேனல்கள், HDR படங்களிலிருந்து வெளியேறுதல், வழிகாட்டியில் உரைக்கு அதிக இடம்."
 }

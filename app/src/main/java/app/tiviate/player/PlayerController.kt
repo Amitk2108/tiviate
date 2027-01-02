@@ -253,6 +253,7 @@ class PlayerController(
         if (needsPin(channel) { tune(channel, playlistUserAgent) }) return
         val already = _current.value?.stableKey == channel.stableKey && _current.value?.playlistId == channel.playlistId
         if (already && engine.state.value.error == null && (engine.state.value.channelKey == channel.stableKey || _playingFrom.value != null)) return
+        if (!already) look = null // picked in the playlist looked into: it stays
         _current.value?.takeIf { it.stableKey != channel.stableKey }?.let { _previous.value = it }
         _current.value = channel
         _catchup.value = null
@@ -270,6 +271,34 @@ class PlayerController(
         scope.launch { settingsStore.update { it.copy(lastChannelKey = channel.stableKey, lastChannelPlaylistId = channel.playlistId) } }
         trackHistory(channel)
         followRow(channel)
+    }
+
+    /** Another playlist is shown while the channel plays on (GitHub #242): the one before, its group, and the one [at] now. */
+    private class Look(val from: Long?, val group: String?, val at: Long)
+    private var look: Look? = null
+    val lookingElsewhere: Boolean get() = look != null
+
+    /**
+     * Shows playlist [id] in the lists; the channel plays on until one is picked there. False when nothing plays.
+     * With [andBack], leaving the lists without picking one brings the playlist before back ([lookOver]).
+     */
+    suspend fun lookInto(id: Long, andBack: Boolean): Boolean {
+        if (_current.value == null || playingKey == null) return false
+        val s = settingsStore.settings.first()
+        val before = look?.takeIf { it.at == s.activePlaylistId } ?: Look(s.activePlaylistId, s.lastGroup, id)
+        val home = id == before.from
+        look = Look(before.from, before.group, id).takeIf { andBack && !home }
+        settingsStore.update { it.copy(activePlaylistId = id, lastGroup = if (home) before.group else null) }
+        return true
+    }
+
+    /** At the video again: no channel was picked in the playlist looked into, so the one before is the active one again. */
+    suspend fun lookOver() {
+        val l = look ?: return
+        look = null
+        val from = l.from ?: return
+        if (_current.value == null || channels.playlist(from) == null) return
+        settingsStore.update { if (it.activePlaylistId == l.at) it.copy(activePlaylistId = from, lastGroup = l.group) else it }
     }
 
     private fun playOwn(channel: ChannelEntity, playlistUserAgent: String?) {
@@ -432,6 +461,7 @@ class PlayerController(
             Catchup.urls(type, channel.catchupSource, channel.streamUrl, from, stopMs, System.currentTimeMillis(), serverZone ?: Catchup.UTC, local = serverZone ?: java.util.TimeZone.getDefault())
         }
         _playingFrom.value = null
+        look = null
         vodActive = false
         vodTitleRef = null
         vodSubtitleOffsetMs = null

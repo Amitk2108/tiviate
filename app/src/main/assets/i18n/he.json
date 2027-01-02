@@ -1561,5 +1561,10 @@
 "For some competitions the Sports page closed the app. That is fixed.": "בחלק מהתחרויות עמוד הספורט סגר את האפליקציה. זה תוקן.",
 "A steadier picture": "תמונה יציבה יותר",
 "On some boxes a channel played in slow motion, or its picture stopped after changing channels. The picture now catches up, or gets a new video decoder.": "בחלק מהמכשירים ערוץ התנגן בהילוך איטי, או שהתמונה נעצרה אחרי החלפת ערוץ. עכשיו התמונה מדביקה את הקצב או מקבלת מפענח וידאו חדש.",
-"Stalker portals that stopped, recordings, guide matching, damaged sound and the second player.": "פורטלי Stalker שנעצרו, הקלטות, התאמת לוח השידורים, צליל פגום והנגן השני."
+"Stalker portals that stopped, recordings, guide matching, damaged sound and the second player.": "פורטלי Stalker שנעצרו, הקלטות, התאמת לוח השידורים, צליל פגום והנגן השני.",
+"Join the two halves of a picture": "חיבור שני חצאי התמונה",
+"Interlaced channels send each picture as two halves. Turn it on if such a channel flickers or shows two pictures on top of each other.": "ערוצים משולבים (interlaced) שולחים כל תמונה בשני חצאים. הפעל אם ערוץ כזה מהבהב או מציג שתי תמונות זו על זו.",
+"Look into another playlist": "הצצה לפלייליסט אחר",
+"Open another playlist in the channel list or the guide: your channel plays on until you pick another one.": "פתח פלייליסט אחר ברשימת הערוצים או במדריך: הערוץ שלך ממשיך עד שתבחר אחר.",
+"Channels that flicker, leaving films in HDR, and more room for the text in the guide.": "ערוצים מהבהבים, יציאה מסרטי HDR ויותר מקום לטקסט במדריך."
 }

@@ -1561,5 +1561,10 @@
 "For some competitions the Sports page closed the app. That is fixed.": "كانت صفحة الرياضة تغلق التطبيق مع بعض البطولات. تم إصلاح ذلك.",
 "A steadier picture": "صورة أكثر ثباتًا",
 "On some boxes a channel played in slow motion, or its picture stopped after changing channels. The picture now catches up, or gets a new video decoder.": "على بعض الأجهزة كانت القناة تعمل بحركة بطيئة أو تتوقف صورتها بعد تغيير القناة. الصورة الآن تلحق بالبث أو تحصل على مفكك فيديو جديد.",
-"Stalker portals that stopped, recordings, guide matching, damaged sound and the second player.": "بوابات Stalker التي كانت تتوقف، والتسجيلات، ومطابقة الدليل، والصوت التالف، والمشغل الثاني."
+"Stalker portals that stopped, recordings, guide matching, damaged sound and the second player.": "بوابات Stalker التي كانت تتوقف، والتسجيلات، ومطابقة الدليل، والصوت التالف، والمشغل الثاني.",
+"Join the two halves of a picture": "دمج نصفي الصورة",
+"Interlaced channels send each picture as two halves. Turn it on if such a channel flickers or shows two pictures on top of each other.": "ترسل القنوات المتشابكة كل صورة على نصفين. شغّله إذا كانت قناة كهذه تومض أو تعرض صورتين فوق بعضهما.",
+"Look into another playlist": "تصفّح قائمة تشغيل أخرى",
+"Open another playlist in the channel list or the guide: your channel plays on until you pick another one.": "افتح قائمة تشغيل أخرى في قائمة القنوات أو الدليل: تستمر قناتك حتى تختار قناة أخرى.",
+"Channels that flicker, leaving films in HDR, and more room for the text in the guide.": "القنوات التي تومض، والخروج من أفلام HDR، ومساحة أكبر للنص في الدليل."
 }

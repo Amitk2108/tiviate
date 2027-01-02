@@ -107,6 +107,9 @@ data class ChannelEntity(
     /** Its place among those copies (higher = better quality). */
     @ColumnInfo(defaultValue = "0") val qualityRank: Int = 0,
 ) {
+    /** The same channel, also after a playlist update gave it a new [id]. Stable keys repeat across playlists. */
+    fun isSame(other: ChannelEntity?): Boolean = other != null && stableKey == other.stableKey && playlistId == other.playlistId
+
     /** What every request for this channel's stream sends, besides its User-Agent. */
     fun requestHeaders(): Map<String, String> =
         app.tiviate.core.m3u.StoredHeaders.decode(headers) + listOfNotNull(referrer?.let { "Referer" to it })

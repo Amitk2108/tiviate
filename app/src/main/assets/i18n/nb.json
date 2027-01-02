@@ -1558,5 +1558,10 @@
 "For some competitions the Sports page closed the app. That is fixed.": "Med noen turneringer lukket sportssiden appen. Det er rettet.",
 "A steadier picture": "Et roligere bilde",
 "On some boxes a channel played in slow motion, or its picture stopped after changing channels. The picture now catches up, or gets a new video decoder.": "På noen bokser gikk en kanal i sakte film, eller bildet stoppet etter et kanalbytte. Bildet tar nå igjen forsinkelsen eller får en ny videodekoder.",
-"Stalker portals that stopped, recordings, guide matching, damaged sound and the second player.": "Stalker-portaler som stoppet, opptak, guidekobling, skadet lyd og den andre spilleren."
+"Stalker portals that stopped, recordings, guide matching, damaged sound and the second player.": "Stalker-portaler som stoppet, opptak, guidekobling, skadet lyd og den andre spilleren.",
+"Join the two halves of a picture": "Sett sammen bildets to halvdeler",
+"Interlaced channels send each picture as two halves. Turn it on if such a channel flickers or shows two pictures on top of each other.": "Linjeflettede kanaler sender hvert bilde som to halvdeler. Slå på hvis en slik kanal flimrer eller viser to bilder oppå hverandre.",
+"Look into another playlist": "Kikk i en annen spilleliste",
+"Open another playlist in the channel list or the guide: your channel plays on until you pick another one.": "Åpne en annen spilleliste i kanallisten eller guiden: kanalen din spiller videre til du velger en annen.",
+"Channels that flicker, leaving films in HDR, and more room for the text in the guide.": "Kanaler som flimrer, å gå ut av filmer i HDR, og mer plass til teksten i guiden."
 }

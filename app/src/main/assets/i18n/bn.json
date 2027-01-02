@@ -1561,5 +1561,10 @@
 "For some competitions the Sports page closed the app. That is fixed.": "কিছু প্রতিযোগিতায় স্পোর্টস পেজ অ্যাপ বন্ধ করে দিত। তা ঠিক করা হয়েছে।",
 "A steadier picture": "আরও স্থির ছবি",
 "On some boxes a channel played in slow motion, or its picture stopped after changing channels. The picture now catches up, or gets a new video decoder.": "কিছু বক্সে চ্যানেল ধীর গতিতে চলত বা চ্যানেল বদলের পরে ছবি থেমে যেত। এখন ছবি সময় ধরে ফেলে বা নতুন ভিডিও ডিকোডার পায়।",
-"Stalker portals that stopped, recordings, guide matching, damaged sound and the second player.": "থেমে যাওয়া Stalker পোর্টাল, রেকর্ডিং, গাইড মেলানো, নষ্ট শব্দ এবং দ্বিতীয় প্লেয়ার।"
+"Stalker portals that stopped, recordings, guide matching, damaged sound and the second player.": "থেমে যাওয়া Stalker পোর্টাল, রেকর্ডিং, গাইড মেলানো, নষ্ট শব্দ এবং দ্বিতীয় প্লেয়ার।",
+"Join the two halves of a picture": "ছবির দুই অর্ধেক একসঙ্গে জুড়ুন",
+"Interlaced channels send each picture as two halves. Turn it on if such a channel flickers or shows two pictures on top of each other.": "ইন্টারলেসড চ্যানেল প্রতিটি ছবি দুই অর্ধেকে পাঠায়। এমন চ্যানেল কাঁপলে বা দুটি ছবি একটির ওপর আরেকটি দেখালে এটি চালু করুন।",
+"Look into another playlist": "অন্য প্লেলিস্ট দেখুন",
+"Open another playlist in the channel list or the guide: your channel plays on until you pick another one.": "চ্যানেল তালিকা বা গাইডে অন্য প্লেলিস্ট খুলুন: অন্য চ্যানেল না বাছা পর্যন্ত আপনার চ্যানেল চলতে থাকে।",
+"Channels that flicker, leaving films in HDR, and more room for the text in the guide.": "কাঁপা চ্যানেল, HDR সিনেমা থেকে বেরোনো এবং গাইডে লেখার জন্য বেশি জায়গা।"
 }

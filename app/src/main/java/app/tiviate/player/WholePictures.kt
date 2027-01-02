@@ -89,6 +89,8 @@ internal object SentPictures {
     @Volatile var seen = false
     /** Some came as two fields (told by [WholePictures], so on plain TS links only). */
     @Volatile var fields = false
+    /** Others of an interlaced stream came whole: with [fields], the channel goes back and forth between the two. */
+    @Volatile var wholes = false
     /** Some had an earlier time than the one sent before: the stream says that its pictures are to be put in order. */
     @Volatile var reordered = false
     private var lastUs = C.TIME_UNSET
@@ -98,7 +100,7 @@ internal object SentPictures {
     /** How long after the stream's first picture the next one is to be shown. */
     val firstGapMs: Long get() = if (secondUs == Long.MAX_VALUE) 0 else (secondUs - firstUs) / 1_000
 
-    fun reset() { fields = false; newStream() }
+    fun reset() { fields = false; wholes = false; newStream() }
 
     /** The decoder gets another stream, on the playback thread; [fields] may be known by then. */
     fun newStream() { seen = false; reordered = false; lastUs = C.TIME_UNSET; firstUs = Long.MAX_VALUE; secondUs = Long.MAX_VALUE }
@@ -344,7 +346,7 @@ internal class WholePictures(private val track: TrackOutput, private val joinFie
         if (s.separateColorPlaneFlag) { if (!bits.canReadBits(2)) return WHOLE; bits.skipBits(2) }
         if (!bits.canReadBits(s.frameNumLength + 2)) return WHOLE
         val frame = bits.readBits(s.frameNumLength)
-        if (!bits.readBit()) return WHOLE // field_pic_flag
+        if (!bits.readBit()) { SentPictures.wholes = true; return WHOLE } // field_pic_flag
         return Kind(picture = true, frame = frame, bottom = bits.readBit())
     }
 

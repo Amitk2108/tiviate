@@ -1561,5 +1561,10 @@
 "For some competitions the Sports page closed the app. That is fixed.": "Egyes versenyeknél a Sport oldal bezárta az alkalmazást. Ez javítva.",
 "A steadier picture": "Nyugodtabb kép",
 "On some boxes a channel played in slow motion, or its picture stopped after changing channels. The picture now catches up, or gets a new video decoder.": "Egyes eszközökön a csatorna lassítva ment, vagy csatornaváltás után megállt a kép. A kép most behozza a lemaradást, vagy új videodekódert kap.",
-"Stalker portals that stopped, recordings, guide matching, damaged sound and the second player.": "Leálló Stalker-portálok, felvételek, műsorújság-párosítás, sérült hang és a második lejátszó."
+"Stalker portals that stopped, recordings, guide matching, damaged sound and the second player.": "Leálló Stalker-portálok, felvételek, műsorújság-párosítás, sérült hang és a második lejátszó.",
+"Join the two halves of a picture": "A kép két felének egyesítése",
+"Interlaced channels send each picture as two halves. Turn it on if such a channel flickers or shows two pictures on top of each other.": "A váltottsoros csatornák minden képet két félben küldenek. Kapcsold be, ha egy ilyen csatorna villog, vagy két képet mutat egymáson.",
+"Look into another playlist": "Belenézés másik lejátszási listába",
+"Open another playlist in the channel list or the guide: your channel plays on until you pick another one.": "Nyiss meg egy másik lejátszási listát a csatornalistában vagy a műsorújságban: a csatornád megy tovább, amíg másikat nem választasz.",
+"Channels that flicker, leaving films in HDR, and more room for the text in the guide.": "Villogó csatornák, kilépés a HDR-filmekből, és több hely a szövegnek a műsorújságban."
 }

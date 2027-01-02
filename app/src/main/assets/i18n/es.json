@@ -1561,5 +1561,10 @@
 "For some competitions the Sports page closed the app. That is fixed.": "Con algunas competiciones, la página de Deportes cerraba la app. Está arreglado.",
 "A steadier picture": "Imagen más estable",
 "On some boxes a channel played in slow motion, or its picture stopped after changing channels. The picture now catches up, or gets a new video decoder.": "En algunos dispositivos un canal iba a cámara lenta o la imagen se paraba al cambiar de canal. Ahora la imagen se pone al día o recibe un decodificador de vídeo nuevo.",
-"Stalker portals that stopped, recordings, guide matching, damaged sound and the second player.": "Portales Stalker que se paraban, grabaciones, asignación de la guía, sonido dañado y el segundo reproductor."
+"Stalker portals that stopped, recordings, guide matching, damaged sound and the second player.": "Portales Stalker que se paraban, grabaciones, asignación de la guía, sonido dañado y el segundo reproductor.",
+"Join the two halves of a picture": "Unir las dos mitades de la imagen",
+"Interlaced channels send each picture as two halves. Turn it on if such a channel flickers or shows two pictures on top of each other.": "Los canales entrelazados envían cada imagen en dos mitades. Actívalo si un canal así parpadea o muestra dos imágenes superpuestas.",
+"Look into another playlist": "Mirar en otra lista",
+"Open another playlist in the channel list or the guide: your channel plays on until you pick another one.": "Abre otra lista en la lista de canales o en la guía: tu canal sigue hasta que elijas otro.",
+"Channels that flicker, leaving films in HDR, and more room for the text in the guide.": "Canales que parpadean, salir de películas en HDR y más espacio para el texto en la guía."
 }

@@ -1560,5 +1560,10 @@
 "For some competitions the Sports page closed the app. That is fixed.": "U některých soutěží stránka Sport zavřela aplikaci. To je opraveno.",
 "A steadier picture": "Stabilnější obraz",
 "On some boxes a channel played in slow motion, or its picture stopped after changing channels. The picture now catches up, or gets a new video decoder.": "Na některých zařízeních běžel kanál zpomaleně nebo se obraz po přepnutí zastavil. Obraz teď zpoždění dožene, nebo dostane nový dekodér videa.",
-"Stalker portals that stopped, recordings, guide matching, damaged sound and the second player.": "Portály Stalker, které přestaly fungovat, nahrávky, přiřazení programu, poškozený zvuk a druhý přehrávač."
+"Stalker portals that stopped, recordings, guide matching, damaged sound and the second player.": "Portály Stalker, které přestaly fungovat, nahrávky, přiřazení programu, poškozený zvuk a druhý přehrávač.",
+"Join the two halves of a picture": "Spojit obě poloviny snímku",
+"Interlaced channels send each picture as two halves. Turn it on if such a channel flickers or shows two pictures on top of each other.": "Prokládané kanály posílají každý snímek na dvě poloviny. Zapněte, pokud takový kanál bliká nebo ukazuje dva snímky přes sebe.",
+"Look into another playlist": "Nahlédnout do jiného playlistu",
+"Open another playlist in the channel list or the guide: your channel plays on until you pick another one.": "Otevřete jiný playlist v seznamu kanálů nebo v programu: váš kanál hraje dál, dokud nevyberete jiný.",
+"Channels that flicker, leaving films in HDR, and more room for the text in the guide.": "Blikající kanály, odchod z filmů v HDR a více místa pro text v programu."
 }

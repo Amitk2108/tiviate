@@ -1560,5 +1560,10 @@
 "For some competitions the Sports page closed the app. That is fixed.": "Joidenkin kilpailujen kohdalla urheilusivu sulki sovelluksen. Se on korjattu.",
 "A steadier picture": "Vakaampi kuva",
 "On some boxes a channel played in slow motion, or its picture stopped after changing channels. The picture now catches up, or gets a new video decoder.": "Joillakin laitteilla kanava toistui hidastettuna tai kuva pysähtyi kanavanvaihdon jälkeen. Kuva saa nyt viiveen kiinni tai saa uuden videodekooderin.",
-"Stalker portals that stopped, recordings, guide matching, damaged sound and the second player.": "Pysähtyneet Stalker-portaalit, tallennukset, ohjelmaoppaan yhdistäminen, vioittunut ääni ja toinen soitin."
+"Stalker portals that stopped, recordings, guide matching, damaged sound and the second player.": "Pysähtyneet Stalker-portaalit, tallennukset, ohjelmaoppaan yhdistäminen, vioittunut ääni ja toinen soitin.",
+"Join the two halves of a picture": "Yhdistä kuvan kaksi puolikasta",
+"Interlaced channels send each picture as two halves. Turn it on if such a channel flickers or shows two pictures on top of each other.": "Lomitetut kanavat lähettävät jokaisen kuvan kahtena puolikkaana. Ota käyttöön, jos tällainen kanava välkkyy tai näyttää kaksi kuvaa päällekkäin.",
+"Look into another playlist": "Katso toista soittolistaa",
+"Open another playlist in the channel list or the guide: your channel plays on until you pick another one.": "Avaa toinen soittolista kanavaluettelossa tai oppaassa: kanavasi jatkuu, kunnes valitset toisen.",
+"Channels that flicker, leaving films in HDR, and more room for the text in the guide.": "Välkkyvät kanavat, HDR-elokuvista poistuminen ja enemmän tilaa oppaan tekstille."
 }

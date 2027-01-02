@@ -162,6 +162,7 @@ class PlayerViewModel(private val graph: AppGraph) : ViewModel() {
         // Read now: MainActivity.onResume clears it as soon as Tiviate is back on screen.
         val backFromOtherPlayer = app.tiviate.player.ExternalPlayer.handedOff
         viewModelScope.launch {
+            controller.lookOver()
             val settings = graph.settings.settings.first()
             val pid = settings.activePlaylistId ?: return@launch
             val playlist = graph.playlists.get(pid) ?: return@launch
@@ -279,12 +280,26 @@ class PlayerViewModel(private val graph: AppGraph) : ViewModel() {
         viewModelScope.launch { graph.settings.update { it.copy(lastGroup = g) } }
     }
 
-    fun switchPlaylist(id: Long) {
-        if (controller.needsPlaylistPin(id) { switchPlaylist(id) }) return
+    /**
+     * From a list ([keepPlaying]) the channel plays on until one is picked in the other playlist (GitHub #242). [onLook]: the
+     * channel list over the video shows it then; closing that without picking one brings the playlist before back.
+     */
+    fun switchPlaylist(id: Long, keepPlaying: Boolean = false, onLook: (() -> Unit)? = null) {
+        if (controller.needsPlaylistPin(id) { switchPlaylist(id, keepPlaying, onLook) }) return
         viewModelScope.launch {
             savedGroup = null
-            graph.settings.update { it.copy(activePlaylistId = id, lastChannelKey = null, lastGroup = null) }
+            val look = keepPlaying && controller.lookInto(id, andBack = onLook != null)
+            if (!look) graph.settings.update { it.copy(activePlaylistId = id, lastChannelKey = null, lastGroup = null) }
             if (graph.settings.settings.first().updateOnSwitch) graph.appScope.launch { graph.playlists.sync(id).collect { } }
+            if (look) {
+                val s = graph.settings.settings.first()
+                _playlist.value = graph.playlists.get(id) ?: return@launch
+                _category.value = if (s.favoritesOnly || s.lastGroup == null && s.openPlaylistOn == app.tiviate.data.OpenOn.FAVORITES) Category.Favorites else repo.restoreGroup(id, s.lastGroup)
+                savedGroup = s.lastGroup
+                onLook?.invoke()
+                return@launch
+            }
+            _overlay.value = Overlay.None
             _category.value = graph.settings.settings.first().let { if (it.openPlaylistOn == app.tiviate.data.OpenOn.FAVORITES || it.favoritesOnly) Category.Favorites else Category.All }
             controller.stop()
             ensurePlaying()
@@ -419,6 +434,8 @@ class PlayerViewModel(private val graph: AppGraph) : ViewModel() {
         if (peeking) { peeking = false; _pending.value = null }
         canPeek = false
         _overlay.value = Overlay.None
+        // Not while a locked channel picked there waits for its PIN.
+        if (controller.lookingElsewhere && controller.pinRequest.value == null) { ensurePlaying(autoplay = false); return }
         rememberGroup() // a group browsed to in the channel list is kept
     }
 

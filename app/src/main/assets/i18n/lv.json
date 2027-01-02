@@ -1559,5 +1559,10 @@
 "For some competitions the Sports page closed the app. That is fixed.": "Dažu sacensību dēļ sporta lapa aizvēra lietotni. Tas ir izlabots.",
 "A steadier picture": "Stabilāks attēls",
 "On some boxes a channel played in slow motion, or its picture stopped after changing channels. The picture now catches up, or gets a new video decoder.": "Dažās ierīcēs kanāls rādīja palēnināti vai attēls apstājās pēc kanāla maiņas. Tagad attēls panāk kavējumu vai saņem jaunu video dekoderi.",
-"Stalker portals that stopped, recordings, guide matching, damaged sound and the second player.": "Stalker portāli, kas apstājās, ieraksti, programmas piesaiste, bojāta skaņa un otrs atskaņotājs."
+"Stalker portals that stopped, recordings, guide matching, damaged sound and the second player.": "Stalker portāli, kas apstājās, ieraksti, programmas piesaiste, bojāta skaņa un otrs atskaņotājs.",
+"Join the two halves of a picture": "Savienot abas attēla puses",
+"Interlaced channels send each picture as two halves. Turn it on if such a channel flickers or shows two pictures on top of each other.": "Rindpārlēces kanāli katru attēlu sūta divās pusēs. Ieslēdziet, ja šāds kanāls mirgo vai rāda divus attēlus vienu virs otra.",
+"Look into another playlist": "Ielūkoties citā atskaņošanas sarakstā",
+"Open another playlist in the channel list or the guide: your channel plays on until you pick another one.": "Atveriet citu sarakstu kanālu sarakstā vai ceļvedī: jūsu kanāls turpinās, līdz izvēlaties citu.",
+"Channels that flicker, leaving films in HDR, and more room for the text in the guide.": "Mirgojoši kanāli, iziešana no HDR filmām un vairāk vietas tekstam ceļvedī."
 }
