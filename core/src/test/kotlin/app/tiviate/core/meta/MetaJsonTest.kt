@@ -82,7 +82,7 @@ class MetaJsonTest {
         val d = TmdbJson.details(
             src(
                 """{"id":45745,"title":"Sintel","overview":"A girl and a dragon.","backdrop_path":"/b.jpg","poster_path":"/p.jpg","imdb_id":"tt1727587",""" +
-                    """"credits":{"cast":[{"id":1001,"name":"Halina Reijn","character":"Sintel","profile_path":"/h.jpg"},{"id":1002,"name":"Thom Hoffman"}]},""" +
+                    """"credits":{"cast":[{"id":1001,"name":"Halina Reijn","character":"Sintel","profile_path":"/h.jpg"},{"id":1002,"name":"Thom Hoffman"},{"id":1001,"name":"Halina Reijn","character":"Her mother"}]},""" +
                     """"recommendations":{"results":[{"id":133701,"title":"Tears of Steel","release_date":"2012-09-26"}]}}""",
             ),
             Kind.MOVIE,

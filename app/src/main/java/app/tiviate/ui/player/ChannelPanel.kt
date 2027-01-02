@@ -217,6 +217,8 @@ fun ChannelPanel(
     val listState = rememberLazyListState(initialFirstVisibleItemIndex = (initialIndex - 3).coerceAtLeast(0))
     val rowFocus = remember { FocusRequester() }
     var focused by remember { mutableStateOf<ChannelEntity?>(current) }
+    // Play review (Jon Blacksmith): a guide without a single programme for the channel leaves its column out, as no guide does.
+    val emptyGuides = remember { androidx.compose.runtime.mutableStateListOf<String>() }
     // Each row's focus handle, to give the focus back to the row the channel menu was opened on.
     val rowHandles = remember(category) { HashMap<Long, FocusRequester>() }
     val now = rememberNow()
@@ -400,7 +402,7 @@ fun ChannelPanel(
                             KeyEventType.KeyDown -> when (e.key) {
                                 Key.DirectionLeft -> { onOpenRail(); true }
                                 // Into the focused channel's programmes (as soon as they're listed); a channel without a guide: Right goes on as before.
-                                Key.DirectionRight -> (programmes && focused?.epgRef != null).also { if (it) holdScope.launch { focusSoon(programmeFocus) } }
+                                Key.DirectionRight -> (programmes && focused?.epgRef != null && focused?.epgRef !in emptyGuides).also { if (it) holdScope.launch { focusSoon(programmeFocus) } }
                                 Key.DirectionUp, Key.DirectionDown -> {
                                     val delta = if (e.key == Key.DirectionUp) -1 else 1
                                     if (e.nativeKeyEvent.repeatCount == 0) { firstStep.set(true); hold.start(delta, holdScope) }
@@ -443,12 +445,13 @@ fun ChannelPanel(
             }
         }
         if (!categoriesFocused) focused?.let { ch ->
-            if (programmes && ch.epgRef != null) {
+            if (programmes && ch.epgRef != null && ch.epgRef !in emptyGuides) {
                 val badges = if (ch.id == current?.id) currentBadges else emptyList()
                 ProgrammeColumn(
                     ch, now, programmeFocus, showDescription && !descriptionUnderVideo, { playable(ch, it) }, { onProgramme(ch, it) },
                     onLeft = { runCatching { rowHandles[ch.id]?.requestFocus() } },
                     onAbout = { about = it },
+                    onEmpty = { emptyGuides += ch.epgRef },
                     width = if (descriptionUnderVideo) screenWidth * PreviewLayout.PROGRAMMES else 360.dp,
                     badges = if (descriptionUnderVideo && showDescription) emptyList() else badges,
                 )
@@ -518,6 +521,7 @@ private fun ProgrammeColumn(
     playable: (app.tiviate.data.db.ProgrammeEntity) -> Boolean, onPick: (app.tiviate.data.db.ProgrammeEntity) -> Unit, onLeft: () -> Unit,
     /** The programme described (the focused one, else the one on now), for a description shown elsewhere. */
     onAbout: (app.tiviate.data.db.ProgrammeEntity?) -> Unit = {},
+    onEmpty: () -> Unit = {},
     width: androidx.compose.ui.unit.Dp = 360.dp,
     /** Discussion #173: the playing stream's tags, when [channel] is the one playing. */
     badges: List<String> = emptyList(),
@@ -531,6 +535,7 @@ private fun ProgrammeColumn(
         delay(250) // held Up/Down in the channels: only the row the focus rests on asks the guide
         val back = if (archive) (channel.catchupDays?.takeIf { it > 0 } ?: app.tiviate.core.catchup.Catchup.DEFAULT_DAYS).coerceAtMost(7) * 86_400_000L else 0L
         list = graph.db.epg().programmesFor(listOf(ref), now - back, now + 24 * 3_600_000L)
+        if (list.isEmpty()) onEmpty()
     }
     // GitHub #153: while an archived programme of this channel plays, the list starts on it, not on what's live.
     val playing by graph.player.current.collectAsState()

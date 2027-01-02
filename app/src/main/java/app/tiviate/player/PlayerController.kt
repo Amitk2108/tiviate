@@ -215,12 +215,18 @@ class PlayerController(
                     it.onArchiveIgnored = ::archiveIgnored
                     it.onNotice = { text -> notices.tryEmit(text) }
                     syncSubtitleOffset()
+                    if (it.restartedTwice()) softwareAfterRestarts()
                 }
             }
             val created = java.util.concurrent.CompletableFuture<Media3Engine>()
             Handler(Looper.getMainLooper()).post { created.complete(engine) }
             return created.get()
         }
+
+    private fun softwareAfterRestarts() {
+        scope.launch { settingsStore.update { it.copy(preferSoftwareDecoder = true) } }
+        android.widget.Toast.makeText(context, app.tiviate.ui.t("This device restarted twice while changing channels. The software video decoder is now on.") + " (${app.tiviate.ui.t("Settings")} → ${app.tiviate.ui.t("Playback")})", android.widget.Toast.LENGTH_LONG).show()
+    }
 
     init {
         scope.launch {
@@ -413,7 +419,8 @@ class PlayerController(
         catchupUserAgent = playlist?.userAgent
         engine.play(
             urls.first(), headers(channel), userAgent(channel, playlist?.userAgent), "${channel.stableKey}@$startMs",
-            drm = DrmSupport.of(channel), alternatives = urls.drop(1),
+            // GitHub #244: an archive link rarely shows that it is DASH; the playlist says so for the channel.
+            drm = DrmSupport.of(channel), manifestMime = StreamType.mimeFromUrl(urls.first()) ?: DrmSupport.mime(channel.manifestType), alternatives = urls.drop(1),
         )
         followRow(channel)
         return true

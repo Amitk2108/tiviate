@@ -111,7 +111,8 @@ object TmdbJson {
         }
         r.endObject()
         return TmdbDetails(
-            id, imdb, overview, backdrop, poster, cast.filter { it.name.isNotEmpty() }, recs.filter { it.title.isNotEmpty() },
+            // TMDB lists someone once per part they play: twice in the row of photos closes the app.
+            id, imdb, overview, backdrop, poster, cast.filter { it.name.isNotEmpty() }.distinctBy { it.id }, recs.filter { it.title.isNotEmpty() },
             certification = ratings[country.uppercase()] ?: ratings["US"],
         )
     }

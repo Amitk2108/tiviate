@@ -56,6 +56,9 @@ class StalkerPortal(private val http: OkHttpClient, private val zone: () -> Stri
         )
         return when {
             said?.status == 2 && StalkerBox.credentials(box) == null -> "This portal asks for a username and password. Add the ones your provider gave you to this playlist."
+            said?.otherDevice == true && said.status != 0 ->
+                "The portal knows this MAC address with another Device ID" + (reason?.let { " (it says: \"$it\")" }.orEmpty()) +
+                    ". Another app or box used it before. Add that Device ID under Edit playlist → Advanced, or ask your provider to reset the box."
             reason != null && said.status != 0 -> "The portal refused this box: $reason"
             else -> "The portal sent no channels for this MAC address. Check the MAC your provider registered."
         }

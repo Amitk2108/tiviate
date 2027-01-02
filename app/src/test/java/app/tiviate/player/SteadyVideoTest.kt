@@ -92,6 +92,30 @@ class OrderedCodecTest {
         assertTrue("$shown pictures in 10 s", shown > 500)
     }
 
+    /** Six reports on 1.6.4 (749 to 869): it gave its few buffers at once, then nothing for 200 ms, and most pictures came too late. */
+    @Test
+    fun aDecoderSlowToUseItsBuffersAgainIsNotKeptWaiting() {
+        val free = ArrayDeque(listOf(0L, 0L, 0L)) // when each buffer can hold a picture again
+        var next = 0L
+        val few = Proxy.newProxyInstance(javaClass.classLoader, arrayOf(MediaCodecAdapter::class.java)) { _, method, args ->
+            when (method.name) {
+                "dequeueOutputBufferIndex" -> if ((free.firstOrNull() ?: Long.MAX_VALUE) > now) MediaCodec.INFO_TRY_AGAIN_LATER
+                    else { free.removeFirst(); (args[0] as MediaCodec.BufferInfo).set(0, 1, next++ * 40_000, 0); 0 }
+                "releaseOutputBuffer" -> { free += now + 30; null }
+                else -> null
+            }
+        } as MediaCodecAdapter
+        val c = OrderedCodec(few, { 4 }, { now })
+        var shown = 0
+        for (t in 0L until 10_000 step 10) {
+            now = t
+            if (c.dequeueOutputBufferIndex(MediaCodec.BufferInfo()) < 0) continue
+            c.releaseOutputBuffer(0, true)
+            shown++
+        }
+        assertTrue("$shown pictures in 10 s", shown > 250)
+    }
+
     @Test
     fun aSeekForgetsWhatWasKept() {
         given += listOf(40L, 0)

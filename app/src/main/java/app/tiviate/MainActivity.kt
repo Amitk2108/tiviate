@@ -249,6 +249,10 @@ class TiviateActivity : ComponentActivity() {
         if (playingInBackground) graph.player.consumeSleepDue()
         // Before super.onStart(): the screens' start effects run in it and may tune the channel left playing (#86).
         graph.player.foreground = true
+        app.tiviate.data.db.DamageGuard.restart = {
+            startActivity(android.content.Intent.makeRestartActivityTask(componentName))
+            Runtime.getRuntime().exit(0)
+        }
         super.onStart()
         // Settings → Sync: the other devices' changes come in when the app opens.
         graph.deviceSync.auto()
@@ -265,6 +269,7 @@ class TiviateActivity : ComponentActivity() {
 
     override fun onStop() {
         super.onStop()
+        app.tiviate.data.db.DamageGuard.restart = null
         if (!isChangingConfigurations) wasHidden = true
         app.tiviate.ui.phone.Rotation.release()
         // Free the provider connection (many accounts allow only one) whenever the app leaves the screen,

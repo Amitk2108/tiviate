@@ -445,6 +445,14 @@ class JerkWatchTest {
     }
 
     @Test
+    fun soundFarBehindItsPictureIsNoticed() {
+        assertEquals("report 874: 919 left out, none played, nothing loaded", true, soundFarBehind(0, 919, 0))
+        assertEquals("the sound before the start of an HLS part, the rest is loaded", false, soundFarBehind(0, 300, 6_000))
+        assertEquals("it plays", false, soundFarBehind(40, 300, 0))
+        assertEquals("a second or two at the start", false, soundFarBehind(0, 60, 0))
+    }
+
+    @Test
     fun aPictureThatJerksIsNoticedOnce() {
         assertEquals("7 of 60 pictures shown, as on ex58's TV", 20, jerksAfter(shown = 7, late = 53))
         assertEquals("every picture shown", null, jerksAfter(shown = 50, late = 0))

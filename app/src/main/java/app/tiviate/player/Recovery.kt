@@ -3,6 +3,13 @@ package app.tiviate.player
 import androidx.media3.common.MimeTypes
 import androidx.media3.common.PlaybackException
 
+/**
+ * How long a channel may load before it is started again. HLS and DASH come in pieces, each asked for by itself, and a list
+ * that stops is found out by the player: with "after 5 s" a slow source never got to its first picture, and one whose next
+ * piece came late began again and again (GitHub #230, reports 796 and 797).
+ */
+fun stuckLimitMs(settingSec: Int, inPieces: Boolean): Long = maxOf(settingSec * 1_000L, if (inPieces) 15_000L else 0L)
+
 /** Exponential backoff for reconnecting a failed stream: 1, 2, 4, 8, 16 s, then give up. */
 class RetryPolicy(private val delaysMs: List<Long> = listOf(1_000, 2_000, 4_000, 8_000, 16_000)) {
     fun nextDelay(attempt: Int): Long? = delaysMs.getOrNull(attempt)
@@ -171,6 +178,18 @@ class FrozenPictureWatch(private val limitMs: Long = 6_000) {
  */
 fun picturesBeforeStart(taken: Int, shown: Int, leftOut: Int): Boolean = taken >= 50 && shown <= 1 && leftOut * 10 >= taken * 9
 
+/**
+ * Reports 753 and 779 (recordings from an archive): the stream's second picture is due [gapMs] after its first, while the sound
+ * goes on. The decoder is full and waits, as it should: started again, the same wait began again. Not for longer than a minute.
+ */
+fun nextPictureNotDue(shown: Int, gapMs: Long, playedMs: Long): Boolean = shown <= 1 && gapMs in 5_000L..60_000L && playedMs < gapMs + 6_000
+
+/**
+ * Report 874: a live stream's sound is stamped far behind its picture (a minute, say). All of it lies before the place playback
+ * starts at and is left out, so nothing counts as loaded and the channel never starts, however often it is tried again.
+ */
+fun soundFarBehind(soundOut: Int, soundLeftOut: Int, loadedMs: Long): Boolean = soundOut == 0 && soundLeftOut >= 150 && loadedMs < 500
+
 enum class StuckDecoder { PICTURE, SOUND }
 
 /**
@@ -217,6 +236,12 @@ class JerkWatch(private val spanMs: Long = 10_000) {
         return reported
     }
 }
+
+/**
+ * Twenty bad seconds in a channel that otherwise plays well: 20 of 72 reports of a jerking picture were that, one of them
+ * after seven hours with one picture in a thousand missing (737). Written in the log, not sent.
+ */
+fun oneBadMoment(shown: Int, late: Int): Boolean = late * 20L < shown
 
 /**
  * GitHub #170 (Lenovo TB138FC, a 1080i50 TS channel): the tablet's video decoder handed its pictures back in the order they

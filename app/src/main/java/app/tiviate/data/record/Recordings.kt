@@ -45,6 +45,9 @@ object Recordings {
     fun folders(context: Context): List<File> =
         context.getExternalFilesDirs(Environment.DIRECTORY_MOVIES).filterNotNull().ifEmpty { listOf(File(context.filesDir, "recordings")) }
 
+    /** A recording ends before it takes the last of the storage. */
+    const val KEEP_FREE = 150L shl 20
+
     fun freeBytes(dir: File): Long = runCatching { dir.mkdirs(); StatFs(dir.path).availableBytes }.getOrDefault(0)
 
     /**
@@ -295,6 +298,8 @@ object Recordings {
 
 /** A queued download the viewer stopped ([Recordings.stop]). */
 internal class StoppedByViewer : Exception()
+/** Not an IOException: those count as a dropped connection, and the stream is asked for again. */
+internal class DiskFull : Exception("The storage is full")
 
 /** Runs one recording in the foreground (a notification shows while it records). */
 class RecordingWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
@@ -385,6 +390,8 @@ class RecordingWorker(context: Context, params: WorkerParameters) : CoroutineWor
                 bytes = before + total // first: what was just written counts when the viewer stops it
                 if (id in Recordings.stopping) throw StoppedByViewer()
                 val now = System.currentTimeMillis()
+                // A disk filled to the last byte closed Tiviate: nothing else could be saved either (report 818).
+                if (now - lastSaved > 5_000 && Recordings.freeBytes(dir) in 1 until Recordings.KEEP_FREE) throw DiskFull()
                 if (now - lastSaved > 5_000) { lastSaved = now; kotlinx.coroutines.runBlocking { dao.setFile(id, file?.path, bytes) } }
             }
             bytes = before + if (download != null && archive) {
@@ -430,13 +437,13 @@ class RecordingWorker(context: Context, params: WorkerParameters) : CoroutineWor
             }
             throw e
         } catch (e: Exception) {
-            val why = e.message?.let(Recordings::reasonForLog)
+            val why = (if (e is DiskFull) "ENOSPC" else e.message)?.let(Recordings::reasonForLog)
             val line = "stopped after ${bytes / 1_048_576} MB: ${e.javaClass.simpleName}${why?.let { " ($it)" }.orEmpty()}"
             // Only what is Tiviate's own to fix goes to the developer by itself: not a protected channel, a server's refusal (report 495) or a full disk (726).
             if (why != null && (why.startsWith("HTTP ") || "is encrypted" in why || "ENOSPC" in why)) app.tiviate.data.EventLog.note("Recording", line)
             else app.tiviate.data.EventLog.problem("Recording", line)
             dao.setFile(id, file?.path, bytes)
-            dao.setStatus(id, if (bytes > 0 && download == null) RecordingStatus.DONE else RecordingStatus.FAILED, e.message ?: t("Recording failed"))
+            dao.setStatus(id, if (bytes > 0 && download == null) RecordingStatus.DONE else RecordingStatus.FAILED, if (e is DiskFull) t("The storage is full") else e.message ?: t("Recording failed"))
         }
         return Result.success()
     }

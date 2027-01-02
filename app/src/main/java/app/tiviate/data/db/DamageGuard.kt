@@ -13,7 +13,8 @@ import org.json.JSONObject
  * What happens when SQLite reports the database damaged. Room's own answer closes it and deletes the file: every playlist
  * gone, then Tiviate closing on "connection is closed" (reports 337 and 483). Here the database is checked first. One
  * that is whole stays, and the search index (where damage that leaves the rest whole sits) is built again. One that
- * isn't has its small tables written out before it goes, and [restoreRescued] brings them back at the next start.
+ * isn't has its small tables written out before it goes, and [restoreRescued] brings them back at the next start, which
+ * comes at once while Tiviate is on the screen ([restart]).
  */
 internal class DamageGuard(private val context: Context) : SupportSQLiteOpenHelper.Factory {
     private val prefs get() = context.getSharedPreferences("db_damage", Context.MODE_PRIVATE)
@@ -35,6 +36,8 @@ internal class DamageGuard(private val context: Context) : SupportSQLiteOpenHelp
                 if (keep(db)) return
                 rescue(db)
                 room.onCorruption(db)
+                // What was being read would end on "connection is closed" and close Tiviate (reports 788 and 863).
+                restart?.invoke()
             }
         }
         return FrameworkSQLiteOpenHelperFactory().create(
@@ -78,6 +81,8 @@ internal class DamageGuard(private val context: Context) : SupportSQLiteOpenHelp
 
     companion object {
         const val RESCUE = "rescued-setup.json"
+        /** Starts Tiviate again; set while it is on the screen. */
+        @Volatile var restart: (() -> Unit)? = null
         private const val REBUILD = "rebuild_search_index"
 
         /** At start: a setup saved from a damaged database goes into the new one, and its playlists load again. */

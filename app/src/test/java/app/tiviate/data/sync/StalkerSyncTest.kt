@@ -120,8 +120,13 @@ class StalkerSyncTest {
         suspend fun reason(): String? = try { syncer.sync(playlist()); null } catch (e: SyncException) { e.message }
         h.routes["/portal.php?type=stb&action=get_profile"] = { answer("""{"status":2,"msg":"Login"}""") }
         assertTrue(reason().orEmpty().contains("username and password"))
-        h.routes["/portal.php?type=stb&action=get_profile"] = { answer("""{"status":1,"msg":"Device conflict<br>00:1A:79:00:00:01"}""") }
-        assertEquals("The portal refused this box: Device conflict •", reason())
+        h.routes["/portal.php?type=stb&action=get_profile"] = { answer("""{"status":1,"msg":"Not paid<br>00:1A:79:00:00:01"}""") }
+        assertEquals("The portal refused this box: Not paid •", reason())
+        // GitHub #142: what is wrong stands in "msg" only.
+        h.routes["/portal.php?type=stb&action=get_profile"] = {
+            answer("""{"status":1,"msg":"device conflict - device_id mismatch","block_msg":"Your STB is damaged.<br>Call the provider."}""")
+        }
+        assertTrue(reason(), reason().orEmpty().contains("another Device ID (it says: \"Your STB is damaged. Call the provider.\")"))
         h.routes["/portal.php?type=stb&action=get_profile"] = { answer("""{"id":"1"}""") }
         assertTrue(reason().orEmpty().contains("MAC"))
     }

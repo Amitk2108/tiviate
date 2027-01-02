@@ -57,9 +57,10 @@ data class StalkerGuideEntry(val title: String, val description: String?, val st
 
 /**
  * What the portal says about the box (get_profile). [status] as the portal's own page reads it: 0 let in, 1 refused, 2 a
- * login and password wanted. [message]: its reason, in its own words.
+ * login and password wanted. [message]: its reason, in its own words. [otherDevice]: the portal knows this MAC with another
+ * Device ID. It then shows viewers "Your STB is damaged", and the real reason only beside it (GitHub #142).
  */
-data class StalkerProfile(val status: Int?, val message: String?)
+data class StalkerProfile(val status: Int?, val message: String?, val otherDevice: Boolean = false)
 
 /** One page of a portal list and how many items the whole list has. */
 data class StalkerPage<T>(val items: List<T>, val total: Int?, val perPage: Int?)
@@ -163,8 +164,11 @@ object StalkerJson {
                 else -> false
             }
         }
-        StalkerProfile(status, (blocked ?: message)?.replace(TAGS, " ")?.replace(SPACES, " ")?.trim()?.take(200)?.ifEmpty { null })
+        StalkerProfile(status, (blocked ?: message)?.replace(TAGS, " ")?.replace(SPACES, " ")?.trim()?.take(200)?.ifEmpty { null },
+            otherDevice = message?.let { OTHER_DEVICE.containsMatchIn(it) } == true || blocked?.contains("STB is damaged", ignoreCase = true) == true)
     }
+
+    private val OTHER_DEVICE = Regex("device[ _]conflict|device_id\\d? mismatch", RegexOption.IGNORE_CASE)
 
     private val TAGS = Regex("<[^>]*>")
     private val SPACES = Regex("\\s+")

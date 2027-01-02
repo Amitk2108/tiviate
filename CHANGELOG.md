@@ -2,6 +2,37 @@
 
 All notable changes to Tiviate. Versions follow `versionName` in `app/build.gradle.kts`.
 
+## 1.6.5 — 2027-01-02
+
+### New
+- **More room in the channel list** (by mail): a channel without guide programmes no longer shows an empty programme column.
+- **Boxes that restart while channels change** (discussion #224): TVphile notices it at the next start. The second time within an
+  hour it turns the software video decoder on and says so. Settings → Playback has the switch.
+
+### Changed
+- **Fewer problem reports**: one bad moment in a channel that otherwise plays well, a hung player that a new one cured, a full
+  disk or a lost connection during an update are written in the log, not sent.
+
+### Fixed
+- **Jerking on channels whose pictures are put back in order** (reports 749, 762, 774, 805, 861, 869): a slow decoder was kept
+  waiting for pictures it couldn't give yet. It isn't any more, and a channel that still jerks goes on without the sorting.
+- **HLS channels that stop after a few minutes** (GitHub #238) although the buffer says 5 s: their parts are a little shorter
+  than their list says, and the difference counted as loaded. TVphile now counts what has really arrived.
+- **Films with an odd picture size** (reports 585, 808), 720×405 for example, didn't play at all: Android's decoders refuse it.
+- **Slow channels with a short restart time** (GitHub #230, reports 796, 797): "Restart a channel stuck loading after 5 s" now
+  waits at least 15 s on channels that come in pieces (HLS and DASH). An .mpd link that is really an HLS list plays too.
+- **A recording of the archive whose picture starts later than its sound** (reports 753, 779) is waited for, not started again and again.
+- **Android's software decoder that takes pictures and gives none** (reports 810, 812): another decoder takes the channel.
+- **The archive of protected DASH channels** (GitHub #244): the player was not told the stream's type.
+- **After a damaged database** (reports 788, 863) the app starts again by itself and no longer closes on "connection is closed".
+- **A damaged settings file** (report 864) closed the app at every start. It now begins with the default settings.
+- **A recording that fills the storage** (report 818) stops while there is still 150 MB free, and says why.
+- **Live channels whose sound is stamped far behind the picture** (report 874) never started. The second player takes them now.
+- **TVphile stood still for seconds after the guide loaded** on big playlists (Google Play): channels are matched to their guide
+  in the background now.
+- **A film's page closed the app** when the cast names an actor twice.
+- **Stalker portals that refuse another device** (GitHub #142) say so, and where the Device ID is set.
+
 ## 1.6.4 — 2027-01-01
 
 ### New

@@ -1494,7 +1494,16 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
 
         fun create(context: Context): SettingsStore = forFile(context.preferencesDataStoreFile("settings"))
 
-        fun forFile(file: File): SettingsStore = SettingsStore(PreferenceDataStoreFactory.create(produceFile = { file }))
+        fun forFile(file: File): SettingsStore = SettingsStore(
+            PreferenceDataStoreFactory.create(
+                // Report 864: a damaged settings file closed Tiviate at every start. The playlists are not in it.
+                corruptionHandler = androidx.datastore.core.handlers.ReplaceFileCorruptionHandler {
+                    EventLog.note("Settings", "the settings file is damaged: back to the defaults")
+                    androidx.datastore.preferences.core.emptyPreferences()
+                },
+                produceFile = { file },
+            ),
+        )
     }
 }
 

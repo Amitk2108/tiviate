@@ -360,7 +360,10 @@ class EpgLinker(
     private val idOnly: Boolean = false,
 ) {
 
-    suspend fun relink(playlistId: Long) {
+    /** Off the caller's thread: Settings calls it from the screen's, and matching thousands of names froze the app (Google Play, 1.5.0). */
+    suspend fun relink(playlistId: Long) = withContext(Dispatchers.Default) { relinkHere(playlistId) }
+
+    private suspend fun relinkHere(playlistId: Long) {
         val sources = db.epg().sourcesFor(playlistId)
         if (sources.isEmpty()) return
         // A guide with programmes for a channel wins over one that only names it (GitHub issue #9: a playlist's
@@ -395,7 +398,7 @@ class EpgLinker(
         }
         left.forEach { link(it, copies[NameNormalizer.normalize(it.name)]) }
         if (updates.isEmpty()) return
-        // Off the main thread: Settings relinks from it, and this transaction blocks (a crash, GitHub discussion #50).
+        // This transaction blocks its thread: not one of the few that compute.
         withContext(Dispatchers.IO) { db.runInTransaction { for ((id, ref, icon) in updates) db.channels().setEpgBlocking(id, ref, icon) } }
     }
 

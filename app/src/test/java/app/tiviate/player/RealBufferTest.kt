@@ -36,6 +36,34 @@ class RealBufferTest {
         assertFalse(goesOn(24_000))
     }
 
+    /** GitHub #238: parts of 6.00 s that their list calls 6.09 s. After 56 of them 5.2 s "were loaded" and nothing was there. */
+    @Test
+    fun partsShorterThanTheirListSaysDontAddUp() {
+        val control = RealLoadControl(BufferPreset.SMALL, 64 shl 20)
+        val player = PlayerId("test")
+        val timeline = SinglePeriodTimeline(C.TIME_UNSET, false, true, true, null, MediaItem.fromUri("http://tv.example/a.m3u8"))
+        val period = MediaSource.MediaPeriodId(timeline.getUidOfPeriod(0))
+        val position = 336_000L
+        fun asked(loadedMs: Long) = LoadControl.Parameters(player, timeline, period, position * 1_000, loadedMs * 1_000, 1f, true, true, C.TIME_UNSET, C.TIME_UNSET)
+        control.onPrepared(player)
+        assertFalse("as it was: enough, by the list", control.shouldContinueLoading(asked(5_194)))
+        assertTrue(control.shouldStartPlayback(asked(5_194)))
+        control.arrived = Arrived().apply { untilUs = position * 1_000 }
+        assertTrue("nothing is there: load", control.shouldContinueLoading(asked(5_194)))
+        assertFalse("and wait for it", control.shouldStartPlayback(asked(5_194)))
+        control.arrived.untilUs = (position + 2_500) * 1_000
+        assertTrue(control.shouldStartPlayback(asked(11_000)))
+    }
+
+    @Test
+    fun whatArrivedOnlyEverTakesFromTheList() {
+        assertEquals("nothing known yet", 9_000_000, reallyLoadedUs(9_000_000, 5_000_000, C.TIME_UNSET))
+        assertEquals("the list says less", 9_000_000, reallyLoadedUs(9_000_000, 5_000_000, 60_000_000))
+        assertEquals(4_000_000, reallyLoadedUs(9_000_000, 5_000_000, 9_000_000))
+        assertEquals("a picture's time apart", 0, reallyLoadedUs(9_000_000, 5_000_000, 4_960_000))
+        assertEquals("a clock that jumped back, or a seek", 9_000_000, reallyLoadedUs(9_000_000, 5_000_000, 1_000_000))
+    }
+
     @Test
     fun aStopIsSeenOnceWhenTheDecodersGetNothing() {
         val w = EmptyBufferWatch()

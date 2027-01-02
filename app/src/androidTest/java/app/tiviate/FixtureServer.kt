@@ -204,6 +204,21 @@ class FixtureServer {
                     path == "/livets.m3u" -> MockResponse().setBody("#EXTM3U\n#EXTINF:-1 group-title=\"News\",Live TS\n${url("/live/plain/1.ts")}\n")
                     // GitHub #150: the same live channel with a guide, for the info bar's programme line next to the seek bar.
                     path == "/livetsguide.m3u" -> MockResponse().setBody("#EXTM3U url-tvg=\"${url("/epg.xml")}\"\n#EXTINF:-1 tvg-id=\"ch0\" group-title=\"News\",Live TS\n${url("/live/plain/1.ts")}\n")
+                    // GitHub #238: parts of 1 s in a list that says 4 s for each.
+                    path == "/short/index.m3u8" -> MockResponse().setBody(
+                        "#EXTM3U\n#EXT-X-VERSION:3\n#EXT-X-TARGETDURATION:4\n#EXT-X-MEDIA-SEQUENCE:0\n" + (0 until 30).joinToString("") { "#EXTINF:4.0,\n$it.ts\n" } + "#EXT-X-ENDLIST\n",
+                    )
+                    // Report 874: the sound's times lie a minute behind the picture's; sent at the speed of a live channel.
+                    path == "/behind.m3u" -> MockResponse().setBody("#EXTM3U\n#EXTINF:-1 group-title=\"News\",Behind\n${url("/live/behind/1.ts")}\n")
+                    path == "/live/behind/1.ts" -> MockResponse().setHeader("Content-Type", "video/mp2t")
+                        .setBody(okio.Buffer().apply { write(assets.open("fixture/behind/behind.ts").use { it.readBytes() }) })
+                        .throttleBody(24 * 1024, 1, java.util.concurrent.TimeUnit.SECONDS)
+                    path.startsWith("/short/") -> {
+                        val (size, from) = assets.open("fixture/short/index.m3u8").bufferedReader().use { it.readLines() }.filter { it.startsWith("#EXT-X-BYTERANGE:") }
+                            .get(path.substringAfterLast('/').substringBefore('.').toInt()).substringAfter(':').split('@').map(String::toInt)
+                        MockResponse().setHeader("Content-Type", "video/mp2t")
+                            .setBody(okio.Buffer().write(assets.open("fixture/short/parts.ts").use { it.readBytes() }, from, size))
+                    }
                     // GitHub #174 (Phoenix TV): a ".php" link whose server sends a page asking for its app to an "ExoPlayerLib" User-Agent.
                     path == "/agent.m3u" -> MockResponse().setBody("#EXTM3U\n#EXTINF:-1 group-title=\"News\",Agent Check\n${url("/agent/live.php")}\n")
                     path == "/agent/live.php" && request.getHeader("User-Agent").orEmpty().contains("ExoPlayerLib") ->
@@ -384,6 +399,9 @@ class FixtureServer {
                     // As the Fire TV reports' channels: live MPEG-TS links (2923.ts), not HLS.
                     path == "/bigts.m3u" -> MockResponse().setBody(bigPlaylist(guide = true, ts = true))
                     path == "/bigguide.xml" -> MockResponse().setBody(guide((1..BIG_COUNT).map { "b$it" to "Big $it" }, programmes = BIG_GUIDE_PROGRAMMES))
+                    // A guide that names its channel and has no programme for it.
+                    path == "/namesonly.m3u" -> MockResponse().setBody("#EXTM3U url-tvg=\"${url("/namesonly.xml")}\"\n#EXTINF:-1 tvg-id=\"ch0\" group-title=\"News\",Live TS\n${url("/live/plain/1.ts")}\n")
+                    path == "/namesonly.xml" -> MockResponse().setBody(guide(listOf("ch0" to "Live TS"), programmes = 0))
                     path == "/epg.xml" -> if (failGuide) MockResponse().setResponseCode(404) else MockResponse().setBody(guide())
                     path.startsWith("/hls/") -> if (failStreams) MockResponse().setResponseCode(404) else asset("fixture" + path)
                     // A Stalker stream server that only serves MAG boxes (Reddit, r/Tiviate: "channels load but won't play").

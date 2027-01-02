@@ -1,6 +1,7 @@
 package app.tiviate.player
 
 import android.media.MediaCodec
+import android.media.MediaFormat
 import android.os.SystemClock
 import androidx.media3.common.Format
 import androidx.media3.common.MimeTypes
@@ -27,6 +28,8 @@ import androidx.media3.exoplayer.video.MediaCodecVideoRenderer
  *   takes pictures in and gives none out (reports 500, 532, 553, 564, 580, 584, 615, 621).
  * - [keepOverSize] is asked before the last channel's decoder is kept for a channel with a picture of another size.
  * - Every picture gets a refresh of the screen of its own ([OwnRefresh]); [refreshNs] is how long one takes.
+ * - The decoder is told an even size. Many refuse to start with an odd one, as a 720×405 file says of itself (reports 585,
+ *   808); the real size comes from the pictures.
  */
 @UnstableApi
 internal class SteadyVideoRenderer(
@@ -39,6 +42,18 @@ internal class SteadyVideoRenderer(
     private val ownRefresh = OwnRefresh()
     /** Until the channel's first format: another size after that is another quality of the same stream. */
     private var channelStarts = false
+
+    override fun getMediaFormat(
+        format: Format, codecMimeType: String, codecMaxValues: CodecMaxValues, codecOperatingRate: Float,
+        deviceNeedsNoPostProcessWorkaround: Boolean, tunnelingAudioSessionId: Int,
+    ): MediaFormat = super.getMediaFormat(
+        format, codecMimeType, codecMaxValues, codecOperatingRate, deviceNeedsNoPostProcessWorkaround, tunnelingAudioSessionId,
+    ).apply {
+        if (format.width > 0 && format.height > 0) {
+            setInteger(MediaFormat.KEY_WIDTH, format.width + format.width % 2)
+            setInteger(MediaFormat.KEY_HEIGHT, format.height + format.height % 2)
+        }
+    }
 
     /** Media3 would leave out a picture that falls on the refresh of the one before. */
     override fun shouldSkipBuffersWithIdenticalReleaseTime(): Boolean = false
@@ -199,10 +214,14 @@ internal class OrderedCodec(
             if (index == MediaCodec.INFO_TRY_AGAIN_LATER) {
                 // A decoder waiting for its buffers back gives no more until it gets one.
                 if (kept.isEmpty() || clock() - lastGivenAt < WAIT_MS) return index
-                // One picture for each one handed on, time after time: it's the buffers. (A stream that stalls gives none.)
-                waits = if (newSinceWait == 1) waits + 1 else 0
-                newSinceWait = 0
-                if (waits >= MAX_WAITS) { most = kept.size - 1; waits = 0 }
+                // No more than a handful of pictures from one wait to the next, time after time: it's the buffers. Not always one
+                // for each one handed on: one that takes a moment to use a buffer again gives all it has at once, and with 200 ms
+                // for every three or four pictures most came too late (reports 749 to 869). A stream that stalls gives none.
+                if (newSinceWait > 0) {
+                    waits = if (newSinceWait <= FEW) waits + 1 else 0
+                    newSinceWait = 0
+                    if (waits >= MAX_WAITS) { most = minOf(kept.size, most) - 1; waits = 0 }
+                }
                 break
             }
             val picture = index >= 0 && bufferInfo.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM == 0
@@ -237,6 +256,7 @@ internal class OrderedCodec(
     private companion object {
         const val WAIT_MS = 200L
         const val MAX_WAITS = 3
+        const val FEW = 8
     }
 }
 

@@ -92,15 +92,21 @@ internal object SentPictures {
     /** Some had an earlier time than the one sent before: the stream says that its pictures are to be put in order. */
     @Volatile var reordered = false
     private var lastUs = C.TIME_UNSET
+    private var firstUs = Long.MAX_VALUE
+    private var secondUs = Long.MAX_VALUE
+
+    /** How long after the stream's first picture the next one is to be shown. */
+    val firstGapMs: Long get() = if (secondUs == Long.MAX_VALUE) 0 else (secondUs - firstUs) / 1_000
 
     fun reset() { fields = false; newStream() }
 
     /** The decoder gets another stream, on the playback thread; [fields] may be known by then. */
-    fun newStream() { seen = false; reordered = false; lastUs = C.TIME_UNSET }
+    fun newStream() { seen = false; reordered = false; lastUs = C.TIME_UNSET; firstUs = Long.MAX_VALUE; secondUs = Long.MAX_VALUE }
 
     fun onPicture(timeUs: Long) {
         if (lastUs != C.TIME_UNSET && lastUs - timeUs in 1L until 1_000_000L) reordered = true
         lastUs = timeUs
+        if (timeUs < firstUs) { secondUs = firstUs; firstUs = timeUs } else if (timeUs in firstUs + 1 until secondUs) secondUs = timeUs
         seen = true
     }
 

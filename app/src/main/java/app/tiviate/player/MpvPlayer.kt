@@ -89,7 +89,7 @@ internal class MpvPlayer(private val context: Context) {
     private fun giveUp() {
         stuck = true
         surface = null
-        app.tiviate.data.EventLog.problem("Player", "The second player stopped answering; the usual player takes the channels")
+        app.tiviate.data.EventLog.note("Player", "The second player stopped answering; the usual player takes the channels")
         val m = mpv ?: return
         worker.execute { runCatching { m.command(arrayOf("stop")); m.setPropertyString("vo", "null"); m.setOptionString("force-window", "no"); m.detachSurface() }.onSuccess { stuck = false } }
     }

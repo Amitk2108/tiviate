@@ -83,9 +83,11 @@ fun UpdateDialog(release: Release, onClose: () -> Unit) {
                         }.onFailure { e ->
                             if (e is kotlinx.coroutines.CancellationException) throw e // left with Back (reports 576, 577): no fault
                             // Report 477: the update "won't install", and the log said nothing; and this said "check", not download.
-                            app.tiviate.data.EventLog.problem("Update", "download or install failed: ${e.javaClass.simpleName} ${e.message.orEmpty().take(120)}")
+                            val what = "download or install failed: ${e.javaClass.simpleName} ${e.message.orEmpty().take(120)}"
+                            // The connection or a full disk (reports 827, 829, 835 to 837): the viewer is told, nothing to report.
+                            if (e is java.io.IOException) app.tiviate.data.EventLog.note("Update", what) else app.tiviate.data.EventLog.problem("Update", what)
                             progress = null
-                            message = t("Couldn't download the update. Check the connection and try again.")
+                            message = if ("ENOSPC" in e.message.orEmpty()) t("The storage is full") else t("Couldn't download the update. Check the connection and try again.")
                         }
                     }
                 }, modifier = Modifier.focusRequester(install), primary = true, tag = "update_install")

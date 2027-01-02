@@ -9,6 +9,7 @@ import app.tiviate.data.SettingsStore
 import app.tiviate.data.backup.Backup
 import java.io.File
 import java.io.RandomAccessFile
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -71,6 +72,19 @@ class DamageGuardTest {
         assertEquals("the search works again", 20, found)
     }
 
+    /** Report 864: it closed Tiviate at every start. */
+    @Test
+    fun aDamagedSettingsFileStartsAgainWithTheDefaults() = runBlocking {
+        val file = File(context.cacheDir, "damaged-settings.preferences_pb")
+        file.writeBytes(ByteArray(64) { 0x55 })
+        val store = SettingsStore.forFile(file)
+        assertEquals(20, store.settings.first().stuckRestartSec)
+        store.update { it.copy(stuckRestartSec = 10) }
+        assertEquals("and saves again", 10, store.settings.first().stuckRestartSec)
+        file.delete()
+        Unit
+    }
+
     @Test
     fun aDamagedDatabaseComesBackWithItsPlaylists() = runBlocking {
         val pid = seed()
@@ -84,7 +98,11 @@ class DamageGuardTest {
         RandomAccessFile(context.getDatabasePath(NAME), "rw").use { f -> f.seek((root - 1) * pageSize); f.write(ByteArray(64) { 0x55 }) }
         db = TiviateDatabase.create(context)
 
+        var restarts = 0
+        DamageGuard.restart = { restarts++ }
         val failure = runCatching { db.channels().allInPlaylist(pid) }.exceptionOrNull()
+        DamageGuard.restart = null
+        assertTrue("Tiviate starts again at once (reports 788 and 863)", restarts > 0)
         assertTrue("reading the channels reports the damage: $failure", failure is SQLiteDatabaseCorruptException)
         val rescued = File(context.filesDir, DamageGuard.RESCUE)
         assertTrue("the playlists were saved before the database went", rescued.exists())
