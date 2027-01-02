@@ -2,6 +2,7 @@ package app.tiviate
 
 import android.view.KeyEvent
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -75,6 +76,33 @@ class CableGuideEdgeTest {
         Remote.hold(KeyEvent.KEYCODE_DPAD_DOWN)
         stillWorks()
         repeat(40) { Remote.press(KeyEvent.KEYCODE_CHANNEL_UP) } // past the top
+        stillWorks()
+    }
+
+    /** A channel with no guide has no show to time: only its name, until the viewer moves to another half hour. */
+    @Test
+    fun aChannelWithoutAGuideShowsNoMadeUpTime() {
+        launch("/ts.m3u")
+        openGuide()
+        stillWorks()
+        rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("guide_cable_channel") }
+        org.junit.Assert.assertFalse("no time for a show that isn't known", rule.onAllNodesWithTagExists("guide_cable_times"))
+        Remote.press(KeyEvent.KEYCODE_MEDIA_FAST_FORWARD) // two hours on: the slot picked there does show
+        rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("guide_cable_times") }
+    }
+
+    /** The biggest guide text with the small preview: the least room the style ever has. */
+    @Test
+    fun theBiggestTextAndTheSmallPreviewStillFit() {
+        launch("/list.m3u")
+        runBlocking { graph.settings.update { it.copy(guideFontSize = app.tiviate.data.FontSize.LARGEST, guideSmallPreview = true) } }
+        openGuide()
+        stillWorks()
+        rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("guide_cable_footer") }
+        fun bounds(tag: String) = rule.onNodeWithTag(tag, useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+        org.junit.Assert.assertEquals(bounds("guide_screen").bottom, bounds("guide_cable_footer").bottom, 1f)
+        org.junit.Assert.assertTrue("the preview's bar shows whole", bounds("guide_preview_channel").bottom <= bounds("guide_cable_header").top + 1f)
+        repeat(5) { Remote.down() }
         stillWorks()
     }
 

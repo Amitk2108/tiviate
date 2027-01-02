@@ -144,6 +144,8 @@ class GuideTest {
     /** GitHub #102: with the smaller preview, the programme's picture beside it was bigger than the video itself. */
     @Test
     fun theProgrammePictureIsNeverBiggerThanTheSmallerPreview() {
+        // The classic cable box style shows the channel's logo there instead of the programme's picture.
+        org.junit.Assume.assumeTrue(androidx.test.platform.app.InstrumentationRegistry.getArguments().getString("cable") != "true")
         runBlocking { graph.settings.update { it.copy(guideSmallPreview = true) } }
         Remote.right()
         rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("guide_preview") }

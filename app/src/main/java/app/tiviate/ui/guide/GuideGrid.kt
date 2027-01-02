@@ -186,7 +186,7 @@ fun GuideRow(
     Row(
         Modifier.fillMaxWidth().height(rowHeight)
             // The selected row: one big yellow frame around the channel and its programmes (drawn over them). The cable
-            // style has no frame: its highlighted cell stands out by colour.
+            // style frames only the channel ([CableChannelCell]) and colours the selected cell.
             .then(if (cable) Modifier else Modifier.padding(vertical = 2.dp))
             .then(
                 when {
@@ -196,7 +196,7 @@ fun GuideRow(
                 },
             ),
     ) {
-        if (cable) CableChannelCell(channel, isPlaying, showNumber, favorite, channelWidth, number)
+        if (cable) CableChannelCell(channel, isPlaying, showNumber, favorite, channelWidth, number, selected = focused != null)
         else ChannelCell(channel, isPlaying, showNumber, rowFocused = focused != null, width = channelWidth, number = number)
         Box(Modifier.width(stripWidth).fillMaxHeight().clipToBounds().slide(slide)) {
             val viewEnd = viewStartMs + windowMs
@@ -461,7 +461,7 @@ private fun ProgrammeBlock(
     cluster: String? = null,
 ) {
     if (LocalCableGuide.current) {
-        CableProgrammeBlock(title, startMs, stopMs, viewStartMs, windowMs, stripWidth, focused, empty, replay, reminded, recorded, isNew, genre, slide)
+        CableProgrammeBlock(title, startMs, stopMs, viewStartMs, windowMs, stripWidth, focused, empty, replay, reminded, recorded, genre, slide)
         return
     }
     val place = blockPlace(startMs, stopMs, viewStartMs, windowMs)
