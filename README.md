@@ -610,7 +610,7 @@ A ⭐ on GitHub and telling a friend help just as much. Thank you!
 I'm Amit, the developer of TVphile. I also build for businesses: websites, Android and iOS apps, online stores and
 custom software, plus SEO, Google Ads and Meta ads. You talk to me directly, and you see the price before you pay anything.
 
-**[amitcoder.com](https://amitcoder.com/)** · [Services](https://amitcoder.com/services) · [My work](https://amitcoder.com/work) · [Contact](https://amitcoder.com/contact)
+**[amitcoder.com](https://amitcoder.com/)** · [Services](https://amitcoder.com/services) · [My work](https://amitcoder.com/work) · [Contact](https://amitcoder.com/contact) · [amit@amitcoder.com](mailto:amit@amitcoder.com)
 
 ## 🤝 Contributing
 
