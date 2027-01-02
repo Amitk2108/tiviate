@@ -27,7 +27,7 @@ others find it.
 
 **▶ [Watch TVphile in 60 seconds](https://amitk2108.github.io/tiviate/video/tiviate-launch.mp4)**
 
-[Website](https://amitcoder.com/tvphile) · [Google Play](https://play.google.com/store/apps/details?id=com.amitdevstudio.couchwave) · [Download](#-download) · [Move to Google Play](#move-from-the-github-version-to-tvphile-on-google-play) · [Features](#-features) · [Screenshots](#-screenshots) · [Remote control](#-remote-control) · [Build](#-building-from-source) · [Community](#-community) · [Support](#-support-tvphile) · [Contributing](CONTRIBUTING.md) · [Legal](#%EF%B8%8F-legal)
+[Website](https://amitcoder.com/tvphile) · [Google Play](https://play.google.com/store/apps/details?id=com.amitdevstudio.couchwave) · [Download](#-download) · [Move to Google Play](#move-from-the-github-version-to-tvphile-on-google-play) · [Features](#-features) · [Screenshots](#-screenshots) · [Remote control](#-remote-control) · [Build](#-building-from-source) · [Community](#-community) · [Support](#-support-tvphile) · [Hire the developer](#-need-a-website-or-an-app) · [Contributing](CONTRIBUTING.md) · [Legal](#%EF%B8%8F-legal)
 
 </div>
 
@@ -604,6 +604,13 @@ its development (also in the GitHub version: *Settings → About → Support TVp
 A ⭐ on GitHub and telling a friend help just as much. Thank you!
 
 [![Donate with PayPal](https://img.shields.io/badge/Donate-PayPal-00457C?logo=paypal&logoColor=white)](https://paypal.me/amitoo7)
+
+## 💼 Need a website or an app?
+
+I'm Amit, the developer of TVphile. I also build for businesses: websites, Android and iOS apps, online stores and
+custom software, plus SEO, Google Ads and Meta ads. You talk to me directly, and you see the price before you pay anything.
+
+**[amitcoder.com](https://amitcoder.com/)** · [Services](https://amitcoder.com/services) · [My work](https://amitcoder.com/work) · [Contact](https://amitcoder.com/contact)
 
 ## 🤝 Contributing
 
