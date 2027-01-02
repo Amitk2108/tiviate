@@ -540,9 +540,11 @@ class ChannelRepository(
     /** Every kind at once: the screen picks one with [RadarNow.of]. */
     suspend fun radar(playlistId: Long): RadarNow = radarFinder.find(playlistId)
 
+    suspend fun programmesBetween(ref: String, fromMs: Long, toMs: Long) = db.epg().programmesFor(listOf(ref), fromMs, toMs)
+
     /** Current and next programme for each guide reference. */
-    suspend fun nowNext(refs: List<String>): Map<String, NowNext> {
-        val now = clock()
+    suspend fun nowNext(refs: List<String>, atMs: Long? = null): Map<String, NowNext> {
+        val now = atMs ?: clock()
         val programmes = chunkedIn(refs.distinct()) { db.epg().programmesFor(it, now, now + 12 * 3_600_000L) }
         return programmes.groupBy { it.epgRef }.mapValues { (_, list) ->
             val current = list.firstOrNull { it.startMs <= now && it.stopMs > now }

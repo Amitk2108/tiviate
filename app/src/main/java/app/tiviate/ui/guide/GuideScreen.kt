@@ -277,6 +277,7 @@ private fun GuideScreenBody() {
         sheet = SheetTarget(channelAt(state.row)?.playlistId ?: pid, channelAt(state.row), category, state.focused?.programme?.title, state.focused?.programme?.startMs, state.focused?.programme?.stopMs)
     }
 
+    var toast by remember { mutableStateOf<String?>(null) }
     /** OK on [block] of [channel]: what aired plays from the archive, fullscreen (true); otherwise the channel live. */
     fun okOn(channel: app.tiviate.data.db.ChannelEntity, block: FocusBlock?): Boolean {
         val nowMs = System.currentTimeMillis()
@@ -285,6 +286,30 @@ private fun GuideScreenBody() {
         if (block != null && block.stopMs <= nowMs && !settings.alwaysExternalPlayer && vm.playCatchup(channel, block)) {
             nav.back()
             return true
+        }
+        // Without an archive: the stream's own rewind window, from the programme's start.
+        val aired = block?.programme?.takeIf { it.stopMs <= nowMs && !settings.alwaysExternalPlayer }
+        if (aired != null) {
+            val engine = graph.player.engine
+            val tooOld = t("Too far back to rewind to")
+            val appContext = activity?.applicationContext
+            if (channel.stableKey == current?.stableKey) {
+                if (app.tiviate.ui.player.seekToStart(engine, aired.startMs)) {
+                    nav.back()
+                    return true
+                }
+                if (engine.seekInfo()?.live == true) {
+                    toast = tooOld
+                    return true
+                }
+            } else {
+                vm.tune(channel)
+                nav.back()
+                graph.appScope.launch(kotlinx.coroutines.Dispatchers.Main) {
+                    if (app.tiviate.ui.player.seekToStartWhenPlaying(engine, channel.stableKey, aired.startMs) == false) android.widget.Toast.makeText(appContext, tooOld, android.widget.Toast.LENGTH_LONG).show()
+                }
+                return true
+            }
         }
         // Other programmes play the channel live; a programme's description is in the long-OK menu.
         when {
@@ -453,7 +478,6 @@ private fun GuideScreenBody() {
 
     // Back closes what is open; on the bare guide it leaves the app (after a second press unless turned off).
     var lastBackAt by remember { mutableStateOf(0L) }
-    var toast by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(toast) { if (toast != null) { kotlinx.coroutines.delay(2_000); toast = null } }
     fun leave() {
         when {

@@ -308,6 +308,11 @@ class PlayerViewModel(private val graph: AppGraph) : ViewModel() {
         if (missing.isNotEmpty()) reloadNowNext(missing)
     }
 
+    /** What [ref] aired at [atMs] and after it, for live TV moved back in. */
+    suspend fun programmesAt(ref: String, atMs: Long): NowNext = repo.nowNext(listOf(ref), atMs)[ref] ?: NowNext(null, null)
+
+    suspend fun programmesBetween(ref: String, fromMs: Long, toMs: Long) = repo.programmesBetween(ref, fromMs, toMs)
+
     /** Replaces cached entries in place (no blank flash while the new info loads). */
     private fun reloadNowNext(refs: Collection<String>) {
         if (refs.isEmpty()) return
